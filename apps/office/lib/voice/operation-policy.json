@@ -25854,5 +25854,79 @@
       "mode": "reconcile_only"
     },
     "confirmationFields": []
+  },
+  "integrations_join_rules_get": {
+    "method": "GET",
+    "path": "/workspace/{workspace}/integrations/pairs/{pair}/join-rules/{rule}",
+    "disposition": "internal",
+    "reason": "WF-05 report pair setup: native Office Settings → Integrations only; not an assistant tool.",
+    "authorization": {
+      "schemes": [
+        "bearer"
+      ],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": [
+        "integration.view"
+      ],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [
+        "Internal: integration setup routes are not assistant tools; native Office use only"
+      ],
+      "authority": [
+        "apps/api/src/integrations/pairs/handlers.rs#join_rule",
+        "apps/api/src/integrations/pairs/service.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "integrations_join_rules_save": {
+    "method": "POST",
+    "path": "/workspace/{workspace}/integrations/pairs/{pair}/join-rules/{rule}",
+    "disposition": "internal",
+    "reason": "WF-05 report pair setup: native Office Settings → Integrations only; not an assistant tool.",
+    "authorization": {
+      "schemes": [
+        "bearer"
+      ],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": [
+        "integration.manage"
+      ],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [
+        "Internal: integration setup routes are not assistant tools; native Office use only"
+      ],
+      "authority": [
+        "apps/api/src/integrations/pairs/handlers.rs#save_join_rule",
+        "apps/api/src/integrations/pairs/service.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "write",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
   }
 }

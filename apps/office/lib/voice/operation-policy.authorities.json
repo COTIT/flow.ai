@@ -11,8 +11,8 @@
   "apps/api/src/integrations/connections/service.rs": "5e6891c87ba7f4af5be985daf78012b85d16e2be3a9c8eb92e36aaa66b45432e",
   "apps/api/src/integrations/mappings/handlers.rs": "d6959d09d04a83185fd6ecac07187d902bd49df1384f9fd5eec3cc6d7f7b1fb5",
   "apps/api/src/integrations/mappings/service.rs": "28f7c051b561608efd2f2a809eeb66452276edcd943e54223d392166524a8b60",
-  "apps/api/src/integrations/pairs/handlers.rs": "8b9094d5c3d13c420657d271b31e2ceaac6393c069d5eb7237455838f809affe",
-  "apps/api/src/integrations/pairs/service.rs": "c4b2009af004a34a011c5e18a88507d86c411ea381baa9a59ee2baa0ebd3737d",
+  "apps/api/src/integrations/pairs/handlers.rs": "bcf5fe2140b6bd477d2719aa62b7b593a9d24285128ac7b83dc62b04809a3f3c",
+  "apps/api/src/integrations/pairs/service.rs": "3bde448a907f02ea2b7d86dc324fed9a80ce94de302fe6fc470f41bdd4fea8da",
   "apps/api/src/jobs/kinds.rs": "066a19d680c11bbf8394dbcc8a975dca46d34af77743ac2c6bcd3a0bce10b032",
   "apps/api/src/lib.rs": "9a7e917e42161319ae323f2dcf85088138b64c23bc8f1f8c10bf545d5601a60d",
   "apps/api/src/main.rs": "6a77065573c3d9cb2c6a00298f512d204f6a04641aa8d18fc0763e7b48936654",
@@ -290,5 +290,5 @@
   "apps/api/src/modules/accounting/close.rs": "bbcf0a46342f530bbf2d2a2492699304c2ed63a22a8abbad25eb6ce495e9b023",
   "apps/api/src/modules/accounting/opening.rs": "74d0cead6dc01508af44059f501130a04df24f0a94da46b723420fae47ba1c7a",
   "apps/api/src/modules/cross_reports/handlers.rs": "d7a43b51697a835f25c8082fe71e3081aa0e58bee2dc7954817404ad9bd52597",
-  "apps/api/src/modules/cross_reports/service.rs": "b139471db6bac133ff96d2b50f076357588fa11324a9f3431f93d5a706704644"
+  "apps/api/src/modules/cross_reports/service.rs": "4b0c29d7fa7c38e1ff32634d1083bb65c987bd05688bc65372259117174d7685"
 }

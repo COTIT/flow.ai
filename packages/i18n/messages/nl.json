@@ -324,7 +324,15 @@
       "paused": "Workflow gepauzeerd.",
       "noAccess": "Je hebt het recht voor koppelingen nodig om dit te zien.",
       "production": "Productie",
-      "sandbox": "Sandbox (test)"
+      "sandbox": "Sandbox (test)",
+      "workflow": "Werkstroom",
+      "workflows": {
+        "wf01_purchase": "Inkoopgoedkeuringen",
+        "wf05_report": "Odoo- en NetSuite-rapporten"
+      },
+      "soTemplate": "Extern id van NetSuite-verkooporder",
+      "soTemplateMissing": "Geef aan hoe NetSuite-verkooporders de Odoo-order noemen, met '{source_id}' voor het Odoo-ordernummer. Zonder dit kunnen leveringsrapporten niet draaien.",
+      "templateSaved": "Bewaard."
     },
     "mappings": {
       "title": "Koppelingen",

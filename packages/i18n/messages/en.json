@@ -324,7 +324,15 @@
       "paused": "Workflow paused.",
       "noAccess": "You need the integrations right to see this.",
       "production": "Production",
-      "sandbox": "Sandbox (test)"
+      "sandbox": "Sandbox (test)",
+      "workflow": "Workflow",
+      "workflows": {
+        "wf01_purchase": "Purchase approvals",
+        "wf05_report": "Odoo vs NetSuite reports"
+      },
+      "soTemplate": "NetSuite sales order external id",
+      "soTemplateMissing": "Set how NetSuite sales orders name the Odoo order, with '{source_id}' for the Odoo order number. Without it, delivery reports cannot run.",
+      "templateSaved": "Saved."
     },
     "mappings": {
       "title": "Mappings",

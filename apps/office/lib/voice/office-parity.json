@@ -1458,5 +1458,11 @@
       "nl": ["bewaar dit odoo netsuite rapport voor mijn email"],
       "sw": ["hifadhi ripoti hii ya odoo netsuite kwa barua yangu"]
     }
+  },
+  "integrations_join_rules_get": {
+    "officeOnlyBecause": "Report pairs are set up by an admin on the Office integrations settings screen; integration setup routes are not assistant tools."
+  },
+  "integrations_join_rules_save": {
+    "officeOnlyBecause": "Report pairs are set up by an admin on the Office integrations settings screen; integration setup routes are not assistant tools."
   }
 }

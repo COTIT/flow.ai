@@ -15,8 +15,8 @@ import {
 import { expectNoRawValues } from "../src/test"
 
 // WF-05 Odoo vs NetSuite reports against the real API and worker (INTEGRATIONS_PROVIDERS=fake).
-// Connections go through the API; the report pair, join rule and a finished run's snapshot are
-// this test's own rows, inserted with SQL (no route creates a WF-05 pair yet).
+// Connections, the report pair and its join rule go through the API; a finished run's snapshot
+// is this test's own rows, inserted with SQL (only the worker writes snapshots).
 
 const owner = () => cred("office (AFM)", "owner")
 
@@ -69,14 +69,22 @@ async function reportPair(api: Api) {
       },
     }
   )
-  const me = await api.get<{ user: { id: string } }>("/me")
-  const pair =
-    sql(`INSERT INTO integration_pairs (workspace_id, workflow_key, source_connection_id,
-      target_connection_id, config, created_by, status)
-    VALUES ('${api.workspace}', 'wf05_report', '${odoo.connection_id}', '${netsuite.connection_id}',
-      '{}', '${me.user.id}', 'active') RETURNING id`)
-  sql(`INSERT INTO report_join_rules (workspace_id, pair_id, rule_key, template)
-    VALUES ('${api.workspace}', '${pair}', 'so_external_id_template', 'odoo-so-{source_id}')`)
+  // The fake provider passes every probe, so both connections become active.
+  for (const c of [odoo.connection_id, netsuite.connection_id])
+    await api.post(api.ws(`/integrations/connections/${c}/test`), {})
+  const { pair_id: pair } = await api.post<{ pair_id: string }>(
+    api.ws("/integrations/pairs"),
+    {
+      workflow_key: "wf05_report",
+      source_connection_id: odoo.connection_id,
+      target_connection_id: netsuite.connection_id,
+    }
+  )
+  await api.post(api.ws(`/integrations/pairs/${pair}/activate`), {})
+  await api.post(
+    api.ws(`/integrations/pairs/${pair}/join-rules/so_external_id_template`),
+    { template: "odoo-so-{source_id}" }
+  )
   return { pair, odoo: odoo.connection_id }
 }
 

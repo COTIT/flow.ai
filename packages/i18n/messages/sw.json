@@ -324,7 +324,15 @@
       "paused": "Mtiririko umesitishwa.",
       "noAccess": "Unahitaji haki ya miunganisho kuona hili.",
       "production": "Uzalishaji",
-      "sandbox": "Sandbox (majaribio)"
+      "sandbox": "Sandbox (majaribio)",
+      "workflow": "Mtiririko",
+      "workflows": {
+        "wf01_purchase": "Idhini za ununuzi",
+        "wf05_report": "Ripoti za Odoo na NetSuite"
+      },
+      "soTemplate": "Kitambulisho cha nje cha oda ya mauzo ya NetSuite",
+      "soTemplateMissing": "Weka jinsi oda za mauzo za NetSuite zinavyotaja oda ya Odoo, ukitumia '{source_id}' kwa namba ya oda ya Odoo. Bila hii, ripoti za uwasilishaji haziwezi kufanya kazi.",
+      "templateSaved": "Imehifadhiwa."
     },
     "mappings": {
       "title": "Ulinganisho",
