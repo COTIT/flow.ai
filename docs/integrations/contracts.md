@@ -1558,3 +1558,13 @@ WF-06 and WF-07 executions reuse the WF-01 kinds (§3.7). New: `expectation_met`
 |---|---|---|---|
 | B1.1-A | R-17 at the database | `BEFORE INSERT OR UPDATE` trigger `workflow_incidents_default_kind`: `status = 'resolved'` with `resolution_kind` NULL and `resolved_by` set → `manual_closed` | a person's resolve written without a kind (WF-01 raw SQL, `tests/api/approvals_schema.rs`) stays valid; the system close still needs `reconciled` + `verified_at` |
 | B1.1-B | Expectation target connection (changes R-18) | the execution's pair (`workflow_executions` → `approval_requests` → `integration_pairs.target_connection_id`); `external_links` only when `execution_id` is NULL | `external_links` rows exist only after a verified success, so a pending or late expectation has none |
+
+### 11.17 Resolved by B1.2 (2026-11-21, parent approved)
+
+| # | item | choice | reason |
+|---|---|---|---|
+| B1.2-A | `report_rows` CHECKs (changes §11.9) | `CHECK ((match_state = 'unmatched') = (cardinality(right_record_ids) = 0))` and `CHECK (match_state <> 'ambiguous' OR cardinality(right_record_ids) > 1)`. `ambiguous` = more than one NetSuite sales order matches the template; a `matched` row may cite one sales order's several invoices | the frozen CHECK made a partly invoiced delivery (one SO, two invoices) impossible to store as `matched` |
+| B1.2-B | `rfq_vs_po` window | Odoo `purchase.order.write_date` inside the window; UI and Verzo label it "changed in window", never "ordered" | `purchase.order.date_order` is in no facts pack; `write_date` is the field WF-01 already polls (O1) |
+| B1.2-C | NetSuite invoice discovery window (`fulfilled_without_invoice`) | `tranDate ON_OR_AFTER` the earliest matched NetSuite SO `tranDate`, labelled | an invoice made from a sales order is not dated before it; `date_from` would miss invoices issued before the delivery window |
+| B1.2-D | Odoo row ceiling | our own 100,000-row cap, same `row_ceiling` reason, labelled as ours | Odoo documents no ceiling (R2-N8 is NetSuite only) |
+| B1.2-E | `cross_erp_exceptions` content | the member's `saved` definitions: latest finished run counts and per-currency totals; each slot also queues one fresh run per saved definition | no new column on `scheduled_reports` |
