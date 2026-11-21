@@ -55,6 +55,8 @@ mod inventory_valuation;
 mod invoice_actions;
 #[path = "api/invoice_credit.rs"]
 mod invoice_credit;
+#[path = "api/invoice_figures.rs"]
+mod invoice_figures;
 #[path = "api/invoice_gateway.rs"]
 mod invoice_gateway;
 #[path = "api/invoice_money.rs"]

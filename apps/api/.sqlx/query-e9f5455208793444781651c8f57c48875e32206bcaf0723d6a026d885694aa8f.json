@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT money_refund_unit(r, v, q) FROM unnest($1::numeric[], $2::numeric[], $3::numeric[])\n             WITH ORDINALITY u(r, v, q, o) ORDER BY o",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "money_refund_unit",
+        "type_info": "Numeric",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "NumericArray",
+        "NumericArray",
+        "NumericArray"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "e9f5455208793444781651c8f57c48875e32206bcaf0723d6a026d885694aa8f"
+}
