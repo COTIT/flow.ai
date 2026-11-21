@@ -1,0 +1,107 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT d.id, d.template_key, d.pair_id, d.params, d.saved, d.created_by AS user_id,\n                  nullif(trim(concat_ws(' ', u.first_name, u.last_name)), '') AS name, d.created_at\n           FROM report_definitions d LEFT JOIN users u ON u.id = d.created_by\n           WHERE d.workspace_id = $1 ORDER BY d.created_at DESC, d.id DESC LIMIT 200",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "report_definitions",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "template_key",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "report_definitions",
+            "name": "template_key"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "pair_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "report_definitions",
+            "name": "pair_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "params",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "report_definitions",
+            "name": "params"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "saved",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "report_definitions",
+            "name": "saved"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "user_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "report_definitions",
+            "name": "created_by"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "name",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "report_definitions",
+            "name": "created_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      null,
+      false
+    ]
+  },
+  "hash": "336587fe3f47ffce88a08386c08aa9a87a2118c48749962a5cbb237cecc995e9"
+}

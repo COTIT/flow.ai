@@ -79,6 +79,8 @@ pub const WF01_RECONCILE: &str = "wf01_reconcile";
 pub const WF03_EXPECT_SWEEP: &str = "wf03_expect_sweep";
 /// WF-03: system job probing every live connection (`recovery::health`).
 pub const WF03_HEALTH: &str = "wf03_health";
+/// WF-05: one cross-ERP report run (`wf05_report`); dedupe key = the run id.
+pub const WF05_REPORT_RUN: &str = "wf05_report_run";
 
 /// Every kind this build can run; the claim never takes another.
 pub const KINDS: &[&str] = &[
@@ -107,6 +109,7 @@ pub const KINDS: &[&str] = &[
     WF01_RECONCILE,
     WF03_EXPECT_SWEEP,
     WF03_HEALTH,
+    WF05_REPORT_RUN,
 ];
 
 /// One sweep chunk outside the rail (tests, load tests): see `stock::repo::seed_chunk`.
@@ -258,6 +261,7 @@ pub async fn dispatch(ctx: &Ctx, job: Claimed) -> Result<Step, AppError> {
         WF01_RECONCILE => return crate::workflows::wf01_purchase::reconcile::run(ctx, &job).await,
         WF03_EXPECT_SWEEP => return crate::workflows::recovery::sweep::run(ctx).await,
         WF03_HEALTH => return crate::workflows::recovery::health::run(ctx).await,
+        WF05_REPORT_RUN => return crate::workflows::wf05_report::run(ctx, &job).await,
         // The claim only takes `KINDS`, so this means a kind was listed without an arm.
         other => {
             return Err(AppError::Internal(format!(

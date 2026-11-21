@@ -19,9 +19,9 @@ pub(crate) mod verify;
 #[cfg(test)]
 mod exec_tests;
 #[cfg(test)]
-mod fake_netsuite;
+pub(crate) mod fake_netsuite;
 #[cfg(test)]
-mod fake_odoo;
+pub(crate) mod fake_odoo;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]

@@ -8,6 +8,7 @@ use crate::{
     error::AppError,
     modules::{
         attention::{dto::Attention, repo as attention_repo, service as attention},
+        cross_reports::service as cross_reports,
         orders::repo as orders,
         scheduled_reports::repo::{self, Due},
         settings,
@@ -30,6 +31,7 @@ pub fn title(report: &str) -> &'static str {
         "sales_summary" => "Sales summary",
         "attention" => "To-do",
         "overdue_invoices" => "Overdue invoices",
+        "cross_erp_exceptions" => "Odoo and NetSuite exceptions",
         _ => "Low stock",
     }
 }
@@ -83,6 +85,12 @@ pub async fn build(
         "sales_summary" => Some(sales(db, due, now).await?),
         "attention" => Some(todo(&attention::sections(db, ws, may).await?)),
         "overdue_invoices" => overdue(db, ws).await?,
+        "cross_erp_exceptions" => {
+            let text = cross_reports::alert_text(db, ws, due.user_id).await?;
+            // Each slot also refreshes the saved runs for the next mail.
+            cross_reports::queue_saved(db, ws, due.user_id).await?;
+            text
+        }
         _ => stock(db, ws).await?,
     };
     Ok(text.map(|text| Rendered {

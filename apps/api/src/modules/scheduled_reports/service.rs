@@ -26,6 +26,7 @@ pub fn permission(report: &str) -> Option<&'static str> {
         "sales_summary" => Some("order.list"),
         "overdue_invoices" => Some("invoice.list"),
         "stock" => Some("stock.list"),
+        "cross_erp_exceptions" => Some("integration.view"),
         _ => None,
     }
 }

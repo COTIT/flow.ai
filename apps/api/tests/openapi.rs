@@ -2382,6 +2382,42 @@ fn duplicate_and_refund_say_what_they_cannot_do() {
 }
 
 #[test]
+fn every_cross_reports_operation_is_documented() {
+    assert_documented(&[
+        (
+            "/reports/cross/templates",
+            "get",
+            "reports_cross_templates_list",
+            "200",
+        ),
+        (
+            "/reports/cross/runs",
+            "post",
+            "reports_cross_runs_create",
+            "202",
+        ),
+        (
+            "/reports/cross/runs/{run}",
+            "get",
+            "reports_cross_runs_get",
+            "200",
+        ),
+        (
+            "/reports/cross/definitions",
+            "post",
+            "reports_cross_definitions_create",
+            "201",
+        ),
+        (
+            "/reports/cross/definitions",
+            "get",
+            "reports_cross_definitions_list",
+            "200",
+        ),
+    ]);
+}
+
+#[test]
 fn every_scheduled_reports_operation_is_documented() {
     assert_documented(&[
         ("/scheduled-reports", "get", "scheduled_reports_list", "200"),

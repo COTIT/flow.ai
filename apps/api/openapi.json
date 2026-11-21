@@ -7108,6 +7108,29 @@
         ],
         "type": "object"
       },
+      "Counts": {
+        "description": "Rows per match state.",
+        "properties": {
+          "ambiguous": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "matched": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "unmatched": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "matched",
+          "unmatched",
+          "ambiguous"
+        ],
+        "type": "object"
+      },
       "CreateAppKeyRequest": {
         "description": "New app key for one app of this workspace.",
         "properties": {
@@ -8856,6 +8879,23 @@
         ],
         "type": "object"
       },
+      "Creator": {
+        "description": "Who saved a definition.",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "user_id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "name"
+        ],
+        "type": "object"
+      },
       "CreditInvoiceRequest": {
         "description": "Credit the whole invoice (`credit_all`) or the listed lines.",
         "properties": {
@@ -9882,6 +9922,51 @@
           "decision",
           "actor",
           "created_at"
+        ],
+        "type": "object"
+      },
+      "DefinitionCreateRequest": {
+        "description": "POST definitions body.",
+        "properties": {
+          "pair_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "params": {
+            "description": "`{\"date_from\",\"date_to\"}`; any other key is refused.",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "saved": {
+            "description": "Saved definitions feed the `cross_erp_exceptions` email.",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "template_key": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "DefinitionCreated": {
+        "description": "201 answer of POST definitions.",
+        "properties": {
+          "report_definition_id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "report_definition_id"
         ],
         "type": "object"
       },
@@ -11709,6 +11794,18 @@
         ],
         "type": "object"
       },
+      "Envelope_DefinitionCreated": {
+        "description": "Success body: the result under `data`.",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/DefinitionCreated"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
       "Envelope_DepositResource": {
         "description": "Success body: the result under `data`.",
         "properties": {
@@ -13168,6 +13265,18 @@
         ],
         "type": "object"
       },
+      "Envelope_ReportRun": {
+        "description": "Success body: the result under `data`.",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ReportRun"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
       "Envelope_ResolveReview": {
         "description": "Success body: the result under `data`.",
         "properties": {
@@ -13281,6 +13390,18 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/RowResource"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "Envelope_RunCreated": {
+        "description": "Success body: the result under `data`.",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/RunCreated"
           }
         },
         "required": [
@@ -14323,6 +14444,36 @@
           "data": {
             "items": {
               "$ref": "#/components/schemas/RedemptionTotal"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "Envelope_Vec_ReportDefinition": {
+        "description": "Success body: the result under `data`.",
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/ReportDefinition"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "Envelope_Vec_ReportTemplate": {
+        "description": "Success body: the result under `data`.",
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/ReportTemplate"
             },
             "type": "array"
           }
@@ -19810,6 +19961,45 @@
           "debit",
           "credit",
           "balance"
+        ],
+        "type": "object"
+      },
+      "LeftRef": {
+        "description": "The record a row starts from.",
+        "properties": {
+          "doc_date": {
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "event_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ext_id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "record_id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "record_id",
+          "kind",
+          "ext_id",
+          "label"
         ],
         "type": "object"
       },
@@ -34330,6 +34520,157 @@
         ],
         "type": "object"
       },
+      "ReportDefinition": {
+        "description": "A saved or one-off definition.",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "created_by": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Creator"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "pair_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "params": {
+            "type": "object"
+          },
+          "saved": {
+            "type": "boolean"
+          },
+          "template_key": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "template_key",
+          "pair_id",
+          "params",
+          "saved",
+          "created_at"
+        ],
+        "type": "object"
+      },
+      "ReportRun": {
+        "description": "A report run with totals, counts and one page of rows.",
+        "properties": {
+          "as_of": {
+            "description": "Oldest read time of the two snapshots.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "counts": {
+            "$ref": "#/components/schemas/Counts"
+          },
+          "date_from": {
+            "format": "date",
+            "type": "string"
+          },
+          "date_to": {
+            "format": "date",
+            "type": "string"
+          },
+          "error_category": {
+            "description": "transient, authorization, data, conflict, missing or unknown_outcome when `failed`.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "pair_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "partial_reason": {
+            "description": "row_ceiling or page_limit when `partial`.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/RowOut"
+            },
+            "type": "array"
+          },
+          "status": {
+            "description": "queued, running, succeeded, partial or failed.",
+            "type": "string"
+          },
+          "template_key": {
+            "type": "string"
+          },
+          "totals": {
+            "items": {
+              "$ref": "#/components/schemas/Total"
+            },
+            "type": "array"
+          },
+          "tz": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "template_key",
+          "pair_id",
+          "status",
+          "tz",
+          "date_from",
+          "date_to",
+          "totals",
+          "counts",
+          "rows"
+        ],
+        "type": "object"
+      },
+      "ReportTemplate": {
+        "description": "One report template.",
+        "properties": {
+          "key": {
+            "description": "`fulfilled_without_invoice` or `rfq_vs_po`.",
+            "type": "string"
+          },
+          "params": {
+            "description": "Accepted params (`date_from`, `date_to`).",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "params"
+        ],
+        "type": "object"
+      },
       "Resolution": {
         "properties": {
           "evidence": {
@@ -35925,6 +36266,31 @@
         },
         "type": "object"
       },
+      "RightRef": {
+        "description": "A record a row matched.",
+        "properties": {
+          "ext_id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "record_id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "record_id",
+          "kind",
+          "ext_id",
+          "label"
+        ],
+        "type": "object"
+      },
       "RowCreated": {
         "description": "Create response: the same id under both keys.",
         "properties": {
@@ -35940,6 +36306,42 @@
         "required": [
           "row_id",
           "warehouse_section_row_id"
+        ],
+        "type": "object"
+      },
+      "RowOut": {
+        "description": "One report row.",
+        "properties": {
+          "amount": {
+            "description": "Odoo amount (operational, D-52); decimal string.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "currency_ref": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "left": {
+            "$ref": "#/components/schemas/LeftRef"
+          },
+          "match_state": {
+            "type": "string"
+          },
+          "right": {
+            "items": {
+              "$ref": "#/components/schemas/RightRef"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "left",
+          "right",
+          "match_state"
         ],
         "type": "object"
       },
@@ -36063,6 +36465,50 @@
           "created_at",
           "updated_at",
           "relationships"
+        ],
+        "type": "object"
+      },
+      "RunCreateRequest": {
+        "description": "POST runs body.",
+        "properties": {
+          "date_from": {
+            "description": "yyyy-mm-dd, workspace time zone.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "date_to": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "pair_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "template_key": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "RunCreated": {
+        "description": "202 answer of POST runs.",
+        "properties": {
+          "report_run_id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "report_run_id"
         ],
         "type": "object"
       },
@@ -37096,12 +37542,13 @@
         "type": "string"
       },
       "ScheduledReportKind": {
-        "description": "Report mailed: `sales_summary` (sales of the past day, 7 days or month; needs `order.list`), `attention` (today's to-do, sections by your permissions), `overdue_invoices` (needs `invoice.list`; only sent when something is overdue), `stock` (sold out or at/below the low-stock threshold; needs `stock.list`; only sent when something is low).",
+        "description": "Report mailed: `sales_summary` (sales of the past day, 7 days or month; needs `order.list`), `attention` (today's to-do, sections by your permissions), `overdue_invoices` (needs `invoice.list`; only sent when something is overdue), `stock` (sold out or at/below the low-stock threshold; needs `stock.list`; only sent when something is low), `cross_erp_exceptions` (your saved Odoo/NetSuite report definitions: unmatched and ambiguous counts of each latest run; needs `integration.view`; only sent when something is unmatched or ambiguous).",
         "enum": [
           "sales_summary",
           "attention",
           "overdue_invoices",
-          "stock"
+          "stock",
+          "cross_erp_exceptions"
         ],
         "type": "string"
       },
@@ -43524,6 +43971,36 @@
           "time_zone",
           "by",
           "currencies"
+        ],
+        "type": "object"
+      },
+      "Total": {
+        "description": "One total: sum and count per currency and match state, summed in SQL at read time.",
+        "properties": {
+          "amount": {
+            "description": "Decimal string; null when no row of the group has an amount.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "count": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "currency_ref": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "match_state": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "match_state",
+          "count"
         ],
         "type": "object"
       },
@@ -139995,6 +140472,815 @@
         "summary": "Get a relation's financial summary",
         "tags": [
           "relations"
+        ]
+      }
+    },
+    "/workspace/{workspace}/reports/cross/definitions": {
+      "get": {
+        "operationId": "reports_cross_definitions_list",
+        "parameters": [
+          {
+            "description": "Workspace id",
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_Vec_ReportDefinition"
+                }
+              }
+            },
+            "description": "Newest first, at most 200"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Malformed optional assistant action headers"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing `integration.view`"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Unknown workspace, or caller not a member"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Optional assistant action approval unavailable, changed, expired or consumed"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Busy or timed out; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List cross-ERP report definitions",
+        "tags": [
+          "reports_cross"
+        ]
+      },
+      "post": {
+        "operationId": "reports_cross_definitions_create",
+        "parameters": [
+          {
+            "description": "Workspace id",
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DefinitionCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_DefinitionCreated"
+                }
+              }
+            },
+            "description": "Saved"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Malformed optional assistant action headers"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing `integration.view`"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Unknown, foreign, inactive or non-report pair"
+          },
+          "408": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Request body arrived too slowly"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Optional assistant action approval unavailable, changed, expired or consumed"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Request body too large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorBody"
+                }
+              }
+            },
+            "description": "Unknown template, bad dates, extra keys (`params`)"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Busy or timed out; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Save a cross-ERP report definition",
+        "tags": [
+          "reports_cross"
+        ]
+      }
+    },
+    "/workspace/{workspace}/reports/cross/runs": {
+      "post": {
+        "description": "Queues one read of Odoo and NetSuite and a join; read-only on both sides. Dates are days in the workspace time zone. Any key other than `template_key`, `pair_id`, `date_from`, `date_to` fails on `params`.",
+        "operationId": "reports_cross_runs_create",
+        "parameters": [
+          {
+            "description": "Workspace id",
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "1 to 255 visible characters; a retry replays the first answer.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RunCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_RunCreated"
+                }
+              }
+            },
+            "description": "Queued"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Malformed optional assistant action headers"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing `integration.view`"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Unknown, foreign, inactive or non-report pair"
+          },
+          "408": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Request body arrived too slowly"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Optional assistant action approval unavailable, changed, expired or consumed"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Request body too large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorBody"
+                }
+              }
+            },
+            "description": "Unknown template, bad dates, extra keys (`params`)"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Busy or timed out; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Start a cross-ERP report run",
+        "tags": [
+          "reports_cross"
+        ]
+      }
+    },
+    "/workspace/{workspace}/reports/cross/runs/{run}": {
+      "get": {
+        "description": "Totals are summed per currency and match state at read time. Odoo amounts are operational; NetSuite holds final accounting values.",
+        "operationId": "reports_cross_runs_get",
+        "parameters": [
+          {
+            "description": "Workspace id",
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Report run id",
+            "in": "path",
+            "name": "run",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "matched, unmatched or ambiguous.",
+            "in": "query",
+            "name": "match_state",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_ReportRun"
+                }
+              }
+            },
+            "description": "The run with one page of rows"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Malformed optional assistant action headers"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing `integration.view`"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Unknown or foreign run"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Optional assistant action approval unavailable, changed, expired or consumed"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorBody"
+                }
+              }
+            },
+            "description": "Unknown match state"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Busy or timed out; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a cross-ERP report run",
+        "tags": [
+          "reports_cross"
+        ]
+      }
+    },
+    "/workspace/{workspace}/reports/cross/templates": {
+      "get": {
+        "operationId": "reports_cross_templates_list",
+        "parameters": [
+          {
+            "description": "Workspace id",
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_Vec_ReportTemplate"
+                }
+              }
+            },
+            "description": "Both templates"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Malformed optional assistant action headers"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing `integration.view`"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Unknown workspace, or caller not a member"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Optional assistant action approval unavailable, changed, expired or consumed"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Busy or timed out; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List cross-ERP report templates",
+        "tags": [
+          "reports_cross"
         ]
       }
     },

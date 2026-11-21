@@ -117,7 +117,7 @@ impl Client {
     }
 
     /// One JSON-2 call; `args` is the object of named arguments. Returns the parsed 2xx body.
-    pub(super) async fn call(
+    pub(crate) async fn call(
         &self,
         model: &str,
         method: &str,
