@@ -7,7 +7,7 @@
  */
 
 /**
- * Report mailed: `sales_summary` (sales of the past day, 7 days or month; needs `order.list`), `attention` (today's to-do, sections by your permissions), `overdue_invoices` (needs `invoice.list`; only sent when something is overdue), `stock` (sold out or at/below the low-stock threshold; needs `stock.list`; only sent when something is low).
+ * Report mailed: `sales_summary` (sales of the past day, 7 days or month; needs `order.list`), `attention` (today's to-do, sections by your permissions), `overdue_invoices` (needs `invoice.list`; only sent when something is overdue), `stock` (sold out or at/below the low-stock threshold; needs `stock.list`; only sent when something is low), `cross_erp_exceptions` (your saved Odoo/NetSuite report definitions: unmatched and ambiguous counts of each latest run; needs `integration.view`; only sent when something is unmatched or ambiguous).
  */
 export type ScheduledReportKind = typeof ScheduledReportKind[keyof typeof ScheduledReportKind];
 
@@ -17,4 +17,5 @@ export const ScheduledReportKind = {
   attention: 'attention',
   overdue_invoices: 'overdue_invoices',
   stock: 'stock',
+  cross_erp_exceptions: 'cross_erp_exceptions',
 } as const;

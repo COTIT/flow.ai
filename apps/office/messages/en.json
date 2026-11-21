@@ -85,6 +85,7 @@
     "taxes": "Taxes",
     "purchaseApprovals": "Purchase approvals",
     "syncProblems": "Sync problems",
+    "crossReports": "Odoo vs NetSuite",
     "integrations": "Integrations",
     "salesReturns": "Returns",
     "supplierBills": "Supplier bills",
@@ -1055,7 +1056,8 @@
       "sales_summary": "Sales summary",
       "attention": "To-do list",
       "overdue_invoices": "Overdue invoices",
-      "stock": "Low stock"
+      "stock": "Low stock",
+      "cross_erp_exceptions": "Odoo and NetSuite exceptions"
     },
     "every": {
       "daily": "Every day around {time}",

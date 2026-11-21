@@ -1427,5 +1427,36 @@
   },
   "workflows_incidents_verify": {
     "officeOnlyBecause": "Sync problems are verified and closed by hand on the Office Sync problems screen after review; WF-03 incident routes are not assistant tools."
+  },
+  "reports_cross_definitions_list": {
+    "officeOnlyBecause": "Saved cross-ERP report definitions are browsed on the Office reports screen; Verzo starts and reads runs, and saves a definition as a review card."
+  },
+  "reports_cross_templates_list": {
+    "ask": {
+      "en": ["list the odoo netsuite report templates"],
+      "nl": ["toon de odoo netsuite sjablonen"],
+      "sw": ["onyesha violezo vya odoo netsuite"]
+    }
+  },
+  "reports_cross_runs_create": {
+    "ask": {
+      "en": ["odoo deliveries without a netsuite invoice last week"],
+      "nl": ["odoo leveringen zonder netsuite factuur vorige week"],
+      "sw": ["uwasilishaji wa odoo bila ankara ya netsuite wiki iliyopita"]
+    }
+  },
+  "reports_cross_runs_get": {
+    "ask": {
+      "en": ["show the odoo netsuite report results"],
+      "nl": ["toon de resultaten van het odoo netsuite rapport"],
+      "sw": ["onyesha matokeo ya ripoti ya odoo netsuite"]
+    }
+  },
+  "reports_cross_definitions_create": {
+    "ask": {
+      "en": ["save this odoo netsuite report for my email"],
+      "nl": ["bewaar dit odoo netsuite rapport voor mijn email"],
+      "sw": ["hifadhi ripoti hii ya odoo netsuite kwa barua yangu"]
+    }
   }
 }

@@ -1768,5 +1768,73 @@
     "en": ["farmer", "farmers"],
     "nl": ["boer", "boeren"],
     "sw": ["mkulima", "wakulima"]
+  },
+  "reports_cross_templates_list": {
+    "en": ["odoo", "netsuite", "templates", "template", "kinds", "available"],
+    "nl": [
+      "odoo",
+      "netsuite",
+      "sjablonen",
+      "sjabloon",
+      "soorten",
+      "beschikbaar"
+    ],
+    "sw": ["odoo", "netsuite", "violezo", "kiolezo", "aina", "zinazopatikana"]
+  },
+  "reports_cross_runs_create": {
+    "en": [
+      "odoo",
+      "netsuite",
+      "deliveries",
+      "delivered",
+      "invoice",
+      "invoiced",
+      "without",
+      "unmatched",
+      "quotations",
+      "purchase",
+      "orders",
+      "compare"
+    ],
+    "nl": [
+      "odoo",
+      "netsuite",
+      "leveringen",
+      "geleverd",
+      "factuur",
+      "zonder",
+      "offertes",
+      "inkooporders",
+      "vergelijk"
+    ],
+    "sw": [
+      "odoo",
+      "netsuite",
+      "uwasilishaji",
+      "ankara",
+      "bila",
+      "maombi",
+      "oda",
+      "linganisha"
+    ]
+  },
+  "reports_cross_runs_get": {
+    "en": [
+      "odoo",
+      "netsuite",
+      "result",
+      "results",
+      "totals",
+      "unmatched",
+      "ambiguous",
+      "status"
+    ],
+    "nl": ["odoo", "netsuite", "resultaat", "totalen", "uitkomst"],
+    "sw": ["odoo", "netsuite", "matokeo", "jumla"]
+  },
+  "reports_cross_definitions_create": {
+    "en": ["odoo", "netsuite", "save", "saved", "alert", "definition"],
+    "nl": ["odoo", "netsuite", "bewaar", "bewaren", "melding"],
+    "sw": ["odoo", "netsuite", "hifadhi", "tahadhari"]
   }
 }

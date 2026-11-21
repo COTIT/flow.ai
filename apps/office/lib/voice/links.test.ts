@@ -41,4 +41,24 @@ describe("recordLinks", () => {
       recordLinks({ write: true, path: "/workspace/w1/orders" }, { id: "../x" })
     ).toEqual([])
   })
+  it("links a cross-ERP report run to its Office page, also for the read tools", () => {
+    expect(
+      recordLinks(
+        { write: false, path: "/workspace/w1/reports/cross/runs" },
+        { data: { report_run_id: order } }
+      )
+    ).toEqual([{ label: null, href: `/reports/cross/runs/${order}` }])
+    expect(
+      recordLinks(
+        { write: false, path: `/workspace/w1/reports/cross/runs/${order}` },
+        { data: { id: order, status: "succeeded" } }
+      )
+    ).toEqual([{ label: null, href: `/reports/cross/runs/${order}` }])
+    expect(
+      recordLinks(
+        { write: false, path: "/workspace/w1/reports/cross/runs" },
+        { data: { report_run_id: "nope" } }
+      )
+    ).toEqual([])
+  })
 })

@@ -25673,5 +25673,186 @@
       "mode": "reconcile_only"
     },
     "confirmationFields": []
+  },
+  "reports_cross_templates_list": {
+    "method": "GET",
+    "path": "/workspace/{workspace}/reports/cross/templates",
+    "disposition": "execute",
+    "reason": "WF-05 cross-ERP report: read-only on Odoo and NetSuite; only template, pair and date range are accepted (no raw filters); backend rechecks integration.view",
+    "authorization": {
+      "schemes": [
+        "bearer"
+      ],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": [
+        "integration.view"
+      ],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [],
+      "authority": [
+        "apps/api/src/modules/cross_reports/handlers.rs#templates",
+        "apps/api/src/modules/cross_reports/service.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "reports_cross_runs_create": {
+    "method": "POST",
+    "path": "/workspace/{workspace}/reports/cross/runs",
+    "disposition": "execute",
+    "reason": "WF-05 cross-ERP report: read-only on Odoo and NetSuite; only template, pair and date range are accepted (no raw filters); backend rechecks integration.view; queues a read job and answers with the run id",
+    "authorization": {
+      "schemes": [
+        "bearer"
+      ],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": [
+        "integration.view"
+      ],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [],
+      "authority": [
+        "apps/api/src/modules/cross_reports/handlers.rs#create_run",
+        "apps/api/src/modules/cross_reports/service.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "reports_cross_runs_get": {
+    "method": "GET",
+    "path": "/workspace/{workspace}/reports/cross/runs/{run}",
+    "disposition": "execute",
+    "reason": "WF-05 cross-ERP report: read-only on Odoo and NetSuite; only template, pair and date range are accepted (no raw filters); backend rechecks integration.view; totals are summed in SQL per currency; Odoo amounts are operational",
+    "authorization": {
+      "schemes": [
+        "bearer"
+      ],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": [
+        "integration.view"
+      ],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [],
+      "authority": [
+        "apps/api/src/modules/cross_reports/handlers.rs#get_run",
+        "apps/api/src/modules/cross_reports/service.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "reports_cross_definitions_create": {
+    "method": "POST",
+    "path": "/workspace/{workspace}/reports/cross/definitions",
+    "disposition": "execute",
+    "reason": "WF-05 cross-ERP report: read-only on Odoo and NetSuite; only template, pair and date range are accepted (no raw filters); backend rechecks integration.view; saves a report definition",
+    "authorization": {
+      "schemes": [
+        "bearer"
+      ],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": [
+        "integration.view"
+      ],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [],
+      "authority": [
+        "apps/api/src/modules/cross_reports/handlers.rs#create_definition",
+        "apps/api/src/modules/cross_reports/service.rs"
+      ]
+    },
+    "effects": [
+      "record"
+    ],
+    "risk": "write",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": [
+      "template_key"
+    ]
+  },
+  "reports_cross_definitions_list": {
+    "method": "GET",
+    "path": "/workspace/{workspace}/reports/cross/definitions",
+    "disposition": "internal",
+    "reason": "WF-05 route: native Office use only; not an assistant tool.",
+    "authorization": {
+      "schemes": [
+        "bearer"
+      ],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": [
+        "integration.view"
+      ],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [
+        "Internal: list of report definitions; native Office use only"
+      ],
+      "authority": [
+        "apps/api/src/modules/cross_reports/handlers.rs#list_definitions",
+        "apps/api/src/modules/cross_reports/service.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
   }
 }

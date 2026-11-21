@@ -401,5 +401,73 @@
       "count": "{count} synchronisatieproblemen open",
       "countOne": "1 synchronisatieprobleem open"
     }
+  },
+  "crossReports": {
+    "title": "Odoo- en NetSuite-rapporten",
+    "intro": "Vergelijk wat Odoo deed met wat NetSuite boekte. Alleen lezen; er verandert niets in beide systemen.",
+    "template": "Rapport",
+    "pair": "Koppeling",
+    "dateFrom": "Van",
+    "dateTo": "Tot",
+    "run": "Rapport maken",
+    "saveForEmail": "Bewaren voor e-mail",
+    "saved": "Bewaard. Voeg de e-mail Odoo- en NetSuite-uitzonderingen toe bij geplande rapporten om hem te krijgen.",
+    "changedInWindow": "Toont Odoo-offerteaanvragen die in deze dagen zijn gewijzigd, niet besteld.",
+    "runError": "Het rapport kon niet starten",
+    "loadError": "Dit kon niet geladen worden",
+    "retry": "Opnieuw proberen",
+    "noPairs": "Nog geen koppeling voor rapporten",
+    "noPairsHint": "Vraag een beheerder om Odoo en NetSuite te koppelen voor rapporten.",
+    "range": "{from} tot {to}, dagen in {tz}",
+    "asOf": "Gegevens van {when}",
+    "running": "Odoo en NetSuite worden gelezen. Deze pagina werkt zichzelf bij.",
+    "failed": "Het rapport kon niet afronden",
+    "partial": "Slechts een deel van de gegevens is gelezen",
+    "counts": "Aantallen",
+    "totals": "Totalen per valuta",
+    "state": "Resultaat",
+    "count": "Regels",
+    "amount": "Bedrag",
+    "operational": "Bedragen zijn Odoo-bedragen zonder btw, voor de bedrijfsvoering. NetSuite heeft de definitieve boekhoudwaarden.",
+    "contractOnly": "Gecontroleerd tegen de beschreven Odoo- en NetSuite-koppelingen, nog niet tegen uw live systemen.",
+    "filter": "Toon",
+    "all": "Alles",
+    "empty": "Geen regels in dit rapport.",
+    "emptyFiltered": "Geen regels met dit resultaat.",
+    "candidates": "Meer dan één mogelijke match, geen gekozen: {list}",
+    "matchedWith": "Gekoppeld aan {list}",
+    "noMatch": "Geen match gevonden in NetSuite.",
+    "page": "Pagina {page} van {last}",
+    "previous": "Vorige",
+    "next": "Volgende",
+    "states": {
+      "matched": "Gekoppeld",
+      "unmatched": "Geen match",
+      "ambiguous": "Onduidelijk"
+    },
+    "templates": {
+      "fulfilled_without_invoice": "Leveringen zonder NetSuite-factuur",
+      "rfq_vs_po": "Odoo-offerteaanvragen vs NetSuite-inkooporders",
+      "unknown": "Rapport"
+    },
+    "category": {
+      "transient": "Een systeem was bezet of onbereikbaar. Maak het rapport later opnieuw.",
+      "authorization": "De koppeling mag deze gegevens niet lezen. Vraag de systeembeheerder om toegang.",
+      "data": "De rapportinstelling is onvolledig. Vraag een beheerder de koppeling te controleren.",
+      "conflict": "Een systeem weigerde het lezen. Maak het rapport later opnieuw.",
+      "missing": "Sommige gegevens zijn niet gevonden.",
+      "unknown_outcome": "Er ging iets mis bij het lezen. Maak het rapport opnieuw.",
+      "unknown": "Er ging iets mis bij het lezen. Maak het rapport opnieuw."
+    },
+    "partialReason": {
+      "row_ceiling": "Er waren meer dan 100.000 records, het maximum per keer. Kies een kortere periode.",
+      "page_limit": "Te veel pagina's om in één keer te lezen. Kies een kortere periode.",
+      "unknown": "Kies een kortere periode."
+    },
+    "error": {
+      "notFound": "Dit rapport of deze koppeling is niet gevonden.",
+      "forbidden": "U heeft geen toegang tot deze rapporten.",
+      "unknown": "Er ging iets mis. Probeer het opnieuw."
+    }
   }
 }
