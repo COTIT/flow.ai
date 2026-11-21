@@ -17,7 +17,9 @@ NetSuite invoices are listed with `tranDate ON_OR_AFTER` the earliest matched sa
 
 A read stops at 100,000 rows: the run is `partial` with `partial_reason` `row_ceiling` (NetSuite documents this ceiling; for Odoo it is our own cap).
 
-The pair (`integration_pairs.workflow_key = 'wf05_report'`, active) and its `report_join_rules` row are not created by any route yet.
+Setup: create the pair with `POST …/integrations/pairs` and `workflow_key: "wf05_report"`, activate it, then save its `so_external_id_template` with `POST …/integrations/pairs/{pair}/join-rules/so_external_id_template` (`docs/api/integrations.md`). Office: Settings → Integrations.
+
+Limits: a run covers at most 366 days (years 2000 to 2100). Starting the same report (pair, template, dates) while one is queued or running answers with that run. At most 10 saved definitions per member. NetSuite records read one by one stop at 5,000 per run (`partial`, `page_limit`). Deliveries without a sale order are left out; a sale order's amount counts on its first delivery only.
 
 ## GET /v1/workspace/{workspace}/reports/cross/templates
 

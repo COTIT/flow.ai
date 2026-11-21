@@ -2,7 +2,7 @@
 //! Every query filters `workspace_id`. No money arithmetic happens in Rust.
 
 use chrono::NaiveDate;
-use sqlx::PgPool;
+use sqlx::{PgExecutor, PgPool};
 use uuid::Uuid;
 
 /// What a job needs of its run, with the pair's two connections.
@@ -155,9 +155,11 @@ pub async fn linked_targets(
 /// `fulfilled_without_invoice` rows (§11.9, §11.17 B1.2-A): delivery → its Odoo SO → NetSuite
 /// SOs whose externalId is the template of the sale id → invoices created from that SO.
 /// 0 NetSuite SOs, or 1 without invoice → unmatched; >1 → ambiguous (the SOs, none picked);
-/// 1 with invoices → matched (the invoices). Amount = Odoo `amount_untaxed` (operational, D-52).
+/// 1 with invoices → matched (the invoices). Amount = Odoo `amount_untaxed` (operational, D-52),
+/// on the first delivery of each sale order only, so backorders don't count it twice.
+/// Deliveries without a sale order (returns, internal) are not sales and are left out.
 pub async fn join_fulfilled(
-    db: &PgPool,
+    db: impl PgExecutor<'_>,
     ws: Uuid,
     run: Uuid,
     odoo: Uuid,
@@ -165,15 +167,19 @@ pub async fn join_fulfilled(
     template: &str,
 ) -> Result<(), sqlx::Error> {
     sqlx::query!(
-        "WITH d AS (SELECT id, parent_ext_id FROM ext_records
-                    WHERE workspace_id = $1 AND read_run_id = $3 AND kind = 'delivery'),
+        "WITH d AS (SELECT id, parent_ext_id,
+                           row_number() OVER (PARTITION BY parent_ext_id ORDER BY id) AS nth
+                    FROM ext_records
+                    WHERE workspace_id = $1 AND read_run_id = $3 AND kind = 'delivery'
+                      AND parent_ext_id IS NOT NULL),
               so AS (SELECT ext_id, currency_ref, amount FROM ext_records
                      WHERE workspace_id = $1 AND read_run_id = $3 AND kind = 'sales_order'),
               nso AS (SELECT id, ext_id, raw->>'externalId' AS eid FROM ext_records
                       WHERE workspace_id = $1 AND read_run_id = $4 AND kind = 'sales_order'),
               inv AS (SELECT id, parent_ext_id FROM ext_records
                       WHERE workspace_id = $1 AND read_run_id = $4 AND kind = 'invoice'),
-              c AS (SELECT d.id AS left_id, so.currency_ref, so.amount,
+              c AS (SELECT d.id AS left_id, so.currency_ref,
+                           CASE WHEN d.nth = 1 THEN so.amount END AS amount,
                            coalesce((SELECT array_agg(nso.id ORDER BY nso.id) FROM nso
                                      WHERE nso.eid = replace($5, '{source_id}', d.parent_ext_id)),
                                     '{}') AS sos,
@@ -206,7 +212,7 @@ pub async fn join_fulfilled(
 /// `rfq_vs_po` rows: Odoo RFQ → NetSuite POs WF-01 linked to it. None → unmatched; one →
 /// matched; more → ambiguous. Amount = Odoo `amount_untaxed`.
 pub async fn join_rfq(
-    db: &PgPool,
+    db: impl PgExecutor<'_>,
     ws: Uuid,
     run: Uuid,
     odoo: Uuid,
@@ -218,7 +224,7 @@ pub async fn join_rfq(
                   coalesce((SELECT array_agg(n.id ORDER BY n.id) FROM ext_records n
                             JOIN external_links l ON l.workspace_id = n.workspace_id
                                  AND l.target_id = n.ext_id
-                            JOIN ext_read_runs rr ON rr.id = $4
+                            JOIN ext_read_runs rr ON rr.workspace_id = $1 AND rr.id = $4
                             WHERE n.workspace_id = $1 AND n.read_run_id = $4
                               AND n.kind = 'purchase_order' AND l.source_id = o.ext_id
                               AND l.source_model = 'purchase.order' AND l.state = 'linked'
@@ -245,7 +251,7 @@ pub async fn join_rfq(
 
 /// Close a run that read everything: `partial` when a read stopped early, `as_of` = oldest
 /// `fetched_at` of the two reads (a read with no records counts from its start).
-pub async fn close(db: &PgPool, ws: Uuid, run: Uuid) -> Result<(), sqlx::Error> {
+pub async fn close(db: impl PgExecutor<'_>, ws: Uuid, run: Uuid) -> Result<(), sqlx::Error> {
     sqlx::query!(
         "UPDATE report_runs r SET
              status = CASE WHEN EXISTS (SELECT 1 FROM ext_read_runs x WHERE x.workspace_id = $1

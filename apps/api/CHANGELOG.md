@@ -11,6 +11,8 @@
   - routes `reports_cross_templates_list`, `reports_cross_runs_create` (202), `reports_cross_runs_get` (totals and counts summed in SQL at read time), `reports_cross_definitions_create`, `reports_cross_definitions_list`; all `integration.view`;
   - scheduled report `cross_erp_exceptions` (needs `integration.view`, mails only the member's own login);
   - Office `/reports/cross` and `/reports/cross/runs/{run}`; four Verzo tools (contracts §11.12).
+  - setup by route (§11.17 B1.2-F/G): `POST …/integrations/pairs` takes `workflow_key: "wf05_report"` (activation skips WF-01's Odoo controls); `GET`/`POST …/integrations/pairs/{pair}/join-rules/so_external_id_template` (`integrations_join_rules_get`, `integrations_join_rules_save`); Office Settings → Integrations shows the workflow and the template field;
+  - limits (§11.17 B1.2-H): 366-day runs, one open run per pair/template/dates, 10 saved definitions per member, 5,000 one-by-one NetSuite reads per run;
   - Tested against the in-process fakes only.
 
 - WF-03 failed synchronization detection and recovery, B1.1 (migration `20261121120000_wf03_recovery`, `docs/api/workflows.md` "WF-03"):

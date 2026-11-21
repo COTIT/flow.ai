@@ -120,6 +120,8 @@ pub struct PairInput {
 
 /// Shape-checked pair input.
 pub struct Input {
+    /// `wf01_purchase` (default) or `wf05_report`; used on create only.
+    pub workflow_key: String,
     pub source: Option<String>,
     pub target: Option<String>,
     pub config: Option<Map<String, Value>>,
@@ -132,7 +134,7 @@ impl Validate for PairInput {
         if let Some(k) = &self.workflow_key {
             r.check(
                 "workflow_key",
-                k == "wf01_purchase",
+                k == "wf01_purchase" || k == "wf05_report",
                 "The selected workflow key is invalid.",
             );
         }
@@ -145,9 +147,45 @@ impl Validate for PairInput {
             }
         };
         Some(Input {
+            workflow_key: self
+                .workflow_key
+                .unwrap_or_else(|| "wf01_purchase".to_owned()),
             source: self.source_connection_id,
             target: self.target_connection_id,
             config,
         })
     }
+}
+
+/// WF-05 join rule body (contracts §11.17 B1.2-F).
+#[derive(Deserialize, ToSchema)]
+pub struct JoinRuleInput {
+    /// NetSuite sales-order `externalId` built from the Odoo sale id; must contain `{source_id}`.
+    #[schema(example = "odoo-so-{source_id}", max_length = 200)]
+    template: Option<String>,
+}
+
+impl Validate for JoinRuleInput {
+    type Valid = String;
+
+    fn validate(self, r: &mut Rules) -> Option<String> {
+        let t = r.required("template", self.template)?;
+        r.check(
+            "template",
+            (1..=200).contains(&t.chars().count()),
+            "The template must be 1 to 200 characters.",
+        );
+        r.check(
+            "template",
+            t.contains("{source_id}"),
+            "The template must contain {source_id}.",
+        );
+        Some(t)
+    }
+}
+
+/// A pair's join rule; `template` is null until one is saved.
+#[derive(Serialize, ToSchema)]
+pub struct JoinRuleResource {
+    pub template: Option<String>,
 }

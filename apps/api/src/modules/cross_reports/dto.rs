@@ -3,7 +3,7 @@
 
 use std::collections::BTreeMap;
 
-use chrono::{DateTime, NaiveDate, Utc};
+use chrono::{DateTime, Datelike, NaiveDate, Utc};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use utoipa::{IntoParams, ToSchema};
@@ -23,6 +23,9 @@ pub struct ReportTemplate {
     /// Accepted params (`date_from`, `date_to`).
     pub params: Vec<&'static str>,
 }
+
+/// Longest date range of one run.
+pub const MAX_DAYS: i64 = 366;
 
 /// Both templates take a date range and nothing else.
 pub const PARAMS: [&str; 2] = ["date_from", "date_to"];
@@ -106,6 +109,17 @@ fn range(r: &mut Rules, params: &BTreeMap<String, Value>) -> Option<Range> {
         "date_to",
         from <= to,
         "The date_to must be on or after date_from.",
+    );
+    r.check(
+        "date_to",
+        (to - from).num_days() < MAX_DAYS,
+        format!("A report covers at most {MAX_DAYS} days."),
+    );
+    let years = 2000..=2100;
+    r.check(
+        "date_from",
+        years.contains(&from.year()) && years.contains(&to.year()),
+        "Dates must fall between the years 2000 and 2100.",
     );
     Some(Range { from, to })
 }

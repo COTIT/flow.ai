@@ -59,9 +59,22 @@ pub async fn insert_records(
     fetched_at: DateTime<Utc>,
     records: &[NewRecord],
 ) -> Result<(), sqlx::Error> {
-    if records.is_empty() {
-        return Ok(());
+    // Bounded statements: at most CHUNK rows (and their raw JSON) per insert.
+    for chunk in records.chunks(CHUNK) {
+        insert_chunk(db, ws, run, fetched_at, chunk).await?;
     }
+    Ok(())
+}
+
+const CHUNK: usize = 1000;
+
+async fn insert_chunk(
+    db: &PgPool,
+    ws: Uuid,
+    run: Uuid,
+    fetched_at: DateTime<Utc>,
+    records: &[NewRecord],
+) -> Result<(), sqlx::Error> {
     let col = |f: fn(&NewRecord) -> Option<String>| records.iter().map(f).collect::<Vec<_>>();
     let kinds: Vec<String> = records.iter().map(|r| r.kind.to_owned()).collect();
     let ids: Vec<String> = records.iter().map(|r| r.ext_id.clone()).collect();

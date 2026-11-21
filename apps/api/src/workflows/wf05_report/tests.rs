@@ -546,3 +546,66 @@ async fn wf05_rfq_vs_po_uses_wf01_links(pool: PgPool) {
         ]
     );
 }
+
+#[sqlx::test]
+async fn wf05_backorders_count_once_and_unsold_deliveries_left_out(pool: PgPool) {
+    let t = t(pool).await;
+    t.basic();
+    {
+        let mut d = t.od.lock().unwrap();
+        // backorder of sale 3, and an outgoing picking with no sale order
+        d.pickings
+            .insert(16, pick(1, "done", "2026-11-06 10:00:00", 3));
+        d.pickings.insert(
+            17,
+            Picking {
+                sale: None,
+                ..pick(1, "done", "2026-11-06 11:00:00", 0)
+            },
+        );
+    }
+    let r = t
+        .run(super::FULFILLED, "UTC", "2026-11-02", "2026-11-08")
+        .await;
+    t.exec(&r, &BIG, 1).await.unwrap();
+    let rows = t.rows(r.id).await;
+    assert_eq!(
+        rows.iter().map(|r| r.ext_id.as_str()).collect::<Vec<_>>(),
+        ["11", "12", "13", "16"]
+    );
+    assert_eq!(
+        rows[3].amount, None,
+        "sale 3 is counted on its first delivery only"
+    );
+    let unmatched: String = sqlx::query_scalar(
+        "SELECT sum(amount)::text FROM report_rows WHERE run_id = $1 AND match_state = 'unmatched'",
+    )
+    .bind(r.id)
+    .fetch_one(&t.pool)
+    .await
+    .unwrap();
+    assert_eq!(unmatched, "300.30");
+}
+
+#[sqlx::test]
+async fn wf05_unsafe_netsuite_id_never_reaches_a_url(pool: PgPool) {
+    let t = t(pool).await;
+    t.basic();
+    t.ns.lock()
+        .unwrap()
+        .invoices
+        .push(inv("..", "703", "2026-11-07"));
+    let r = t
+        .run(super::FULFILLED, "UTC", "2026-11-02", "2026-11-08")
+        .await;
+    t.exec(&r, &BIG, 1).await.unwrap();
+    assert_eq!(t.status(r.id).await.0, "failed");
+    assert!(
+        !t.ns
+            .lock()
+            .unwrap()
+            .seen
+            .iter()
+            .any(|s| s.uri.contains("/invoice/.."))
+    );
+}

@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH d AS (SELECT id, parent_ext_id,\n                           row_number() OVER (PARTITION BY parent_ext_id ORDER BY id) AS nth\n                    FROM ext_records\n                    WHERE workspace_id = $1 AND read_run_id = $3 AND kind = 'delivery'\n                      AND parent_ext_id IS NOT NULL),\n              so AS (SELECT ext_id, currency_ref, amount FROM ext_records\n                     WHERE workspace_id = $1 AND read_run_id = $3 AND kind = 'sales_order'),\n              nso AS (SELECT id, ext_id, raw->>'externalId' AS eid FROM ext_records\n                      WHERE workspace_id = $1 AND read_run_id = $4 AND kind = 'sales_order'),\n              inv AS (SELECT id, parent_ext_id FROM ext_records\n                      WHERE workspace_id = $1 AND read_run_id = $4 AND kind = 'invoice'),\n              c AS (SELECT d.id AS left_id, so.currency_ref,\n                           CASE WHEN d.nth = 1 THEN so.amount END AS amount,\n                           coalesce((SELECT array_agg(nso.id ORDER BY nso.id) FROM nso\n                                     WHERE nso.eid = replace($5, '{source_id}', d.parent_ext_id)),\n                                    '{}') AS sos,\n                           coalesce((SELECT array_agg(inv.id ORDER BY inv.id)\n                                     FROM nso JOIN inv ON inv.parent_ext_id = nso.ext_id\n                                     WHERE nso.eid = replace($5, '{source_id}', d.parent_ext_id)),\n                                    '{}') AS invs\n                    FROM d LEFT JOIN so ON so.ext_id = d.parent_ext_id)\n         INSERT INTO report_rows (workspace_id, run_id, left_record_id, right_record_ids,\n                                  match_state, currency_ref, amount)\n         SELECT $1, $2, left_id,\n                CASE WHEN cardinality(sos) > 1 THEN sos\n                     WHEN cardinality(sos) = 1 THEN invs ELSE '{}' END,\n                CASE WHEN cardinality(sos) > 1 THEN 'ambiguous'\n                     WHEN cardinality(sos) = 1 AND cardinality(invs) > 0 THEN 'matched'\n                     ELSE 'unmatched' END,\n                currency_ref, amount\n         FROM c ORDER BY left_id",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "902dafa06baaaf58d5db3c3b18214d1dd2b94305cdc5f093e9c8b245e13c01b4"
+}

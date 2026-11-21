@@ -20,6 +20,13 @@ use crate::integrations::{
     snapshot::{self, NewRecord},
 };
 
+/// Ids per Odoo `["id", "in", …]` domain.
+const ID_BATCH: usize = 1000;
+
+/// One-by-one NetSuite record reads per run; past it the read is `partial` (`page_limit`).
+/// shortcut: serial GETs; upgrade to SuiteQL once gate L8 passes.
+pub const RECORD_CAP: i32 = 5000;
+
 /// A read's tally for `ext_read_runs`.
 #[derive(Debug, Default)]
 pub struct Tally {
@@ -103,12 +110,17 @@ fn ns_ts(v: &Value) -> Option<DateTime<Utc>> {
         .map(|t| t.with_timezone(&Utc))
 }
 
+/// A provider id that is safe as one URL path segment (`[0-9A-Za-z_-]`, 1..100).
 fn id_text(v: &Value) -> Option<String> {
-    match v {
-        Value::String(s) => Some(s.clone()),
-        Value::Number(n) => Some(n.to_string()),
-        _ => None,
-    }
+    let s = match v {
+        Value::String(s) => s.clone(),
+        Value::Number(n) => n.to_string(),
+        _ => return None,
+    };
+    let ok = (1..=100).contains(&s.len())
+        && s.bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-');
+    ok.then_some(s)
 }
 
 async fn odoo_rows(
@@ -156,10 +168,17 @@ fn iso(names: &[(String, String)], row: &Value) -> Option<String> {
     names.iter().find(|(i, _)| *i == id).map(|(_, n)| n.clone())
 }
 
-fn odoo_order(kind: &'static str, row: &Value, names: &[(String, String)]) -> Option<NewRecord> {
-    Some(NewRecord {
+fn odoo_order(
+    kind: &'static str,
+    row: &Value,
+    names: &[(String, String)],
+) -> Result<NewRecord, ProviderError> {
+    Ok(NewRecord {
         kind,
-        ext_id: row["id"].as_i64()?.to_string(),
+        ext_id: row["id"]
+            .as_i64()
+            .ok_or_else(|| unreadable("order id"))?
+            .to_string(),
         parent_ext_id: None,
         currency_ref: iso(names, row),
         amount: dec(&row["amount_untaxed"]),
@@ -210,27 +229,29 @@ pub async fn odoo_deliveries(
         .iter()
         .filter_map(|p| p["sale_id"].get(0).and_then(Value::as_i64))
         .collect();
-    let sales = if sale_ids.is_empty() {
-        vec![]
-    } else {
-        let ids: Vec<i64> = sale_ids.into_iter().collect();
-        odoo_rows(
-            c,
-            "sale.order",
-            json!([["id", "in", ids]]),
-            &[
-                "name",
-                "currency_id",
-                "amount_untaxed",
-                "date_order",
-                "state",
-                "write_date",
-            ],
-            lim,
-            &mut t,
-        )
-        .await?
-    };
+    let ids: Vec<i64> = sale_ids.into_iter().collect();
+    let mut sales = Vec::with_capacity(ids.len());
+    // one `in` domain per ID_BATCH ids keeps each provider request bounded
+    for batch in ids.chunks(ID_BATCH) {
+        sales.extend(
+            odoo_rows(
+                c,
+                "sale.order",
+                json!([["id", "in", batch]]),
+                &[
+                    "name",
+                    "currency_id",
+                    "amount_untaxed",
+                    "date_order",
+                    "state",
+                    "write_date",
+                ],
+                lim,
+                &mut t,
+            )
+            .await?,
+        );
+    }
     let cur: BTreeSet<i64> = sales
         .iter()
         .filter_map(|s| s["currency_id"].get(0).and_then(Value::as_i64))
@@ -254,11 +275,9 @@ pub async fn odoo_deliveries(
             raw: p.clone(),
         });
     }
-    recs.extend(
-        sales
-            .iter()
-            .filter_map(|s| odoo_order("sales_order", s, &names)),
-    );
+    for s in &sales {
+        recs.push(odoo_order("sales_order", s, &names)?);
+    }
     snapshot::insert_records(db, ws, run, Utc::now(), &recs).await?;
     Ok(t)
 }
@@ -298,10 +317,10 @@ pub async fn odoo_rfqs(
         .filter_map(|s| s["currency_id"].get(0).and_then(Value::as_i64))
         .collect();
     let names = currency_names(c, cur, lim, &mut t).await?;
-    let recs: Vec<NewRecord> = rows
+    let recs = rows
         .iter()
-        .filter_map(|r| odoo_order("purchase_order", r, &names))
-        .collect();
+        .map(|r| odoo_order("purchase_order", r, &names))
+        .collect::<Result<Vec<_>, _>>()?;
     snapshot::insert_records(db, ws, run, Utc::now(), &recs).await?;
     Ok(t)
 }
@@ -370,6 +389,10 @@ pub async fn netsuite_invoices(
     let sales = repo::ids(db, ws, odoo_run, "sales_order").await?;
     let mut recs = Vec::new();
     for (sale, _) in &sales {
+        if t.rows >= RECORD_CAP {
+            t.partial = t.partial.or(Some(Partial::PageLimit));
+            break;
+        }
         let eid = template.replace("{source_id}", sale);
         let q = encode(&format!("externalId IS \"{eid}\""));
         t.pages += 1;
@@ -399,6 +422,10 @@ pub async fn netsuite_invoices(
     t.partial = t.partial.or(page.partial);
     let mut invs = Vec::with_capacity(page.rows.len());
     for item in &page.rows {
+        if t.rows >= RECORD_CAP {
+            t.partial = t.partial.or(Some(Partial::PageLimit));
+            break;
+        }
         let id = id_text(&item["id"]).ok_or_else(|| unreadable("invoice id"))?;
         if let Some(r) = ns_record(c, "invoice", "invoice", &id, &mut t).await? {
             invs.push(r);
@@ -419,6 +446,10 @@ pub async fn netsuite_linked_pos(
     let mut t = Tally::default();
     let mut recs = Vec::with_capacity(ids.len());
     for id in ids {
+        if t.rows >= RECORD_CAP {
+            t.partial = Some(Partial::PageLimit);
+            break;
+        }
         if let Some(r) = ns_record(c, "purchase_order", "purchaseOrder", id, &mut t).await? {
             recs.push(r);
         }

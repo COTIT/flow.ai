@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO report_join_rules (workspace_id, pair_id, rule_key, template)\n         SELECT p.workspace_id, p.id, 'so_external_id_template', $3 FROM integration_pairs p\n         WHERE p.workspace_id = $1 AND p.id = $2 AND p.workflow_key = 'wf05_report'\n         ON CONFLICT (workspace_id, pair_id, rule_key)\n             DO UPDATE SET template = EXCLUDED.template, updated_at = now()\n         RETURNING template",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "template",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "report_join_rules",
+            "name": "template"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "f50d331cf6aa614d2f9ea462aed33c38051714ab9abd751d7a0940b8ffab9575"
+}

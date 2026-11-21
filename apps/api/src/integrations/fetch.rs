@@ -17,6 +17,8 @@ pub const ROW_CEILING: usize = 100_000;
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Partial {
     RowCeiling,
+    /// Our cap on one-by-one record reads (`page_limit`).
+    PageLimit,
 }
 
 impl Partial {
@@ -24,6 +26,7 @@ impl Partial {
     pub fn as_str(self) -> &'static str {
         match self {
             Self::RowCeiling => "row_ceiling",
+            Self::PageLimit => "page_limit",
         }
     }
 }
@@ -67,6 +70,7 @@ pub async fn odoo_pages_capped(
     limit: usize,
     ceiling: usize,
 ) -> Result<Pages, ProviderError> {
+    let limit = limit.max(1);
     let mut out = Pages::default();
     loop {
         let args = json!({
@@ -80,12 +84,13 @@ pub async fn odoo_pages_capped(
         out.pages += 1;
         let short = page.len() < limit;
         out.rows.extend(page);
-        if out.rows.len() >= ceiling {
-            out.rows.truncate(ceiling);
-            out.partial = Some(Partial::RowCeiling);
+        if short && out.rows.len() <= ceiling {
             return Ok(out);
         }
-        if short {
+        if out.rows.len() >= ceiling {
+            // More rows than the ceiling, or a full page ending exactly on it: say so.
+            out.rows.truncate(ceiling);
+            out.partial = Some(Partial::RowCeiling);
             return Ok(out);
         }
     }
@@ -110,6 +115,7 @@ pub async fn netsuite_pages_capped(
     limit: usize,
     ceiling: usize,
 ) -> Result<Pages, ProviderError> {
+    let limit = limit.max(1);
     let mut out = Pages::default();
     let q = encode(q);
     loop {
@@ -125,12 +131,13 @@ pub async fn netsuite_pages_capped(
             .ok_or_else(|| unreadable("NetSuite"))?;
         out.pages += 1;
         out.rows.extend(items.iter().cloned());
-        if out.rows.len() >= ceiling {
+        let more = body["hasMore"].as_bool() == Some(true);
+        if out.rows.len() > ceiling || (out.rows.len() == ceiling && more) {
             out.rows.truncate(ceiling);
             out.partial = Some(Partial::RowCeiling);
             return Ok(out);
         }
-        if body["hasMore"].as_bool() != Some(true) {
+        if !more {
             return Ok(out);
         }
     }

@@ -68,6 +68,15 @@ pub async fn run(ctx: &Ctx, job: &Claimed) -> Result<Step, AppError> {
     let Some(r) = repo::start(&ctx.db, ws, id).await? else {
         return Ok(Step::Done);
     };
+    let res = read_and_join(ctx, ws, &r, job).await;
+    // Last attempt: never leave the run `running` (the screen would poll for good).
+    if res.is_err() && job.attempts >= job.max_attempts {
+        repo::fail(&ctx.db, ws, r.id).await?;
+    }
+    res
+}
+
+async fn read_and_join(ctx: &Ctx, ws: Uuid, r: &RunRow, job: &Claimed) -> Result<Step, AppError> {
     let cc = conn_ctx(ctx)?;
     let src = connections::load(&ctx.db, ws, r.source_connection_id).await?;
     let tgt = connections::load(&ctx.db, ws, r.target_connection_id).await?;
@@ -84,7 +93,7 @@ pub async fn run(ctx: &Ctx, job: &Claimed) -> Result<Step, AppError> {
     execute(
         &ctx.db,
         ws,
-        &r,
+        r,
         odoo.as_ref(),
         ns.as_ref(),
         &LIMITS,
@@ -176,10 +185,13 @@ pub async fn execute(
     if let Some(s) = settle(db, ws, r.id, n_run, res, attempts).await? {
         return Ok(s);
     }
+    // One transaction: a retry after a failed close never doubles the rows.
+    let mut tx = db.begin().await?;
     match &template {
-        Some(t) => repo::join_fulfilled(db, ws, r.id, o_run, n_run, t).await?,
-        None => repo::join_rfq(db, ws, r.id, o_run, n_run).await?,
+        Some(t) => repo::join_fulfilled(&mut *tx, ws, r.id, o_run, n_run, t).await?,
+        None => repo::join_rfq(&mut *tx, ws, r.id, o_run, n_run).await?,
     }
-    repo::close(db, ws, r.id).await?;
+    repo::close(&mut *tx, ws, r.id).await?;
+    tx.commit().await?;
     Ok(Step::Done)
 }

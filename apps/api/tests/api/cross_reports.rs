@@ -504,3 +504,186 @@ async fn wf05_saved_alert_scheduled_reports(pool: PgPool) {
     assert_eq!(outcomes(&pool).await.last().unwrap(), "paused_access");
     assert_eq!(mails().len(), 1);
 }
+
+/// Two active connections (Odoo, NetSuite) of `api`'s workspace, for pair creation by route.
+async fn connections(api: &Api) -> (String, String) {
+    sqlx::query_as(
+        "WITH u AS (SELECT created_by_user_id AS id FROM workspaces WHERE id = $1::uuid),
+              s AS (INSERT INTO integration_connections (workspace_id, provider, label, config, created_by, status)
+                    SELECT $1::uuid, 'odoo', 'o-route', '{}', id, 'active' FROM u RETURNING id),
+              t AS (INSERT INTO integration_connections (workspace_id, provider, label, config, created_by, status)
+                    SELECT $1::uuid, 'netsuite', 'n-route', '{}', id, 'active' FROM u RETURNING id)
+         SELECT s.id::text, t.id::text FROM s, t",
+    )
+    .bind(&api.ws)
+    .fetch_one(&api.pool)
+    .await
+    .unwrap()
+}
+
+#[sqlx::test]
+async fn report_pair_created_and_activated_by_route(pool: PgPool) {
+    let api = Api::new(pool, "/integrations/pairs").await;
+    let (odoo, ns) = connections(&api).await;
+    let body = json!({"workflow_key": "wf05_report", "source_connection_id": odoo,
+                      "target_connection_id": ns});
+    let (s, res) = api.call(Method::POST, "", Some(body), &api.owner).await;
+    assert_eq!(s, StatusCode::CREATED, "{res}");
+    let id = res["data"]["pair_id"].as_str().unwrap().to_owned();
+    // no WF-01 company mappings or Odoo controls: a report pair activates on its connections
+    let (s, res) = api
+        .call(Method::POST, &format!("/{id}/activate"), None, &api.owner)
+        .await;
+    assert_eq!(s, StatusCode::OK, "{res}");
+    assert_eq!(res["data"]["workflow_key"], "wf05_report");
+    assert_eq!(res["data"]["status"], "active");
+    // sides still checked: NetSuite as source is refused
+    let swapped = json!({"workflow_key": "wf05_report", "source_connection_id": ns,
+                         "target_connection_id": odoo});
+    let (s, _) = api.call(Method::POST, "", Some(swapped), &api.owner).await;
+    assert_eq!(s, StatusCode::UNPROCESSABLE_ENTITY);
+    let bad =
+        json!({"workflow_key": "wf09", "source_connection_id": odoo, "target_connection_id": ns});
+    let (s, _) = api.call(Method::POST, "", Some(bad), &api.owner).await;
+    assert_eq!(s, StatusCode::UNPROCESSABLE_ENTITY);
+}
+
+#[sqlx::test]
+async fn join_rule_upserts_and_reads(pool: PgPool) {
+    let api = Api::new(pool.clone(), "/integrations/pairs").await;
+    let p = pair(&api, "active", "wf05_report").await;
+    let path = format!("/{p}/join-rules/so_external_id_template");
+    let (s, res) = api.call(Method::GET, &path, None, &api.owner).await;
+    assert_eq!(
+        (s, res["data"].clone()),
+        (StatusCode::OK, json!({"template": null}))
+    );
+    for t in ["odoo-so-{source_id}", "SO{source_id}"] {
+        let (s, res) = api
+            .call(
+                Method::POST,
+                &path,
+                Some(json!({"template": t})),
+                &api.owner,
+            )
+            .await;
+        assert_eq!(s, StatusCode::OK, "{res}");
+        assert_eq!(res["data"]["template"], t);
+    }
+    let (_, res) = api.call(Method::GET, &path, None, &api.owner).await;
+    assert_eq!(res["data"]["template"], "SO{source_id}");
+    let rows: i64 = sqlx::query_scalar("SELECT count(*) FROM report_join_rules")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    assert_eq!(rows, 1);
+    for bad in [
+        json!({"template": "odoo-so"}),
+        json!({"template": format!("{}{{source_id}}", "x".repeat(190))}),
+        json!({}),
+    ] {
+        let (s, res) = api.call(Method::POST, &path, Some(bad), &api.owner).await;
+        assert_eq!(s, StatusCode::UNPROCESSABLE_ENTITY);
+        assert!(res["errors"]["template"].is_array(), "{res}");
+    }
+    // only report pairs carry join rules
+    let wf01 = pair(&api, "active", "wf01_purchase").await;
+    let (s, _) = api
+        .call(
+            Method::GET,
+            &format!("/{wf01}/join-rules/so_external_id_template"),
+            None,
+            &api.owner,
+        )
+        .await;
+    assert_eq!(s, StatusCode::NOT_FOUND);
+    let (s, _) = api
+        .call(
+            Method::GET,
+            &format!("/{p}/join-rules/other_rule"),
+            None,
+            &api.owner,
+        )
+        .await;
+    assert_eq!(s, StatusCode::NOT_FOUND);
+}
+
+#[sqlx::test]
+async fn join_rule_other_workspace_refused(pool: PgPool) {
+    let api = Api::new(pool.clone(), "/integrations/pairs").await;
+    let p = pair(&api, "active", "wf05_report").await;
+    let path = format!("/{p}/join-rules/so_external_id_template");
+    let other = api.as_new_owner("eve@example.com", "evil").await;
+    let body = json!({"template": "x-{source_id}"});
+    for (m, b) in [(Method::GET, None), (Method::POST, Some(body.clone()))] {
+        let (s, _) = other.call(m.clone(), &path, b.clone(), &other.owner).await;
+        assert_eq!(s, StatusCode::NOT_FOUND);
+        let (s, _) = api.call(m, &path, b, &other.owner).await;
+        assert_eq!(s, StatusCode::NOT_FOUND);
+    }
+    // view may read, only manage may write
+    let vi = member_with(
+        &api.app,
+        &pool,
+        &api.ws,
+        "vi@example.com",
+        &["integration.view"],
+    )
+    .await;
+    let (s, _) = api.call(Method::GET, &path, None, &vi).await;
+    assert_eq!(s, StatusCode::OK);
+    let (s, _) = api.call(Method::POST, &path, Some(body), &vi).await;
+    assert_eq!(s, StatusCode::FORBIDDEN);
+}
+
+#[sqlx::test]
+async fn runs_are_bounded_and_deduped(pool: PgPool) {
+    let api = Api::new(pool.clone(), "/reports/cross").await;
+    let pair = pair(&api, "active", "wf05_report").await;
+    let mut long = run_body(&pair);
+    long["date_from"] = json!("2025-01-01");
+    let (s, res) = api
+        .call(Method::POST, "/runs", Some(long), &api.owner)
+        .await;
+    assert_eq!(s, StatusCode::UNPROCESSABLE_ENTITY);
+    assert!(res["errors"]["date_to"].is_array(), "{res}");
+    let mut ancient = run_body(&pair);
+    ancient["date_from"] = json!("0001-01-01");
+    ancient["date_to"] = json!("0001-01-02");
+    let (s, _) = api
+        .call(Method::POST, "/runs", Some(ancient), &api.owner)
+        .await;
+    assert_eq!(s, StatusCode::UNPROCESSABLE_ENTITY);
+    // the same report while one is open answers with that run, no second job
+    let (_, a) = api
+        .call(Method::POST, "/runs", Some(run_body(&pair)), &api.owner)
+        .await;
+    let (_, b) = api
+        .call(Method::POST, "/runs", Some(run_body(&pair)), &api.owner)
+        .await;
+    assert_eq!(a["data"]["report_run_id"], b["data"]["report_run_id"]);
+    let jobs: i64 = sqlx::query_scalar("SELECT count(*) FROM jobs WHERE kind = 'wf05_report_run'")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    assert_eq!(jobs, 1);
+}
+
+#[sqlx::test]
+async fn saved_definitions_are_capped(pool: PgPool) {
+    let api = Api::new(pool, "/reports/cross").await;
+    let pair = pair(&api, "active", "wf05_report").await;
+    let def = json!({"template_key": "rfq_vs_po", "pair_id": pair, "saved": true,
+                     "params": {"date_from": "2026-11-01", "date_to": "2026-11-07"}});
+    for _ in 0..10 {
+        let (s, _) = api
+            .call(Method::POST, "/definitions", Some(def.clone()), &api.owner)
+            .await;
+        assert_eq!(s, StatusCode::CREATED);
+    }
+    let (s, res) = api
+        .call(Method::POST, "/definitions", Some(def), &api.owner)
+        .await;
+    assert_eq!(s, StatusCode::UNPROCESSABLE_ENTITY);
+    assert!(res["errors"]["saved"].is_array(), "{res}");
+}

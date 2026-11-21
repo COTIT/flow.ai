@@ -117,16 +117,24 @@ pub async fn create(
     let (Some(source), Some(target)) = (source, target) else {
         return Err(AppError::Internal("validated input incomplete".into()));
     };
-    repo::insert(&state.db, ws, source, target, &config, user)
-        .await
-        .map_err(|e| {
-            AppError::unique(
-                e,
-                "integration_pairs_key",
-                "source_connection_id",
-                "A pair for these connections already exists.",
-            )
-        })
+    repo::insert(
+        &state.db,
+        ws,
+        &input.workflow_key,
+        source,
+        target,
+        &config,
+        user,
+    )
+    .await
+    .map_err(|e| {
+        AppError::unique(
+            e,
+            "integration_pairs_key",
+            "source_connection_id",
+            "A pair for these connections already exists.",
+        )
+    })
 }
 
 /// Patch the config (merged into the stored one).
@@ -176,12 +184,15 @@ pub async fn activate(state: &AppState, ws: Uuid, id: &str) -> Result<PairRow, A
             });
         }
     }
-    crate::workflows::wf01_purchase::activation::check(
-        &connections::service::ctx(state),
-        &mut tx,
-        &pair,
-    )
-    .await?;
+    // A report pair (WF-05) only reads: WF-01's Odoo approval controls don't apply.
+    if pair.workflow_key == "wf01_purchase" {
+        crate::workflows::wf01_purchase::activation::check(
+            &connections::service::ctx(state),
+            &mut tx,
+            &pair,
+        )
+        .await?;
+    }
     repo::set_status(&mut *tx, ws, id, "active", None).await?;
     let pair = repo::find(&mut *tx, ws, id)
         .await?
@@ -203,4 +214,40 @@ pub async fn pause(state: &AppState, ws: Uuid, id: &str) -> Result<PairRow, AppE
         .ok_or(AppError::NotFound)?;
     tx.commit().await?;
     Ok(pair)
+}
+
+/// Only `so_external_id_template` exists (contracts §11.9).
+const SO_RULE: &str = "so_external_id_template";
+
+/// A WF-05 pair's join rule; 404 for another workspace's pair, a non-report pair or rule.
+pub async fn join_rule(
+    state: &AppState,
+    ws: Uuid,
+    id: &str,
+    rule: &str,
+) -> Result<Option<String>, AppError> {
+    let id = parse(id)?;
+    if rule != SO_RULE {
+        return Err(AppError::NotFound);
+    }
+    repo::join_template(&state.db, ws, id)
+        .await?
+        .ok_or(AppError::NotFound)
+}
+
+/// Save (insert or replace) a WF-05 pair's join rule.
+pub async fn save_join_rule(
+    state: &AppState,
+    ws: Uuid,
+    id: &str,
+    rule: &str,
+    template: &str,
+) -> Result<String, AppError> {
+    let id = parse(id)?;
+    if rule != SO_RULE {
+        return Err(AppError::NotFound);
+    }
+    repo::save_join_template(&state.db, ws, id, template)
+        .await?
+        .ok_or(AppError::NotFound)
 }

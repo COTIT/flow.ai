@@ -23,6 +23,8 @@ use crate::{
 
 const STATES: [&str; 3] = ["matched", "unmatched", "ambiguous"];
 const MAX_PAGE: i64 = 200;
+/// Saved definitions per member (each one queues a read per email slot).
+const MAX_SAVED: i64 = 10;
 
 fn parse(id: &str) -> Result<Uuid, AppError> {
     Uuid::parse_str(id).map_err(|_| AppError::NotFound)
@@ -36,6 +38,19 @@ pub async fn queue_run(
     definition: Option<Uuid>,
     input: &RunInput,
 ) -> Result<Uuid, AppError> {
+    // One open run per pair, template and dates: a repeat (Verzo, a mail slot) gets that one.
+    if let Some(open) = repo::open_run(
+        &mut *conn,
+        ws,
+        input.pair_id,
+        &input.template_key,
+        input.range.from,
+        input.range.to,
+    )
+    .await?
+    {
+        return Ok(open);
+    }
     let tz = zone(&mut *conn, ws).await?;
     let id = repo::insert_run(
         conn,
@@ -147,6 +162,12 @@ pub async fn create_definition(
     let ws = access.workspace_id;
     if !repo::pair_ok(&state.db, ws, input.pair_id).await? {
         return Err(AppError::NotFound);
+    }
+    if input.saved && repo::saved_count(&state.db, ws, access.user_id).await? >= MAX_SAVED {
+        return Err(AppError::field(
+            "saved",
+            format!("You can keep at most {MAX_SAVED} saved reports."),
+        ));
     }
     let params = json!({
         "date_from": input.range.from.to_string(),

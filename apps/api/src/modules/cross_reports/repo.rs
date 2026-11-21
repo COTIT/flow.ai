@@ -157,23 +157,26 @@ pub async fn rows(
     )
     .fetch_all(db)
     .await?;
-    Ok(found
+    found
         .into_iter()
-        .map(|r| RowOut {
-            left: LeftRef {
-                record_id: r.left_id,
-                kind: r.kind,
-                ext_id: r.ext_id,
-                label: r.label,
-                doc_date: r.doc_date,
-                event_at: r.event_at,
-            },
-            right: serde_json::from_value::<Vec<RightRef>>(r.right).unwrap_or_default(),
-            match_state: r.match_state,
-            currency_ref: r.currency_ref,
-            amount: r.amount,
+        .map(|r| {
+            Ok(RowOut {
+                left: LeftRef {
+                    record_id: r.left_id,
+                    kind: r.kind,
+                    ext_id: r.ext_id,
+                    label: r.label,
+                    doc_date: r.doc_date,
+                    event_at: r.event_at,
+                },
+                right: serde_json::from_value::<Vec<RightRef>>(r.right)
+                    .map_err(|e| sqlx::Error::Decode(Box::new(e)))?,
+                match_state: r.match_state,
+                currency_ref: r.currency_ref,
+                amount: r.amount,
+            })
         })
-        .collect())
+        .collect()
 }
 
 /// A definition.
@@ -292,5 +295,45 @@ pub async fn latest(
         definition,
     )
     .fetch_optional(db)
+    .await
+}
+
+/// A queued or running run of the same pair, template and dates, if any.
+pub async fn open_run(
+    db: impl PgExecutor<'_>,
+    ws: Uuid,
+    pair: Uuid,
+    template: &str,
+    from: NaiveDate,
+    to: NaiveDate,
+) -> Result<Option<Uuid>, sqlx::Error> {
+    sqlx::query_scalar!(
+        "SELECT id FROM report_runs
+         WHERE workspace_id = $1 AND pair_id = $2 AND template_key = $3 AND date_from = $4
+           AND date_to = $5 AND status IN ('queued', 'running')
+         ORDER BY created_at DESC LIMIT 1",
+        ws,
+        pair,
+        template,
+        from,
+        to,
+    )
+    .fetch_optional(db)
+    .await
+}
+
+/// `user`'s saved definitions in this workspace.
+pub async fn saved_count(
+    db: impl PgExecutor<'_>,
+    ws: Uuid,
+    user: Uuid,
+) -> Result<i64, sqlx::Error> {
+    sqlx::query_scalar!(
+        r#"SELECT count(*) AS "n!" FROM report_definitions
+           WHERE workspace_id = $1 AND created_by = $2 AND saved"#,
+        ws,
+        user,
+    )
+    .fetch_one(db)
     .await
 }

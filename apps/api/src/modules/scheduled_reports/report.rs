@@ -87,8 +87,11 @@ pub async fn build(
         "overdue_invoices" => overdue(db, ws).await?,
         "cross_erp_exceptions" => {
             let text = cross_reports::alert_text(db, ws, due.user_id).await?;
-            // Each slot also refreshes the saved runs for the next mail.
-            cross_reports::queue_saved(db, ws, due.user_id).await?;
+            // Each slot also refreshes the saved runs for the next mail; a failure here must
+            // not lose this mail.
+            if let Err(e) = cross_reports::queue_saved(db, ws, due.user_id).await {
+                tracing::warn!(error = %e, schedule = %due.id, "cross report refresh not queued");
+            }
             text
         }
         _ => stock(db, ws).await?,
