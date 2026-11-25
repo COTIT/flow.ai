@@ -97,6 +97,8 @@ pub async fn render(
 struct Data {
     invoice: InvoiceRow,
     lines: Vec<ItemRow>,
+    /// Display figures of `lines`, same order (SQL).
+    figures: Vec<repo::ItemFigures>,
     summary: engine::Summary,
     currency: repo::CurrencyPrint,
     nl: bool,
@@ -148,17 +150,24 @@ impl Data {
                 .into_iter()
                 .max_by_key(|c| c.default_contact);
         let product_ids: Vec<Uuid> = lines.iter().filter_map(|l| l.product_id).collect();
-        let products = products::repo::find_many(&state.db, workspace_id, &product_ids)
-            .await?
-            .into_iter()
-            .map(|p| (p.id, p))
+        let products: HashMap<Uuid, ProductRow> =
+            products::repo::find_many(&state.db, workspace_id, &product_ids)
+                .await?
+                .into_iter()
+                .map(|p| (p.id, p))
+                .collect();
+        let gross: Vec<Option<Decimal>> = lines
+            .iter()
+            .map(|l| Some(products.get(&l.product_id?)?.gross_price))
             .collect();
+        let figures = repo::item_figures(&state.db, &lines, &[], &gross).await?;
         let payment_link = send::payment_token(state, workspace_id, &invoice)
             .map(|t| send::payment_link(state, &t));
         Ok(Self {
             payment_link,
             invoice,
             lines,
+            figures,
             summary,
             currency,
             nl: language.as_deref() == Some("nl"),
@@ -670,7 +679,7 @@ async fn custom(
     let count = columns.len();
     let mut rows = Vec::with_capacity(d.lines.len());
     let mut short_rows = Vec::with_capacity(d.lines.len());
-    for line in &d.lines {
+    for (line, fig) in d.lines.iter().zip(&d.figures) {
         let product = line.product_id.and_then(|p| d.products.get(&p));
         let mut cells = Vec::with_capacity(count);
         let mut short = String::new();
@@ -688,7 +697,7 @@ async fn custom(
                 .collect();
             let mut html = String::new();
             for (j, key) in keys.iter().enumerate() {
-                let value = field_value(d, &t.domain, line, product, key);
+                let value = field_value(d, &t.domain, line, fig, product, key);
                 match *key {
                     "product.short_description" => {
                         if let FieldValue::Html(h) = &value {
@@ -855,43 +864,27 @@ fn field_value(
     d: &Data,
     domain: &str,
     l: &ItemRow,
+    f: &repo::ItemFigures,
     p: Option<&ProductRow>,
     key: &str,
 ) -> FieldValue {
     let Some(kind) = fields::kind(domain, key) else {
         return FieldValue::None;
     };
-    let hundred = Decimal::ONE_HUNDRED;
-    let mul = |a: Decimal, b: Decimal| a.checked_mul(b).unwrap_or_default();
-    let vat_calc = Decimal::ONE
-        .checked_add(l.vat.checked_div(hundred).unwrap_or_default())
-        .unwrap_or_default();
-    let sum = mul(l.quantity, l.price);
-    let discount = mul(
-        sum,
-        l.discount_percentage
-            .checked_div(hundred)
-            .unwrap_or_default(),
-    );
-    let total = sum.checked_sub(discount).unwrap_or_default();
     let text = |v: Option<&str>| v.unwrap_or_default().to_owned();
     let gross = p.map(|p| p.gross_price).unwrap_or_default();
     let number: Option<Decimal> = match key {
         "quantity" => Some(l.quantity),
         "price" => Some(l.price),
-        "price_incl" => Some(mul(l.price, vat_calc)),
+        "price_incl" => Some(f.price_incl),
         "gross_price" => Some(gross),
-        "gross_price_incl_vat" => Some(mul(gross, vat_calc)),
+        "gross_price_incl_vat" => Some(f.gross_incl),
         "vat" => Some(l.vat),
-        "vat_amount" => Some(mul(total, vat_calc).checked_sub(total).unwrap_or_default()),
+        "vat_amount" => Some(f.vat_amount),
         "discount_percentage" => Some(l.discount_percentage),
-        "discount_amount" => Some(discount),
-        "subtotal" => Some(total),
-        "total" => Some(
-            total
-                .checked_add(mul(total, vat_calc).checked_sub(total).unwrap_or_default())
-                .unwrap_or_default(),
-        ),
+        "discount_amount" => Some(f.discount),
+        "subtotal" => Some(f.total),
+        "total" => Some(f.total_incl),
         "product.weight" => p.and_then(|p| p.weight),
         _ => None,
     };
@@ -1106,34 +1099,25 @@ async fn legacy(state: &AppState, workspace_id: Uuid, d: &Data) -> Result<String
     let items = d
         .lines
         .iter()
-        .map(|l| {
-            let sum = l.quantity.checked_mul(l.price).unwrap_or_default();
-            let discount = sum
-                .checked_mul(
-                    l.discount_percentage
-                        .checked_div(Decimal::ONE_HUNDRED)
-                        .unwrap_or_default(),
+        .zip(&d.figures)
+        .map(|(l, f)| LegacyItem {
+            title: l.title.clone(),
+            description: l.description.clone().filter(|s| !s.is_empty()),
+            quantity: crate::money::format_decimals(
+                Some(l.quantity),
+                2,
+                true,
+                crate::money::Zero::Falsy,
+            ),
+            price: d.money(l.price),
+            vat: format!("{} %", number_format(l.vat, d.dp())),
+            discount: (l.discount_percentage > Decimal::ZERO).then(|| {
+                (
+                    format!("{} %", number_format(l.discount_percentage, d.dp())),
+                    d.money(f.discount),
                 )
-                .unwrap_or_default();
-            LegacyItem {
-                title: l.title.clone(),
-                description: l.description.clone().filter(|s| !s.is_empty()),
-                quantity: crate::money::format_decimals(
-                    Some(l.quantity),
-                    2,
-                    true,
-                    crate::money::Zero::Falsy,
-                ),
-                price: d.money(l.price),
-                vat: format!("{} %", number_format(l.vat, d.dp())),
-                discount: (l.discount_percentage > Decimal::ZERO).then(|| {
-                    (
-                        format!("{} %", number_format(l.discount_percentage, d.dp())),
-                        d.money(discount),
-                    )
-                }),
-                total: d.money(sum),
-            }
+            }),
+            total: d.money(f.sum),
         })
         .collect();
     let view = LegacyView {
