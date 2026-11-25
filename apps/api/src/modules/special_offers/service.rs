@@ -11,12 +11,9 @@ use crate::{
     AppState,
     error::AppError,
     http::json::{Rules, human},
-    modules::{
-        products::pricing::Offer,
-        special_offers::{
-            dto::{OfferPatch, TYPES},
-            repo::{self, ListFilter, OfferFields, OfferRow},
-        },
+    modules::special_offers::{
+        dto::{OfferPatch, TYPES},
+        repo::{self, ListFilter, OfferFields, OfferRow},
     },
 };
 
@@ -38,19 +35,6 @@ pub fn active(rows: &[OfferRow], today: NaiveDate) -> Option<&OfferRow> {
         o.always_active
             || matches!((o.from_date, o.to_date), (Some(f), Some(t)) if f <= today && today <= t)
     })
-}
-
-/// The pricing view of an offer.
-pub fn pricing(o: &OfferRow) -> Offer<'_> {
-    Offer {
-        kind: &o.kind,
-        value: o.value,
-        base_price: o.base_price,
-        rule: o.discount_rule_type.as_deref(),
-        discount_value: o.discount_value,
-        discount_type: o.discount_type.as_deref(),
-        condition_quantity: o.condition_quantity,
-    }
 }
 
 /// Page of rows and the total; on the product route the product must be live.

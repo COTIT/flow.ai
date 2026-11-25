@@ -725,3 +725,49 @@ pub async fn sales_summary(
     .fetch_all(db)
     .await
 }
+
+/// One `price_lines` row in minor units (`money_minor`); None past bigint.
+pub struct MinorLine {
+    pub n: i32,
+    pub excl: Option<i64>,
+    pub line_vat: Option<i64>,
+    pub rate: Decimal,
+    pub rate_first: i32,
+    pub rate_base: Option<i64>,
+    pub rate_vat: Option<i64>,
+    pub excl_total: Option<i64>,
+    pub vat_total: Option<i64>,
+    pub total: Option<i64>,
+    pub overflow_at: Option<i32>,
+}
+
+/// Price order lines in Postgres (`price_lines`) and return minor units at `dp`.
+pub async fn price_lines_minor(
+    db: impl PgExecutor<'_>,
+    dp: u32,
+    lines: &[crate::modules::pricing::engine::Line],
+) -> Result<Vec<MinorLine>, sqlx::Error> {
+    let col = |f: fn(&crate::modules::pricing::engine::Line) -> Decimal| {
+        lines.iter().map(f).collect::<Vec<_>>()
+    };
+    let no_purchase: Vec<Option<Decimal>> = vec![None; lines.len()];
+    sqlx::query_as!(
+        MinorLine,
+        r#"SELECT n AS "n!", money_minor(excl, $1) AS excl,
+                  money_minor(line_vat, $1) AS line_vat, rate AS "rate!",
+                  rate_first AS "rate_first!", money_minor(rate_base, $1) AS rate_base,
+                  money_minor(rate_vat, $1) AS rate_vat, money_minor(excl_total, $1) AS excl_total,
+                  money_minor(vat_total, $1) AS vat_total, money_minor(total, $1) AS total,
+                  overflow_at
+           FROM price_lines($1, $2, $3, $4, $5, $6, $7) ORDER BY n"#,
+        dp as i32,
+        &col(|l| l.quantity),
+        &col(|l| l.price),
+        &col(|l| l.vat),
+        &col(|l| l.discount),
+        &no_purchase as &[Option<Decimal>],
+        &vec![false; lines.len()],
+    )
+    .fetch_all(db)
+    .await
+}

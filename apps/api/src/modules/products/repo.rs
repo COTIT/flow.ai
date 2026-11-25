@@ -957,3 +957,151 @@ pub async fn has_purchase_units(
     .fetch_one(&mut *conn)
     .await
 }
+
+/// `product_price_normalise` result: `bad` names the field out of range.
+pub struct Normalised {
+    pub price: Option<Decimal>,
+    pub impact: Option<Decimal>,
+    pub bad: Option<String>,
+}
+
+/// Price ↔ markup against `gross` in Postgres (`product_price_normalise`).
+pub async fn normalise(
+    db: impl PgExecutor<'_>,
+    gross: Option<Decimal>,
+    price: Option<Decimal>,
+    impact: Option<Decimal>,
+    impact_first: bool,
+) -> Result<Normalised, sqlx::Error> {
+    sqlx::query_as!(
+        Normalised,
+        // Out-of-range values may not fit `Decimal`; `bad` alone carries the outcome then.
+        r#"SELECT CASE WHEN bad IS NULL THEN price END AS "price?",
+                  CASE WHEN bad IS NULL THEN impact END AS "impact?", bad
+           FROM product_price_normalise($1, $2, $3, $4)"#,
+        gross,
+        price,
+        impact,
+        impact_first,
+    )
+    .fetch_one(db)
+    .await
+}
+
+/// `product_prices` inputs, one entry per product in every column. Offer columns are None
+/// without an active offer; `discount` is the best live internal supplier discount.
+#[derive(Default)]
+pub struct PriceColumns {
+    pub ids: Vec<Uuid>,
+    pub net: Vec<Decimal>,
+    pub gross: Vec<Decimal>,
+    pub impact: Vec<Option<Decimal>>,
+    pub excluded: Vec<bool>,
+    pub vat: Vec<Decimal>,
+    pub kind: Vec<Option<String>>,
+    pub value: Vec<Option<Decimal>>,
+    pub base_price: Vec<Option<Decimal>>,
+    pub rule: Vec<Option<String>>,
+    pub discount_value: Vec<Option<Decimal>>,
+    pub discount_type: Vec<Option<String>>,
+    pub condition_quantity: Vec<Option<i32>>,
+    pub impact_on_wholesale: Vec<Option<Decimal>>,
+    pub wholesale: Vec<Option<Decimal>>,
+    pub supplier_wholesale: Vec<Option<Decimal>>,
+    pub discount: Vec<Option<Decimal>>,
+}
+
+/// One product's prices from Postgres, rounded for display (excl 4 dp, incl 2 dp).
+pub struct PriceRow {
+    pub id: Uuid,
+    pub consumer: Option<Decimal>,
+    pub consumer_incl: Option<Decimal>,
+    pub original: Option<Decimal>,
+    pub original_incl: Option<Decimal>,
+    pub business: Option<Decimal>,
+    pub business_incl: Option<Decimal>,
+    pub uncorrected: Option<Decimal>,
+    pub uncorrected_incl: Option<Decimal>,
+    pub gross_incl: Option<Decimal>,
+    /// Laravel buildPurchasePrice, unrounded (a stored column or gross less the discount).
+    pub purchase: Option<Decimal>,
+    /// Gross less a non-zero discount at 4 dp; None without one.
+    pub from_discount: Option<Decimal>,
+}
+
+/// Every product's prices in one query (`product_prices`, `product_purchase_price`).
+pub async fn prices(
+    db: impl PgExecutor<'_>,
+    c: &PriceColumns,
+    bands: &[super::pricing::Band],
+    from_gross: bool,
+) -> Result<Vec<PriceRow>, sqlx::Error> {
+    let band = |f: fn(&super::pricing::Band) -> Option<Decimal>| -> Vec<Option<Decimal>> {
+        bands.iter().map(f).collect()
+    };
+    sqlx::query_as!(
+        PriceRow,
+        r#"SELECT u.id AS "id!", x.consumer, x.consumer_incl, x.original, x.original_incl,
+                  x.business, x.business_incl, x.uncorrected, x.uncorrected_incl,
+                  money_fits(round(price_incl(u.gross, u.vat), 2)) AS gross_incl,
+                  money_fits(product_purchase_price(u.iw, u.w, u.sw, u.disc, u.gross))
+                      AS purchase,
+                  CASE WHEN u.disc <> 0
+                       THEN money_fits(round(price_discounted(u.gross, u.disc), 4)) END
+                      AS from_discount
+           FROM unnest($1::uuid[], $2::numeric[], $3::numeric[], $4::numeric[], $5::bool[],
+                       $6::numeric[], $7::text[], $8::numeric[], $9::numeric[], $10::text[],
+                       $11::numeric[], $12::text[], $13::int4[], $14::numeric[],
+                       $15::numeric[], $16::numeric[], $17::numeric[])
+                AS u(id, net, gross, impact, excluded, vat, kind, val, base_price, rule, dv,
+                     dt, cq, iw, w, sw, disc)
+           CROSS JOIN LATERAL product_prices(u.net, u.gross, u.impact, u.excluded, $18,
+                                             u.vat, $19, $20, $21, $22, u.kind, u.val,
+                                             u.base_price, u.rule, u.dv, u.dt, u.cq) x"#,
+        &c.ids,
+        &c.net,
+        &c.gross,
+        &c.impact as &[Option<Decimal>],
+        &c.excluded,
+        &c.vat,
+        &c.kind as &[Option<String>],
+        &c.value as &[Option<Decimal>],
+        &c.base_price as &[Option<Decimal>],
+        &c.rule as &[Option<String>],
+        &c.discount_value as &[Option<Decimal>],
+        &c.discount_type as &[Option<String>],
+        &c.condition_quantity as &[Option<i32>],
+        &c.impact_on_wholesale as &[Option<Decimal>],
+        &c.wholesale as &[Option<Decimal>],
+        &c.supplier_wholesale as &[Option<Decimal>],
+        &c.discount as &[Option<Decimal>],
+        from_gross,
+        &bands.iter().map(|b| b.value_from).collect::<Vec<_>>(),
+        &bands.iter().map(|b| b.value_to).collect::<Vec<_>>(),
+        &band(|b| b.round_on) as &[Option<Decimal>],
+        &band(|b| b.remove_amount) as &[Option<Decimal>],
+    )
+    .fetch_all(db)
+    .await
+}
+
+/// Laravel buildPurchasePrice per product id in one query (`product_purchase_price`).
+pub async fn purchase_prices(
+    db: impl PgExecutor<'_>,
+    c: &PriceColumns,
+) -> Result<Vec<(Uuid, Option<Decimal>)>, sqlx::Error> {
+    let rows = sqlx::query!(
+        r#"SELECT u.id AS "id!", product_purchase_price(u.iw, u.w, u.sw, u.disc, u.gross) AS p
+           FROM unnest($1::uuid[], $2::numeric[], $3::numeric[], $4::numeric[],
+                       $5::numeric[], $6::numeric[]) AS u(id, gross, iw, w, sw, disc)"#,
+        &c.ids,
+        &c.gross,
+        &c.impact_on_wholesale as &[Option<Decimal>],
+        &c.wholesale as &[Option<Decimal>],
+        &c.supplier_wholesale as &[Option<Decimal>],
+        &c.discount as &[Option<Decimal>],
+    )
+    .fetch_all(db)
+    .await?;
+    Ok(rows.into_iter().map(|r| (r.id, r.p)).collect())
+}
