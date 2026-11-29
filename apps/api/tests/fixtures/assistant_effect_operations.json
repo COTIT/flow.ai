@@ -163,6 +163,7 @@
     "relations_create",
     "relations_delete",
     "relations_update",
+    "reports_cross_definitions_create",
     "sales_groups_create",
     "sales_groups_delete",
     "sales_groups_update",
