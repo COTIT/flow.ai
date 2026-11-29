@@ -1,0 +1,78 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT rc.status, rc.read_run_id, p.source_connection_id AS connection_id,\n                  po.ext_id AS \"po_ext_id?\", po.source_modified_at AS \"po_modified_at?\"\n           FROM review_cases rc\n           JOIN integration_pairs p ON p.workspace_id = rc.workspace_id AND p.id = rc.pair_id\n           LEFT JOIN ext_records po ON po.workspace_id = rc.workspace_id AND po.read_run_id = $3\n                AND po.kind = 'purchase_order'\n           WHERE rc.workspace_id = $1 AND rc.id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "review_cases",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "read_run_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "review_cases",
+            "name": "read_run_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "connection_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "integration_pairs",
+            "name": "source_connection_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "po_ext_id?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ext_records",
+            "name": "ext_id"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "po_modified_at?",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "ext_records",
+            "name": "source_modified_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "7324dcb6c2077a6ff569e65c08cfbd33dd9ff7d8eba4e7776b367d458db4826f"
+}

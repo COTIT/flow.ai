@@ -53,6 +53,14 @@ pub fn check_config(config: &Map<String, Value>, r: &mut Rules) -> Value {
                 "The default locations must map subsidiary ids to location ids.",
             );
             out.insert(key.clone(), value.clone());
+        } else if key == "triad_owner" {
+            // D-21: which system holds PO, receipts and bills (WF-02).
+            r.check(
+                &field,
+                matches!(value.as_str(), Some("odoo" | "netsuite")),
+                "The triad owner must be odoo or netsuite.",
+            );
+            out.insert(key.clone(), value.clone());
         } else {
             r.add(&field, format!("The config.{key} field is not allowed."));
         }
@@ -120,7 +128,7 @@ pub struct PairInput {
 
 /// Shape-checked pair input.
 pub struct Input {
-    /// `wf01_purchase` (default) or `wf05_report`; used on create only.
+    /// `wf01_purchase` (default), `wf05_report` or `wf02_match`; used on create only.
     pub workflow_key: String,
     pub source: Option<String>,
     pub target: Option<String>,
@@ -134,7 +142,7 @@ impl Validate for PairInput {
         if let Some(k) = &self.workflow_key {
             r.check(
                 "workflow_key",
-                k == "wf01_purchase" || k == "wf05_report",
+                matches!(k.as_str(), "wf01_purchase" | "wf05_report" | "wf02_match"),
                 "The selected workflow key is invalid.",
             );
         }

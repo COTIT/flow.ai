@@ -21,3 +21,4 @@ A gate passes only when its live test runs green against a real sandbox and its 
 | L4 | Approval routing (mandatory) | `live_l4_netsuite_approval_routing` | open | — | — |
 | L5 | M2M token + permissions on a least-privilege role | `live_l5_netsuite_m2m_least_privilege` | open | — | — |
 | L6 | Currency/vendor restrictions | `live_l6_netsuite_currency_vendor_restriction` | open | — | — |
+| L11 | Odoo least-privilege read bot reads the WF-02..06 models (PLAN-WF02-07 §9). UNVERIFIED for WF-02 (B2.1): `purchase_method` read through `product.product` (Q1); a receipt or bill bumps `purchase.order.write_date` (Q6) | `live_l11_odoo_ops_reads` | open | — | — |

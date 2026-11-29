@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH moved AS (\n               UPDATE review_cases rc SET status = 'superseded', read_run_id = $4, updated_at = now()\n               WHERE rc.workspace_id = $1 AND rc.pair_id = $2 AND rc.workflow_key = 'wf02_match'\n                 AND rc.status IN ('open', 'awaiting_correction')\n                 AND rc.subject_ref IN (\n                     SELECT ml.po_line_ref FROM match_lines ml\n                     JOIN match_runs mr ON mr.workspace_id = ml.workspace_id AND mr.id = ml.run_id\n                     WHERE mr.workspace_id = $1 AND mr.pair_id = $2 AND mr.po_ref = $5)\n                 AND rc.subject_ref NOT IN (\n                     SELECT po_line_ref FROM match_lines WHERE workspace_id = $1 AND run_id = $3)\n               RETURNING rc.id)\n           INSERT INTO review_case_decisions (workspace_id, case_id, decision, actor_kind)\n           SELECT $1, id, 'supersede', 'system' FROM moved",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "874f5c2066f84e97a87fbebd4878ad4e3e9d5a9e8a3f19e7394f390fc890917d"
+}

@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO match_tolerances (workspace_id, pair_id, currency_ref, qty_pct, qty_abs, amount_pct,\n             amount_abs_minor)\n         SELECT $1, $2, u.c, u.qp::numeric, u.qa::numeric, u.ap::numeric, u.am\n         FROM unnest($3::text[], $4::text[], $5::text[], $6::text[], $7::bigint[]) AS u (c, qp, qa, ap, am)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "Int8Array"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "6e34a8edc8539026947c84127dc5ffc7b59bfeb74622ab2bbfb7e40c92b0b0fe"
+}
