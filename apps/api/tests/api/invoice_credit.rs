@@ -172,6 +172,28 @@ async fn a_return_amount_sets_the_refund_and_drops_the_discount(pool: PgPool) {
     assert_eq!(line["discount_percentage"], "0.00");
 }
 
+/// A refund that doesn't divide evenly stores its excl unit price at 8 decimals, rounded half
+/// away from zero in SQL: 10.01 / 1.21 / 2 = 4.136363636… → 4.13636364.
+#[sqlx::test]
+async fn a_return_amount_unit_price_rounds_at_eight_decimals(pool: PgPool) {
+    let f = setup(pool).await;
+    let src = paid(&f).await;
+    let chair = lines(&f, &src).await[0].0.clone();
+    let id = credited(
+        &f,
+        &src,
+        json!({ "items": [{ "id": chair, "credit_amount": 2, "return_amount": "10.01" }] }),
+    )
+    .await;
+    let price: String =
+        sqlx::query_scalar("SELECT price::text FROM items WHERE invoice_id = $1::uuid")
+            .bind(&id)
+            .fetch_one(&f.api.pool)
+            .await
+            .unwrap();
+    assert_eq!(price, "4.13636364");
+}
+
 #[sqlx::test]
 async fn credit_all_takes_what_is_left_and_cancels_an_unpaid_source(pool: PgPool) {
     let f = setup(pool).await;

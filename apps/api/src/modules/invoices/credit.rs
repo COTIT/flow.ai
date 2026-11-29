@@ -3,7 +3,7 @@
 //! invoice row first (credits of one invoice queue, so they can't take the same quantity
 //! twice), then the new credit note. Stock and the number come when the credit note is sent.
 
-use rust_decimal::{Decimal, RoundingStrategy};
+use rust_decimal::Decimal;
 use serde_json::Value;
 use uuid::Uuid;
 
@@ -221,6 +221,29 @@ async fn credit_lines<'a>(
         }
     }
     errors.into_result()?;
+    // Refund unit prices of every selection, in one query (`money_refund_unit`).
+    let units = if input.credit_all {
+        Vec::new()
+    } else {
+        let vat = |id| {
+            lines
+                .iter()
+                .find(|l| l.id == id)
+                .map_or(Decimal::ZERO, |l| l.vat)
+        };
+        let (rets, vats, qs): (Vec<_>, Vec<_>, Vec<_>) = input
+            .items
+            .iter()
+            .map(|s| {
+                (
+                    s.return_amount.unwrap_or_default(),
+                    vat(s.id),
+                    s.credit_amount.unwrap_or_default(),
+                )
+            })
+            .collect();
+        repo::refund_units(&mut *conn, &rets, &vats, &qs).await?
+    };
     let mut taken = Vec::new();
     for l in lines {
         let left = l.quantity - l.credit_amount;
@@ -228,18 +251,21 @@ async fn credit_lines<'a>(
             (left, l.price, l.discount_percentage)
         } else {
             // Laravel took the first selection of a line.
-            let Some(quantity) = input
+            let Some((n, quantity)) = input
                 .items
                 .iter()
-                .find(|s| s.id == l.id)
-                .and_then(|s: &CreditLine| s.credit_amount.map(|q| (q, s.return_amount)))
+                .enumerate()
+                .find(|(_, s)| s.id == l.id)
+                .and_then(|(n, s): (usize, &CreditLine)| {
+                    s.credit_amount.map(|q| (n, (q, s.return_amount)))
+                })
             else {
                 continue;
             };
             match quantity {
                 (q, Some(ret)) if !ret.is_zero() && q > Decimal::ZERO => (
                     q,
-                    unit_price(ret, l.vat, q).ok_or_else(out_of_range)?,
+                    units.get(n).copied().flatten().ok_or_else(out_of_range)?,
                     Decimal::ZERO,
                 ),
                 (q, _) => (q, l.price, l.discount_percentage),
@@ -293,16 +319,6 @@ async fn paid_for(
         .collect()
 }
 
-/// Excl. VAT unit price of a refund `ret` (incl. VAT) over `quantity`, at the column's 8
-/// decimals.
-fn unit_price(ret: Decimal, vat: Decimal, quantity: Decimal) -> Option<Decimal> {
-    let hundred = Decimal::ONE_HUNDRED;
-    ret.checked_mul(hundred)?
-        .checked_div(hundred + vat)?
-        .checked_div(quantity)
-        .map(|v| v.round_dp_with_strategy(8, RoundingStrategy::MidpointAwayFromZero))
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -342,16 +358,5 @@ mod tests {
         assert_eq!(cap(1, "3", 2).await, d("0.46"));
         assert_eq!(cap(1, "3", 3).await, d("0.454"));
         assert_eq!(cap(2, "2", 2).await, d("21.78"));
-    }
-
-    #[test]
-    fn refunds_turn_into_excl_unit_prices() {
-        assert_eq!(unit_price(d("12.10"), d("21"), d("2")), Some(d("5")));
-        assert_eq!(
-            unit_price(d("10"), d("21"), d("3")),
-            Some(d("2.75482094")),
-            "8 decimals, half away from zero"
-        );
-        assert_eq!(unit_price(d("1"), d("0"), Decimal::ZERO), None);
     }
 }

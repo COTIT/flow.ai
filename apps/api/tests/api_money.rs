@@ -55,6 +55,8 @@ mod inventory_valuation;
 mod invoice_actions;
 #[path = "api/invoice_credit.rs"]
 mod invoice_credit;
+#[path = "api/invoice_figures.rs"]
+mod invoice_figures;
 #[path = "api/invoice_gateway.rs"]
 mod invoice_gateway;
 #[path = "api/invoice_money.rs"]
@@ -85,6 +87,8 @@ mod payments_stripe;
 mod period_close;
 #[path = "api/pricing_sql.rs"]
 mod pricing_sql;
+#[path = "api/product_prices.rs"]
+mod product_prices;
 #[path = "api/provider_observations.rs"]
 mod provider_observations;
 #[path = "api/purchasing.rs"]

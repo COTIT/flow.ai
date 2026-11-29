@@ -20,7 +20,7 @@ use crate::{
         product_images::service as product_images,
         products::{
             dto::{BAD_CURRENCY, Fields, PHYSICAL, SET_TYPES, bad_id},
-            pricing::{Priority, normalise, out_of_range},
+            pricing::{Priority, normalise},
             repo::{self, ListFilter, PriceChange, ProductRow},
             resource::{self, Embeds},
         },
@@ -178,12 +178,13 @@ pub(crate) async fn create_in(
     // Default variant (Laravel ProductCreated): its saving hook normalises the product price
     // against itself, so the price rounds to cents and `original_price` keeps the raw one.
     let (variant_price, variant_impact) = normalise(
+        &mut **conn,
         Some(row.price),
         Some(row.price),
         row.impact_on_price,
         Priority::Price,
     )
-    .map_err(out_of_range)?;
+    .await?;
     let variant_row = ProductRow {
         price: variant_price.unwrap_or(row.price),
         ..row.clone()
@@ -263,12 +264,13 @@ pub(crate) async fn update_in(
         // Inheriting variants (the default size made with the product) follow, priced as at
         // create.
         let (price, impact) = normalise(
+            &mut **conn,
             Some(row.price),
             Some(row.price),
             row.impact_on_price,
             Priority::Price,
         )
-        .map_err(out_of_range)?;
+        .await?;
         let price = price.unwrap_or(row.price);
         repo::sync_inheriting_variants(conn, workspace_id, id, price, row.price, impact).await?;
     }
@@ -458,7 +460,7 @@ pub(crate) async fn prepare_create(
     let mut row = blank(conn, workspace_id, f).await?;
     apply(&mut row, f);
     check(conn, workspace_id, &row, f).await?;
-    normalise_row(&mut row, Priority::Price)?;
+    normalise_row(conn, &mut row, Priority::Price).await?;
     Ok(row)
 }
 
@@ -484,7 +486,7 @@ pub(crate) async fn prepare_update(
         } else {
             Priority::Impact
         };
-        normalise_row(&mut row, priority)?;
+        normalise_row(conn, &mut row, priority).await?;
     }
     Ok(row)
 }
@@ -785,14 +787,19 @@ fn bundle_children<'a>(p: &ProductRow, f: &'a Fields) -> Option<&'a [(Uuid, Deci
 }
 
 /// Laravel's saving hook: with a gross price, price and markup follow each other.
-fn normalise_row(p: &mut ProductRow, priority: Priority) -> Result<(), AppError> {
+async fn normalise_row(
+    conn: &mut PgConnection,
+    p: &mut ProductRow,
+    priority: Priority,
+) -> Result<(), AppError> {
     let (price, impact) = normalise(
+        conn,
         Some(p.gross_price),
         Some(p.price),
         p.impact_on_price,
         priority,
     )
-    .map_err(out_of_range)?;
+    .await?;
     if let Some(price) = price {
         p.price = price;
     }
@@ -946,7 +953,7 @@ async fn embeds(
         .await?
         .into_iter()
         .collect();
-    e.bands = price_corrections::repo::bands(&state.db, workspace_id).await?;
+    let bands = price_corrections::repo::bands(&state.db, workspace_id).await?;
     // Lists price from today's offers; only the detail prints every offer.
     e.today = chrono::Utc::now().date_naive();
     let active_on = (!detail).then_some(e.today);
@@ -955,10 +962,43 @@ async fn embeds(
             e.offers.entry(product).or_default().push(o);
         }
     }
-    e.business_from_gross = settings::repo::section(&state.db, workspace_id, "product")
+    let from_gross = settings::repo::section(&state.db, workspace_id, "product")
         .await?
         .and_then(|s| s.get("disable_double_discount_for_business")?.as_bool())
         == Some(true);
+    let mut c = repo::PriceColumns::default();
+    for p in &all {
+        let offers = e.offers.get(&p.id).map_or(&[][..], Vec::as_slice);
+        let o = special_offers::service::active(offers, e.today);
+        c.ids.push(p.id);
+        c.net.push(p.price);
+        c.gross.push(p.gross_price);
+        c.impact.push(p.impact_on_price);
+        c.excluded.push(p.exclude_price_corrections);
+        c.vat.push(
+            p.vat_group_id
+                .and_then(|id| e.vat_groups.get(&id))
+                .map_or(Decimal::ZERO, |v| v.vat_amount),
+        );
+        c.kind.push(o.map(|o| o.kind.clone()));
+        c.value.push(o.map(|o| o.value));
+        c.base_price.push(o.and_then(|o| o.base_price));
+        c.rule.push(o.and_then(|o| o.discount_rule_type.clone()));
+        c.discount_value.push(o.and_then(|o| o.discount_value));
+        c.discount_type
+            .push(o.and_then(|o| o.discount_type.clone()));
+        c.condition_quantity
+            .push(o.and_then(|o| o.condition_quantity));
+        c.impact_on_wholesale.push(p.impact_on_wholesale_price);
+        c.wholesale.push(p.wholesale_price);
+        c.supplier_wholesale.push(p.supplier_wholesale_price);
+        c.discount.push(e.purchase_discounts.get(&p.id).copied());
+    }
+    e.prices = repo::prices(&state.db, &c, &bands, from_gross)
+        .await?
+        .into_iter()
+        .map(|r| (r.id, r))
+        .collect();
     for line in stock::lines(&state.db, workspace_id, &ids).await? {
         e.stocks.entry(line.product_id).or_default().push(line);
     }

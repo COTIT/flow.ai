@@ -1168,6 +1168,77 @@ pub async fn line_cents(
     .await
 }
 
+/// Display figures of one line (`invoice_item_figures`): exact, 0 where a figure leaves
+/// rust_decimal's range at the decimals it prints at.
+pub struct ItemFigures {
+    pub sum: Decimal,
+    pub discount: Decimal,
+    pub total: Decimal,
+    pub vat_amount: Decimal,
+    pub total_incl: Decimal,
+    pub price_incl: Decimal,
+    pub total_each_price_incl: Decimal,
+    pub discount_amount_incl: Decimal,
+    pub purchase_each: Decimal,
+    pub purchase_total: Decimal,
+    pub purchase_incl: Decimal,
+    pub marge_each: Decimal,
+    pub marge_total: Decimal,
+    /// None without a purchase price or a discounted price.
+    pub marge_percentage: Option<Decimal>,
+    pub gross_incl: Decimal,
+}
+
+/// Figures of `lines`, in their order, in one query. `product_pps` / `gross_ps`: each line's
+/// product purchase and gross price (shorter or None = 0).
+pub async fn item_figures(
+    db: impl PgExecutor<'_>,
+    lines: &[ItemRow],
+    product_pps: &[Option<Decimal>],
+    gross_ps: &[Option<Decimal>],
+) -> Result<Vec<ItemFigures>, sqlx::Error> {
+    let col = |f: fn(&ItemRow) -> Decimal| lines.iter().map(f).collect::<Vec<_>>();
+    sqlx::query_as!(
+        ItemFigures,
+        r#"SELECT sum AS "sum!", discount AS "discount!", total AS "total!",
+                  vat_amount AS "vat_amount!", total_incl AS "total_incl!",
+                  price_incl AS "price_incl!", total_each_price_incl AS "total_each_price_incl!",
+                  discount_amount_incl AS "discount_amount_incl!",
+                  purchase_each AS "purchase_each!", purchase_total AS "purchase_total!",
+                  purchase_incl AS "purchase_incl!", marge_each AS "marge_each!",
+                  marge_total AS "marge_total!", marge_percentage, gross_incl AS "gross_incl!"
+           FROM invoice_item_figures($1, $2, $3, $4, $5, $6, $7) ORDER BY n"#,
+        &col(|l| l.quantity),
+        &col(|l| l.price),
+        &col(|l| l.vat),
+        &col(|l| l.discount_percentage),
+        &col(|l| l.purchase_price),
+        product_pps as &[Option<Decimal>],
+        gross_ps as &[Option<Decimal>],
+    )
+    .fetch_all(db)
+    .await
+}
+
+/// Excl VAT unit price of each refund `(return incl VAT, VAT %, quantity)` at 8 decimals
+/// (`money_refund_unit`); None where it has no value.
+pub async fn refund_units(
+    db: impl PgExecutor<'_>,
+    rets: &[Decimal],
+    vats: &[Decimal],
+    qs: &[Decimal],
+) -> Result<Vec<Option<Decimal>>, sqlx::Error> {
+    sqlx::query_scalar!(
+        "SELECT money_refund_unit(r, v, q) FROM unnest($1::numeric[], $2::numeric[], $3::numeric[])
+             WITH ORDINALITY u(r, v, q, o) ORDER BY o",
+        rets,
+        vats,
+        qs,
+    )
+    .fetch_all(db)
+    .await
+}
+
 /// Bounded material header, lines and selected recipient; excludes tokens and private meta.
 pub(super) async fn approval_snapshot(
     db: impl PgExecutor<'_>,

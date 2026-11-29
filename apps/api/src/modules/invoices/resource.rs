@@ -1,8 +1,8 @@
 //! Invoice responses: Laravel InvoiceResource (detail), InvoiceIndexResource (list rows) and
 //! ItemResource (lines). Document totals come from `pricing::engine` (VAT per rate); the
-//! per-line display numbers follow Laravel HasItemPricing on exact decimals.
+//! per-line display numbers (Laravel HasItemPricing) from SQL `invoice_item_figures`.
 
-use std::{collections::HashMap, str::FromStr};
+use std::collections::HashMap;
 
 use rust_decimal::Decimal;
 use serde_json::{Value, json};
@@ -13,7 +13,7 @@ use crate::{
         invoice_payments::resource as payments,
         invoices::{
             actions::InvoiceAction,
-            repo::{InvoiceRow, ItemRow},
+            repo::{InvoiceRow, ItemFigures, ItemRow},
         },
         pricing::{
             dto::{MarginResource, SummaryResource},
@@ -63,7 +63,7 @@ pub fn read_summary(v: &Value) -> (Summary, usize, Option<u32>) {
     let num = |v: &Value, k: &str| {
         v.get(k)
             .and_then(Value::as_str)
-            .and_then(|s| Decimal::from_str(s).ok())
+            .and_then(|s| s.parse::<Decimal>().ok())
             .unwrap_or_default()
     };
     let vats = v
@@ -166,10 +166,12 @@ fn customer_ref(row: &InvoiceRow) -> Value {
         .unwrap_or_else(|| json!({ "ordered_by": null, "po_number": null, "reference": null }))
 }
 
-/// One invoice in detail (Laravel InvoiceResource). `summary`/`margin` come from `lines`.
+/// One invoice in detail (Laravel InvoiceResource). `summary`/`margin`/`figures` come from
+/// `lines`.
 pub fn detail(
     row: &InvoiceRow,
     lines: &[ItemRow],
+    figures: &[ItemFigures],
     summary: &Summary,
     margin: &Margin,
     e: &Embeds,
@@ -179,7 +181,11 @@ pub fn detail(
         .zip(&summary.lines)
         .filter(|(l, a)| discounted(l, a))
         .count();
-    let items: Vec<Value> = lines.iter().map(|l| item(l, e)).collect();
+    let items: Vec<Value> = lines
+        .iter()
+        .zip(figures)
+        .map(|(l, f)| item(l, f, e))
+        .collect();
     let balance = json!({ "open": php_number(open(row, summary.total)),
                           "paid": paid(row), "total": php_number(summary.total) });
     json!({
@@ -300,45 +306,9 @@ const PRODUCT_FIELDS: &[&str] = &[
     "total_available_stock",
 ];
 
-/// One line (Laravel ItemResource). Display numbers are exact until printed, as Laravel's
-/// floats were. Every op is checked; a figure that leaves Decimal's range prints 0 (stored
-/// lines are within numeric(24,8) and priced without overflow, so only display products of two
-/// big columns can).
-fn item(l: &ItemRow, e: &Embeds) -> Value {
-    let mul = |a: Decimal, b: Decimal| a.checked_mul(b).unwrap_or_default();
-    let sub = |a: Decimal, b: Decimal| a.checked_sub(b).unwrap_or_default();
-    let percent = |v: Decimal| v.checked_div(Decimal::ONE_HUNDRED).unwrap_or_default();
-    let vat_calc = Decimal::ONE.checked_add(percent(l.vat)).unwrap_or_default();
-    let pct = percent(l.discount_percentage);
-    let sum = mul(l.quantity, l.price);
-    let discount = mul(sum, pct);
-    let total = sub(sum, discount);
-    let vat_amount = sub(mul(total, vat_calc), total);
-    let price_incl = mul(l.price, vat_calc);
+/// One line (Laravel ItemResource) with its figures from SQL (`repo::item_figures`).
+fn item(l: &ItemRow, f: &ItemFigures, e: &Embeds) -> Value {
     let product = l.product_id.and_then(|id| e.products.get(&id));
-    let product_purchase = product
-        .and_then(|p| p.get("purchase_price"))
-        .and_then(|v| match v {
-            Value::String(s) => Decimal::from_str(s).ok(),
-            Value::Number(n) => Decimal::from_str(&n.to_string()).ok(),
-            _ => None,
-        })
-        .unwrap_or_default();
-    let purchase_each = if l.purchase_price > Decimal::ZERO {
-        l.purchase_price
-    } else {
-        product_purchase
-    };
-    let single = mul(l.price, sub(Decimal::ONE, pct));
-    let marge_each = if purchase_each > Decimal::ZERO {
-        sub(single, purchase_each)
-    } else {
-        Decimal::ZERO
-    };
-    let marge_percentage = (!purchase_each.is_zero() && !single.is_zero())
-        .then(|| sub(single, purchase_each).checked_div(single))
-        .flatten()
-        .map(|r| fd(mul(r, Decimal::ONE_HUNDRED), 2));
     let available_stock = product
         .and_then(|p| p.get("total_available_stock"))
         .cloned()
@@ -368,29 +338,29 @@ fn item(l: &ItemRow, e: &Embeds) -> Value {
         "total_minor": cents.map(|c| c.2),
         "quantity": fd(l.quantity, 2),
         "price": fd(l.price, 4),
-        "price_incl": fd(price_incl, 4),
-        "price_incl_vat": fd(price_incl, 2),
-        "total_each_price_incl": fd(mul(price_incl, sub(Decimal::ONE, pct)), 4),
-        "marge": fd(marge_each, 2),
-        "marge_percentage": marge_percentage,
-        "marge_total": fd(mul(marge_each, l.quantity), 2),
+        "price_incl": fd(f.price_incl, 4),
+        "price_incl_vat": fd(f.price_incl, 2),
+        "total_each_price_incl": fd(f.total_each_price_incl, 4),
+        "marge": fd(f.marge_each, 2),
+        "marge_percentage": f.marge_percentage.map(|p| fd(p, 2)),
+        "marge_total": fd(f.marge_total, 2),
         "vat": fd(l.vat, 2),
         "credited_amount": fd(l.credit_amount, 2),
         "from_multi_set": false,
         "is_parent_multi_set_product": false,
-        "amount_left_to_credit": fd(sub(l.quantity, l.credit_amount), 2),
+        "amount_left_to_credit": fd(l.quantity.checked_sub(l.credit_amount).unwrap_or_default(), 2),
         "returnable_serial_numbers": [],
-        "subtotal": fd(sum, 2),
-        "total": fd(total, 2),
-        "total_incl": fd(total.checked_add(vat_amount).unwrap_or_default(), 2),
-        "vat_amount": fd(vat_amount, 4),
+        "subtotal": fd(f.sum, 2),
+        "total": fd(f.total, 2),
+        "total_incl": fd(f.total_incl, 2),
+        "vat_amount": fd(f.vat_amount, 4),
         "discount_fixed": fd(Decimal::ZERO, 2),
         "discount_percentage": fd(l.discount_percentage, 2),
-        "discount_amount": fd(discount, 2),
-        "discount_amount_incl": fd(mul(discount, vat_calc), 2),
-        "purchase_price": fd(purchase_each, 2),
-        "purchase_price_total": fd(mul(purchase_each, l.quantity), 2),
-        "purchase_price_incl": fd(mul(purchase_each, vat_calc), 2),
+        "discount_amount": fd(f.discount, 2),
+        "discount_amount_incl": fd(f.discount_amount_incl, 2),
+        "purchase_price": fd(f.purchase_each, 2),
+        "purchase_price_total": fd(f.purchase_total, 2),
+        "purchase_price_incl": fd(f.purchase_incl, 2),
         "available_stock": available_stock,
         "accepted": false,
         "picked": fd(Decimal::ZERO, 2),
@@ -438,6 +408,7 @@ const PUBLIC_ITEM_FIELDS: &[&str] = &[
 pub fn public(
     row: &InvoiceRow,
     lines: &[ItemRow],
+    figures: &[ItemFigures],
     summary: &Summary,
     token: &str,
     currency: Value,
@@ -450,8 +421,9 @@ pub fn public(
         .count();
     let items: Vec<Value> = lines
         .iter()
-        .map(|l| {
-            let mut v = item(l, &Embeds::default());
+        .zip(figures)
+        .map(|(l, f)| {
+            let mut v = item(l, f, &Embeds::default());
             if let Value::Object(m) = &mut v {
                 m.retain(|k, _| PUBLIC_ITEM_FIELDS.contains(&k.as_str()));
                 let discount = m.get("discount_percentage").cloned().unwrap_or_default();

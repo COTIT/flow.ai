@@ -121,7 +121,7 @@ async fn decimals(
 /// Laravel Values\Item constructor. Every product line must name a live product. With a
 /// `relation_id`, the customer's discount fills `productDiscount` when none was sent (Laravel
 /// GetProductPrice; for every member, since it decides the total). Name and purchase price are
-/// catalog data: only with `view_products`. Three queries at most, whatever the line count.
+/// catalog data: only with `view_products`. Five queries at most, whatever the line count.
 async fn apply_products(
     state: &AppState,
     workspace_id: Uuid,
@@ -148,8 +148,22 @@ async fn apply_products(
             .into_iter()
             .map(|p| (p.id, p))
             .collect();
-    let purchase: HashMap<Uuid, Decimal> = if view_products {
-        discounts::repo::purchase_discounts(&state.db, workspace_id, &wanted)
+    let purchase: HashMap<Uuid, Option<Decimal>> = if view_products {
+        let discount: HashMap<Uuid, Decimal> =
+            discounts::repo::purchase_discounts(&state.db, workspace_id, &wanted)
+                .await?
+                .into_iter()
+                .collect();
+        let mut c = products::repo::PriceColumns::default();
+        for p in found.values() {
+            c.ids.push(p.id);
+            c.gross.push(p.gross_price);
+            c.impact_on_wholesale.push(p.impact_on_wholesale_price);
+            c.wholesale.push(p.wholesale_price);
+            c.supplier_wholesale.push(p.supplier_wholesale_price);
+            c.discount.push(discount.get(&p.id).copied());
+        }
+        products::repo::purchase_prices(&state.db, &c)
             .await?
             .into_iter()
             .collect()
@@ -190,13 +204,7 @@ async fn apply_products(
         if view_products {
             item.description = Some(p.name.clone());
             if item.line.purchase_price.is_none_or(|v| v.is_zero()) {
-                item.line.purchase_price = products::pricing::purchase_price(
-                    p.impact_on_wholesale_price,
-                    p.wholesale_price,
-                    p.supplier_wholesale_price,
-                    purchase.get(&p.id).copied(),
-                    p.gross_price,
-                );
+                item.line.purchase_price = purchase.get(&p.id).copied().flatten();
             }
         }
         if let Some(by_product) = &relation_discounts {

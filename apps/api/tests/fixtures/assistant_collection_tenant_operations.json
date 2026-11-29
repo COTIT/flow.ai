@@ -112,6 +112,9 @@
     "stocktakes_list",
     "supplier_bills_list",
     "supplier_payments_list",
-    "tax_profiles_list"
+    "tax_profiles_list",
+    "reports_cross_definitions_create",
+    "reports_cross_runs_create",
+    "reports_cross_templates_list"
   ]
 }

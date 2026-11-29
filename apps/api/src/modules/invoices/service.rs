@@ -339,12 +339,30 @@ pub async fn get(state: &AppState, workspace_id: Uuid, id: &str) -> Result<Value
         .transpose()?;
     let product_ids = unique(lines.iter().filter_map(|l| l.product_id));
     e.products = products::service::render_many(state, workspace_id, &product_ids).await?;
+    // The product's purchase price as its resource prints it: a line without its own uses it.
+    let product_pps: Vec<Option<Decimal>> = lines
+        .iter()
+        .map(|l| {
+            let v = l
+                .product_id
+                .and_then(|id| e.products.get(&id))?
+                .get("purchase_price")?;
+            match v {
+                Value::String(s) => s.parse().ok(),
+                Value::Number(n) => n.to_string().parse().ok(),
+                _ => None,
+            }
+        })
+        .collect();
+    let figures = repo::item_figures(&state.db, &lines, &product_pps, &[]).await?;
     let warehouse_ids = unique(lines.iter().filter_map(|l| l.mutate_from_warehouse_id));
     for w in warehouses::repo::compact_many(&state.db, workspace_id, &warehouse_ids).await? {
         e.warehouses
             .insert(w.id, to_json(&WarehouseCompacted::from(&w))?);
     }
-    Ok(resource::detail(&row, &lines, &summary, &margin, &e))
+    Ok(resource::detail(
+        &row, &lines, &figures, &summary, &margin, &e,
+    ))
 }
 
 /// List query, validated.
@@ -1227,7 +1245,8 @@ pub async fn public(state: &AppState, token: &str) -> Result<Value, AppError> {
     if let Some(account) = company.get_mut("account").and_then(Value::as_object_mut) {
         account.remove("credit_limit");
     }
-    let mut public = resource::public(&row, &lines, &summary, token, currency, company);
+    let figures = repo::item_figures(&state.db, &lines, &[], &[]).await?;
+    let mut public = resource::public(&row, &lines, &figures, &summary, token, currency, company);
     public["online_payment_enabled"] = serde_json::json!(
         crate::modules::gateway::accounts::select(state, workspace_id)
             .await
