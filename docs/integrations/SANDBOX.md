@@ -24,11 +24,24 @@ No test writes to Odoo. The API key belongs to a user that should only be able t
 3. **Dedicated bot user.** [DOC] (Access Rights): every call is checked against "the access rights, record rules and field accesses of the user", and the doc recommends dedicated bot users.
    - The user must be an internal user (`base.group_user`) whose `company_ids` include the test company; that is enough to read `res.company` controls and `res.currency` ([odoo-19.md O5](facts/odoo-19.md), [GH/odoo/addons/base/security/ir.model.access.csv#L42-L45](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/odoo/addons/base/security/ir.model.access.csv#L42-L45), [#L59-L65](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/odoo/addons/base/security/ir.model.access.csv#L59-L65)).
    - The Purchase group that gives **read-only** access to `purchase.order` / `purchase.order.line`: **UNVERIFIED** (purchase ACLs were not read). Pick the lowest Purchase role and record it.
+   - **Used 2026-11-30 (self-hosted CE, §1b):** `Purchase / User [purchase.group_purchase_user]` + `Show Accounting Features - Readonly [account.group_account_readonly]` + `Inventory / User [stock.group_stock_user]`. L1 passed with it.
    - Do **not** give this user `purchase.group_purchase_manager`: with it `_approval_allowed()` is always true, which defeats the control in step 5 ([GH/addons/purchase/models/purchase_order.py#L1257-L1266](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/addons/purchase/models/purchase_order.py#L1257-L1266)).
 4. **API key for that user.** [DOC] (API Keys): a key created in the UI needs a description and a duration; **keys cannot last more than three months**. Note the expiry date; L1 fails with 401 after it. The UI clicks to create the key: see [DOC] (API Keys).
 5. **Company approval control (WF-01).** On the test company set `po_double_validation = two_step` and `po_double_validation_amount = 0`, so every RFQ needs a second approval ([GH/addons/purchase/models/res_company.py#L16-L23](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/addons/purchase/models/res_company.py#L16-L23); settings mirror `res.config.settings.po_order_approval` / `po_double_validation_amount` at [GH/addons/purchase/models/res_config_settings.py#L11-L15](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/addons/purchase/models/res_config_settings.py#L11-L15)).
-   - The Settings screen label for this switch: **UNVERIFIED**.
+   - The Settings screen label for this switch: **OBSERVED (2026-11-30, CE 19)** field strings `Purchase Order Approval` (`po_order_approval`), `Levels of Approvals *` (`po_double_validation`), `Minimum Amount` (`po_double_validation_amount`). Set through `odoo shell`, not clicked in the UI.
 6. **Test data.** One RFQ in state `draft` or `sent` in that company, with at least one product line. Note its id (optional; L1 otherwise takes the first eligible id).
+
+## 1b. Self-hosted Odoo 19 Community in Docker (used 2026-11-30, no Custom plan)
+
+JSON-2 ships in Community (`addons/rpc`, [ERP-OPTIONS.md §1](ERP-OPTIONS.md)). What was run, all on the laptop, ports bound to `127.0.0.1` only:
+
+1. Images: `odoo:19` (`sha256:c30b26d599d06c2fe9ce5c215725f034ad7636326b4f9ce2469eabb5e59ea1a3`, `odoo --version` = `Odoo Server 19.0-20261123`) and `postgres:18-alpine`. Odoo 19 ran on Postgres 18 without complaint.
+2. `docker network create verzo-odoo`; Postgres `verzo-odoo-db` (volume `verzo-odoo-db`, no host port). The image reads the DB host from env `HOST`/`USER`/`PASSWORD` (default host `db`); `--db_host` on the command line was overridden.
+3. Init: `odoo -d verzo -i purchase,stock,account,sale --without-demo=all --stop-after-init` (Odoo 19 warns that `--without-demo` is now a boolean and assumes True). Auto-installed: `rpc`, `purchase_stock`, `sale_stock`.
+4. Company control, bots, API keys and test data: one `odoo shell -d verzo` script (superuser). Keys via `res.users.apikeys.with_user(bot)._generate(None, name, expiry)`, expiry +89 days, written straight into `~/.verzo/live.env`, never printed. Groups and ids: [facts/odoo-19-ops.md, LIVE probes](facts/odoo-19-ops.md).
+5. Server: `verzo-odoo` with `-p 127.0.0.1:8069:8069 --db-filter=^verzo$`. `LIVE_ODOO_BASE_URL=http://127.0.0.1:8069`, `LIVE_ODOO_DATABASE=verzo`, `LIVE_OUTBOUND_TRUSTED=127.0.0.1` (the test client refuses loopback otherwise, §4).
+6. A group change made from a separate `odoo shell` was not seen by the running server until `docker restart verzo-odoo`.
+7. Teardown after the run: containers, network, volumes `verzo-odoo-db` / `verzo-odoo-data` and image `odoo:19` removed; `postgres:18-alpine` kept (used by `genesy-dev-pg`).
 
 ## 2. NetSuite sandbox (gates L2–L6)
 
@@ -81,7 +94,7 @@ Never print or commit these values. Put them in a local file outside the repo an
 
 | Var | Used by | Meaning |
 |---|---|---|
-| `LIVE_ODOO_BASE_URL` | L1 | `https://<your-db>.odoo.com`, no trailing path |
+| `LIVE_ODOO_BASE_URL` | L1 | `https://<your-db>.odoo.com`, no trailing path (self-hosted: `http://127.0.0.1:8069`) |
 | `LIVE_ODOO_API_KEY` | L1 | key from 1.4 |
 | `LIVE_ODOO_COMPANY_ID` | L1 | `res.company` id with the 1.5 control |
 | `LIVE_ODOO_DATABASE` | L1, optional | sent as `X-Odoo-Database` |
@@ -95,6 +108,8 @@ Never print or commit these values. Put them in a local file outside the repo an
 | `LIVE_NETSUITE_VENDOR_ID` / `_SUBSIDIARY_ID` / `_CURRENCY_ID` / `_ITEM_ID` | L2, L3, L4, L6 | 2.6 |
 | `LIVE_NETSUITE_LOCATION_ID` | optional | sent as `location` when set |
 | `LIVE_NETSUITE_OTHER_CURRENCY_ID` | L6 | currency the vendor is not set up for |
+| `LIVE_OUTBOUND_TRUSTED` | all, optional | comma list of exact hosts the test HTTP client may reach although they are loopback/private (e.g. `127.0.0.1` for a local Odoo). No wildcards (entries with `*` are dropped). Unset = no host trusted, as before. Test code only (`live.rs`); production `Outbound` is unchanged |
+| `LIVE_ODOO_WRITE_API_KEY` | L12 (probe only) | write bot key; no gate test reads it yet |
 
 Commands (one per gate; `--nocapture` shows the observed blocks). If the local database is behind the latest migrations, the sqlx macros fail to compile; export `SQLX_OFFLINE=true` to build from the committed `.sqlx` cache:
 
@@ -145,3 +160,14 @@ What each test asserts (documented) and only observes (docs silent):
 3. Record any role permission, Odoo group or setup step you had to add or guess, next to the step in this file that said UNVERIFIED.
 4. In [README.md](README.md), set the gate's Status to `passed`, fill Run date, and list the facts lines updated. A gate whose test failed stays `open` with a one-line reason.
 5. If an observation contradicts what the adapter does (for example N3 creates a duplicate, or `approvalStatus` ignores routing), open a fix through the parent session; do not change adapters as part of recording.
+
+### Results recorded
+
+| Date | Target | What ran | Result | Recorded in |
+|---|---|---|---|---|
+| 2026-11-30 | self-hosted Odoo 19.0-20261123 CE, db `verzo` (§1b) | `live_l1_odoo_read` | **green** | [facts/odoo-19.md](facts/odoo-19.md) "L1 live run"; UNVERIFIED items 2–5, 8, 10 annotated |
+| 2026-11-30 | same | L11 raw JSON-2 probes (17 models, read bot) | all HTTP 200 | [facts/odoo-19-ops.md](facts/odoo-19-ops.md) "LIVE probes"; R2 #1, #6, R3 #1 annotated |
+| 2026-11-30 | same | L12 raw JSON-2 probes (`action_replenish`, write bot) | 403 until `Inventory / Administrator` added; then 200, draft RFQ, merge adds a line | [facts/odoo-19-ops.md](facts/odoo-19-ops.md); R2 #7 annotated |
+| 2026-11-30 | same | PO double validation | present in CE, enforced | [facts/odoo-19-ops.md](facts/odoo-19-ops.md), [ERP-OPTIONS.md](ERP-OPTIONS.md) |
+
+Added beyond the runbook, because an error named it: `stock.group_stock_manager` (Inventory / Administrator) on the write bot, for L12 (`stock.warehouse.orderpoint` write ACL). Never `purchase.group_purchase_manager`.

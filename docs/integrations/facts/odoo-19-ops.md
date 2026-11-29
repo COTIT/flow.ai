@@ -397,13 +397,13 @@ Both [DOC] and [DOC20] were read on 2026-11-20 (HTTP 200).
 
 ## UNVERIFIED (Odoo, R2)
 
-1. Live behaviour of everything above. No Custom-plan Odoo 19 instance is available (gate L1).
+1. Live behaviour of everything above. No Custom-plan Odoo 19 instance is available (gate L1). Partly **OBSERVED (live, 2026-11-30, self-hosted CE 19 db `verzo`)**: see "LIVE probes L11 / L12" below. Gate tests L11/L12 are not written.
 2. The technical field name and selection keys of 3-way matching's "Should Be Paid", whether it blocks payment registration, and which edition provides `account_3way_match`. The module is absent from `odoo/odoo` 19.0.
 3. The verbatim wording of the doc pages [DOC-BILLS], [DOC-AUTO], [DOC-HOOKS], [DOC20]. Only summaries were read.
 4. That JSON-2 `context` keys (`warehouse_id`, `location`, `to_date`, `tz`) produce the scoped quantities and tz-grouped results described, when tested live.
 5. The record-level access rule for `mail.message` (custom `_check_access`), and what a non-admin bot can read on chatter.
-6. The effective rows a bot sees when it holds several groups with different record rules (for example `purchase.group_purchase_user` together with `account.group_account_readonly` on `account.move`).
-7. The rights needed to call `stock.warehouse.orderpoint.action_replenish` with a least-privilege bot (it creates POs as SUPERUSER inside, but the orderpoint write needs `stock.group_stock_manager`).
+6. The effective rows a bot sees when it holds several groups with different record rules (for example `purchase.group_purchase_user` together with `account.group_account_readonly` on `account.move`). **OBSERVED (live, 2026-11-30, self-hosted CE 19 db `verzo`)**: see "LIVE probes L11 / L12" below. Single company only.
+7. The rights needed to call `stock.warehouse.orderpoint.action_replenish` with a least-privilege bot (it creates POs as SUPERUSER inside, but the orderpoint write needs `stock.group_stock_manager`). **OBSERVED (live, 2026-11-30, self-hosted CE 19 db `verzo`)**: see "LIVE probes L11 / L12" below. `stock.group_stock_manager` is required.
 8. Which cron runs `stock.rule._run_scheduler_tasks`, and its default interval. **Answered by R3-F4.**
 9. Whether a webhook (`ir.actions.server` `webhook`) fires for writes made through JSON-2 by the bot itself (loop risk).
 10. Odoo 20 source differences for the fields and methods in this pack. Only the doc page was compared.
@@ -535,8 +535,1050 @@ Retrieved 2026-11-21. Same pinned commit (`61d8ae93ae5d`), same `GH/<path>#Lx` s
 
 ## UNVERIFIED (Odoo, R3)
 
-1. The live `decimal.precision` values for `Product Unit` and `Product Price`, and the `rounding` of the customer's currencies. The data is `noupdate`, so a customer can change it. **Covered by L11** (read `decimal.precision` and `res.currency.rounding`; whether the read bot may read `decimal.precision` is also part of L11).
+1. The live `decimal.precision` values for `Product Unit` and `Product Price`, and the `rounding` of the customer's currencies. The data is `noupdate`, so a customer can change it. **Covered by L11** (read `decimal.precision` and `res.currency.rounding`; whether the read bot may read `decimal.precision` is also part of L11). **OBSERVED (live, 2026-11-30, self-hosted CE 19 db `verzo`)**: see "LIVE probes L11 / L12" below. Fresh DB: Product Unit 2, Product Price 2; read bot gets 403.
 2. How `account.tax._round_base_lines_tax_details` rounds (per line or global, `tax_calculation_rounding_method`), and therefore whether `Σ price_subtotal` equals `amount_untaxed` on a bill. `account_tax.py` was not read. **Covered by L11** (compare on a real bill).
 3. `qty_delivered` rules added by modules other than `sale` / `sale_stock` (for example `sale_timesheet`, `sale_mrp` kits). **Covered by L11** (check `fields_get` and installed modules on the customer DB).
 4. The live interval, `active` flag and `nextcall` of `stock.ir_cron_scheduler_action` on the customer DB. **Covered by L12**.
 5. The rights needed to call `stock.rule.run_scheduler` through JSON-2 with a least-privilege bot. WF-06 does not call it. **Covered by L12** if it is ever needed.
+
+
+---
+
+## LIVE probes L11 / L12 — OBSERVED (live, 2026-11-30, self-hosted Odoo 19.0-20261123 Community, local db `verzo`)
+
+These are raw JSON-2 probes, not gate tests: `live_l11_odoo_ops_reads` and `live_l12_odoo_action_replenish` are **not written** yet (README gate rows stay open). Each block shows the exact request and response; keys are redacted. Odoo returns datetimes in UTC.
+
+Setup (from [SANDBOX.md §1b](../SANDBOX.md)): `odoo:19` image `sha256:c30b26d599d06c2fe9ce5c215725f034ad7636326b4f9ce2469eabb5e59ea1a3`, `postgres:18-alpine`, apps `purchase stock account sale` (auto-installed: `rpc purchase_stock sale_stock`), `--without-demo`. Company 1 (USD) with `po_double_validation=two_step`, amount 0. Test data was created by an `odoo shell` script as superuser (OdooBot): vendors [8, 9], customer 10, storable products [1, 2, 3] (`is_storable`), RFQ 1 (draft, 2 lines), PO 2 (receipt 1 validated 6/10 with backorder [2], bill 1 posted), quants on location 5, orderpoints 1 (product 3, has a vendor price) and 2 (product 2, no vendor), SO 1 (delivery 3 done, invoice 2 posted).
+
+Bots (all `base.group_user`, company 1 only, never `purchase.group_purchase_manager`):
+
+| Bot | Groups as Odoo labels them (`full_name [xmlid]`) |
+|---|---|
+| `verzo-read-bot` | `Purchase / User [purchase.group_purchase_user]`, `Show Accounting Features - Readonly [account.group_account_readonly]`, `Inventory / User [stock.group_stock_user]`, `Role / User [base.group_user]` |
+| `verzo-write-bot` | `Purchase / User`, `Inventory / User`, `Role / User`; **plus `Inventory / Administrator [stock.group_stock_manager]`**, added after L12 probe 1 failed naming that group |
+
+### L11 — read bot reads every R2-O1..O8 model: **OBSERVED, all HTTP 200**
+
+Every `search_read` below returned 200 with rows for `verzo-read-bot`. This answers R2 UNVERIFIED #6 for this group set and these records (single company): with `purchase.group_purchase_user` + `account.group_account_readonly` + `stock.group_stock_user`, the bot saw the PO, its receipt and backorder, the vendor bill **and** the customer invoice, the SO and its delivery, quants, done move lines, orderpoints and vendor prices. It does not prove behaviour with multi-company record rules.
+
+- Many2one shape: `[id, "display_name"]` (e.g. `"product_id": [1, "Verzo Maize 50kg"]`).
+- Datetimes: whole seconds in JSON (`"write_date": "2026-11-29 19:32:46"`). The ORM in `odoo shell` holds microseconds (`2026-11-29 19:32:42.157477`), so storage keeps sub-second digits; JSON-2 drops them.
+- **Q1 (b21-wf02):** `product.product` `search_read` with `fields: ["purchase_method"]` returns the template value (`"receive"`); delegation works over JSON-2. Default for new storable products in this DB: `receive`.
+- `qty_invoiced` counted the **draft** bill (6.0 before posting), as R2-O2 says.
+- `decimal.precision` is **not** readable by the read bot (HTTP 403, needs `Role / Administrator`). Values read as admin in `odoo shell`: `Product Unit` 2, `Product Price` 2, `Discount` 2, `Payment Terms` 6. (Answers R3 UNVERIFIED #1 for a fresh DB; customers can change it.)
+
+**Q6 (b21-wf02): does a receipt or a bill change `purchase.order.write_date`?** Observed in `odoo shell` (superuser), one committed transaction per step, PO 2:
+
+| Step | PO `write_date` | line `write_date` | state | `qty_received` | `qty_invoiced` |
+|---|---|---|---|---|---|
+| created | 2026-11-29 19:32:42.157477 | 2026-11-29 19:32:42.157477 | draft | 0.0 | 0.0 |
+| confirmed (admin = purchase manager) | 2026-11-29 19:32:43.401296 | 2026-11-29 19:32:42.157477 | purchase | 0.0 | 0.0 |
+| receipt 6/10 validated with backorder | 2026-11-29 19:32:44.704711 | 2026-11-29 19:32:44.704711 | purchase | 6.0 | 0.0 |
+| draft bill created | 2026-11-29 19:32:46.032614 | 2026-11-29 19:32:46.032614 | purchase | 6.0 | 6.0 |
+| bill posted | 2026-11-29 19:32:46.032614 | 2026-11-29 19:32:46.032614 | purchase | 6.0 | 6.0 |
+
+So: confirming, validating a receipt and **creating** a bill each moved the PO `write_date`; **posting** the bill did not change PO or line `write_date`.
+
+**L11 purchase.order search_read**
+
+```text
+POST /json/2/purchase.order/search_read  (bot: verzo-read-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+{"domain": [["id", "in", [2, 1]]], "fields": ["name", "state", "invoice_status", "invoice_ids", "picking_ids", "receipt_status", "write_date"], "limit": 5, "order": "id desc"}
+--> HTTP 200
+[
+ {
+  "id": 2,
+  "name": "P00002",
+  "state": "purchase",
+  "invoice_status": "invoiced",
+  "invoice_ids": [
+   1
+  ],
+  "picking_ids": [
+   2,
+   1
+  ],
+  "receipt_status": "partial",
+  "write_date": "2026-11-29 19:32:46"
+ },
+ {
+  "id": 1,
+  "name": "P00001",
+  "state": "draft",
+  "invoice_status": "no",
+  "invoice_ids": [],
+  "picking_ids": [],
+  "receipt_status": false,
+  "write_date": "2026-11-29 19:32:40"
+ }
+]
+```
+
+**L11 purchase.order.line search_read**
+
+```text
+POST /json/2/purchase.order.line/search_read  (bot: verzo-read-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+{"domain": [["order_id", "=", 2]], "fields": ["product_id", "product_qty", "qty_received", "qty_invoiced", "qty_to_invoice", "invoice_lines", "move_ids", "write_date"], "limit": 5, "order": "id desc"}
+--> HTTP 200
+[
+ {
+  "id": 3,
+  "product_id": [
+   1,
+   "Verzo Maize 50kg"
+  ],
+  "product_qty": 10.0,
+  "qty_received": 6.0,
+  "qty_invoiced": 6.0,
+  "qty_to_invoice": 0.0,
+  "invoice_lines": [
+   1
+  ],
+  "move_ids": [
+   1,
+   2
+  ],
+  "write_date": "2026-11-29 19:32:46"
+ }
+]
+```
+
+**L11 product.product search_read**
+
+```text
+POST /json/2/product.product/search_read  (bot: verzo-read-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+{"domain": [["id", "in", [1, 2, 3]]], "fields": ["purchase_method", "product_tmpl_id", "uom_id"], "limit": 5, "order": "id desc"}
+--> HTTP 200
+[
+ {
+  "id": 3,
+  "purchase_method": "receive",
+  "product_tmpl_id": [
+   3,
+   "Verzo Fertilizer 10kg"
+  ],
+  "uom_id": [
+   1,
+   "Units"
+  ]
+ },
+ {
+  "id": 2,
+  "purchase_method": "receive",
+  "product_tmpl_id": [
+   2,
+   "Verzo Beans 25kg"
+  ],
+  "uom_id": [
+   1,
+   "Units"
+  ]
+ },
+ {
+  "id": 1,
+  "purchase_method": "receive",
+  "product_tmpl_id": [
+   1,
+   "Verzo Maize 50kg"
+  ],
+  "uom_id": [
+   1,
+   "Units"
+  ]
+ }
+]
+```
+
+**L11 stock.picking search_read**
+
+```text
+POST /json/2/stock.picking/search_read  (bot: verzo-read-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+{"domain": [["id", "in", [1, 3, 2]]], "fields": ["state", "date_done", "backorder_id", "return_id", "picking_type_id", "sale_id"], "limit": 5, "order": "id desc"}
+--> HTTP 200
+[
+ {
+  "id": 3,
+  "state": "done",
+  "date_done": "2026-11-29 19:32:49",
+  "backorder_id": false,
+  "return_id": false,
+  "picking_type_id": [
+   2,
+   "My Company: Delivery Orders"
+  ],
+  "sale_id": [
+   1,
+   "S00001"
+  ]
+ },
+ {
+  "id": 2,
+  "state": "assigned",
+  "date_done": false,
+  "backorder_id": [
+   1,
+   "WH/IN/00001"
+  ],
+  "return_id": false,
+  "picking_type_id": [
+   1,
+   "My Company: Receipts"
+  ],
+  "sale_id": false
+ },
+ {
+  "id": 1,
+  "state": "done",
+  "date_done": "2026-11-29 19:32:44",
+  "backorder_id": false,
+  "return_id": false,
+  "picking_type_id": [
+   1,
+   "My Company: Receipts"
+  ],
+  "sale_id": false
+ }
+]
+```
+
+**L11 stock.picking.type search_read**
+
+```text
+POST /json/2/stock.picking.type/search_read  (bot: verzo-read-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+{"domain": [], "fields": ["code", "name", "warehouse_id"], "limit": 5, "order": "id desc"}
+--> HTTP 200
+[
+ {
+  "id": 2,
+  "code": "outgoing",
+  "name": "Delivery Orders",
+  "warehouse_id": [
+   1,
+   "My Company"
+  ]
+ },
+ {
+  "id": 1,
+  "code": "incoming",
+  "name": "Receipts",
+  "warehouse_id": [
+   1,
+   "My Company"
+  ]
+ }
+]
+```
+
+**L11 stock.move search_read**
+
+```text
+POST /json/2/stock.move/search_read  (bot: verzo-read-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+{"domain": [["picking_id", "=", 1]], "fields": ["purchase_line_id", "product_id", "quantity", "product_uom", "state"], "limit": 5, "order": "id desc"}
+--> HTTP 200
+[
+ {
+  "id": 1,
+  "purchase_line_id": [
+   3,
+   "Verzo Maize 50kg"
+  ],
+  "product_id": [
+   1,
+   "Verzo Maize 50kg"
+  ],
+  "quantity": 6.0,
+  "product_uom": [
+   1,
+   "Units"
+  ],
+  "state": "done"
+ }
+]
+```
+
+**L11 account.move search_read**
+
+```text
+POST /json/2/account.move/search_read  (bot: verzo-read-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+{"domain": [["id", "in", [1, 2]]], "fields": ["name", "move_type", "state", "payment_state", "partner_id", "currency_id", "invoice_date", "amount_untaxed"], "limit": 5, "order": "id desc"}
+--> HTTP 200
+[
+ {
+  "id": 2,
+  "name": "INV/2026/00001",
+  "move_type": "out_invoice",
+  "state": "posted",
+  "payment_state": "not_paid",
+  "partner_id": [
+   10,
+   "Verzo Customer"
+  ],
+  "currency_id": [
+   1,
+   "USD"
+  ],
+  "invoice_date": "2026-11-29",
+  "amount_untaxed": 255.0
+ },
+ {
+  "id": 1,
+  "name": "BILL/2026/11/0001",
+  "move_type": "in_invoice",
+  "state": "posted",
+  "payment_state": "not_paid",
+  "partner_id": [
+   9,
+   "Verzo Vendor Two"
+  ],
+  "currency_id": [
+   1,
+   "USD"
+  ],
+  "invoice_date": "2026-11-29",
+  "amount_untaxed": 144.0
+ }
+]
+```
+
+**L11 account.move.line search_read**
+
+```text
+POST /json/2/account.move.line/search_read  (bot: verzo-read-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+{"domain": [["move_id", "=", 1], ["display_type", "=", "product"]], "fields": ["purchase_line_id", "quantity", "price_unit", "price_subtotal", "product_id", "product_uom_id", "display_type"], "limit": 5, "order": "id desc"}
+--> HTTP 200
+[
+ {
+  "id": 1,
+  "purchase_line_id": [
+   3,
+   "Verzo Maize 50kg"
+  ],
+  "quantity": 6.0,
+  "price_unit": 24.0,
+  "price_subtotal": 144.0,
+  "product_id": [
+   1,
+   "Verzo Maize 50kg"
+  ],
+  "product_uom_id": [
+   1,
+   "Units"
+  ],
+  "display_type": "product"
+ }
+]
+```
+
+**L11 stock.quant search_read**
+
+```text
+POST /json/2/stock.quant/search_read  (bot: verzo-read-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+{"domain": [["location_id", "=", 5]], "fields": ["product_id", "location_id", "quantity", "reserved_quantity", "available_quantity", "in_date"], "limit": 5, "order": "id desc"}
+--> HTTP 200
+[
+ {
+  "id": 4,
+  "product_id": [
+   2,
+   "Verzo Beans 25kg"
+  ],
+  "location_id": [
+   5,
+   "WH/Stock"
+  ],
+  "quantity": 15.0,
+  "reserved_quantity": 0.0,
+  "available_quantity": 15.0,
+  "in_date": "2026-11-29 19:32:48"
+ },
+ {
+  "id": 2,
+  "product_id": [
+   1,
+   "Verzo Maize 50kg"
+  ],
+  "location_id": [
+   5,
+   "WH/Stock"
+  ],
+  "quantity": 35.0,
+  "reserved_quantity": 0.0,
+  "available_quantity": 35.0,
+  "in_date": "2026-11-29 19:32:44"
+ }
+]
+```
+
+**L11 stock.location search_read**
+
+```text
+POST /json/2/stock.location/search_read  (bot: verzo-read-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+{"domain": [["id", "=", 5]], "fields": ["usage", "warehouse_id"], "limit": 5, "order": "id desc"}
+--> HTTP 200
+[
+ {
+  "id": 5,
+  "usage": "internal",
+  "warehouse_id": [
+   1,
+   "My Company"
+  ]
+ }
+]
+```
+
+**L11 stock.warehouse search_read**
+
+```text
+POST /json/2/stock.warehouse/search_read  (bot: verzo-read-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+{"domain": [["id", "=", 1]], "fields": ["lot_stock_id"], "limit": 5, "order": "id desc"}
+--> HTTP 200
+[
+ {
+  "id": 1,
+  "lot_stock_id": [
+   5,
+   "WH/Stock"
+  ]
+ }
+]
+```
+
+**L11 stock.move.line search_read**
+
+```text
+POST /json/2/stock.move.line/search_read  (bot: verzo-read-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+{"domain": [["state", "=", "done"]], "fields": ["date", "state", "is_inventory", "product_id", "location_id", "location_dest_id", "quantity"], "limit": 5, "order": "id desc"}
+--> HTTP 200
+[
+ {
+  "id": 5,
+  "date": "2026-11-29 19:32:49",
+  "state": "done",
+  "is_inventory": false,
+  "product_id": [
+   1,
+   "Verzo Maize 50kg"
+  ],
+  "location_id": [
+   5,
+   "WH/Stock"
+  ],
+  "location_dest_id": [
+   2,
+   "Customers"
+  ],
+  "quantity": 5.0
+ },
+ {
+  "id": 4,
+  "date": "2026-11-29 19:32:48",
+  "state": "done",
+  "is_inventory": true,
+  "product_id": [
+   2,
+   "Verzo Beans 25kg"
+  ],
+  "location_id": [
+   11,
+   "Inventory adjustment"
+  ],
+  "location_dest_id": [
+   5,
+   "WH/Stock"
+  ],
+  "quantity": 15.0
+ },
+ {
+  "id": 3,
+  "date": "2026-11-29 19:32:48",
+  "state": "done",
+  "is_inventory": true,
+  "product_id": [
+   1,
+   "Verzo Maize 50kg"
+  ],
+  "location_id": [
+   11,
+   "Inventory adjustment"
+  ],
+  "location_dest_id": [
+   5,
+   "WH/Stock"
+  ],
+  "quantity": 34.0
+ },
+ {
+  "id": 1,
+  "date": "2026-11-29 19:32:44",
+  "state": "done",
+  "is_inventory": false,
+  "product_id": [
+   1,
+   "Verzo Maize 50kg"
+  ],
+  "location_id": [
+   1,
+   "Vendors"
+  ],
+  "location_dest_id": [
+   5,
+   "WH/Stock"
+  ],
+  "quantity": 6.0
+ }
+]
+```
+
+**L11 sale.order search_read**
+
+```text
+POST /json/2/sale.order/search_read  (bot: verzo-read-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+{"domain": [["id", "=", 1]], "fields": ["name", "state", "invoice_status", "delivery_status", "effective_date", "partner_id", "currency_id", "amount_untaxed", "date_order"], "limit": 5, "order": "id desc"}
+--> HTTP 200
+[
+ {
+  "id": 1,
+  "name": "S00001",
+  "state": "sale",
+  "invoice_status": "invoiced",
+  "delivery_status": "full",
+  "effective_date": "2026-11-29 19:32:49",
+  "partner_id": [
+   10,
+   "Verzo Customer"
+  ],
+  "currency_id": [
+   1,
+   "USD"
+  ],
+  "amount_untaxed": 255.0,
+  "date_order": "2026-11-29 19:32:49"
+ }
+]
+```
+
+**L11 sale.order.line search_read**
+
+```text
+POST /json/2/sale.order.line/search_read  (bot: verzo-read-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+{"domain": [["order_id", "=", 1]], "fields": ["product_id", "qty_delivered", "invoice_status"], "limit": 5, "order": "id desc"}
+--> HTTP 200
+[
+ {
+  "id": 1,
+  "product_id": [
+   1,
+   "Verzo Maize 50kg"
+  ],
+  "qty_delivered": 5.0,
+  "invoice_status": "invoiced"
+ }
+]
+```
+
+**L11 stock.warehouse.orderpoint search_read**
+
+```text
+POST /json/2/stock.warehouse.orderpoint/search_read  (bot: verzo-read-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+{"domain": [["id", "in", [1, 2]]], "fields": ["trigger", "product_min_qty", "product_max_qty", "qty_forecast", "qty_to_order", "supplier_id", "route_id"], "limit": 5, "order": "id desc"}
+--> HTTP 200
+[
+ {
+  "id": 2,
+  "trigger": "manual",
+  "product_min_qty": 100.0,
+  "product_max_qty": 120.0,
+  "qty_forecast": 19.5,
+  "qty_to_order": 100.5,
+  "supplier_id": false,
+  "route_id": false
+ },
+ {
+  "id": 1,
+  "trigger": "manual",
+  "product_min_qty": 10.0,
+  "product_max_qty": 20.0,
+  "qty_forecast": 0.0,
+  "qty_to_order": 20.0,
+  "supplier_id": false,
+  "route_id": false
+ }
+]
+```
+
+**L11 product.supplierinfo search_read**
+
+```text
+POST /json/2/product.supplierinfo/search_read  (bot: verzo-read-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+{"domain": [], "fields": ["partner_id", "min_qty", "price", "currency_id", "date_start", "date_end", "delay"], "limit": 5, "order": "id desc"}
+--> HTTP 200
+[
+ {
+  "id": 2,
+  "partner_id": [
+   9,
+   "Verzo Vendor Two"
+  ],
+  "min_qty": 1.0,
+  "price": 24.0,
+  "currency_id": [
+   1,
+   "USD"
+  ],
+  "date_start": false,
+  "date_end": false,
+  "delay": 0
+ },
+ {
+  "id": 1,
+  "partner_id": [
+   8,
+   "Verzo Vendor One"
+  ],
+  "min_qty": 1.0,
+  "price": 11.0,
+  "currency_id": [
+   1,
+   "USD"
+  ],
+  "date_start": false,
+  "date_end": false,
+  "delay": 3
+ }
+]
+```
+
+**L11 product.template search_read**
+
+```text
+POST /json/2/product.template/search_read  (bot: verzo-read-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+{"domain": [["id", "in", [3, 2, 1]]], "fields": ["purchase_method"], "limit": 5}
+--> HTTP 200
+[
+ {
+  "id": 2,
+  "purchase_method": "receive"
+ },
+ {
+  "id": 3,
+  "purchase_method": "receive"
+ },
+ {
+  "id": 1,
+  "purchase_method": "receive"
+ }
+]
+```
+
+
+### L12 — `action_replenish` with the write bot: **OBSERVED**
+
+1. **Rights.** With `Purchase / User` + `Inventory / User` only, the call fails (403) and names the group. The read bot fails the same way. This answers R2 UNVERIFIED #7: the least-privilege write bot needs **`stock.group_stock_manager` (Inventory / Administrator)**. ACL rows read in `odoo shell`: `stock.warehouse.orderpoint` write/create only for `stock.group_stock_manager`; read for `sales_team.group_sale_salesman`, `purchase.group_purchase_user`, `purchase.group_purchase_manager`, `stock.group_stock_user`.
+2. **Group change needed a server restart here.** After adding the group from a separate `odoo shell` process, the running server still answered 403 until `docker restart verzo-odoo`. Cause not investigated.
+3. **Success shape.** HTTP 200 with an `ir.actions.client` `display_notification` whose `params.links[0].label` is the RFQ name (`P00011`) and `url` `/odoo/action-purchase.action_rfq_form/11`. The RFQ is `draft`, `origin` `OP/00001`, `create_uid` OdooBot (1), vendor from `product.supplierinfo`. Product 3 had no explicit route; the `Buy` route (id 4) exists in the DB.
+4. **Orderpoint removal.** Orderpoint 1 (trigger `manual`, created by OdooBot) no longer existed after the call (later calls on it: 404 "Record does not exist or has been deleted"). Orderpoint 3 (trigger `manual`, created by the write bot) still existed after its call, `qty_to_order` 0. Why one was removed: source not read (UNVERIFIED).
+5. **Merge.** A second replenish for the same product and vendor while `P00011` was still draft added a **new line** (qty 25) to `P00011`; it did not create a new RFQ and did not change the existing line (qty 20).
+6. **Second rule on the same product/location** is refused: 422 `ValidationError` "A replenishment rule already exists for this product on this location."
+7. **No-rule shape (ProcurementException path).** Orderpoint 2 (no vendor) → HTTP **500** `odoo.exceptions.RedirectWarning`, message `No rule has been found to replenish "Verzo Beans 25kg" in "WH/Stock".`, `arguments[1]` an `ir.actions.act_window` to the product form. It returned this both before and after the write bot got `stock.group_stock_manager`.
+
+Before the group was added:
+
+**L12 read bot calls action_replenish (expect refusal?)**
+
+```text
+POST /json/2/stock.warehouse.orderpoint/action_replenish  (bot: verzo-read-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+{"ids": [1]}
+--> HTTP 403
+{
+ "name": "odoo.exceptions.AccessError",
+ "message": "You are not allowed to modify 'Minimum Inventory Rule' (stock.warehouse.orderpoint) records.\n\nThis operation is allowed for the following groups:\n\t- Inventory/Administrator\n\nContact your administrator to request access if necessary.",
+ "arguments": [
+  "You are not allowed to modify 'Minimum Inventory Rule' (stock.warehouse.orderpoint) records.\n\nThis operation is allowed for the following groups:\n\t- Inventory/Administrator\n\nContact your administrator to request access if necessary."
+ ],
+ "context": {},
+ "debug": "Contact your administrator to request access if necessary."
+}
+```
+
+**L12 write bot action_replenish #1**
+
+```text
+POST /json/2/stock.warehouse.orderpoint/action_replenish  (bot: verzo-write-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+{"ids": [1]}
+--> HTTP 403
+{
+ "name": "odoo.exceptions.AccessError",
+ "message": "You are not allowed to modify 'Minimum Inventory Rule' (stock.warehouse.orderpoint) records.\n\nThis operation is allowed for the following groups:\n\t- Inventory/Administrator\n\nContact your administrator to request access if necessary.",
+ "arguments": [
+  "You are not allowed to modify 'Minimum Inventory Rule' (stock.warehouse.orderpoint) records.\n\nThis operation is allowed for the following groups:\n\t- Inventory/Administrator\n\nContact your administrator to request access if necessary."
+ ],
+ "context": {},
+ "debug": "Contact your administrator to request access if necessary."
+}
+```
+
+**L12 raise min/max to force a second need**
+
+```text
+POST /json/2/stock.warehouse.orderpoint/write  (bot: verzo-write-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+{"ids": [1], "vals": {"product_min_qty": 30, "product_max_qty": 45}}
+--> HTTP 403
+{
+ "name": "odoo.exceptions.AccessError",
+ "message": "You are not allowed to modify 'Minimum Inventory Rule' (stock.warehouse.orderpoint) records.\n\nThis operation is allowed for the following groups:\n\t- Inventory/Administrator\n\nContact your administrator to request access if necessary.",
+ "arguments": [
+  "You are not allowed to modify 'Minimum Inventory Rule' (stock.warehouse.orderpoint) records.\n\nThis operation is allowed for the following groups:\n\t- Inventory/Administrator\n\nContact your administrator to request access if necessary."
+ ],
+ "context": {},
+ "debug": "Contact your administrator to request access if necessary."
+}
+```
+
+**L12 write bot action_replenish #2 (merge?)**
+
+```text
+POST /json/2/stock.warehouse.orderpoint/action_replenish  (bot: verzo-write-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+{"ids": [1]}
+--> HTTP 403
+{
+ "name": "odoo.exceptions.AccessError",
+ "message": "You are not allowed to modify 'Minimum Inventory Rule' (stock.warehouse.orderpoint) records.\n\nThis operation is allowed for the following groups:\n\t- Inventory/Administrator\n\nContact your administrator to request access if necessary.",
+ "arguments": [
+  "You are not allowed to modify 'Minimum Inventory Rule' (stock.warehouse.orderpoint) records.\n\nThis operation is allowed for the following groups:\n\t- Inventory/Administrator\n\nContact your administrator to request access if necessary."
+ ],
+ "context": {},
+ "debug": "Contact your administrator to request access if necessary."
+}
+```
+
+**L12 action_replenish with no vendor (ProcurementException shape)**
+
+```text
+POST /json/2/stock.warehouse.orderpoint/action_replenish  (bot: verzo-write-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+{"ids": [2]}
+--> HTTP 500
+{
+ "name": "odoo.exceptions.RedirectWarning",
+ "message": "No rule has been found to replenish \"Verzo Beans 25kg\" in \"WH/Stock\".\nVerify the routes configuration on the product.\n{'name': 'Verzo Beans 25kg', 'type': 'ir.actions.act_window', 'res_model': 'product.product', 'res_id': 2, 'views': [(511, 'form')]}\nEdit Product\nNone",
+ "arguments": [
+  "No rule has been found to replenish \"Verzo Beans 25kg\" in \"WH/Stock\".\nVerify the routes configuration on the product.",
+  {
+   "name": "Verzo Beans 25kg",
+   "type": "ir.actions.act_window",
+   "res_model": "product.product",
+   "res_id": 2,
+   "views": [
+    [
+     511,
+     "form"
+    ]
+   ]
+  },
+  "Edit Product",
+  null
+ ],
+ "context": {},
+ "debug": "odoo.exceptions.RedirectWarning: (UserError('No rule has been found to replenish \"Verzo Beans 25kg\" in \"WH/Stock\".\\nVerify the routes configuration on the product.'), {'name': 'Verzo Beans 25kg', 'type': 'ir.actions.act_window', 'res_model': 'product.product', 'res_id': 2, 'views': [(511, 'form')]}, 'Edit Product', None)"
+}
+```
+
+
+After the group was added and the server restarted:
+
+**L12 write bot action_replenish #1**
+
+```text
+POST /json/2/stock.warehouse.orderpoint/action_replenish  (bot: verzo-write-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+{"ids": [1]}
+--> HTTP 200
+{
+ "type": "ir.actions.client",
+ "tag": "display_notification",
+ "params": {
+  "title": "The following replenishment order has been generated",
+  "message": "%s",
+  "links": [
+   {
+    "label": "P00011",
+    "url": "/odoo/action-purchase.action_rfq_form/11"
+   }
+  ],
+  "sticky": false,
+  "next": {
+   "type": "ir.actions.act_window_close"
+  }
+ }
+}
+```
+
+**L12 RFQ after #1**
+
+```text
+POST /json/2/purchase.order/search_read  (bot: verzo-write-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+{"domain": [["order_line.product_id", "=", 3]], "fields": ["name", "state", "partner_id", "origin", "create_uid", "user_id", "order_line"], "limit": 5}
+--> HTTP 200
+[
+ {
+  "id": 11,
+  "name": "P00011",
+  "state": "draft",
+  "partner_id": [
+   8,
+   "Verzo Vendor One"
+  ],
+  "origin": "OP/00001",
+  "create_uid": [
+   1,
+   "OdooBot"
+  ],
+  "user_id": false,
+  "order_line": [
+   12
+  ]
+ }
+]
+```
+
+**L12 orderpoint after #1**
+
+```text
+POST /json/2/stock.warehouse.orderpoint/search_read  (bot: verzo-write-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+{"domain": [["id", "=", 1]], "fields": ["qty_forecast", "qty_to_order", "product_min_qty", "product_max_qty", "trigger"]}
+--> HTTP 200
+[]
+```
+
+**L12 action_replenish with no vendor (ProcurementException shape)**
+
+```text
+POST /json/2/stock.warehouse.orderpoint/action_replenish  (bot: verzo-write-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+{"ids": [2]}
+--> HTTP 500
+{
+ "name": "odoo.exceptions.RedirectWarning",
+ "message": "No rule has been found to replenish \"Verzo Beans 25kg\" in \"WH/Stock\".\nVerify the routes configuration on the product.\n{'name': 'Verzo Beans 25kg', 'type': 'ir.actions.act_window', 'res_model': 'product.product', 'res_id': 2, 'views': [(511, 'form')]}\nEdit Product\nNone",
+ "arguments": [
+  "No rule has been found to replenish \"Verzo Beans 25kg\" in \"WH/Stock\".\nVerify the routes configuration on the product.",
+  {
+   "name": "Verzo Beans 25kg",
+   "type": "ir.actions.act_window",
+   "res_model": "product.product",
+   "res_id": 2,
+   "views": [
+    [
+     511,
+     "form"
+    ]
+   ]
+  },
+  "Edit Product",
+  null
+ ],
+ "context": {},
+ "debug": "odoo.exceptions.RedirectWarning: (UserError('No rule has been found to replenish \"Verzo Beans 25kg\" in \"WH/Stock\".\\nVerify the routes configuration on the product.'), {'name': 'Verzo Beans 25kg', 'type': 'ir.actions.act_window', 'res_model': 'product.product', 'res_id': 2, 'views': [(511, 'form')]}, 'Edit Product', None)"
+}
+```
+
+
+**L12 write bot creates new orderpoint (min 30 / max 45)**
+
+```text
+POST /json/2/stock.warehouse.orderpoint/create  (bot: verzo-write-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+{"vals_list": [{"product_id": 3, "warehouse_id": 1, "location_id": 5, "product_min_qty": 30, "product_max_qty": 45, "trigger": "manual"}]}
+--> HTTP 200
+[
+ 3
+]
+```
+
+**L12 new orderpoint before replenish**
+
+```text
+POST /json/2/stock.warehouse.orderpoint/search_read  (bot: verzo-write-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+{"domain": [["id", "=", 3]], "fields": ["qty_forecast", "qty_to_order", "trigger"]}
+--> HTTP 200
+[
+ {
+  "id": 3,
+  "qty_forecast": 20.0,
+  "qty_to_order": 25.0,
+  "trigger": "manual"
+ }
+]
+```
+
+**L12 action_replenish #2 (merge into draft P00011?)**
+
+```text
+POST /json/2/stock.warehouse.orderpoint/action_replenish  (bot: verzo-write-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+{"ids": [3]}
+--> HTTP 200
+{
+ "type": "ir.actions.client",
+ "tag": "display_notification",
+ "params": {
+  "title": "The following replenishment order has been generated",
+  "message": "%s",
+  "links": [
+   {
+    "label": "P00011",
+    "url": "/odoo/action-purchase.action_rfq_form/11"
+   }
+  ],
+  "sticky": false,
+  "next": {
+   "type": "ir.actions.act_window_close"
+  }
+ }
+}
+```
+
+**L12 RFQ lines for product 3 after #2**
+
+```text
+POST /json/2/purchase.order.line/search_read  (bot: verzo-write-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+{"domain": [["product_id", "=", 3]], "fields": ["order_id", "product_qty", "price_unit", "state"]}
+--> HTTP 200
+[
+ {
+  "id": 12,
+  "order_id": [
+   11,
+   "P00011"
+  ],
+  "product_qty": 20.0,
+  "price_unit": 11.0,
+  "state": "draft"
+ },
+ {
+  "id": 13,
+  "order_id": [
+   11,
+   "P00011"
+  ],
+  "product_qty": 25.0,
+  "price_unit": 11.0,
+  "state": "draft"
+ }
+]
+```
+
+**L12 orderpoint after #2 (still there?)**
+
+```text
+POST /json/2/stock.warehouse.orderpoint/search_read  (bot: verzo-write-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+{"domain": [["id", "=", 3]], "fields": ["trigger", "qty_to_order"]}
+--> HTTP 200
+[
+ {
+  "id": 3,
+  "trigger": "manual",
+  "qty_to_order": 0.0
+ }
+]
+```
+
+**L12 auto-trigger orderpoint create**
+
+```text
+POST /json/2/stock.warehouse.orderpoint/create  (bot: verzo-write-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+{"vals_list": [{"product_id": 3, "warehouse_id": 1, "location_id": 5, "product_min_qty": 30, "product_max_qty": 45, "trigger": "auto"}]}
+--> HTTP 422
+{
+ "name": "odoo.exceptions.ValidationError",
+ "message": "The operation cannot be completed: A replenishment rule already exists for this product on this location.",
+ "arguments": [
+  "The operation cannot be completed: A replenishment rule already exists for this product on this location."
+ ],
+ "context": {},
+ "debug": "odoo.exceptions.ValidationError: The operation cannot be completed: A replenishment rule already exists for this product on this location."
+}
+```
+
+
+### PO double validation in Community 19: **OBSERVED, present and enforced**
+
+`res.company.po_double_validation` is defined by module `purchase` in the Community image (selection `one_step` "Confirm purchase orders in one step" / `two_step` "Get 2 levels of approvals to confirm a purchase order"); Settings fields `po_order_approval` "Purchase Order Approval", `po_double_validation` "Levels of Approvals *", `po_double_validation_amount` "Minimum Amount". Edition check: the DB has no `web_enterprise` module record. A `Purchase / User` that confirms an RFQ gets `to approve`; its `button_approve` returns `{}` and the state stays `to approve`.
+
+**DV write bot (purchase user) creates RFQ**
+
+```text
+POST /json/2/purchase.order/create  (bot: verzo-write-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+{"vals_list": [{"partner_id": 8, "order_line": [[0, 0, {"product_id": 1, "product_qty": 1, "price_unit": 1.0}]]}]}
+--> HTTP 200
+[
+ 6
+]
+```
+
+**DV write bot button_confirm**
+
+```text
+POST /json/2/purchase.order/button_confirm  (bot: verzo-write-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+{"ids": [6]}
+--> HTTP 200
+true
+```
+
+**DV state after confirm (read bot)**
+
+```text
+POST /json/2/purchase.order/search_read  (bot: verzo-read-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+{"domain": [["id", "=", 6]], "fields": ["state", "amount_total", "company_id"]}
+--> HTTP 200
+[
+ {
+  "id": 6,
+  "state": "to approve",
+  "amount_total": 1.15,
+  "company_id": [
+   1,
+   "My Company"
+  ]
+ }
+]
+```
+
+**DV write bot tries button_approve**
+
+```text
+POST /json/2/purchase.order/button_approve  (bot: verzo-write-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+{"ids": [6]}
+--> HTTP 200
+{}
+```
+
+**DV state after approve attempt**
+
+```text
+POST /json/2/purchase.order/search_read  (bot: verzo-read-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+{"domain": [["id", "=", 6]], "fields": ["state"]}
+--> HTTP 200
+[
+ {
+  "id": 6,
+  "state": "to approve"
+ }
+]
+```
+
+**DV res.company control (read bot)**
+
+```text
+POST /json/2/res.company/search_read  (bot: verzo-read-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+{"domain": [["id", "=", 1]], "fields": ["po_double_validation", "po_double_validation_amount", "currency_id"]}
+--> HTTP 200
+[
+ {
+  "id": 1,
+  "po_double_validation": "two_step",
+  "po_double_validation_amount": 0.0,
+  "currency_id": [
+   1,
+   "USD"
+  ]
+ }
+]
+```
+

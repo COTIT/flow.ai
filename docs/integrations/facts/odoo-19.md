@@ -54,7 +54,7 @@ The controller does not reject a positional (array) body with a specific line or
 
 ---
 
-## O1. `search_read` / `search` / `read` arguments; `write_date` and `id` filter/order — **VERIFIED (code)**, live L1 pending
+## O1. `search_read` / `search` / `read` arguments; `write_date` and `id` filter/order — **VERIFIED (code)**; live L1 **OBSERVED (live, 2026-11-30, self-hosted Odoo 19.0-20261123 Community, local db `verzo`)**
 
 ### Signatures (19.0)
 
@@ -91,7 +91,7 @@ The controller does not reject a positional (array) body with a specific line or
 - **Stored value:** written as `self.env.cr.now()` ([models.py#L4402](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/odoo/orm/models.py#L4402), [#L4542](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/odoo/orm/models.py#L4542)).
   - `cr.now()` is `SELECT (now() AT TIME ZONE 'UTC')`, which is **the transaction start time** ([GH/odoo/sql_db.py#L271-L278](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/odoo/sql_db.py#L271-L278)).
   - The column type is `timestamp` ([GH/odoo/orm/fields_temporal.py#L194](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/odoo/orm/fields_temporal.py#L194)).
-  - Whether sub-second digits survive storage is **UNVERIFIED**. `now()` carries microseconds and the write path does not strip them, but this was not confirmed live.
+  - Whether sub-second digits survive storage: **OBSERVED (live, 2026-11-30, self-hosted Odoo 19.0-20261123 Community, local db `verzo`)**, they do (microseconds in the ORM); JSON-2 still returns whole seconds. Was **UNVERIFIED**: `now()` carries microseconds and the write path does not strip them, but this was not confirmed live.
 - **JSON output:** the JSON encoder calls `fields.Datetime.to_string`, which is `"%Y-%m-%d %H:%M:%S"`, **whole seconds, UTC** ([GH/odoo/tools/json.py#L62-L65](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/odoo/tools/json.py#L62-L65); [fields_temporal.py#L256-L265](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/odoo/orm/fields_temporal.py#L256-L265); format in [GH/odoo/tools/misc.py#L535-L537](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/odoo/tools/misc.py#L535-L537)).
 - **Consequences for the plan's cursor** (`('write_date','>',ts) | (write_date = ts AND id > last_id)` with `ts` read back from JSON). These follow from the facts above and are not observed:
   - If stored values have sub-second digits, `write_date = ts` will not match rows inside that second, but `write_date > ts` will. Rows in the same second are therefore **re-delivered**, not lost.
@@ -104,7 +104,7 @@ The controller does not reject a positional (array) body with a specific line or
 | URL | `POST {base}/json/2/purchase.order/search_read` |
 | Versions | Odoo 19.0 (JSON-2 is "New in version 19.0" per [DOC]) |
 | Request | `{"domain":[…],"fields":[…],"order":"write_date asc, id asc","limit":100,"context":{…}}` |
-| Response | 200 with an array of objects. Each object has `id` plus the requested fields. Many2one fields come back as `[id, display_name]` under the default `load='_classic_read'` (**UNVERIFIED** for 19.0: `_read_format` was not traced) |
+| Response | 200 with an array of objects. Each object has `id` plus the requested fields. Many2one fields come back as `[id, display_name]` under the default `load='_classic_read'` (was **UNVERIFIED** for 19.0; **OBSERVED (live, 2026-11-30, self-hosted Odoo 19.0-20261123 Community, local db `verzo`)**: `[id, "display_name"]`) |
 | Auth | Bearer API key of the user. The user's ACLs, record rules and field access apply ([DOC]) |
 | Errors | 401 invalid key; 403 access; 404 unknown model; 422 bad argument or bad `order` syntax; 500 unknown order field or malformed domain |
 | Retry | Reads are idempotent. [DOC] gives no retry guidance |
@@ -156,7 +156,7 @@ The controller does not reject a positional (array) body with a specific line or
 
 ---
 
-## O5. `res.company.po_double_validation` / `po_double_validation_amount` — **VERIFIED (code)**
+## O5. `res.company.po_double_validation` / `po_double_validation_amount` — **VERIFIED (code)**; **OBSERVED (live, 2026-11-30, self-hosted CE 19)**: present in Community, `two_step` + amount 0 read by L1, a `Purchase / User` confirm lands in `to approve`
 
 | Fact | Source |
 |---|---|
@@ -255,18 +255,149 @@ Constraint at [GH/addons/purchase/models/purchase_order_line.py#L105-L107](https
 
 ---
 
+## L1 live run — **OBSERVED (live, 2026-11-30, self-hosted Odoo 19.0-20261123 Community, local db `verzo`)**
+
+`cargo test -p verzo-360-api --lib live_l1 -- --ignored --nocapture` → `test integrations::live::live_l1_odoo_read ... ok`. Run against `http://127.0.0.1:8069` with `LIVE_OUTBOUND_TRUSTED=127.0.0.1` ([SANDBOX.md §1b](../SANDBOX.md)), read bot `verzo-read-bot` (groups in [odoo-19-ops.md, LIVE probes](odoo-19-ops.md)), company 1, RFQ 1. This is a self-hosted Community DB, not a Custom-plan Odoo Online instance; the JSON-2 controller (`rpc`, auto-installed) and bearer auth behaved as [DOC] describes.
+
+```text
+=== OBSERVED L1: capability checks ===
+[
+  {
+    "detail": null,
+    "error_class": null,
+    "key": "purchase_request.list",
+    "ok": true
+  },
+  {
+    "detail": null,
+    "error_class": null,
+    "key": "purchase_request.read",
+    "ok": true
+  },
+  {
+    "detail": null,
+    "error_class": null,
+    "key": "source_controls.read",
+    "ok": true
+  }
+]
+=== END L1 ===
+```
+
+```text
+=== OBSERVED L1: res.company controls ===
+[
+  {
+    "company_id": "1",
+    "threshold_zero": true,
+    "two_step": true
+  }
+]
+=== END L1 ===
+```
+
+```text
+=== OBSERVED L1: list_changed from epoch, limit 5 (write_date precision, O1) ===
+{
+  "items": [
+    {
+      "changed_at": "2026-11-29T19:32:40+00:00",
+      "id": "1"
+    }
+  ],
+  "next": null
+}
+=== END L1 ===
+```
+
+```text
+=== OBSERVED L1: list_eligible_ids, limit 5 ===
+[
+  "1"
+]
+=== END L1 ===
+```
+
+```text
+=== OBSERVED L1: read RFQ 1 (many2one shape, decimals, O6 totals) ===
+{
+  "found": [
+    {
+      "amount_tax": "50.57",
+      "amount_total": "387.7",
+      "amount_untaxed": "337.13",
+      "buyer_id": "1",
+      "company_id": "1",
+      "currency_decimals": 2,
+      "currency_id": "1",
+      "currency_ref": "USD",
+      "date_order": "2026-11-29 19:32:40",
+      "id": "1",
+      "labels": {
+        "buyer:1": "OdooBot",
+        "company:1": "My Company",
+        "currency:1": "USD",
+        "product:1": "Verzo Maize 50kg",
+        "product:2": "Verzo Beans 25kg",
+        "uom:1": "Units",
+        "vendor:8": "Verzo Vendor One"
+      },
+      "lines": [
+        {
+          "date_planned": "2026-11-29 19:32:40",
+          "id": "1",
+          "price_unit": "25.5",
+          "product_id": "1",
+          "quantity": "10.0",
+          "subtotal": "255.0",
+          "tax_ids": [
+            "2"
+          ],
+          "uom_id": "1"
+        },
+        {
+          "date_planned": "2026-11-29 19:32:40",
+          "id": "2",
+          "price_unit": "18.25",
+          "product_id": "2",
+          "quantity": "4.5",
+          "subtotal": "82.13",
+          "tax_ids": [
+            "2"
+          ],
+          "uom_id": "1"
+        }
+      ],
+      "state": "draft",
+      "vendor_id": "8"
+    }
+  ],
+  "gone": []
+}
+=== END L1 ===
+```
+
+Other observations from the same DB:
+- `/web/webclient/version_info`: `"server_version": "19.0-20261123"`, `"server_version_info": [19, 0, 0, "final", 0, ""]` (answers item 5).
+- `write_date` in the ORM (`odoo shell`) holds microseconds (`2026-11-29 19:32:42.157477`); JSON-2 returns whole seconds (answers item 3).
+- `decimal.precision` "Product Unit" = 2 digits on a fresh DB, read as admin; the read bot gets 403 on `decimal.precision` (answers item 10 for a fresh DB).
+- The read bot (`stock.group_stock_user` + `purchase.group_purchase_user` + `account.group_account_readonly`) reads `stock.picking.type`. Which single group grants it was not isolated (item 8 partly answered).
+- PO double validation: present in Community and enforced (a `Purchase / User` confirm → `to approve`). Blocks in [odoo-19-ops.md](odoo-19-ops.md).
+
+---
+
 ## UNVERIFIED (Odoo)
 
 1. Rate limits and idempotency for JSON-2: [DOC] is silent.
-2. Live behaviour of everything above. No Custom-plan Odoo 19 instance is available (gate L1).
-3. Whether `write_date` keeps sub-second digits in storage. The JSON output is whole seconds (verified).
-4. The many2one output shape (`[id, name]`) under `load='_classic_read'` in 19.0 `_read_format`.
-5. The JSON string form of `version_info[3]` (`FINAL`) from `/web/version`.
+2. Live behaviour of everything above. No Custom-plan Odoo 19 instance is available (gate L1). **OBSERVED (live, 2026-11-30, self-hosted Odoo 19.0-20261123 Community, local db `verzo`)**: see "L1 live run". L1 green on self-hosted CE; a Custom-plan instance is still untested.
+3. Whether `write_date` keeps sub-second digits in storage. The JSON output is whole seconds (verified). **OBSERVED (live, 2026-11-30, self-hosted Odoo 19.0-20261123 Community, local db `verzo`)**: see "L1 live run". Storage keeps microseconds.
+4. The many2one output shape (`[id, name]`) under `load='_classic_read'` in 19.0 `_read_format`. **OBSERVED (live, 2026-11-30, self-hosted Odoo 19.0-20261123 Community, local db `verzo`)**: see "L1 live run". `[id, "display_name"]`.
+5. The JSON string form of `version_info[3]` (`FINAL`) from `/web/version`. **OBSERVED (live, 2026-11-30, self-hosted Odoo 19.0-20261123 Community, local db `verzo`)**: see "L1 live run". `"final"` (from `/web/webclient/version_info`).
 6. Any key-authenticated "whoami" or version method on JSON-2.
 7. The exact error for an unknown name in `fields`. It is documented as `ValueError`, which would be HTTP 500 per the dispatcher.
-8. The `stock.picking.type` read group the API user needs.
+8. The `stock.picking.type` read group the API user needs. **OBSERVED (live, 2026-11-30, self-hosted Odoo 19.0-20261123 Community, local db `verzo`)**: see "L1 live run". The read bot's group set (`stock.group_stock_user` + `purchase.group_purchase_user` + `account.group_account_readonly`) can read it; the single group was not isolated.
 9. The currency field of `res.company.po_double_validation_amount`, and the effect of `_approval_allowed` using `env.company` currency in multi-company setups.
-10. The default digits of the "Product Unit" precision, which `product_qty` is rounded to.
+10. The default digits of the "Product Unit" precision, which `product_qty` is rounded to. **OBSERVED (live, 2026-11-30, self-hosted Odoo 19.0-20261123 Community, local db `verzo`)**: see "L1 live run". 2.
 11. Closed-form `price_subtotal` and `amount_untaxed` with **price-included** taxes or fixed or group taxes.
 12. Exact parity with Odoo's float maths.
     - **Verified:** `float_round` divides by the rounding step (inverting it when the step is below 1), then for HALF-UP adds an epsilon of `copysign(2**(log2(|x|)-50), x)` before Python `round()`. The code comment says the epsilon is there "to tip the tie-break in the right direction" ([GH/odoo/tools/float_utils.py#L104-L136](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/odoo/tools/float_utils.py#L104-L136)).

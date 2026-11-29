@@ -37,9 +37,12 @@ subscription that runs on Odoo.sh or on-premise also needs Custom. A self-hosted
 subscription, so the plan line does not apply to it; the docs page does not say this in words. That reading
 comes from the LGPL code above.
 
-Gaps: Community lacks Enterprise-only apps such as Studio and some approval flows. Whether
-`purchase` double-validation (PO approval above an amount) is in Community 19 is **UNVERIFIED** here; check
-the `purchase` settings in a running container. Not run or tested in this research.
+Gaps: Community lacks Enterprise-only apps such as Studio and some approval flows. `purchase`
+double-validation (PO approval above an amount) **is in Community 19: OBSERVED (live, 2026-11-30, `odoo:19` =
+19.0-20261123, local db)**. Settings "Purchase Order Approval" / "Levels of Approvals *" / "Minimum Amount";
+with `two_step` and amount 0 a `Purchase / User` confirm lands in `to approve` and that user cannot approve.
+Live gate L1 ran green against this container. Details: [facts/odoo-19-ops.md](facts/odoo-19-ops.md) (LIVE probes),
+[facts/odoo-19.md](facts/odoo-19.md) (L1 live run), [SANDBOX.md §1b](SANDBOX.md).
 
 ---
 
