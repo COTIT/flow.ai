@@ -191,6 +191,45 @@ async fn catalog_price_at_half_a_cent_rounds_away_from_zero(pool: PgPool) {
     assert_eq!(o["data"]["lines"][0]["unit_price"], 101, "{o}");
 }
 
+/// Minor units come from Postgres (`money_minor`): a total past bigint is a 422 on the last
+/// line, never a wrapped number.
+#[sqlx::test]
+async fn a_total_past_bigint_is_out_of_range(pool: PgPool) {
+    let w = world(pool).await;
+    let full = w
+        .api
+        .with_base("/settings/vat-groups")
+        .create(
+            json!({ "name": "100", "vat_amount": "100", "country": "NL" }),
+            "vat_group_id",
+        )
+        .await;
+    let gold = w
+        .api
+        .with_base("/products")
+        .create(
+            json!({ "name": "Gold", "price": "1", "vat_group_id": full }),
+            "product_id",
+        )
+        .await;
+    // Each line: 1e12 × 100 000 = 1e17 excl + 1e17 VAT; 50 lines total 1e19 > i64.
+    let big =
+        json!({ "product_id": gold, "quantity": "100000", "unit_price": 1_000_000_000_000_i64 });
+    let (s, res) = call(
+        &w,
+        Method::POST,
+        "",
+        Some(json!({ "lines": Value::Array(vec![big; 50]) })),
+    )
+    .await;
+    assert_eq!(s, StatusCode::UNPROCESSABLE_ENTITY, "{res}");
+    assert_eq!(
+        res["errors"]["lines.49"],
+        json!(["The lines.49 is out of range."]),
+        "{res}"
+    );
+}
+
 #[sqlx::test]
 async fn bad_lines_are_refused(pool: PgPool) {
     let w = world(pool).await;

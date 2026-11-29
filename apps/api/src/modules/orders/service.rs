@@ -71,13 +71,6 @@ fn field(key: String, msg: impl Into<String>) -> AppError {
     AppError::field(&key, msg)
 }
 
-/// `d` (already rounded to `dp`) as minor units.
-fn minor(d: Decimal, dp: u32) -> Option<i64> {
-    let mut d = d;
-    d.rescale(dp);
-    i64::try_from(d.mantissa()).ok()
-}
-
 /// Lines priced in minor units, the order totals and the per-rate summary.
 pub struct Priced {
     pub lines: Vec<NewLine>,
@@ -236,13 +229,13 @@ pub async fn price(
             format!("The lines.{n} is out of range."),
         )
     };
-    let s = engine::price(&mut *conn, &engine_lines, dp)
-        .await?
-        .map_err(out_of_range)?
-        .summary;
-    for (n, (line, a)) in priced.iter_mut().zip(&s.lines).enumerate() {
-        line.line_excl = minor(a.excl, dp).ok_or_else(|| out_of_range(n))?;
-        line.line_vat = minor(a.line_vat, dp).ok_or_else(|| out_of_range(n))?;
+    let rows = repo::price_lines_minor(&mut *conn, dp, &engine_lines).await?;
+    if let Some(i) = rows.first().and_then(|r| r.overflow_at) {
+        return Err(out_of_range(i as usize));
+    }
+    for (n, (line, r)) in priced.iter_mut().zip(&rows).enumerate() {
+        line.line_excl = r.excl.ok_or_else(|| out_of_range(n))?;
+        line.line_vat = r.line_vat.ok_or_else(|| out_of_range(n))?;
     }
     if crate::modules::stock::value::active(&mut *conn, workspace_id).await? {
         // Active books: tax per line and component from the verified profile, totals in SQL.
@@ -264,19 +257,21 @@ pub async fn price(
         });
     }
     let last = priced.len().saturating_sub(1);
-    let m = |d: Decimal| minor(d, dp).ok_or_else(|| out_of_range(last));
-    let vats = s
-        .vats
+    let m = |v: Option<i64>| v.ok_or_else(|| out_of_range(last));
+    // Rows come in line order, so rates come in first-seen order.
+    let vats = rows
         .iter()
-        .map(|v| {
-            Ok(json!({ "rate": v.rate.normalize().to_string(), "base": m(v.base)?, "vat": m(v.vat)? }))
+        .filter(|r| r.n == r.rate_first)
+        .map(|r| {
+            Ok(json!({ "rate": r.rate.normalize().to_string(), "base": m(r.rate_base)?, "vat": m(r.rate_vat)? }))
         })
         .collect::<Result<Vec<_>, AppError>>()?;
+    let total = |f: fn(&repo::MinorLine) -> Option<i64>| rows.first().map_or(Ok(0), |r| m(f(r)));
     Ok(Priced {
         lines: priced,
-        subtotal: m(s.excl)?,
-        vat: m(s.vat)?,
-        total: m(s.total)?,
+        subtotal: total(|r| r.excl_total)?,
+        vat: total(|r| r.vat_total)?,
+        total: total(|r| r.total)?,
         summary: json!({ "vats": vats }),
     })
 }
@@ -1543,16 +1538,4 @@ pub async fn sales_summary(
         source: r.source,
         currencies,
     })
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn minor_units_are_exact() {
-        assert_eq!(minor(Decimal::new(1234, 2), 2), Some(1234));
-        assert_eq!(minor(Decimal::new(5, 0), 3), Some(5000));
-        assert_eq!(minor(Decimal::ZERO, 0), Some(0));
-    }
 }

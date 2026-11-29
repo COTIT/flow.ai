@@ -102,10 +102,12 @@ pub async fn capture(
                     let mut before_quote =
                         variant_quote(conn, workspace, &product, &before).await?;
                     let row = product_variants::service::prepare_update(
+                        conn,
                         &before,
                         &fields.variant,
                         product.price,
-                    )?;
+                    )
+                    .await?;
                     let mut proposed = variant_quote(conn, workspace, &product, &row).await?;
                     if let Some(labels) = fields.size_labels {
                         let values = product_variants::service::prepare_size_labels(
@@ -124,7 +126,8 @@ pub async fn capture(
                     let fields =
                         preconditions::validated::<product_variants::dto::VariantBody>(body)?;
                     let row =
-                        product_variants::service::prepare_create(id, &fields, product.price)?;
+                        product_variants::service::prepare_create(conn, id, &fields, product.price)
+                            .await?;
                     variant_quote(conn, workspace, &product, &row).await?
                 }
             };
@@ -284,7 +287,8 @@ pub(crate) async fn generation_quote(
     product: &repo::ProductRow,
     fields: &product_variants::dto::Generate,
 ) -> Result<Value, AppError> {
-    let variants: Vec<Value> = product_variants::service::generation_rows(product, fields)?
+    let variants: Vec<Value> = product_variants::service::generation_rows(conn, product, fields)
+        .await?
         .iter()
         .map(variant_values)
         .collect();
