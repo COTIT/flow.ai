@@ -1,0 +1,35 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT u.id AS \"id!\", product_purchase_price(u.iw, u.w, u.sw, u.disc, u.gross) AS p\n           FROM unnest($1::uuid[], $2::numeric[], $3::numeric[], $4::numeric[],\n                       $5::numeric[], $6::numeric[]) AS u(id, gross, iw, w, sw, disc)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Uuid",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "p",
+        "type_info": "Numeric",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "UuidArray",
+        "NumericArray",
+        "NumericArray",
+        "NumericArray",
+        "NumericArray",
+        "NumericArray"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "5879fc46ac814a51e613995a594ba6b7cd9915040999b6f2a5fbadaec54b398d"
+}

@@ -16,10 +16,8 @@ use crate::{
         lots::public::Link,
         products::{
             dto::PHYSICAL,
-            pricing::{
-                Band, PriceInputs, column, computed, discounted, incl, prices, purchase_price,
-            },
-            repo::ProductRow,
+            pricing::{column, computed},
+            repo::{PriceRow, ProductRow},
         },
         special_offers::{self, dto::OfferResource, repo::OfferRow},
         stock::{self, repo::StockLine},
@@ -50,10 +48,8 @@ pub struct Embeds {
     pub pos_warehouse: Option<Uuid>,
     /// Best live internal supplier discount per product (purchase price).
     pub purchase_discounts: HashMap<Uuid, Decimal>,
-    /// Live price correction bands of the workspace, in pick order.
-    pub bands: Vec<Band>,
-    /// Setting `product.disable_double_discount_for_business`.
-    pub business_from_gross: bool,
+    /// Prices per product, computed in Postgres (`products::repo::prices`).
+    pub prices: HashMap<Uuid, PriceRow>,
     /// Live special offers per product, best first.
     pub offers: HashMap<Uuid, Vec<OfferRow>>,
     /// The UTC date the offers were loaded for (one per request).
@@ -66,35 +62,21 @@ pub struct Embeds {
 pub fn render(p: &ProductRow, e: &Embeds, detail: bool) -> Value {
     let vat = p.vat_group_id.and_then(|id| e.vat_groups.get(&id));
     let currency = e.currencies.get(&p.currency_id);
-    let vat_pct = vat.map_or(Decimal::ZERO, |v| v.vat_amount);
     let mutates = PHYSICAL.contains(&p.kind.as_str()) && p.has_stock;
     let lines = e.stocks.get(&p.id).map_or(&[][..], Vec::as_slice);
     let pos = if mutates { pos_pick(p, lines, e) } else { None };
     let offers = e.offers.get(&p.id).map_or(&[][..], Vec::as_slice);
     let active = special_offers::service::active(offers, e.today);
-    let net = prices(&PriceInputs {
-        net: p.price,
-        gross: p.gross_price,
-        impact_on_price: p.impact_on_price,
-        excluded: p.exclude_price_corrections,
-        business_from_gross: e.business_from_gross,
-        vat_pct,
-        bands: &e.bands,
-        offer: active.map(special_offers::service::pricing),
-    });
-    let fmt = |v: Decimal| (computed(v, 4), computed(incl(v, vat_pct), 2));
-    let (price, price_incl) = fmt(net.consumer);
-    let (original, original_incl) = fmt(net.original);
-    let (business, business_incl) = fmt(net.business);
-    let (uncorrected, uncorrected_incl) = fmt(net.uncorrected);
+    let pr = e.prices.get(&p.id);
+    let fmt = |x: fn(&PriceRow) -> Option<Decimal>, i: fn(&PriceRow) -> Option<Decimal>| {
+        (computed(pr.and_then(x), 4), computed(pr.and_then(i), 2))
+    };
+    let (price, price_incl) = fmt(|r| r.consumer, |r| r.consumer_incl);
+    let (original, original_incl) = fmt(|r| r.original, |r| r.original_incl);
+    let (business, business_incl) = fmt(|r| r.business, |r| r.business_incl);
+    let (uncorrected, uncorrected_incl) = fmt(|r| r.uncorrected, |r| r.uncorrected_incl);
     let discount = e.purchase_discounts.get(&p.id).copied();
-    let purchase = purchase_price(
-        p.impact_on_wholesale_price,
-        p.wholesale_price,
-        p.supplier_wholesale_price,
-        discount,
-        p.gross_price,
-    );
+    let purchase = pr.and_then(|r| r.purchase);
     let children = e.set_children.get(&p.id).map_or_else(Vec::new, |c| {
         c.iter()
             .map(|(child, qty)| {
@@ -150,11 +132,11 @@ pub fn render(p: &ProductRow, e: &Embeds, detail: bool) -> Value {
         "original_price_incl": original_incl,
         "wholesale_price": column(p.wholesale_price, 4),
         "gross_price": column(Some(p.gross_price), 4),
-        "gross_price_incl": computed(incl(p.gross_price, vat_pct), 2),
+        "gross_price_incl": computed(pr.and_then(|r| r.gross_incl), 2),
         "supplier_wholesale_price": column(p.supplier_wholesale_price, 4),
         "purchase_discount_percentage": discount.map(|d| raw(d, 8)),
-        "supplier_purchase_price_from_discount": match discount.filter(|d| !d.is_zero()) {
-            Some(d) => computed(discounted(p.gross_price, d), 4),
+        "supplier_purchase_price_from_discount": match pr.and_then(|r| r.from_discount) {
+            Some(d) => computed(Some(d), 4),
             None => column(p.supplier_wholesale_price, 4),
         },
         "archived": i32::from(p.archived),

@@ -20,7 +20,7 @@ use crate::{
             repo::{self, VariantRow},
         },
         products::{
-            pricing::{Priority, normalise, out_of_range},
+            pricing::{Priority, normalise},
             repo::{self as products, PriceChange, ProductRow},
             service::{Actor, render_index},
         },
@@ -114,7 +114,7 @@ pub async fn create(
     let mut tx = state.db.begin().await?;
     let active = crate::modules::products::service::books_active(&mut tx, workspace_id).await?;
     let p = lock_product(&mut tx, workspace_id, product_id).await?;
-    let mut v = prepare_create(p.id, &f, p.price)?;
+    let mut v = prepare_create(&mut tx, p.id, &f, p.price).await?;
     if !v.is_default {
         crate::modules::products::service::active_guard(&p.kind, p.has_stock, true, active)?;
     }
@@ -158,7 +158,7 @@ pub async fn update(
     let before = repo::find_locked(&mut tx, workspace_id, p.id, id)
         .await?
         .ok_or(AppError::NotFound)?;
-    let v = prepare_update(&before, &f.variant, p.price)?;
+    let v = prepare_update(&mut tx, &before, &f.variant, p.price).await?;
     let size_labels = if let Some(labels) = f.size_labels.as_deref() {
         repo::lock_options(&mut tx, workspace_id).await?;
         let current = prepare_size_labels(&mut tx, workspace_id, id, labels).await?;
@@ -326,7 +326,7 @@ pub async fn generate(
         if ids.is_empty() {
             continue;
         }
-        let mut v = generated_variant(&p, &g, i, c)?;
+        let mut v = generated_variant(&mut tx, &p, &g, i, c).await?;
         v.id = repo::insert(&mut tx, workspace_id, &v).await?;
         repo::link_values(&mut tx, workspace_id, v.id, &ids).await?;
         let changes = created_prices(&v);
@@ -364,7 +364,8 @@ pub async fn generate(
 }
 
 /// Resolve native variant create fields and normalization without an insert.
-pub(crate) fn prepare_create(
+pub(crate) async fn prepare_create(
+    conn: &mut PgConnection,
     product_id: Uuid,
     f: &Fields,
     product_price: Decimal,
@@ -399,12 +400,13 @@ pub(crate) fn prepare_create(
     } else {
         Priority::Impact
     };
-    normalise_variant(&mut v, product_price, priority)?;
+    normalise_variant(conn, &mut v, product_price, priority).await?;
     Ok(v)
 }
 
 /// Resolve native patch priority and default-switch validation before writing.
-pub(crate) fn prepare_update(
+pub(crate) async fn prepare_update(
+    conn: &mut PgConnection,
     before: &VariantRow,
     f: &Fields,
     product_price: Decimal,
@@ -423,13 +425,14 @@ pub(crate) fn prepare_update(
         } else {
             Priority::Impact
         };
-        normalise_variant(&mut v, product_price, priority)?;
+        normalise_variant(conn, &mut v, product_price, priority).await?;
     }
     Ok(v)
 }
 
 /// Native generated variant defaults, shared by quotes and persisted combinations.
-pub(crate) fn generated_variant(
+pub(crate) async fn generated_variant(
+    conn: &mut PgConnection,
     p: &ProductRow,
     g: &Generate,
     i: usize,
@@ -467,12 +470,16 @@ pub(crate) fn generated_variant(
         created_at: now,
         updated_at: now,
     };
-    normalise_variant(&mut v, p.price, Priority::Price)?;
+    normalise_variant(conn, &mut v, p.price, Priority::Price).await?;
     Ok(v)
 }
 
 /// Resolve the same synthetic combination keys without allocating database option rows.
-pub(crate) fn generation_rows(p: &ProductRow, g: &Generate) -> Result<Vec<VariantRow>, AppError> {
+pub(crate) async fn generation_rows(
+    conn: &mut PgConnection,
+    p: &ProductRow,
+    g: &Generate,
+) -> Result<Vec<VariantRow>, AppError> {
     let mut by_index = Vec::new();
     let mut by_key = HashMap::new();
     let mut next = 1u128;
@@ -487,12 +494,13 @@ pub(crate) fn generation_rows(p: &ProductRow, g: &Generate) -> Result<Vec<Varian
         }
         by_index.push(ids);
     }
-    g.combinations
-        .iter()
-        .enumerate()
-        .filter(|(_, c)| !resolve(&c.ids, &by_key, &by_index).is_empty())
-        .map(|(i, c)| generated_variant(p, g, i, c))
-        .collect()
+    let mut rows = Vec::new();
+    for (i, c) in g.combinations.iter().enumerate() {
+        if !resolve(&c.ids, &by_key, &by_index).is_empty() {
+            rows.push(generated_variant(&mut *conn, p, g, i, c).await?);
+        }
+    }
+    Ok(rows)
 }
 
 /// Raw combination ids -> option value ids: a synthetic key or value first, then a trailing
@@ -544,18 +552,20 @@ fn apply(v: &mut VariantRow, f: &Fields) {
 }
 
 /// Laravel ProductVariant saving hook: the product's price is the gross for the markup.
-fn normalise_variant(
+async fn normalise_variant(
+    conn: &mut PgConnection,
     v: &mut VariantRow,
     product_price: Decimal,
     priority: Priority,
 ) -> Result<(), AppError> {
     let (price, impact) = normalise(
+        conn,
         Some(product_price),
         Some(v.price),
         v.impact_on_price,
         priority,
     )
-    .map_err(out_of_range)?;
+    .await?;
     if let Some(price) = price {
         v.price = price;
     }
