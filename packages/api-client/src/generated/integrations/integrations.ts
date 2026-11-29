@@ -28,12 +28,14 @@ import type {
   ConnectionInput,
   EnvelopeConnectionCreated,
   EnvelopeConnectionResource,
+  EnvelopeJoinRuleResource,
   EnvelopeMappingCreated,
   EnvelopePairCreated,
   EnvelopePairResource,
   IntegrationsConnectionsListParams,
   IntegrationsMappingsListParams,
   IntegrationsPairsListParams,
+  JoinRuleInput,
   MappingInput,
   MessageBody,
   PaginatedConnectionResource,
@@ -936,6 +938,184 @@ export const useIntegrationsPairsActivate = <TError = ErrorType<MessageBody | Un
         TContext
       > => {
       return useMutation(getIntegrationsPairsActivateMutationOptions(options), queryClient);
+    }
+    /**
+ * WF-05 report pairs only; `rule` is `so_external_id_template`. `template` is null until saved.
+ * @summary Get a report pair's join rule
+ */
+export const integrationsJoinRulesGet = (
+    workspace: string,
+    pair: string,
+    rule: string,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeJoinRuleResource>(
+      {url: `/workspace/${workspace}/integrations/pairs/${pair}/join-rules/${rule}`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getIntegrationsJoinRulesGetQueryKey = (workspace: string,
+    pair: string,
+    rule: string,) => {
+    return [
+    `/workspace/${workspace}/integrations/pairs/${pair}/join-rules/${rule}`
+    ] as const;
+    }
+
+
+export const getIntegrationsJoinRulesGetQueryOptions = <TData = Awaited<ReturnType<typeof integrationsJoinRulesGet>>, TError = ErrorType<MessageBody>>(workspace: string,
+    pair: string,
+    rule: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof integrationsJoinRulesGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getIntegrationsJoinRulesGetQueryKey(workspace,pair,rule);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof integrationsJoinRulesGet>>> = ({ signal }) => integrationsJoinRulesGet(workspace,pair,rule, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspace !== null && workspace !== undefined && pair !== null && pair !== undefined && rule !== null && rule !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof integrationsJoinRulesGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type IntegrationsJoinRulesGetQueryResult = NonNullable<Awaited<ReturnType<typeof integrationsJoinRulesGet>>>
+export type IntegrationsJoinRulesGetQueryError = ErrorType<MessageBody>
+
+
+export function useIntegrationsJoinRulesGet<TData = Awaited<ReturnType<typeof integrationsJoinRulesGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    pair: string,
+    rule: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof integrationsJoinRulesGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof integrationsJoinRulesGet>>,
+          TError,
+          Awaited<ReturnType<typeof integrationsJoinRulesGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useIntegrationsJoinRulesGet<TData = Awaited<ReturnType<typeof integrationsJoinRulesGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    pair: string,
+    rule: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof integrationsJoinRulesGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof integrationsJoinRulesGet>>,
+          TError,
+          Awaited<ReturnType<typeof integrationsJoinRulesGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useIntegrationsJoinRulesGet<TData = Awaited<ReturnType<typeof integrationsJoinRulesGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    pair: string,
+    rule: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof integrationsJoinRulesGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get a report pair's join rule
+ */
+
+export function useIntegrationsJoinRulesGet<TData = Awaited<ReturnType<typeof integrationsJoinRulesGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    pair: string,
+    rule: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof integrationsJoinRulesGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getIntegrationsJoinRulesGetQueryOptions(workspace,pair,rule,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Insert or replace (K9: POST, no PUT). The template must contain `{source_id}`, 1 to 200 characters.
+ * @summary Save a report pair's join rule
+ */
+export const integrationsJoinRulesSave = (
+    workspace: string,
+    pair: string,
+    rule: string,
+    joinRuleInput: BodyType<JoinRuleInput>,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeJoinRuleResource>(
+      {url: `/workspace/${workspace}/integrations/pairs/${pair}/join-rules/${rule}`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: joinRuleInput, signal
+    },
+      options);
+    }
+
+
+
+
+export const getIntegrationsJoinRulesSaveMutationKey = () => ['integrationsJoinRulesSave'] as const;
+
+export const getIntegrationsJoinRulesSaveMutationOptions = <TError = ErrorType<MessageBody | UnprocessableBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof integrationsJoinRulesSave>>, TError,IntegrationsJoinRulesSaveMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof integrationsJoinRulesSave>>, TError,IntegrationsJoinRulesSaveMutationVariables, TContext> => {
+
+const mutationKey = getIntegrationsJoinRulesSaveMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof integrationsJoinRulesSave>>, IntegrationsJoinRulesSaveMutationVariables> = (props) => {
+          const {workspace,pair,rule,data} = props ?? {};
+
+          return  integrationsJoinRulesSave(workspace,pair,rule,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type IntegrationsJoinRulesSaveMutationResult = NonNullable<Awaited<ReturnType<typeof integrationsJoinRulesSave>>>
+    export type IntegrationsJoinRulesSaveMutationBody = BodyType<JoinRuleInput>
+    export type IntegrationsJoinRulesSaveMutationError = ErrorType<MessageBody | UnprocessableBody>
+    export type IntegrationsJoinRulesSaveMutationVariables = {workspace: string;pair: string;rule: string;data: BodyType<JoinRuleInput>}
+
+    /**
+ * @summary Save a report pair's join rule
+ */
+export const useIntegrationsJoinRulesSave = <TError = ErrorType<MessageBody | UnprocessableBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof integrationsJoinRulesSave>>, TError,IntegrationsJoinRulesSaveMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof integrationsJoinRulesSave>>,
+        TError,
+        IntegrationsJoinRulesSaveMutationVariables,
+        TContext
+      > => {
+      return useMutation(getIntegrationsJoinRulesSaveMutationOptions(options), queryClient);
     }
     /**
  * @summary List a pair's mappings

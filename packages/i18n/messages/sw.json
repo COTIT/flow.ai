@@ -324,7 +324,15 @@
       "paused": "Mtiririko umesitishwa.",
       "noAccess": "Unahitaji haki ya miunganisho kuona hili.",
       "production": "Uzalishaji",
-      "sandbox": "Sandbox (majaribio)"
+      "sandbox": "Sandbox (majaribio)",
+      "workflow": "Mtiririko",
+      "workflows": {
+        "wf01_purchase": "Idhini za ununuzi",
+        "wf05_report": "Ripoti za Odoo na NetSuite"
+      },
+      "soTemplate": "Kitambulisho cha nje cha oda ya mauzo ya NetSuite",
+      "soTemplateMissing": "Weka jinsi oda za mauzo za NetSuite zinavyotaja oda ya Odoo, ukitumia '{source_id}' kwa namba ya oda ya Odoo. Bila hii, ripoti za uwasilishaji haziwezi kufanya kazi.",
+      "templateSaved": "Imehifadhiwa."
     },
     "mappings": {
       "title": "Ulinganisho",
@@ -400,6 +408,74 @@
       "exp_unknown": "Haijulikani",
       "count": "Matatizo {count} ya usawazishaji yako wazi",
       "countOne": "Tatizo 1 la usawazishaji liko wazi"
+    }
+  },
+  "crossReports": {
+    "title": "Ripoti za Odoo na NetSuite",
+    "intro": "Linganisha Odoo ilichofanya na NetSuite ilichorekodi. Kusoma tu; hakuna kinachobadilishwa katika mfumo wowote.",
+    "template": "Ripoti",
+    "pair": "Muunganisho",
+    "dateFrom": "Kuanzia",
+    "dateTo": "Hadi",
+    "run": "Tengeneza ripoti",
+    "saveForEmail": "Hifadhi kwa barua pepe",
+    "saved": "Imehifadhiwa. Ongeza barua pepe ya tofauti za Odoo na NetSuite kwenye ripoti zilizopangwa ili uipokee.",
+    "changedInWindow": "Inaonyesha maombi ya bei ya Odoo yaliyobadilishwa katika tarehe hizi, si yaliyoagizwa.",
+    "runError": "Ripoti haikuweza kuanza",
+    "loadError": "Hii haikuweza kupakiwa",
+    "retry": "Jaribu tena",
+    "noPairs": "Bado hakuna muunganisho wa ripoti",
+    "noPairsHint": "Mwombe msimamizi aunganishe Odoo na NetSuite kwa ripoti.",
+    "range": "{from} hadi {to}, siku katika {tz}",
+    "asOf": "Data ya {when}",
+    "running": "Inasoma Odoo na NetSuite. Ukurasa huu utajisasisha.",
+    "failed": "Ripoti haikuweza kukamilika",
+    "partial": "Sehemu tu ya data imesomwa",
+    "counts": "Idadi",
+    "totals": "Jumla kwa sarafu",
+    "state": "Matokeo",
+    "count": "Mistari",
+    "amount": "Kiasi",
+    "operational": "Viasi ni vya Odoo kabla ya kodi, kwa shughuli. NetSuite ina thamani za mwisho za uhasibu.",
+    "contractOnly": "Imekaguliwa dhidi ya maelezo ya Odoo na NetSuite, bado si dhidi ya mifumo yako hai.",
+    "filter": "Onyesha",
+    "all": "Zote",
+    "empty": "Hakuna mistari katika ripoti hii.",
+    "emptyFiltered": "Hakuna mistari yenye matokeo haya.",
+    "candidates": "Zaidi ya moja inaweza kulingana, hakuna iliyochaguliwa: {list}",
+    "matchedWith": "Imelingana na {list}",
+    "noMatch": "Hakuna inayolingana katika NetSuite.",
+    "page": "Ukurasa {page} kati ya {last}",
+    "previous": "Iliyotangulia",
+    "next": "Inayofuata",
+    "states": {
+      "matched": "Imelingana",
+      "unmatched": "Haikulingana",
+      "ambiguous": "Haijulikani"
+    },
+    "templates": {
+      "fulfilled_without_invoice": "Uwasilishaji bila ankara ya NetSuite",
+      "rfq_vs_po": "Maombi ya bei ya Odoo dhidi ya oda za ununuzi za NetSuite",
+      "unknown": "Ripoti"
+    },
+    "category": {
+      "transient": "Mfumo ulikuwa na shughuli au haupatikani. Tengeneza ripoti tena baadaye.",
+      "authorization": "Muunganisho hauruhusiwi kusoma data hii. Mwombe msimamizi wa mfumo akupe ruhusa.",
+      "data": "Mpangilio wa ripoti haujakamilika. Mwombe msimamizi akague muunganisho.",
+      "conflict": "Mfumo ulikataa kusoma. Tengeneza ripoti tena baadaye.",
+      "missing": "Baadhi ya data haikupatikana.",
+      "unknown_outcome": "Kuna hitilafu wakati wa kusoma. Tengeneza ripoti tena.",
+      "unknown": "Kuna hitilafu wakati wa kusoma. Tengeneza ripoti tena."
+    },
+    "partialReason": {
+      "row_ceiling": "Kulikuwa na rekodi zaidi ya 100,000, kiwango cha juu kwa usomaji mmoja. Chagua kipindi kifupi.",
+      "page_limit": "Kurasa nyingi mno kusoma kwa mara moja. Chagua kipindi kifupi.",
+      "unknown": "Chagua kipindi kifupi."
+    },
+    "error": {
+      "notFound": "Ripoti hii au muunganisho huu haukupatikana.",
+      "forbidden": "Huna ruhusa kwa ripoti hizi.",
+      "unknown": "Kuna hitilafu. Jaribu tena."
     }
   }
 }

@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r.template AS \"template?\" FROM integration_pairs p\n         LEFT JOIN report_join_rules r ON r.workspace_id = p.workspace_id AND r.pair_id = p.id\n              AND r.rule_key = 'so_external_id_template'\n         WHERE p.workspace_id = $1 AND p.id = $2 AND p.workflow_key = 'wf05_report'",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "template?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "report_join_rules",
+            "name": "template"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "bff259fca3929c2cc2f3f9e9052687eff4e123295d7bf806c3385177a14d1cd1"
+}

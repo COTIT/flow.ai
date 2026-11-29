@@ -12,6 +12,7 @@ mod repo;
 pub mod routes;
 mod service;
 pub mod wf01_purchase;
+pub mod wf05_report;
 
 #[cfg(test)]
 pub(crate) mod testkit;

@@ -9,6 +9,7 @@ pub mod attention;
 pub mod auth;
 pub mod cash;
 pub mod contacts;
+pub mod cross_reports;
 pub mod currencies;
 pub mod currency_rates;
 pub mod custom_statuses;

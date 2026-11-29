@@ -27,6 +27,53 @@ use crate::{
 const KEY: &str = include_str!("../../../tests/fixtures/netsuite_es256_test_key.pem");
 const TOKEN_PATH: &str = "/services/rest/auth/oauth2/v1/token";
 const PO_PATH: &str = "/services/rest/record/v1/purchaseOrder";
+const SO_PATH: &str = "/services/rest/record/v1/salesOrder";
+const INV_PATH: &str = "/services/rest/record/v1/invoice";
+
+/// R2-N8 paged collection: `q=tranDate ON_OR_AFTER "m/d/yyyy"`, `limit`, `offset` (offset must be
+/// a multiple of limit, else 400). Items carry id + links only (N2).
+fn invoice_page(ns: &Shared, uri: &str) -> Response<Body> {
+    let parsed: axum::http::Uri = uri.parse().unwrap();
+    let axum::extract::Query(q) =
+        axum::extract::Query::<std::collections::HashMap<String, String>>::try_from_uri(&parsed)
+            .unwrap();
+    let limit: usize = q["limit"].parse().unwrap();
+    let offset: usize = q["offset"].parse().unwrap();
+    if !offset.is_multiple_of(limit) {
+        return reply(
+            400,
+            None,
+            &ns_error(
+                400,
+                "INVALID_PARAMETER",
+                "Offset must be divisible by limit.",
+            ),
+        );
+    }
+    let from = q["q"].split('"').nth(1).unwrap();
+    let from = chrono::NaiveDate::parse_from_str(from, "%m/%d/%Y").unwrap();
+    let s = ns.lock().unwrap();
+    let all: Vec<&Value> = s
+        .invoices
+        .iter()
+        .filter(|i| {
+            chrono::NaiveDate::parse_from_str(i["tranDate"].as_str().unwrap(), "%Y-%m-%d").unwrap()
+                >= from
+        })
+        .collect();
+    let items: Vec<Value> = all
+        .iter()
+        .skip(offset)
+        .take(limit)
+        .map(|i| json!({"id": i["id"], "links": []}))
+        .collect();
+    reply(
+        200,
+        None,
+        &json!({"links": [], "count": items.len(), "hasMore": offset + items.len() < all.len(),
+                "items": items, "offset": offset, "totalResults": all.len()}),
+    )
+}
 
 /// One scripted answer to the next POST.
 pub enum Post {
@@ -43,6 +90,8 @@ pub enum Post {
 pub struct Seen {
     pub method: String,
     pub body: String,
+    /// Path and query as sent.
+    pub uri: String,
 }
 
 #[derive(Default)]
@@ -60,6 +109,12 @@ pub struct State {
     pub tamper: Option<fn(&mut Value)>,
     /// Error replies for the next externalId lookups (WF-03), status + body.
     pub lookup_errors: VecDeque<(u16, Value)>,
+    /// WF-05 `salesOrder` records (R2-N7 body fields).
+    pub sales_orders: Vec<Value>,
+    /// WF-05 `invoice` records (R2-N7 body fields).
+    pub invoices: Vec<Value>,
+    /// One-shot error replies for WF-05 reads (salesOrder, invoice, purchaseOrder by id).
+    pub read_errors: VecDeque<(u16, Value)>,
 }
 
 pub type Shared = Arc<Mutex<State>>;
@@ -162,8 +217,51 @@ async fn handle(ns: Shared, base: String, req: Request<Body>) -> Response<Body> 
     ns.lock().unwrap().seen.push(Seen {
         method: method.clone(),
         body: body.clone(),
+        uri: uri.clone(),
     });
+    let wf05 = path.starts_with(SO_PATH)
+        || path.starts_with(INV_PATH)
+        || (path.starts_with(PO_PATH) && path != PO_PATH);
+    if method == "GET" && wf05 {
+        let queued = ns.lock().unwrap().read_errors.pop_front();
+        if let Some((status, body)) = queued {
+            return reply(status, None, &body);
+        }
+    }
     match (method.as_str(), path.as_str()) {
+        ("GET", SO_PATH) => {
+            let wanted = uri.split("%22").nth(1).map(str::to_owned);
+            let s = ns.lock().unwrap();
+            let items: Vec<Value> = s
+                .sales_orders
+                .iter()
+                .filter(|p| p["externalId"].as_str() == wanted.as_deref())
+                .map(|p| json!({"id": p["id"], "links": []}))
+                .collect();
+            reply(
+                200,
+                None,
+                &json!({"items": items, "totalResults": items.len()}),
+            )
+        }
+        ("GET", INV_PATH) => invoice_page(&ns, &uri),
+        ("GET", p) if p.starts_with(SO_PATH) || p.starts_with(INV_PATH) => {
+            let id = p.rsplit('/').next().unwrap_or_default();
+            let s = ns.lock().unwrap();
+            let list = if p.starts_with(SO_PATH) {
+                &s.sales_orders
+            } else {
+                &s.invoices
+            };
+            match list.iter().find(|r| r["id"] == json!(id)) {
+                Some(r) => reply(200, None, r),
+                None => reply(
+                    404,
+                    None,
+                    &ns_error(404, "NONEXISTENT_ID", "Record does not exist."),
+                ),
+            }
+        }
         // facts l.115, l.125: POST → 204 + Location of the new record
         ("POST", PO_PATH) => {
             let step = ns.lock().unwrap().posts.pop_front();

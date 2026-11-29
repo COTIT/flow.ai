@@ -89,6 +89,29 @@ describe("reviewed operation coverage", () => {
     ).toThrow()
   })
 
+  it("wf05_verzo_tool_policy_read_only: cross-ERP report tools read, saving a definition is a review card", () => {
+    const tool = (id: string) => tools.find((t) => t.id === id)
+    for (const id of [
+      "reports_cross_templates_list",
+      "reports_cross_runs_create",
+      "reports_cross_runs_get",
+    ]) {
+      expect(tool(id)?.write, id).toBe(false)
+      expect(tool(id)?.risk, id).toBe("read")
+      expect(tool(id)?.authorization.allOf, id).toEqual(["integration.view"])
+      expect(isToolAllowed(tool(id)!, ["order.list"]), id).toBe(false)
+      expect(isToolAllowed(tool(id)!, ["integration.view"]), id).toBe(true)
+    }
+    const save = tool("reports_cross_definitions_create")
+    expect(save?.write).toBe(true)
+    expect(save?.authorization.allOf).toEqual(["integration.view"])
+    expect(tool("reports_cross_definitions_list")).toBeUndefined()
+    expect(
+      operationManifest.find((m) => m.id === "reports_cross_definitions_list")
+        ?.disposition
+    ).toBe("internal")
+  })
+
   it("reviews attention marks like design edits; priorities and daily sales are reads", () => {
     const tool = (id: string) => tools.find((t) => t.id === id)
     for (const id of ["attention_marks_set", "attention_marks_delete"]) {
@@ -483,14 +506,14 @@ describe("reviewed operation coverage", () => {
       )
     )
     expect(operationManifest.map((op) => op.id).sort()).toEqual(ids.sort())
-    expect(operationManifest).toHaveLength(758)
-    expect(tools).toHaveLength(452)
+    expect(operationManifest).toHaveLength(765)
+    expect(tools).toHaveLength(456)
     expect(
       operationManifest.filter((op) => op.disposition === "secure_ui")
     ).toHaveLength(15)
     expect(
       operationManifest.filter((op) => op.disposition === "internal")
-    ).toHaveLength(236)
+    ).toHaveLength(239)
     expect(new Set(operationManifest.map((op) => op.id)).size).toBe(ids.length)
     expect(
       operationManifest.every((op) => op.authorization.authority.length > 0)
@@ -504,9 +527,9 @@ describe("reviewed operation coverage", () => {
     accounting_years_list: ["accounting.read"],
     accounting_periods_list: ["accounting.read"],
     accounting_journals_list: ["accounting.read"],
-    accounting_journals_get: ["accounting.read"], 
-    accounting_trial_balance: ["accounting.read"], 
-    accounting_profit_and_loss: ["accounting.read"],     
+    accounting_journals_get: ["accounting.read"],
+    accounting_trial_balance: ["accounting.read"],
+    accounting_profit_and_loss: ["accounting.read"],
     accounting_bank_accounts_list: ["accounting.read"],
     bank_statements_list: ["accounting.read"],
     bank_statements_get: ["accounting.read"],
@@ -589,8 +612,8 @@ describe("reviewed operation coverage", () => {
 
   it("keeps every other ERP route internal: writes, reviews, imports, write-form lookups and privileged Till", () => {
     const rest = erp().filter((op) => !(op.id in erpReads))
-    expect(erp()).toHaveLength(196)
-    expect(rest).toHaveLength(159)
+    expect(erp()).toHaveLength(198)
+    expect(rest).toHaveLength(161)
     for (const op of rest) {
       expect(op.disposition, op.id).toBe("internal")
       expect(

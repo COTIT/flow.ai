@@ -1,0 +1,32 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT to_char(($2::date)::timestamp AT TIME ZONE $1 AT TIME ZONE 'UTC',\n                          'YYYY-MM-DD HH24:MI:SS') AS \"from!\",\n                  to_char(($3::date + 1)::timestamp AT TIME ZONE $1 AT TIME ZONE 'UTC',\n                          'YYYY-MM-DD HH24:MI:SS') AS \"to!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "from!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "to!",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Date",
+        "Date"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "1ef1ca429bd19d9fb1fb4182c34b45a9be67902abc68cb1c8698ec1810e2e733"
+}

@@ -85,6 +85,7 @@
     "taxes": "Belastingen",
     "purchaseApprovals": "Inkoopgoedkeuringen",
     "syncProblems": "Synchronisatieproblemen",
+    "crossReports": "Odoo vs NetSuite",
     "integrations": "Koppelingen met systemen",
     "salesReturns": "Retouren",
     "supplierBills": "Inkoopfacturen",
@@ -1055,7 +1056,8 @@
       "sales_summary": "Verkoopoverzicht",
       "attention": "Takenlijst",
       "overdue_invoices": "Achterstallige facturen",
-      "stock": "Lage voorraad"
+      "stock": "Lage voorraad",
+      "cross_erp_exceptions": "Odoo- en NetSuite-uitzonderingen"
     },
     "every": {
       "daily": "Elke dag rond {time}",

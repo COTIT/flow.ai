@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE report_runs SET odoo_read_run_id = coalesce($3, odoo_read_run_id),\n             netsuite_read_run_id = coalesce($4, netsuite_read_run_id), updated_at = now()\n         WHERE workspace_id = $1 AND id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "eeca69b2694f638a693ea3dc12342319a7c85cd37ba08597c705de7ea0af9e35"
+}

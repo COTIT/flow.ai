@@ -1,0 +1,113 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE report_runs r SET status = 'running', updated_at = now()\n         FROM integration_pairs p\n         WHERE r.workspace_id = $1 AND r.id = $2 AND r.status IN ('queued', 'running')\n           AND p.workspace_id = r.workspace_id AND p.id = r.pair_id\n         RETURNING r.id, r.template_key, r.tz, r.date_from, r.date_to, r.pair_id,\n                   p.source_connection_id, p.target_connection_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "report_runs",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "template_key",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "report_runs",
+            "name": "template_key"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "tz",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "report_runs",
+            "name": "tz"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "date_from",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "report_runs",
+            "name": "date_from"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "date_to",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "report_runs",
+            "name": "date_to"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "pair_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "report_runs",
+            "name": "pair_id"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "source_connection_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "integration_pairs",
+            "name": "source_connection_id"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "target_connection_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "integration_pairs",
+            "name": "target_connection_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "3d56a189b36c033301a24a48c25961447e4c68cedb1b0930e270ca17ce4f73e5"
+}

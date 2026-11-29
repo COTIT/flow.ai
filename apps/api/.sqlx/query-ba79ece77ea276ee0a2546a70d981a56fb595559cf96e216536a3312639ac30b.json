@@ -1,0 +1,127 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r.id, r.template_key, r.pair_id, r.status,\n                  (SELECT x.partial_reason FROM ext_read_runs x WHERE x.workspace_id = r.workspace_id\n                     AND x.id IN (r.odoo_read_run_id, r.netsuite_read_run_id)\n                     AND x.status = 'partial' ORDER BY x.started_at LIMIT 1) AS partial_reason,\n                  (SELECT x.error_class FROM ext_read_runs x WHERE x.workspace_id = r.workspace_id\n                     AND x.id IN (r.odoo_read_run_id, r.netsuite_read_run_id)\n                     AND x.status = 'failed' ORDER BY x.started_at DESC LIMIT 1) AS error_class,\n                  r.tz, r.date_from, r.date_to, r.as_of\n           FROM report_runs r WHERE r.workspace_id = $1 AND r.id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "report_runs",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "template_key",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "report_runs",
+            "name": "template_key"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "pair_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "report_runs",
+            "name": "pair_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "report_runs",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "partial_reason",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "error_class",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "tz",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "report_runs",
+            "name": "tz"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "date_from",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "report_runs",
+            "name": "date_from"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "date_to",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "report_runs",
+            "name": "date_to"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "as_of",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "report_runs",
+            "name": "as_of"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      null,
+      null,
+      false,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "ba79ece77ea276ee0a2546a70d981a56fb595559cf96e216536a3312639ac30b"
+}

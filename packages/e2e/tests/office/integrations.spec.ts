@@ -1,5 +1,11 @@
 import { expectNoRawValues } from "../../src/test"
-import { c3, errors, integrationsApi } from "../business-approvals/fixtures"
+import {
+  c3,
+  errors,
+  integrationsApi,
+  meta1,
+  p1,
+} from "../business-approvals/fixtures"
 import { expect, expectFits, test } from "./fake-api"
 
 // Sample data from contracts.md §5.7 (mocked API, C5). Secrets are write-only.
@@ -132,4 +138,110 @@ test("test shows the probe; mappings filter by kind", async ({ page, api }) => {
   ).toEqual({ entity: "product", source_id: "9", target_id: "501" })
   await expectNoRawValues(page)
   await expectFits(page)
+})
+
+test.describe("report workflow (WF-05)", () => {
+  // the first save is refused on purpose: the template lacks {source_id}
+  test.use({
+    allow: {
+      responses: [
+        {
+          url: "/v1/workspace/w1/integrations/pairs/p5/join-rules/so_external_id_template",
+          status: 422,
+        },
+      ],
+    },
+  })
+
+  test("adds a report workflow and saves its sales order id template (WF-05)", async ({
+    page,
+    api,
+  }) => {
+    const p5 = {
+      ...p1,
+      id: "p5",
+      workflow_key: "wf05_report",
+      status: "draft",
+      paused_reason: null,
+    }
+    let template: string | null = null
+    integrationsApi(api)
+      .on("GET", "/workspace/:ws/integrations/pairs", () => ({
+        data: [p1, p5],
+        meta: { ...meta1, total: 2, to: 2 },
+      }))
+      .on("POST", "/workspace/:ws/integrations/pairs", () => ({
+        status: 201,
+        body: { data: { pair_id: "p5" } },
+      }))
+      .on(
+        "GET",
+        "/workspace/:ws/integrations/pairs/:pair/join-rules/:rule",
+        () => ({
+          data: { template },
+        })
+      )
+      .on(
+        "POST",
+        "/workspace/:ws/integrations/pairs/:pair/join-rules/:rule",
+        ({ body }) => {
+          const t = (body as { template: string }).template
+          if (!t.includes("{source_id}"))
+            return {
+              status: 422,
+              body: {
+                message: "The template must contain {source_id}.",
+                errors: {
+                  template: ["The template must contain {source_id}."],
+                },
+              },
+            }
+          template = t
+          return { data: { template } }
+        }
+      )
+    await page.goto("/settings/integrations")
+    await expect(page.getByText("Odoo vs NetSuite reports")).toBeVisible()
+    await expect(
+      page.getByText(/Without it, delivery reports cannot run/)
+    ).toBeVisible()
+    // mappings belong to purchase approvals only
+    await expect(page.getByRole("link", { name: "Mappings" })).toHaveCount(1)
+
+    const field = page.getByLabel("NetSuite sales order external id")
+    await field.fill("odoo-so")
+    await page.getByRole("button", { name: "Save", exact: true }).click()
+    await expect(
+      page.getByText("The template must contain {source_id}.")
+    ).toBeVisible()
+    await field.fill("odoo-so-{source_id}")
+    await page.getByRole("button", { name: "Save", exact: true }).click()
+    await expect(page.getByText("Saved.")).toBeVisible()
+    expect(
+      api
+        .callsTo(
+          "POST",
+          "/workspace/:ws/integrations/pairs/:pair/join-rules/:rule"
+        )
+        .at(-1)!.body
+    ).toEqual({ template: "odoo-so-{source_id}" })
+    await expectFits(page)
+    await expectNoRawValues(page, {
+      allow: ["{source_id}", "odoo-so-{source_id}"],
+    })
+
+    await page.getByRole("button", { name: "Connect Odoo to NetSuite" }).click()
+    await page.getByLabel("Workflow").selectOption("wf05_report")
+    await page.getByRole("dialog").getByRole("button", { name: "Save" }).click()
+    await expect
+      .poll(
+        () => api.callsTo("POST", "/workspace/:ws/integrations/pairs").length
+      )
+      .toBe(1)
+    expect(
+      api.callsTo("POST", "/workspace/:ws/integrations/pairs")[0]!.body
+    ).toMatchObject({
+      workflow_key: "wf05_report",
+    })
+  })
 })

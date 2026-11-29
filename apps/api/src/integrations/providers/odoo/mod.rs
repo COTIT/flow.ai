@@ -9,3 +9,4 @@ mod source;
 mod tests;
 
 pub use client::Client;
+pub(crate) use source::ELIGIBLE;

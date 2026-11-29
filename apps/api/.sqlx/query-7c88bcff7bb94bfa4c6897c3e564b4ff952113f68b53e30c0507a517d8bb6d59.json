@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE report_runs r SET\n             status = CASE WHEN EXISTS (SELECT 1 FROM ext_read_runs x WHERE x.workspace_id = $1\n                                          AND x.id IN (r.odoo_read_run_id, r.netsuite_read_run_id)\n                                          AND x.status = 'partial')\n                           THEN 'partial' ELSE 'succeeded' END,\n             as_of = (SELECT min(coalesce((SELECT min(e.fetched_at) FROM ext_records e\n                                           WHERE e.workspace_id = $1 AND e.read_run_id = x.id),\n                                          x.started_at))\n                      FROM ext_read_runs x WHERE x.workspace_id = $1\n                        AND x.id IN (r.odoo_read_run_id, r.netsuite_read_run_id)),\n             updated_at = now()\n         WHERE r.workspace_id = $1 AND r.id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7c88bcff7bb94bfa4c6897c3e564b4ff952113f68b53e30c0507a517d8bb6d59"
+}

@@ -16,6 +16,8 @@ export function recordLinks(
   action: { write: boolean; path: string },
   data: unknown
 ): RecordLink[] {
+  const run = reportRun(action.path, data)
+  if (run) return [run]
   if (!action.write) return []
   const [, , , resource, pathId] = action.path.split(/[/?]/)
   if (!resource || !PAGES.has(resource)) return []
@@ -27,4 +29,15 @@ export function recordLinks(
     (item): item is string => typeof item === "string" && item.trim() !== ""
   )
   return [{ label: label ?? null, href: `/${resource}/${id.toLowerCase()}` }]
+}
+
+/** A WF-05 report run (started or read by Verzo) as its Office page. */
+function reportRun(path: string, data: unknown): RecordLink | undefined {
+  const [, , , a, b, c, pathId] = path.split(/[/?]/)
+  if (a !== "reports" || b !== "cross" || c !== "runs") return
+  const body = (data as { data?: { report_run_id?: unknown; id?: unknown } })
+    ?.data
+  const id = pathId ?? body?.report_run_id
+  if (typeof id !== "string" || !UUID.test(id)) return
+  return { label: null, href: `/reports/cross/runs/${id.toLowerCase()}` }
 }

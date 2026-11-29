@@ -24,7 +24,7 @@ const TS: &str = "%Y-%m-%d %H:%M:%S";
 /// Poll order: write_date then id, so equal stamps page by id (PLAN §6a).
 pub(super) const POLL_ORDER: &str = "write_date asc, id asc";
 /// RFQ states WF-01 takes (PLAN §1b).
-const ELIGIBLE: [&str; 2] = ["draft", "sent"];
+pub(crate) const ELIGIBLE: [&str; 2] = ["draft", "sent"];
 pub(super) const ORDER_FIELDS: &[&str] = &[
     "state",
     "company_id",

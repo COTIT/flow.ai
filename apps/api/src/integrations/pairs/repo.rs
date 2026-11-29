@@ -88,6 +88,7 @@ pub async fn find(
 pub async fn insert(
     db: impl PgExecutor<'_>,
     ws: Uuid,
+    workflow_key: &str,
     source: Uuid,
     target: Uuid,
     config: &Value,
@@ -96,12 +97,13 @@ pub async fn insert(
     sqlx::query_scalar!(
         "INSERT INTO integration_pairs
            (workspace_id, workflow_key, source_connection_id, target_connection_id, config, created_by)
-         VALUES ($1, 'wf01_purchase', $2, $3, $4, $5) RETURNING id",
+         VALUES ($1, $6, $2, $3, $4, $5) RETURNING id",
         ws,
         source,
         target,
         config,
-        user
+        user,
+        workflow_key,
     )
     .fetch_one(db)
     .await
@@ -146,4 +148,47 @@ pub async fn set_status(
     .execute(db)
     .await?;
     Ok(done.rows_affected() == 1)
+}
+
+/// The `so_external_id_template` of a WF-05 pair; outer None when the pair is not a report
+/// pair of this workspace.
+pub async fn join_template(
+    db: impl PgExecutor<'_>,
+    ws: Uuid,
+    pair: Uuid,
+) -> Result<Option<Option<String>>, sqlx::Error> {
+    Ok(sqlx::query!(
+        "SELECT r.template AS \"template?\" FROM integration_pairs p
+         LEFT JOIN report_join_rules r ON r.workspace_id = p.workspace_id AND r.pair_id = p.id
+              AND r.rule_key = 'so_external_id_template'
+         WHERE p.workspace_id = $1 AND p.id = $2 AND p.workflow_key = 'wf05_report'",
+        ws,
+        pair,
+    )
+    .fetch_optional(db)
+    .await?
+    .map(|r| r.template))
+}
+
+/// Upsert the `so_external_id_template` of a WF-05 pair; None when the pair is not a report
+/// pair of this workspace.
+pub async fn save_join_template(
+    db: impl PgExecutor<'_>,
+    ws: Uuid,
+    pair: Uuid,
+    template: &str,
+) -> Result<Option<String>, sqlx::Error> {
+    sqlx::query_scalar!(
+        "INSERT INTO report_join_rules (workspace_id, pair_id, rule_key, template)
+         SELECT p.workspace_id, p.id, 'so_external_id_template', $3 FROM integration_pairs p
+         WHERE p.workspace_id = $1 AND p.id = $2 AND p.workflow_key = 'wf05_report'
+         ON CONFLICT (workspace_id, pair_id, rule_key)
+             DO UPDATE SET template = EXCLUDED.template, updated_at = now()
+         RETURNING template",
+        ws,
+        pair,
+        template,
+    )
+    .fetch_optional(db)
+    .await
 }

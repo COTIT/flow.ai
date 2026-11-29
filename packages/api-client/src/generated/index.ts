@@ -64,6 +64,7 @@ export * from './purchase-receipts/purchase-receipts';
 export * from './purchase-returns/purchase-returns';
 export * from './purchase-units/purchase-units';
 export * from './relations/relations';
+export * from './reports-cross/reports-cross';
 export * from './sales-groups/sales-groups';
 export * from './sales-return-restocks/sales-return-restocks';
 export * from './sales-returns/sales-returns';

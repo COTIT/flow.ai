@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT to_char(min(doc_date), 'FMMM/FMDD/YYYY') FROM ext_records\n         WHERE workspace_id = $1 AND read_run_id = $2 AND kind = 'sales_order'",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "to_char",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "b03b8cb0a0d5a088015aa30e0e2f8adcb535e57e6ba6f8117a977635fce057be"
+}

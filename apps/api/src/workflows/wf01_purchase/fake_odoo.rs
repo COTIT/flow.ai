@@ -3,7 +3,7 @@
 //! mutable between polls; `fail` makes the next calls on one path answer 500.
 
 use std::{
-    collections::BTreeMap,
+    collections::{BTreeMap, VecDeque},
     sync::{Arc, Mutex},
     time::Duration,
 };
@@ -75,6 +75,25 @@ impl Order {
     }
 }
 
+/// WF-05: one `stock.picking` (R2-O1). `date_done` is naive UTC text, as Odoo stores it.
+#[derive(Clone, Debug)]
+pub struct Picking {
+    pub type_id: i64,
+    pub state: &'static str,
+    pub date_done: Option<String>,
+    pub sale: Option<i64>,
+    pub write_date: String,
+}
+
+/// WF-05: one `sale.order` (R2-O6, R3-F2).
+#[derive(Clone, Debug)]
+pub struct Sale {
+    pub currency: i64,
+    pub untaxed: &'static str,
+    pub state: &'static str,
+    pub write_date: String,
+}
+
 #[derive(Default)]
 pub struct Db {
     pub orders: BTreeMap<i64, Order>,
@@ -84,6 +103,14 @@ pub struct Db {
     /// `model/method` paths that answer 500 (Transient per C3a's classifier).
     pub fail: Vec<String>,
     pub calls: Vec<String>,
+    /// WF-05: `stock.picking.type` id → `code`.
+    pub picking_types: BTreeMap<i64, &'static str>,
+    pub pickings: BTreeMap<i64, Picking>,
+    pub sales: BTreeMap<i64, Sale>,
+    /// Every call with its JSON body (WF-05 asserts domains and offsets).
+    pub bodies: Vec<(String, Value)>,
+    /// One-shot error replies: path, status, body.
+    pub errors: VecDeque<(String, u16, Value)>,
 }
 
 pub type Shared = Arc<Mutex<Db>>;
@@ -117,11 +144,102 @@ fn eligible(o: &Order) -> bool {
     matches!(o.state, "draft" | "sent")
 }
 
+/// O1: `offset` then `limit` over already ordered rows.
+fn paged(rows: Vec<Value>, body: &Value) -> Value {
+    let offset = body["offset"].as_u64().unwrap_or(0) as usize;
+    let limit = body["limit"].as_u64().map_or(usize::MAX, |l| l as usize);
+    json!(
+        rows.into_iter()
+            .skip(offset)
+            .take(limit)
+            .collect::<Vec<_>>()
+    )
+}
+
+fn text_in(domain: &[Value], field: &str, op: &str) -> Option<String> {
+    term(domain, field, op)
+        .and_then(Value::as_str)
+        .map(str::to_owned)
+}
+
+fn many2one(id: Option<i64>, label: String) -> Value {
+    id.map_or(json!(false), |i| json!([i, label]))
+}
+
 fn answer(db: &Db, path: &str, body: &Value) -> Value {
     let empty = Vec::new();
     let domain = body["domain"].as_array().unwrap_or(&empty);
     let limit = body["limit"].as_u64().map_or(usize::MAX, |l| l as usize);
     match path {
+        "stock.picking.type/search_read" => {
+            let code = text_in(domain, "code", "=").unwrap();
+            paged(
+                db.picking_types
+                    .iter()
+                    .filter(|(_, c)| **c == code)
+                    .map(|(id, _)| json!({"id": id}))
+                    .collect(),
+                body,
+            )
+        }
+        "stock.picking/search_read" => {
+            // R2-O1: stored `picking_type_id`, `state`, `date_done`; raw UTC compare (R2-O7).
+            let types = ids_in(domain, "picking_type_id").unwrap();
+            let state = text_in(domain, "state", "=").unwrap();
+            let from = text_in(domain, "date_done", ">=").unwrap();
+            let to = text_in(domain, "date_done", "<").unwrap();
+            paged(
+                db.pickings
+                    .iter()
+                    .filter(|(_, p)| types.contains(&p.type_id) && p.state == state)
+                    .filter(|(_, p)| p.date_done.as_ref().is_some_and(|d| *d >= from && *d < to))
+                    .map(|(id, p)| {
+                        json!({
+                            "id": id, "name": format!("WH/OUT/{id:05}"),
+                            "sale_id": many2one(p.sale, format!("S{:05}", p.sale.unwrap_or(0))),
+                            "date_done": p.date_done, "state": p.state, "write_date": p.write_date,
+                        })
+                    })
+                    .collect(),
+                body,
+            )
+        }
+        "sale.order/search_read" => {
+            let ids = ids_in(domain, "id").unwrap();
+            paged(
+                ids.iter()
+                    .filter_map(|id| db.sales.get(id).map(|s| (id, s)))
+                    .map(|(id, s)| {
+                        json!({
+                            "id": id, "name": format!("S{id:05}"),
+                            "currency_id": [s.currency, "Currency"],
+                            "amount_untaxed": n(s.untaxed), "date_order": "2026-11-01 08:00:00",
+                            "state": s.state, "write_date": s.write_date,
+                        })
+                    })
+                    .collect(),
+                body,
+            )
+        }
+        "purchase.order/search_read" if term(domain, "write_date", ">=").is_some() => {
+            // WF-05 rfq_vs_po: eligible states, write_date window (§11.17 B1.2-B).
+            let from = text_in(domain, "write_date", ">=").unwrap();
+            let to = text_in(domain, "write_date", "<").unwrap();
+            paged(
+                db.orders
+                    .iter()
+                    .filter(|(_, o)| eligible(o) && o.write_date >= from && o.write_date < to)
+                    .map(|(id, o)| {
+                        json!({
+                            "id": id, "name": format!("P{id:05}"), "state": o.state,
+                            "currency_id": [o.currency, "EUR"], "amount_untaxed": n(o.untaxed),
+                            "write_date": o.write_date,
+                        })
+                    })
+                    .collect(),
+                body,
+            )
+        }
         "purchase.order/search_read" if term(domain, "write_date", ">").is_some() => {
             // facts L57-79, L96: `>` / `=` on write_date then id, ordered write_date, id.
             let companies = ids_in(domain, "company_id").unwrap();
@@ -225,6 +343,11 @@ async fn handle(
     let path = format!("{model}/{method}");
     let mut db = db.lock().unwrap();
     db.calls.push(path.clone());
+    db.bodies.push((path.clone(), body.clone()));
+    if db.errors.front().is_some_and(|(p, _, _)| *p == path) {
+        let (_, status, reply) = db.errors.pop_front().unwrap();
+        return (StatusCode::from_u16(status).unwrap(), reply.to_string());
+    }
     if db.fail.contains(&path) {
         // facts L38: anything not a UserError is 500.
         return (
