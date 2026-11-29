@@ -101,7 +101,18 @@ fn sandbox_confirmed(gate: &str) -> bool {
 }
 
 fn outbound() -> Outbound {
-    Outbound::new(&[]).expect("outbound client")
+    Outbound::new(&trusted_hosts(var("LIVE_OUTBOUND_TRUSTED").as_deref())).expect("outbound client")
+}
+
+/// Exact hosts from `LIVE_OUTBOUND_TRUSTED` (comma list) that skip the inward-address guard, for a
+/// sandbox on this machine (e.g. `127.0.0.1`). Unset → none, as before. Wildcard entries are dropped.
+fn trusted_hosts(raw: Option<&str>) -> Vec<String> {
+    raw.unwrap_or_default()
+        .split(',')
+        .map(str::trim)
+        .filter(|h| !h.is_empty() && !h.contains('*'))
+        .map(str::to_owned)
+        .collect()
 }
 
 fn err_json(e: &ProviderError) -> Value {
@@ -617,4 +628,27 @@ fn printed_output_never_holds_secrets() {
     // Plain text: only the known value goes.
     let line = redact(&format!("key={token} ok"), &[token.to_owned()]);
     assert_eq!(line, "key=[REDACTED] ok");
+}
+
+#[test]
+fn trusted_hosts_are_exact_and_unset_means_none() {
+    assert!(trusted_hosts(None).is_empty());
+    assert!(trusted_hosts(Some(" , ")).is_empty());
+    assert_eq!(
+        trusted_hosts(Some(" 127.0.0.1, localhost ,*,*.local")),
+        vec!["127.0.0.1".to_owned(), "localhost".to_owned()]
+    );
+}
+
+#[tokio::test]
+async fn unset_trusted_still_refuses_loopback() {
+    let refused = |out: Outbound| async move {
+        let req = out.request(reqwest::Method::GET, "http://127.0.0.1:9/");
+        matches!(
+            out.execute(req).await,
+            Err(crate::outbound::Failure::Refused(_))
+        )
+    };
+    assert!(refused(Outbound::new(&trusted_hosts(None)).unwrap()).await);
+    assert!(!refused(Outbound::new(&trusted_hosts(Some("127.0.0.1"))).unwrap()).await);
 }

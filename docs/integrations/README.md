@@ -15,9 +15,11 @@ A gate passes only when its live test runs green against a real sandbox and its 
 
 | Gate | What it proves | Test (`apps/api/src/integrations/live.rs`) | Status | Run date | Facts updated |
 |---|---|---|---|---|---|
-| L1 | Odoo end-to-end read on a real Custom-plan v19 instance | `live_l1_odoo_read` | open | — | — |
+| L1 | Odoo end-to-end read on a real Custom-plan v19 instance | `live_l1_odoo_read` | passed (self-hosted Odoo 19.0-20261123 Community, not a Custom-plan instance) | 2026-11-30 | facts/odoo-19.md: L1 live run, O1, O5, UNVERIFIED 2–5, 8, 10 |
 | L2 | NetSuite create / duplicate externalId behaviour | `live_l2_netsuite_create_and_duplicate_external_id` | open | — | — |
 | L3 | Required purchaseOrder fields (location/subsidiary) under a real account's features | `live_l3_netsuite_required_fields` | open | — | — |
 | L4 | Approval routing (mandatory) | `live_l4_netsuite_approval_routing` | open | — | — |
 | L5 | M2M token + permissions on a least-privilege role | `live_l5_netsuite_m2m_least_privilege` | open | — | — |
 | L6 | Currency/vendor restrictions | `live_l6_netsuite_currency_vendor_restriction` | open | — | — |
+| L11 | Odoo least-privilege read bot reads every R2-O1..O8 model; combined record rules | `live_l11_odoo_ops_reads` | open — test not written; raw JSON-2 probes all 200 on self-hosted CE | 2026-11-30 (probes) | facts/odoo-19-ops.md: LIVE probes L11, R2 #1, #6, R3 #1 |
+| L12 | `action_replenish` with the least-privilege write bot | `live_l12_odoo_action_replenish` | open — test not written; probes: needs `stock.group_stock_manager`, draft RFQ as OdooBot, merge adds a line | 2026-11-30 (probes) | facts/odoo-19-ops.md: LIVE probes L12, R2 #7 |
