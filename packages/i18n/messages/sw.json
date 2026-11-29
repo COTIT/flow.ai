@@ -328,11 +328,19 @@
       "workflow": "Mtiririko",
       "workflows": {
         "wf01_purchase": "Idhini za ununuzi",
-        "wf05_report": "Ripoti za Odoo na NetSuite"
+        "wf05_report": "Ripoti za Odoo na NetSuite",
+        "wf02_match": "Ulinganisho wa oda"
       },
       "soTemplate": "Kitambulisho cha nje cha oda ya mauzo ya NetSuite",
       "soTemplateMissing": "Weka jinsi oda za mauzo za NetSuite zinavyotaja oda ya Odoo, ukitumia '{source_id}' kwa namba ya oda ya Odoo. Bila hii, ripoti za uwasilishaji haziwezi kufanya kazi.",
-      "templateSaved": "Imehifadhiwa."
+      "templateSaved": "Imehifadhiwa.",
+      "tolerances": "Uvumilivu wa kiasi kwa sarafu",
+      "tolerancesNone": "Hakuna uvumilivu: kiasi lazima kilingane kabisa.",
+      "toleranceCurrency": "Sarafu",
+      "toleranceQtyPct": "% inayoruhusiwa",
+      "toleranceQtyAbs": "Kiasi kinachoruhusiwa",
+      "toleranceAdd": "Ongeza sarafu",
+      "tolerancesSaved": "Uvumilivu umehifadhiwa"
     },
     "mappings": {
       "title": "Ulinganisho",
@@ -475,6 +483,103 @@
     "error": {
       "notFound": "Ripoti hii au muunganisho huu haukupatikana.",
       "forbidden": "Huna ruhusa kwa ripoti hizi.",
+      "unknown": "Kuna hitilafu. Jaribu tena."
+    }
+  },
+  "matching": {
+    "title": "Ulinganisho wa oda",
+    "intro": "Kiasi kilichoagizwa, kilichopokelewa na kilichotozwa kwa kila mstari wa oda ya ununuzi ya Odoo. Kusoma tu: hakuna kinachoandikwa Odoo na hakuna malipo yanayotolewa.",
+    "listLabel": "Oda za ununuzi",
+    "filter": "Chuja kwa matokeo",
+    "all": "Zote",
+    "loadError": "Imeshindwa kupakia ulinganisho",
+    "retry": "Jaribu tena",
+    "empty": "Bado hakuna oda zilizokaguliwa",
+    "emptyHint": "Oda za ununuzi za Odoo zilizothibitishwa hukaguliwa kila saa.",
+    "page": "Ukurasa {page} wa {last}",
+    "previous": "Iliyotangulia",
+    "next": "Inayofuata",
+    "detailLabel": "Mistari ya oda",
+    "pick": "Chagua oda ya ununuzi",
+    "pickHint": "Mistari yake inaonyesha kilichoagizwa, kilichopokelewa na kilichotozwa.",
+    "back": "Rudi kwenye orodha",
+    "unnamedPo": "Oda ya ununuzi",
+    "asOf": "Hadi {when}",
+    "currency": "Sarafu {currency}",
+    "verifiedNote": "Imekaguliwa dhidi ya mkataba wa Odoo ulioandikwa; bado haijajaribiwa kwenye mfumo halisi.",
+    "paymentState": "Hali ya malipo ya Odoo",
+    "unverifiable": "Oda hii haikuweza kusomwa",
+    "unverifiableHint": "Odoo ilikataa au ilishindwa kusoma mara ya mwisho. Kagua haki za muunganisho, kisha kagua tena.",
+    "decided": "Uamuzi umehifadhiwa",
+    "rerunQueued": "Ukaguzi umepangwa. Onyesha upya baada ya dakika moja.",
+    "decideError": "Uamuzi haukuhifadhiwa",
+    "rerun": "Kagua tena",
+    "noLines": "Hakuna mistari ya kulinganisha",
+    "noLinesHint": "Oda imeghairiwa au haina mistari ya bidhaa.",
+    "unknownProduct": "Bidhaa",
+    "control": "ankara hufuata hiki",
+    "draftBill": "Inajumuisha ankara ya rasimu.",
+    "amounts": "Bila kodi: kilichoagizwa {ordered}, kilichotozwa {billed}",
+    "sources": "Vyanzo",
+    "openCases": "Kesi wazi: {count}",
+    "reasonLabel": "Sababu",
+    "accept": "Kubali tofauti",
+    "requestCorrection": "Omba marekebisho",
+    "column": {
+      "ordered": "Kilichoagizwa",
+      "received": "Kilichopokelewa",
+      "billed": "Kilichotozwa"
+    },
+    "result": {
+      "matched": "Inalingana",
+      "within_tolerance": "Ndani ya uvumilivu",
+      "awaiting_receipt": "Inasubiri mapokezi",
+      "awaiting_bill": "Inasubiri ankara",
+      "mismatch": "Tofauti",
+      "unverifiable": "Haikuweza kukaguliwa",
+      "unknown": "Nyingine"
+    },
+    "reason": {
+      "over_billed": "Imetozwa zaidi ya inavyoruhusiwa",
+      "over_received": "Imepokelewa zaidi ya iliyoagizwa",
+      "price_variance": "Bei inatofautiana",
+      "uom_differs": "Vipimo vinatofautiana",
+      "currency_mismatch": "Ankara kwa sarafu nyingine",
+      "unmapped_product": "Bidhaa haijaunganishwa",
+      "stale_snapshot": "Data imebadilika",
+      "stock_discrepancy": "Hisa inatofautiana",
+      "unknown": "Nyingine"
+    },
+    "caseStatus": {
+      "open": "Wazi",
+      "awaiting_correction": "Inasubiri marekebisho",
+      "accepted": "Imekubaliwa",
+      "resolved_verified": "Imerekebishwa na kuthibitishwa",
+      "superseded": "Haihusiki tena",
+      "unknown": "Nyingine"
+    },
+    "decision": {
+      "accept": "Imekubaliwa",
+      "request_correction": "Marekebisho yameombwa",
+      "resolve_verified": "Imethibitishwa kurekebishwa",
+      "supersede": "Imefungwa: oda imebadilika",
+      "unknown": "Nyingine"
+    },
+    "payment": {
+      "not_paid": "Haijalipwa",
+      "in_payment": "Inalipwa",
+      "paid": "Imelipwa",
+      "partial": "Imelipwa sehemu",
+      "reversed": "Imerudishwa",
+      "blocked": "Imezuiwa",
+      "invoicing_legacy": "Ya zamani",
+      "unknown": "Nyingine"
+    },
+    "error": {
+      "stale": "Rekodi hii imebadilika Odoo baada ya ukaguzi huu. Kagua tena kabla ya kuamua.",
+      "decided": "Kesi hii tayari imeamuliwa.",
+      "notFound": "Kipengee hiki hakikupatikana.",
+      "forbidden": "Huna haki ya kufanya hivi.",
       "unknown": "Kuna hitilafu. Jaribu tena."
     }
   }

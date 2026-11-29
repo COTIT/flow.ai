@@ -32,6 +32,7 @@ import type {
   EnvelopeMappingCreated,
   EnvelopePairCreated,
   EnvelopePairResource,
+  EnvelopeVecTolerance,
   IntegrationsConnectionsListParams,
   IntegrationsMappingsListParams,
   IntegrationsPairsListParams,
@@ -42,6 +43,7 @@ import type {
   PaginatedMappingResource,
   PaginatedPairResource,
   PairInput,
+  TolerancesRequest,
   UnprocessableBody,
   ValidationErrorBody
 } from '../model';
@@ -1425,4 +1427,172 @@ export const useIntegrationsPairsPause = <TError = ErrorType<MessageBody | Unpro
         TContext
       > => {
       return useMutation(getIntegrationsPairsPauseMutationOptions(options), queryClient);
+    }
+    /**
+ * @summary Get a matching pair's tolerances
+ */
+export const integrationsTolerancesGet = (
+    workspace: string,
+    pair: string,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeVecTolerance>(
+      {url: `/workspace/${workspace}/integrations/pairs/${pair}/tolerances`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getIntegrationsTolerancesGetQueryKey = (workspace: string,
+    pair: string,) => {
+    return [
+    `/workspace/${workspace}/integrations/pairs/${pair}/tolerances`
+    ] as const;
+    }
+
+
+export const getIntegrationsTolerancesGetQueryOptions = <TData = Awaited<ReturnType<typeof integrationsTolerancesGet>>, TError = ErrorType<MessageBody>>(workspace: string,
+    pair: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof integrationsTolerancesGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getIntegrationsTolerancesGetQueryKey(workspace,pair);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof integrationsTolerancesGet>>> = ({ signal }) => integrationsTolerancesGet(workspace,pair, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspace !== null && workspace !== undefined && pair !== null && pair !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof integrationsTolerancesGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type IntegrationsTolerancesGetQueryResult = NonNullable<Awaited<ReturnType<typeof integrationsTolerancesGet>>>
+export type IntegrationsTolerancesGetQueryError = ErrorType<MessageBody>
+
+
+export function useIntegrationsTolerancesGet<TData = Awaited<ReturnType<typeof integrationsTolerancesGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    pair: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof integrationsTolerancesGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof integrationsTolerancesGet>>,
+          TError,
+          Awaited<ReturnType<typeof integrationsTolerancesGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useIntegrationsTolerancesGet<TData = Awaited<ReturnType<typeof integrationsTolerancesGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    pair: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof integrationsTolerancesGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof integrationsTolerancesGet>>,
+          TError,
+          Awaited<ReturnType<typeof integrationsTolerancesGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useIntegrationsTolerancesGet<TData = Awaited<ReturnType<typeof integrationsTolerancesGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    pair: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof integrationsTolerancesGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get a matching pair's tolerances
+ */
+
+export function useIntegrationsTolerancesGet<TData = Awaited<ReturnType<typeof integrationsTolerancesGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    pair: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof integrationsTolerancesGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getIntegrationsTolerancesGetQueryOptions(workspace,pair,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * @summary Replace a matching pair's tolerances
+ */
+export const integrationsTolerancesUpdate = (
+    workspace: string,
+    pair: string,
+    tolerancesRequest: BodyType<TolerancesRequest>,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<MessageBody>(
+      {url: `/workspace/${workspace}/integrations/pairs/${pair}/tolerances`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: tolerancesRequest, signal
+    },
+      options);
+    }
+
+
+
+
+export const getIntegrationsTolerancesUpdateMutationKey = () => ['integrationsTolerancesUpdate'] as const;
+
+export const getIntegrationsTolerancesUpdateMutationOptions = <TError = ErrorType<MessageBody | ValidationErrorBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof integrationsTolerancesUpdate>>, TError,IntegrationsTolerancesUpdateMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof integrationsTolerancesUpdate>>, TError,IntegrationsTolerancesUpdateMutationVariables, TContext> => {
+
+const mutationKey = getIntegrationsTolerancesUpdateMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof integrationsTolerancesUpdate>>, IntegrationsTolerancesUpdateMutationVariables> = (props) => {
+          const {workspace,pair,data} = props ?? {};
+
+          return  integrationsTolerancesUpdate(workspace,pair,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type IntegrationsTolerancesUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof integrationsTolerancesUpdate>>>
+    export type IntegrationsTolerancesUpdateMutationBody = BodyType<TolerancesRequest>
+    export type IntegrationsTolerancesUpdateMutationError = ErrorType<MessageBody | ValidationErrorBody>
+    export type IntegrationsTolerancesUpdateMutationVariables = {workspace: string;pair: string;data: BodyType<TolerancesRequest>}
+
+    /**
+ * @summary Replace a matching pair's tolerances
+ */
+export const useIntegrationsTolerancesUpdate = <TError = ErrorType<MessageBody | ValidationErrorBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof integrationsTolerancesUpdate>>, TError,IntegrationsTolerancesUpdateMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof integrationsTolerancesUpdate>>,
+        TError,
+        IntegrationsTolerancesUpdateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getIntegrationsTolerancesUpdateMutationOptions(options), queryClient);
     }

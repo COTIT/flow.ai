@@ -85,6 +85,7 @@
     "taxes": "Taxes",
     "purchaseApprovals": "Purchase approvals",
     "syncProblems": "Sync problems",
+    "matching": "PO matching",
     "crossReports": "Odoo vs NetSuite",
     "integrations": "Integrations",
     "salesReturns": "Returns",

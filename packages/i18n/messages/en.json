@@ -328,11 +328,19 @@
       "workflow": "Workflow",
       "workflows": {
         "wf01_purchase": "Purchase approvals",
-        "wf05_report": "Odoo vs NetSuite reports"
+        "wf05_report": "Odoo vs NetSuite reports",
+        "wf02_match": "PO matching"
       },
       "soTemplate": "NetSuite sales order external id",
       "soTemplateMissing": "Set how NetSuite sales orders name the Odoo order, with '{source_id}' for the Odoo order number. Without it, delivery reports cannot run.",
-      "templateSaved": "Saved."
+      "templateSaved": "Saved.",
+      "tolerances": "Quantity tolerance per currency",
+      "tolerancesNone": "No tolerance: quantities must match exactly.",
+      "toleranceCurrency": "Currency",
+      "toleranceQtyPct": "Allowed %",
+      "toleranceQtyAbs": "Allowed quantity",
+      "toleranceAdd": "Add currency",
+      "tolerancesSaved": "Tolerances saved"
     },
     "mappings": {
       "title": "Mappings",
@@ -475,6 +483,103 @@
     "error": {
       "notFound": "This report or connection was not found.",
       "forbidden": "You do not have access to these reports.",
+      "unknown": "Something went wrong. Try again."
+    }
+  },
+  "matching": {
+    "title": "PO matching",
+    "intro": "Ordered, received and billed quantities per Odoo purchase order line. Read-only: nothing is written to Odoo and no payment is released.",
+    "listLabel": "Purchase orders",
+    "filter": "Filter by result",
+    "all": "All",
+    "loadError": "Could not load matching",
+    "retry": "Try again",
+    "empty": "No purchase orders checked yet",
+    "emptyHint": "Confirmed Odoo purchase orders are checked every hour.",
+    "page": "Page {page} of {last}",
+    "previous": "Previous",
+    "next": "Next",
+    "detailLabel": "Purchase order lines",
+    "pick": "Pick a purchase order",
+    "pickHint": "Its lines show ordered, received and billed side by side.",
+    "back": "Back to the list",
+    "unnamedPo": "Purchase order",
+    "asOf": "As of {when}",
+    "currency": "Currency {currency}",
+    "verifiedNote": "Verified against the documented Odoo contract; not yet checked on a live system.",
+    "paymentState": "Odoo payment state",
+    "unverifiable": "This order could not be read",
+    "unverifiableHint": "Odoo refused or failed the last read. Check the connection rights, then check again.",
+    "decided": "Decision saved",
+    "rerunQueued": "Check queued. Refresh in a minute.",
+    "decideError": "The decision was not saved",
+    "rerun": "Check again",
+    "noLines": "No lines to compare",
+    "noLinesHint": "The order is cancelled or has no product lines.",
+    "unknownProduct": "Product",
+    "control": "bills follow this",
+    "draftBill": "Includes a draft bill.",
+    "amounts": "Untaxed: ordered {ordered}, billed {billed}",
+    "sources": "Sources",
+    "openCases": "Open cases: {count}",
+    "reasonLabel": "Reason",
+    "accept": "Accept variance",
+    "requestCorrection": "Ask for correction",
+    "column": {
+      "ordered": "Ordered",
+      "received": "Received",
+      "billed": "Billed"
+    },
+    "result": {
+      "matched": "Matched",
+      "within_tolerance": "Within tolerance",
+      "awaiting_receipt": "Waiting for receipt",
+      "awaiting_bill": "Waiting for bill",
+      "mismatch": "Mismatch",
+      "unverifiable": "Could not check",
+      "unknown": "Other"
+    },
+    "reason": {
+      "over_billed": "Billed more than allowed",
+      "over_received": "Received more than ordered",
+      "price_variance": "Price differs",
+      "uom_differs": "Units differ",
+      "currency_mismatch": "Bill in another currency",
+      "unmapped_product": "Product not mapped",
+      "stale_snapshot": "Data changed",
+      "stock_discrepancy": "Stock differs",
+      "unknown": "Other"
+    },
+    "caseStatus": {
+      "open": "Open",
+      "awaiting_correction": "Waiting for correction",
+      "accepted": "Accepted",
+      "resolved_verified": "Fixed and verified",
+      "superseded": "No longer relevant",
+      "unknown": "Other"
+    },
+    "decision": {
+      "accept": "Accepted",
+      "request_correction": "Correction asked",
+      "resolve_verified": "Verified fixed",
+      "supersede": "Closed: order changed",
+      "unknown": "Other"
+    },
+    "payment": {
+      "not_paid": "Not paid",
+      "in_payment": "In payment",
+      "paid": "Paid",
+      "partial": "Partly paid",
+      "reversed": "Reversed",
+      "blocked": "Blocked",
+      "invoicing_legacy": "Legacy",
+      "unknown": "Other"
+    },
+    "error": {
+      "stale": "This record changed in Odoo after this check. Check again before deciding.",
+      "decided": "This case was already decided.",
+      "notFound": "This item was not found.",
+      "forbidden": "You do not have the right to do this.",
       "unknown": "Something went wrong. Try again."
     }
   }
