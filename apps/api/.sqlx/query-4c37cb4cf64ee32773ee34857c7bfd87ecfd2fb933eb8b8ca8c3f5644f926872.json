@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE ext_read_runs SET status = $3, partial_reason = $4, error_class = $5,\n             pages = $6, rows = $7, finished_at = now()\n         WHERE workspace_id = $1 AND id = $2 AND status = 'running'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Int4",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "4c37cb4cf64ee32773ee34857c7bfd87ecfd2fb933eb8b8ca8c3f5644f926872"
+}

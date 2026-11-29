@@ -360,6 +360,8 @@ Status: **APPROVED 2026-11-21 by the user, all default decisions D-21..D-74 acce
 - **D-52 Final accounting values.** Default: NetSuite. *Alt:* Odoo.
 - **D-53 Report time zone.** Default: workspace time zone. *Alt:* the asking member's own time zone.
 - **D-54 Exception alert channel.** Default: `scheduled_reports` email to the member's own login. *Alt:* in-app attention item only.
+- **Deferred (B1.2, parent 2026-11-21):** purpose-aware connection probes (the `invoice.list`, `delivery.list`, `sales_order.find_by_external_id` keys are defined but not probed, so WF-01-only connections are not marked degraded).
+- **Open product question (B1.2):** should scheduled reports use rolling windows ("last 7 days") instead of a saved definition's fixed dates? Today the dates are fixed.
 
 ---
 

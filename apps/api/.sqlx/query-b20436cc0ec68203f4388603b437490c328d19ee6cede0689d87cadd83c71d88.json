@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT template FROM report_join_rules\n         WHERE workspace_id = $1 AND pair_id = $2 AND rule_key = 'so_external_id_template'",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "template",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "report_join_rules",
+            "name": "template"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "b20436cc0ec68203f4388603b437490c328d19ee6cede0689d87cadd83c71d88"
+}

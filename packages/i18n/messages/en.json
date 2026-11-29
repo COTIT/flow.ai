@@ -324,7 +324,15 @@
       "paused": "Workflow paused.",
       "noAccess": "You need the integrations right to see this.",
       "production": "Production",
-      "sandbox": "Sandbox (test)"
+      "sandbox": "Sandbox (test)",
+      "workflow": "Workflow",
+      "workflows": {
+        "wf01_purchase": "Purchase approvals",
+        "wf05_report": "Odoo vs NetSuite reports"
+      },
+      "soTemplate": "NetSuite sales order external id",
+      "soTemplateMissing": "Set how NetSuite sales orders name the Odoo order, with '{source_id}' for the Odoo order number. Without it, delivery reports cannot run.",
+      "templateSaved": "Saved."
     },
     "mappings": {
       "title": "Mappings",
@@ -400,6 +408,74 @@
       "exp_unknown": "Unknown",
       "count": "{count} sync problems open",
       "countOne": "1 sync problem open"
+    }
+  },
+  "crossReports": {
+    "title": "Odoo and NetSuite reports",
+    "intro": "Compare what Odoo did with what NetSuite booked. Reading only; nothing is changed in either system.",
+    "template": "Report",
+    "pair": "Connection pair",
+    "dateFrom": "From",
+    "dateTo": "To",
+    "run": "Run report",
+    "saveForEmail": "Save for email",
+    "saved": "Saved. Add the Odoo and NetSuite exceptions email in scheduled reports to get it.",
+    "changedInWindow": "Lists Odoo requests for quotation changed in these dates, not ordered in them.",
+    "runError": "The report could not start",
+    "loadError": "This could not be loaded",
+    "retry": "Try again",
+    "noPairs": "No report connection yet",
+    "noPairsHint": "Ask an admin to connect Odoo and NetSuite for reports.",
+    "range": "{from} to {to}, days in {tz}",
+    "asOf": "Data as of {when}",
+    "running": "Reading Odoo and NetSuite. This page updates by itself.",
+    "failed": "The report could not finish",
+    "partial": "Only part of the data was read",
+    "counts": "Counts",
+    "totals": "Totals per currency",
+    "state": "Result",
+    "count": "Rows",
+    "amount": "Amount",
+    "operational": "Amounts are Odoo amounts before tax, for operations. NetSuite holds the final accounting values.",
+    "contractOnly": "Checked against the documented Odoo and NetSuite interfaces, not yet against your live systems.",
+    "filter": "Show",
+    "all": "All",
+    "empty": "No rows in this report.",
+    "emptyFiltered": "No rows with this result.",
+    "candidates": "More than one possible match, none picked: {list}",
+    "matchedWith": "Matched with {list}",
+    "noMatch": "No match found in NetSuite.",
+    "page": "Page {page} of {last}",
+    "previous": "Previous",
+    "next": "Next",
+    "states": {
+      "matched": "Matched",
+      "unmatched": "No match",
+      "ambiguous": "Unclear"
+    },
+    "templates": {
+      "fulfilled_without_invoice": "Deliveries without a NetSuite invoice",
+      "rfq_vs_po": "Odoo quotations vs NetSuite purchase orders",
+      "unknown": "Report"
+    },
+    "category": {
+      "transient": "A system was busy or unreachable. Run the report again later.",
+      "authorization": "The connection is not allowed to read this data. Ask the system admin to grant access.",
+      "data": "The report setup is incomplete. Ask an admin to check the connection pair.",
+      "conflict": "A system refused the read. Run the report again later.",
+      "missing": "Some data was not found.",
+      "unknown_outcome": "Something went wrong while reading. Run the report again.",
+      "unknown": "Something went wrong while reading. Run the report again."
+    },
+    "partialReason": {
+      "row_ceiling": "There were more than 100,000 records, the most one read can return. Use a shorter date range.",
+      "page_limit": "Too many pages to read at once. Use a shorter date range.",
+      "unknown": "Use a shorter date range."
+    },
+    "error": {
+      "notFound": "This report or connection was not found.",
+      "forbidden": "You do not have access to these reports.",
+      "unknown": "Something went wrong. Try again."
     }
   }
 }

@@ -40,6 +40,11 @@ pub const SOURCE_CONTROLS_READ: CapabilityKey = "source_controls.read";
 pub const PURCHASE_ORDER_FIND: CapabilityKey = "purchase_order.find_by_external_id";
 pub const PURCHASE_ORDER_CREATE: CapabilityKey = "purchase_order.create";
 pub const PURCHASE_ORDER_READ: CapabilityKey = "purchase_order.read";
+/// WF-05 (§11.4): NetSuite invoice collection, Odoo deliveries, NetSuite SO by externalId. Not
+/// probed yet: a failed key would degrade WF-01-only connections; a report run says what failed.
+pub const INVOICE_LIST: CapabilityKey = "invoice.list";
+pub const DELIVERY_LIST: CapabilityKey = "delivery.list";
+pub const SALES_ORDER_FIND: CapabilityKey = "sales_order.find_by_external_id";
 /// NetSuite M2M token.
 pub const AUTH_TOKEN: CapabilityKey = "auth.token";
 pub const ODOO_CAPABILITIES: &[CapabilityKey] = &[

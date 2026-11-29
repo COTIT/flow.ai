@@ -1,0 +1,55 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT currency_ref, match_state AS \"match_state!\", sum(amount)::text AS amount,\n                  count(*) AS \"count!\"\n           FROM report_rows WHERE workspace_id = $1 AND run_id = $2\n           GROUP BY currency_ref, match_state ORDER BY currency_ref NULLS LAST, match_state",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "currency_ref",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "report_rows",
+            "name": "currency_ref"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "match_state!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "report_rows",
+            "name": "match_state"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "amount",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      true,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "a3df95c68e4ea18236e60517d2e6d57916467373713e88e61486f701a44b33db"
+}

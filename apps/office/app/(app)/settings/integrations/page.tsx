@@ -5,6 +5,7 @@ import Link from "next/link"
 import { useFormatter, useTranslations } from "next-intl"
 import { Plus } from "lucide-react"
 
+import { useSession } from "@verzo/api-client/auth"
 import {
   useIntegrationList,
   useIntegrationWrite,
@@ -15,6 +16,8 @@ import {
   integrationsConnectionsTest,
   integrationsConnectionsUpdate,
   integrationsPairsActivate,
+  integrationsJoinRulesSave,
+  useIntegrationsJoinRulesGet,
   integrationsPairsCreate,
   integrationsPairsPause,
 } from "@verzo/api-client/endpoints/integrations"
@@ -208,6 +211,11 @@ export default function IntegrationsPage() {
                 <li key={p.id} className="flex flex-col gap-2 p-4">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-medium">{name}</span>
+                    <span className="text-sm text-muted-foreground">
+                      {t.has(`settings.workflows.${p.workflow_key}`)
+                        ? t(`settings.workflows.${p.workflow_key}`)
+                        : t("settings.pairs")}
+                    </span>
                     <StatusBadge
                       status={p.status}
                       tone={
@@ -220,18 +228,27 @@ export default function IntegrationsPage() {
                       label={label(t, "pairStatus", p.status)}
                     />
                   </div>
+                  {p.workflow_key === "wf05_report" ? (
+                    <JoinRule
+                      pair={p.id}
+                      manage={manage}
+                      onDone={() => done.show(t("settings.templateSaved"))}
+                    />
+                  ) : null}
                   {p.paused_reason ? (
                     <p className="text-sm">
                       {label(t, "pausedReason", p.paused_reason)}
                     </p>
                   ) : null}
                   <div className="flex flex-wrap gap-2">
-                    <Link
-                      href={`/settings/integrations/${p.id}/mappings`}
-                      className="inline-flex items-center rounded-lg border px-2.5 text-sm font-medium max-md:min-h-11 md:h-8"
-                    >
-                      {t("settings.mappings")}
-                    </Link>
+                    {p.workflow_key === "wf01_purchase" ? (
+                      <Link
+                        href={`/settings/integrations/${p.id}/mappings`}
+                        className="inline-flex items-center rounded-lg border px-2.5 text-sm font-medium max-md:min-h-11 md:h-8"
+                      >
+                        {t("settings.mappings")}
+                      </Link>
+                    ) : null}
                     {manage && p.status !== "active" ? (
                       <Button
                         className="max-md:min-h-11"
@@ -585,7 +602,9 @@ function ConnectionDialog({
   )
 }
 
-/** Connect an Odoo connection to a NetSuite connection (WF-01). */
+const WORKFLOWS = ["wf01_purchase", "wf05_report"] as const
+
+/** Connect an Odoo connection to a NetSuite connection (WF-01 purchases or WF-05 reports). */
 function PairDialog({
   connections,
   onDone,
@@ -624,7 +643,7 @@ function PairDialog({
             write.mutate(
               (ws) =>
                 integrationsPairsCreate(ws, {
-                  workflow_key: "wf01_purchase",
+                  workflow_key: String(f.get("workflow")),
                   source_connection_id: String(f.get("source")),
                   target_connection_id: String(f.get("target")),
                 }),
@@ -637,6 +656,19 @@ function PairDialog({
             )
           }}
         >
+          <Field
+            id="pair-workflow"
+            label={t("settings.workflow")}
+            errors={errors.workflow_key}
+          >
+            <select name="workflow" className={selectClass} required>
+              {WORKFLOWS.map((w) => (
+                <option key={w} value={w}>
+                  {t(`settings.workflows.${w}`)}
+                </option>
+              ))}
+            </select>
+          </Field>
           {(
             [
               ["source", "odoo", "settings.source"],
@@ -671,3 +703,81 @@ function PairDialog({
     </Dialog>
   )
 }
+
+/**
+ * WF-05 report pair: how NetSuite sales orders carry the Odoo sale id (`externalId` template).
+ * Read for viewers; saved by managers. The API validates the `{source_id}` placeholder.
+ */
+function JoinRule({
+  pair,
+  manage,
+  onDone,
+}: {
+  pair: string
+  manage: boolean
+  onDone: () => void
+}) {
+  const t = useTranslations("businessApprovals")
+  const ws = useSession((s) => s.workspaceId) ?? ""
+  const read = useIntegrationsJoinRulesGet(ws, pair, RULE, {
+    query: { enabled: Boolean(ws) },
+  })
+  const write = useIntegrationWrite()
+  const errors = fieldErrors(write.error)
+  const saved = read.data?.data.template ?? null
+  const [draft, setDraft] = React.useState<string | null>(null)
+  const value = draft ?? saved ?? ""
+  if (read.isPending) return null
+  if (read.isError)
+    return <LoadError error={read.error} onRetry={() => void read.refetch()} />
+  return (
+    <form
+      className="flex flex-col gap-2 sm:flex-row sm:items-end"
+      onSubmit={(e) => {
+        e.preventDefault()
+        write.mutate(
+          (w) => integrationsJoinRulesSave(w, pair, RULE, { template: value }),
+          {
+            onSuccess: () => {
+              setDraft(null)
+              void read.refetch()
+              onDone()
+            },
+          }
+        )
+      }}
+    >
+      <Field
+        id={`rule-${pair}`}
+        label={t("settings.soTemplate")}
+        errors={errors.template}
+      >
+        <Input
+          id={`rule-${pair}`}
+          className="max-md:min-h-11"
+          value={value}
+          placeholder="odoo-so-{source_id}"
+          readOnly={!manage}
+          onChange={(e) => setDraft(e.target.value)}
+        />
+      </Field>
+      {manage ? (
+        <Button
+          type="submit"
+          variant="outline"
+          className="max-md:min-h-11"
+          disabled={write.isPending || value === (saved ?? "")}
+        >
+          {t("settings.save")}
+        </Button>
+      ) : null}
+      {saved === null && !value ? (
+        <p className="text-sm text-muted-foreground">
+          {t("settings.soTemplateMissing")}
+        </p>
+      ) : null}
+    </form>
+  )
+}
+
+const RULE = "so_external_id_template"

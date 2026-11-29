@@ -11,4 +11,5 @@ pub fn private() -> OpenApiRouter<AppState> {
         .routes(routes!(handlers::get, handlers::update))
         .routes(routes!(handlers::activate))
         .routes(routes!(handlers::pause))
+        .routes(routes!(handlers::join_rule, handlers::save_join_rule))
 }

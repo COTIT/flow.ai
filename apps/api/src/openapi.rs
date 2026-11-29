@@ -226,6 +226,7 @@ pub(crate) fn private() -> OpenApiRouter<AppState> {
         .merge(farm_supply_corrections::routes::private())
         .merge(approvals::routes::private())
         .merge(crate::workflows::routes::private())
+        .merge(crate::modules::cross_reports::routes::private())
         .merge(farm_passbook::routes::private())
         .merge(farm_payouts::routes::private())
         .merge(supply_links::routes::private())

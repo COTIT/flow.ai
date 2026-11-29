@@ -85,6 +85,7 @@
     "taxes": "Kodi",
     "purchaseApprovals": "Idhini za ununuzi",
     "syncProblems": "Matatizo ya usawazishaji",
+    "crossReports": "Odoo dhidi ya NetSuite",
     "integrations": "Miunganisho ya mifumo",
     "salesReturns": "Marejesho",
     "supplierBills": "Ankara za wasambazaji",
@@ -1055,7 +1056,8 @@
       "sales_summary": "Muhtasari wa mauzo",
       "attention": "Orodha ya kazi",
       "overdue_invoices": "Ankara zilizochelewa",
-      "stock": "Hisa ndogo"
+      "stock": "Hisa ndogo",
+      "cross_erp_exceptions": "Tofauti za Odoo na NetSuite"
     },
     "every": {
       "daily": "Kila siku karibu {time}",

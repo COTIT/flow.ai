@@ -9,6 +9,19 @@
 - Local validation now reuses incremental Cargo builds across focused tests, the API gate and the stack harness. See [Local validation](README.md#local-validation).
 
 - Operator CLI `set-user-password` (no migration, no route): workspace `ruaha` allowed next to `afm`; `--generate` makes a one-time password (staff rules), prints it once, reads no stdin and sets `must_change_password`, so the field app asks for a new one at first sign-in. A typed password still clears that flag (`deploy/production/README.md`).
+- WF-05 cross-ERP reports, B1.2 (migration `20261121130000_wf05_reports`, `docs/api/cross_reports.md`):
+  - X1/X2 read snapshot: `ext_read_runs` (status, `partial_reason`, `error_class`, pages, rows) and append-only `ext_records` (full kind list); `integrations::snapshot` stores one read in one `INSERT … SELECT unnest`;
+  - X7 paged reads `integrations::fetch::{odoo_pages, netsuite_pages}`: Odoo `limit/offset`, NetSuite `limit/offset` with offset a multiple of limit and `hasMore`; both stop at 100,000 rows as `partial` + `row_ceiling` (NetSuite's documented ceiling; our own cap on Odoo); 429 is transient;
+  - `report_join_rules`, `report_definitions`, `report_runs`, `report_rows`; `workflow_key` += `wf05_report` on the four tables; `scheduled_reports.report` += `cross_erp_exceptions`;
+  - job `wf05_report_run` (dedupe = run id): reads Odoo (`search_read` only), then NetSuite (GET only), joins in one SQL statement; a transient failure retries with fresh reads, anything else fails the run with a readable category;
+  - templates `fulfilled_without_invoice` (done outgoing pickings in the workspace-time-zone window → sale order → NetSuite SO by `externalId` template → invoices by `createdFrom`) and `rfq_vs_po` (Odoo RFQs changed in the window → WF-01 links → NetSuite PO);
+  - routes `reports_cross_templates_list`, `reports_cross_runs_create` (202), `reports_cross_runs_get` (totals and counts summed in SQL at read time), `reports_cross_definitions_create`, `reports_cross_definitions_list`; all `integration.view`;
+  - scheduled report `cross_erp_exceptions` (needs `integration.view`, mails only the member's own login);
+  - Office `/reports/cross` and `/reports/cross/runs/{run}`; four Verzo tools (contracts §11.12).
+  - setup by route (§11.17 B1.2-F/G): `POST …/integrations/pairs` takes `workflow_key: "wf05_report"` (activation skips WF-01's Odoo controls); `GET`/`POST …/integrations/pairs/{pair}/join-rules/so_external_id_template` (`integrations_join_rules_get`, `integrations_join_rules_save`); Office Settings → Integrations shows the workflow and the template field;
+  - limits (§11.17 B1.2-H): 366-day runs, one open run per pair/template/dates, 10 saved definitions per member, 5,000 one-by-one NetSuite reads per run;
+  - Tested against the in-process fakes only.
+
 - WF-03 failed synchronization detection and recovery, B1.1 (migration `20261121120000_wf03_recovery`, `docs/api/workflows.md` "WF-03"):
   - incidents gain `category`, `diagnosis`, `verified_at`, `resolution_kind` and six kinds; the system may close only as `reconciled` after a verified read-back; `manual_closed` needs a user and a note; existing resolved rows backfilled `manual_closed`;
   - `exchange_expectations` registered at every WF-01 write intent, due 15 minutes later; a permanent rejection fails it with a classified incident;

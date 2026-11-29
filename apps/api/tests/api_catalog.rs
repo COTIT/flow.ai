@@ -28,6 +28,8 @@ mod assistant_mail_recipients;
 mod assistant_price_import;
 #[path = "api/assistant_retention.rs"]
 mod assistant_retention;
+#[path = "api/cross_reports.rs"]
+mod cross_reports;
 #[path = "api/discounts.rs"]
 mod discounts;
 #[path = "api/email_profiles.rs"]
@@ -102,5 +104,7 @@ mod webhook_endpoints;
 mod webhook_events;
 #[path = "api/wf03_schema.rs"]
 mod wf03_schema;
+#[path = "api/wf05_schema.rs"]
+mod wf05_schema;
 #[path = "api/workflows.rs"]
 mod workflows;

@@ -13,7 +13,13 @@ use crate::{
 };
 
 /// Reports a schedule can mail. Fixed list: a schedule never names an operation.
-pub const REPORTS: &[&str] = &["sales_summary", "attention", "overdue_invoices", "stock"];
+pub const REPORTS: &[&str] = &[
+    "sales_summary",
+    "attention",
+    "overdue_invoices",
+    "stock",
+    "cross_erp_exceptions",
+];
 /// How often; daily is the shortest.
 pub const FREQUENCIES: &[&str] = &["daily", "weekly", "monthly"];
 /// Why a schedule is paused.
@@ -37,7 +43,7 @@ macro_rules! enum_schema {
 enum_schema!(
     ScheduledReportKind,
     REPORTS,
-    "Report mailed: `sales_summary` (sales of the past day, 7 days or month; needs `order.list`), `attention` (today's to-do, sections by your permissions), `overdue_invoices` (needs `invoice.list`; only sent when something is overdue), `stock` (sold out or at/below the low-stock threshold; needs `stock.list`; only sent when something is low)."
+    "Report mailed: `sales_summary` (sales of the past day, 7 days or month; needs `order.list`), `attention` (today's to-do, sections by your permissions), `overdue_invoices` (needs `invoice.list`; only sent when something is overdue), `stock` (sold out or at/below the low-stock threshold; needs `stock.list`; only sent when something is low), `cross_erp_exceptions` (your saved Odoo/NetSuite report definitions: unmatched and ambiguous counts of each latest run; needs `integration.view`; only sent when something is unmatched or ambiguous)."
 );
 enum_schema!(
     ScheduledReportFrequency,

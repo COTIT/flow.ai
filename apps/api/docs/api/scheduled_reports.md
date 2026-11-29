@@ -12,6 +12,7 @@ All member routes need `Authorization: Bearer <token>` and an active membership 
 | `attention` | Today's to-do counts (`attention_summary`); sections the reader can't list are left out | member | always |
 | `overdue_invoices` | Overdue count and the oldest overdue invoices with open money | `invoice.list` | something is overdue |
 | `stock` | Products sold out or at/below `product.low_stock_threshold` (default 5), lowest first, at most 20 | `stock.list` | something is low |
+| `cross_erp_exceptions` | For each of the member's own saved WF-05 report definitions (`docs/api/cross_reports.md`): the latest finished run's unmatched and ambiguous counts, per-currency totals (summed in SQL; Odoo amounts, labelled operational), date range, time zone and as-of time. Each slot also queues one fresh run per saved definition for the next mail | `integration.view` | something is unmatched or ambiguous |
 
 Per-product thresholds ("eggs below 10 trays") are not supported; `stock` uses the workspace threshold.
 

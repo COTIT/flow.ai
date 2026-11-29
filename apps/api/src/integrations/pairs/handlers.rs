@@ -19,7 +19,7 @@ use crate::{
         PageQuery,
         connections::handlers::{IntegrationManage, IntegrationView},
         pairs::{
-            dto::{PairCreated, PairInput, PairResource},
+            dto::{JoinRuleInput, JoinRuleResource, PairCreated, PairInput, PairResource},
             service,
         },
     },
@@ -174,4 +174,63 @@ pub async fn pause(
             .await?
             .into(),
     ))
+}
+
+/// `{workspace}` + `{pair}` + `{rule}`.
+type RulePath = Path<(String, String, String)>;
+
+/// GET /integrations/pairs/{pair}/join-rules/{rule}.
+#[utoipa::path(
+    get, path = "/workspace/{workspace}/integrations/pairs/{pair}/join-rules/{rule}", tag = "integrations",
+    operation_id = "integrations_join_rules_get", summary = "Get a report pair's join rule",
+    description = "WF-05 report pairs only; `rule` is `so_external_id_template`. `template` is null until saved.",
+    params(
+        ("workspace" = Uuid, Path, description = "Workspace id"), ("pair" = Uuid, Path, description = "Pair id"),
+        ("rule" = String, Path, description = "`so_external_id_template`"),
+    ),
+    responses(
+        (status = 200, body = Envelope<JoinRuleResource>, description = "The rule"),
+        (status = 403, body = MessageBody, description = "Missing integration permission"),
+        (status = 404, body = MessageBody, description = "Unknown workspace, pair or rule, or not a report pair"),
+    ),
+    security(("bearer" = []))
+)]
+pub async fn join_rule(
+    State(state): State<AppState>,
+    access: Can<IntegrationView>,
+    Path((_, id, rule)): RulePath,
+) -> Result<Data<JoinRuleResource>, AppError> {
+    let template = service::join_rule(&state, access.workspace_id, &id, &rule).await?;
+    Ok(Data(JoinRuleResource { template }))
+}
+
+/// POST /integrations/pairs/{pair}/join-rules/{rule}.
+#[utoipa::path(
+    post, path = "/workspace/{workspace}/integrations/pairs/{pair}/join-rules/{rule}", tag = "integrations",
+    operation_id = "integrations_join_rules_save", summary = "Save a report pair's join rule",
+    description = "Insert or replace (K9: POST, no PUT). The template must contain `{source_id}`, 1 to 200 characters.",
+    params(
+        ("workspace" = Uuid, Path, description = "Workspace id"), ("pair" = Uuid, Path, description = "Pair id"),
+        ("rule" = String, Path, description = "`so_external_id_template`"),
+    ),
+    request_body = JoinRuleInput,
+    responses(
+        (status = 200, body = Envelope<JoinRuleResource>, description = "Saved"),
+        (status = 403, body = MessageBody, description = "Missing integration permission"),
+        (status = 404, body = MessageBody, description = "Unknown workspace, pair or rule, or not a report pair"),
+        (status = 422, body = UnprocessableBody, description = "Invalid template"),
+    ),
+    security(("bearer" = []))
+)]
+pub async fn save_join_rule(
+    State(state): State<AppState>,
+    access: Can<IntegrationManage>,
+    Path((_, id, rule)): RulePath,
+    ValidatedJson(template): ValidatedJson<JoinRuleInput>,
+) -> Result<Data<JoinRuleResource>, AppError> {
+    let template =
+        service::save_join_rule(&state, access.workspace_id, &id, &rule, &template).await?;
+    Ok(Data(JoinRuleResource {
+        template: Some(template),
+    }))
 }

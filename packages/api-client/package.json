@@ -41,6 +41,7 @@
     "./idempotency": "./src/idempotency.ts",
     "./rights": "./src/rights.ts",
     "./storefront-review": "./src/storefront-review.ts",
-    "./business-approvals": "./src/business-approvals.ts"
+    "./business-approvals": "./src/business-approvals.ts",
+    "./cross-reports": "./src/cross-reports.ts"
   }
 }

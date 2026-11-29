@@ -117,8 +117,10 @@ Unknown keys are refused.
 | `POST /pairs/{pair}` | manage | `{config}` (merged); connections cannot change | `{"message":"ok"}` | 404, 422 |
 | `POST /pairs/{pair}/activate` | manage | — | `{"data":Pair}`; `activated_at` is set on the first activation | 422 `{"message","code":"connection_not_active"}` unless both connections are `active`; 422 `{"message","code":"source_controls_unmet"}` when no company is mapped or a mapped Odoo company is not two-step with amount 0 (`workflows.md` "WF-01 intake") |
 | `POST /pairs/{pair}/pause` | manage | — | `{"data":Pair}`, `paused_reason` `manual` | 404 |
+| `GET /pairs/{pair}/join-rules/{rule}` | view | — | `{"data":{"template"}}` (null until saved) | 404 for another workspace's pair, a pair that is not `wf05_report`, or a `rule` other than `so_external_id_template` |
+| `POST /pairs/{pair}/join-rules/{rule}` | manage | `{template}` | `{"data":{"template"}}`; inserts or replaces | 404 as GET; 422 when `template` is missing, over 200 characters or lacks `{source_id}` |
 
-The WF-01 activation check (`source_controls_unmet`) is added by the workflow module.
+`workflow_key` is `wf01_purchase` (default) or `wf05_report` (cross-ERP reports, `cross_reports.md`). The WF-01 activation check (`source_controls_unmet`) is added by the workflow module and applies to `wf01_purchase` pairs only; a `wf05_report` pair activates once both connections are active.
 
 ## Mappings
 

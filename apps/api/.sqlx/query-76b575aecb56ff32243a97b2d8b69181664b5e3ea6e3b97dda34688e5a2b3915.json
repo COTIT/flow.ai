@@ -1,0 +1,68 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT d.id, d.template_key, d.pair_id,\n                  (d.params->>'date_from')::date AS \"date_from!\",\n                  (d.params->>'date_to')::date AS \"date_to!\"\n           FROM report_definitions d\n           JOIN integration_pairs p ON p.workspace_id = d.workspace_id AND p.id = d.pair_id\n           WHERE d.workspace_id = $1 AND d.created_by = $2 AND d.saved\n             AND p.workflow_key = $3 AND p.status = 'active'\n           ORDER BY d.created_at, d.id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "report_definitions",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "template_key",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "report_definitions",
+            "name": "template_key"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "pair_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "report_definitions",
+            "name": "pair_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "date_from!",
+        "type_info": "Date",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "date_to!",
+        "type_info": "Date",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "76b575aecb56ff32243a97b2d8b69181664b5e3ea6e3b97dda34688e5a2b3915"
+}
