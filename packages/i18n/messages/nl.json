@@ -350,7 +350,7 @@
       "toleranceQtyAbs": "Toegestane hoeveelheid",
       "toleranceAdd": "Valuta toevoegen",
       "tolerancesSaved": "Toleranties opgeslagen",
-      "zohoHelp": "Maak in de Zoho API Console een Self Client met alleen-lezen Zoho Inventory-scopes. Plak hier de client-ID, het client secret en het refresh token. Verzo gebruikt hoogstens het dagbudget van de Zoho API-aanroepen van je organisatie. Geheimen worden nooit meer getoond.",
+      "zohoHelp": "Maak in de Zoho API Console een Self Client met alleen-lezen Zoho Inventory-scopes. Plak hier de client-ID, het client secret en het refresh token. Sayla gebruikt hoogstens het dagbudget van de Zoho API-aanroepen van je organisatie. Geheimen worden nooit meer getoond.",
       "dataCentre": "Zoho-datacenter",
       "dataCentres": {
         "us": "Verenigde Staten (.com)",

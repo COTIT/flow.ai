@@ -350,7 +350,7 @@
       "toleranceQtyAbs": "Allowed quantity",
       "toleranceAdd": "Add currency",
       "tolerancesSaved": "Tolerances saved",
-      "zohoHelp": "In the Zoho API Console, create a Self Client with read-only Zoho Inventory scopes. Paste its client ID, client secret and refresh token here. Verzo uses at most the daily budget of your organization's Zoho API calls. Secrets are never shown again.",
+      "zohoHelp": "In the Zoho API Console, create a Self Client with read-only Zoho Inventory scopes. Paste its client ID, client secret and refresh token here. Sayla uses at most the daily budget of your organization's Zoho API calls. Secrets are never shown again.",
       "dataCentre": "Zoho data centre",
       "dataCentres": {
         "us": "United States (.com)",
