@@ -6,6 +6,7 @@ WF-01: an Odoo 19 draft RFQ goes to a Flow approval, then exactly one NetSuite `
 - Contracts: [contracts.md](contracts.md)
 - Facts packs (documented contract, not observed behaviour): [facts/odoo-19.md](facts/odoo-19.md), [facts/netsuite-rest.md](facts/netsuite-rest.md)
 - Sandbox setup and live smoke kit: [SANDBOX.md](SANDBOX.md)
+- Wave 2 (multi-ERP groups, research + plan, not built): [WAVE2-PLAN.md](WAVE2-PLAN.md), evidence [research/wave2-sources.md](research/wave2-sources.md)
 - Zoho Inventory (third provider, draft): [PLAN-ZOHO.md](PLAN-ZOHO.md), [facts/zoho-inventory.md](facts/zoho-inventory.md) (gates Z-L1..Z-L16), [ZOHO-BROWSER-PROMPT.md](ZOHO-BROWSER-PROMPT.md)
 - ERPNext / Frappe v16 (fourth provider, draft): [PLAN-ERPNEXT.md](PLAN-ERPNEXT.md), [facts/erpnext.md](facts/erpnext.md) (gates E-L1..E-L16)
 - Sayla Office as a native provider (the deck's "CONTROL", draft N0): [PLAN-OFFICE-NATIVE.md](PLAN-OFFICE-NATIVE.md). Legacy PHP CONTROL 360 (superseded, reference only): [PLAN-CONTROL.md](PLAN-CONTROL.md), [facts/control-360.md](facts/control-360.md).
