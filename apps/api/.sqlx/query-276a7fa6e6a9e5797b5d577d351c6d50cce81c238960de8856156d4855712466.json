@@ -1,0 +1,36 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT p.workflow_key,\n                  coalesce((SELECT array_agg(DISTINCT c->>'key')\n                            FROM integration_connections k\n                            CROSS JOIN LATERAL jsonb_array_elements(\n                                CASE WHEN jsonb_typeof(k.last_probe) = 'array' THEN k.last_probe\n                                     ELSE '[]' END) c\n                            WHERE k.workspace_id = p.workspace_id\n                              AND k.id IN (p.source_connection_id, p.target_connection_id)\n                              AND c->>'ok' = 'false'), '{}') AS \"failed!\"\n           FROM integration_pairs p WHERE p.workspace_id = $1 AND p.id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "workflow_key",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "integration_pairs",
+            "name": "workflow_key"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "failed!",
+        "type_info": "TextArray",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      null
+    ]
+  },
+  "hash": "276a7fa6e6a9e5797b5d577d351c6d50cce81c238960de8856156d4855712466"
+}

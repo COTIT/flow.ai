@@ -120,5 +120,9 @@ mod wf05_schema;
 mod wf06_replenishment;
 #[path = "api/wf06_schema.rs"]
 mod wf06_schema;
+#[path = "api/wf07_orchestration.rs"]
+mod wf07_orchestration;
+#[path = "api/wf07_schema.rs"]
+mod wf07_schema;
 #[path = "api/workflows.rs"]
 mod workflows;

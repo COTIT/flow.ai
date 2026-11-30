@@ -55,6 +55,8 @@ export function buildCatalog(spec, policies) {
     // WF-02 rerun / WF-04 run-now: queue a read of Odoo and NetSuite; nothing changes in either ERP.
     "workflows_matches_rerun",
     "workflows_stock_checks_create",
+    // WF-07 (contracts §11.12): checks a draft spec; saves nothing, calls no provider.
+    "workflows_definitions_validate",
   ])
   const security = (requirements) =>
     (requirements ?? [])

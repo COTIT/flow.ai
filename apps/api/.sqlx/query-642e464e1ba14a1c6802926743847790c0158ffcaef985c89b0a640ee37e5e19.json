@@ -1,0 +1,125 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r.id, r.workspace_id, r.status, r.current_step, r.trigger_ref, v.spec,\n                v.definition_id, v.version, v.published_by\n         FROM workflow_runs r\n         JOIN workflow_definition_versions v ON v.workspace_id = r.workspace_id AND v.id = r.version_id\n         WHERE r.workspace_id = $1 AND r.id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "workflow_runs",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "workspace_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "workflow_runs",
+            "name": "workspace_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workflow_runs",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "current_step",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "workflow_runs",
+            "name": "current_step"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "trigger_ref",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workflow_runs",
+            "name": "trigger_ref"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "spec",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "workflow_definition_versions",
+            "name": "spec"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "definition_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "workflow_definition_versions",
+            "name": "definition_id"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "version",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "workflow_definition_versions",
+            "name": "version"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "published_by",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "workflow_definition_versions",
+            "name": "published_by"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "642e464e1ba14a1c6802926743847790c0158ffcaef985c89b0a640ee37e5e19"
+}

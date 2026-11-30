@@ -272,7 +272,7 @@ pub async fn activate(state: &AppState, ws: Uuid, id: &str) -> Result<PairRow, A
             });
         }
     }
-    // Report (WF-05), matching (WF-02) and stock (WF-04) pairs only read: WF-01's Odoo approval controls don't apply.
+    // Report (WF-05), matching (WF-02), stock (WF-04) and WF-07 pairs: WF-01's Odoo approval controls don't apply.
     if pair.workflow_key == "wf01_purchase" {
         crate::workflows::wf01_purchase::activation::check(
             &connections::service::ctx(state),

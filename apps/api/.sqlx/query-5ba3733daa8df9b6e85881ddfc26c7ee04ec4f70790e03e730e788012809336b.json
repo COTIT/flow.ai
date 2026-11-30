@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT coalesce(array_agg(DISTINCT c->>'key'), '{}') AS \"keys!\"\n           FROM integration_pairs p\n           JOIN integration_connections k ON k.workspace_id = p.workspace_id\n            AND k.id IN (p.source_connection_id, p.target_connection_id)\n           CROSS JOIN LATERAL jsonb_array_elements(CASE WHEN jsonb_typeof(k.last_probe) = 'array'\n                                                        THEN k.last_probe ELSE '[]' END) c\n           WHERE p.workspace_id = $1 AND p.id = $2 AND c->>'ok' = 'false'",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "keys!",
+        "type_info": "TextArray",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "5ba3733daa8df9b6e85881ddfc26c7ee04ec4f70790e03e730e788012809336b"
+}

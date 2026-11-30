@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO workflow_definitions (workspace_id, key, title, created_by)\n         VALUES ($1, $2, $3, $4) ON CONFLICT (workspace_id, key) DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "5a66e749c632bbd8e149d3c4582b163d2a7cb595c347f3d832319e09d474287d"
+}

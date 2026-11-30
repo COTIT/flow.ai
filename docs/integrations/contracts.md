@@ -1727,6 +1727,24 @@ None in ZW1. ZW3/ZW4 reuse `wf02_match_scan`, `wf02_match_po`, `wf05_report_run`
 | Row label | `<salesorder_number> · <line name>` |
 | Saved alert | amount lines say "Zoho open quantity × rate, before discounts and tax" |
 | Fake mode | the job fails the run with `data` ("Reports need a live Zoho Inventory connection.") |
+### 11.21 Resolved by B4 (2026-11-30, parent approved)
+
+Numbered 11.21 to leave 11.19 / 11.20 to B2.2 and B3.
+
+| # | item | choice | reason |
+|---|---|---|---|
+| B4-Q1 | Odoo trigger (changes §11.4) | `sales_order.list_changed` lists Odoo too: `sale.order` `state = 'sale'`, `write_date` cursor `wf07:<definition>` from publish time; `trigger_ref` `odoo:<connection_id>:sale.order:<id>`. Trigger params `{"pair_id","system":"odoo"\|"netsuite"}`; `wait_fulfillment.system` must equal the trigger's; `invoice_after_fulfillment` needs a NetSuite trigger | user priority 2026-11-30 (Odoo first); R2-O6, R3-F2, O1 |
+| B4-Q2 | Approval requester | the version's `published_by`; `required_permission` = step `params.permission` (default `integration.approve`), no policy; `blocked` `no_eligible_approver` until someone else may decide | four eyes on the running process; R-27 has no requester |
+| B4-Q3 | Run events (changes §2.2 `workflow_events`) | `run_id uuid NULL` + composite FK → `workflow_runs`; CHECK `execution_id OR approval_request_id OR run_id` | `run_step` / `run_cancelled` often have no execution or request |
+| B4-Q4 | Conditions | per-step `condition` false → step `skipped`; a `condition` step (no library) false → rest `skipped`, run `succeeded`. `left` = `<earlier step>.output.<declared output>`; outputs: trigger `amount`, `wait_fulfillment` `done_deliveries`, `check_stock` `short_qty` | spec has both the kind and the field |
+| B4-Q5 | Test run | reads at most the newest confirmed order and its deliveries; `writes` 0; response `{"steps":[{"step","kind","owner_system","outcome","data"}],"writes":0}` | plan: "dry run against fakes/recorded snapshots, no writes" |
+| B4-Q6 | Existing invoice before the transform | NetSuite SO line `quantityBilled > 0` → no POST (UNVERIFIED, L14) | `q=createdFrom` needs L10 |
+| B4-Q7b | `check_stock` wired (C4, after WF-04) | params `{"stock_pair_id"}` = a `wf04_stock` pair (validator: `missing_field`; NetSuite trigger → `capability_unavailable`); reads `sale.order.line` `product_id, product_uom_qty, product_uom_id` (UNVERIFIED field read, L11) + WF-04's `odoo_stock`; output `short_qty` (SQL) | WF-04 scopes are the only location mapping |
+| B4-Q7c | `request_purchasing` wired (C4b, after WF-06) | params `{"replenish_pair_id"}` = a `wf06_replenish` pair (validator `missing_field`); queues `wf06_scan:<pair>`; WF-06 writes after its own proposal approval; the WF-07 approval execution → `cancelled` `sent_to_replenishment`, attached to the step | parent decision 2026-12-01 |
+| B4-Q7 | `check_stock`, `request_purchasing` | in the library and validator now; at run time they hand off ("not connected yet") until wired after WF-04 / WF-06 merge | parallel build |
+| B4-A | One run per order | `correlation_id = 'vz-' || md5(definition_id || ':' || trigger_ref)`; `UNIQUE (workspace_id, correlation_id)` | no extra column |
+| B4-B | Run responses | `WorkflowRun` adds `definition_title`; steps add `output`, `updated_at`; `WorkflowDefinition.versions[]` adds `spec`, `created_at` | Office step list and timeline |
+| B4-C | Read failures | 403/404/auth on a read step, or the capability failed on the last probe → step `handed_off`, run `waiting_handoff` (D-73 for read steps); 429/timeout → next tick | plan test `wf07_unavailable_capability_becomes_handoff` |
 
 ## 15. Sayla Office native provider frozen names (N-CW0, 2026-11-30)
 

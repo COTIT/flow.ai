@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT coalesce(CASE $2\n             WHEN 'exists' THEN ($1::text) IS NOT NULL\n             WHEN 'eq' THEN ($1::text)::numeric = ($3::text)::numeric\n             WHEN 'ne' THEN ($1::text)::numeric <> ($3::text)::numeric\n             WHEN 'gt' THEN ($1::text)::numeric > ($3::text)::numeric\n             WHEN 'gte' THEN ($1::text)::numeric >= ($3::text)::numeric\n             WHEN 'lt' THEN ($1::text)::numeric < ($3::text)::numeric\n             WHEN 'lte' THEN ($1::text)::numeric <= ($3::text)::numeric\n           END, false) AS \"x!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "x!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "5b9d9f59e49bde24abefeb0a8d5447fd281dc8473993a48f2f059e8164399a1d"
+}

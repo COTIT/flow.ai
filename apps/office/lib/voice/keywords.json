@@ -2071,5 +2071,25 @@
     ],
     "nl": ["voorraad", "verschillen", "controle", "odoo", "netsuite", "regels"],
     "sw": ["stoo", "tofauti", "ukaguzi", "odoo", "netsuite", "mistari"]
+  },
+  "workflows_definitions_validate": {
+    "en": ["workflow", "check", "validate", "steps", "wholesale"],
+    "nl": ["workflow", "controleer", "stappen", "groothandel"],
+    "sw": ["mtiririko", "kagua", "hatua", "jumla"]
+  },
+  "workflows_definitions_create": {
+    "en": ["workflow", "draft", "create", "steps", "wholesale", "process"],
+    "nl": ["workflow", "concept", "maak", "stappen", "groothandel", "proces"],
+    "sw": ["mtiririko", "rasimu", "andaa", "hatua", "jumla"]
+  },
+  "workflows_runs_list": {
+    "en": ["workflow", "runs", "waiting", "running", "paused"],
+    "nl": ["workflow", "runs", "wachten", "lopend"],
+    "sw": ["mtiririko", "inasubiri", "inaendelea"]
+  },
+  "workflows_runs_get": {
+    "en": ["workflow", "run", "steps", "timeline", "status"],
+    "nl": ["workflow", "run", "stappen", "tijdlijn", "status"],
+    "sw": ["mtiririko", "hatua", "hali"]
   }
 }
