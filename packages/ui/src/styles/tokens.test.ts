@@ -40,31 +40,32 @@ describe("theme tokens", () => {
     expect(colours.filter((k) => !(k in dark))).toEqual([])
   })
 
-  // Approved "Shared theme tokens" board (2026-11-11): neutral near-black dark, warm light.
-  it("uses the warm light and neutral dark grounds from the approved board", () => {
+  // "Just say la." investor deck palette (2026-11-30), sampled from the slides.
+  it("uses the deck's off-white light and green-black dark grounds", () => {
     expect(light).toMatchObject({
-      background: "#faf8f3",
-      foreground: "#1c1b18",
+      background: "#f6f7f5",
+      foreground: "#131f1e",
       card: "#ffffff",
-      primary: "#1c1b18",
-      muted: "#f3efe6",
-      "muted-foreground": "#5f5c55",
-      border: "#e4dfd6",
-      gold: "#d0a55f",
-      "gold-ink": "#8a6116",
+      primary: "#35776b",
+      muted: "#ecf2ee",
+      "muted-foreground": "#545c58",
+      border: "#e2e6e4",
+      gold: "#735624",
+      "gold-ink": "#735624",
+      info: "#614a94",
     })
     expect(dark).toMatchObject({
-      background: "#1a1a19",
-      foreground: "#f5f4f0",
-      card: "#262624",
-      primary: "#efc977",
-      muted: "#30302e",
-      "muted-foreground": "#a8a69e",
-      sidebar: "#1f1f1d",
-      gold: "#efc977",
-      "gold-ink": "#efc977",
+      background: "#111a19",
+      foreground: "#f6f7f5",
+      card: "#192827",
+      primary: "#8fd3c1",
+      muted: "#223431",
+      "muted-foreground": "#a9b8b3",
+      sidebar: "#152120",
+      gold: "#e6c98e",
+      "gold-ink": "#e6c98e",
     })
-    expect(light.teal).toBe("#01909b")
+    expect(light.teal).toBe("#35776b")
   })
 
   it("leaves no navy in any token block", () => {
@@ -98,6 +99,8 @@ describe("theme tokens", () => {
     ["gold-ink", "background"],
     ["gold-ink", "card"],
     ["info", "card"],
+    ["primary", "background"],
+    ["primary", "card"],
   ] as const
 
   describe.each([

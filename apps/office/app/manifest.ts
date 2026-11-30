@@ -4,9 +4,9 @@ import { webManifest } from "@verzo/ui/lib/pwa"
 
 export default function manifest(): MetadataRoute.Manifest {
   return webManifest({
-    name: "Verzo Office",
+    name: "Sayla Office",
     shortName: "Office",
-    themeColor: "#1a1a19",
-    backgroundColor: "#faf8f3",
+    themeColor: "#111a19",
+    backgroundColor: "#f6f7f5",
   })
 }

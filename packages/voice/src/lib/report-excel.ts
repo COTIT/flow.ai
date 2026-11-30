@@ -12,11 +12,11 @@ import {
 import { addWorkbookCharts, type WorkbookChart } from "./report-excel-charts"
 import { drawnAs, type ResultView } from "./views"
 
-const INK = "252622",
-  GOLD = "C5A15B",
-  PAPER = "FAF9F6",
-  MUTED = "77786D",
-  LINE = "E5E2DA"
+const INK = "131F1E",
+  GOLD = "35776B",
+  PAPER = "F6F7F5",
+  MUTED = "545C58",
+  LINE = "E2E6E4"
 const PLOTS = new Set(["line", "sparkline", "bar", "hbar", "pie", "donut"])
 const MONEY = new Set(["gross", "net", "vat", "refunded", "current", "base"])
 const precise = (value: number) =>
@@ -104,7 +104,7 @@ function setup(
     },
   }
   sheet.headerFooter = {
-    oddFooter: `&L${(labels.brand ?? "Verzo").replaceAll("&", "&&")}&R&P / &N`,
+    oddFooter: `&L${(labels.brand ?? "Sayla").replaceAll("&", "&&")}&R&P / &N`,
   }
   sheet.getColumn(1).width = 3
   for (let col = 2; col <= end; col++) sheet.getColumn(col).width = 22
@@ -113,7 +113,7 @@ function setup(
     2,
     2,
     end,
-    (labels.brand ?? "Verzo").toUpperCase(),
+    (labels.brand ?? "Sayla").toUpperCase(),
     10,
     true,
     GOLD
@@ -140,7 +140,7 @@ export async function reportWorkbook(
 ): Promise<Uint8Array> {
   const { Workbook } = await import("exceljs")
   const workbook = new Workbook()
-  workbook.creator = labels.brand ?? "Verzo"
+  workbook.creator = labels.brand ?? "Sayla"
   workbook.title = labels.title
   const summary = workbook.addWorksheet(
     name(workbook, labels.summary ?? "Summary", "Summary")

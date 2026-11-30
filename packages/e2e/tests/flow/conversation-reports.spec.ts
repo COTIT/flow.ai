@@ -111,7 +111,7 @@ test("three datasets survive; selected results download as real PDF and Excel", 
   expect(cells).toContain("Wild honey")
   expect(cells).toContain("120050")
   expect(cells).toContain("135000")
-  expect(cells).toContain("VERZO")
+  expect(cells).toContain("SAYLA")
   expect(cells).toContain("Ilundo Honey Co.")
   const JSZip = require("jszip")
   const archive = await JSZip.loadAsync(readFileSync(xlsxPath))
@@ -122,7 +122,7 @@ test("three datasets survive; selected results download as real PDF and Excel", 
     expect(xml).toMatch(/<(?:\w+:)?f>[^<]+!/)
   }
   const styles = await archive.file("xl/styles.xml")!.async("string")
-  expect(styles).toMatch(/C5A15B/i)
+  expect(styles).toMatch(/35776B/i)
   expect(styles).toContain("0.00")
   await page.route("**/report-fonts/Poppins-Regular.ttf", async (route) => {
     await new Promise((resolve) => setTimeout(resolve, 1000))
