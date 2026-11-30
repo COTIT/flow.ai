@@ -60,7 +60,7 @@ function Island({
   )
 }
 
-const GOLD = ["#efc977", "#d0a55f", "#f9dd8c"]
+const GOLD = ["#8fd3c1", "#c3b5ec", "#e6c98e"]
 
 /** Faint gold specks drifting behind the hero, like pollen. Decoration only. */
 export function HeroPollen() {
@@ -134,7 +134,7 @@ export function Glare({ children }: { children: ReactNode }) {
   return (
     <Island plain={children}>
       <GlareHover
-        glareColor="#f9dd8c"
+        glareColor="#c9f9e7"
         glareOpacity={0.3}
         background="transparent"
         borderColor="transparent"
