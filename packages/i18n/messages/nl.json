@@ -199,7 +199,8 @@
     "provider": {
       "odoo": "Odoo",
       "netsuite": "NetSuite",
-      "unknown": "Ander systeem"
+      "unknown": "Ander systeem",
+      "erpnext": "ERPNext"
     },
     "card": {
       "approval": "Goedkeuring",
@@ -306,8 +307,8 @@
       "noConnections": "Nog geen verbindingen",
       "noConnectionsText": "Voeg een Odoo- en een NetSuite-verbinding toe om te beginnen.",
       "pairs": "Workflows",
-      "addPair": "Odoo met NetSuite verbinden",
-      "source": "Odoo-verbinding",
+      "addPair": "Systeem met NetSuite verbinden",
+      "source": "Odoo- of ERPNext-verbinding",
       "target": "NetSuite-verbinding",
       "noPairs": "Nog geen workflows",
       "noPairsText": "Verbind een Odoo-verbinding met een NetSuite-verbinding.",
@@ -340,7 +341,12 @@
       "toleranceQtyPct": "Toegestaan %",
       "toleranceQtyAbs": "Toegestane hoeveelheid",
       "toleranceAdd": "Valuta toevoegen",
-      "tolerancesSaved": "Toleranties opgeslagen"
+      "tolerancesSaved": "Toleranties opgeslagen",
+      "siteUrl": "ERPNext-siteadres",
+      "apiSecret": "API-geheim",
+      "company": "Bedrijf",
+      "pageSize": "Rijen per pagina",
+      "erpnextHelp": "Maak in ERPNext een gebruiker voor Verzo met de rollen Purchase User, Stock User, Accounts User en Sales User en genereer daarna de API-sleutel en het API-geheim. Gebruik de bedrijfsnaam precies zoals ERPNext die toont."
     },
     "mappings": {
       "title": "Koppelingen",

@@ -199,7 +199,8 @@
     "provider": {
       "odoo": "Odoo",
       "netsuite": "NetSuite",
-      "unknown": "Other system"
+      "unknown": "Other system",
+      "erpnext": "ERPNext"
     },
     "card": {
       "approval": "Approval",
@@ -306,8 +307,8 @@
       "noConnections": "No connections yet",
       "noConnectionsText": "Add an Odoo and a NetSuite connection to start.",
       "pairs": "Workflows",
-      "addPair": "Connect Odoo to NetSuite",
-      "source": "Odoo connection",
+      "addPair": "Connect a system to NetSuite",
+      "source": "Odoo or ERPNext connection",
       "target": "NetSuite connection",
       "noPairs": "No workflows yet",
       "noPairsText": "Connect an Odoo connection to a NetSuite connection.",
@@ -340,7 +341,12 @@
       "toleranceQtyPct": "Allowed %",
       "toleranceQtyAbs": "Allowed quantity",
       "toleranceAdd": "Add currency",
-      "tolerancesSaved": "Tolerances saved"
+      "tolerancesSaved": "Tolerances saved",
+      "siteUrl": "ERPNext site address",
+      "apiSecret": "API secret",
+      "company": "Company",
+      "pageSize": "Rows per page",
+      "erpnextHelp": "Create an ERPNext user for Verzo with the roles Purchase User, Stock User, Accounts User and Sales User, then generate its API key and secret. Use the company name exactly as ERPNext shows it."
     },
     "mappings": {
       "title": "Mappings",

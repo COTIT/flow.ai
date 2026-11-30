@@ -128,7 +128,7 @@ export const CODES = {
   ],
   pairStatus: ["draft", "active", "paused"],
   pausedReason: ["odoo_control_drift", "connection_inactive", "manual"],
-  provider: ["odoo", "netsuite"],
+  provider: ["odoo", "netsuite", "erpnext"],
 } as const
 
 export type CodeGroup = keyof typeof CODES

@@ -230,7 +230,7 @@ test.describe("report workflow (WF-05)", () => {
       allow: ["{source_id}", "odoo-so-{source_id}"],
     })
 
-    await page.getByRole("button", { name: "Connect Odoo to NetSuite" }).click()
+    await page.getByRole("button", { name: "Connect a system to NetSuite" }).click()
     await page.getByLabel("Workflow").selectOption("wf05_report")
     await page.getByRole("dialog").getByRole("button", { name: "Save" }).click()
     await expect
@@ -242,6 +242,121 @@ test.describe("report workflow (WF-05)", () => {
       api.callsTo("POST", "/workspace/:ws/integrations/pairs")[0]!.body
     ).toMatchObject({
       workflow_key: "wf05_report",
+    })
+  })
+})
+
+test.describe("ERPNext connection (EW1/EW2)", () => {
+  test("adds an ERPNext connection: key in config, secret sent once, help shown", async ({
+    page,
+    api,
+  }) => {
+    integrationsApi(api)
+    await page.goto("/settings/integrations")
+    await page.getByRole("button", { name: "Add connection" }).click()
+    const dialog = page.getByRole("dialog")
+    await dialog.getByLabel("System").selectOption("erpnext")
+    await expect(
+      dialog.getByText("Create an ERPNext user for Verzo", { exact: false })
+    ).toBeVisible()
+    await dialog.getByLabel("Name").fill("ERPNext main")
+    await dialog.getByLabel("ERPNext site address").fill("https://erp.test.com")
+    await dialog.getByLabel("API key").fill("1a2b3c4d5e6f7a8")
+    await dialog.getByLabel("Company").fill("Acme Ltd")
+    await expect(dialog.getByLabel("Rows per page")).toHaveValue("100")
+    await expect(dialog.getByLabel("API secret")).toHaveAttribute(
+      "type",
+      "password"
+    )
+    await dialog.getByLabel("API secret").fill("erp-very-secret")
+    await dialog.getByRole("button", { name: "Save" }).click()
+
+    await expect(page.getByText("Connection added.")).toBeVisible()
+    const call = api.callsTo(
+      "POST",
+      "/workspace/:ws/integrations/connections"
+    )[0]!
+    expect(call.body).toMatchObject({
+      provider: "erpnext",
+      label: "ERPNext main",
+      config: {
+        base_url: "https://erp.test.com",
+        api_key: "1a2b3c4d5e6f7a8",
+        company: "Acme Ltd",
+        page_size: 100,
+      },
+      secrets: { api_secret: "erp-very-secret" },
+    })
+    await page
+      .getByRole("button", { name: "Connect a system to NetSuite" })
+      .click()
+    await expect(
+      page
+        .getByRole("dialog")
+        .getByLabel("Odoo or ERPNext connection")
+        .locator("option", { hasText: "ERPNext main" })
+    ).toHaveCount(1)
+    await page.keyboard.press("Escape")
+    const row = page.getByRole("listitem").filter({ hasText: "ERPNext main" })
+    await expect(row.getByText("ERPNext", { exact: true })).toBeVisible()
+    await expect(row.getByText("API secret:")).toBeVisible()
+    expect(await page.content()).not.toContain("erp-very-secret")
+    await expectNoRawValues(page, { allow: ["********"] })
+    await expectFits(page)
+  })
+
+  test.describe("field errors", () => {
+    test.use({
+      allow: {
+        responses: [
+          { url: "/v1/workspace/w1/integrations/connections", status: 422 },
+        ],
+      },
+    })
+    test("ERPNext field errors show next to their fields", async ({
+      page,
+      api,
+    }) => {
+      integrationsApi(api).on(
+        "POST",
+        "/workspace/:ws/integrations/connections",
+        () => ({
+          status: 422,
+          body: {
+            message: "The given data was invalid.",
+            errors: {
+              "config.base_url": [
+                "The base url must be a public https address without a path.",
+              ],
+              "config.company": [
+                "The company must not be greater than 140 characters.",
+              ],
+              "config.page_size": [
+                "The page size must be a whole number from 1 to 500.",
+              ],
+              "secrets.api_secret": ["The api secret field is required."],
+            },
+          },
+        })
+      )
+      await page.goto("/settings/integrations")
+      await page.getByRole("button", { name: "Add connection" }).click()
+      const dialog = page.getByRole("dialog")
+      await dialog.getByLabel("System").selectOption("erpnext")
+      await dialog.getByLabel("Name").fill("x")
+      await dialog.getByLabel("ERPNext site address").fill("https://x.test")
+      await dialog.getByLabel("API key").fill("k")
+      await dialog.getByLabel("Company").fill("c")
+      await dialog.getByLabel("API secret").fill("s")
+      await dialog.getByRole("button", { name: "Save" }).click()
+      for (const text of [
+        "The base url must be a public https address without a path.",
+        "The company must not be greater than 140 characters.",
+        "The page size must be a whole number from 1 to 500.",
+        "The api secret field is required.",
+      ])
+        await expect(dialog.getByText(text)).toBeVisible()
+      await expectFits(page)
     })
   })
 })

@@ -199,7 +199,8 @@
     "provider": {
       "odoo": "Odoo",
       "netsuite": "NetSuite",
-      "unknown": "Mfumo mwingine"
+      "unknown": "Mfumo mwingine",
+      "erpnext": "ERPNext"
     },
     "card": {
       "approval": "Idhini",
@@ -306,8 +307,8 @@
       "noConnections": "Bado hakuna miunganisho",
       "noConnectionsText": "Ongeza muunganisho wa Odoo na wa NetSuite kuanza.",
       "pairs": "Mitiririko",
-      "addPair": "Unganisha Odoo na NetSuite",
-      "source": "Muunganisho wa Odoo",
+      "addPair": "Unganisha mfumo na NetSuite",
+      "source": "Muunganisho wa Odoo au ERPNext",
       "target": "Muunganisho wa NetSuite",
       "noPairs": "Bado hakuna mitiririko",
       "noPairsText": "Unganisha muunganisho wa Odoo na muunganisho wa NetSuite.",
@@ -340,7 +341,12 @@
       "toleranceQtyPct": "% inayoruhusiwa",
       "toleranceQtyAbs": "Kiasi kinachoruhusiwa",
       "toleranceAdd": "Ongeza sarafu",
-      "tolerancesSaved": "Uvumilivu umehifadhiwa"
+      "tolerancesSaved": "Uvumilivu umehifadhiwa",
+      "siteUrl": "Anwani ya tovuti ya ERPNext",
+      "apiSecret": "Siri ya API",
+      "company": "Kampuni",
+      "pageSize": "Safu kwa kila ukurasa",
+      "erpnextHelp": "Unda mtumiaji wa ERPNext kwa ajili ya Verzo mwenye majukumu Purchase User, Stock User, Accounts User na Sales User, kisha tengeneza ufunguo na siri yake ya API. Tumia jina la kampuni kama ERPNext inavyolionyesha."
     },
     "mappings": {
       "title": "Ulinganisho",

@@ -319,14 +319,26 @@ export default function IntegrationsPage() {
   )
 }
 
+type Provider = ConnectionView["provider"]
+
+/** The one secret each provider stores, and its label. */
+const SECRET: Record<
+  Provider,
+  [string, "settings.apiKey" | "settings.privateKey" | "settings.apiSecret"]
+> = {
+  odoo: ["api_key", "settings.apiKey"],
+  netsuite: ["private_key", "settings.privateKey"],
+  erpnext: ["api_secret", "settings.apiSecret"],
+}
+
 /** Whether a secret is stored: only ever the mask or "not stored", never the value. */
 function SecretLine({ c }: { c: ConnectionView }) {
   const t = useTranslations("businessApprovals")
-  const name = c.provider === "odoo" ? "api_key" : "private_key"
+  const [name, text] = SECRET[c.provider] ?? SECRET.netsuite
   const stored = Boolean(c.secrets[name])
   return (
     <p className="text-sm text-muted-foreground">
-      {t(c.provider === "odoo" ? "settings.apiKey" : "settings.privateKey")}:{" "}
+      {t(text)}:{" "}
       {stored ? (
         <span className="font-mono" aria-label={t("settings.secretStored")}>
           {MASK}
@@ -390,13 +402,13 @@ function ConnectionDialog({
 }) {
   const t = useTranslations("businessApprovals")
   const [open, setOpen] = React.useState(false)
-  const [provider, setProvider] = React.useState<"odoo" | "netsuite">(
+  const [provider, setProvider] = React.useState<Provider>(
     connection?.provider ?? "odoo"
   )
   const write = useIntegrationWrite()
   const errors = fieldErrors(write.error)
   const cfg = (connection?.config ?? {}) as Record<string, string | null>
-  const secretName = provider === "odoo" ? "api_key" : "private_key"
+  const [secretName, secretLabel] = SECRET[provider]
   const stored = Boolean(connection?.secrets[secretName])
   const title = connection
     ? t("settings.editConnection")
@@ -439,7 +451,16 @@ function ConnectionDialog({
                     base_url: text(f, "base_url"),
                     database: text(f, "database") || null,
                   }
-                : {
+                : provider === "erpnext"
+                  ? {
+                      base_url: text(f, "base_url"),
+                      api_key: text(f, "api_key"),
+                      company: text(f, "company"),
+                      page_size: text(f, "page_size")
+                        ? Number(text(f, "page_size"))
+                        : null,
+                    }
+                  : {
                     rest_domain: text(f, "rest_domain"),
                     environment: text(f, "environment"),
                     client_id: text(f, "client_id"),
@@ -478,13 +499,14 @@ function ConnectionDialog({
               <select
                 className={selectClass}
                 value={provider}
-                onChange={(e) =>
-                  setProvider(e.target.value as "odoo" | "netsuite")
-                }
+                onChange={(e) => setProvider(e.target.value as Provider)}
               >
                 <option value="odoo">{label(t, "provider", "odoo")}</option>
                 <option value="netsuite">
                   {label(t, "provider", "netsuite")}
+                </option>
+                <option value="erpnext">
+                  {label(t, "provider", "erpnext")}
                 </option>
               </select>
             </Field>
@@ -516,6 +538,62 @@ function ConnectionDialog({
                 errors={errors["config.database"]}
               >
                 <Input name="database" defaultValue={cfg.database ?? ""} />
+              </Field>
+            </>
+          ) : provider === "erpnext" ? (
+            <>
+              <Notice
+                variant="info"
+                live={false}
+                title={t("settings.erpnextHelp")}
+              />
+              <Field
+                id="conn-site-url"
+                label={t("settings.siteUrl")}
+                errors={errors["config.base_url"]}
+              >
+                <Input
+                  name="base_url"
+                  type="url"
+                  defaultValue={cfg.base_url ?? ""}
+                  required
+                />
+              </Field>
+              <Field
+                id="conn-api-key"
+                label={t("settings.apiKey")}
+                errors={errors["config.api_key"]}
+              >
+                <Input
+                  name="api_key"
+                  defaultValue={cfg.api_key ?? ""}
+                  autoComplete="off"
+                  required
+                />
+              </Field>
+              <Field
+                id="conn-company"
+                label={t("settings.company")}
+                errors={errors["config.company"]}
+              >
+                <Input
+                  name="company"
+                  defaultValue={cfg.company ?? ""}
+                  required
+                />
+              </Field>
+              <Field
+                id="conn-page-size"
+                label={t("settings.pageSize")}
+                errors={errors["config.page_size"]}
+              >
+                <Input
+                  name="page_size"
+                  type="number"
+                  min={1}
+                  max={500}
+                  defaultValue={String(cfg.page_size ?? 100)}
+                />
               </Field>
             </>
           ) : (
@@ -571,9 +649,7 @@ function ConnectionDialog({
           )}
           <Field
             id="conn-secret"
-            label={t(
-              provider === "odoo" ? "settings.apiKey" : "settings.privateKey"
-            )}
+            label={t(secretLabel)}
             errors={errors[`secrets.${secretName}`]}
           >
             <Input
@@ -613,7 +689,7 @@ function ConnectionDialog({
 
 const WORKFLOWS = ["wf01_purchase", "wf05_report", "wf02_match"] as const
 
-/** Connect an Odoo connection to a NetSuite connection (WF-01 purchases or WF-05 reports). */
+/** Connect an Odoo (or, for WF-01, ERPNext) connection to a NetSuite connection. */
 function PairDialog({
   connections,
   onDone,
@@ -625,7 +701,13 @@ function PairDialog({
   const [open, setOpen] = React.useState(false)
   const write = useIntegrationWrite()
   const errors = fieldErrors(write.error)
-  const of = (p: string) => connections.filter((c) => c.provider === p)
+  // WF-01 also takes ERPNext drafts as requests; the API refuses it for other workflows.
+  const of = (p: "odoo" | "netsuite") =>
+    connections.filter((c) =>
+      p === "odoo"
+        ? c.provider === "odoo" || c.provider === "erpnext"
+        : c.provider === p
+    )
   return (
     <Dialog
       open={open}
