@@ -213,6 +213,26 @@ test.describe("P7-2: the microphone taken away mid-call goes unnoticed", () => {
   })
 })
 
+/** The voice SDK logs a refused device switch itself before Flow catches it and says so in words. */
+const refusedResume = [
+  "Error changing input device NotAllowedError",
+  "Failed to switch input device: NotAllowedError",
+]
+
+test.describe("a refused microphone on Resume voice", () => {
+  test.use({ allow: { consolePrefix: refusedResume } })
+  test("P7-2: Resume voice with the microphone refused says so in words", async ({ persona, page }) => {
+    const mic = await micControl(page)
+    await page.goto("/")
+    await startVoice(page)
+    await mic.revoke()
+    await expect(page.getByText(v.capturePaused).first()).toBeVisible({ timeout: 5_000 })
+    await mic.deny(true)
+    await persona.click(page.getByRole("button", { name: v.resumeVoice }).first())
+    await expect(dock(page).getByRole("alert")).toContainText(v.microphoneResumeDenied)
+  })
+})
+
 // ---- the walk ----------------------------------------------------------------------------------
 
 test.describe("walk", () => {
@@ -222,6 +242,8 @@ test.describe("walk", () => {
       consolePrefix: [
         "Client tool execution failed with following error: WebSocket is already in CLOSING or CLOSED state.",
         "Unexpected error in client tool call handling: WebSocket is already in CLOSING or CLOSED state.",
+        // "mic refused next time" + "mic taken away" + Resume voice (mic button spam).
+        ...refusedResume,
       ],
     },
   })
