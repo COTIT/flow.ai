@@ -1659,76 +1659,54 @@ None in ZW1. ZW3/ZW4 reuse `wf02_match_scan`, `wf02_match_po`, `wf05_report_run`
 
 `LIVE_ZOHO_DATA_CENTRE`, `LIVE_ZOHO_ORGANIZATION_ID`, `LIVE_ZOHO_CLIENT_ID` (not secret); `LIVE_ZOHO_CLIENT_SECRET`, `LIVE_ZOHO_REFRESH_TOKEN` (secret, written by the user and by `~/.verzo/zoho-exchange.sh`).
 
-## 15. CONTROL 360 frozen names (CW0, 2026-11-30) — SUPERSEDED
+## 15. Sayla Office native provider frozen names (N-CW0, 2026-11-30)
 
-> Superseded 2026-11-30: the deck's CONTROL is the Office module. §15 will be rewritten for the Office-native provider once [PLAN-OFFICE-NATIVE.md](PLAN-OFFICE-NATIVE.md) is approved; the names below are legacy and not built.
+Plan: [PLAN-OFFICE-NATIVE.md](PLAN-OFFICE-NATIVE.md) (approved 2026-11-30, D-N1..D-N8 defaults). The deck's "CONTROL" is this repo's Office module. The legacy PHP CONTROL 360 names drafted here earlier were never built (WIP `347bac7a8`, reverted in `0025f7492`). Each wave adds only its own rows.
 
-Plan: [PLAN-CONTROL.md](PLAN-CONTROL.md) (approved 2026-11-30, D-C1..D-C9 defaults; D-C7, D-C8 flagged to the user). Facts: [facts/control-360.md](facts/control-360.md). Read-only provider: no call writes to CONTROL. Sections 13 (ERPNext) and 14 (order dispatch) belong to sibling plans. Each wave adds only its own rows.
-
-### 15.1 Provider, config, secret (CW1)
+### 15.1 Provider (N1)
 
 | Item | Frozen value |
 |---|---|
-| Provider key | `control_360` (`integration_connections.provider`, `connections::dto::PROVIDERS`) |
-| Config keys (unknown → 422) | `base_url` = public `https://host[:port]` without path (same rule as Odoo); `workspace_id` = CONTROL workspace UUID (stored lowercase) |
-| Secret name | `api_key` (existing name, no CHECK change). Value is either a Sanctum token `<digits>|<text without spaces>` (sealed as is) or JSON text `{"email": "<text>", "password": "<text>"}` (one-time exchange, below). Anything else → 422 `secrets.api_key` "The secret must be a CONTROL token or JSON with email and password." |
-| One-time exchange | When the value is the JSON form, the API calls `POST <base_url>/v1/login` once, requires `data.token_type == "Bearer"`, a non-empty `data.access_token` and `config.workspace_id` in `data.workspace_ids`, then seals only `access_token`. Email and password are never stored, logged, echoed in a response or put in a URL. In `INTEGRATIONS_PROVIDERS=fake` mode no HTTP call is made: password `wrong-password` is refused, any other yields token `1|fake-control-token` |
-| Exchange refusals (422 on `secrets.api_key`) | 401/422 from CONTROL: `CONTROL refused the email or password.`; workspace not listed: `This CONTROL user is not a member of that workspace.`; not reached / other reply: `CONTROL could not be reached to sign in. Check the base URL and try again.` |
-| Host-bound key | `base_url` (a changed base URL needs the secret again) |
-| Paths | `<base_url>/v1/workspace/<workspace_id>/<area>`; login `<base_url>/v1/login` |
-| Request headers | `Authorization: Bearer <token>`, `Accept: application/json`; GET only (plus the one login POST) |
-| Pacing | ≥ 500 ms between two calls of one client (≤ 2 req/s); `RUN_CALL_CAP = 100` calls per read run; `PAGE_SIZE = 100` (`page_size` query) |
+| Provider key | `office` (`integration_connections.provider`, `connections::dto::PROVIDERS`) |
+| Config | `{}`; any key → 422 `config.<key>` "The config.<key> field is not allowed." |
+| Secret | none: `secret_name("office") = ""`; any secret → 422 `secrets.<name>` "The selected secret is invalid." |
+| Host-bound key | none |
+| One per workspace | partial unique index `integration_connections_office_one (workspace_id) WHERE provider = 'office'`; a second create → 422 `provider` "This workspace already has its Sayla Office connection." |
+| Transport | in-process: no HTTP, same Postgres, calls `modules::<m>::port` only |
 
 ### 15.2 Migrations
 
 | Wave | File | Change |
 |---|---|---|
-| CW1 | `20261201200000_control_provider.{up,down}.sql` | `integration_connections_provider_check` += `'control_360'`. Down restores the previous CHECK (fails while CONTROL rows exist) |
+| N1 | `20261201200000_office_provider.{up,down}.sql` | `integration_connections_provider_check` += `'office'`; index `integration_connections_office_one`. Down drops the index and restores the CHECK (fails while Office rows exist) |
+| N2 | `20261201210000_purchase_external_ref.{up,down}.sql` | `purchase_orders.external_ref text NULL CHECK (char_length BETWEEN 1 AND 100)`; unique index `purchase_orders_external_ref (workspace_id, external_ref) WHERE external_ref IS NOT NULL` |
 
-### 15.3 Capability keys (`capability.rs`)
+### 15.3 Capability keys
 
-| const | key | provider lists | wave |
-|---|---|---|---|
-| `AUTH_TOKEN` (exists) | `auth.token` | + CONTROL | CW1 |
-| `STOCK_ON_HAND_READ` (§11.4; added by whichever of WF-04 / CW1 lands first) | `stock_on_hand.read` | + CONTROL | CW1 |
-| `SALES_ORDER_LIST` (§12.3; added by whichever of ZW4 / CW1 lands first) | `sales_order.list` | + CONTROL | CW1 |
-| `PURCHASE_MATCH_READ` (exists) | `purchase_match.read` | + CONTROL | CW5 |
+`OFFICE_CAPABILITIES` (N1) = `[PURCHASE_REQUEST_LIST, PURCHASE_ORDER_FIND, PURCHASE_ORDER_CREATE]`; `keys_of("office")` returns it explicitly. Probe: each key runs its port read with `LIMIT 0` in the workspace (proves tables and port reachable); always passes unless the database errors. Later waves append `purchase_match.read`, `stock_on_hand.read`, `sales_order.list`, `dispatch.read`, `dispatch.prepare`.
 
-`CONTROL_CAPABILITIES` (CW1) = `[AUTH_TOKEN, STOCK_ON_HAND_READ, SALES_ORDER_LIST]`; `keys_of("control_360")` returns it explicitly. Probe calls: `GET …/warehouses?page_size=1` (auth.token), `GET …/products/stocks?page_size=1` (stock_on_hand.read), `GET …/orders?limit=1` (sales_order.list). If auth fails, the other keys report the same error without further calls. A 403 on one key fails only that key. A probe never writes.
+### 15.4 Ports (Rust)
 
-### 15.4 Rust module paths (CW1)
+- Path `modules/<m>/port.rs`; plain types only (`ws: Uuid`, `&mut PgConnection`, `Actor`), no axum, no `Command`, no `WorkspaceAccess`.
+- `pub struct Actor { pub user_id: Uuid, pub execution_id: Option<Uuid> }` in `modules/permissions/port.rs`, with `pub async fn require(conn, ws, actor, permission) -> Result<(), PortError>`: inside the caller's transaction, the user must be an active member of `ws` whose grants allow `permission` (`Granted::allows`). Refusal → `PortError::Forbidden`.
+- `PortError { NotFound, Forbidden, Invalid(BTreeMap<field, Vec<message>>), Conflict(String), Db }`.
+- Rule (test `ports_only_workflows_never_touch_repo_or_service`): code under `src/workflows/**` and `src/integrations/providers/office/**` never names `modules::<m>::repo` or `modules::<m>::service`.
+- N1/N2 `purchasing::port`: `find_by_external_ref(conn, ws, ext) -> Option<PoView>`; `get(conn, ws, id) -> Option<PoView>`; `create_draft_in(conn, ws, &Actor, NewDraft) -> Result<Uuid, PortError>` (requires `purchaseorder.create`; validates like `POST /purchase-orders`; `external_ref` unique → `Conflict`); `list_drafts_changed(conn, ws, after: &Cursor, limit)`; `read_requests(conn, ws, ids)`.
 
-`integrations/providers/control/{mod.rs, auth.rs, errors.rs, num.rs, probe.rs, fake.rs (cfg(test)), tests.rs (cfg(test))}`. `providers::control::Client` is not a `SourceClient` / `SinkClient` variant; `probe::run` builds it directly. `num::dec` = exact decimal from a decimal string or number token; `""`, `null`, exponents → `None`. `num::uuid` = canonical UUID text or `None`.
+### 15.5 WF-01 with Office (N2)
 
-### 15.5 Errors
+| Item | Frozen value |
+|---|---|
+| Sink | `SinkClient::Office(office::Sink)`; actor = the approval's `decided_by` with `purchaseorder.create`, re-checked inside the create transaction. No actor → `Rejected` (`auth`) "The approver can't create purchase orders in Sayla Office." |
+| Create | one transaction: actor check + PO draft with `external_ref = correlation_id` + lines; returns `Created { id: <po uuid>, location: None }`; unique hit → `Conflict`. Never `Ambiguous` unless the commit itself fails |
+| Mapped ids | vendor → `supplier_id` (contact uuid), currency → `currency_id`, product → `product_id`, uom → `purchase_unit_id` (optional), location → `default_warehouse_id`; `subsidiary_id` (company) is ignored by Office |
+| Source | `SourceClient::Office(office::Source)`; a request = a **draft** PO; `company_id` = the workspace id; `SourceState::Draft`; amounts from SQL; `read_controls` returns `two_step = true, threshold_zero = true` (Office has no separate approval settings) |
+| Cursor (D-N7) | `Cursor { ts, id: String }` (was `i64`); `list_eligible_ids(company_id, after_id: &str, limit)` (was `i64`). Odoo/NetSuite/fake keep numeric ids as decimal text; DB columns that store the cursor unchanged in type when already text, else documented in the N2 migration |
 
-No new `AppError::Reason` codes. `ProviderError.code` = HTTP status as text (CONTROL has no error codes). CONTROL messages are translated (en/nl), so classes come from the status; only the two fixed English strings below are matched.
+### 15.6 Errors
 
-| Reply | Class | Detail |
-|---|---|---|
-| not sent / connection lost | `transient` | `CONTROL could not be reached. It will be tried again.` |
-| host refused by the address guard | `validation` | `CONTROL host refused: <reason>` |
-| 401 | `auth` | `CONTROL refused the access token. Create a new token for the integration user.` |
-| 400 with message `Invalid workspace id` | `validation` | `The CONTROL workspace ID is not valid.` |
-| 400 other | `validation` | CONTROL `message` or `error` (≤ 200 chars) |
-| 403 | `permission` | `The CONTROL integration user lacks a permission for this read.` |
-| 404 with message `Page Not Found. If error persists, contact us` | `unknown` | `CONTROL does not have this API route (version mismatch?).` |
-| 404 other | `not_found` | `CONTROL has no such record.` |
-| 422 | `validation` | first `errors` field + its first message, else `message` (≤ 200 chars) |
-| 429 | `transient` | `CONTROL is busy. It will be tried again.` |
-| 5xx | `transient` | `CONTROL had a server error. It will be tried again.` |
-| other status | `unknown` | CONTROL `message` (≤ 200 chars) |
-| 2xx not the expected shape | `unknown` | `CONTROL sent a reply that could not be read (<what>).` |
-| no stored token | `auth` | `No CONTROL token is stored for this connection.` |
+No new `AppError::Reason` codes. Port refusals map to `ProviderError`: `NotFound` → `not_found`, `Forbidden` → `permission`, `Invalid` → `validation` (first field + message), `Conflict` → `conflict`, `Db` → `transient`.
 
-### 15.6 Jobs
+### 15.7 UI
 
-None in CW1/CW2.
-
-### 15.7 UI (CW2)
-
-Office `settings/integrations`: provider option `CONTROL 360`; fields base URL, CONTROL workspace ID, and a choice "Paste a token" / "Sign in once" (email + password). User-facing text says "Sayla", never "Verzo".
-
-### 15.8 Live env names (`~/.verzo/live.env`)
-
-`LIVE_CONTROL_BASE_URL`, `LIVE_CONTROL_WORKSPACE_ID` (not secret); `LIVE_CONTROL_TOKEN` (secret).
+Settings → Integrations: "Sayla Office (this workspace)" card; one button "Use Sayla Office in workflows" creates the connection (`provider = 'office'`, label "Sayla Office"). User-facing text says "Sayla".
