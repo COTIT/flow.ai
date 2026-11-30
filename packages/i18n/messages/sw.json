@@ -615,13 +615,13 @@
   },
   "stockChecks": {
     "title": "Ukaguzi wa stoku",
-    "intro": "Stoku iliyopo kwa kila bidhaa iliyounganishwa na jozi ya maeneo, Odoo kando ya NetSuite. Kusoma tu: hakuna kinachorekebishwa katika mfumo wowote.",
+    "intro": "Stoku iliyopo kwa kila bidhaa iliyounganishwa na jozi ya maeneo, mfumo mmoja kando ya mwingine. Kusoma tu: hakuna kinachorekebishwa katika mfumo wowote.",
     "loadError": "Imeshindwa kupakia ukaguzi wa stoku",
     "retry": "Jaribu tena",
     "pair": "Jozi",
     "noPair": "Bado hakuna jozi ya stoku",
     "noPairHint": "Ongeza jozi yenye mtiririko \"Ukaguzi wa stoku\" chini ya Mipangilio, Miunganisho, kisha unganisha bidhaa na vipimo.",
-    "verifiedNote": "Imekaguliwa dhidi ya mikataba ya Odoo na NetSuite iliyoandikwa; bado haijajaribiwa kwenye mfumo halisi.",
+    "verifiedNote": "Imekaguliwa dhidi ya mikataba ya {source} na {target} iliyoandikwa; bado haijajaribiwa kwenye mfumo halisi.",
     "netsuiteNote": "Namba za stoku za NetSuite bado hazijajaribiwa moja kwa moja: kipimo ambacho NetSuite hutumia kwa kila eneo bado hakijulikani.",
     "actionError": "Haikufanikiwa",
     "done": {
@@ -630,12 +630,12 @@
       "decided": "Uamuzi umehifadhiwa"
     },
     "scopesTitle": "Jozi za maeneo",
-    "scopesIntro": "Maeneo gani ya Odoo kwa pamoja yanashikilia stoku ya eneo moja la NetSuite. Maeneo halisi ya Odoo tu ndiyo yanahesabiwa, si maeneo yake madogo.",
+    "scopesIntro": "Maeneo gani ya {source} kwa pamoja yanashikilia stoku ya eneo moja la {target}. Maeneo halisi ya {source} tu ndiyo yanahesabiwa, si maeneo yake madogo.",
     "scopesEmpty": "Bado hakuna jozi za maeneo",
     "scopesEmptyHint": "Ongeza moja kuanza kulinganisha stoku.",
     "scopeLabel": "Jina",
-    "scopeOdoo": "Namba za maeneo ya Odoo (tenganisha kwa koma)",
-    "scopeNetsuite": "Namba ya eneo la NetSuite",
+    "scopeOdoo": "Namba za maeneo ya {source} (tenganisha kwa koma)",
+    "scopeNetsuite": "Namba ya eneo la {target}",
     "scopeExpected": "Hizi zinapaswa kulingana (onya kukiwa na tofauti)",
     "scopeRemove": "Ondoa jozi ya maeneo",
     "scopeAdd": "Ongeza jozi ya maeneo",
@@ -658,8 +658,8 @@
     "accept": "Imeelezwa",
     "requestCorrection": "Omba marekebisho",
     "column": {
-      "odoo": "Iliyopo Odoo",
-      "netsuite": "Iliyopo NetSuite",
+      "odoo": "Iliyopo {source}",
+      "netsuite": "Iliyopo {target}",
       "diff": "Tofauti"
     },
     "result": {
@@ -674,11 +674,11 @@
     "hint": {
       "within_threshold": "Tofauti iko ndani ya kiwango kinachoruhusiwa.",
       "stale": "Upande mmoja ulisomwa zamani sana, kwa hiyo haukulinganishwa.",
-      "unit_unmapped": "Kipimo cha Odoo cha bidhaa hakijaunganishwa, kwa hiyo hakikulinganishwa.",
+      "unit_unmapped": "Kipimo cha {source} cha bidhaa hakijaunganishwa, kwa hiyo hakikulinganishwa.",
       "not_expected_equal": "Jozi hii ya maeneo haijawekwa kulingana, kwa hiyo hakuna kesi inayofunguliwa."
     },
     "lineReason": {
-      "item_not_found": "Bidhaa ya NetSuite haikupatikana",
+      "item_not_found": "Bidhaa ya {target} haikupatikana",
       "permission_denied": "Hakuna ruhusa",
       "unknown": "Nyingine"
     },
@@ -718,6 +718,13 @@
       "resolved_verified": "Imerekebishwa na kuthibitishwa",
       "superseded": "Haihusiki tena",
       "unknown": "Nyingine"
+    },
+    "provider": {
+      "odoo": "Odoo",
+      "netsuite": "NetSuite",
+      "zoho_inventory": "Zoho Inventory",
+      "erpnext": "ERPNext",
+      "office": "Sayla Office"
     }
   },
   "replenishment": {
