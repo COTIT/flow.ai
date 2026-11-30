@@ -6,7 +6,7 @@ use chrono::{DateTime, Duration, Utc};
 use crate::integrations::{
     capability::{CapabilityCheck, ConnectionProbe, ErrorClass, ProviderError, keys_of},
     connections::repo::ConnectionRow,
-    providers::{ConnCtx, SinkClient, SourceClient},
+    providers::{ConnCtx, Mode, SinkClient, SourceClient, zoho},
 };
 
 /// Days before expiry a connection turns `degraded`.
@@ -14,16 +14,21 @@ pub const EXPIRY_WARNING_DAYS: i64 = 14;
 
 /// Probe every capability of `row`. A client that can't be built fails every key with its error.
 pub async fn run(ctx: &ConnCtx, row: &ConnectionRow) -> Vec<CapabilityCheck> {
-    let tested = if row.provider == "odoo" {
-        match SourceClient::for_connection(ctx, row) {
+    let tested = match (row.provider.as_str(), &ctx.mode) {
+        ("odoo", _) => match SourceClient::for_connection(ctx, row) {
             Ok(c) => Ok(c.test().await),
             Err(e) => Err(e),
-        }
-    } else {
-        match SinkClient::for_connection(ctx, row) {
+        },
+        // Zoho has no WF-01 role, so no Source/Sink variant: probe its client directly.
+        ("zoho_inventory", Mode::Fake(f)) => Ok(f.test(&row.id.to_string(), &row.provider)),
+        ("zoho_inventory", Mode::Live) => match zoho::Client::for_connection(ctx, row) {
             Ok(c) => Ok(c.test().await),
             Err(e) => Err(e),
-        }
+        },
+        _ => match SinkClient::for_connection(ctx, row) {
+            Ok(c) => Ok(c.test().await),
+            Err(e) => Err(e),
+        },
     };
     tested.unwrap_or_else(|e: ProviderError| {
         keys_of(&row.provider)

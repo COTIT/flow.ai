@@ -1,0 +1,77 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, odoo_location_ids, netsuite_location_id, expected_equal, label\n         FROM stock_location_scopes WHERE workspace_id = $1 AND pair_id = $2\n         ORDER BY netsuite_location_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "stock_location_scopes",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "odoo_location_ids",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "stock_location_scopes",
+            "name": "odoo_location_ids"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "netsuite_location_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "stock_location_scopes",
+            "name": "netsuite_location_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "expected_equal",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "stock_location_scopes",
+            "name": "expected_equal"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "label",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "stock_location_scopes",
+            "name": "label"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "c4ca3681e10c2f5e39682708be1eb8a20c63a4ce2f5a6a8a442ee212fdc37361"
+}

@@ -1588,3 +1588,93 @@ WF-06 and WF-07 executions reuse the WF-01 kinds (§3.7). New: `expectation_met`
 | B2.1-B | Inputs hash | sha256 in SQL over the read run's records and the pair's tolerances | a tolerance change is a new input |
 | B2.1-C | Fake Odoo for WF-02 | own test-only `workflows/wf02_match/fake_odoo.rs` (WF-01's fake untouched) | keeps WF-01's fake stable |
 | B2.1-D | Office nav | Sync problems matches `/integrations/incidents` only; PO matching gets `/integrations/matching` | both live under `/integrations` |
+
+### 11.19 Resolved by B2.2 (2026-11-30, parent approved)
+
+| # | item | choice | reason |
+|---|---|---|---|
+| B2.2-Q1 | X1 `NewRecord` | gains `location_ref` (column in §11.2); earlier callers pass `None` | quants and NetSuite item locations carry a location |
+| B2.2-Q2 | Product unit record | Odoo `product.product` `uom_id` stored as kind `product_policy` (`item_ref`, `uom_ref`) | §11.2 kind list has no `product`; no widening in §11.1 |
+| B2.2-Q3 | `stock_check_lines.item_map_id` | composite FK `ON DELETE CASCADE` | §11.3 "mapping removed → superseded" needs the mapping delete to work; the case and its evidence stay |
+| B2.2-Q4 | `stock_location` mapping entity | DB CHECK widened only; mapping DTO list unchanged | `stock_location_scopes` is the location mapping |
+| B2.2-Q5 | Read failure 401/403 | check `failed` + `error_class`, no lines (as B2.1-Q8); line reason `permission_denied` unused | NetSuite and Odoo refuse per record type, not per item |
+| B2.2-Q6 | Decide on a WF-04 case | status CAS + `snapshot_seen = read_run_id` only; no live re-read | no single record's change date covers a sum of quants; each discrepancy refreshes `read_run_id` |
+| B2.2-Q7 | NetSuite item 404 | line `discrepancy` + `{item_not_found}`, `netsuite_qty` NULL; a case opens only when the scope `expected_equal` | §5.5 "blocked with readable reason" |
+| B2.2-Q8 | Stale | either side's `fetched_at` older than `stock_freshness_minutes` at compare time; no fallback to an older NetSuite read | plan rule; smallest version |
+| B2.2-Q9 | Units | compare when the product's Odoo `uom_id` has a `uom` mapping on the pair; the NetSuite unit is not checked | NetSuite per-location unit UNVERIFIED (L9) |
+| B2.2-A | Result order | `unit_unmapped`, `stale`, `not_expected_equal`, `discrepancy` + `item_not_found`, `equal`, `within_threshold`, `discrepancy` | one rule, in SQL |
+| B2.2-B | Odoo locations | exact scope ids (no `child_of`), quants summed only where the location's `usage = 'internal'` | §5.2 "explicitly mapped internal locations" |
+| B2.2-C | NetSuite location row missing on a found item | on hand read as 0, UNVERIFIED (L9) | RAB names the element, not its absence |
+| B2.2-D | Explanations | last 20 done `stock.move.line` (`'|'` on `location_id` / `location_dest_id`, UNVERIFIED over JSON-2 until the L11 step) for at most 50 discrepancy lines per check; best effort, a failed move read keeps the quants as evidence | bounded calls per hourly check |
+| B2.2-E | Run now | a `running` check of the pair answers with its id; the pair job finishes the oldest `running` check | one live job per dedupe key (§11.5) |
+| B2.2-F | Office | `/integrations/stock` (location pairs, latest check, result filter, cases); `?pair=` picks the pair; mappings link shown for `wf04_stock` pairs; freshness/threshold set through the pair config (no form) | plan UI scope |
+
+---
+
+## 12. Zoho Inventory frozen names (ZW0, 2026-11-30)
+
+Plan: [PLAN-ZOHO.md](PLAN-ZOHO.md) (approved, D-Z1..D-Z10 defaults). Facts: [facts/zoho-inventory.md](facts/zoho-inventory.md). Each wave adds only its own rows.
+
+### 12.1 Provider, config, secret (ZW1)
+
+| Item | Frozen value |
+|---|---|
+| Provider key | `zoho_inventory` (`integration_connections.provider`, `connections::dto::PROVIDERS`) |
+| Config keys (unknown → 422) | `data_centre` ∈ `com`, `eu`, `in`, `com.au`, `ca`; `organization_id` = 1..30 digits (text); `client_id` = text 1..200; `daily_call_budget` = integer 1..100000, default `500` (stored normalized) |
+| Secret name | `oauth_refresh` (`integration_secrets.name`); value = JSON text `{"client_secret": "<text>", "refresh_token": "<text>"}`, both non-empty; anything else → 422 `secrets.oauth_refresh` "The secret must be JSON with client_secret and refresh_token." |
+| Host-bound key | `data_centre` (a changed data centre needs the secret again, like `base_url` / `rest_domain`) |
+| Hosts (fixed, never user input) | API `https://www.zohoapis.<dc>`; accounts `https://accounts.zoho.<dc>`, Canada `https://accounts.zohocloud.ca`; paths `/inventory/v1/<module>`, `/oauth/v2/token` |
+
+### 12.2 Migrations
+
+| Wave | File | Change |
+|---|---|---|
+| ZW1 | `20261130140000_zoho_provider.{up,down}.sql` | `integration_connections_provider_check` += `'zoho_inventory'`; `integration_secrets_name_check` += `'oauth_refresh'`. Down restores both CHECKs (fails while Zoho rows exist) |
+| ZW3 | `<ts>_zoho_wf02` | `ext_records.doc_ext_id`; nullable `integration_pairs.target_connection_id` for `wf02_match`, `wf05_report` (PLAN-ZOHO §7) |
+| ZW4 | `<ts>_zoho_wf05` | template `shipped_not_invoiced`; kind `sales_order_line` (PLAN-ZOHO §7) |
+
+### 12.3 Capability keys (`capability.rs`)
+
+| const | key | provider lists | wave |
+|---|---|---|---|
+| `AUTH_TOKEN` (exists) | `auth.token` | NetSuite, Zoho | ZW1 |
+| `ORGANIZATION_READ` (new) | `organization.read` | Zoho | ZW1 |
+| `PURCHASE_MATCH_READ` (exists) | `purchase_match.read` | Odoo, Zoho | ZW1 |
+| `SALES_ORDER_LIST` (new) | `sales_order.list` | Zoho | ZW4 |
+| `STOCK_ON_HAND_READ` (exists, §11.4) | `stock_on_hand.read` | + Zoho | ZW5 |
+
+`ZOHO_CAPABILITIES` (ZW1) = `[AUTH_TOKEN, ORGANIZATION_READ, PURCHASE_MATCH_READ]`. `keys_of("zoho_inventory")` returns it explicitly. Probe calls: refresh grant; `GET /organizations` (row with our `organization_id`, `currency_code` and `price_precision` present; `plan_name` copied into the passing check's `detail` as `Zoho plan: <plan_name>` when present); `GET /purchaseorders`, `GET /bills`, `GET /purchasereceives` with `per_page=1`. A probe never writes.
+
+### 12.4 Rust module paths (ZW1)
+
+`integrations/providers/zoho/{mod.rs, dc.rs, auth.rs, errors.rs, num.rs, probe.rs, budget.rs, fake.rs (cfg(test))}`. `providers::zoho::Client` is not a `SourceClient` / `SinkClient` variant (Zoho has no WF-01 role); `probe::run` builds it directly. Exact decimals in workflow reads reuse `workflows::wf05_report::read::dec` (`""` → `None`).
+
+### 12.5 Errors
+
+No new `AppError::Reason` codes in ZW1. Provider errors use the existing `ErrorClass` (PLAN-ZOHO §3); `ProviderError.code` = Zoho's numeric `code` as text. Detail strings:
+
+| Reply | Class | Detail |
+|---|---|---|
+| not sent / connection lost (read) | `transient` | `Zoho could not be reached. It will be tried again.` |
+| host refused by the address guard | `validation` | `Zoho host refused: <reason>` |
+| 429 code 44 | `transient` | `Zoho's per-minute limit was reached. It will be tried again.` |
+| 429 code 45 | `transient` | `Zoho's daily API limit for this organization is used up. Verzo tries again tomorrow.` |
+| 429 other | `transient` | `Zoho is busy. It will be tried again.` |
+| 401 after one refresh + retry | `auth` | `Zoho refused the access token. Create a new Self Client code and save a new refresh token.` |
+| token endpoint refuses | `auth` | `Zoho refused the refresh token (<error or status>).` |
+| token `api_domain` ≠ table host | `auth` | `This Zoho account is in a different data centre.` |
+| 403 | `permission` | `The Zoho token lacks a scope for this read.` |
+| 404 | `not_found` | `Zoho has no such record.` |
+| 400 | `validation` | Zoho `message` (≤ 200 chars) |
+| 405 | `unknown` | `Zoho refused the request method.` |
+| 5xx | `transient` | `Zoho had a server error. It will be tried again.` |
+| 2xx with `code != 0`, other status | `unknown` | Zoho `message` (≤ 200 chars) |
+| 2xx not the documented shape | `unknown` | `Zoho sent a reply that could not be read (<what>).` |
+
+### 12.6 Jobs
+
+None in ZW1. ZW3/ZW4 reuse `wf02_match_scan`, `wf02_match_po`, `wf05_report_run`.
+
+### 12.7 Live env names (`~/.verzo/live.env`)
+
+`LIVE_ZOHO_DATA_CENTRE`, `LIVE_ZOHO_ORGANIZATION_ID`, `LIVE_ZOHO_CLIENT_ID` (not secret); `LIVE_ZOHO_CLIENT_SECRET`, `LIVE_ZOHO_REFRESH_TOKEN` (secret, written by the user and by `~/.verzo/zoho-exchange.sh`).

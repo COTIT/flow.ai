@@ -1,7 +1,8 @@
-//! LIVE smoke kit (PLAN REV 5): one `#[ignore]` test per gate L1–L6, run against real sandboxes
-//! through the real adapters. Missing `LIVE_*` env → SKIP (green). NetSuite writes need
-//! `LIVE_NETSUITE_ENVIRONMENT=sandbox` + `LIVE_NETSUITE_CONFIRM_SANDBOX=yes` (sandbox host form is
-//! UNVERIFIED, facts netsuite-rest.md l.27). Odoo is read only. Asserts = documented contract;
+//! LIVE smoke kit (PLAN REV 5, PLAN-WF02-07 §9): one `#[ignore]` test per gate L1–L6, L11, L12,
+//! run against real sandboxes through the real adapters. Missing `LIVE_*` env → SKIP (green).
+//! NetSuite writes need `LIVE_NETSUITE_ENVIRONMENT=sandbox` + `LIVE_NETSUITE_CONFIRM_SANDBOX=yes`
+//! (sandbox host form is UNVERIFIED, facts netsuite-rest.md l.27). Odoo is read only, except L12
+//! (local host in `LIVE_OUTBOUND_TRUSTED` only). Asserts = documented contract;
 //! `=== OBSERVED ===` blocks = docs silent, copy into `docs/integrations/facts/*.md`.
 //! Runbook: `docs/integrations/SANDBOX.md`.
 
@@ -18,7 +19,7 @@ use crate::{
             ProviderError, PurchaseOrderSink, PurchaseRequest, PurchaseRequestSource, SourceState,
             TargetPo,
         },
-        providers::{netsuite, odoo},
+        providers::{netsuite, odoo, zoho},
     },
     outbound::Outbound,
 };
@@ -30,6 +31,8 @@ const SECRET_KEYS: &[&str] = &[
     "authorization",
     "api_key",
     "private_key",
+    "client_secret",
+    "refresh_token",
 ];
 
 /// Text with every known secret value and every `SECRET_KEYS` JSON value replaced.
@@ -256,6 +259,688 @@ async fn live_l1_odoo_read() {
         !found[0].lines.is_empty(),
         "L1: RFQ {rfq} must have at least one product line"
     );
+}
+
+// ---------- Odoo ops (L11, L12; PLAN-WF02-07 §9) ----------
+
+fn odoo_client(base: &str, key: &str) -> odoo::Client {
+    odoo::Client::with_key(
+        outbound(),
+        base.trim_end_matches('/').to_owned(),
+        var("LIVE_ODOO_DATABASE"),
+        key,
+        Duration::from_secs(30),
+    )
+}
+
+/// One JSON-2 `search_read`.
+async fn sr(
+    c: &odoo::Client,
+    model: &str,
+    domain: Value,
+    fields: &[&str],
+    order: &str,
+    limit: usize,
+) -> Result<Vec<Value>, ProviderError> {
+    let v = c
+        .call(
+            model,
+            "search_read",
+            json!({"domain": domain, "fields": fields, "order": order, "limit": limit}),
+        )
+        .await?;
+    Ok(v.as_array().cloned().unwrap_or_default())
+}
+
+/// `search_read` that must succeed with ≥ 1 row; prints the request and rows.
+async fn must_read(
+    gate: &str,
+    c: &odoo::Client,
+    secrets: &[String],
+    model: &str,
+    domain: Value,
+    fields: &[&str],
+    order: &str,
+) -> Vec<Value> {
+    let rows = sr(c, model, domain.clone(), fields, order, 20)
+        .await
+        .unwrap_or_else(|e| panic!("{gate}: {model} search_read refused: {}", err_json(&e)));
+    observe(
+        gate,
+        &format!("{model} search_read {domain} fields {fields:?}"),
+        &json!(rows).to_string(),
+        secrets,
+    );
+    assert!(!rows.is_empty(), "{gate}: {model} must return ≥ 1 row");
+    rows
+}
+
+fn m2o_id(v: &Value) -> Option<i64> {
+    v.get(0).and_then(Value::as_i64)
+}
+
+fn ids_of(rows: &[Value], field: &str) -> Vec<i64> {
+    let mut out: Vec<i64> = rows
+        .iter()
+        .flat_map(|r| match &r[field] {
+            Value::Array(a) if a.len() == 2 && a[1].is_string() => {
+                a[0].as_i64().into_iter().collect()
+            }
+            Value::Array(a) => a.iter().filter_map(Value::as_i64).collect::<Vec<_>>(),
+            other => other.as_i64().into_iter().collect(),
+        })
+        .collect();
+    out.sort_unstable();
+    out.dedup();
+    out
+}
+
+/// L11: the least-privilege read bot runs every Odoo read WF-02/04/05/06 makes (fields mirror
+/// `wf02_match/read.rs`, `wf05_report/read.rs`, the WF-04 plan and PLAN-WF02-07 WF-06 rows).
+/// Also Q1 (`purchase_method` via `product.product`), Q6 (receipt/bill bump PO `write_date`,
+/// read-only timestamp evidence) and the `'|'` domain over JSON-2.
+#[tokio::test]
+#[ignore = "LIVE L11: needs a real Odoo 19 with seeded data; see docs/integrations/SANDBOX.md"]
+async fn live_l11_odoo_ops_reads() {
+    const G: &str = "L11";
+    let Some(v) = need(G, &["LIVE_ODOO_BASE_URL", "LIVE_ODOO_API_KEY"]) else {
+        return;
+    };
+    let secrets = vec![v[1].clone()];
+    let c = odoo_client(&v[0], &v[1]);
+    let s = &secrets;
+
+    // --- WF-02 (wf02_match/read.rs PO_FIELDS, LINE_FIELDS, BILL_FIELDS, BILL_LINE_FIELDS) ---
+    let po_fields = [
+        "name",
+        "state",
+        "currency_id",
+        "write_date",
+        "invoice_ids",
+        "picking_ids",
+    ];
+    let pos = must_read(
+        G,
+        &c,
+        s,
+        "purchase.order",
+        json!([
+            ["state", "=", "purchase"],
+            ["picking_ids", "!=", false],
+            ["invoice_ids", "!=", false]
+        ]),
+        &po_fields,
+        "id desc",
+    )
+    .await;
+    let po = &pos[0];
+    let po_id = po["id"].as_i64().expect("L11: PO id");
+    let lines = must_read(
+        G,
+        &c,
+        s,
+        "purchase.order.line",
+        json!([["order_id", "=", po_id]]),
+        &[
+            "order_id",
+            "display_type",
+            "product_id",
+            "product_qty",
+            "product_uom_id",
+            "qty_received",
+            "qty_invoiced",
+            "price_unit",
+            "price_subtotal",
+        ],
+        "id asc",
+    )
+    .await;
+    let products = ids_of(&lines, "product_id");
+    let policies = must_read(
+        G,
+        &c,
+        s,
+        "product.product",
+        json!([["id", "in", products]]),
+        &["purchase_method"],
+        "id asc",
+    )
+    .await;
+    // Q1: template field reached through product.product delegation.
+    assert!(
+        policies
+            .iter()
+            .all(|p| matches!(p["purchase_method"].as_str(), Some("purchase" | "receive"))),
+        "L11 Q1: product.product must return purchase_method purchase|receive"
+    );
+    let pickings = must_read(
+        G,
+        &c,
+        s,
+        "stock.picking",
+        json!([["id", "in", ids_of(&pos[..1], "picking_ids")]]),
+        &["name", "state", "date_done", "backorder_id", "return_id"],
+        "id asc",
+    )
+    .await;
+    must_read(
+        G,
+        &c,
+        s,
+        "account.move",
+        json!([
+            ["id", "in", ids_of(&pos[..1], "invoice_ids")],
+            ["move_type", "in", ["in_invoice", "in_refund"]]
+        ]),
+        &["name", "move_type", "state", "payment_state", "currency_id"],
+        "id asc",
+    )
+    .await;
+    must_read(
+        G,
+        &c,
+        s,
+        "account.move.line",
+        json!([["purchase_line_id.order_id", "=", po_id]]),
+        &[
+            "move_id",
+            "purchase_line_id",
+            "quantity",
+            "price_unit",
+            "price_subtotal",
+            "currency_id",
+            "display_type",
+        ],
+        "id asc",
+    )
+    .await;
+    must_read(
+        G,
+        &c,
+        s,
+        "res.currency",
+        json!([["id", "in", ids_of(&pos[..1], "currency_id")]]),
+        &["name"],
+        "id asc",
+    )
+    .await;
+    let changed = must_read(
+        G,
+        &c,
+        s,
+        "purchase.order",
+        json!([
+            ["state", "=", "purchase"],
+            ["write_date", ">", "1970-01-01 00:00:00"]
+        ]),
+        &["write_date"],
+        "write_date asc, id asc",
+    )
+    .await;
+    assert!(
+        changed.iter().any(|r| r["id"].as_i64() == Some(po_id)),
+        "L11: changed-PO scan must include PO {po_id}"
+    );
+
+    // --- Q6: PO write_date follows receipt and bill (read-only evidence; seed spaces steps ≥ 2 s) ---
+    let po_t = must_read(
+        G,
+        &c,
+        s,
+        "purchase.order",
+        json!([["id", "=", po_id]]),
+        &["date_approve", "write_date"],
+        "id asc",
+    )
+    .await;
+    let bills_t = must_read(
+        G,
+        &c,
+        s,
+        "account.move",
+        json!([["id", "in", ids_of(&pos[..1], "invoice_ids")]]),
+        &["create_date", "write_date"],
+        "id asc",
+    )
+    .await;
+    // Odoo datetimes are "YYYY-MM-DD HH:MM:SS" UTC: text order = time order.
+    let ts = |v: &Value| v.as_str().unwrap_or_default().to_owned();
+    let approve = ts(&po_t[0]["date_approve"]);
+    let po_write = ts(&po_t[0]["write_date"]);
+    let receipt = pickings
+        .iter()
+        .filter(|p| p["state"] == "done")
+        .map(|p| ts(&p["date_done"]))
+        .max()
+        .expect("L11 Q6: PO needs a done receipt");
+    let bill = bills_t
+        .iter()
+        .map(|b| ts(&b["create_date"]))
+        .max()
+        .expect("L11 Q6: PO needs a bill");
+    observe(
+        G,
+        "Q6 timestamps",
+        &json!({"po_date_approve": approve, "receipt_date_done": receipt, "bill_create_date": bill, "po_write_date": po_write}).to_string(),
+        s,
+    );
+    assert!(
+        approve < receipt && receipt <= po_write && bill <= po_write,
+        "L11 Q6: PO write_date must be at or after the receipt and the bill, which follow confirm"
+    );
+
+    // --- WF-05 (wf05_report/read.rs odoo_deliveries, odoo_rfqs) ---
+    let types = must_read(
+        G,
+        &c,
+        s,
+        "stock.picking.type",
+        json!([["code", "=", "outgoing"]]),
+        &["id"],
+        "id asc",
+    )
+    .await;
+    let picks = must_read(
+        G,
+        &c,
+        s,
+        "stock.picking",
+        json!([
+            ["picking_type_id", "in", ids_of(&types, "id")],
+            ["state", "=", "done"],
+            ["date_done", ">=", "1970-01-01 00:00:00"],
+            ["date_done", "<", "2999-01-01 00:00:00"]
+        ]),
+        &["name", "sale_id", "date_done", "state", "write_date"],
+        "id asc",
+    )
+    .await;
+    let sales = ids_of(&picks, "sale_id");
+    assert!(!sales.is_empty(), "L11: a done delivery must carry sale_id");
+    must_read(
+        G,
+        &c,
+        s,
+        "sale.order",
+        json!([["id", "in", sales]]),
+        &[
+            "name",
+            "currency_id",
+            "amount_untaxed",
+            "date_order",
+            "state",
+            "write_date",
+        ],
+        "id asc",
+    )
+    .await;
+    must_read(
+        G,
+        &c,
+        s,
+        "purchase.order",
+        json!([
+            ["state", "in", odoo::ELIGIBLE],
+            ["write_date", ">=", "1970-01-01 00:00:00"],
+            ["write_date", "<", "2999-01-01 00:00:00"]
+        ]),
+        &[
+            "name",
+            "currency_id",
+            "amount_untaxed",
+            "state",
+            "write_date",
+        ],
+        "id asc",
+    )
+    .await;
+
+    // --- WF-04 (b22 plan §1: product unit, locations, quants, '|' move lines) ---
+    must_read(
+        G,
+        &c,
+        s,
+        "product.product",
+        json!([["id", "in", products]]),
+        &["uom_id"],
+        "id asc",
+    )
+    .await;
+    let whs = must_read(
+        G,
+        &c,
+        s,
+        "stock.warehouse",
+        json!([]),
+        &["lot_stock_id"],
+        "id asc",
+    )
+    .await;
+    let locs = ids_of(&whs, "lot_stock_id");
+    must_read(
+        G,
+        &c,
+        s,
+        "stock.location",
+        json!([["id", "in", locs]]),
+        &["usage", "warehouse_id"],
+        "id asc",
+    )
+    .await;
+    must_read(
+        G,
+        &c,
+        s,
+        "stock.quant",
+        json!([["location_id", "in", locs], ["product_id", "in", products]]),
+        &["product_id", "location_id", "quantity", "in_date"],
+        "id asc",
+    )
+    .await;
+    let x = products[0];
+    let ml_fields = [
+        "date",
+        "state",
+        "is_inventory",
+        "product_id",
+        "location_id",
+        "location_dest_id",
+        "quantity",
+    ];
+    let or_rows = must_read(
+        G,
+        &c,
+        s,
+        "stock.move.line",
+        json!([
+            ["state", "=", "done"],
+            ["product_id", "=", x],
+            "|",
+            ["location_id", "in", locs],
+            ["location_dest_id", "in", locs]
+        ]),
+        &ml_fields,
+        "date desc",
+    )
+    .await;
+    let count = |d: Value| {
+        let c = &c;
+        async move {
+            sr(c, "stock.move.line", d, &["id"], "id asc", 1000)
+                .await
+                .expect("L11 move line count")
+                .len()
+        }
+    };
+    let base = json!([["state", "=", "done"], ["product_id", "=", x]]);
+    let with = |extra: Value| {
+        let mut d = base.as_array().cloned().unwrap_or_default();
+        d.extend(extra.as_array().cloned().unwrap_or_default());
+        Value::Array(d)
+    };
+    let src = count(with(json!([["location_id", "in", locs]]))).await;
+    let dst = count(with(json!([["location_dest_id", "in", locs]]))).await;
+    let both = count(with(json!([
+        ["location_id", "in", locs],
+        ["location_dest_id", "in", locs]
+    ])))
+    .await;
+    observe(
+        G,
+        "'|' domain counts",
+        &json!({"or": or_rows.len(), "src_in_L": src, "dest_in_L": dst, "both": both}).to_string(),
+        s,
+    );
+    assert!(
+        src > 0 && dst > 0,
+        "L11 '|': seed needs moves out of and into L"
+    );
+    assert_eq!(
+        or_rows.len(),
+        src + dst - both,
+        "L11 '|': OR result must be the union of both sides"
+    );
+    assert!(
+        or_rows.iter().all(|r| {
+            m2o_id(&r["location_id"]).is_some_and(|l| locs.contains(&l))
+                || m2o_id(&r["location_dest_id"]).is_some_and(|l| locs.contains(&l))
+        }),
+        "L11 '|': every row must touch L"
+    );
+
+    // --- WF-06 (PLAN-WF02-07 WF-06 field rows, R2-O8) ---
+    must_read(
+        G,
+        &c,
+        s,
+        "stock.warehouse.orderpoint",
+        json!([]),
+        &[
+            "trigger",
+            "product_min_qty",
+            "product_max_qty",
+            "qty_forecast",
+            "qty_to_order",
+            "supplier_id",
+            "route_id",
+        ],
+        "id asc",
+    )
+    .await;
+    must_read(
+        G,
+        &c,
+        s,
+        "product.supplierinfo",
+        json!([]),
+        &[
+            "partner_id",
+            "min_qty",
+            "price",
+            "currency_id",
+            "date_start",
+            "date_end",
+            "delay",
+        ],
+        "id asc",
+    )
+    .await;
+}
+
+/// Ids of every draft RFQ the bot sees.
+async fn draft_ids(c: &odoo::Client) -> Vec<i64> {
+    sr(
+        c,
+        "purchase.order",
+        json!([["state", "=", "draft"]]),
+        &["id"],
+        "id asc",
+        1000,
+    )
+    .await
+    .expect("L12 draft RFQs")
+    .iter()
+    .filter_map(|r| r["id"].as_i64())
+    .collect()
+}
+
+async fn rfq_lines(c: &odoo::Client, id: i64) -> Vec<Value> {
+    sr(
+        c,
+        "purchase.order.line",
+        json!([["order_id", "=", id]]),
+        &["product_id", "product_qty"],
+        "id asc",
+        100,
+    )
+    .await
+    .expect("L12 RFQ lines")
+}
+
+/// L12: `stock.warehouse.orderpoint.action_replenish` with the least-privilege write bot: first
+/// call makes a draft RFQ, a second orderpoint of the same vendor merges into it (R2-O8).
+/// Writes, so only against a local Odoo whose host is in `LIVE_OUTBOUND_TRUSTED`.
+#[tokio::test]
+#[ignore = "LIVE L12: needs a local Odoo 19 with seeded orderpoints; see docs/integrations/SANDBOX.md"]
+async fn live_l12_odoo_action_replenish() {
+    const G: &str = "L12";
+    let Some(v) = need(
+        G,
+        &[
+            "LIVE_ODOO_BASE_URL",
+            "LIVE_ODOO_WRITE_API_KEY",
+            "LIVE_ODOO_ORDERPOINT_IDS",
+        ],
+    ) else {
+        return;
+    };
+    let host = reqwest::Url::parse(&v[0])
+        .ok()
+        .and_then(|u| u.host_str().map(str::to_owned));
+    let trusted = trusted_hosts(var("LIVE_OUTBOUND_TRUSTED").as_deref());
+    if !host.is_some_and(|h| trusted.contains(&h)) {
+        println!(
+            "SKIP L12: writes only to a local Odoo whose host is listed in LIVE_OUTBOUND_TRUSTED"
+        );
+        return;
+    }
+    let ops: Vec<i64> = v[2]
+        .split(',')
+        .filter_map(|s| s.trim().parse().ok())
+        .collect();
+    let [a, b] = ops[..] else {
+        panic!("L12: LIVE_ODOO_ORDERPOINT_IDS must hold two ids");
+    };
+    let secrets = vec![v[1].clone()];
+    let s = &secrets;
+    let c = odoo_client(&v[0], &v[1]);
+
+    let before = must_read(
+        G,
+        &c,
+        s,
+        "stock.warehouse.orderpoint",
+        json!([["id", "in", [a, b]]]),
+        &[
+            "product_id",
+            "qty_to_order",
+            "trigger",
+            "supplier_id",
+            "route_id",
+        ],
+        "id asc",
+    )
+    .await;
+    let product = |op: i64| {
+        before
+            .iter()
+            .find(|r| r["id"].as_i64() == Some(op))
+            .and_then(|r| m2o_id(&r["product_id"]))
+            .expect("L12: orderpoint product")
+    };
+    let (pa, pb) = (product(a), product(b));
+    let d0 = draft_ids(&c).await;
+
+    let r1 = c
+        .call(
+            "stock.warehouse.orderpoint",
+            "action_replenish",
+            json!({"ids": [a]}),
+        )
+        .await;
+    observe(
+        G,
+        &format!("action_replenish [{a}]"),
+        &r1.as_ref().map_or_else(err_json, Clone::clone).to_string(),
+        s,
+    );
+    assert!(
+        r1.is_ok(),
+        "L12: write bot must be allowed to call action_replenish"
+    );
+    let d1 = draft_ids(&c).await;
+    let new: Vec<i64> = d1.iter().copied().filter(|i| !d0.contains(i)).collect();
+    let [rfq] = new[..] else {
+        panic!("L12: first replenish must create exactly one draft RFQ, got {new:?}");
+    };
+    let rfq_row = must_read(
+        G,
+        &c,
+        s,
+        "purchase.order",
+        json!([["id", "=", rfq]]),
+        &["name", "state", "origin", "partner_id", "create_uid"],
+        "id asc",
+    )
+    .await;
+    assert_eq!(rfq_row[0]["state"], "draft", "L12: RFQ must stay draft");
+    let l1 = rfq_lines(&c, rfq).await;
+    assert!(
+        l1.iter().any(|l| m2o_id(&l["product_id"]) == Some(pa)),
+        "L12: RFQ must hold orderpoint {a}'s product"
+    );
+
+    let r2 = c
+        .call(
+            "stock.warehouse.orderpoint",
+            "action_replenish",
+            json!({"ids": [b]}),
+        )
+        .await;
+    observe(
+        G,
+        &format!("action_replenish [{b}]"),
+        &r2.as_ref().map_or_else(err_json, Clone::clone).to_string(),
+        s,
+    );
+    assert!(r2.is_ok(), "L12: second action_replenish must pass");
+    let d2 = draft_ids(&c).await;
+    assert_eq!(
+        d2, d1,
+        "L12: same-vendor replenish must merge, not open a new RFQ"
+    );
+    let l2 = rfq_lines(&c, rfq).await;
+    observe(
+        G,
+        &format!("RFQ {rfq} lines after merge"),
+        &json!(l2).to_string(),
+        s,
+    );
+    assert_eq!(l2.len(), l1.len() + 1, "L12: merge must add one line");
+    assert!(
+        l2.iter().any(|l| m2o_id(&l["product_id"]) == Some(pb)),
+        "L12: merged line must be orderpoint {b}'s product"
+    );
+    let after = sr(
+        &c,
+        "stock.warehouse.orderpoint",
+        json!([["id", "in", [a, b]]]),
+        &["qty_to_order"],
+        "id asc",
+        10,
+    )
+    .await
+    .map_or_else(|e| err_json(&e), |r| json!(r));
+    observe(G, "orderpoints after replenish", &after.to_string(), s);
+
+    // ProcurementException shape (docs silent): orderpoint with no vendor.
+    if let Some(c_id) = var("LIVE_ODOO_ORDERPOINT_NO_VENDOR_ID").and_then(|x| x.parse::<i64>().ok())
+    {
+        let r3 = c
+            .call(
+                "stock.warehouse.orderpoint",
+                "action_replenish",
+                json!({"ids": [c_id]}),
+            )
+            .await;
+        observe(
+            G,
+            &format!("action_replenish [{c_id}] (no vendor)"),
+            &r3.as_ref().map_or_else(err_json, Clone::clone).to_string(),
+            s,
+        );
+        assert!(r3.is_err(), "L12: replenish without a vendor must fail");
+    }
 }
 
 // ---------- NetSuite (L2–L6) ----------
@@ -610,6 +1295,178 @@ async fn live_l6_netsuite_currency_vendor_restriction() {
     created_id("L6", &eid, &o);
 }
 
+// ---------- Zoho Inventory (Z-L2, Z-L3, Z-L8, Z-L9, Z-L10, Z-L16; read only) ----------
+
+const ZOHO_VARS: &[&str] = &[
+    "LIVE_ZOHO_DATA_CENTRE",
+    "LIVE_ZOHO_ORGANIZATION_ID",
+    "LIVE_ZOHO_CLIENT_ID",
+    "LIVE_ZOHO_CLIENT_SECRET",
+    "LIVE_ZOHO_REFRESH_TOKEN",
+];
+
+/// Client from `LIVE_ZOHO_*` (contracts §12.7) and the secrets to redact, or SKIP.
+fn zoho_client(gate: &str) -> Option<(zoho::Client, Vec<String>)> {
+    let v = need(gate, ZOHO_VARS)?;
+    let Some(endpoints) = zoho::dc::endpoints(&v[0]) else {
+        println!(
+            "SKIP {gate}: LIVE_ZOHO_DATA_CENTRE {} is not supported",
+            v[0]
+        );
+        return None;
+    };
+    let blob = json!({"client_secret": v[3], "refresh_token": v[4]}).to_string();
+    let client = zoho::Client::new(
+        outbound(),
+        endpoints,
+        &v[1],
+        &v[2],
+        zoho::SecretSource::Plain(crate::modules::auth::token::PlainSecret::new(blob)),
+    );
+    Some((client, vec![v[3].clone(), v[4].clone()]))
+}
+
+fn zoho_result(r: &Result<Value, ProviderError>) -> String {
+    match r {
+        Ok(v) => v.to_string(),
+        Err(e) => err_json(e).to_string(),
+    }
+}
+
+/// JSON type of every `*_id` field in `v` (Z-L3: schema says string, examples are numbers).
+fn id_types(v: &Value, out: &mut std::collections::BTreeMap<String, String>) {
+    match v {
+        Value::Object(m) => {
+            for (k, val) in m {
+                if k.ends_with("_id") && !val.is_object() && !val.is_array() {
+                    let t = match val {
+                        Value::String(_) => "string",
+                        Value::Number(_) => "number",
+                        Value::Null => "null",
+                        _ => "other",
+                    };
+                    out.insert(k.clone(), t.into());
+                } else {
+                    id_types(val, out);
+                }
+            }
+        }
+        Value::Array(a) => a.iter().for_each(|x| id_types(x, out)),
+        _ => {}
+    }
+}
+
+/// Z-L2 (+ Z-L16 time zone): refresh grant and probe with READ scopes; org row as listed.
+#[tokio::test]
+#[ignore = "LIVE Z-L2: needs a Zoho Inventory org + Self Client; see docs/integrations/ZOHO-BROWSER-PROMPT.md"]
+async fn live_zl2_zoho_self_client_refresh() {
+    let Some((c, secrets)) = zoho_client("Z-L2") else {
+        return;
+    };
+    let checks = c.test().await;
+    observe("Z-L2", "probe checks", &checks_json(&checks), &secrets);
+    let orgs = c.get_json("/organizations", &[]).await;
+    observe("Z-L16", "GET /organizations", &zoho_result(&orgs), &secrets);
+    assert!(checks.iter().all(|x| x.ok), "{}", checks_json(&checks));
+}
+
+/// Z-L3: wire type of every id in a PO list row and in the PO itself.
+#[tokio::test]
+#[ignore = "LIVE Z-L3: needs a Zoho org with at least one purchase order"]
+async fn live_zl3_zoho_id_types() {
+    let Some((c, secrets)) = zoho_client("Z-L3") else {
+        return;
+    };
+    let list = c.get_json("/purchaseorders", &[("per_page", "1")]).await;
+    let mut types = std::collections::BTreeMap::new();
+    if let Ok(v) = &list {
+        id_types(v, &mut types);
+        if let Some(id) = zoho::num::id(&v["purchaseorders"][0]["purchaseorder_id"]) {
+            let po = c.get_json(&format!("/purchaseorders/{id}"), &[]).await;
+            if let Ok(p) = &po {
+                id_types(p, &mut types);
+            }
+            observe(
+                "Z-L3",
+                "GET /purchaseorders/{id}",
+                &zoho_result(&po),
+                &secrets,
+            );
+        }
+    }
+    observe(
+        "Z-L3",
+        "id field types",
+        &json!(types).to_string(),
+        &secrets,
+    );
+    assert!(list.is_ok(), "{}", zoho_result(&list));
+}
+
+/// Z-L9: unknown id and wrong organization; Z-L10: a large `per_page`.
+#[tokio::test]
+#[ignore = "LIVE Z-L9/Z-L10: needs a Zoho org"]
+async fn live_zl9_zoho_error_shapes() {
+    let Some((c, secrets)) = zoho_client("Z-L9") else {
+        return;
+    };
+    let unknown = c.get_json("/purchaseorders/1", &[]).await;
+    observe(
+        "Z-L9",
+        "GET /purchaseorders/1 (unknown id)",
+        &zoho_result(&unknown),
+        &secrets,
+    );
+    let big = c.get_json("/bills", &[("per_page", "1000")]).await;
+    let ctx = big.map(|v| v["page_context"].clone());
+    observe(
+        "Z-L10",
+        "GET /bills?per_page=1000 page_context",
+        &zoho_result(&ctx),
+        &secrets,
+    );
+    let Some(v) = need("Z-L9", ZOHO_VARS) else {
+        return;
+    };
+    let blob = json!({"client_secret": v[3], "refresh_token": v[4]}).to_string();
+    let wrong = zoho::Client::new(
+        outbound(),
+        zoho::dc::endpoints(&v[0]).expect("checked above"),
+        "1",
+        &v[2],
+        zoho::SecretSource::Plain(crate::modules::auth::token::PlainSecret::new(blob)),
+    );
+    let r = wrong.get_json("/bills", &[("per_page", "1")]).await;
+    observe(
+        "Z-L9",
+        "GET /bills with organization_id=1",
+        &zoho_result(&r),
+        &secrets,
+    );
+}
+
+/// Z-L8: 110 one-row reads inside a minute (per-minute limit is 100). Costs 110 of the daily
+/// calls; run once, on purpose.
+#[tokio::test]
+#[ignore = "LIVE Z-L8: spends 110 Zoho API calls; run once"]
+async fn live_zl8_zoho_rate_limits() {
+    let Some((c, secrets)) = zoho_client("Z-L8") else {
+        return;
+    };
+    for i in 1..=110 {
+        if let Err(e) = c.get_json("/bills", &[("per_page", "1")]).await {
+            observe(
+                "Z-L8",
+                &format!("call {i} refused"),
+                &err_json(&e).to_string(),
+                &secrets,
+            );
+            return;
+        }
+    }
+    observe("Z-L8", "110 calls", "no 429 seen", &secrets);
+}
+
 #[test]
 fn printed_output_never_holds_secrets() {
     let token = "eyJhbGciOiJFUzI1NiJ9.secret-token-value";
@@ -619,10 +1476,12 @@ fn printed_output_never_holds_secrets() {
         "nested": {"Authorization": "Bearer xyz-123456789"},
         "detail": format!("echo {token}"),
         "approvalStatus": {"id": "1"},
+        "zoho": {"refresh_token": "1000.zoho-refresh-value", "client_secret": "zoho-secret-value"},
     })
     .to_string();
     let out = redact(&sample, &[token.to_owned()]);
     assert!(!out.contains(token) && !out.contains("secret-token-value"));
+    assert!(!out.contains("zoho-refresh-value") && !out.contains("zoho-secret-value"));
     assert!(!out.contains("aaa.bbb.ccc") && !out.contains("xyz-123456789"));
     assert!(out.contains("approvalStatus"), "{out}");
     // Plain text: only the known value goes.

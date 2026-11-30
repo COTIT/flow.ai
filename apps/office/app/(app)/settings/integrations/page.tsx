@@ -250,7 +250,8 @@ export default function IntegrationsPage() {
                     </p>
                   ) : null}
                   <div className="flex flex-wrap gap-2">
-                    {p.workflow_key === "wf01_purchase" ? (
+                    {p.workflow_key === "wf01_purchase" ||
+                    p.workflow_key === "wf04_stock" ? (
                       <Link
                         href={`/settings/integrations/${p.id}/mappings`}
                         className="inline-flex items-center rounded-lg border px-2.5 text-sm font-medium max-md:min-h-11 md:h-8"
@@ -611,7 +612,12 @@ function ConnectionDialog({
   )
 }
 
-const WORKFLOWS = ["wf01_purchase", "wf05_report", "wf02_match"] as const
+const WORKFLOWS = [
+  "wf01_purchase",
+  "wf05_report",
+  "wf02_match",
+  "wf04_stock",
+] as const
 
 /** Connect an Odoo connection to a NetSuite connection (WF-01 purchases or WF-05 reports). */
 function PairDialog({

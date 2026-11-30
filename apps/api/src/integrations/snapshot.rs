@@ -17,8 +17,10 @@ pub struct NewRecord {
     pub parent_ext_id: Option<String>,
     /// Source product id (WF-02 lines).
     pub item_ref: Option<String>,
-    /// Source unit id (WF-02 lines).
+    /// Source unit id (WF-02 lines, WF-04 product units).
     pub uom_ref: Option<String>,
+    /// Source location id (WF-04 quants and NetSuite item locations).
+    pub location_ref: Option<String>,
     pub currency_ref: Option<String>,
     /// Exact quantity as read.
     pub qty: Option<Decimal>,
@@ -87,6 +89,7 @@ async fn insert_chunk(
     let parents = col(|r| r.parent_ext_id.clone());
     let items = col(|r| r.item_ref.clone());
     let uoms = col(|r| r.uom_ref.clone());
+    let locations = col(|r| r.location_ref.clone());
     let qtys: Vec<Option<Decimal>> = records.iter().map(|r| r.qty).collect();
     let currencies = col(|r| r.currency_ref.clone());
     let states = col(|r| r.state.clone());
@@ -99,15 +102,15 @@ async fn insert_chunk(
     sqlx::query!(
         "INSERT INTO ext_records (workspace_id, connection_id, read_run_id, kind, ext_id,
              parent_ext_id, currency_ref, amount, doc_date, event_at, state, source_modified_at,
-             fetched_at, raw, item_ref, uom_ref, qty)
+             fetched_at, raw, item_ref, uom_ref, qty, location_ref)
          SELECT $1, rr.connection_id, rr.id, u.kind, u.ext_id, u.parent, u.currency, u.amount,
-                u.doc_date, u.event_at, u.state, u.modified, $3, u.raw, u.item, u.uom, u.qty
+                u.doc_date, u.event_at, u.state, u.modified, $3, u.raw, u.item, u.uom, u.qty, u.location
          FROM ext_read_runs rr,
               unnest($4::text[], $5::text[], $6::text[], $7::text[], $8::numeric[], $9::date[],
                      $10::timestamptz[], $11::text[], $12::timestamptz[], $13::jsonb[],
-                     $14::text[], $15::text[], $16::numeric[])
+                     $14::text[], $15::text[], $16::numeric[], $17::text[])
                   AS u (kind, ext_id, parent, currency, amount, doc_date, event_at, state,
-                        modified, raw, item, uom, qty)
+                        modified, raw, item, uom, qty, location)
          WHERE rr.workspace_id = $1 AND rr.id = $2
          ON CONFLICT (workspace_id, connection_id, kind, ext_id, read_run_id) DO NOTHING",
         ws,
@@ -126,6 +129,7 @@ async fn insert_chunk(
         &items as &[Option<String>],
         &uoms as &[Option<String>],
         &qtys as &[Option<Decimal>],
+        &locations as &[Option<String>],
     )
     .execute(db)
     .await?;

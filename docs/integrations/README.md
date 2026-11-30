@@ -6,6 +6,7 @@ WF-01: an Odoo 19 draft RFQ goes to a Flow approval, then exactly one NetSuite `
 - Contracts: [contracts.md](contracts.md)
 - Facts packs (documented contract, not observed behaviour): [facts/odoo-19.md](facts/odoo-19.md), [facts/netsuite-rest.md](facts/netsuite-rest.md)
 - Sandbox setup and live smoke kit: [SANDBOX.md](SANDBOX.md)
+- Zoho Inventory (third provider, draft): [PLAN-ZOHO.md](PLAN-ZOHO.md), [facts/zoho-inventory.md](facts/zoho-inventory.md) (gates Z-L1..Z-L16), [ZOHO-BROWSER-PROMPT.md](ZOHO-BROWSER-PROMPT.md)
 
 Wording rule (PLAN §8): until every gate below is passed, say "verified against documented contract", never "integrated with Odoo/NetSuite".
 
@@ -21,5 +22,5 @@ A gate passes only when its live test runs green against a real sandbox and its 
 | L4 | Approval routing (mandatory) | `live_l4_netsuite_approval_routing` | open | — | — |
 | L5 | M2M token + permissions on a least-privilege role | `live_l5_netsuite_m2m_least_privilege` | open | — | — |
 | L6 | Currency/vendor restrictions | `live_l6_netsuite_currency_vendor_restriction` | open | — | — |
-| L11 | Odoo least-privilege read bot reads every R2-O1..O8 model; combined record rules. UNVERIFIED for WF-02 (B2.1): `purchase_method` read through `product.product` (Q1); a receipt or bill bumps `purchase.order.write_date` (Q6) | `live_l11_odoo_ops_reads` | open — test not written; raw JSON-2 probes all 200 on self-hosted CE | 2026-11-30 (probes) | facts/odoo-19-ops.md: LIVE probes L11, R2 #1, #6, R3 #1 |
-| L12 | `action_replenish` with the least-privilege write bot | `live_l12_odoo_action_replenish` | open — test not written; probes: needs `stock.group_stock_manager`, draft RFQ as OdooBot, merge adds a line | 2026-11-30 (probes) | facts/odoo-19-ops.md: LIVE probes L12, R2 #7 |
+| L11 | Odoo least-privilege read bot reads every R2-O1..O8 model; combined record rules. UNVERIFIED for WF-02 (B2.1): `purchase_method` read through `product.product` (Q1); a receipt or bill bumps `purchase.order.write_date` (Q6) | `live_l11_odoo_ops_reads` | passed (self-hosted Odoo 19.0-20261123 Community); Q1, Q6 (bill create; receipt by earlier shell probe), `'|'` domain VERIFIED | 2026-11-30 | facts/odoo-19-ops.md: "Gate run L11 / L12", R2 #1, #6 |
+| L12 | `action_replenish` with the least-privilege write bot | `live_l12_odoo_action_replenish` | passed (self-hosted Odoo 19.0-20261123 Community; write bot with `stock.group_stock_manager`): draft RFQ as OdooBot, second orderpoint merges as one line; no-vendor → HTTP 500 `RedirectWarning` | 2026-11-30 | facts/odoo-19-ops.md: "Gate run L11 / L12", R2 #7 |

@@ -29,17 +29,23 @@ import type {
   EnvelopeIncidentDetail,
   EnvelopeIncidentResource,
   EnvelopeMatchDetail,
+  EnvelopeStockCheck,
+  EnvelopeStockCheckCreated,
   IncidentResolveRequest,
   MessageBody,
   PaginatedExecutionResource,
   PaginatedIncidentResource,
   PaginatedMatchSummary,
+  PaginatedStockCheck,
   ResolveRequest,
   RetryRequest,
+  StockCheckRequest,
   ValidationErrorBody,
   WorkflowsExecutionsListParams,
   WorkflowsIncidentsListParams,
-  WorkflowsMatchesListParams
+  WorkflowsMatchesListParams,
+  WorkflowsStockChecksGetParams,
+  WorkflowsStockChecksListParams
 } from '../model';
 
 import { apiRequest } from '../../mutator';
@@ -1008,3 +1014,279 @@ export const useWorkflowsMatchesRerun = <TError = ErrorType<MessageBody>,
       > => {
       return useMutation(getWorkflowsMatchesRerunMutationOptions(options), queryClient);
     }
+    /**
+ * @summary List stock checks
+ */
+export const workflowsStockChecksList = (
+    workspace: string,
+    params?: WorkflowsStockChecksListParams,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<PaginatedStockCheck>(
+      {url: `/workspace/${workspace}/workflows/stock-checks`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+
+
+
+
+export const getWorkflowsStockChecksListQueryKey = (workspace: string,
+    params?: WorkflowsStockChecksListParams,) => {
+    return [
+    `/workspace/${workspace}/workflows/stock-checks`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getWorkflowsStockChecksListQueryOptions = <TData = Awaited<ReturnType<typeof workflowsStockChecksList>>, TError = ErrorType<MessageBody | ValidationErrorBody>>(workspace: string,
+    params?: WorkflowsStockChecksListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsStockChecksList>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getWorkflowsStockChecksListQueryKey(workspace,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof workflowsStockChecksList>>> = ({ signal }) => workflowsStockChecksList(workspace,params, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspace !== null && workspace !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof workflowsStockChecksList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type WorkflowsStockChecksListQueryResult = NonNullable<Awaited<ReturnType<typeof workflowsStockChecksList>>>
+export type WorkflowsStockChecksListQueryError = ErrorType<MessageBody | ValidationErrorBody>
+
+
+export function useWorkflowsStockChecksList<TData = Awaited<ReturnType<typeof workflowsStockChecksList>>, TError = ErrorType<MessageBody | ValidationErrorBody>>(
+ workspace: string,
+    params: undefined |  WorkflowsStockChecksListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsStockChecksList>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof workflowsStockChecksList>>,
+          TError,
+          Awaited<ReturnType<typeof workflowsStockChecksList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWorkflowsStockChecksList<TData = Awaited<ReturnType<typeof workflowsStockChecksList>>, TError = ErrorType<MessageBody | ValidationErrorBody>>(
+ workspace: string,
+    params?: WorkflowsStockChecksListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsStockChecksList>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof workflowsStockChecksList>>,
+          TError,
+          Awaited<ReturnType<typeof workflowsStockChecksList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWorkflowsStockChecksList<TData = Awaited<ReturnType<typeof workflowsStockChecksList>>, TError = ErrorType<MessageBody | ValidationErrorBody>>(
+ workspace: string,
+    params?: WorkflowsStockChecksListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsStockChecksList>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary List stock checks
+ */
+
+export function useWorkflowsStockChecksList<TData = Awaited<ReturnType<typeof workflowsStockChecksList>>, TError = ErrorType<MessageBody | ValidationErrorBody>>(
+ workspace: string,
+    params?: WorkflowsStockChecksListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsStockChecksList>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getWorkflowsStockChecksListQueryOptions(workspace,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Read-only. A check already running for the pair answers with its id.
+ * @summary Run a stock check now
+ */
+export const workflowsStockChecksCreate = (
+    workspace: string,
+    stockCheckRequest: BodyType<StockCheckRequest>,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeStockCheckCreated>(
+      {url: `/workspace/${workspace}/workflows/stock-checks`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: stockCheckRequest, signal
+    },
+      options);
+    }
+
+
+
+
+export const getWorkflowsStockChecksCreateMutationKey = () => ['workflowsStockChecksCreate'] as const;
+
+export const getWorkflowsStockChecksCreateMutationOptions = <TError = ErrorType<MessageBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof workflowsStockChecksCreate>>, TError,WorkflowsStockChecksCreateMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof workflowsStockChecksCreate>>, TError,WorkflowsStockChecksCreateMutationVariables, TContext> => {
+
+const mutationKey = getWorkflowsStockChecksCreateMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof workflowsStockChecksCreate>>, WorkflowsStockChecksCreateMutationVariables> = (props) => {
+          const {workspace,data} = props ?? {};
+
+          return  workflowsStockChecksCreate(workspace,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type WorkflowsStockChecksCreateMutationResult = NonNullable<Awaited<ReturnType<typeof workflowsStockChecksCreate>>>
+    export type WorkflowsStockChecksCreateMutationBody = BodyType<StockCheckRequest>
+    export type WorkflowsStockChecksCreateMutationError = ErrorType<MessageBody>
+    export type WorkflowsStockChecksCreateMutationVariables = {workspace: string;data: BodyType<StockCheckRequest>}
+
+    /**
+ * @summary Run a stock check now
+ */
+export const useWorkflowsStockChecksCreate = <TError = ErrorType<MessageBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof workflowsStockChecksCreate>>, TError,WorkflowsStockChecksCreateMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof workflowsStockChecksCreate>>,
+        TError,
+        WorkflowsStockChecksCreateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getWorkflowsStockChecksCreateMutationOptions(options), queryClient);
+    }
+    /**
+ * @summary Get one stock check with its lines
+ */
+export const workflowsStockChecksGet = (
+    workspace: string,
+    stockCheck: string,
+    params?: WorkflowsStockChecksGetParams,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeStockCheck>(
+      {url: `/workspace/${workspace}/workflows/stock-checks/${stockCheck}`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+
+
+
+
+export const getWorkflowsStockChecksGetQueryKey = (workspace: string,
+    stockCheck: string,
+    params?: WorkflowsStockChecksGetParams,) => {
+    return [
+    `/workspace/${workspace}/workflows/stock-checks/${stockCheck}`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getWorkflowsStockChecksGetQueryOptions = <TData = Awaited<ReturnType<typeof workflowsStockChecksGet>>, TError = ErrorType<MessageBody | ValidationErrorBody>>(workspace: string,
+    stockCheck: string,
+    params?: WorkflowsStockChecksGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsStockChecksGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getWorkflowsStockChecksGetQueryKey(workspace,stockCheck,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof workflowsStockChecksGet>>> = ({ signal }) => workflowsStockChecksGet(workspace,stockCheck,params, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspace !== null && workspace !== undefined && stockCheck !== null && stockCheck !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof workflowsStockChecksGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type WorkflowsStockChecksGetQueryResult = NonNullable<Awaited<ReturnType<typeof workflowsStockChecksGet>>>
+export type WorkflowsStockChecksGetQueryError = ErrorType<MessageBody | ValidationErrorBody>
+
+
+export function useWorkflowsStockChecksGet<TData = Awaited<ReturnType<typeof workflowsStockChecksGet>>, TError = ErrorType<MessageBody | ValidationErrorBody>>(
+ workspace: string,
+    stockCheck: string,
+    params: undefined |  WorkflowsStockChecksGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsStockChecksGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof workflowsStockChecksGet>>,
+          TError,
+          Awaited<ReturnType<typeof workflowsStockChecksGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWorkflowsStockChecksGet<TData = Awaited<ReturnType<typeof workflowsStockChecksGet>>, TError = ErrorType<MessageBody | ValidationErrorBody>>(
+ workspace: string,
+    stockCheck: string,
+    params?: WorkflowsStockChecksGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsStockChecksGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof workflowsStockChecksGet>>,
+          TError,
+          Awaited<ReturnType<typeof workflowsStockChecksGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWorkflowsStockChecksGet<TData = Awaited<ReturnType<typeof workflowsStockChecksGet>>, TError = ErrorType<MessageBody | ValidationErrorBody>>(
+ workspace: string,
+    stockCheck: string,
+    params?: WorkflowsStockChecksGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsStockChecksGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get one stock check with its lines
+ */
+
+export function useWorkflowsStockChecksGet<TData = Awaited<ReturnType<typeof workflowsStockChecksGet>>, TError = ErrorType<MessageBody | ValidationErrorBody>>(
+ workspace: string,
+    stockCheck: string,
+    params?: WorkflowsStockChecksGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsStockChecksGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getWorkflowsStockChecksGetQueryOptions(workspace,stockCheck,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
