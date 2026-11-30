@@ -1661,7 +1661,7 @@ Plan: [PLAN-ZOHO.md](PLAN-ZOHO.md) (approved, D-Z1..D-Z10 defaults). Facts: [fac
 | `SALES_ORDER_LIST` (new) | `sales_order.list` | Zoho | ZW4 |
 | `STOCK_ON_HAND_READ` (exists, §11.4) | `stock_on_hand.read` | + Zoho | ZW5 |
 
-`ZOHO_CAPABILITIES` (ZW1) = `[AUTH_TOKEN, ORGANIZATION_READ, PURCHASE_MATCH_READ]`. `keys_of("zoho_inventory")` returns it explicitly. Probe calls: refresh grant; `GET /organizations` (row with our `organization_id`, `currency_code` and `price_precision` present; `plan_name` copied into the passing check's `detail` as `Zoho plan: <plan_name>` when present); `GET /purchaseorders`, `GET /bills`, `GET /purchasereceives` with `per_page=1`. A probe never writes.
+`ZOHO_CAPABILITIES` (ZW1) = `[AUTH_TOKEN, ORGANIZATION_READ, PURCHASE_MATCH_READ]`; ZW5 appends `STOCK_ON_HAND_READ` (probe: `GET /items?per_page=1`). `keys_of("zoho_inventory")` returns it explicitly. Probe calls: refresh grant; `GET /organizations` (row with our `organization_id`, `currency_code` and `price_precision` present; `plan_name` copied into the passing check's `detail` as `Zoho plan: <plan_name>` when present); `GET /purchaseorders`, `GET /bills`, `GET /purchasereceives` with `per_page=1`. A probe never writes.
 
 ### 12.4 Rust module paths (ZW1)
 
@@ -1727,6 +1727,21 @@ None in ZW1. ZW3/ZW4 reuse `wf02_match_scan`, `wf02_match_po`, `wf05_report_run`
 | Row label | `<salesorder_number> · <line name>` |
 | Saved alert | amount lines say "Zoho open quantity × rate, before discounts and tax" |
 | Fake mode | the job fails the run with `data` ("Reports need a live Zoho Inventory connection.") |
+
+### 12.10 ZW5: WF-04 stock with a Zoho Inventory target (D-Z11)
+
+| Item | Frozen value |
+|---|---|
+| Pair | two-system `wf04_stock` pair: source Odoo, target NetSuite **or** `zoho_inventory` (other two-system workflows keep a NetSuite target; 422 `target_connection_id` "The selected target connection id is invalid.") |
+| Mapping / scope | product mapping `target_id` = Zoho `item_id` (digits; others read as item not found); `stock_location_scopes.netsuite_location_id` holds the Zoho `location_id` (column name kept) |
+| Read | budget check (`run_cap` = calls needed, ≤ 100); `GET /itemdetails?item_ids=<id,…>` in batches of 25 (limit UNVERIFIED, Z-L17); ids not in the reply read as item not found. GET only |
+| Records (X1) | `inventory_location` per returned item × scope location: `ext_id` `<item_id>:<location_id>`, `item_ref`, `location_ref`, `qty` = exact `location_stock_on_hand` (string or number); `""` or no row for the location → `qty` NULL, `state` `unknown` |
+| Result | new `stock_check_lines.result` `qty_unknown` (after `discrepancy` + `item_not_found`, before `equal`): target quantity NULL, no case. `counts` gains `qty_unknown` |
+| Migration `20261201000000_zoho_wf04` | `stock_check_lines.result` CHECK += `qty_unknown`. Down deletes those lines first |
+| Case text | "The mapped Zoho item was not found." / "On hand: Odoo <q>, Zoho <q>." (NetSuite pairs unchanged) |
+| Job | `wf04_stock_check` unchanged; concurrency key stays `netsuite:<target connection>` |
+| Fake mode | the check fails with `validation` ("Stock checks need a live Zoho Inventory connection.") |
+| Office | pair dialog offers Zoho targets for "Inventory check" (label "Compared connection (NetSuite or Zoho)"); the stock screen names Zoho (`stockChecks.zoho.*`) |
 
 ## 15. Sayla Office native provider frozen names (N-CW0, 2026-11-30)
 

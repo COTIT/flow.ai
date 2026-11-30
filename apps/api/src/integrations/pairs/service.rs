@@ -117,6 +117,9 @@ pub async fn create(
         (&["zoho_inventory"], &[])
     } else if wf01 {
         (&["odoo", "office"], &["netsuite", "office"])
+    } else if input.workflow_key == "wf04_stock" {
+        // Zoho Inventory stock is compared like NetSuite's (contracts §12.10).
+        (&["odoo"], &["netsuite", "zoho_inventory"])
     } else {
         (&["odoo"], &["netsuite"])
     };

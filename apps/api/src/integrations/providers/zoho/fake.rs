@@ -2,6 +2,7 @@
 //! with bodies copied from facts zoho-inventory.md (§0, §4, §5, §11, §17). One-shot scripted replies
 //! for adversarial cases; every request logged. GUESSED (not in any Zoho page, listed under
 //! Z-L9): the 401 body and the token-refusal body. The client must never depend on them.
+//! `POST /purchaseorders` answers the ZI/purchaseorders 201 example shape and stores the order.
 
 use std::{
     collections::{HashMap, VecDeque},
@@ -56,6 +57,8 @@ pub struct State {
     pub hollow: Vec<String>,
     /// GET-one replies by path after `/inventory/v1/` (e.g. `purchaseorders/7`): the whole body.
     pub records: HashMap<String, Value>,
+    /// `GET /itemdetails` rows by item id (ZI/items "Bulk fetch item details" example shape).
+    pub item_details: HashMap<String, Value>,
 }
 
 /// Body of a GET-one reply: `{"code": 0, "message": "success", <node>: record}`.
@@ -93,6 +96,9 @@ fn example(module: &str) -> Value {
             "date": "2015-05-28", "shipment_date": "2015-06-02", "quantity": 2,
             "quantity_invoiced": 2, "quantity_packed": 2, "quantity_shipped": 2,
             "currency_code": "USD", "total": 350, "last_modified_time": "2015-05-28T00:00:00.000Z"}),
+        "items" => json!({"item_id": 4815000000044208u64, "name": "Bags-small", "status": "active",
+            "unit": "qty", "rate": 6, "reorder_level": 5,
+            "last_modified_time": "2015-05-28T00:00:00.000Z"}),
         _ => json!({"receive_id": 4815000000045035u64, "receive_number": "PR-00002",
             "purchaseorder_id": 4815000000044972u64, "date": "2015-05-28"}),
     }
@@ -155,12 +161,15 @@ async fn handle(z: Shared, base: String, req: Request<Body>) -> Response<Body> {
         }
         return token(&z, &base, &body);
     }
-    if method != "GET" {
-        return reply(405, &json!({"message": "Method Not Allowed"}));
-    }
     let scripted = z.lock().unwrap().api_replies.pop_front();
     if let Some((status, body)) = scripted {
         return reply(status, &body);
+    }
+    if method == "POST" && path == "/inventory/v1/purchaseorders" {
+        return create_po(&z, auth.as_deref(), &body);
+    }
+    if method != "GET" {
+        return reply(405, &json!({"message": "Method Not Allowed"}));
     }
     let s = z.lock().unwrap();
     let expected = s.current.as_ref().map(|t| format!("Zoho-oauthtoken {t}"));
@@ -175,7 +184,7 @@ async fn handle(z: Shared, base: String, req: Request<Body>) -> Response<Body> {
             200,
             &json!({"code": 0, "message": "success", "organizations": [org_row()]}),
         ),
-        "purchaseorders" | "bills" | "purchasereceives" | "salesorders" => {
+        "purchaseorders" | "bills" | "purchasereceives" | "salesorders" | "items" => {
             let page: usize = q.get("page").and_then(|p| p.parse().ok()).unwrap_or(1);
             let per: usize = q
                 .get("per_page")
@@ -206,11 +215,72 @@ async fn handle(z: Shared, base: String, req: Request<Body>) -> Response<Body> {
                 &json!({"code": 0, "message": "success", module: rows, "page_context": ctx}),
             )
         }
+        // GUESSED (Z-L17): unknown ids are left out of `items`, not an error.
+        "itemdetails" => {
+            let rows: Vec<Value> = q
+                .get("item_ids")
+                .map(|ids| {
+                    ids.split(',')
+                        .filter_map(|i| s.item_details.get(i).cloned())
+                        .collect()
+                })
+                .unwrap_or_default();
+            reply(
+                200,
+                &json!({"code": 0, "message": "success", "items": rows}),
+            )
+        }
         m => match s.records.get(m) {
             Some(body) => reply(200, body),
             None => reply(404, &json!({"message": "URL Not Found"})),
         },
     }
+}
+
+/// Store the posted order (lines echo the body; `sub_total` = Σ quantity × purchase_rate, tax 0)
+/// in the list and as a GET-one record; reply 201 with `purchase_order`.
+fn create_po(z: &Shared, auth: Option<&str>, body: &str) -> Response<Body> {
+    use std::str::FromStr;
+
+    use rust_decimal::Decimal;
+    let mut s = z.lock().unwrap();
+    let expected = s.current.as_ref().map(|t| format!("Zoho-oauthtoken {t}"));
+    if auth.is_none() || auth.map(str::to_owned) != expected {
+        return reply(401, &json!({"message": "Unauthorized (Invalid AuthToken)"}));
+    }
+    let b: Value = serde_json::from_str(body).unwrap_or_default();
+    let n = s.lists.get("purchaseorders").map_or(0, Vec::len) as u64;
+    let id = 4815000000050000u64 + n;
+    let d = |v: &Value| Decimal::from_str(&v.to_string()).unwrap_or_default();
+    let mut total = Decimal::ZERO;
+    let lines: Vec<Value> = b["line_items"]
+        .as_array()
+        .cloned()
+        .unwrap_or_default()
+        .into_iter()
+        .enumerate()
+        .map(|(i, mut l)| {
+            total += d(&l["quantity"]) * d(&l["purchase_rate"]);
+            l["line_item_id"] = json!(id + 100 + i as u64);
+            l["unit"] = json!("qty");
+            l
+        })
+        .collect();
+    let po = json!({"purchaseorder_id": id, "purchaseorder_number": b["purchaseorder_number"],
+        "reference_number": b["reference_number"], "vendor_id": b["vendor_id"],
+        "currency_id": 982000000000190u64, "currency_code": "USD", "status": "draft",
+        "date": "2026-12-01", "line_items": lines,
+        "sub_total": serde_json::Number::from_str(&total.to_string()).unwrap(),
+        "tax_total": 0, "last_modified_time": "2026-12-01T00:00:00.000Z"});
+    s.lists
+        .entry("purchaseorders".into())
+        .or_default()
+        .push(po.clone());
+    s.records.insert(
+        format!("purchaseorders/{id}"),
+        one("purchase_order", po.clone()),
+    );
+    reply(201, &one("purchase_order", po))
 }
 
 /// ZA/self-client token reply: `access_token`, `api_domain`, `token_type`, `expires_in`.

@@ -752,8 +752,9 @@ const WORKFLOWS = [
 const ZOHO_WORKFLOWS = ["wf02_match", "wf05_report"] as const
 
 /**
- * Connect an Odoo connection to a NetSuite connection (WF-01 purchases or WF-05 reports), or
- * pick one Zoho Inventory connection for a single-system workflow.
+ * Connect an Odoo connection to a NetSuite connection (WF-01 purchases or WF-05 reports), or to a
+ * NetSuite or Zoho Inventory connection for stock checks, or pick one Zoho Inventory connection
+ * for a single-system workflow.
  */
 function PairDialog({
   connections,
@@ -772,6 +773,15 @@ function PairDialog({
   const single =
     connections.find((c) => c.id === source)?.provider === "zoho_inventory"
   const workflows = single ? ZOHO_WORKFLOWS : WORKFLOWS
+  const [picked, setWorkflow] = React.useState<string>(WORKFLOWS[0])
+  const workflow = (workflows as readonly string[]).includes(picked)
+    ? picked
+    : workflows[0]
+  // Stock checks compare Odoo with NetSuite or Zoho Inventory (contracts §12.10).
+  const targets =
+    workflow === "wf04_stock"
+      ? [...of("netsuite"), ...of("zoho_inventory")]
+      : of("netsuite")
   return (
     <Dialog
       open={open}
@@ -818,12 +828,12 @@ function PairDialog({
             label={t("settings.workflow")}
             errors={errors.workflow_key}
           >
-            {/* remount on source kind so the first allowed workflow is picked */}
             <select
-              key={single ? "zoho" : "pair"}
               name="workflow"
               className={selectClass}
               required
+              value={workflow}
+              onChange={(e) => setWorkflow(e.target.value)}
             >
               {workflows.map((w) => (
                 <option key={w} value={w}>
@@ -860,11 +870,20 @@ function PairDialog({
           ) : (
             <Field
               id="pair-target"
-              label={t("settings.target")}
+              label={t(
+                workflow === "wf04_stock"
+                  ? "settings.stockTarget"
+                  : "settings.target"
+              )}
               errors={errors.target_connection_id}
             >
-              <select name="target" className={selectClass} required>
-                {of("netsuite").map((c) => (
+              <select
+                key={workflow}
+                name="target"
+                className={selectClass}
+                required
+              >
+                {targets.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.label}
                   </option>

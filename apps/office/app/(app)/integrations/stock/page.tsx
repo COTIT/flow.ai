@@ -8,9 +8,15 @@ import { useIntegrationList } from "@verzo/api-client/business-approvals"
 import { useStockScreen } from "@verzo/api-client/stock-checks"
 import { Button } from "@verzo/ui/components/button"
 import { EmptyState } from "@verzo/ui/components/empty-state"
-import type { PairView } from "@verzo/ui/components/business-approvals/types"
+import type {
+  ConnectionView,
+  PairView,
+} from "@verzo/ui/components/business-approvals/types"
 import type { ReviewCaseView } from "@verzo/ui/components/integrations/matching-types"
-import { StockScreen } from "@verzo/ui/components/integrations/stock"
+import {
+  StockScreen,
+  type StockTarget,
+} from "@verzo/ui/components/integrations/stock"
 import type {
   StockCheckView,
   StockResult,
@@ -22,7 +28,7 @@ import { Skeleton } from "@verzo/ui/components/skeleton"
 import { PageHead } from "@/components/list"
 import { useCan } from "@/lib/can"
 
-/** Cross-system stock: Odoo vs NetSuite on hand per item and location pair (WF-04). */
+/** Cross-system stock: Odoo vs NetSuite or Zoho Inventory on hand per item and location pair (WF-04). */
 export default function StockChecksPage() {
   // `?pair=` picks the pair; the search params need a Suspense boundary on a static route
   return (
@@ -44,6 +50,10 @@ function StockChecks() {
   const [chosen, setChosen] = React.useState<string | null>(null)
   const pair =
     chosen ?? options.find((p) => p.id === wanted)?.id ?? options[0]?.id ?? null
+  const connections = useIntegrationList<ConnectionView>("connections")
+  const targetId = options.find((p) => p.id === pair)?.target_connection_id
+  const target = connections.data?.data.find((c) => c.id === targetId)
+    ?.provider as StockTarget | undefined
   const s = useStockScreen<
     StockScopeView,
     StockCheckView,
@@ -52,7 +62,10 @@ function StockChecks() {
   >(pair)
   return (
     <>
-      <PageHead title={t("title")} description={t("intro")} />
+      <PageHead
+        title={t("title")}
+        description={t(target === "zoho_inventory" ? "zoho.intro" : "intro")}
+      />
       {pairs.isPending ? (
         <Skeleton className="h-32" />
       ) : pairs.isError ? (
@@ -103,6 +116,7 @@ function StockChecks() {
             t={t}
             locale={locale}
             canManage={manage}
+            target={target}
           />
         </div>
       )}

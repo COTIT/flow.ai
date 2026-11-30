@@ -32,6 +32,7 @@ const counts = {
   stale: 1,
   unit_unmapped: 0,
   not_expected_equal: 0,
+  qty_unknown: 0,
 }
 const head = {
   id: "k1",
@@ -93,13 +94,33 @@ const list = <T>(rows: T[]) => ({
 
 function stockApi(
   api: FakeApi,
-  opts: { checks?: object[]; pairs?: object[] } = {}
+  opts: {
+    checks?: object[]
+    pairs?: object[]
+    lines?: ReturnType<typeof line>[]
+    target?: "netsuite" | "zoho_inventory"
+  } = {}
 ) {
   const c = structuredClone(openCase)
+  // the API writes the case summary with the target's name (repo::close)
+  if (opts.target === "zoho_inventory")
+    c.evidence.summary = "On hand: Odoo 12, Zoho 9."
   let scopes = [scope]
+  const shown = opts.lines ?? lines
   return api
     .on("GET", "/workspace/:ws/integrations/pairs", () =>
       list(opts.pairs ?? [pair])
+    )
+    .on("GET", "/workspace/:ws/integrations/connections", () =>
+      list([
+        { id: "c1", provider: "odoo", label: "Odoo", status: "active" },
+        {
+          id: "c2",
+          provider: opts.target ?? "netsuite",
+          label: "Target",
+          status: "active",
+        },
+      ])
     )
     .on("GET", "/workspace/:ws/integrations/pairs/:pair/stock-scopes", () => ({
       data: scopes,
@@ -119,7 +140,7 @@ function stockApi(
     .on("GET", "/workspace/:ws/workflows/stock-checks/:id", ({ query }) => ({
       data: {
         ...head,
-        lines: lines.filter(
+        lines: shown.filter(
           (l) => !query.get("result") || l.result === query.get("result")
         ),
       },
@@ -187,6 +208,40 @@ test("shows Odoo next to NetSuite on hand, filters by result and explains a diff
     snapshot_seen: "rr1",
   })
   expect(call[0]!.headers["idempotency-key"]).toMatch(/^[0-9a-f-]{36}$/)
+})
+
+// ZW5 (contracts §12.10): a pair whose target is Zoho Inventory names Zoho, and an empty Zoho
+// number reads as unknown, never 0.
+test("a Zoho Inventory pair names Zoho and shows an unknown quantity in words", async ({
+  page,
+  api,
+}) => {
+  stockApi(api, {
+    target: "zoho_inventory",
+    checks: [{ ...head, counts: { ...counts, qty_unknown: 1 } }],
+    lines: [
+      line({ netsuite_qty: null, diff: null, result: "qty_unknown" }),
+      line({ item_label: "Beans 25kg" }),
+    ],
+  })
+  await page.goto("/integrations/stock")
+  await expect(
+    page.getByText("Not yet checked on a live Zoho Inventory system.")
+  ).toBeVisible()
+  await expect(page.getByLabel("Zoho location id")).toHaveValue("3")
+  const rows = page.getByTestId("stock-line")
+  await expect(rows).toHaveCount(2)
+  await expect(rows.first().getByText("Zoho on hand")).toBeVisible()
+  await expect(
+    rows.first().getByText("Quantity unknown", { exact: true })
+  ).toBeVisible()
+  await expect(
+    rows.first().getByText(/Zoho gave no on-hand number/)
+  ).toBeVisible()
+  // the main menu links the cross-system reports by name; the stock screen itself names Zoho
+  await expect(page.locator("main").getByText("NetSuite")).toHaveCount(0)
+  await expectFits(page)
+  await expectNoRawValues(page)
 })
 
 test("saves location pairs and runs a check now", async ({ page, api }) => {

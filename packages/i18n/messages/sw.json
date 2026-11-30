@@ -316,6 +316,7 @@
       "addPair": "Unganisha Odoo na NetSuite",
       "source": "Muunganisho wa chanzo (Odoo au Zoho)",
       "target": "Muunganisho wa NetSuite",
+      "stockTarget": "Muunganisho unaolinganishwa (NetSuite au Zoho)",
       "noPairs": "Bado hakuna mitiririko",
       "noPairsText": "Unganisha muunganisho wa Odoo na muunganisho wa NetSuite.",
       "activate": "Washa",
@@ -669,13 +670,15 @@
       "stale": "Data ni ya zamani",
       "unit_unmapped": "Kipimo hakijaunganishwa",
       "not_expected_equal": "Imeorodheshwa tu",
+      "qty_unknown": "Idadi haijulikani",
       "unknown": "Nyingine"
     },
     "hint": {
       "within_threshold": "Tofauti iko ndani ya kiwango kinachoruhusiwa.",
       "stale": "Upande mmoja ulisomwa zamani sana, kwa hiyo haukulinganishwa.",
       "unit_unmapped": "Kipimo cha Odoo cha bidhaa hakijaunganishwa, kwa hiyo hakikulinganishwa.",
-      "not_expected_equal": "Jozi hii ya maeneo haijawekwa kulingana, kwa hiyo hakuna kesi inayofunguliwa."
+      "not_expected_equal": "Jozi hii ya maeneo haijawekwa kulingana, kwa hiyo hakuna kesi inayofunguliwa.",
+      "qty_unknown": "Zoho haikutoa idadi ya stoku kwa eneo hili, kwa hiyo haikulinganishwa."
     },
     "lineReason": {
       "item_not_found": "Bidhaa ya NetSuite haikupatikana",
@@ -718,6 +721,19 @@
       "resolved_verified": "Imerekebishwa na kuthibitishwa",
       "superseded": "Haihusiki tena",
       "unknown": "Nyingine"
+    },
+    "zoho": {
+      "verifiedNote": "Bado haijakaguliwa kwenye mfumo hai wa Zoho Inventory.",
+      "netsuiteNote": "Idadi za stoku za Zoho bado hazijakaguliwa moja kwa moja: kipimo chake na maana ya idadi tupu bado hazijulikani.",
+      "scopesIntro": "Maeneo gani ya Odoo kwa pamoja yanashikilia stoku ya eneo moja la Zoho Inventory. Maeneo kamili ya Odoo tu yanahesabiwa, si maeneo yake madogo.",
+      "scopeNetsuite": "Kitambulisho cha eneo la Zoho",
+      "column": {
+        "netsuite": "Zoho iliyopo"
+      },
+      "intro": "Stoku iliyopo kwa kila bidhaa iliyounganishwa na jozi ya maeneo, Odoo kando ya Zoho Inventory. Kusoma tu: hakuna kinachobadilishwa katika mfumo wowote.",
+      "lineReason": {
+        "item_not_found": "Bidhaa ya Zoho haikupatikana"
+      }
     }
   },
   "replenishment": {

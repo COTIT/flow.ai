@@ -407,3 +407,36 @@ test("a Zoho matching workflow names one connection and sends no target", async 
   ).toEqual({ workflow_key: "wf02_match", source_connection_id: "c2" })
   await expectFits(page)
 })
+
+// ZW5 (contracts §12.10): stock checks compare Odoo with NetSuite or Zoho Inventory.
+test("a stock check pair can compare Odoo with a Zoho connection", async ({
+  page,
+  api,
+}) => {
+  integrationsApi(api).on("POST", "/workspace/:ws/integrations/pairs", () => ({
+    status: 201,
+    body: { data: { pair_id: "p9" } },
+  }))
+  await page.goto("/settings/integrations")
+  await addZoho(page)
+  await expect(page.getByText("Connection added.")).toBeVisible()
+  await page.getByRole("button", { name: "Connect Odoo to NetSuite" }).click()
+  const dialog = page.getByRole("dialog")
+  await expect(dialog.getByLabel("NetSuite connection")).toBeVisible()
+  await expect(
+    dialog
+      .getByLabel("NetSuite connection")
+      .getByRole("option", { name: "Zoho test" })
+  ).toHaveCount(0)
+  await dialog.getByLabel("Workflow").selectOption("wf04_stock")
+  const target = dialog.getByLabel("Compared connection (NetSuite or Zoho)")
+  await target.selectOption({ label: "Zoho test" })
+  await dialog.getByRole("button", { name: "Save" }).click()
+  await expect
+    .poll(() => api.callsTo("POST", "/workspace/:ws/integrations/pairs").length)
+    .toBe(1)
+  expect(
+    api.callsTo("POST", "/workspace/:ws/integrations/pairs")[0]!.body
+  ).toMatchObject({ workflow_key: "wf04_stock", target_connection_id: "c2" })
+  await expectFits(page)
+})

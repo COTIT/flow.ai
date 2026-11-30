@@ -1,6 +1,6 @@
 //! WF-04 cross-system inventory discrepancy monitoring (PLAN-WF02-07 §5, contracts §11.8):
-//! read-only. `wf04_stock_check` reads Odoo quants and NetSuite per-location on-hand stock into
-//! the snapshot, compares `on_hand` per mapped item and location scope in SQL, and moves review
+//! read-only. `wf04_stock_check` reads Odoo quants and the target's per-location on-hand stock
+//! (NetSuite, or Zoho Inventory per contracts §12.10) into the snapshot, compares `on_hand` per mapped item and location scope in SQL, and moves review
 //! cases. Nothing is adjusted in either system (D-44).
 
 #[cfg(test)]
@@ -9,6 +9,8 @@ pub mod read;
 pub mod repo;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod zoho_tests;
 
 use serde_json::{Value, json};
 use sqlx::PgPool;
@@ -19,7 +21,7 @@ use crate::{
     integrations::{
         capability::{ErrorClass, ProviderError},
         connections,
-        providers::{SinkClient, SourceClient, netsuite, odoo},
+        providers::{Mode, SinkClient, SourceClient, netsuite, odoo, zoho},
         snapshot::{self, End},
     },
     jobs::{
@@ -54,10 +56,16 @@ pub fn check_job(ws: Uuid, pair: Uuid, netsuite_connection: Uuid) -> NewJob {
     }
 }
 
+/// The compared side: NetSuite, or Zoho Inventory with its daily call budget.
+pub enum Target {
+    NetSuite(netsuite::Client),
+    Zoho(zoho::Client, i64),
+}
+
 /// Both live clients of a pair, or why not.
 pub struct Clients {
     pub odoo: Result<odoo::Client, ProviderError>,
-    pub netsuite: Result<netsuite::Client, ProviderError>,
+    pub target: Result<Target, ProviderError>,
 }
 
 async fn clients(ctx: &Ctx, ws: Uuid, pair: &repo::Pair) -> Result<Clients, AppError> {
@@ -70,10 +78,22 @@ async fn clients(ctx: &Ctx, ws: Uuid, pair: &repo::Pair) -> Result<Clients, AppE
             Ok(_) => Err(read::not_live("Odoo")),
             Err(e) => Err(e),
         },
-        netsuite: match SinkClient::for_connection(&cc, &dst) {
-            Ok(SinkClient::NetSuite(c)) => Ok(c),
-            Ok(_) => Err(read::not_live("NetSuite")),
-            Err(e) => Err(e),
+        target: if dst.provider == "zoho_inventory" {
+            // fake provider (debug builds, e2e stack) holds no Zoho stock
+            if matches!(cc.mode, Mode::Fake(_)) {
+                Err(read::not_live("Zoho Inventory"))
+            } else {
+                let budget = dst.config["daily_call_budget"]
+                    .as_i64()
+                    .unwrap_or(zoho::budget::DEFAULT_DAILY);
+                zoho::Client::for_connection(&cc, &dst).map(|c| Target::Zoho(c, budget))
+            }
+        } else {
+            match SinkClient::for_connection(&cc, &dst) {
+                Ok(SinkClient::NetSuite(c)) => Ok(Target::NetSuite(c)),
+                Ok(_) => Err(read::not_live("NetSuite")),
+                Err(e) => Err(e),
+            }
         },
     })
 }
@@ -177,8 +197,17 @@ pub async fn execute(
             let ns_run =
                 snapshot::start_run(db, ws, pair.target_connection_id, WORKFLOW_KEY).await?;
             repo::set_runs(db, ws, check, odoo_run, Some(ns_run)).await?;
-            let res = match &c.netsuite {
-                Ok(nc) => read::netsuite_stock(db, ws, ns_run, nc, &setup).await,
+            let res = match &c.target {
+                Ok(Target::NetSuite(nc)) => read::netsuite_stock(db, ws, ns_run, nc, &setup).await,
+                Ok(Target::Zoho(zc, budget)) => {
+                    let calls = read::zoho_calls(&setup) as i64;
+                    let conn = pair.target_connection_id;
+                    if zoho::budget::allows(db, ws, conn, calls, *budget).await? {
+                        read::zoho_stock(db, ws, ns_run, zc, &setup).await
+                    } else {
+                        Err(ReadError::Provider(zoho::budget::exhausted()))
+                    }
+                }
                 Err(e) => Err(ReadError::Provider(e.clone())),
             };
             end(db, ws, ns_run, &res).await?;

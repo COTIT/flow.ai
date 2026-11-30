@@ -11,13 +11,14 @@ use uuid::Uuid;
 use crate::http::json::{Rules, Validate};
 
 /// Line results (`stock_check_lines.result`).
-pub const RESULTS: [&str; 6] = [
+pub const RESULTS: [&str; 7] = [
     "equal",
     "within_threshold",
     "discrepancy",
     "stale",
     "unit_unmapped",
     "not_expected_equal",
+    "qty_unknown",
 ];
 const MAX_SCOPES: usize = 100;
 const MAX_LOCATIONS: usize = 50;

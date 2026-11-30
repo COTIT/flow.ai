@@ -1,5 +1,6 @@
 //! WF-04 reads into the snapshot (X1/X2). Odoo: `search_read` only (R2-O5, R3-F3). NetSuite: one
-//! `GET inventoryItem/{id}?expandSubResources=true` per mapped item (R2-N5). Nothing is written.
+//! `GET inventoryItem/{id}?expandSubResources=true` per mapped item (R2-N5). Zoho Inventory:
+//! `GET /itemdetails` batched over mapped item ids (contracts §12.10). Nothing is written.
 
 use std::collections::BTreeSet;
 
@@ -15,7 +16,7 @@ use crate::{
         fetch::{Partial, encode},
         providers::{
             netsuite::{self, RECORD_PATH},
-            odoo,
+            odoo, zoho,
         },
         snapshot::{self, NewRecord},
     },
@@ -26,6 +27,10 @@ use crate::{
         },
     },
 };
+
+/// Item ids per `GET /itemdetails` call.
+/// shortcut: the documented limit is unknown (Z-L17); the doc example sends 3. Raise after Z-L17.
+pub const ZOHO_ITEMDETAILS_BATCH: usize = 25;
 
 /// Done move lines kept per discrepancy line (contracts §11.8 evidence).
 pub const MOVES_PER_LINE: usize = 20;
@@ -253,4 +258,85 @@ pub fn not_live(provider: &str) -> ProviderError {
         code: None,
         http_status: None,
     }
+}
+
+/// Mapped Zoho item ids (digits only; others never match and read as item not found).
+fn zoho_items(setup: &Setup) -> Vec<String> {
+    let ids: BTreeSet<String> = setup
+        .items
+        .iter()
+        .filter_map(|i| zoho::num::id(&json!(i.target_id)))
+        .collect();
+    ids.into_iter().collect()
+}
+
+/// Zoho calls one stock read needs, capped at the per-run call cap.
+pub fn zoho_calls(setup: &Setup) -> usize {
+    zoho_items(setup)
+        .len()
+        .div_ceil(ZOHO_ITEMDETAILS_BATCH)
+        .min(zoho::RUN_CALL_CAP)
+}
+
+/// Zoho Inventory per-location on hand (§12.10): `GET /itemdetails?item_ids=…` in batches, one
+/// `inventory_location` record per returned item and scope location. `location_stock_on_hand`
+/// `""` or a missing location row is stored as NULL with state `unknown` (Z-L12), never 0.
+pub async fn zoho_stock(
+    db: &PgPool,
+    ws: Uuid,
+    run: Uuid,
+    c: &zoho::Client,
+    setup: &Setup,
+) -> Result<Tally, ReadError> {
+    let mut t = Tally::default();
+    let mut recs = Vec::new();
+    for chunk in zoho_items(setup).chunks(ZOHO_ITEMDETAILS_BATCH) {
+        if t.pages as usize >= zoho::RUN_CALL_CAP {
+            t.partial = Some(Partial::PageLimit);
+            break;
+        }
+        t.pages += 1;
+        let body = c
+            .get_json("/itemdetails", &[("item_ids", &chunk.join(","))])
+            .await?;
+        let rows = body["items"]
+            .as_array()
+            .ok_or_else(|| unreadable("items"))?;
+        for item in rows {
+            let id = zoho::num::id(&item["item_id"]).ok_or_else(|| unreadable("item_id"))?;
+            if !chunk.contains(&id) {
+                continue;
+            }
+            t.rows += 1;
+            for Scope {
+                netsuite_location_id: loc,
+                ..
+            } in &setup.scopes
+            {
+                let row = item["locations"].as_array().and_then(|ls| {
+                    ls.iter()
+                        .find(|l| zoho::num::id(&l["location_id"]).as_deref() == Some(loc))
+                });
+                let qty = row.and_then(|r| dec(&r["location_stock_on_hand"]));
+                recs.push(NewRecord {
+                    kind: "inventory_location",
+                    ext_id: format!("{id}:{loc}"),
+                    parent_ext_id: Some(id.clone()),
+                    item_ref: Some(id.clone()),
+                    uom_ref: None,
+                    location_ref: Some(loc.clone()),
+                    currency_ref: None,
+                    qty,
+                    amount: None,
+                    doc_date: None,
+                    event_at: None,
+                    state: qty.is_none().then(|| "unknown".to_owned()),
+                    source_modified_at: None,
+                    raw: row.cloned().unwrap_or_else(|| json!({})),
+                });
+            }
+        }
+    }
+    snapshot::insert_records(db, ws, run, Utc::now(), &recs).await?;
+    Ok(t)
 }

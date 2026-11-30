@@ -371,7 +371,8 @@ async fn zoho_probe_reports_each_key() {
             "/inventory/v1/organizations",
             "/inventory/v1/purchaseorders",
             "/inventory/v1/bills",
-            "/inventory/v1/purchasereceives"
+            "/inventory/v1/purchasereceives",
+            "/inventory/v1/items"
         ]
     );
 }

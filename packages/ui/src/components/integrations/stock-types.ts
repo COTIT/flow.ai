@@ -8,6 +8,7 @@ export type StockResult =
   | "stale"
   | "unit_unmapped"
   | "not_expected_equal"
+  | "qty_unknown"
 
 export type StockScopeView = {
   id: string

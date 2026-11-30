@@ -35,9 +35,22 @@ export const STOCK_RESULTS: StockResult[] = [
   "stale",
   "unit_unmapped",
   "not_expected_equal",
+  "qty_unknown",
   "within_threshold",
   "equal",
 ]
+
+/** Compared system: NetSuite, or Zoho Inventory (`zoho.<key>` texts, contracts §12.10). */
+export type StockTarget = "netsuite" | "zoho_inventory"
+
+/** `t` that reads `zoho.<key>` first when the pair compares with Zoho Inventory. */
+function forTarget(t: Translate, target: StockTarget): Translate {
+  if (target !== "zoho_inventory") return t
+  const z: Translate = (key, values) =>
+    t.has?.(`zoho.${key}`) ? t(`zoho.${key}`, values) : t(key, values)
+  z.has = t.has
+  return z
+}
 
 /** A code as text from `stock.<group>.<code>`; unknown codes read as `unknown`. */
 function word(t: Translate, group: string, code: string) {
@@ -345,9 +358,10 @@ export function StockCheckTable({
  */
 export function StockScreen({
   s,
-  t,
+  t: base,
   locale,
   canManage,
+  target = "netsuite",
 }: {
   s: {
     result: StockResult | null
@@ -371,7 +385,9 @@ export function StockScreen({
   t: Translate
   locale: string
   canManage: boolean
+  target?: StockTarget
 }) {
+  const t = forTarget(base, target)
   const when = (iso: string) =>
     new Intl.DateTimeFormat(locale, {
       dateStyle: "medium",
