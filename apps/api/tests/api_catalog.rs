@@ -56,6 +56,8 @@ mod load_deals;
 mod load_jobs;
 #[path = "api/netsuite.rs"]
 mod netsuite;
+#[path = "api/office_provider.rs"]
+mod office_provider;
 #[path = "api/pdf_templates.rs"]
 mod pdf_templates;
 #[path = "api/price_corrections.rs"]

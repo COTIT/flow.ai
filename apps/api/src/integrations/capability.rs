@@ -73,6 +73,12 @@ pub const NETSUITE_CAPABILITIES: &[CapabilityKey] = &[
 ];
 pub const ZOHO_CAPABILITIES: &[CapabilityKey] =
     &[AUTH_TOKEN, ORGANIZATION_READ, PURCHASE_MATCH_READ];
+/// Sayla Office, in-process (contracts §15.3).
+pub const OFFICE_CAPABILITIES: &[CapabilityKey] = &[
+    PURCHASE_REQUEST_LIST,
+    PURCHASE_ORDER_FIND,
+    PURCHASE_ORDER_CREATE,
+];
 
 /// One probed capability.
 #[derive(Debug, Clone, Serialize, Deserialize, utoipa::ToSchema)]
@@ -98,10 +104,19 @@ pub struct SourceRef {
     pub changed_at: chrono::DateTime<chrono::Utc>,
 }
 
-/// Poll position: change time, then id.
+/// Poll position: change time, then id. The id is opaque text (D-N7): Odoo's decimal integers,
+/// Office's uuids.
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Cursor {
     pub ts: chrono::DateTime<chrono::Utc>,
-    pub id: i64,
+    pub id: String,
+}
+
+impl Cursor {
+    /// Sort key: decimal ids order by (length, text) like numbers; uuidv7 text has one length.
+    pub fn key(&self) -> (chrono::DateTime<chrono::Utc>, usize, &str) {
+        (self.ts, self.id.len(), &self.id)
+    }
 }
 
 /// One page of a cursor walk.
@@ -216,7 +231,7 @@ pub trait PurchaseRequestSource {
     async fn list_eligible_ids(
         &self,
         company_id: &str,
-        after_id: i64,
+        after_id: &str,
         limit: u32,
     ) -> Result<Vec<String>, ProviderError>;
     /// Absent ids are returned in `.1` (gone).
@@ -249,6 +264,7 @@ pub fn keys_of(provider: &str) -> &'static [CapabilityKey] {
     match provider {
         "odoo" => ODOO_CAPABILITIES,
         "zoho_inventory" => ZOHO_CAPABILITIES,
+        "office" => OFFICE_CAPABILITIES,
         _ => NETSUITE_CAPABILITIES,
     }
 }

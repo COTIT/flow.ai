@@ -1,0 +1,96 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT l.purchase_order_id, l.id, l.product_id, l.purchase_unit_id, l.input_quantity,\n                  l.unit_price, l.extension / power(10::numeric, c.decimals) AS \"subtotal!\"\n           FROM purchase_order_lines l\n           JOIN purchase_orders o ON o.workspace_id = l.workspace_id AND o.id = l.purchase_order_id\n           JOIN currencies c ON c.workspace_id = o.workspace_id AND c.id = o.currency_id\n           WHERE l.workspace_id = $1 AND l.purchase_order_id = ANY($2)\n           ORDER BY l.purchase_order_id, l.line_no",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "purchase_order_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "purchase_order_lines",
+            "name": "purchase_order_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "purchase_order_lines",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "product_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "purchase_order_lines",
+            "name": "product_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "purchase_unit_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "purchase_order_lines",
+            "name": "purchase_unit_id"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "input_quantity",
+        "type_info": "Numeric",
+        "origin": {
+          "Table": {
+            "table": "purchase_order_lines",
+            "name": "input_quantity"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "unit_price",
+        "type_info": "Numeric",
+        "origin": {
+          "Table": {
+            "table": "purchase_order_lines",
+            "name": "unit_price"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "subtotal!",
+        "type_info": "Numeric",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "cc68d803ee8ae1dea58535f7a85ecc4e62c6148e227129a42abecda6065083d0"
+}
