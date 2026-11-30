@@ -68,6 +68,7 @@ fn rec(kind: &'static str, row: &Value) -> Result<NewRecord, ProviderError> {
         parent_ext_id: None,
         item_ref: None,
         uom_ref: None,
+        location_ref: None,
         currency_ref: None,
         qty: None,
         amount: None,

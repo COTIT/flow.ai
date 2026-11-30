@@ -113,8 +113,8 @@ test("badge tones, table cells and skeleton follow the mockup", async ({ page })
   expect(badge.height).toBe(24)
   expect(badge["font-size"]).toBe("12px")
   expect(badge["font-weight"]).toBe("600")
-  expect(badge.color).toBe("rgb(1, 106, 115)")
-  expect(badge["background-color"]).toBe("rgba(1, 144, 155, 0.13)")
+  expect(badge.color).toBe("rgb(52, 115, 100)")
+  expect(badge["background-color"]).toBe("rgba(53, 119, 107, 0.12)")
 
   const tones = await page.evaluate(() =>
     ["gold", "red", "slate"].map((tone) => {
@@ -127,7 +127,7 @@ test("badge tones, table cells and skeleton follow the mockup", async ({ page })
       return color
     })
   )
-  expect(tones).toEqual(["rgb(122, 90, 30)", "rgb(180, 35, 24)", "rgb(87, 83, 78)"])
+  expect(tones).toEqual(["rgb(97, 77, 34)", "rgb(180, 35, 24)", "rgb(82, 70, 114)"])
 
   const dot = await page.evaluate(() => {
     const el = document.createElement("span")

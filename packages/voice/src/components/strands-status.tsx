@@ -7,7 +7,7 @@ import { voiceMotionActive } from "../lib/motion"
 
 // React Bits Strands (WebGL2) is fetched lazily; the brand rings below stay as the still version.
 const Strands = island(() => import("./strands"))
-const COLORS = ["#efc977", "#6fd6dd", "#f9dd8c"]
+const COLORS = ["#8fd3c1", "#c3b5ec", "#e6c98e"]
 const rings = (
   <>
     <span />

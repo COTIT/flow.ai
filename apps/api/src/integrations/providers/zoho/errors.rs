@@ -70,7 +70,7 @@ pub fn from_reply(status: u16, body: &Value) -> ProviderError {
         ),
         (429, Some(45)) => (
             ErrorClass::Transient,
-            "Zoho's daily API limit for this organization is used up. Verzo tries again tomorrow."
+            "Zoho's daily API limit for this organization is used up. Sayla tries again tomorrow."
                 .to_owned(),
         ),
         (429, _) => (

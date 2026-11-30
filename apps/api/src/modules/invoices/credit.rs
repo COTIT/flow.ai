@@ -18,7 +18,7 @@ use crate::{
             repo::{self, ItemRow, NewInvoice, NewLines},
             service::{Errors, parse, store_totals},
         },
-        pricing::engine,
+        pricing::{self, engine},
         sales_returns::legacy,
         settings,
         stock::value,
@@ -288,7 +288,8 @@ fn out_of_range() -> AppError {
 }
 
 /// Incl. VAT total of each `(item, quantity)` of `lines` at `dp`, as the invoice priced it
-/// (Postgres `price_lines`: gross, discount and the line's VAT each rounded). 422 out of range.
+/// (Postgres `price_lines`: gross, discount and the line's VAT each rounded, summed in SQL).
+/// 422 out of range.
 async fn paid_for(
     conn: &mut sqlx::PgConnection,
     lines: &[ItemRow],
@@ -309,13 +310,10 @@ async fn paid_for(
             }
         })
         .collect();
-    let s = engine::price(conn, &priced, dp)
+    pricing::repo::line_incl(&mut *conn, dp, &priced)
         .await?
-        .map_err(|_| out_of_range())?
-        .summary;
-    s.lines
-        .iter()
-        .map(|a| a.excl.checked_add(a.line_vat).ok_or_else(out_of_range))
+        .into_iter()
+        .map(|v| v.ok_or_else(out_of_range))
         .collect()
 }
 
@@ -358,5 +356,32 @@ mod tests {
         assert_eq!(cap(1, "3", 2).await, d("0.46"));
         assert_eq!(cap(1, "3", 3).await, d("0.454"));
         assert_eq!(cap(2, "2", 2).await, d("21.78"));
+    }
+
+    #[sqlx::test]
+    async fn a_refund_cap_past_decimal_range_is_422(pool: sqlx::PgPool) {
+        // excl fits; excl + 100 % VAT does not.
+        let big = d("50000000000000000000000000000");
+        let line = ItemRow {
+            id: Uuid::from_u128(1),
+            product_id: None,
+            product_variant_id: None,
+            mutate_from_warehouse_id: None,
+            title: String::new(),
+            description: None,
+            quantity: d("1"),
+            price: big,
+            vat: d("100"),
+            discount_percentage: Decimal::ZERO,
+            purchase_price: Decimal::ZERO,
+            position: 0,
+            created_at: chrono::Utc::now(),
+            updated_at: chrono::Utc::now(),
+            credit_amount: Decimal::ZERO,
+            mutated_from_stock: Decimal::ZERO,
+        };
+        let mut conn = pool.acquire().await.unwrap();
+        let got = paid_for(&mut conn, &[line], &[(Uuid::from_u128(1), d("1"))], 0).await;
+        assert!(got.is_err());
     }
 }

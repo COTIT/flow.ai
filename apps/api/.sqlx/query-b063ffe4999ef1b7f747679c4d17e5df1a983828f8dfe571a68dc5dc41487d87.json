@@ -9,7 +9,7 @@
         "Uuid",
         "Text",
         "Timestamptz",
-        "Int8"
+        "Text"
       ]
     },
     "nullable": []

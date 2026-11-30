@@ -123,6 +123,28 @@ pub async fn cases(
     Ok(Json(service::cases(&state, access.workspace_id, q).await?))
 }
 
+/// GET /review-cases/{case}.
+#[utoipa::path(
+    get, path = "/workspace/{workspace}/review-cases/{case}", tag = "review_cases",
+    operation_id = "review_cases_get", summary = "Get one review case",
+    params(("workspace" = Uuid, Path, description = "Workspace id"), ("case" = Uuid, Path, description = "Case id")),
+    responses(
+        (status = 200, body = Envelope<ReviewCase>, description = "The case"),
+        (status = 403, body = MessageBody, description = "Missing `integration.view`"),
+        (status = 404, body = MessageBody, description = "Unknown or foreign case"),
+    ),
+    security(("bearer" = []))
+)]
+pub async fn case_one(
+    State(state): State<AppState>,
+    access: Can<IntegrationView>,
+    Path((_, id)): Path<(String, String)>,
+) -> Result<Data<ReviewCase>, AppError> {
+    Ok(Data(
+        service::case_one(&state, access.workspace_id, &id).await?,
+    ))
+}
+
 /// POST /review-cases/{case}/decide.
 #[utoipa::path(
     post, path = "/workspace/{workspace}/review-cases/{case}/decide", tag = "review_cases",

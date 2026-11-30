@@ -63,7 +63,7 @@ fn reports(outbox: &Outbox) -> Vec<Outgoing> {
         .lock()
         .unwrap()
         .iter()
-        .filter(|m| m.subject.starts_with("Verzo report"))
+        .filter(|m| m.subject.starts_with("Sayla report"))
         .cloned()
         .collect()
 }

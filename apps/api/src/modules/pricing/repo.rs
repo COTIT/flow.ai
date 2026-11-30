@@ -103,6 +103,33 @@ pub async fn price_lines(
     .await
 }
 
+/// Incl. VAT amount (`excl + line_vat`) of each line of `price_lines` at `dp`, in line order.
+/// None for every line when the document or that sum leaves rust_decimal's range.
+pub async fn line_incl(
+    db: impl PgExecutor<'_>,
+    dp: u32,
+    lines: &[super::engine::Line],
+) -> Result<Vec<Option<Decimal>>, sqlx::Error> {
+    let col = |f: fn(&super::engine::Line) -> Decimal| lines.iter().map(f).collect::<Vec<_>>();
+    let none: Vec<Option<Decimal>> = vec![None; lines.len()];
+    let no: Vec<bool> = vec![false; lines.len()];
+    sqlx::query_scalar!(
+        r#"SELECT CASE WHEN overflow_at IS NULL
+                        AND abs(excl + line_vat) <= 79228162514264337593543950335
+                       THEN excl + line_vat END
+           FROM price_lines($1, $2, $3, $4, $5, $6, $7) ORDER BY n"#,
+        dp as i32,
+        &col(|l| l.quantity),
+        &col(|l| l.price),
+        &col(|l| l.vat),
+        &col(|l| l.discount),
+        &none as &[Option<Decimal>],
+        &no,
+    )
+    .fetch_all(db)
+    .await
+}
+
 /// `price_margin` row: margin of lines whose revenue (excl per line) is given.
 pub struct MarginRow {
     pub cost: Option<Decimal>,

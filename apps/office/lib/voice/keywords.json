@@ -1837,6 +1837,241 @@
     "nl": ["odoo", "netsuite", "bewaar", "bewaren", "melding"],
     "sw": ["odoo", "netsuite", "hifadhi", "tahadhari"]
   },
+  "workflows_matches_list": {
+    "en": [
+      "po",
+      "purchase",
+      "orders",
+      "matching",
+      "mismatch",
+      "mismatches",
+      "bills",
+      "receipts",
+      "billed",
+      "received",
+      "flagged"
+    ],
+    "nl": [
+      "inkooporders",
+      "matching",
+      "verschil",
+      "verschillen",
+      "facturen",
+      "ontvangsten",
+      "gefactureerd",
+      "ontvangen"
+    ],
+    "sw": [
+      "oda",
+      "ununuzi",
+      "kulinganisha",
+      "tofauti",
+      "ankara",
+      "risiti",
+      "zilizopokelewa"
+    ]
+  },
+  "workflows_matches_get": {
+    "en": [
+      "po",
+      "purchase",
+      "order",
+      "match",
+      "why",
+      "flagged",
+      "lines",
+      "billed",
+      "received"
+    ],
+    "nl": [
+      "inkooporder",
+      "match",
+      "waarom",
+      "regels",
+      "gefactureerd",
+      "ontvangen"
+    ],
+    "sw": ["oda", "ununuzi", "nini", "tofauti", "mistari", "ankara"]
+  },
+  "workflows_matches_rerun": {
+    "en": [
+      "po",
+      "purchase",
+      "order",
+      "check",
+      "again",
+      "recheck",
+      "rerun",
+      "match",
+      "refresh"
+    ],
+    "nl": ["inkooporder", "opnieuw", "controleer", "controleren", "vernieuw"],
+    "sw": ["oda", "kagua", "tena", "linganisha", "upya"]
+  },
+  "review_cases_list": {
+    "en": [
+      "review",
+      "waiting",
+      "cases",
+      "differences",
+      "decide",
+      "open",
+      "variance"
+    ],
+    "nl": [
+      "beoordeling",
+      "wachten",
+      "zaken",
+      "verschillen",
+      "beslissen",
+      "openstaand"
+    ],
+    "sw": ["mapitio", "zinasubiri", "kesi", "tofauti", "amua", "wazi"]
+  },
+  "review_cases_get": {
+    "en": ["review", "case", "detail"],
+    "nl": ["beoordeling", "zaak", "details"],
+    "sw": ["mapitio", "kesi", "maelezo"]
+  },
+  "review_cases_decide": {
+    "en": [
+      "accept",
+      "explain",
+      "explained",
+      "correction",
+      "decide",
+      "variance",
+      "difference",
+      "case"
+    ],
+    "nl": [
+      "accepteer",
+      "accepteren",
+      "verklaard",
+      "correctie",
+      "beslis",
+      "verschil",
+      "zaak"
+    ],
+    "sw": ["kubali", "eleza", "marekebisho", "amua", "tofauti", "kesi"]
+  },
+  "workflows_incidents_list": {
+    "en": [
+      "sync",
+      "problems",
+      "failed",
+      "failures",
+      "incidents",
+      "netsuite",
+      "arrived",
+      "errors"
+    ],
+    "nl": [
+      "synchronisatie",
+      "problemen",
+      "mislukt",
+      "storingen",
+      "netsuite",
+      "aangekomen",
+      "fouten"
+    ],
+    "sw": [
+      "usawazishaji",
+      "matatizo",
+      "imeshindwa",
+      "hitilafu",
+      "netsuite",
+      "imefika",
+      "makosa"
+    ]
+  },
+  "workflows_incidents_get": {
+    "en": ["incident", "sync", "problem", "why", "failed", "detail"],
+    "nl": ["storing", "synchronisatie", "probleem", "waarom", "mislukt"],
+    "sw": ["tukio", "usawazishaji", "tatizo", "kwa", "nini", "imeshindwa"]
+  },
+  "workflows_incidents_verify": {
+    "en": ["verify", "check", "arrived", "again", "incident", "sync"],
+    "nl": ["verifieer", "controleer", "aangekomen", "opnieuw", "storing"],
+    "sw": ["thibitisha", "kagua", "imefika", "tena", "tukio"]
+  },
+  "workflows_incidents_resolve": {
+    "en": ["close", "resolve", "fixed", "incident", "sync", "problem", "hand"],
+    "nl": [
+      "sluit",
+      "oplossen",
+      "opgelost",
+      "storing",
+      "synchronisatie",
+      "probleem",
+      "hand"
+    ],
+    "sw": [
+      "funga",
+      "tatua",
+      "imerekebishwa",
+      "tukio",
+      "usawazishaji",
+      "tatizo",
+      "mkono"
+    ]
+  },
+  "workflows_stock_checks_create": {
+    "en": [
+      "run",
+      "start",
+      "stock",
+      "check",
+      "now",
+      "odoo",
+      "netsuite",
+      "compare"
+    ],
+    "nl": [
+      "start",
+      "voorraad",
+      "controle",
+      "nu",
+      "odoo",
+      "netsuite",
+      "vergelijk"
+    ],
+    "sw": ["anza", "stoo", "ukaguzi", "sasa", "odoo", "netsuite", "linganisha"]
+  },
+  "workflows_stock_checks_list": {
+    "en": [
+      "stock",
+      "mismatches",
+      "differences",
+      "odoo",
+      "netsuite",
+      "checks",
+      "last",
+      "latest"
+    ],
+    "nl": [
+      "voorraad",
+      "verschillen",
+      "odoo",
+      "netsuite",
+      "controles",
+      "laatste"
+    ],
+    "sw": ["stoo", "tofauti", "odoo", "netsuite", "ukaguzi", "mwisho"]
+  },
+  "workflows_stock_checks_get": {
+    "en": [
+      "stock",
+      "differences",
+      "check",
+      "hand",
+      "odoo",
+      "netsuite",
+      "lines"
+    ],
+    "nl": ["voorraad", "verschillen", "controle", "odoo", "netsuite", "regels"],
+    "sw": ["stoo", "tofauti", "ukaguzi", "odoo", "netsuite", "mistari"]
+  },
   "workflows_dispatch_check": {
     "en": [
       "ship",

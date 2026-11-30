@@ -72,10 +72,10 @@ pub async fn poll_pair(
                 - Duration::days(pair.setting("backfill_days", 0))
         }
     };
-    let mut high = stored.map(|c| (c.ts, c.id));
+    let mut high = stored;
     let mut query = Cursor {
         ts: start - Duration::seconds(OVERLAP_SECS),
-        id: 0,
+        id: String::new(),
     };
     for _ in 0..MAX_PAGES {
         let page = client
@@ -85,7 +85,10 @@ pub async fn poll_pair(
         let Some(last) = page.items.last() else {
             return Ok(Step::Done);
         };
-        let last = (last.changed_at, last.id.parse::<i64>().unwrap_or(0));
+        let last = Cursor {
+            ts: last.changed_at,
+            id: last.id.clone(),
+        };
         let ids: Vec<String> = page.items.iter().map(|i| i.id.clone()).collect();
         let (found, gone) = client.read(&ids).await.map_err(provider)?;
 
@@ -99,18 +102,8 @@ pub async fn poll_pair(
             evaluate::intake(&mut tx, pair, id, seen).await?;
         }
         // The overlap re-reads older positions; the cursor never moves back.
-        if high.is_none_or(|h| last > h) {
-            cursors::advance(
-                &mut tx,
-                pair.ws,
-                pair.source,
-                &stream,
-                &Cursor {
-                    ts: last.0,
-                    id: last.1,
-                },
-            )
-            .await?;
+        if high.as_ref().is_none_or(|h| last.key() > h.key()) {
+            cursors::advance(&mut tx, pair.ws, pair.source, &stream, &last).await?;
             high = Some(last);
         }
         tx.commit().await?;

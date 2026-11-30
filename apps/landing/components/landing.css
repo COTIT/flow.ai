@@ -51,26 +51,26 @@
 
 .landing {
   & {
-    /* Neutral palette (shared theme tokens, 2026-11-11); the names stay so the rules below read the same. */
-    --navy: #1c1b18;
-    --navy-2: #262624;
-    --navy-3: #30302e;
-    --mist: #f5f4f0;
-    --steel: #e4dfd6;
-    --gold: #d0a55f;
-    --gold-hi: #efc977;
-    --taupe: #8b8171;
-    --teal: #01909b;
-    --slate: #5f5c55;
-    --ink: #232423;
+    /* Sayla deck palette (2026-11-30); the old names stay so the rules below read the same. */
+    --navy: #131f1e;
+    --navy-2: #192827;
+    --navy-3: #223431;
+    --mist: #f6f7f5;
+    --steel: #e2e6e4;
+    --gold: #735624;
+    --gold-hi: #8fd3c1;
+    --taupe: #8aa59c;
+    --teal: #35776b;
+    --slate: #545c58;
+    --ink: #131f1e;
     --danger: #b42318;
     --gold-gradient: linear-gradient(
       90deg,
-      #956e46 0%,
-      #f9dd8c 30%,
-      #c3944b 62%,
-      #efc977 84%,
-      #956e46 100%
+      #8fd3c1 0%,
+      #c9f9e7 30%,
+      #c3b5ec 62%,
+      #e6c98e 84%,
+      #8fd3c1 100%
     );
   }
   .dark & {
@@ -302,7 +302,7 @@
   }
   .j-steps li[aria-current]::before {
     background: var(--gold-gradient);
-    color: #1c1b18;
+    color: #131f1e;
     border-color: transparent;
   }
   .j-steps b {
@@ -401,28 +401,28 @@
     animation-play-state: paused !important;
   }
   & {
-    --bg: #faf8f3;
+    --bg: #f6f7f5;
     --fg: var(--navy);
     --muted: var(--slate);
     --line: var(--steel);
     --card: #fff;
     --accent: var(--teal);
     --ring: var(--teal);
-    --hill-1: #e4dfd6;
-    --hill-2: #d9d3c8;
-    --hill-3: #5f5c55;
+    --hill-1: #e2e6e4;
+    --hill-2: #cfd6d3;
+    --hill-3: #545c58;
   }
   .dark & {
-    --bg: #1a1a19;
+    --bg: #111a19;
     --fg: var(--mist);
-    --muted: #a8a69e;
+    --muted: #a9b8b3;
     --line: rgb(255 255 255 / 12%);
     --card: var(--navy-2);
-    --accent: #3fc1cb;
+    --accent: #8fd3c1;
     --ring: var(--gold-hi);
-    --hill-1: #30302e;
-    --hill-2: #3a3a37;
-    --hill-3: #5f5c55;
+    --hill-1: #223431;
+    --hill-2: #2c3f3b;
+    --hill-3: #545c58;
   }
   .h1 {
     font-weight: 500;
@@ -468,18 +468,18 @@
     border: 1px solid transparent;
   }
   .btn-primary {
-    background: var(--navy);
+    background: var(--teal);
     color: #fff;
   }
   .btn-primary:hover {
-    background: var(--slate);
+    background: #2b5f56;
   }
   .dark & .btn-primary {
     background: var(--gold-hi);
     color: var(--navy);
   }
   .dark & .btn-primary:hover {
-    background: #f9dd8c;
+    background: #c9f9e7;
   }
   .btn-ghost {
     border-color: var(--line);
@@ -731,7 +731,7 @@
   }
   .card.featured .muted,
   .card.featured ul {
-    color: #a8a69e;
+    color: #a9b8b3;
   }
   .card.featured .icon {
     background: rgb(239 201 119 / 15%);
@@ -776,7 +776,7 @@
   }
   .screen .pic {
     height: 120px;
-    background: linear-gradient(180deg, #e4dfd6, #f5f4f0);
+    background: linear-gradient(180deg, #e2e6e4, #f6f7f5);
     display: grid;
     place-items: end center;
   }
@@ -936,7 +936,7 @@
     overflow: hidden;
   }
   .scene {
-    --sky: #f3efe6;
+    --sky: #ecf2ee;
     color: var(--navy);
     border-radius: 24px;
     background: var(--card);
@@ -944,7 +944,7 @@
     overflow: hidden;
   }
   .dark & .scene {
-    --sky: #30302e;
+    --sky: #223431;
     color: var(--mist);
   }
   .scene .sky {

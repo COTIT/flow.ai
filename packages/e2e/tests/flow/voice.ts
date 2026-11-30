@@ -128,6 +128,18 @@ export async function tapOrb(page: Page) {
   await page.locator("[data-orb]").click()
 }
 
+/**
+ * Waits until the agent heard this typed line. An agent answers only what reached it, and the page
+ * saves the line to history before it sends it: a reply sooner lands before the user's own row.
+ */
+export async function heard(agent: Agent, text: string) {
+  await expect
+    .poll(() =>
+      agent.sent.some((e) => e.type === "user_message" && e.text === text)
+    )
+    .toBe(true)
+}
+
 /** Sends one typed message. */
 export async function send(page: Page, text: string) {
   await page.getByLabel(v.message).fill(text)

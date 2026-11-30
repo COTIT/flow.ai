@@ -141,7 +141,10 @@ test("checks an order, ships 56 now, backorders 24 after another person approves
   await expectNoRawValues(page)
 
   await page.getByRole("button", { name: /Ship 56 now, backorder 24/ }).click()
-  await expect(page.getByText("Waiting for approval").first()).toBeVisible()
+  // The status filter has a button of the same name; the plan's status is a paragraph.
+  await expect(
+    page.getByRole("paragraph").filter({ hasText: /^Waiting for approval$/ })
+  ).toBeVisible()
   const submit = api.callsTo(
     "POST",
     "/workspace/:ws/workflows/dispatch/:plan/submit"

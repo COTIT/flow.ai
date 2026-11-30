@@ -683,7 +683,7 @@ export default function OverviewPage() {
           gap={16}
           radius={18}
           theme="dark"
-          glowColor="#efc977"
+          glowColor="#8fd3c1"
           enableBorderGlow
           enableSpotlight
           spotlightRadius={320}

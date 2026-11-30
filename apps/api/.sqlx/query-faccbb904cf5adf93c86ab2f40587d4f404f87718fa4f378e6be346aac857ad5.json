@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT (payload->>'before_run')::uuid FROM workflow_events\n         WHERE workspace_id = $1 AND execution_id = $2 AND kind = 'write_intent'\n         ORDER BY created_at DESC, id DESC LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "uuid",
+        "type_info": "Uuid",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "faccbb904cf5adf93c86ab2f40587d4f404f87718fa4f378e6be346aac857ad5"
+}

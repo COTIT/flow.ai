@@ -852,7 +852,7 @@ const discover = (query: string) =>
 it("tells the agent not to promise a request Verzo cannot do", async () => {
   const body = await (await discover("unsupported: weather tomorrow")).json()
   expect(body.message).toBe(
-    "Recorded for review. Tell the user Verzo can't do this; never promise it later."
+    "Recorded for review. Tell the user Sayla can't do this; never promise it later."
   )
 })
 
@@ -865,6 +865,28 @@ it("what-can-you-do lists curated capabilities the member may use, without loggi
   mocks.authorize.mockResolvedValue({ ...context, permissions: ["order.list"] })
   const limited = await (await discover("capabilities")).json()
   expect(limited.capabilities.groups).toHaveLength(1)
+  expect(mocks.failures).toEqual([])
+})
+
+it("how-to questions get a permission-filtered help answer, without logging a gap", async () => {
+  mocks.failures.length = 0
+  mocks.authorize.mockResolvedValue({ ...context, permissions: ["order.list"] })
+  const refused = await (
+    await discover("help: how do I email an invoice?")
+  ).json()
+  expect(refused).toMatchObject({
+    tools: [],
+    help: { topic: "email_invoice", allowed: false },
+  })
+  expect(refused.help).not.toHaveProperty("office")
+  mocks.authorize.mockResolvedValue(context)
+  const live = await (
+    await discover("help: how do I see this week's sales, and how much is it?")
+  ).json()
+  expect(live.help).toMatchObject({ topic: "weekly_sales", allowed: true })
+  expect(live.tools.map((tool: { id: string }) => tool.id)).toEqual([
+    "orders_sales_summary",
+  ])
   expect(mocks.failures).toEqual([])
 })
 

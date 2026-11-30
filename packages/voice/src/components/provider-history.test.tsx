@@ -545,6 +545,51 @@ describe("opt-in provider continuity", () => {
     expect(voice.capturePaused).toBe(false)
     expect(sdk.startSession).toHaveBeenCalledTimes(1)
   })
+  it("a second mic tap while resume runs is ignored, not reported as a refusal", async () => {
+    const track = Object.assign(new EventTarget(), {
+      readyState: "live",
+      getSettings: () => ({ deviceId: "mic-1" }),
+    })
+    const media = Object.assign(new EventTarget(), {
+      getUserMedia: async () => ({ getAudioTracks: () => [track] }),
+    })
+    Object.defineProperty(navigator, "mediaDevices", {
+      configurable: true,
+      value: media,
+    })
+    Object.defineProperty(navigator, "locks", {
+      configurable: true,
+      value: {
+        request: async (
+          _name: string,
+          _options: unknown,
+          receive: (lock: object) => Promise<void>
+        ) => receive({}),
+      },
+    })
+    await mount()
+    await start(false)
+    await media.getUserMedia()
+    await act(async () => {
+      track.readyState = "ended"
+      track.dispatchEvent(new Event("ended"))
+    })
+    let finish!: () => void
+    // The SDK refuses an overlapping switch, as the real one does.
+    sdk.changeInputDevice
+      .mockImplementationOnce(() => new Promise<void>((r) => (finish = r)))
+      .mockImplementationOnce(async () => {
+        throw new Error("Input device is already being set")
+      })
+    await act(async () => {
+      voice.toggleMute()
+      voice.toggleMute()
+    })
+    await act(async () => finish())
+    expect(sdk.changeInputDevice).toHaveBeenCalledTimes(1)
+    expect(voice.error).toBe("")
+    expect(voice.capturePaused).toBe(false)
+  })
   it("retains mic lease until SDK confirms capture teardown", async () => {
     await mount()
     let locked = false

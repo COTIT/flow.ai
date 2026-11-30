@@ -1,0 +1,228 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT i.id, i.kind, i.subject_ref, i.status, i.pair_id, i.approval_request_id,\n                  i.execution_id, i.detail, i.note, i.resolved_by, i.created_at,\n                  i.category, i.diagnosis, i.verified_at, i.resolution_kind,\n                  coalesce(r.snapshot->'source'->>'name', c.label) AS title,\n                  r.requester_user_id AS \"requester_user_id?\", count(*) OVER () AS \"total!\"\n           FROM workflow_incidents i\n           LEFT JOIN workflow_executions e ON e.id = i.execution_id\n           LEFT JOIN approval_requests r ON r.id = coalesce(i.approval_request_id, e.approval_request_id)\n           LEFT JOIN integration_connections c ON c.workspace_id = i.workspace_id\n                AND i.subject_ref = 'connection:' || c.id\n           WHERE i.workspace_id = $1\n             AND ($2::uuid IS NULL OR i.id = $2)\n             AND ($3::text IS NULL OR i.status = $3)\n             AND ($4::text IS NULL OR i.kind = $4)\n             AND ($7::text IS NULL OR i.category = $7)\n           ORDER BY i.id DESC LIMIT $5 OFFSET $6",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "workflow_incidents",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "kind",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workflow_incidents",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "subject_ref",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workflow_incidents",
+            "name": "subject_ref"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workflow_incidents",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "pair_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "workflow_incidents",
+            "name": "pair_id"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "approval_request_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "workflow_incidents",
+            "name": "approval_request_id"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "execution_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "workflow_incidents",
+            "name": "execution_id"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "detail",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "workflow_incidents",
+            "name": "detail"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "note",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workflow_incidents",
+            "name": "note"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "resolved_by",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "workflow_incidents",
+            "name": "resolved_by"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "workflow_incidents",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "category",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workflow_incidents",
+            "name": "category"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "diagnosis",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "workflow_incidents",
+            "name": "diagnosis"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "verified_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "workflow_incidents",
+            "name": "verified_at"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "resolution_kind",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workflow_incidents",
+            "name": "resolution_kind"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "title",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 16,
+        "name": "requester_user_id?",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "approval_requests",
+            "name": "requester_user_id"
+          }
+        }
+      },
+      {
+        "ordinal": 17,
+        "name": "total!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Int8",
+        "Int8",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      true,
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      null,
+      true,
+      null
+    ]
+  },
+  "hash": "3a13670c869260fc02d4d38d91f00666a98b09299da0778ceda65d5232481c9d"
+}

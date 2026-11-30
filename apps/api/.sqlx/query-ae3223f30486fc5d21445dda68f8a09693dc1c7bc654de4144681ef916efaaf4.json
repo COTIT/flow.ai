@@ -1,0 +1,48 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT e.approval_request_id, q.pair_id,\n                CASE WHEN e.workflow_key = 'wf06_replenish' THEN p.source_connection_id\n                     ELSE p.target_connection_id END AS \"connection_id!\"\n         FROM workflow_executions e\n         JOIN approval_requests q ON q.workspace_id = e.workspace_id AND q.id = e.approval_request_id\n         JOIN integration_pairs p ON p.workspace_id = q.workspace_id AND p.id = q.pair_id\n         WHERE e.workspace_id = $1 AND e.id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "approval_request_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "workflow_executions",
+            "name": "approval_request_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "pair_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "approval_requests",
+            "name": "pair_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "connection_id!",
+        "type_info": "Uuid",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "ae3223f30486fc5d21445dda68f8a09693dc1c7bc654de4144681ef916efaaf4"
+}

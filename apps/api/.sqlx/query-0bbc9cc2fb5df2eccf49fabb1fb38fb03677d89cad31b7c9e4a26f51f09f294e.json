@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE replenish_proposals SET status = $3, result_rfq_ref = coalesce($4, result_rfq_ref),\n             updated_at = now()\n         WHERE workspace_id = $1 AND id = $2 AND status = 'executing'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "0bbc9cc2fb5df2eccf49fabb1fb38fb03677d89cad31b7c9e4a26f51f09f294e"
+}

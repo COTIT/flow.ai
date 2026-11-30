@@ -29,6 +29,7 @@ const TOKEN_PATH: &str = "/services/rest/auth/oauth2/v1/token";
 const PO_PATH: &str = "/services/rest/record/v1/purchaseOrder";
 const SO_PATH: &str = "/services/rest/record/v1/salesOrder";
 const INV_PATH: &str = "/services/rest/record/v1/invoice";
+const ITEM_PATH: &str = "/services/rest/record/v1/inventoryItem/";
 
 /// R2-N8 paged collection: `q=tranDate ON_OR_AFTER "m/d/yyyy"`, `limit`, `offset` (offset must be
 /// a multiple of limit, else 400). Items carry id + links only (N2).
@@ -113,8 +114,11 @@ pub struct State {
     pub sales_orders: Vec<Value>,
     /// WF-05 `invoice` records (R2-N7 body fields).
     pub invoices: Vec<Value>,
-    /// One-shot error replies for WF-05 reads (salesOrder, invoice, purchaseOrder by id).
+    /// One-shot error replies for WF-05 reads (salesOrder, invoice, purchaseOrder by id) and
+    /// WF-04 `inventoryItem` reads.
     pub read_errors: VecDeque<(u16, Value)>,
+    /// WF-04 `inventoryItem` records as `GET …?expandSubResources=true` returns them (R2-N5).
+    pub inventory_items: Vec<Value>,
 }
 
 pub type Shared = Arc<Mutex<State>>;
@@ -221,6 +225,7 @@ async fn handle(ns: Shared, base: String, req: Request<Body>) -> Response<Body> 
     });
     let wf05 = path.starts_with(SO_PATH)
         || path.starts_with(INV_PATH)
+        || path.starts_with(ITEM_PATH)
         || (path.starts_with(PO_PATH) && path != PO_PATH);
     if method == "GET" && wf05 {
         let queued = ns.lock().unwrap().read_errors.pop_front();
@@ -245,6 +250,18 @@ async fn handle(ns: Shared, base: String, req: Request<Body>) -> Response<Body> 
             )
         }
         ("GET", INV_PATH) => invoice_page(&ns, &uri),
+        ("GET", p) if p.starts_with(ITEM_PATH) => {
+            let id = p.rsplit('/').next().unwrap_or_default();
+            let s = ns.lock().unwrap();
+            match s.inventory_items.iter().find(|r| r["id"] == json!(id)) {
+                Some(r) => reply(200, None, r),
+                None => reply(
+                    404,
+                    None,
+                    &ns_error(404, "NONEXISTENT_ID", "Record does not exist."),
+                ),
+            }
+        }
         ("GET", p) if p.starts_with(SO_PATH) || p.starts_with(INV_PATH) => {
             let id = p.rsplit('/').next().unwrap_or_default();
             let s = ns.lock().unwrap();

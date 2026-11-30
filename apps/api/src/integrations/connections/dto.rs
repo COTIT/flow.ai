@@ -18,7 +18,7 @@ use crate::{
     outbound::is_public,
 };
 
-pub const PROVIDERS: &[&str] = &["netsuite", "odoo", "zoho_inventory"];
+pub const PROVIDERS: &[&str] = &["netsuite", "odoo", "office", "zoho_inventory"];
 const LABEL_MAX: usize = 100;
 const SECRET_MAX: usize = 4000;
 const TEXT_MAX: usize = 200;
@@ -30,6 +30,8 @@ pub fn secret_name(provider: &str) -> &'static str {
     match provider {
         "odoo" => "api_key",
         "zoho_inventory" => zoho::auth::SECRET_NAME,
+        // In-process: nothing to store.
+        "office" => "",
         _ => "private_key",
     }
 }
@@ -39,6 +41,7 @@ pub fn bound_key(provider: &str) -> &'static str {
     match provider {
         "odoo" => "base_url",
         "zoho_inventory" => "data_centre",
+        "office" => "",
         _ => "rest_domain",
     }
 }
@@ -73,7 +76,9 @@ impl ConnectionResource {
     pub fn new(row: ConnectionRow, stored: bool) -> Self {
         let name = secret_name(&row.provider);
         let mut secrets = Map::new();
-        secrets.insert(name.into(), if stored { MASK.into() } else { Value::Null });
+        if !name.is_empty() {
+            secrets.insert(name.into(), if stored { MASK.into() } else { Value::Null });
+        }
         Self {
             id: row.id,
             secrets: Value::Object(secrets),
@@ -199,6 +204,7 @@ impl Validate for ConnectionInput {
 pub fn check_config(provider: &str, config: &Map<String, Value>, r: &mut Rules) -> Value {
     let allowed: &[&str] = match provider {
         "odoo" => &["base_url", "database"],
+        "office" => &[],
         "zoho_inventory" => &[
             "client_id",
             "daily_call_budget",
@@ -259,6 +265,8 @@ pub fn check_config(provider: &str, config: &Map<String, Value>, r: &mut Rules) 
             }
         };
         out.insert("database".into(), database);
+    } else if provider == "office" {
+        // Contracts §15.1: no config.
     } else if provider == "zoho_inventory" {
         // Contracts §12.1. Hosts come from the data-centre table, never from input.
         let dc = text(r, "data_centre");

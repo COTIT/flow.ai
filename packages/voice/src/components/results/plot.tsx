@@ -120,10 +120,10 @@ export function ResultPlot({
   // SVG-to-PDF accepts concrete colors, not theme variables or inherited page fonts.
   const colors = exportMode
     ? {
-        gold: "#C5A15B",
-        hair: "#E2E3DC",
-        muted: "#6D7067",
-        foreground: "#252622",
+        gold: "#35776B",
+        hair: "#E2E6E4",
+        muted: "#545C58",
+        foreground: "#131F1E",
         card: "#ffffff",
       }
     : {

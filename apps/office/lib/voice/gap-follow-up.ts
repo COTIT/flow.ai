@@ -86,6 +86,7 @@ export const ROUTE_SEGMENTS = new Set([
   "lots",
   "mappings",
   "matching",
+  "replenishment",
   "members",
   "negative",
   "new",

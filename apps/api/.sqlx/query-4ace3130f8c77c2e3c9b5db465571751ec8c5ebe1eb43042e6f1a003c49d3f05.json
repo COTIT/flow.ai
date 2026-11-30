@@ -1,0 +1,113 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT coalesce(m.source_label, 'Odoo product ' || m.source_id) AS \"item_label!\",\n                  s.label AS scope_label, l.odoo_qty::text, l.netsuite_qty::text, l.diff::text,\n                  l.odoo_fetched_at, l.netsuite_fetched_at, l.result, l.reasons,\n                  (SELECT rc.id FROM review_cases rc\n                   WHERE rc.workspace_id = $1 AND rc.workflow_key = 'wf04_stock'\n                     AND rc.pair_id = c.pair_id\n                     AND rc.subject_ref = 'stock:' || l.scope_id || ':' || l.item_map_id\n                   ORDER BY rc.created_at DESC LIMIT 1) AS case_id\n           FROM stock_check_lines l\n           JOIN stock_checks c ON c.workspace_id = l.workspace_id AND c.id = l.check_id\n           JOIN integration_mappings m ON m.workspace_id = l.workspace_id AND m.id = l.item_map_id\n           JOIN stock_location_scopes s ON s.workspace_id = l.workspace_id AND s.id = l.scope_id\n           WHERE l.workspace_id = $1 AND l.check_id = $2 AND ($3::text IS NULL OR l.result = $3)\n           ORDER BY s.label, m.source_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "item_label!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "scope_label",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "stock_location_scopes",
+            "name": "label"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "odoo_qty",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "netsuite_qty",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "diff",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "odoo_fetched_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "stock_check_lines",
+            "name": "odoo_fetched_at"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "netsuite_fetched_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "stock_check_lines",
+            "name": "netsuite_fetched_at"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "result",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "stock_check_lines",
+            "name": "result"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "reasons",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "stock_check_lines",
+            "name": "reasons"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "case_id",
+        "type_info": "Uuid",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null,
+      false,
+      null,
+      null,
+      null,
+      true,
+      true,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "4ace3130f8c77c2e3c9b5db465571751ec8c5ebe1eb43042e6f1a003c49d3f05"
+}

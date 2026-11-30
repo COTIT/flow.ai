@@ -1417,16 +1417,32 @@
     "officeOnlyBecause": "Blocked or failed workflow runs are retried or resolved by hand on the Office workflows screen after review; WF-01 routes are not assistant tools."
   },
   "workflows_incidents_get": {
-    "officeOnlyBecause": "Sync problems are verified and closed by hand on the Office Sync problems screen after review; WF-03 incident routes are not assistant tools."
+    "ask": {
+      "en": ["why did this sync incident fail"],
+      "nl": ["waarom is deze storing mislukt"],
+      "sw": ["kwa nini tukio hili la usawazishaji limeshindwa"]
+    }
   },
   "workflows_incidents_list": {
-    "officeOnlyBecause": "Sync problems are verified and closed by hand on the Office Sync problems screen after review; WF-03 incident routes are not assistant tools."
+    "ask": {
+      "en": ["any sync problems with netsuite"],
+      "nl": ["zijn er synchronisatie problemen met netsuite"],
+      "sw": ["kuna matatizo ya usawazishaji na netsuite"]
+    }
   },
   "workflows_incidents_resolve": {
-    "officeOnlyBecause": "Sync problems are verified and closed by hand on the Office Sync problems screen after review; WF-03 incident routes are not assistant tools."
+    "ask": {
+      "en": ["close this sync problem, I fixed it by hand"],
+      "nl": ["sluit dit synchronisatie probleem, ik heb het opgelost"],
+      "sw": ["funga tatizo hili la usawazishaji, nimerekebisha kwa mkono"]
+    }
   },
   "workflows_incidents_verify": {
-    "officeOnlyBecause": "Sync problems are verified and closed by hand on the Office Sync problems screen after review; WF-03 incident routes are not assistant tools."
+    "ask": {
+      "en": ["verify if the incident record arrived"],
+      "nl": ["verifieer of de storing nu is aangekomen"],
+      "sw": ["thibitisha kama tukio limefika"]
+    }
   },
   "reports_cross_definitions_list": {
     "officeOnlyBecause": "Saved cross-ERP report definitions are browsed on the Office reports screen; Verzo starts and reads runs, and saves a definition as a review card."
@@ -1466,25 +1482,84 @@
     "officeOnlyBecause": "Report pairs are set up by an admin on the Office integrations settings screen; integration setup routes are not assistant tools."
   },
   "workflows_matches_list": {
-    "officeOnlyBecause": "PO, receipt and bill matching is reviewed and decided on the Office PO matching screen, where the person sees the source records; WF-02 routes are not assistant tools."
+    "ask": {
+      "en": ["any purchase order mismatches with bills or receipts"],
+      "nl": ["zijn er verschillen tussen inkooporders en facturen"],
+      "sw": ["kuna tofauti kati ya oda za ununuzi na ankara"]
+    }
   },
   "workflows_matches_get": {
-    "officeOnlyBecause": "PO, receipt and bill matching is reviewed and decided on the Office PO matching screen, where the person sees the source records; WF-02 routes are not assistant tools."
+    "ask": {
+      "en": ["why is purchase order P00042 flagged"],
+      "nl": ["waarom is inkooporder P00042 gemarkeerd"],
+      "sw": ["kwa nini oda ya ununuzi P00042 ina tofauti"]
+    }
   },
   "workflows_matches_rerun": {
-    "officeOnlyBecause": "PO, receipt and bill matching is reviewed and decided on the Office PO matching screen, where the person sees the source records; WF-02 routes are not assistant tools."
+    "ask": {
+      "en": ["recheck purchase order P00042 again"],
+      "nl": ["controleer inkooporder P00042 opnieuw"],
+      "sw": ["kagua oda ya ununuzi P00042 tena"]
+    }
   },
   "review_cases_list": {
-    "officeOnlyBecause": "PO, receipt and bill matching is reviewed and decided on the Office PO matching screen, where the person sees the source records; WF-02 routes are not assistant tools."
+    "ask": {
+      "en": ["what review cases are waiting"],
+      "nl": ["welke beoordelingszaken wachten"],
+      "sw": ["kesi gani za mapitio zinasubiri"]
+    }
   },
   "review_cases_decide": {
-    "officeOnlyBecause": "PO, receipt and bill matching is reviewed and decided on the Office PO matching screen, where the person sees the source records; WF-02 routes are not assistant tools."
+    "ask": {
+      "en": ["accept the difference on this review case"],
+      "nl": ["accepteer het verschil van deze zaak"],
+      "sw": ["kubali tofauti ya kesi hii"]
+    }
+  },
+  "workflows_replenishment_list": {
+    "officeOnlyBecause": "Replenishment proposals are checked, acknowledged and sent for approval on the Office replenishment screen, where the person sees Odoo's numbers and the estimate; WF-06 routes are not assistant tools."
+  },
+  "workflows_replenishment_scan": {
+    "officeOnlyBecause": "Replenishment proposals are checked, acknowledged and sent for approval on the Office replenishment screen, where the person sees Odoo's numbers and the estimate; WF-06 routes are not assistant tools."
+  },
+  "workflows_replenishment_submit": {
+    "officeOnlyBecause": "Replenishment proposals are checked, acknowledged and sent for approval on the Office replenishment screen, where the person sees Odoo's numbers and the estimate; WF-06 routes are not assistant tools."
+  },
+  "workflows_replenishment_acknowledge": {
+    "officeOnlyBecause": "Replenishment proposals are checked, acknowledged and sent for approval on the Office replenishment screen, where the person sees Odoo's numbers and the estimate; WF-06 routes are not assistant tools."
   },
   "integrations_tolerances_get": {
     "officeOnlyBecause": "PO, receipt and bill matching is reviewed and decided on the Office PO matching screen, where the person sees the source records; WF-02 routes are not assistant tools."
   },
   "integrations_tolerances_update": {
     "officeOnlyBecause": "PO, receipt and bill matching is reviewed and decided on the Office PO matching screen, where the person sees the source records; WF-02 routes are not assistant tools."
+  },
+  "integrations_stock_scopes_get": {
+    "officeOnlyBecause": "Stock differences between Odoo and NetSuite are reviewed on the Office stock check screen, where the person sees both sides and the location pairs; WF-04 routes are not assistant tools."
+  },
+  "integrations_stock_scopes_update": {
+    "officeOnlyBecause": "Stock differences between Odoo and NetSuite are reviewed on the Office stock check screen, where the person sees both sides and the location pairs; WF-04 routes are not assistant tools."
+  },
+  "workflows_stock_checks_create": {
+    "ask": {
+      "en": ["run a stock check between odoo and netsuite now"],
+      "nl": ["start nu een voorraad controle tussen odoo en netsuite"],
+      "sw": ["anza ukaguzi wa stoo kati ya odoo na netsuite sasa"]
+    }
+  },
+  "workflows_stock_checks_list": {
+    "ask": {
+      "en": ["any stock mismatches between odoo and netsuite"],
+      "nl": ["zijn er voorraad verschillen tussen odoo en netsuite"],
+      "sw": ["kuna tofauti za stoo kati ya odoo na netsuite"]
+    }
+  },
+  "workflows_stock_checks_get": {
+    "ask": {
+      "en": ["show the stock differences of the last check"],
+      "nl": ["toon de voorraad verschillen van de laatste controle"],
+      "sw": ["onyesha tofauti za stoo za ukaguzi wa mwisho"]
+    }
   },
   "workflows_dispatch_check": {
     "ask": {

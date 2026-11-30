@@ -12,12 +12,12 @@ import {
 } from "./report"
 
 const COLORS = {
-  ink: "#252622",
-  gold: "#C5A15B",
-  paper: "#FAF9F6",
-  muted: "#6D7067",
-  line: "#E2E3DC",
-  soft: "#F2F1EB",
+  ink: "#131F1E",
+  gold: "#35776B",
+  paper: "#F6F7F5",
+  muted: "#545C58",
+  line: "#E2E6E4",
+  soft: "#ECF2EE",
 }
 const asText = (value: ReportCell | undefined) =>
   value === null || value === undefined ? "—" : String(value)
@@ -49,7 +49,7 @@ export async function reportPdf(
   await font(pdf, "SemiBold", "bold")
   pdf.setProperties({
     title: labels.title,
-    author: labels.brand ?? "Verzo",
+    author: labels.brand ?? "Sayla",
     subject: labels.snapshot,
   })
   const margin = 15
@@ -87,7 +87,7 @@ export async function reportPdf(
     context = next
     pages.push(context)
     setText(14, true)
-    pdf.text(labels.brand ?? "VERZO", margin, 19)
+    pdf.text(labels.brand ?? "SAYLA", margin, 19)
     if (labels.businessName) {
       setText(8, false, COLORS.muted)
       pdf.text(short(labels.businessName, width / 2), margin + width, 18, {

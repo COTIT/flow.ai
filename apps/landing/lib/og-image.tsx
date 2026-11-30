@@ -12,7 +12,7 @@ const FONT = new URL(
   import.meta.url
 )
 const LOCKUP = new URL(
-  "../../../docs/design/verzo/assets/lockup-dark.svg",
+  "../../../docs/design/sayla/assets/symbol-dark.svg",
   import.meta.url
 )
 
@@ -32,19 +32,22 @@ export async function ogImage(locale: Locale) {
         justifyContent: "center",
         gap: 38,
         padding: "0 96px",
-        background: "#0a183a",
-        color: "#faf8f3",
+        background: "#192827",
+        color: "#f6f7f5",
         fontFamily: "Poppins",
       }}
     >
-      <img
-        src={`data:image/svg+xml;base64,${lockup.toString("base64")}`}
-        width={274}
-        height={64}
-        alt=""
-      />
+      <div style={{ display: "flex", alignItems: "center", gap: 20, fontSize: 48 }}>
+        <img
+          src={`data:image/svg+xml;base64,${lockup.toString("base64")}`}
+          width={64}
+          height={64}
+          alt=""
+        />
+        Just say la.
+      </div>
       <div style={{ fontSize: 76, lineHeight: 1.08 }}>{t("hero.title")}</div>
-      <div style={{ fontSize: 30, color: "#efc977" }}>{t("hero.tag")}</div>
+      <div style={{ fontSize: 30, color: "#8fd3c1" }}>{t("hero.tag")}</div>
     </div>,
     {
       ...ogSize,
