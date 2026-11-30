@@ -4,10 +4,10 @@
     "next": "Here's what you can do next",
     "hint": {
       "lead": "Not sure where to begin?",
-      "text": "Verzo can help you {areas}.",
-      "textGeneral": "Verzo can help you run your business by voice or text.",
+      "text": "Sayla can help you {areas}.",
+      "textGeneral": "Sayla can help you run your business by voice or text.",
       "explore": "Explore what I can do",
-      "whatCanDo": "What can Verzo do?",
+      "whatCanDo": "What can Sayla do?",
       "dismiss": "Dismiss tip",
       "areas": {
         "stock": "manage inventory",
@@ -17,7 +17,7 @@
       }
     },
     "explorer": {
-      "title": "Explore what Verzo can do",
+      "title": "Explore what Sayla can do",
       "text": "Pick a kind of task. Everything here uses your real permissions.",
       "groups": {
         "understand": "Overview",
@@ -128,7 +128,7 @@
       },
       "explore": {
         "label": "Explore possibilities",
-        "description": "Everything Verzo can do for you, by kind of task.",
+        "description": "Everything Sayla can do for you, by kind of task.",
         "example": "What can you help me with?"
       },
       "compare_sales_periods": {
@@ -142,6 +142,30 @@
         "description": "See overall sales day by day for the same period.",
         "example": "Show daily sales for this period.",
         "prompt": "Show overall daily sales for the same date range and sales source as my latest result. Keep the product ranking separate; do not imply a product-level trend."
+      },
+      "review_differences": {
+        "label": "Differences to review",
+        "description": "Purchase orders and stock that differ between Odoo and NetSuite, waiting for a person.",
+        "example": "What's waiting for review?",
+        "prompt": "What differences are waiting for review?"
+      },
+      "sync_problems": {
+        "label": "Sync problems",
+        "description": "Orders that did not arrive in the other system, and why.",
+        "example": "Any sync problems?",
+        "prompt": "Any sync problems with NetSuite?"
+      },
+      "stock_differences": {
+        "label": "Odoo and NetSuite stock",
+        "description": "Compare stock on hand in Odoo and NetSuite.",
+        "example": "Any stock mismatches?",
+        "prompt": "Any stock differences between Odoo and NetSuite?"
+      },
+      "decide_difference": {
+        "label": "Decide a difference",
+        "description": "Accept a difference or ask for a correction, with your reason. You approve before anything changes.",
+        "example": "Accept the difference on P00042, the supplier sent extra.",
+        "prompt": "I want to decide a difference."
       }
     }
   }

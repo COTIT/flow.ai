@@ -73,6 +73,8 @@ mod login;
 mod money_sql;
 #[path = "api/numbering.rs"]
 mod numbering;
+#[path = "api/office_wf01.rs"]
+mod office_wf01;
 #[path = "api/opening.rs"]
 mod opening;
 #[path = "api/payables.rs"]

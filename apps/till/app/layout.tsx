@@ -14,7 +14,7 @@ import { ThemeProvider } from "@/components/theme-provider"
 import { TillProvider } from "@/components/till-provider"
 
 export const metadata: Metadata = {
-  title: "Verzo Till",
+  title: "Sayla Till",
   ...pwaMetadata("Till"),
 }
 

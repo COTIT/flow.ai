@@ -1,6 +1,6 @@
 {
   "landing": {
-    "title": "Verzo",
+    "title": "Just say la.",
     "description": "Unganisha programu unazotumia, unda taratibu za kazi kwa lugha ya kawaida, na endesha kazi kiotomatiki katika mifumo mbalimbali.",
     "skip": "Ruka hadi maudhui",
     "nav": {
@@ -11,7 +11,7 @@
       "contact": "Wasiliana",
       "language": "Lugha",
       "theme": "Badilisha mwanga au giza",
-      "home": "Mwanzo wa Verzo"
+      "home": "Mwanzo wa Just say la."
     },
     "cta": "Ongea nasi",
     "hero": {
@@ -144,7 +144,7 @@
       "till": "Kaunta",
       "about": "Kuhusu",
       "contact": "Wasiliana",
-      "copyright": "© {year} Verzo",
+      "copyright": "© {year} Just say la.",
       "languages": "Lugha"
     },
     "features": {
@@ -159,7 +159,7 @@
         "Pesa sahihi hadi senti"
       ]
     },
-    "seoTitle": "Verzo | Jukwaa la uendeshaji wa biashara lililojengwa kwa AI",
-    "ogAlt": "Verzo. Geuza nia zako kuwa vitendo."
+    "seoTitle": "Just say la. | Sayla, AI kwa shughuli za ERP",
+    "ogAlt": "Sayla. Sema. Ione ikifanyika."
   }
 }

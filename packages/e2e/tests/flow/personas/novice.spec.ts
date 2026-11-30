@@ -20,7 +20,7 @@ import {
   stockRoutes,
   taskLine,
 } from "../task"
-import { startText, v } from "../voice"
+import { heard, startText, v } from "../voice"
 import { markInjected } from "../../../src/test"
 import { expect, test, type Persona, type Step } from "./harness"
 
@@ -138,7 +138,7 @@ function noviceSteps(persona: Persona, page: Page): Step[] {
       run: () => persona.startText(),
     },
     {
-      name: "Verzo proposes a stock change",
+      name: "Sayla proposes a stock change",
       weight: 2,
       run: async () => {
         if (!(await live(page))) return
@@ -156,7 +156,7 @@ function noviceSteps(persona: Persona, page: Page): Step[] {
       },
     },
     {
-      name: "Verzo asks which product",
+      name: "Sayla asks which product",
       weight: 1,
       run: async () => {
         if (!(await live(page))) return
@@ -445,9 +445,9 @@ test("P3-1: after dismissing the tip, the explorer can still be found from home"
   await expect(way.first()).toBeVisible()
 })
 
-// P3-2: "Try it" sends the instruction and Verzo answers, but the person stays on /explore,
+// P3-2: "Try it" sends the instruction and Sayla answers, but the person stays on /explore,
 // where the conversation is not shown: nothing on screen says what happened.
-test("P3-2: Try it in the explorer shows what Verzo answered", async ({
+test("P3-2: Try it in the explorer shows what Sayla answered", async ({
   persona,
   page,
   api,
@@ -544,7 +544,7 @@ test("probe: cancel halfway, then the same goal another way", async ({
   await expect(
     scene(page).getByRole("button", { name: v.approve })
   ).toHaveCount(0)
-  // Retries by typing, Verzo proposes again with another number.
+  // Retries by typing, Sayla proposes again with another number.
   await page
     .getByRole("button", { name: shell.backHome })
     .filter({ visible: true })
@@ -552,6 +552,7 @@ test("probe: cancel halfway, then the same goal another way", async ({
     .click({ timeout: 5_000 })
     .catch(() => {})
   await persona.say("set the hony stock to 130 pls", "enter")
+  await heard(persona.agent, "set the hony stock to 130 pls")
   persona.agent.call("stock_set_levels", {
     path: { product: "p-500" },
     body: { warehouses: [{ warehouse_id: "wh-main", stock_lvl: 130 }] },
@@ -612,6 +613,7 @@ test("probe: a member asks for a change they may not make and is told so", async
   await page.goto("/")
   await startText(page)
   await persona.say("make honey 120", "enter")
+  await heard(persona.agent, "make honey 120")
   persona.agent.call("stock_set_levels", {
     path: { product: "p-500" },
     body: { warehouses: [{ warehouse_id: "wh-main", stock_lvl: 120 }] },

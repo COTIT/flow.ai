@@ -565,7 +565,7 @@ async fn t18_equal_write_dates_across_pages_lose_nothing(pool: PgPool) {
         .filter(|c| *c == "purchase.order/search_read")
         .count();
     assert_eq!(lists, 6, "3 cursor pages + 3 reads");
-    let (ts, id): (chrono::DateTime<Utc>, i64) = sqlx::query_as(
+    let (ts, id): (chrono::DateTime<Utc>, String) = sqlx::query_as(
         "SELECT cursor_ts, cursor_id FROM integration_poll_cursors WHERE workspace_id = $1",
     )
     .bind(w.k.ws)
@@ -574,7 +574,10 @@ async fn t18_equal_write_dates_across_pages_lose_nothing(pool: PgPool) {
     .unwrap();
     assert_eq!(
         (ts, id),
-        (Utc.with_ymd_and_hms(2026, 11, 17, 10, 0, 0).unwrap(), 250)
+        (
+            Utc.with_ymd_and_hms(2026, 11, 17, 10, 0, 0).unwrap(),
+            "250".into()
+        )
     );
 }
 

@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest"
-import type { PreparedAction } from "./catalog"
+import { prepareAction, type PreparedAction } from "./catalog"
 import {
   checkpointReview,
   createReview,
@@ -99,6 +99,24 @@ it("does not dispatch a write without a matching persisted review", async () => 
     )
   ).rejects.toThrow()
   expect(backend).not.toHaveBeenCalled()
+})
+
+it.each([
+  ["review_cases_decide", { path: { case: "0193f6b0-1c2d-7e3f-8a9b-0c1d2e3f4a5b" }, body: { decision: "accept", reason: "Supplier sent two extra", snapshot_seen: "0193f6b0-1c2d-7e3f-8a9b-0c1d2e3f4a5c" } }],
+  ["workflows_incidents_verify", { path: { incident: "0193f6b0-1c2d-7e3f-8a9b-0c1d2e3f4a5b" } }],
+  ["workflows_incidents_resolve", { path: { incident: "0193f6b0-1c2d-7e3f-8a9b-0c1d2e3f4a5b" }, body: { note: "Fixed by hand in NetSuite" } }],
+])("%s pauses at the review step: nothing runs before approval", async (operationId, args) => {
+  const ws = "0193f6b0-1c2d-7e3f-8a9b-0c1d2e3f4a5d"
+  const prepared = prepareAction(operationId, args, ws)
+  expect(prepared.write).toBe(true)
+  const ctx = { ...context, workspaceId: ws, sessionId: `wf-${operationId}` }
+  const backend = vi.fn(async () => ({ status: "completed" as const }))
+  await expect(executeAction(prepared, ctx, `a-${operationId}`, backend)).rejects.toThrow()
+  expect(backend).not.toHaveBeenCalled()
+  await checkpointReview(prepared, ctx, `a-${operationId}`)
+  expect(backend).not.toHaveBeenCalled()
+  await executeAction(prepared, ctx, `a-${operationId}`, backend)
+  expect(backend).toHaveBeenCalledTimes(1)
 })
 
 it("does not retry an uncertain write through graph retry behavior", async () => {

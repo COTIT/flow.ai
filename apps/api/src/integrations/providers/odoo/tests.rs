@@ -151,7 +151,7 @@ async fn list_changed_sends_named_args_bearer_and_database() {
     let c = client(&base, Some("acme-prod"));
     let cursor = Cursor {
         ts: at("2026-11-17 09:00:00"),
-        id: 3,
+        id: "3".into(),
     };
     let page = c
         .list_changed(&["1".into(), "2".into()], &cursor, 2)
@@ -161,7 +161,7 @@ async fn list_changed_sends_named_args_bearer_and_database() {
     assert_eq!(page.items[1].id, "9");
     assert_eq!(page.items[1].changed_at, at("2026-11-17 10:00:05"));
     let next = page.next.expect("full page has a next cursor");
-    assert_eq!((next.ts, next.id), (at("2026-11-17 10:00:05"), 9));
+    assert_eq!((next.ts, next.id), (at("2026-11-17 10:00:05"), "9".into()));
 
     let seen = f.seen.lock().unwrap()[0].clone();
     assert_eq!(seen.path, "purchase.order/search_read");
@@ -196,7 +196,7 @@ async fn short_page_has_no_next_and_no_database_header_when_unset() {
     let c = client(&base, None);
     let cursor = Cursor {
         ts: at("2026-11-17 09:00:00"),
-        id: 0,
+        id: String::new(),
     };
     let page = c.list_changed(&["1".into()], &cursor, 100).await.unwrap();
     assert_eq!(page.items.len(), 1);
@@ -239,7 +239,7 @@ async fn equal_write_dates_page_by_id_without_loss() {
     let c = client(&base, None);
     let mut cursor = Cursor {
         ts: at("2026-11-17 09:59:59"),
-        id: 0,
+        id: String::new(),
     };
     let mut got = Vec::new();
     loop {
@@ -260,7 +260,7 @@ async fn eligible_ids_page_by_id_per_company() {
     // facts L63: search(domain, offset, limit, order) returns ids; L35: recordset → ids list.
     let (base, f) = fake(|_, _| ok(json!([11, 12, 15])), None).await;
     let c = client(&base, None);
-    let ids = c.list_eligible_ids("4", 10, 3).await.unwrap();
+    let ids = c.list_eligible_ids("4", "10", 3).await.unwrap();
     assert_eq!(ids, ["11", "12", "15"]);
     let seen = f.seen.lock().unwrap()[0].clone();
     assert_eq!(seen.path, "purchase.order/search");
@@ -531,7 +531,7 @@ async fn list_error(reply: (u16, String)) -> crate::integrations::capability::Pr
     let c = client(&base, None);
     let cursor = Cursor {
         ts: at("2026-11-17 09:00:00"),
-        id: 0,
+        id: String::new(),
     };
     match c.list_changed(&["1".into()], &cursor, 10).await {
         Ok(_) => panic!("expected an error"),
@@ -631,7 +631,7 @@ async fn timeout_and_refused_connection_are_transient() {
     let c = client(&base, None);
     let cursor = Cursor {
         ts: at("2026-11-17 09:00:00"),
-        id: 0,
+        id: String::new(),
     };
     let e = c
         .list_changed(&["1".into()], &cursor, 1)

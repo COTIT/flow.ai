@@ -1,0 +1,31 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE replenish_proposals p SET status = 'superseded', blocked_reasons = '{}',\n             updated_at = now()\n         WHERE p.workspace_id = $1 AND p.pair_id = $2\n           AND p.status IN ('draft', 'blocked', 'pending_approval')\n           AND NOT EXISTS (\n             SELECT 1 FROM ext_records r\n             WHERE r.workspace_id = $1 AND r.read_run_id = $4 AND r.kind = 'orderpoint'\n               AND r.qty > 0 AND r.state = 'manual'\n               AND 'odoo:' || $3::uuid::text || ':stock.warehouse.orderpoint:' || r.ext_id = p.orderpoint_ref)\n         RETURNING p.approval_request_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "approval_request_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "replenish_proposals",
+            "name": "approval_request_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "3f7863b4a32e3cfa85779d465f85548abcd00147a5f3d1115662549e7398d35d"
+}

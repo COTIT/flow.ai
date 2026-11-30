@@ -448,7 +448,7 @@ mod tests {
     #[tokio::test]
     async fn resend_smtp_url_builds_a_mailer() {
         let url = "smtps://resend:re_AbC123_xyz@smtp.resend.com:465";
-        assert!(Mailer::smtp(url, "Verzo <no-reply@genesy.app>").is_ok());
+        assert!(Mailer::smtp(url, "Sayla <no-reply@genesy.app>").is_ok());
     }
 
     #[tokio::test]

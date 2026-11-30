@@ -235,13 +235,13 @@ export async function Landing({ locale }: { locale: Locale }) {
                   <svg viewBox="0 0 280 120" width="100%" aria-hidden="true">
                     <path
                       d="M0 80 C 70 50 140 60 200 75 S 260 60 280 70 V120 H0Z"
-                      fill="#d9d3c8"
+                      fill="#cfd6d3"
                     />
                     <path
                       d="M0 100 C 90 80 180 95 280 90 V120 H0Z"
-                      fill="#5f5c55"
+                      fill="#545c58"
                     />
-                    <circle cx="220" cy="38" r="18" fill="#efc977" />
+                    <circle cx="220" cy="38" r="18" fill="#e6c98e" />
                   </svg>
                 </div>
                 <div className="inner" data-assemble>
@@ -280,7 +280,7 @@ export async function Landing({ locale }: { locale: Locale }) {
                       viewBox="0 0 24 24"
                       width="18"
                       fill="none"
-                      stroke="#01909b"
+                      stroke="#35776b"
                       strokeWidth="2.4"
                     >
                       <path d="m5 12 4 4 10-10" />
@@ -330,7 +330,7 @@ export async function Landing({ locale }: { locale: Locale }) {
               <a className="btn btn-primary" href={contact}>
                 {t("contact.button")}
               </a>
-              <p style={{ fontSize: "14px", color: "#a8a69e" }}>
+              <p style={{ fontSize: "14px", color: "#a9b8b3" }}>
                 {t("contact.note")}
               </p>
             </div>

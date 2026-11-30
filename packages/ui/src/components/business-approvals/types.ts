@@ -217,6 +217,8 @@ export type IncidentView = {
   } | null
   verified_at: string | null
   resolution_kind: "reconciled" | "manual_closed" | null
+  /** What it is about in words (the order's name, or the connection's label). */
+  title: string | null
 }
 
 export type IncidentDetailView = IncidentView & {

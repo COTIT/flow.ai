@@ -14,7 +14,7 @@ import { cn } from "@verzo/ui/lib/utils"
 import { ThemeProvider } from "@/components/theme-provider"
 
 export const metadata: Metadata = {
-  title: "Verzo Office",
+  title: "Sayla Office",
   ...pwaMetadata("Office"),
 }
 

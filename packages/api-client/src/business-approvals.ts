@@ -70,7 +70,8 @@ export function useApprovalRequests<T>(params: {
       as<List<T>>(
         approvalsRequestsList(
           ws,
-          { workflow_key: "wf01_purchase", ...params },
+          // WF-01 purchases and WF-06 replenishment proposals share the approvals screen
+          params,
           undefined,
           signal
         )

@@ -1,0 +1,321 @@
+{
+  "restricted": "Your role can't do that. Ask an admin of this account for access.",
+  "noTopic": "I don't have a how-to for that. Ask me what I can do, or say what you want done.",
+  "topics": {
+    "create_order": {
+      "questions": [
+        "How do I create an order?",
+        "How do I make a new order for a customer?",
+        "Where do I add a sales order?",
+        "Can I place an order by voice?"
+      ],
+      "answer": "Tell Sayla the customer and the products, and I prepare the order for you to approve. Office has no new-order button; the Orders list shows every order.",
+      "office": "Orders (list only); new orders come from Sayla, the shop or the till",
+      "flow": "Say: new order for Juma, ten bags of rice"
+    },
+    "invoice_order": {
+      "questions": [
+        "How do I turn an order into an invoice?",
+        "How do I invoice an order?",
+        "Where do I bill a customer for an order?"
+      ],
+      "answer": "Ask Sayla to invoice the order and approve the card. In Office, open the order and choose Make invoice under Next step.",
+      "office": "Orders, open the order, then Make invoice",
+      "flow": "Say: invoice order 1042"
+    },
+    "email_invoice": {
+      "questions": [
+        "How do I email an invoice?",
+        "How do I send an invoice to a customer?",
+        "Can I mail the invoice to the client?"
+      ],
+      "answer": "Ask Sayla to email the invoice and approve the card. In Office, open the invoice and send it from there.",
+      "office": "Invoices, open the invoice, then Send",
+      "flow": "Say: email invoice 2045 to the customer"
+    },
+    "resend_invoice": {
+      "questions": [
+        "How do I resend an invoice?",
+        "How do I send an invoice again?",
+        "The customer lost the invoice, can I resend it?"
+      ],
+      "answer": "Ask Sayla to resend the invoice and approve the card. In Office, open the invoice and choose Send again.",
+      "office": "Invoices, open the invoice, then Send again",
+      "flow": "Say: resend invoice 2045"
+    },
+    "record_payment": {
+      "questions": [
+        "How do I record a payment?",
+        "A customer paid, how do I register the payment?",
+        "Where do I mark an invoice as paid?"
+      ],
+      "answer": "Tell Sayla the amount and the invoice, and approve the card. In Office, open the invoice and record the payment there.",
+      "office": "Invoices, open the invoice, then Record payment",
+      "flow": "Say: record 50,000 paid on invoice 2045"
+    },
+    "open_invoices": {
+      "questions": [
+        "How do I see unpaid invoices?",
+        "Where can I find open or overdue invoices?",
+        "How do I check who still owes us money?"
+      ],
+      "answer": "Ask Sayla which invoices are still open and I read them out. In Office, the Invoices list shows each invoice's status and open amount.",
+      "office": "Invoices",
+      "flow": "Say: which invoices are unpaid?"
+    },
+    "sales_return": {
+      "questions": [
+        "How do I handle a customer return?",
+        "How do I make a sales return or credit note?",
+        "A customer brought goods back, what do I do?"
+      ],
+      "answer": "In Office, open the invoice and choose Credit to make a credit note, or open the order and choose New return (review first). Sayla can list your returns, but can't create one by voice yet.",
+      "office": "Invoices, open the invoice, then Credit; or Orders, open the order, then New return (review first)"
+    },
+    "weekly_sales": {
+      "questions": [
+        "How do I see this week's sales?",
+        "Where can I check how much we sold?",
+        "How do I get a sales total for a period?"
+      ],
+      "answer": "Ask Sayla how much you sold this week, or for any period, and I give the total. In Flow, Sales Perspective shows the daily trend.",
+      "office": "Flow, Sales Perspective",
+      "flow": "Say: how much did we sell this week?"
+    },
+    "till_sales": {
+      "questions": [
+        "How do I see till sales?",
+        "Where are the sales from the cash register?",
+        "How do I check today's shop counter sales?"
+      ],
+      "answer": "Ask Sayla for today's till sales. In Office, go to Till and open the Sales tab.",
+      "office": "Till, then Sales",
+      "flow": "Say: show today's till sales"
+    },
+    "till_shifts": {
+      "questions": [
+        "How do I see till shifts?",
+        "Where do I find the cash count of a shift?",
+        "How do I check who closed the till?"
+      ],
+      "answer": "Ask Sayla to show the till shifts. In Office, go to Till and open the Shifts tab to see each shift and its cash count.",
+      "office": "Till, then Shifts",
+      "flow": "Say: show the till shifts"
+    },
+    "add_product": {
+      "questions": [
+        "How do I add a new product?",
+        "How do I create a product?",
+        "Where do I put a new item in the catalogue?"
+      ],
+      "answer": "Tell Sayla the product name and price, and approve the card. In Office, go to Products and choose New product.",
+      "office": "Products, then New product",
+      "flow": "Say: add product honey 500 grams at 8,000"
+    },
+    "change_price": {
+      "questions": [
+        "How do I change a price?",
+        "How do I update the price of a product?",
+        "Can I make an item cheaper or more expensive?"
+      ],
+      "answer": "Tell Sayla the product and the new price, and approve the card. In Office, open the product, change Price excl. VAT and choose Save changes.",
+      "office": "Products, open the product, Price excl. VAT, then Save changes",
+      "flow": "Say: set the price of honey to 9,000"
+    },
+    "import_price_list": {
+      "questions": [
+        "How do I import a price list?",
+        "Can I upload a spreadsheet of products?",
+        "How do I load many products from Excel at once?"
+      ],
+      "answer": "Attach the spreadsheet and ask Sayla to import it; you check the changes before anything is saved. In Office, go to Imports, New import, Update existing products; in Flow, Product imports lists every run.",
+      "office": "Imports, New import, then Update existing products",
+      "flow": "Say: import this price list, with the file attached"
+    },
+    "check_stock": {
+      "questions": [
+        "How do I check stock?",
+        "Where can I see how much we have in stock?",
+        "How do I find the stock level of a product?"
+      ],
+      "answer": "Ask Sayla how much of a product is in stock. In Office, the Stock page shows levels per product and place.",
+      "office": "Stock",
+      "flow": "Say: how much rice is in stock?"
+    },
+    "adjust_stock": {
+      "questions": [
+        "How do I adjust stock?",
+        "How do I correct a stock level?",
+        "The stock number is wrong, how do I fix the quantity?"
+      ],
+      "answer": "Tell Sayla the product and the right quantity, and approve the card. In Office, open the product and choose Change stock to add or remove a quantity.",
+      "office": "Products, open the product, then Change stock",
+      "flow": "Say: set rice stock to 40"
+    },
+    "below_zero": {
+      "questions": [
+        "How do I find products below zero?",
+        "Where do I see negative stock?",
+        "Which products have minus stock?"
+      ],
+      "answer": "Ask Sayla what is below zero. In Office, Stock, Below zero lists those products, each with a Correct it link.",
+      "office": "Stock, then Below zero",
+      "flow": "Say: what's below zero?"
+    },
+    "stock_count": {
+      "questions": [
+        "How do I do a stocktake?",
+        "How do I count the warehouse?",
+        "Where do I post a stock count?"
+      ],
+      "answer": "Stocktakes are done in Office: Stock, Counts, New count, then Start count, enter what you counted and Post count. Sayla can't run a count by voice yet.",
+      "office": "Stock, Counts, then New count"
+    },
+    "batch_passport": {
+      "questions": [
+        "How do I publish a batch passport?",
+        "How do I share the passport of a harvest batch?",
+        "Where do I make a batch passport public?"
+      ],
+      "answer": "Ask Sayla to publish the passport of the batch and approve the card. In Office, open the batch, choose Edit passport, then Publish.",
+      "office": "Batches, open the batch, Edit passport, then Publish",
+      "flow": "Say: publish the passport for batch 12"
+    },
+    "purchase_order": {
+      "questions": [
+        "How do I make a purchase order?",
+        "How do I order goods from a supplier?",
+        "Where do I receive goods from a supplier?"
+      ],
+      "answer": "Purchase orders are made in Office: Purchases, New purchase order; after Confirm order, use Receive goods, then Book into stock. Sayla can read your purchase orders, but can't create one by voice yet.",
+      "office": "Purchases, then New purchase order"
+    },
+    "supplier_bill": {
+      "questions": [
+        "How do I enter a supplier bill?",
+        "Where do I book a bill from a supplier?",
+        "How do I match a supplier invoice?"
+      ],
+      "answer": "Supplier bills are entered in Office: Supplier bills, New bill, then Post bill. Sayla can read your supplier bills, but can't enter one by voice yet.",
+      "office": "Supplier bills, then New bill"
+    },
+    "pay_supplier": {
+      "questions": [
+        "How do I pay a supplier?",
+        "Where do I record a supplier payment?",
+        "How do I settle what we owe a vendor?"
+      ],
+      "answer": "Supplier payments are recorded in Office: Supplier payments, Record payment, then Review and Record. Sayla can read them, but can't record one by voice yet.",
+      "office": "Supplier payments, then Record payment"
+    },
+    "profit_loss": {
+      "questions": [
+        "How do I see profit and loss?",
+        "Where is the profit report?",
+        "How do I check if we made a profit this month?"
+      ],
+      "answer": "Ask Sayla for the profit and loss of a period. In Office, go to Accounting, Reports, pick Profit and loss and choose Show.",
+      "office": "Accounting, Reports, then Profit and loss",
+      "flow": "Say: what's our profit this month?"
+    },
+    "bank_statements": {
+      "questions": [
+        "How do I see bank statements?",
+        "Where are the bank lines?",
+        "How do I check the bank account transactions?"
+      ],
+      "answer": "Ask Sayla to show the bank statements. In Office, go to Accounting and open Banking.",
+      "office": "Accounting, then Banking",
+      "flow": "Say: show the bank statements"
+    },
+    "invite_colleague": {
+      "questions": [
+        "How do I invite a colleague?",
+        "How do I add someone to the team?",
+        "Can I give a new staff member access?"
+      ],
+      "answer": "Tell Sayla their email address and approve the card; they get an invitation. In Office, go to Invites and choose Invite someone.",
+      "office": "Invites, then Invite someone",
+      "flow": "Say: invite amina@example.com"
+    },
+    "remove_member": {
+      "questions": [
+        "How do I remove a member?",
+        "How do I remove someone from the team?",
+        "How do I take away someone's access?",
+        "A staff member left, how do I delete their account access?"
+      ],
+      "answer": "Tell Sayla who to remove and approve the card. In Office, go to Members and choose Remove.",
+      "office": "Members, then Remove",
+      "flow": "Say: remove Juma from the team"
+    },
+    "scheduled_report": {
+      "questions": [
+        "How do I get a report emailed every week?",
+        "Can I schedule a weekly report?",
+        "How do I set up an automatic sales report?"
+      ],
+      "answer": "Tell Sayla which report and how often, and approve the card. Office's Scheduled reports page and Flow's Scheduled reports scene let you pause or delete them.",
+      "office": "Scheduled reports",
+      "flow": "Say: email me the sales every Monday"
+    },
+    "storefront": {
+      "questions": [
+        "How do I change the storefront design?",
+        "How do I edit the look of the online shop?",
+        "Can I change the colours of my webshop?"
+      ],
+      "answer": "In Flow, open Storefront, choose Redesign my storefront, and publish with Publish the new look. In Office, the Storefront page lists the design revisions to preview, publish or restore.",
+      "office": "Storefront",
+      "flow": "Say: make the shop's buttons green"
+    },
+    "integrations": {
+      "questions": [
+        "Are we integrated with NetSuite?",
+        "How do I connect Odoo or NetSuite?",
+        "Where are the integration settings?"
+      ],
+      "answer": "An admin adds Odoo and NetSuite connections in Office under Integrations. Their checks are verified against the documented contracts, not yet against live systems. Sayla can't see a connection's status by voice, so check that page.",
+      "office": "Integrations, then Connections"
+    },
+    "arrange_flow": {
+      "questions": [
+        "How do I arrange my Flow home?",
+        "Can I reorder or hide the scenes?",
+        "How do I put Stock at the top of my home screen?"
+      ],
+      "answer": "Tell Sayla which scene to move or hide. In Flow, open a scene and choose Remove from Your Flow to hide it; Hidden scenes on the home screen brings it back.",
+      "office": "Flow home, Your Flow",
+      "flow": "Say: move Stock to the top"
+    },
+    "morning_briefing": {
+      "questions": [
+        "How do I see what needs my attention?",
+        "Where is the morning briefing?",
+        "What should I look at first today?"
+      ],
+      "answer": "Ask Sayla what needs your attention. In Flow, Morning Pulse gives the daily briefing and Needs your attention lists what needs action.",
+      "office": "Flow, Morning Pulse or Needs your attention",
+      "flow": "Say: what needs my attention?"
+    },
+    "history": {
+      "questions": [
+        "Where do I find my earlier conversations?",
+        "Can I see what I asked Sayla before?",
+        "How do I look back at past chats?"
+      ],
+      "answer": "Open Conversation history in Flow to read or continue your earlier conversations with Sayla.",
+      "office": "Flow, Conversation history",
+      "flow": "Say: what did I ask yesterday?"
+    },
+    "approve_purchase": {
+      "questions": [
+        "How do I approve a purchase request?",
+        "Where do I approve purchases?",
+        "Can I reject or send back a purchase approval?"
+      ],
+      "answer": "Open Purchase approvals, pick a request under To decide, and choose Approve, Reject or Send back. You can't decide a request you made yourself.",
+      "office": "Purchase approvals, then To decide"
+    }
+  }
+}

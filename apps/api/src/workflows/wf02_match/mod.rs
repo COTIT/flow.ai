@@ -150,7 +150,7 @@ pub async fn scan_pair(
         if let Ok(ts) = NaiveDateTime::parse_from_str(write_date, "%Y-%m-%d %H:%M:%S") {
             last = Some(Cursor {
                 ts: ts.and_utc(),
-                id: *id,
+                id: id.to_string(),
             });
         }
     }

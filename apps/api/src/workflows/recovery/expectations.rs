@@ -29,6 +29,7 @@ pub struct New<'a> {
 pub struct Row {
     pub id: Uuid,
     pub workspace_id: Uuid,
+    pub workflow_key: String,
     pub execution_id: Option<Uuid>,
     pub source_ref: String,
     pub target_kind: String,
@@ -73,8 +74,8 @@ pub async fn find(
 ) -> Result<Option<Row>, AppError> {
     Ok(sqlx::query_as!(
         Row,
-        "SELECT id, workspace_id, execution_id, source_ref, target_kind, target_external_id,
-                due_at, status, checks, last_checked_at
+        "SELECT id, workspace_id, workflow_key, execution_id, source_ref, target_kind,
+                target_external_id, due_at, status, checks, last_checked_at
          FROM exchange_expectations
          WHERE workspace_id = $1
            AND (execution_id = $2 OR incident_id = $3)
@@ -91,8 +92,8 @@ pub async fn find(
 pub async fn due(db: impl PgExecutor<'_>, limit: i64) -> Result<Vec<Row>, AppError> {
     Ok(sqlx::query_as!(
         Row,
-        "SELECT id, workspace_id, execution_id, source_ref, target_kind, target_external_id,
-                due_at, status, checks, last_checked_at
+        "SELECT id, workspace_id, workflow_key, execution_id, source_ref, target_kind,
+                target_external_id, due_at, status, checks, last_checked_at
          FROM exchange_expectations
          WHERE status IN ('pending', 'late') AND due_at <= now() AND checks < 10
          ORDER BY due_at LIMIT $1",
@@ -129,7 +130,9 @@ async fn refs(tx: &mut PgConnection, r: &Row) -> Result<IncidentRefs, AppError> 
         return Ok(IncidentRefs::default());
     };
     let x = sqlx::query!(
-        "SELECT e.approval_request_id, q.pair_id, p.target_connection_id
+        "SELECT e.approval_request_id, q.pair_id,
+                CASE WHEN e.workflow_key = 'wf06_replenish' THEN p.source_connection_id
+                     ELSE p.target_connection_id END AS \"connection_id!\"
          FROM workflow_executions e
          JOIN approval_requests q ON q.workspace_id = e.workspace_id AND q.id = e.approval_request_id
          JOIN integration_pairs p ON p.workspace_id = q.workspace_id AND p.id = q.pair_id
@@ -141,7 +144,7 @@ async fn refs(tx: &mut PgConnection, r: &Row) -> Result<IncidentRefs, AppError> 
     .await?;
     Ok(IncidentRefs {
         pair_id: Some(x.pair_id),
-        connection_id: Some(x.target_connection_id),
+        connection_id: Some(x.connection_id),
         approval_request_id: Some(x.approval_request_id),
         execution_id: Some(e),
     })

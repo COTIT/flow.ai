@@ -166,6 +166,15 @@ impl Client {
     }
 }
 
+/// Odoo ids are integers; an empty cursor id means "from the start".
+fn odoo_id(id: &str) -> Result<i64, ProviderError> {
+    if id.is_empty() {
+        return Ok(0);
+    }
+    id.parse()
+        .map_err(|_| unreadable("cursor id is not numeric"))
+}
+
 impl PurchaseRequestSource for Client {
     async fn list_changed(
         &self,
@@ -174,6 +183,7 @@ impl PurchaseRequestSource for Client {
         limit: u32,
     ) -> Result<Page<SourceRef>, ProviderError> {
         let at = cursor.ts.format(TS).to_string();
+        let after = odoo_id(&cursor.id)?;
         let found = self
             .search_read(
                 "purchase.order",
@@ -182,7 +192,7 @@ impl PurchaseRequestSource for Client {
                         ["company_id", "in", int_ids(company_ids)],
                         ["state", "in", ELIGIBLE],
                         "|", ["write_date", ">", at],
-                        "&", ["write_date", "=", at], ["id", ">", cursor.id]
+                        "&", ["write_date", "=", at], ["id", ">", after]
                     ],
                     "fields": ["write_date"],
                     "order": POLL_ORDER,
@@ -194,7 +204,10 @@ impl PurchaseRequestSource for Client {
         let mut last = None;
         for row in &found {
             let (id, changed_at) = (id_of(row)?, ts(row)?);
-            last = Some(Cursor { ts: changed_at, id });
+            last = Some(Cursor {
+                ts: changed_at,
+                id: id.to_string(),
+            });
             items.push(SourceRef {
                 id: id.to_string(),
                 changed_at,
@@ -210,9 +223,10 @@ impl PurchaseRequestSource for Client {
     async fn list_eligible_ids(
         &self,
         company_id: &str,
-        after_id: i64,
+        after_id: &str,
         limit: u32,
     ) -> Result<Vec<String>, ProviderError> {
+        let after_id = odoo_id(after_id)?;
         let company: i64 = company_id
             .parse()
             .map_err(|_| unreadable("company id is not numeric"))?;

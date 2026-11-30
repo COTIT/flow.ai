@@ -19,6 +19,26 @@ const html = (node: React.ReactNode, voice: Partial<VoiceContextValue> = {}) =>
     </VoiceContext.Provider>
   )
 
+describe("ReviewDetails internal fields", () => {
+  it("never shows the check id a review-case decision sends back", () => {
+    const out = html(
+      <ReviewDetails
+        value={{
+          changes: {
+            decision: "accept",
+            reason: "Supplier sent two extra",
+            snapshot_seen: "0193f6b0-1c2d-7e3f-8a9b-0c1d2e3f4a5b",
+          },
+        }}
+      />
+    )
+    expect(out).toContain("Supplier sent two extra")
+    expect(out).not.toContain("0193f6b0")
+    // changes, decision, reason: no row for the check id
+    expect(out.match(/<dt/g)).toHaveLength(3)
+  })
+})
+
 describe("ReviewDetails links", () => {
   it("keeps Office's record and https links by default", () => {
     expect(html(<ReviewDetails value="/orders/7" />)).toContain(

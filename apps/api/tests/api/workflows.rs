@@ -570,10 +570,22 @@ async fn wf03_incident_detail_category_and_resolve_kinds(pool: PgPool) {
     let (s, b) = get("incidents?category=nope".into()).await;
     assert_eq!(s, StatusCode::UNPROCESSABLE_ENTITY);
     assert!(b["errors"]["category"].is_array());
+    sqlx::query(
+        "UPDATE approval_requests SET snapshot = '{\"source\":{\"name\":\"P00017\"}}'
+         WHERE id = (SELECT approval_request_id FROM workflow_incidents WHERE id = $1::uuid)",
+    )
+    .bind(&inc)
+    .execute(&w.pool)
+    .await
+    .unwrap();
     let (s, b) = get(format!("incidents/{inc}")).await;
     assert_eq!(s, StatusCode::OK, "{b}");
     let d = &b["data"];
     assert_eq!(d["kind"], "exchange_late");
+    assert_eq!(
+        d["title"], "P00017",
+        "the order the incident is about, by name"
+    );
     assert!(
         d["diagnosis"]["sentence"]
             .as_str()
@@ -702,4 +714,35 @@ async fn wf03_other_workspace_refused(pool: PgPool) {
             .await
             .unwrap();
     assert_eq!(open, 1, "nothing changed");
+}
+
+#[sqlx::test]
+async fn wf03_connection_incident_titled_by_connection_label(pool: PgPool) {
+    let w = world(pool).await;
+    let inc: String = sqlx::query_scalar(
+        "INSERT INTO workflow_incidents (workspace_id, kind, subject_ref, status, detail, category)
+         SELECT $1::uuid, 'auth_failure', 'connection:' || c.id, 'open', '{}', 'authorization'
+         FROM integration_connections c WHERE c.workspace_id = $1::uuid AND c.provider = 'odoo'
+         RETURNING id::text",
+    )
+    .bind(&w.ws)
+    .fetch_one(&w.pool)
+    .await
+    .unwrap();
+    let (s, b) = send(
+        &w.app,
+        Method::GET,
+        &w.uri("incidents?status=open"),
+        None,
+        Some(&w.vi),
+    )
+    .await;
+    assert_eq!(s, StatusCode::OK, "{b}");
+    let row = b["data"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|r| r["id"] == inc.as_str())
+        .unwrap();
+    assert_eq!(row["title"], "o", "the connection's own label");
 }

@@ -115,6 +115,11 @@
     "tax_profiles_list",
     "reports_cross_definitions_create",
     "reports_cross_runs_create",
-    "reports_cross_templates_list"
+    "reports_cross_templates_list",
+    "review_cases_list",
+    "workflows_incidents_list",
+    "workflows_matches_list",
+    "workflows_stock_checks_create",
+    "workflows_stock_checks_list"
   ]
 }

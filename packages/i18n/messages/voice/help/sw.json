@@ -1,0 +1,320 @@
+{
+  "restricted": "Jukumu lako haliruhusu hilo. Muombe msimamizi wa akaunti hii akupe ruhusa.",
+  "noTopic": "Sina maelezo ya hilo. Niulize ninachoweza kufanya, au sema unachotaka kifanyike.",
+  "topics": {
+    "create_order": {
+      "questions": [
+        "Ninatengenezaje oda?",
+        "Ninatengenezaje oda mpya ya mteja?",
+        "Ninaongeza wapi oda ya mauzo?",
+        "Naweza kuweka oda kwa sauti?"
+      ],
+      "answer": "Mwambie Sayla mteja na bidhaa, nami nitaandaa oda uidhinishe. Office haina kitufe cha oda mpya; orodha ya Oda inaonyesha oda zote.",
+      "office": "Oda (orodha tu); oda mpya hutoka kwa Sayla, duka au kaunta",
+      "flow": "Sema: oda mpya ya Juma, mifuko kumi ya mchele"
+    },
+    "invoice_order": {
+      "questions": [
+        "Ninageuzaje oda kuwa ankara?",
+        "Ninatoaje ankara ya oda?",
+        "Ninamtoza mteja wapi kwa oda?"
+      ],
+      "answer": "Muombe Sayla atoe ankara ya oda kisha uidhinishe kadi. Katika Office, fungua oda na uchague Tengeneza ankara.",
+      "office": "Oda, fungua oda, kisha Tengeneza ankara",
+      "flow": "Sema: toa ankara ya oda 1042"
+    },
+    "email_invoice": {
+      "questions": [
+        "Ninatumaje ankara kwa barua pepe?",
+        "Ninamtumiaje mteja ankara?",
+        "Naweza kumtumia mteja ankara kwa email?"
+      ],
+      "answer": "Muombe Sayla atume ankara kwa barua pepe kisha uidhinishe kadi. Katika Office, fungua ankara na uitume hapo.",
+      "office": "Ankara, fungua ankara, kisha Tuma",
+      "flow": "Sema: tuma ankara 2045 kwa mteja"
+    },
+    "resend_invoice": {
+      "questions": [
+        "Ninatumaje ankara tena?",
+        "Ninairudishaje ankara kwa mteja mara nyingine?",
+        "Mteja amepoteza ankara, naweza kuituma upya?"
+      ],
+      "answer": "Muombe Sayla atume ankara tena kisha uidhinishe kadi. Katika Office, fungua ankara na uitume upya.",
+      "office": "Ankara, fungua ankara, kisha Tuma tena",
+      "flow": "Sema: tuma tena ankara 2045"
+    },
+    "record_payment": {
+      "questions": [
+        "Ninarekodije malipo?",
+        "Mteja amelipa, ninaandikaje malipo?",
+        "Ninaweka wapi ankara kuwa imelipwa?"
+      ],
+      "answer": "Mwambie Sayla kiasi na ankara, kisha uidhinishe kadi. Katika Office, fungua ankara na urekodi malipo hapo.",
+      "office": "Ankara, fungua ankara, kisha Rekodi malipo",
+      "flow": "Sema: rekodi 50,000 zilizolipwa kwenye ankara 2045"
+    },
+    "open_invoices": {
+      "questions": [
+        "Ninaonaje ankara ambazo hazijalipwa?",
+        "Ninapata wapi ankara zilizo wazi au zilizochelewa?",
+        "Ninajuaje nani bado anadaiwa pesa?"
+      ],
+      "answer": "Muulize Sayla ankara zipi bado ziko wazi nami nitazisoma. Katika Office, orodha ya Ankara inaonyesha hali na kiasi kilichobaki cha kila ankara.",
+      "office": "Ankara",
+      "flow": "Sema: ankara zipi hazijalipwa?"
+    },
+    "sales_return": {
+      "questions": [
+        "Ninashughulikiaje marejesho ya mteja?",
+        "Ninatengenezaje marejesho ya mauzo au noti ya mkopo?",
+        "Mteja amerudisha bidhaa, nifanye nini?"
+      ],
+      "answer": "Katika Office, fungua ankara uchague Toa hati ya mkopo, au fungua oda uchague Rejesho jipya (kagua kwanza). Sayla anaweza kuonyesha marejesho yako, lakini bado hawezi kuyatengeneza kwa sauti.",
+      "office": "Ankara, fungua ankara, kisha Toa hati ya mkopo; au Oda, fungua oda, kisha Rejesho jipya (kagua kwanza)"
+    },
+    "weekly_sales": {
+      "questions": [
+        "Ninaonaje mauzo ya wiki hii?",
+        "Ninaangalia wapi tumeuza kiasi gani?",
+        "Ninapataje jumla ya mauzo ya kipindi?"
+      ],
+      "answer": "Muulize Sayla umeuza kiasi gani wiki hii au kipindi chochote, nami nitakupa jumla. Katika Flow, Sales Perspective inaonyesha mwenendo wa kila siku.",
+      "office": "Flow, Sales Perspective",
+      "flow": "Sema: tumeuza kiasi gani wiki hii?"
+    },
+    "till_sales": {
+      "questions": [
+        "Ninaonaje mauzo ya kaunta?",
+        "Mauzo ya rejista ya pesa yako wapi?",
+        "Ninaangaliaje mauzo ya duka ya leo?"
+      ],
+      "answer": "Muulize Sayla mauzo ya kaunta ya leo. Katika Office, nenda Kaunta kisha fungua Mauzo.",
+      "office": "Kaunta, kisha Mauzo",
+      "flow": "Sema: onyesha mauzo ya kaunta ya leo"
+    },
+    "till_shifts": {
+      "questions": [
+        "Ninaonaje zamu za kaunta?",
+        "Ninapata wapi hesabu ya fedha ya zamu?",
+        "Ninajuaje nani alifunga kaunta?"
+      ],
+      "answer": "Muombe Sayla aonyeshe zamu za kaunta. Katika Office, nenda Kaunta kisha fungua Zamu kuona kila zamu na hesabu yake ya fedha.",
+      "office": "Kaunta, kisha Zamu",
+      "flow": "Sema: onyesha zamu za kaunta"
+    },
+    "add_product": {
+      "questions": [
+        "Ninaongezaje bidhaa mpya?",
+        "Ninasajilije bidhaa?",
+        "Ninaweka wapi bidhaa mpya kwenye orodha?"
+      ],
+      "answer": "Mwambie Sayla jina na bei ya bidhaa, kisha uidhinishe kadi. Katika Office, nenda Bidhaa na uongeze bidhaa mpya.",
+      "office": "Bidhaa, kisha Bidhaa mpya",
+      "flow": "Sema: ongeza bidhaa asali gramu 500 kwa 8,000"
+    },
+    "change_price": {
+      "questions": [
+        "Ninabadilishaje bei?",
+        "Ninasasishaje bei ya bidhaa?",
+        "Naweza kupunguza au kupandisha bei ya bidhaa?"
+      ],
+      "answer": "Mwambie Sayla bidhaa na bei mpya, kisha uidhinishe kadi. Katika Office, fungua bidhaa, badilisha Bei bila VAT na uchague Hifadhi mabadiliko.",
+      "office": "Bidhaa, fungua bidhaa, Bei bila VAT, kisha Hifadhi mabadiliko",
+      "flow": "Sema: weka bei ya asali 9,000"
+    },
+    "import_price_list": {
+      "questions": [
+        "Ninaingizaje orodha ya bei?",
+        "Naweza kupakia jedwali la bidhaa?",
+        "Ninaingizaje bidhaa nyingi kutoka Excel kwa mara moja?"
+      ],
+      "answer": "Ambatisha jedwali na umuombe Sayla aliingize; utakagua mabadiliko kabla chochote hakijahifadhiwa. Katika Office, nenda Uingizaji, Uingizaji mpya, Sasisha bidhaa zilizopo; katika Flow, Uingizaji wa bidhaa unaonyesha kila uingizaji.",
+      "office": "Uingizaji, Uingizaji mpya, kisha Sasisha bidhaa zilizopo",
+      "flow": "Sema: ingiza orodha hii ya bei, faili ikiwa imeambatishwa"
+    },
+    "check_stock": {
+      "questions": [
+        "Ninaangaliaje stoo?",
+        "Ninaona wapi tuna kiasi gani stoo?",
+        "Ninapataje kiwango cha stoo cha bidhaa?"
+      ],
+      "answer": "Muulize Sayla bidhaa fulani iko kiasi gani stoo. Katika Office, ukurasa wa Akiba unaonyesha viwango kwa kila bidhaa na mahali.",
+      "office": "Akiba",
+      "flow": "Sema: mchele uko kiasi gani stoo?"
+    },
+    "adjust_stock": {
+      "questions": [
+        "Ninarekebishaje stoo?",
+        "Ninasahihishaje kiwango cha stoo?",
+        "Idadi ya stoo si sahihi, ninairekebisha vipi?"
+      ],
+      "answer": "Mwambie Sayla bidhaa na idadi sahihi, kisha uidhinishe kadi. Katika Office, fungua bidhaa uchague Badilisha akiba kuongeza au kupunguza idadi.",
+      "office": "Bidhaa, fungua bidhaa, kisha Badilisha akiba",
+      "flow": "Sema: weka stoo ya mchele 40"
+    },
+    "below_zero": {
+      "questions": [
+        "Ninapataje bidhaa zilizo chini ya sifuri?",
+        "Ninaona wapi stoo hasi?",
+        "Bidhaa zipi zina stoo ya kuhasi?"
+      ],
+      "answer": "Muulize Sayla nini kiko chini ya sifuri. Katika Office, Akiba, Chini ya sifuri inaorodhesha bidhaa hizo, kila moja na kiungo cha Rekebisha.",
+      "office": "Akiba, kisha Chini ya sifuri",
+      "flow": "Sema: nini kiko chini ya sifuri?"
+    },
+    "stock_count": {
+      "questions": [
+        "Ninafanyaje kuhesabu stoo?",
+        "Ninahesabuje ghala?",
+        "Ninarekodi wapi hesabu ya stoo?"
+      ],
+      "answer": "Kuhesabu stoo hufanywa katika Office: Akiba, Hesabu, Hesabu mpya, kisha Anza hesabu, weka ulichohesabu na uchague Weka hesabu. Sayla bado hawezi kufanya hesabu kwa sauti.",
+      "office": "Akiba, Hesabu, kisha Hesabu mpya"
+    },
+    "batch_passport": {
+      "questions": [
+        "Ninachapishaje pasipoti ya kundi?",
+        "Ninashirikije pasipoti ya kundi la mavuno?",
+        "Ninaweka wapi pasipoti ya kundi iwe wazi kwa umma?"
+      ],
+      "answer": "Muombe Sayla achapishe pasipoti ya fungu kisha uidhinishe kadi. Katika Office, fungua fungu, chagua Hariri pasipoti, kisha Chapisha.",
+      "office": "Mafungu, fungua fungu, Hariri pasipoti, kisha Chapisha",
+      "flow": "Sema: chapisha pasipoti ya kundi 12"
+    },
+    "purchase_order": {
+      "questions": [
+        "Ninatengenezaje oda ya ununuzi?",
+        "Ninaagizaje bidhaa kutoka kwa msambazaji?",
+        "Ninapokea wapi bidhaa kutoka kwa msambazaji?"
+      ],
+      "answer": "Oda za ununuzi hutengenezwa katika Office: Manunuzi, Oda mpya ya ununuzi; baada ya kuthibitisha, chagua Pokea bidhaa kisha Ingiza kwenye stoo. Sayla anaweza kusoma oda zako za ununuzi, lakini bado hawezi kuzitengeneza kwa sauti.",
+      "office": "Manunuzi, kisha Oda mpya ya ununuzi"
+    },
+    "supplier_bill": {
+      "questions": [
+        "Ninaingizaje bili ya msambazaji?",
+        "Ninarekodi wapi bili kutoka kwa msambazaji?",
+        "Ninalinganishaje ankara ya msambazaji?"
+      ],
+      "answer": "Bili za wasambazaji huingizwa katika Office: Ankara za wasambazaji, Ankara mpya, kisha Rekodi ankara. Sayla anaweza kuzisoma, lakini bado hawezi kuziingiza kwa sauti.",
+      "office": "Ankara za wasambazaji, kisha Ankara mpya"
+    },
+    "pay_supplier": {
+      "questions": [
+        "Ninamlipaje msambazaji?",
+        "Ninarekodi wapi malipo kwa msambazaji?",
+        "Ninalipaje deni tunalodaiwa na muuzaji?"
+      ],
+      "answer": "Malipo kwa wasambazaji hurekodiwa katika Office: Malipo kwa wasambazaji, Rekodi malipo, kisha Kagua na Rekodi. Sayla anaweza kuyasoma, lakini bado hawezi kuyarekodi kwa sauti.",
+      "office": "Malipo kwa wasambazaji, kisha Rekodi malipo"
+    },
+    "profit_loss": {
+      "questions": [
+        "Ninaonaje faida na hasara?",
+        "Ripoti ya faida iko wapi?",
+        "Ninajuaje kama tulipata faida mwezi huu?"
+      ],
+      "answer": "Muulize Sayla faida na hasara ya kipindi. Katika Office, nenda Uhasibu, Ripoti, chagua Faida na hasara.",
+      "office": "Uhasibu, Ripoti, kisha Faida na hasara",
+      "flow": "Sema: faida yetu ni kiasi gani mwezi huu?"
+    },
+    "bank_statements": {
+      "questions": [
+        "Ninaonaje taarifa za benki?",
+        "Mistari ya benki iko wapi?",
+        "Ninaangaliaje miamala ya akaunti ya benki?"
+      ],
+      "answer": "Muombe Sayla aonyeshe taarifa za benki. Katika Office, nenda Uhasibu kisha fungua Benki.",
+      "office": "Uhasibu, kisha Benki",
+      "flow": "Sema: onyesha taarifa za benki"
+    },
+    "invite_colleague": {
+      "questions": [
+        "Ninamwalikaje mwenzangu?",
+        "Ninaongezaje mtu kwenye timu?",
+        "Naweza kumpa mfanyakazi mpya ruhusa ya kuingia?"
+      ],
+      "answer": "Mwambie Sayla barua pepe yake kisha uidhinishe kadi; atapata mwaliko. Katika Office, nenda Mialiko uchague Alika mtu.",
+      "office": "Mialiko, kisha Alika mtu",
+      "flow": "Sema: mwalike amina@example.com"
+    },
+    "remove_member": {
+      "questions": [
+        "Ninamwondoaje mwanachama?",
+        "Ninaondoaje ruhusa ya mtu?",
+        "Mfanyakazi ameondoka, ninafutaje ruhusa yake kwenye akaunti?"
+      ],
+      "answer": "Mwambie Sayla nani aondolewe kisha uidhinishe kadi. Katika Office, nenda Wanachama uchague Ondoa.",
+      "office": "Wanachama, kisha Ondoa",
+      "flow": "Sema: mwondoe Juma kwenye timu"
+    },
+    "scheduled_report": {
+      "questions": [
+        "Ninapataje ripoti kwa barua pepe kila wiki?",
+        "Naweza kupanga ripoti ya kila wiki?",
+        "Ninawekaje ripoti ya mauzo ya kujitokeza yenyewe?"
+      ],
+      "answer": "Mwambie Sayla ripoti ipi na mara ngapi, kisha uidhinishe kadi. Ukurasa wa Ripoti zilizopangwa katika Office na onyesho la Ripoti zilizopangwa katika Flow hukuwezesha kuzisitisha au kuzifuta.",
+      "office": "Ripoti zilizopangwa",
+      "flow": "Sema: nitumie mauzo kila Jumatatu"
+    },
+    "storefront": {
+      "questions": [
+        "Ninabadilishaje muundo wa duka la mtandaoni?",
+        "Ninabadilishaje mwonekano wa duka la mtandaoni?",
+        "Naweza kubadilisha rangi za webshop yangu?"
+      ],
+      "answer": "Katika Flow, fungua Duka la mtandaoni, chagua Sanifu upya duka langu, na uchapishe kwa Chapisha mwonekano mpya. Katika Office, ukurasa wa Duka unaonyesha matoleo ya muundo ya kuangalia, kuchapisha au kurejesha.",
+      "office": "Duka",
+      "flow": "Sema: fanya vitufe vya duka viwe kijani"
+    },
+    "integrations": {
+      "questions": [
+        "Je, tumeunganishwa na NetSuite?",
+        "Ninaunganishaje Odoo au NetSuite?",
+        "Mipangilio ya miunganisho iko wapi?"
+      ],
+      "answer": "Msimamizi huongeza miunganisho ya Odoo na NetSuite katika Office chini ya Miunganisho ya mifumo. Ukaguzi wake umethibitishwa dhidi ya mikataba iliyoandikwa, bado si dhidi ya mifumo halisi. Sayla hawezi kuona hali ya muunganisho kwa sauti, kwa hiyo angalia ukurasa huo.",
+      "office": "Miunganisho ya mifumo"
+    },
+    "arrange_flow": {
+      "questions": [
+        "Ninapangaje skrini ya mwanzo ya Flow?",
+        "Naweza kupanga upya au kuficha maonyesho?",
+        "Ninaweka Stoo juu kabisa ya skrini ya mwanzo vipi?"
+      ],
+      "answer": "Mwambie Sayla onyesho lipi lisogee au lifichwe. Katika Flow, fungua onyesho uchague Ondoa kutoka Your Flow; Maonyesho yaliyofichwa kwenye skrini ya mwanzo huyarudisha.",
+      "office": "Skrini ya mwanzo ya Flow, Your Flow",
+      "flow": "Sema: weka Stoo juu kabisa"
+    },
+    "morning_briefing": {
+      "questions": [
+        "Ninaonaje kinachohitaji umakini wangu?",
+        "Taarifa ya asubuhi iko wapi?",
+        "Niangalie nini kwanza leo?"
+      ],
+      "answer": "Muulize Sayla nini kinahitaji umakini wako. Katika Flow, Morning Pulse inatoa taarifa ya kila siku na Inahitaji umakini wako inaorodhesha yanayohitaji hatua.",
+      "office": "Flow, Morning Pulse au Inahitaji umakini wako",
+      "flow": "Sema: nini kinahitaji umakini wangu?"
+    },
+    "history": {
+      "questions": [
+        "Mazungumzo yangu ya awali yako wapi?",
+        "Naweza kuona nilichomuuliza Sayla awali?",
+        "Ninaangaliaje gumzo za zamani?"
+      ],
+      "answer": "Fungua Historia ya mazungumzo katika Flow kusoma au kuendeleza mazungumzo yako ya awali na Sayla.",
+      "office": "Flow, Historia ya mazungumzo",
+      "flow": "Sema: niliuliza nini jana?"
+    },
+    "approve_purchase": {
+      "questions": [
+        "Ninaidhinishaje ombi la ununuzi?",
+        "Ninaidhinisha wapi manunuzi?",
+        "Naweza kukataa au kurudisha idhini ya ununuzi?"
+      ],
+      "answer": "Fungua Idhini za ununuzi, chagua ombi la kuamua, kisha idhinisha, kataa au rudisha. Huwezi kuamua ombi ulilotoa mwenyewe.",
+      "office": "Idhini za ununuzi"
+    }
+  }
+}
