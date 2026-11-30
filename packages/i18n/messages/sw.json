@@ -329,7 +329,8 @@
       "workflows": {
         "wf01_purchase": "Idhini za ununuzi",
         "wf05_report": "Ripoti za Odoo na NetSuite",
-        "wf02_match": "Ulinganisho wa oda"
+        "wf02_match": "Ulinganisho wa oda",
+        "wf04_stock": "Ukaguzi wa stoku (Odoo dhidi ya NetSuite)"
       },
       "soTemplate": "Kitambulisho cha nje cha oda ya mauzo ya NetSuite",
       "soTemplateMissing": "Weka jinsi oda za mauzo za NetSuite zinavyotaja oda ya Odoo, ukitumia '{source_id}' kwa namba ya oda ya Odoo. Bila hii, ripoti za uwasilishaji haziwezi kufanya kazi.",
@@ -581,6 +582,113 @@
       "notFound": "Kipengee hiki hakikupatikana.",
       "forbidden": "Huna haki ya kufanya hivi.",
       "unknown": "Kuna hitilafu. Jaribu tena."
+    }
+  },
+  "stockChecks": {
+    "title": "Ukaguzi wa stoku",
+    "intro": "Stoku iliyopo kwa kila bidhaa iliyounganishwa na jozi ya maeneo, Odoo kando ya NetSuite. Kusoma tu: hakuna kinachorekebishwa katika mfumo wowote.",
+    "loadError": "Imeshindwa kupakia ukaguzi wa stoku",
+    "retry": "Jaribu tena",
+    "pair": "Jozi",
+    "noPair": "Bado hakuna jozi ya stoku",
+    "noPairHint": "Ongeza jozi yenye mtiririko \"Ukaguzi wa stoku\" chini ya Mipangilio, Miunganisho, kisha unganisha bidhaa na vipimo.",
+    "verifiedNote": "Imekaguliwa dhidi ya mikataba ya Odoo na NetSuite iliyoandikwa; bado haijajaribiwa kwenye mfumo halisi.",
+    "netsuiteNote": "Namba za stoku za NetSuite bado hazijajaribiwa moja kwa moja: kipimo ambacho NetSuite hutumia kwa kila eneo bado hakijulikani.",
+    "actionError": "Haikufanikiwa",
+    "done": {
+      "saved": "Jozi za maeneo zimehifadhiwa",
+      "queued": "Ukaguzi umepangwa. Utaonekana hapa ukimaliza.",
+      "decided": "Uamuzi umehifadhiwa"
+    },
+    "scopesTitle": "Jozi za maeneo",
+    "scopesIntro": "Maeneo gani ya Odoo kwa pamoja yanashikilia stoku ya eneo moja la NetSuite. Maeneo halisi ya Odoo tu ndiyo yanahesabiwa, si maeneo yake madogo.",
+    "scopesEmpty": "Bado hakuna jozi za maeneo",
+    "scopesEmptyHint": "Ongeza moja kuanza kulinganisha stoku.",
+    "scopeLabel": "Jina",
+    "scopeOdoo": "Namba za maeneo ya Odoo (tenganisha kwa koma)",
+    "scopeNetsuite": "Namba ya eneo la NetSuite",
+    "scopeExpected": "Hizi zinapaswa kulingana (onya kukiwa na tofauti)",
+    "scopeRemove": "Ondoa jozi ya maeneo",
+    "scopeAdd": "Ongeza jozi ya maeneo",
+    "scopesSave": "Hifadhi jozi za maeneo",
+    "checkTitle": "Ukaguzi wa mwisho",
+    "runNow": "Kagua sasa",
+    "noChecks": "Bado hakuna ukaguzi",
+    "noChecksHint": "Stoku hukaguliwa kila saa, au sasa kwa kitufe.",
+    "asOf": "Hali ya {when}",
+    "timeZone": "saa za eneo {zone}",
+    "definition": "iliyopo tu",
+    "freshness": "data ya zamani kuliko dakika {minutes} hailinganishwi",
+    "running": "Ukaguzi unaendelea…",
+    "failed": "Ukaguzi wa mwisho umeshindwa",
+    "filter": "Chuja kwa matokeo",
+    "all": "Zote",
+    "noLines": "Hakuna cha kuonyesha",
+    "noLinesHint": "Hakuna jozi ya bidhaa na eneo yenye matokeo haya.",
+    "reasonLabel": "Sababu",
+    "accept": "Imeelezwa",
+    "requestCorrection": "Omba marekebisho",
+    "column": {
+      "odoo": "Iliyopo Odoo",
+      "netsuite": "Iliyopo NetSuite",
+      "diff": "Tofauti"
+    },
+    "result": {
+      "equal": "Sawa",
+      "within_threshold": "Ndani ya kiwango",
+      "discrepancy": "Inatofautiana",
+      "stale": "Data ni ya zamani",
+      "unit_unmapped": "Kipimo hakijaunganishwa",
+      "not_expected_equal": "Imeorodheshwa tu",
+      "unknown": "Nyingine"
+    },
+    "hint": {
+      "within_threshold": "Tofauti iko ndani ya kiwango kinachoruhusiwa.",
+      "stale": "Upande mmoja ulisomwa zamani sana, kwa hiyo haukulinganishwa.",
+      "unit_unmapped": "Kipimo cha Odoo cha bidhaa hakijaunganishwa, kwa hiyo hakikulinganishwa.",
+      "not_expected_equal": "Jozi hii ya maeneo haijawekwa kulingana, kwa hiyo hakuna kesi inayofunguliwa."
+    },
+    "lineReason": {
+      "item_not_found": "Bidhaa ya NetSuite haikupatikana",
+      "permission_denied": "Hakuna ruhusa",
+      "unknown": "Nyingine"
+    },
+    "category": {
+      "transient": "Mfumo ulikuwa na shughuli nyingi. Itajaribiwa tena saa ijayo.",
+      "authorization": "Muunganisho hauna ruhusa ya kusoma stoku. Kagua ruhusa zake.",
+      "data": "Mpangilio si sahihi. Kagua miunganisho.",
+      "conflict": "Data ilibadilika wakati wa kusoma. Kagua tena.",
+      "missing": "Kitu hakikupatikana. Kagua viunganishi.",
+      "unknown_outcome": "Kuna tatizo. Kagua tena.",
+      "unknown": "Kuna tatizo. Kagua tena."
+    },
+    "reason": {
+      "stock_discrepancy": "Stoku inatofautiana",
+      "unknown": "Nyingine"
+    },
+    "decision": {
+      "accept": "Imeelezwa",
+      "request_correction": "Marekebisho yameombwa",
+      "resolve_verified": "Imethibitishwa sawa",
+      "supersede": "Imefungwa: muunganisho umebadilika",
+      "unknown": "Nyingine"
+    },
+    "error": {
+      "scopeInUse": "Jozi hii ya maeneo ina historia ya ukaguzi na haiwezi kuondolewa.",
+      "stale": "Kuna ukaguzi mpya zaidi. Uangalie kabla ya kuamua.",
+      "decided": "Kesi hii tayari imeamuliwa.",
+      "invalid": "Baadhi ya thamani si sahihi. Kagua namba za maeneo na majina.",
+      "notFound": "Kipengee hiki hakikupatikana.",
+      "forbidden": "Huna ruhusa ya kufanya hivi.",
+      "unknown": "Kuna tatizo. Jaribu tena."
+    },
+    "caseStatus": {
+      "open": "Wazi",
+      "awaiting_correction": "Inasubiri marekebisho",
+      "accepted": "Imekubaliwa",
+      "resolved_verified": "Imerekebishwa na kuthibitishwa",
+      "superseded": "Haihusiki tena",
+      "unknown": "Nyingine"
     }
   }
 }
