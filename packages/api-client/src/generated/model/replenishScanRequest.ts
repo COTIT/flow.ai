@@ -6,7 +6,10 @@
  * OpenAPI spec version: 0.1.0
  */
 
-export interface ScanRequest {
-  /** @nullable */
+export interface ReplenishScanRequest {
+  /**
+     * The `wf06_replenish` pair whose Odoo reorder rules are read now.
+     * @nullable
+     */
   pair_id?: string | null;
 }

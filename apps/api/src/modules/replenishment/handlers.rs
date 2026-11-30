@@ -7,7 +7,9 @@ use axum::{
 };
 
 use super::{
-    dto::{AcknowledgeRequest, ListQuery, ProposalSubmitted, ReplenishProposal, ScanRequest},
+    dto::{
+        AcknowledgeRequest, ListQuery, ProposalSubmitted, ReplenishProposal, ReplenishScanRequest,
+    },
     service,
 };
 use crate::{
@@ -54,7 +56,7 @@ pub async fn list(
     post, path = "/workspace/{workspace}/workflows/replenishment/scan", tag = "workflows",
     operation_id = "workflows_replenishment_scan", summary = "Read Odoo reorder rules now",
     params(("workspace" = Uuid, Path, description = "Workspace id")),
-    request_body = ScanRequest,
+    request_body = ReplenishScanRequest,
     responses(
         (status = 202, body = MessageBody, description = "Queued"),
         (status = 403, body = MessageBody, description = "Missing `integration.approve`"),
@@ -66,7 +68,7 @@ pub async fn list(
 pub async fn scan(
     State(state): State<AppState>,
     access: Can<IntegrationApprove>,
-    ValidatedJson(pair): ValidatedJson<ScanRequest>,
+    ValidatedJson(pair): ValidatedJson<ReplenishScanRequest>,
 ) -> Result<(StatusCode, Message), AppError> {
     service::scan(&state, access.workspace_id, pair).await?;
     Ok((StatusCode::ACCEPTED, Message("ok")))

@@ -156,7 +156,11 @@ impl Validate for PairInput {
                 "workflow_key",
                 matches!(
                     k.as_str(),
-                    "wf01_purchase" | "wf05_report" | "wf02_match" | "wf04_stock" | "wf06_replenish"
+                    "wf01_purchase"
+                        | "wf05_report"
+                        | "wf02_match"
+                        | "wf04_stock"
+                        | "wf06_replenish"
                 ),
                 "The selected workflow key is invalid.",
             );

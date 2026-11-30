@@ -93,12 +93,13 @@ pub struct ReplenishProposal {
 }
 
 #[derive(Deserialize, ToSchema)]
-pub struct ScanRequest {
+pub struct ReplenishScanRequest {
+    /// The `wf06_replenish` pair whose Odoo reorder rules are read now.
     #[schema(value_type = Option<Uuid>)]
     pair_id: Option<String>,
 }
 
-impl Validate for ScanRequest {
+impl Validate for ReplenishScanRequest {
     type Valid = Uuid;
 
     fn validate(self, r: &mut Rules) -> Option<Uuid> {
