@@ -542,8 +542,8 @@
     @apply border-border outline-ring/50;
   }
   body {
-    /* Style guide: Poppins with +20 tracking. */
-    @apply bg-background tracking-[0.02em] text-foreground;
+    /* Inter (Sayla deck) at its default tracking. */
+    @apply bg-background text-foreground;
   }
   /* Static, never animated: the glass needs something soft behind it. */
   body.theme-glass {
