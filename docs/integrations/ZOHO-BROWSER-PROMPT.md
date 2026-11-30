@@ -1,6 +1,6 @@
 # Prompt for Claude in the browser: set up a Zoho Inventory test org
 
-Paste everything below the line into Claude in Chrome. It does the setup clicks itself and stops only for sign-in/MFA, money/terms, and for you to paste 2 secrets (client secret, refresh token) into `~/.verzo/live.env`. It ends with a report you forward to the Verzo build session, which fills the non-secret `LIVE_ZOHO_*` values from it. Facts it relies on: `docs/integrations/facts/zoho-inventory.md`; plan: `docs/integrations/PLAN-ZOHO.md`.
+Paste everything below the line into Claude in Chrome. It does the setup clicks itself and stops only for sign-in/MFA, money/terms, and twice for secrets: you paste the client secret (and the client ID next to it) into `~/.verzo/live.env`, then run `~/.verzo/zoho-exchange.sh <data centre>`, which asks for the grant code without echo, exchanges it, and writes `LIVE_ZOHO_REFRESH_TOKEN=` into `live.env` (chmod 600) without printing any secret. It ends with a report you forward to the Verzo build session, which fills the non-secret `LIVE_ZOHO_*` values from it. Facts it relies on: `docs/integrations/facts/zoho-inventory.md`; plan: `docs/integrations/PLAN-ZOHO.md`.
 
 ---
 
@@ -14,8 +14,8 @@ Do everything else without asking. Group hand-overs so I'm interrupted as few ti
 
 ## Hard rules
 1. **No secrets in chat or the report.** Never type, read aloud, screenshot or copy a client secret, grant code, refresh token, access token or password into chat, the report, or any field other than the one Zoho itself asks for.
-   - When the Self Client's **Client Secret** is on screen, stop and tell me: "Paste the Client Secret into `~/.verzo/live.env` after `LIVE_ZOHO_CLIENT_SECRET=`". Wait for my "done".
-   - The **grant code** is valid only minutes and is exchanged for a refresh token on my laptop, not in the browser. When the code is on screen, stop and tell me: "In a terminal on this Mac run `~/.verzo/zoho-exchange.sh <data centre>` now and paste the code when it asks; it writes `LIVE_ZOHO_REFRESH_TOKEN=` into `~/.verzo/live.env`." (If that script does not exist, tell me so and stop; the build session provides it.) Wait for my "done" or "failed", and record only that.
+   - When the Self Client's **Client Secret** is on screen, stop and tell me: "Add two lines to `~/.verzo/live.env`: `LIVE_ZOHO_CLIENT_ID=<the Client ID shown>` and `LIVE_ZOHO_CLIENT_SECRET=<paste the Client Secret>`." You may write the Client ID in chat (it is not a secret). Wait for my "done".
+   - The **grant code** is valid only minutes and is exchanged for a refresh token on my laptop, not in the browser. When the code is on screen, stop and tell me: "In a terminal on this Mac run `~/.verzo/zoho-exchange.sh <dc>` now (`<dc>` = `com`, `eu`, `in`, `com.au` or `ca`, from Part A step 1), paste the code when it asks (it is hidden), and press Enter. It prints `stored LIVE_ZOHO_REFRESH_TOKEN …` on success or `failed: …` with Zoho's error name." If the account's data centre is `jp`, `com.cn` or `sa`, the script refuses it: say so and stop. Wait for my "done" or "failed" and record only that line's non-secret text (`api_domain`, `error`).
    - In the report write only "stored by user" for each secret.
 2. **Choosing options.** Pick the cheapest option that meets the requirements below (the forever-free plan, or the free 14-day trial) and present it to me for the yes/no in one message. Never choose a paid plan.
 3. **Facts only.** Write down the exact menu path and the exact on-screen label for every setting you change or read. If a screen does not match what I describe below, say so and record what you actually saw. Never guess an id, a label, a plan name or a limit.

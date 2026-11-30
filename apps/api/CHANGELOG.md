@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Zoho Inventory provider, ZW1 (migration `20261130140000_zoho_provider`, contracts §12, `docs/api/integrations.md`):
+  - provider `zoho_inventory`: config `data_centre` (`com`, `eu`, `in`, `com.au`, `ca`), `organization_id`, `client_id`, `daily_call_budget` (default 500); one sealed secret `oauth_refresh` (client secret + refresh token as JSON); changing the data centre needs the secret again;
+  - `providers/zoho`: fixed data-centre hosts, Self Client refresh grant with a token cache and one refresh at a time, `GET /inventory/v1/…` with `organization_id`, error map (429 codes 44/45/1070 transient), paging by `has_more_page` with a call cap, exact ids, daily budget check in SQL;
+  - probe keys `auth.token`, `organization.read` (new), `purchase_match.read`; `keys_of` and `probe::run` have explicit Zoho arms (a Zoho row used to fall through to NetSuite's keys);
+  - live smoke tests for gates Z-L2, Z-L3, Z-L8, Z-L9/Z-L10 (`#[ignore]`, `LIVE_ZOHO_*`). Tested against the doc-copied fake only.
+
 - WF-02 PO, receipt and bill matching + X3 review cases, B2.1 (migration `20261130120000_wf02_match`, `docs/api/matching.md`):
   - `review_cases` (one open case per subject and reason) and append-only `review_case_decisions`; `match_tolerances`, `match_runs` (inputs hash), `match_lines`; `workflow_key` += `wf02_match` on the four tables;
   - jobs `wf02_match_scan` (hourly, per pair) and `wf02_match_po`: Odoo triad read (`search_read` only) into the X1 snapshot, every line compared in one SQL statement with tolerances in `numeric`; cases open, verify and supersede themselves;
