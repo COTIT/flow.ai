@@ -524,7 +524,8 @@ mod tests {
         let owners: Vec<&str> = r.steps.iter().map(|s| s.owner_system.as_str()).collect();
         assert_eq!(owners, ["odoo", "flow", "odoo", "odoo", "flow"]);
         assert_eq!(r.steps[0].gate.as_deref(), Some("L11"));
-        assert!(!r.steps[0].gate_passed && !r.gate_blocked());
+        // L11 passed live (README): Odoo reads are checked; nothing here changes data.
+        assert!(r.steps[0].gate_passed && !r.gate_blocked());
     }
 
     #[test]

@@ -102,7 +102,7 @@ pub const LIBRARY: &[Entry] = &[
 ];
 
 /// Live gates whose README row says `passed`. Kept equal to the README by a test.
-pub const PASSED_GATES: &[&str] = &["L1"];
+pub const PASSED_GATES: &[&str] = &["L1", "L11", "L12"];
 
 /// The entry for a library key.
 pub fn find(key: &str) -> Option<&'static Entry> {
@@ -175,6 +175,6 @@ mod tests {
             Some("L13")
         );
         assert_eq!(gate(find("approval").unwrap(), "flow"), None);
-        assert!(passed(None) && passed(Some("L1")) && !passed(Some("L14")));
+        assert!(passed(None) && passed(Some("L11")) && !passed(Some("L14")));
     }
 }

@@ -108,6 +108,10 @@ mod wf02_match;
 mod wf02_schema;
 #[path = "api/wf03_schema.rs"]
 mod wf03_schema;
+#[path = "api/wf04_schema.rs"]
+mod wf04_schema;
+#[path = "api/wf04_stock.rs"]
+mod wf04_stock;
 #[path = "api/wf05_schema.rs"]
 mod wf05_schema;
 #[path = "api/wf07_orchestration.rs"]

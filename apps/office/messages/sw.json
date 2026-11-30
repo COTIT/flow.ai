@@ -92,7 +92,8 @@
     "salesReturns": "Marejesho",
     "supplierBills": "Ankara za wasambazaji",
     "supplierPayments": "Malipo kwa wasambazaji",
-    "purchaseReturns": "Marejesho ya manunuzi"
+    "purchaseReturns": "Marejesho ya manunuzi",
+    "stockChecks": "Ukaguzi wa stoku"
   },
   "pager": {
     "summary": "{from}–{to} kati ya {total}",

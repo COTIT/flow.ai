@@ -547,14 +547,14 @@ describe("reviewed operation coverage", () => {
       )
     )
     expect(operationManifest.map((op) => op.id).sort()).toEqual(ids.sort())
-    expect(operationManifest).toHaveLength(783)
+    expect(operationManifest).toHaveLength(788)
     expect(tools).toHaveLength(460)
     expect(
       operationManifest.filter((op) => op.disposition === "secure_ui")
     ).toHaveLength(15)
     expect(
       operationManifest.filter((op) => op.disposition === "internal")
-    ).toHaveLength(253)
+    ).toHaveLength(258)
     expect(new Set(operationManifest.map((op) => op.id)).size).toBe(ids.length)
     expect(
       operationManifest.every((op) => op.authorization.authority.length > 0)
@@ -661,8 +661,8 @@ describe("reviewed operation coverage", () => {
 
   it("keeps every other ERP route internal: writes, reviews, imports, write-form lookups and privileged Till", () => {
     const rest = erp().filter((op) => !(op.id in erpReads))
-    expect(erp()).toHaveLength(210)
-    expect(rest).toHaveLength(173)
+    expect(erp()).toHaveLength(215)
+    expect(rest).toHaveLength(178)
     for (const op of rest) {
       expect(op.disposition, op.id).toBe("internal")
       expect(

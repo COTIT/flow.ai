@@ -114,6 +114,10 @@ pub async fn create(
     if input.workflow_key == "wf02_match" {
         config.insert("triad_owner".into(), "odoo".into());
     }
+    if input.workflow_key == "wf04_stock" {
+        config.insert("stock_freshness_minutes".into(), 60.into());
+        config.insert("stock_threshold".into(), "0".into());
+    }
     config.extend(input.config.unwrap_or_default());
     let config = check_config(&config, &mut r);
     r.into_result()?;
@@ -187,7 +191,7 @@ pub async fn activate(state: &AppState, ws: Uuid, id: &str) -> Result<PairRow, A
             });
         }
     }
-    // Report (WF-05), matching (WF-02) and WF-07 pairs: WF-01's Odoo approval controls don't apply.
+    // Report (WF-05), matching (WF-02), stock (WF-04) and WF-07 pairs: WF-01's Odoo approval controls don't apply.
     if pair.workflow_key == "wf01_purchase" {
         crate::workflows::wf01_purchase::activation::check(
             &connections::service::ctx(state),

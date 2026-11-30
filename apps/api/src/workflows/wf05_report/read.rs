@@ -111,7 +111,7 @@ fn ns_ts(v: &Value) -> Option<DateTime<Utc>> {
 }
 
 /// A provider id that is safe as one URL path segment (`[0-9A-Za-z_-]`, 1..100).
-fn id_text(v: &Value) -> Option<String> {
+pub(crate) fn id_text(v: &Value) -> Option<String> {
     let s = match v {
         Value::String(s) => s.clone(),
         Value::Number(n) => n.to_string(),
@@ -182,6 +182,7 @@ fn odoo_order(
         parent_ext_id: None,
         item_ref: None,
         uom_ref: None,
+        location_ref: None,
         qty: None,
         currency_ref: iso(names, row),
         amount: dec(&row["amount_untaxed"]),
@@ -271,6 +272,7 @@ pub async fn odoo_deliveries(
             parent_ext_id: m2o(&p["sale_id"]),
             item_ref: None,
             uom_ref: None,
+            location_ref: None,
             qty: None,
             currency_ref: None,
             amount: None,
@@ -372,6 +374,7 @@ async fn ns_record(
         parent_ext_id: body["createdFrom"].get("id").and_then(id_text),
         item_ref: None,
         uom_ref: None,
+        location_ref: None,
         qty: None,
         currency_ref: body["currency"].get("id").and_then(id_text),
         amount: dec(&body["total"]),

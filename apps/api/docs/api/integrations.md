@@ -36,6 +36,9 @@ Any other key is refused with 422 on `config.<key>`.
 |---|---|---|
 | `odoo` | `base_url` (required), `database` (text or null) | `api_key` |
 | `netsuite` | `rest_domain`, `environment` (`production` or `sandbox`), `client_id`, `certificate_id`, `alg` (`ES256`), all required | `private_key` (PEM, up to 4000 chars) |
+| `zoho_inventory` | `data_centre` (`com`, `eu`, `in`, `com.au`, `ca`), `organization_id` (digits, up to 30), `client_id` (Self Client id), all required; `daily_call_budget` (1–100000, default 500) | `oauth_refresh`: JSON text `{"client_secret": "…", "refresh_token": "…"}`, both non-empty, else 422 `The secret must be JSON with client_secret and refresh_token.` |
+
+Zoho hosts are never taken from input: `https://www.zohoapis.<dc>` and `https://accounts.zoho.<dc>` (Canada `https://accounts.zohocloud.ca`). Changing `data_centre` needs the secret again, like `base_url` and `rest_domain`.
 
 Address guard on save:
 - `base_url` must be `https://<host>[:port]` with no user, path, query or fragment. A trailing `/` is dropped.
@@ -61,7 +64,9 @@ The rows are checked in that order; the first match wins.
 - A disconnected connection stays `disconnected` when probed.
 - Other modules write status only through `connections::mark`.
 
-Probe checks per provider: Odoo `purchase_request.list`, `purchase_request.read`, `source_controls.read`; NetSuite `auth.token`, `purchase_order.find_by_external_id`, `purchase_order.create`, `purchase_order.read`. Until the provider adapters land, every live check fails with `This provider is not connected yet.`
+Probe checks per provider: Odoo `purchase_request.list`, `purchase_request.read`, `source_controls.read`; NetSuite `auth.token`, `purchase_order.find_by_external_id`, `purchase_order.create`, `purchase_order.read`; Zoho `auth.token` (refresh grant), `organization.read` (our `organization_id` listed by `GET /organizations` with `currency_code` and `price_precision`; the passing check's detail says `Zoho plan: <plan_name>`), `purchase_match.read` (`GET /purchaseorders`, `/bills`, `/purchasereceives` with `per_page=1`). A Zoho probe costs 4 API calls plus one token refresh when no token is cached.
+
+Zoho adapter (`src/integrations/providers/zoho/`, ZW1, read only): refresh-token grant with a process-wide token cache (dropped 60 s before expiry, one refresh at a time); every call is `GET https://www.zohoapis.<dc>/inventory/v1/<path>?organization_id=…` with `Authorization: Zoho-oauthtoken …`; a 401 refreshes and retries once. Errors map per contracts §12.5 (429 codes 44, 45, 1070 are transient). Paging follows `page_context.has_more_page` with a per-run call cap. Verified only against the doc-copied fake (`providers/zoho/fake.rs`); live gates Z-L1..Z-L16 are open.
 
 `INTEGRATIONS_PROVIDERS=fake` (debug builds only; a release build refuses to start with it) answers every probe from an in-process fake that tests can script.
 

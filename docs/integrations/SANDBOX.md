@@ -38,7 +38,7 @@ JSON-2 ships in Community (`addons/rpc`, [ERP-OPTIONS.md §1](ERP-OPTIONS.md)). 
 1. Images: `odoo:19` (`sha256:c30b26d599d06c2fe9ce5c215725f034ad7636326b4f9ce2469eabb5e59ea1a3`, `odoo --version` = `Odoo Server 19.0-20261123`) and `postgres:18-alpine`. Odoo 19 ran on Postgres 18 without complaint.
 2. `docker network create verzo-odoo`; Postgres `verzo-odoo-db` (volume `verzo-odoo-db`, no host port). The image reads the DB host from env `HOST`/`USER`/`PASSWORD` (default host `db`); `--db_host` on the command line was overridden.
 3. Init: `odoo -d verzo -i purchase,stock,account,sale --without-demo=all --stop-after-init` (Odoo 19 warns that `--without-demo` is now a boolean and assumes True). Auto-installed: `rpc`, `purchase_stock`, `sale_stock`.
-4. Company control, bots, API keys and test data: one `odoo shell -d verzo` script (superuser). Keys via `res.users.apikeys.with_user(bot)._generate(None, name, expiry)`, expiry +89 days, written straight into `~/.verzo/live.env`, never printed. Groups and ids: [facts/odoo-19-ops.md, LIVE probes](facts/odoo-19-ops.md).
+4. Company control, bots, API keys and test data: one `odoo shell -d verzo` script (superuser). Since the L11/L12 gate run it is [sandbox/odoo_seed.py](sandbox/odoo_seed.py): `docker run --rm -i … odoo:19 odoo shell -d verzo --no-http < odoo_seed.py`. It prints one `SEEDJSON:` line holding both keys and the ids; send it to a file and copy the values into `~/.verzo/live.env` without printing it. It spaces confirm, receipt, bill create and bill post ≥ 2 s apart (Q6) and makes orderpoints 1, 2 (same vendor) and 3 (no vendor) for L12. Keys via `res.users.apikeys.with_user(bot)._generate(None, name, expiry)`, expiry +89 days, written straight into `~/.verzo/live.env`, never printed. Groups and ids: [facts/odoo-19-ops.md, LIVE probes](facts/odoo-19-ops.md).
 5. Server: `verzo-odoo` with `-p 127.0.0.1:8069:8069 --db-filter=^verzo$`. `LIVE_ODOO_BASE_URL=http://127.0.0.1:8069`, `LIVE_ODOO_DATABASE=verzo`, `LIVE_OUTBOUND_TRUSTED=127.0.0.1` (the test client refuses loopback otherwise, §4).
 6. A group change made from a separate `odoo shell` was not seen by the running server until `docker restart verzo-odoo`.
 7. Teardown after the run: containers, network, volumes `verzo-odoo-db` / `verzo-odoo-data` and image `odoo:19` removed; `postgres:18-alpine` kept (used by `genesy-dev-pg`).
@@ -109,7 +109,10 @@ Never print or commit these values. Put them in a local file outside the repo an
 | `LIVE_NETSUITE_LOCATION_ID` | optional | sent as `location` when set |
 | `LIVE_NETSUITE_OTHER_CURRENCY_ID` | L6 | currency the vendor is not set up for |
 | `LIVE_OUTBOUND_TRUSTED` | all, optional | comma list of exact hosts the test HTTP client may reach although they are loopback/private (e.g. `127.0.0.1` for a local Odoo). No wildcards (entries with `*` are dropped). Unset = no host trusted, as before. Test code only (`live.rs`); production `Outbound` is unchanged |
-| `LIVE_ODOO_WRITE_API_KEY` | L12 (probe only) | write bot key; no gate test reads it yet |
+| `LIVE_ODOO_API_KEY` (read bot) | L11 | same key as L1; L11 finds its ids by query |
+| `LIVE_ODOO_WRITE_API_KEY` | L12 | write bot key (§1b groups + `stock.group_stock_manager`) |
+| `LIVE_ODOO_ORDERPOINT_IDS` | L12 | two manual orderpoints, same vendor, different products, below min (seed: `1,2`) |
+| `LIVE_ODOO_ORDERPOINT_NO_VENDOR_ID` | L12, optional | orderpoint whose product has no vendor (seed: `3`); asserts the call fails |
 
 Commands (one per gate; `--nocapture` shows the observed blocks). If the local database is behind the latest migrations, the sqlx macros fail to compile; export `SQLX_OFFLINE=true` to build from the committed `.sqlx` cache:
 
@@ -131,7 +134,15 @@ cargo test -p verzo-360-api --lib live_l5 -- --ignored --nocapture
 ```bash
 cargo test -p verzo-360-api --lib live_l6 -- --ignored --nocapture
 ```
-All six:
+```bash
+cargo test -p verzo-360-api --lib live_l11 -- --ignored --nocapture
+```
+```bash
+cargo test -p verzo-360-api --lib live_l12 -- --ignored --nocapture
+```
+L12 writes. It SKIPs unless the host in `LIVE_ODOO_BASE_URL` is listed in `LIVE_OUTBOUND_TRUSTED` (a local sandbox only), and it needs a fresh seed each run (replenish deletes manual orderpoints).
+
+All of them:
 ```bash
 cargo test -p verzo-360-api --lib live_ -- --ignored --nocapture --test-threads=1
 ```
@@ -146,6 +157,8 @@ What each test asserts (documented) and only observes (docs silent):
 | L4 | create succeeds; GET succeeds; `approvalStatus` key present (else **FAIL**, never skip) | `approvalStatus`, `nextApprover`, `supervisorApproval`, `status`, `orderStatus` after REST create |
 | L5 | token + all NetSuite capability reads pass on the role | capability checks; `GET governanceLimits` as non-admin (REST permission-error shape, N6) |
 | L6 | nothing (docs silent) | create with a currency the vendor is not set up for |
+| L11 | every WF-02/04/05/06 Odoo read returns ≥ 1 row for the read bot; Q1 `purchase_method` via `product.product`; Q6 PO `write_date` ≥ receipt `date_done` and bill `create_date`, both after `date_approve`; `'|'` move-line domain = union of both sides | every read, Q6 timestamps, `'|'` counts |
+| L12 | write bot may call `action_replenish`; first call opens exactly one draft RFQ with the product; second orderpoint (same vendor) adds one line to that RFQ, no new RFQ; no-vendor orderpoint fails | responses, RFQ row (`origin`, `create_uid`), lines, orderpoints after, error shape |
 
 **Cleanup.** The adapters have no delete, so tests never delete. Each created PO prints `CLEANUP Lx: purchaseOrder internal id …, external id VERZO-SMOKE-…; delete manually`. If L2's second POST creates a PO, it prints `DUPLICATE CREATED — delete manually` with both ids. Delete them in the NetSuite UI after recording results.
 
@@ -168,6 +181,7 @@ What each test asserts (documented) and only observes (docs silent):
 | 2026-11-30 | self-hosted Odoo 19.0-20261123 CE, db `verzo` (§1b) | `live_l1_odoo_read` | **green** | [facts/odoo-19.md](facts/odoo-19.md) "L1 live run"; UNVERIFIED items 2–5, 8, 10 annotated |
 | 2026-11-30 | same | L11 raw JSON-2 probes (17 models, read bot) | all HTTP 200 | [facts/odoo-19-ops.md](facts/odoo-19-ops.md) "LIVE probes"; R2 #1, #6, R3 #1 annotated |
 | 2026-11-30 | same | L12 raw JSON-2 probes (`action_replenish`, write bot) | 403 until `Inventory / Administrator` added; then 200, draft RFQ, merge adds a line | [facts/odoo-19-ops.md](facts/odoo-19-ops.md); R2 #7 annotated |
+| 2026-11-30 | fresh self-hosted Odoo 19.0-20261123 CE, db `verzo`, seeded by `sandbox/odoo_seed.py` | `live_l1_odoo_read`, `live_l11_odoo_ops_reads`, `live_l12_odoo_action_replenish` | **green** (3 passed) | [facts/odoo-19-ops.md](facts/odoo-19-ops.md) "Gate run L11 / L12" |
 | 2026-11-30 | same | PO double validation | present in CE, enforced | [facts/odoo-19-ops.md](facts/odoo-19-ops.md), [ERP-OPTIONS.md](ERP-OPTIONS.md) |
 
 Added beyond the runbook, because an error named it: `stock.group_stock_manager` (Inventory / Administrator) on the write bot, for L12 (`stock.warehouse.orderpoint` write ACL). Never `purchase.group_purchase_manager`.

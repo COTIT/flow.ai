@@ -397,7 +397,7 @@ Both [DOC] and [DOC20] were read on 2026-11-20 (HTTP 200).
 
 ## UNVERIFIED (Odoo, R2)
 
-1. Live behaviour of everything above. No Custom-plan Odoo 19 instance is available (gate L1). Partly **OBSERVED (live, 2026-11-30, self-hosted CE 19 db `verzo`)**: see "LIVE probes L11 / L12" below. Gate tests L11/L12 are not written.
+1. Live behaviour of everything above. No Custom-plan Odoo 19 instance is available (gate L1). Partly **OBSERVED (live, 2026-11-30, self-hosted CE 19 db `verzo`)**: see "LIVE probes L11 / L12" below. Gate tests L11 and L12 **passed** on 2026-11-30: see "Gate run L11 / L12" at the end.
 2. The technical field name and selection keys of 3-way matching's "Should Be Paid", whether it blocks payment registration, and which edition provides `account_3way_match`. The module is absent from `odoo/odoo` 19.0.
 3. The verbatim wording of the doc pages [DOC-BILLS], [DOC-AUTO], [DOC-HOOKS], [DOC20]. Only summaries were read.
 4. That JSON-2 `context` keys (`warehouse_id`, `location`, `to_date`, `tz`) produce the scoped quantities and tz-grouped results described, when tested live.
@@ -546,7 +546,7 @@ Retrieved 2026-11-21. Same pinned commit (`61d8ae93ae5d`), same `GH/<path>#Lx` s
 
 ## LIVE probes L11 / L12 — OBSERVED (live, 2026-11-30, self-hosted Odoo 19.0-20261123 Community, local db `verzo`)
 
-These are raw JSON-2 probes, not gate tests: `live_l11_odoo_ops_reads` and `live_l12_odoo_action_replenish` are **not written** yet (README gate rows stay open). Each block shows the exact request and response; keys are redacted. Odoo returns datetimes in UTC.
+These are raw JSON-2 probes from the first sandbox. The gate tests `live_l11_odoo_ops_reads` and `live_l12_odoo_action_replenish` came later and passed: see "Gate run L11 / L12" at the end. Each block shows the exact request and response; keys are redacted. Odoo returns datetimes in UTC.
 
 Setup (from [SANDBOX.md §1b](../SANDBOX.md)): `odoo:19` image `sha256:c30b26d599d06c2fe9ce5c215725f034ad7636326b4f9ce2469eabb5e59ea1a3`, `postgres:18-alpine`, apps `purchase stock account sale` (auto-installed: `rpc purchase_stock sale_stock`), `--without-demo`. Company 1 (USD) with `po_double_validation=two_step`, amount 0. Test data was created by an `odoo shell` script as superuser (OdooBot): vendors [8, 9], customer 10, storable products [1, 2, 3] (`is_storable`), RFQ 1 (draft, 2 lines), PO 2 (receipt 1 validated 6/10 with backorder [2], bill 1 posted), quants on location 5, orderpoints 1 (product 3, has a vendor price) and 2 (product 2, no vendor), SO 1 (delivery 3 done, invoice 2 posted).
 
@@ -1582,3 +1582,50 @@ POST /json/2/res.company/search_read  (bot: verzo-read-bot; Authorization: beare
 ]
 ```
 
+
+## Gate run L11 / L12 — VERIFIED (live, 2026-11-30, self-hosted Odoo 19.0-20261123 Community, fresh local db `verzo`)
+
+`live_l1_odoo_read`, `live_l11_odoo_ops_reads` and `live_l12_odoo_action_replenish` ran green together (`test result: ok. 3 passed`). Same image digest as the probes (`sha256:c30b26d5…`), `postgres:18-alpine`, apps `purchase stock account sale`, `--without-demo`. Seed: [SANDBOX.md §1b](../SANDBOX.md) step 4 (`docs/integrations/sandbox/odoo_seed.py`). Bots and groups as in the probe table above. Single company only.
+
+**L11 (read bot):** each read below returned HTTP 200 with ≥ 1 row, fields exactly as the code reads them:
+
+| Workflow | Model: fields (domain) |
+|---|---|
+| WF-02 `wf02_match/read.rs` | `purchase.order`: `name, state, currency_id, write_date, invoice_ids, picking_ids`; `purchase.order.line`: `order_id, display_type, product_id, product_qty, product_uom_id, qty_received, qty_invoiced, price_unit, price_subtotal`; `product.product`: `purchase_method`; `stock.picking`: `name, state, date_done, backorder_id, return_id`; `account.move`: `name, move_type, state, payment_state, currency_id` (`move_type in (in_invoice, in_refund)`); `account.move.line`: `move_id, purchase_line_id, quantity, price_unit, price_subtotal, currency_id, display_type` (`purchase_line_id.order_id = po`); `res.currency`: `name`; change scan `state = purchase, write_date > X` ordered `write_date asc, id asc` |
+| WF-05 `wf05_report/read.rs` | `stock.picking.type`: `id` (`code = outgoing`); `stock.picking`: `name, sale_id, date_done, state, write_date` (done, outgoing, date window); `sale.order`: `name, currency_id, amount_untaxed, date_order, state, write_date`; `purchase.order`: `name, currency_id, amount_untaxed, state, write_date` (`state in (draft, sent)`, `write_date` window) |
+| WF-04 (B2.2 plan §1) | `product.product`: `uom_id`; `stock.warehouse`: `lot_stock_id`; `stock.location`: `usage, warehouse_id`; `stock.quant`: `product_id, location_id, quantity, in_date`; `stock.move.line`: `date, state, is_inventory, product_id, location_id, location_dest_id, quantity` (`'|'` domain, `date desc`) |
+| WF-06 (PLAN WF-06 rows) | `stock.warehouse.orderpoint`: `trigger, product_min_qty, product_max_qty, qty_forecast, qty_to_order, supplier_id, route_id`; `product.supplierinfo`: `partner_id, min_qty, price, currency_id, date_start, date_end, delay` |
+
+- **Q1 VERIFIED:** `product.product` `search_read` `["purchase_method"]` → `[{"id": 1, "purchase_method": "receive"}]`.
+- **Q6 VERIFIED (bill create; receipt by the shell probe above):** the seed ran confirm, receipt, bill create and bill post in separate commits ≥ 2 s apart. Read by the read bot afterwards:
+
+```text
+=== OBSERVED L11: Q6 timestamps ===
+{"bill_create_date": "2026-11-30 04:54:03", "po_date_approve": "2026-11-30 04:53:58",
+ "po_write_date": "2026-11-30 04:54:03", "receipt_date_done": "2026-11-30 04:54:00"}
+```
+
+  PO `write_date` equals the bill's `create_date`, later than confirm and receipt; the bill was posted ≥ 2 s later and did not move it. A read-only test cannot show the receipt bump on its own (the bill bump hides it); the shell probe table above shows it.
+- **`'|'` domain VERIFIED over JSON-2:** `[["state","=","done"],["product_id","=",1],"|",["location_id","in",[5]],["location_dest_id","in",[5]]]` returned 3 rows (receipt Vendors→WH/Stock, inventory adjustment→WH/Stock, delivery WH/Stock→Customers). Counts: `src_in_L` 1, `dest_in_L` 2, `both` 0, `or` 3 = union, so `'|'` is applied as OR (an AND or a dropped operator would give 0 or 1).
+
+**L12 (write bot, `stock.group_stock_manager` included):** orderpoints 1 (product 2) and 2 (product 3), both `trigger: manual`, route Buy, same vendor through `product.supplierinfo` (`supplier_id` on the orderpoint is `false`).
+
+```text
+=== OBSERVED L12: action_replenish [1] ===   (HTTP 200)
+{"type": "ir.actions.client", "tag": "display_notification",
+ "params": {"title": "The following replenishment order has been generated",
+            "links": [{"label": "P00003", "url": "/odoo/action-purchase.action_rfq_form/3"}], "message": "%s",
+            "next": {"type": "ir.actions.act_window_close"}, "sticky": false}}
+purchase.order 3: state "draft", origin "OP/00001", partner [8, "Verzo Vendor A"], create_uid [1, "OdooBot"]
+=== OBSERVED L12: action_replenish [2] ===   (HTTP 200, same notification, same P00003)
+RFQ 3 lines after merge: [{product [2], product_qty 17.0}, {product [3], product_qty 16.0}]
+orderpoints [1, 2] after replenish: []   (manual orderpoints created by OdooBot are deleted)
+=== OBSERVED L12: action_replenish [3] (no vendor) ===
+{"class": "transient", "code": "odoo.exceptions.RedirectWarning", "http_status": 500,
+ "detail": "Odoo is unavailable (HTTP 500). It will be tried again."}
+```
+
+- No new draft RFQ on the second call; the merge adds one line.
+- The response names the RFQ (`params.links[0].label`, id in the URL); no RFQ id field.
+- The no-vendor error is a config error that will not clear by retrying, yet the adapter classes it `transient` ("It will be tried again"). Reported to the parent; adapter unchanged.
+- L12 is not re-runnable on the same data: the manual orderpoints are gone after the run. Re-seed first.

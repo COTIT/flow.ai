@@ -925,3 +925,228 @@ async fn mapping_routes_refuse_other_workspace_pair(pool: PgPool) {
     .await;
     assert_eq!(s, StatusCode::NOT_FOUND);
 }
+
+// ---------- Zoho Inventory (contracts §12) ----------
+
+const ZOHO_SECRET: &str = "zoho-client-SECRET-123";
+const ZOHO_REFRESH: &str = "1000.refresh-TOKEN-456";
+
+fn zoho_blob() -> String {
+    json!({"client_secret": ZOHO_SECRET, "refresh_token": ZOHO_REFRESH}).to_string()
+}
+
+fn zoho(label: &str) -> Value {
+    json!({
+        "provider": "zoho_inventory", "label": label,
+        "config": {"data_centre": "eu", "organization_id": "10229182", "client_id": "1000.SELF"},
+        "secrets": {"oauth_refresh": zoho_blob()},
+    })
+}
+
+impl World {
+    async fn zoho(&self, label: &str) -> String {
+        let (s, b) = self.post("/connections", zoho(label)).await;
+        assert_eq!(s, StatusCode::CREATED, "{b}");
+        b["data"]["connection_id"].as_str().unwrap().to_owned()
+    }
+}
+
+#[sqlx::test]
+async fn zoho_connection_create_masks_secret_and_normalizes_config(pool: PgPool) {
+    let w = world(pool).await;
+    let id = w.zoho("Zoho").await;
+    let (s, b) = w.get(&format!("/connections/{id}")).await;
+    assert_eq!(s, StatusCode::OK, "{b}");
+    let c = &b["data"];
+    assert_eq!(c["provider"], "zoho_inventory");
+    assert_eq!(c["secrets"], json!({"oauth_refresh": "********"}));
+    assert_eq!(
+        c["config"],
+        json!({"data_centre": "eu", "organization_id": "10229182", "client_id": "1000.SELF",
+               "daily_call_budget": 500})
+    );
+    let body = b.to_string();
+    assert!(
+        !body.contains(ZOHO_SECRET) && !body.contains(ZOHO_REFRESH),
+        "{body}"
+    );
+    let sealed: Vec<u8> =
+        sqlx::query_scalar("SELECT sealed FROM integration_secrets WHERE name = 'oauth_refresh'")
+            .fetch_one(&w.pool)
+            .await
+            .unwrap();
+    assert!(
+        !sealed
+            .windows(ZOHO_REFRESH.len())
+            .any(|x| x == ZOHO_REFRESH.as_bytes())
+    );
+}
+
+#[sqlx::test]
+async fn zoho_config_accepts_supported_dc_and_digit_org_id(pool: PgPool) {
+    let w = world(pool).await;
+    for (i, dc) in ["com", "eu", "in", "com.au", "ca"].iter().enumerate() {
+        let mut body = zoho(&format!("Z{i}"));
+        body["config"]["data_centre"] = json!(dc);
+        body["config"]["daily_call_budget"] = json!(1000);
+        let (s, b) = w.post("/connections", body).await;
+        assert_eq!(s, StatusCode::CREATED, "{dc}: {b}");
+    }
+}
+
+#[sqlx::test]
+async fn zoho_config_refuses_jp_cn_sa_and_unknown_keys(pool: PgPool) {
+    let w = world(pool).await;
+    for dc in ["jp", "com.cn", "sa", "zoho.com", ""] {
+        let mut body = zoho("Z");
+        body["config"]["data_centre"] = json!(dc);
+        let (s, b) = w.post("/connections", body).await;
+        assert_eq!(s, StatusCode::UNPROCESSABLE_ENTITY, "{dc}");
+        assert!(b["errors"]["config.data_centre"].is_array(), "{dc}: {b}");
+    }
+    let mut body = zoho("Z");
+    body["config"]["organization_id"] = json!("10229182x");
+    body["config"]["client_id"] = json!(42);
+    body["config"]["daily_call_budget"] = json!(0);
+    body["config"]["base_url"] = json!("https://www.zohoapis.com");
+    let (s, b) = w.post("/connections", body).await;
+    assert_eq!(s, StatusCode::UNPROCESSABLE_ENTITY);
+    let e = &b["errors"];
+    for key in [
+        "config.organization_id",
+        "config.client_id",
+        "config.daily_call_budget",
+        "config.base_url",
+    ] {
+        assert!(e[key].is_array(), "{key}: {b}");
+    }
+    let mut body = zoho("Z");
+    body["config"]["organization_id"] = json!("1".repeat(31));
+    body["config"]["daily_call_budget"] = json!(100_001);
+    let (_, b) = w.post("/connections", body).await;
+    assert!(b["errors"]["config.organization_id"].is_array(), "{b}");
+    assert!(b["errors"]["config.daily_call_budget"].is_array(), "{b}");
+}
+
+#[sqlx::test]
+async fn zoho_secret_must_be_json_with_both_fields(pool: PgPool) {
+    let w = world(pool).await;
+    for bad in [
+        json!("just-a-token"),
+        json!(json!({"client_secret": ZOHO_SECRET}).to_string()),
+        json!(json!({"client_secret": "", "refresh_token": ZOHO_REFRESH}).to_string()),
+        json!(json!({"client_secret": 1, "refresh_token": ZOHO_REFRESH}).to_string()),
+    ] {
+        let mut body = zoho("Z");
+        body["secrets"] = json!({"oauth_refresh": bad});
+        let (s, b) = w.post("/connections", body).await;
+        assert_eq!(s, StatusCode::UNPROCESSABLE_ENTITY, "{bad}");
+        assert_eq!(
+            b["errors"]["secrets.oauth_refresh"][0],
+            "The secret must be JSON with client_secret and refresh_token.",
+            "{bad}"
+        );
+    }
+    // Another provider's secret name is refused.
+    let mut body = zoho("Z");
+    body["secrets"] = json!({"api_key": SECRET});
+    let (s, b) = w.post("/connections", body).await;
+    assert_eq!(s, StatusCode::UNPROCESSABLE_ENTITY);
+    assert!(b["errors"]["secrets.api_key"].is_array(), "{b}");
+}
+
+#[sqlx::test]
+async fn zoho_data_centre_change_needs_the_secret_again(pool: PgPool) {
+    let w = world(pool).await;
+    let id = w.zoho("Z").await;
+    let path = format!("/connections/{id}");
+    let (s, _) = w
+        .post(&path, json!({"config": {"daily_call_budget": 800}}))
+        .await;
+    assert_eq!(s, StatusCode::OK);
+    let (s, b) = w
+        .post(&path, json!({"config": {"data_centre": "com"}}))
+        .await;
+    assert_eq!(s, StatusCode::UNPROCESSABLE_ENTITY);
+    assert!(b["errors"]["secrets.oauth_refresh"].is_array(), "{b}");
+    let (s, b) = w
+        .post(
+            &path,
+            json!({"config": {"data_centre": "com"}, "secrets": {"oauth_refresh": zoho_blob()}}),
+        )
+        .await;
+    assert_eq!(s, StatusCode::OK, "{b}");
+}
+
+#[sqlx::test]
+async fn zoho_probe_in_fake_mode_lists_zoho_keys(pool: PgPool) {
+    let w = world(pool).await;
+    let id = w.zoho("Z").await;
+    let (s, b) = w.post(&format!("/connections/{id}/test"), json!({})).await;
+    assert_eq!(s, StatusCode::OK, "{b}");
+    let keys: Vec<&str> = b["data"]["last_probe"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|c| c["key"].as_str().unwrap())
+        .collect();
+    assert_eq!(
+        keys,
+        ["auth.token", "organization.read", "purchase_match.read"]
+    );
+    assert_eq!(b["data"]["status"], "active");
+}
+
+#[sqlx::test]
+async fn zoho_live_probe_without_secret_is_auth_without_network(pool: PgPool) {
+    let st = state(pool.clone(), Mailer::capture().0);
+    let app = build_app(st.clone());
+    let (owner, ws) = signup(&app, "ada@example.com", "acme").await;
+    let base = format!("/v1/workspace/{ws}/integrations/connections");
+    let mut body = zoho("Z");
+    body["secrets"] = json!({});
+    let (s, b) = send(&app, Method::POST, &base, Some(body), Some(&owner)).await;
+    assert_eq!(s, StatusCode::CREATED, "{b}");
+    let id = b["data"]["connection_id"].as_str().unwrap().to_owned();
+    let (s, b) = send(
+        &app,
+        Method::POST,
+        &format!("{base}/{id}/test"),
+        None,
+        Some(&owner),
+    )
+    .await;
+    assert_eq!(s, StatusCode::OK, "{b}");
+    let checks = b["data"]["last_probe"].as_array().unwrap();
+    assert_eq!(checks.len(), 3, "{b}");
+    assert!(
+        checks
+            .iter()
+            .all(|c| c["ok"] == false && c["error_class"] == "auth"),
+        "{b}"
+    );
+    assert_eq!(b["data"]["status"], "unauthorized");
+}
+
+#[sqlx::test]
+async fn zoho_connection_routes_refuse_other_workspace(pool: PgPool) {
+    let w = world(pool).await;
+    let id = w.zoho("Z").await;
+    let (bob, bob_ws) = signup(&w.app, "bob@example.com", "bobco").await;
+    for (method, path) in [
+        (Method::GET, format!("/connections/{id}")),
+        (Method::POST, format!("/connections/{id}")),
+        (Method::POST, format!("/connections/{id}/test")),
+        (Method::POST, format!("/connections/{id}/disconnect")),
+    ] {
+        let (s, _) = send(
+            &w.app,
+            method.clone(),
+            &format!("/v1/workspace/{bob_ws}/integrations{path}"),
+            Some(json!({})),
+            Some(&bob),
+        )
+        .await;
+        assert_eq!(s, StatusCode::NOT_FOUND, "{method} {path}");
+    }
+}
