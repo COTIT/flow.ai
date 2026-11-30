@@ -33,16 +33,14 @@ pub async fn run(ctx: &Ctx, job: &Claimed) -> Result<Step, AppError> {
 /// One full pass, one transaction per page of ids.
 pub async fn scan_pair(db: &PgPool, pair: &PairCtx, client: &SourceClient) -> Result<(), AppError> {
     for company in companies(db, pair.ws, pair.id).await? {
-        let mut after = 0_i64;
+        let mut after = String::new();
         loop {
             let ids = client
-                .list_eligible_ids(&company, after, PAGE)
+                .list_eligible_ids(&company, &after, PAGE)
                 .await
                 .map_err(provider)?;
-            if ids.is_empty() {
-                break;
-            }
-            after = client.next_after(after, &ids);
+            let Some(last) = ids.last() else { break };
+            after = last.clone();
             let (found, _) = client.read(&ids).await.map_err(provider)?;
             let mut tx = db.begin().await?;
             for r in &found {

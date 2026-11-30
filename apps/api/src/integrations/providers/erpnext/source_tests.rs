@@ -21,7 +21,7 @@ fn draft(name: &str, modified: &str) -> Value {
 fn at(s: &str) -> Cursor {
     Cursor {
         ts: Utc.from_utc_datetime(&NaiveDateTime::parse_from_str(s, "%Y-%m-%d %H:%M:%S").unwrap()),
-        id: 0,
+        id: String::new(),
     }
 }
 
@@ -47,7 +47,7 @@ async fn wf01_erpnext_source_lists_draft_pos_since_cursor() {
     let ids: Vec<&str> = page.items.iter().map(|i| i.id.as_str()).collect();
     assert_eq!(ids, ["PO-2", "PO-3"]);
     let next = page.next.expect("full page has a next cursor");
-    assert_eq!(next.id, 0);
+    assert_eq!(next.id, "");
     let q = &fake::calls(&z)[0].query;
     assert_eq!(q["order_by"], "modified asc, name asc");
     let filters: Value = serde_json::from_str(&q["filters"]).unwrap();
@@ -79,21 +79,28 @@ async fn wf01_erpnext_source_reprocessing_same_modified_is_idempotent() {
 }
 
 #[tokio::test]
-async fn wf01_erpnext_source_full_scan_offset_terminates() {
+async fn wf01_erpnext_source_full_scan_pages_by_name() {
     let docs = (1..=5)
         .map(|i| draft(&format!("PO-{i}"), "2026-11-30 10:00:00"))
         .collect();
     let (base, z) = with_drafts(docs).await;
     let c = fake::client(&base);
-    let first = c.list_eligible_ids(COMPANY, 0, 3).await.unwrap();
-    let second = c.list_eligible_ids(COMPANY, 3, 3).await.unwrap();
+    let first = c.list_eligible_ids(COMPANY, "", 3).await.unwrap();
+    let second = c.list_eligible_ids(COMPANY, "PO-3", 3).await.unwrap();
     assert_eq!(first, ["PO-1", "PO-2", "PO-3"]);
     assert_eq!(second, ["PO-4", "PO-5"]);
-    let starts: Vec<String> = fake::calls(&z)
+    let filters: Vec<String> = fake::calls(&z)
         .iter()
-        .map(|s| s.query["limit_start"].clone())
+        .map(|s| s.query["filters"].clone())
         .collect();
-    assert_eq!(starts, ["0", "3"]);
+    assert_eq!(
+        filters[0],
+        r#"[["company","=","Acme Ltd"],["docstatus","=",0]]"#
+    );
+    assert_eq!(
+        filters[1],
+        r#"[["company","=","Acme Ltd"],["docstatus","=",0],["name",">","PO-3"]]"#
+    );
 }
 
 #[tokio::test]

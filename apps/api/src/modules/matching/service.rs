@@ -197,7 +197,18 @@ fn case(r: CaseRow) -> ReviewCase {
         decisions,
         created_at: r.created_at,
         updated_at: r.updated_at,
+        title: r.title,
     }
+}
+
+/// GET one review case; 404 for an unknown, malformed or foreign id.
+pub async fn case_one(state: &AppState, ws: Uuid, id: &str) -> Result<ReviewCase, AppError> {
+    let id = parse(id)?;
+    repo::cases(&state.db, ws, Some(id), None, None, 1, 0)
+        .await?
+        .pop()
+        .map(case)
+        .ok_or(AppError::NotFound)
 }
 
 /// GET review cases.
@@ -259,6 +270,10 @@ async fn source_now(
             // WF-02 pairs refuse an ERPNext source until EW3 adds its triad read.
             Ok(SourceClient::ErpNext(_)) => {
                 return Err(ReadError::Provider(unreadable("ERPNext purchase order")));
+            }
+            // WF-02 pairs are Odoo-only until N4.
+            Ok(SourceClient::Office(_)) => {
+                return Err(ReadError::Provider(unreadable("connection")));
             }
             Err(e) => return Err(ReadError::Provider(e)),
         };

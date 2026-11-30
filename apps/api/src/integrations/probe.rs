@@ -6,7 +6,7 @@ use chrono::{DateTime, Duration, Utc};
 use crate::integrations::{
     capability::{CapabilityCheck, ConnectionProbe, ErrorClass, ProviderError, keys_of},
     connections::repo::ConnectionRow,
-    providers::{ConnCtx, Mode, SinkClient, SourceClient, erpnext, zoho},
+    providers::{ConnCtx, Mode, SinkClient, SourceClient, erpnext, office, zoho},
 };
 
 /// Days before expiry a connection turns `degraded`.
@@ -30,6 +30,10 @@ pub async fn run(ctx: &ConnCtx, row: &ConnectionRow) -> Vec<CapabilityCheck> {
             Ok(c) => Ok(c.test().await),
             Err(e) => Err(e),
         },
+        // In-process in every mode: the workspace's own tables.
+        ("office", _) => Ok(office::Client::new(ctx.db.clone(), row.workspace_id)
+            .test()
+            .await),
         _ => match SinkClient::for_connection(ctx, row) {
             Ok(c) => Ok(c.test().await),
             Err(e) => Err(e),

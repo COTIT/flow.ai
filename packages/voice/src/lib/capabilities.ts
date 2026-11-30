@@ -6,7 +6,13 @@
  * overdue invoice filter.
  */
 export type CapabilityModule =
-  "invoices" | "orders" | "products" | "stock" | "till" | "settings"
+  | "invoices"
+  | "orders"
+  | "products"
+  | "stock"
+  | "till"
+  | "settings"
+  | "integrations"
 
 export type Capability = {
   id: string
@@ -91,6 +97,25 @@ export const CAPABILITIES: Capability[] = [
     after: ["users_list"],
   },
   { id: "team_members", ops: ["users_list"], module: "settings", priority: 3 },
+  // Odoo and NetSuite checks (WF-02..04): only members with integration.view hear these.
+  {
+    id: "review_differences",
+    ops: ["review_cases_list"],
+    module: "integrations",
+    priority: 3,
+  },
+  {
+    id: "sync_problems",
+    ops: ["workflows_incidents_list"],
+    module: "integrations",
+    priority: 3,
+  },
+  {
+    id: "stock_differences",
+    ops: ["workflows_stock_checks_list"],
+    module: "integrations",
+    priority: 3,
+  },
 ]
 
 /** A curated entry the catalog can run, with the rights its operations need. */
@@ -235,7 +260,11 @@ export const FLOW_CAPABILITIES: FlowCapability[] = [
     write: false,
     entry: { prompt: true },
     scenes: ["sales"],
-    after: ["products_top_sellers", "orders_sales_summary", "orders_sales_daily"],
+    after: [
+      "products_top_sellers",
+      "orders_sales_summary",
+      "orders_sales_daily",
+    ],
   },
   {
     id: "sales_trend_followup",
@@ -268,6 +297,44 @@ export const FLOW_CAPABILITIES: FlowCapability[] = [
     scenes: ["home", "pulse", "stock", "noticed"],
     attention: "orders.open",
     after: [...STOCK_DONE, "orders_create"],
+  },
+  // Odoo and NetSuite checks (WF-02..04): read by voice, decided on a review card.
+  {
+    id: "review_differences",
+    group: "understand",
+    ops: ["review_cases_list"],
+    rights: ["integration.view"],
+    write: false,
+    entry: { prompt: true },
+    scenes: ["noticed"],
+  },
+  {
+    id: "sync_problems",
+    group: "understand",
+    ops: ["workflows_incidents_list"],
+    rights: ["integration.view"],
+    write: false,
+    entry: { prompt: true },
+    scenes: ["noticed"],
+  },
+  {
+    id: "stock_differences",
+    group: "understand",
+    ops: ["workflows_stock_checks_list"],
+    rights: ["integration.view"],
+    write: false,
+    entry: { prompt: true },
+    scenes: ["stock"],
+  },
+  {
+    id: "decide_difference",
+    group: "operate",
+    ops: ["review_cases_decide"],
+    rights: ["integration.reconcile"],
+    write: true,
+    entry: { prompt: true },
+    scenes: [],
+    after: ["review_cases_list", "review_cases_get"],
   },
   {
     id: "adjust_stock",

@@ -23,6 +23,11 @@ export interface ReviewCase {
   reason: string;
   status: string;
   subject_ref: string;
+  /**
+     * What the case is about in words: `P00042 · Honey 500g` (WF-02) or `Main WH · Honey` (WF-04).
+     * @nullable
+     */
+  title: string | null;
   updated_at: string;
   workflow_key: string;
 }

@@ -85,6 +85,14 @@ pub const WF05_REPORT_RUN: &str = "wf05_report_run";
 pub const WF02_MATCH_SCAN: &str = "wf02_match_scan";
 /// WF-02: read and compare one PO; dedupe `<pair>:<po_ref>`, concurrency `wf02:<pair>`.
 pub const WF02_MATCH_PO: &str = "wf02_match_po";
+/// WF-04: hourly stock check; system run fans out per active pair (`{"pair_id"}`), §11.5.
+pub const WF04_STOCK_CHECK: &str = "wf04_stock_check";
+/// WF-06: hourly scan; system run fans out per active pair (`{"pair_id"}`), §11.5.
+pub const WF06_SCAN: &str = "wf06_scan";
+/// WF-06: one `action_replenish` execution (W1); dedupe = execution id.
+pub const WF06_EXECUTE: &str = "wf06_execute";
+/// WF-06: read-only reconcile of an ambiguous replenish; dedupe `wf06_reconcile:<execution>`.
+pub const WF06_RECONCILE: &str = "wf06_reconcile";
 
 /// Every kind this build can run; the claim never takes another.
 pub const KINDS: &[&str] = &[
@@ -116,13 +124,17 @@ pub const KINDS: &[&str] = &[
     WF05_REPORT_RUN,
     WF02_MATCH_SCAN,
     WF02_MATCH_PO,
+    WF04_STOCK_CHECK,
+    WF06_SCAN,
+    WF06_EXECUTE,
+    WF06_RECONCILE,
 ];
 
 /// One sweep chunk outside the rail (tests, load tests): see `stock::repo::seed_chunk`.
 pub use crate::modules::stock::repo::seed_chunk;
 
 /// Recurring jobs.
-pub static SCHEDULES: [Schedule; 14] = [
+pub static SCHEDULES: [Schedule; 16] = [
     Schedule {
         name: WF01_TICK,
         kind: WF01_TICK,
@@ -191,6 +203,16 @@ pub static SCHEDULES: [Schedule; 14] = [
     Schedule {
         name: WF02_MATCH_SCAN,
         kind: WF02_MATCH_SCAN,
+        every: Every::Minutes(60),
+    },
+    Schedule {
+        name: WF04_STOCK_CHECK,
+        kind: WF04_STOCK_CHECK,
+        every: Every::Minutes(60),
+    },
+    Schedule {
+        name: WF06_SCAN,
+        kind: WF06_SCAN,
         every: Every::Minutes(60),
     },
 ];
@@ -275,6 +297,12 @@ pub async fn dispatch(ctx: &Ctx, job: Claimed) -> Result<Step, AppError> {
         WF05_REPORT_RUN => return crate::workflows::wf05_report::run(ctx, &job).await,
         WF02_MATCH_SCAN => return crate::workflows::wf02_match::scan(ctx, &job).await,
         WF02_MATCH_PO => return crate::workflows::wf02_match::match_po(ctx, &job).await,
+        WF04_STOCK_CHECK => return crate::workflows::wf04_stock::run(ctx, &job).await,
+        WF06_SCAN => return crate::workflows::wf06_replenish::scan(ctx, &job).await,
+        WF06_EXECUTE => return crate::workflows::wf06_replenish::execute::run(ctx, &job).await,
+        WF06_RECONCILE => {
+            return crate::workflows::wf06_replenish::execute::run_reconcile(ctx, &job).await;
+        }
         // The claim only takes `KINDS`, so this means a kind was listed without an arm.
         other => {
             return Err(AppError::Internal(format!(

@@ -211,7 +211,7 @@ async fn live_l1_odoo_read() {
 
     let epoch = Cursor {
         ts: chrono::DateTime::UNIX_EPOCH,
-        id: 0,
+        id: String::new(),
     };
     let page = client
         .list_changed(std::slice::from_ref(&company), &epoch, 5)
@@ -230,7 +230,7 @@ async fn live_l1_odoo_read() {
     );
 
     let ids = client
-        .list_eligible_ids(&company, 0, 5)
+        .list_eligible_ids(&company, "", 5)
         .await
         .expect("L1 list_eligible_ids");
     observe(

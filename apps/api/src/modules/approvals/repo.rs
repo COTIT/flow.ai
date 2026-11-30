@@ -217,6 +217,7 @@ pub async fn insert_execution(
 /// Latest-revision facts for resubmit.
 pub struct ResubmitFacts {
     pub status: String,
+    pub workflow_key: String,
     pub requester_user_id: Option<Uuid>,
     pub is_latest: bool,
 }
@@ -228,7 +229,7 @@ pub async fn resubmit_facts(
 ) -> Result<Option<ResubmitFacts>, sqlx::Error> {
     sqlx::query_as!(
         ResubmitFacts,
-        r#"SELECT r.status, r.requester_user_id,
+        r#"SELECT r.status, r.workflow_key, r.requester_user_id,
                   NOT EXISTS (SELECT 1 FROM approval_requests n
                               WHERE n.workspace_id = r.workspace_id AND n.workflow_key = r.workflow_key
                                 AND n.subject_ref = r.subject_ref AND n.revision > r.revision) AS "is_latest!"

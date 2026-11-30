@@ -453,9 +453,101 @@ function documentView(operationId: string, data: Obj): ResultView | undefined {
   }
 }
 
+// Integration checks (WF-02..05): the Office screen each row opens; deep detail stays there.
+const CASE_SCREENS: Record<string, string> = {
+  wf02_match: "/integrations/matching",
+  wf04_stock: "/integrations/stock",
+}
+// Stock check lines that need no look.
+const SETTLED = new Set(["equal", "within_threshold"])
+const countsOf = (v: unknown) =>
+  obj(v)
+    ? (Object.fromEntries(Object.entries(v).filter(([, n]) => Number.isSafeInteger(n))) as Record<string, number>)
+    : {}
+type Section = Extract<ResultView, { kind: "attention" }>["sections"][number]
+const item = (extra: Partial<AttentionItem> & { label: string }): AttentionItem => ({
+  detail: null, status: null, money: null, level: null, at: null, attempts: null, href: null, ...extra,
+})
+
+/** Review cases, matches, sync problems, stock checks and cross report runs as attention rows. */
+function integrationView(operationId: string, data: unknown): ResultView | undefined {
+  const one = (sections: Section[]): ResultView => ({ kind: "attention", sections })
+  if (operationId === "review_cases_list" || operationId === "review_cases_get") {
+    const list = operationId === "review_cases_get" ? (obj(data) ? [data] : null) : rows(data)
+    if (!list) return
+    const sections = new Map<string, AttentionItem[]>()
+    for (const r of list) {
+      const key = text(r.workflow_key), href = key ? CASE_SCREENS[key] : undefined
+      const summary = obj(r.evidence) ? text(r.evidence.summary) : null
+      const label = text(r.title) ?? summary
+      if (!key || !href || !label) continue
+      const items = sections.get(key) ?? []
+      items.push(item({ label, detail: text(r.title) ? summary : null, status: text(r.reason), at: text(r.as_of), href }))
+      sections.set(key, items)
+    }
+    return one([...sections].map(([key, items]) => ({ key: `review_cases_${key}`, counts: {}, items: items.slice(0, ROWS) })))
+  }
+  if (operationId === "workflows_matches_list") {
+    const list = rows(data)
+    if (!list) return
+    const items = list.flatMap((r) => {
+      const label = text(r.po_name)
+      return label ? [item({ label, status: text(r.worst_result), at: text(r.as_of), href: "/integrations/matching" })] : []
+    })
+    return one([{ key: "matches", counts: {}, items: items.slice(0, ROWS) }])
+  }
+  if (operationId === "workflows_incidents_list" || operationId === "workflows_incidents_get") {
+    const list = operationId === "workflows_incidents_get" ? (obj(data) ? [data] : null) : rows(data)
+    if (!list) return
+    const items = list.flatMap((r) => {
+      const sentence = obj(r.diagnosis) ? text(r.diagnosis.sentence) : null
+      const label = text(r.title) ?? sentence
+      return label
+        ? [item({ label, detail: text(r.title) ? sentence : null, status: text(r.category), at: text(r.created_at), href: "/integrations/incidents" })]
+        : []
+    })
+    return one([{ key: "incidents", counts: {}, items: items.slice(0, ROWS) }])
+  }
+  if (operationId === "workflows_stock_checks_list") {
+    const list = rows(data)
+    if (!list) return
+    const newest = list[0]
+    return one(newest ? [{ key: "stock_checks", counts: countsOf(newest.counts), items: [] }] : [])
+  }
+  if (operationId === "workflows_stock_checks_get") {
+    if (!obj(data) || !obj(data.counts)) return
+    const items = (rows(data.lines) ?? []).flatMap((l) => {
+      const result = text(l.result), name = [text(l.item_label), text(l.scope_label)].filter(Boolean).join(" · ")
+      if (!result || SETTLED.has(result) || !name) return []
+      const qty = (v: unknown) => text(v) ?? "—"
+      return [item({
+        label: name,
+        detail: `Odoo ${qty(l.odoo_qty)} · NetSuite ${qty(l.netsuite_qty)}`,
+        status: result,
+        at: text(l.netsuite_fetched_at) ?? text(l.odoo_fetched_at),
+        href: "/integrations/stock",
+      })]
+    })
+    return one([{ key: "stock_checks", counts: countsOf(data.counts), items: items.slice(0, ROWS) }])
+  }
+  if (operationId === "reports_cross_runs_get") {
+    if (!obj(data) || !obj(data.counts)) return
+    const run = id(data.id)
+    const items = (rows(data.rows) ?? []).flatMap((r) => {
+      const state = text(r.match_state), left = obj(r.left) ? r.left : {}, label = text(left.label)
+      return state && state !== "matched" && label
+        ? [item({ label, status: state, at: text(left.doc_date) ?? text(left.event_at), href: run ? `/reports/cross/runs/${run}` : null })]
+        : []
+    })
+    return one([{ key: "cross_report", counts: countsOf(data.counts), items: items.slice(0, ROWS) }])
+  }
+}
+
 export function resultView(operationId: string, response: unknown): ResultView | undefined {
   const body = obj(response) ? response : undefined
   if (!body) return
+  const checks = integrationView(operationId, body.data)
+  if (checks) return checks
   if (operationId === "stock_list" || operationId === "stock_with_bins") return stockView(operationId, body)
   if (operationId === "till_sales_list" || operationId === "till_shifts_list") {
     const list = rows(body.data)

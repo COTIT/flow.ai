@@ -142,7 +142,8 @@ impl PurchaseRequestSource for Client {
         cursor: &Cursor,
         limit: u32,
     ) -> Result<Page<SourceRef>, ProviderError> {
-        // Names are text, so the cursor id stays 0 and the poll re-reads equal stamps (D-E4).
+        // Frappe filters cannot say "later stamp, or same stamp and later name": the cursor id stays
+        // empty and the poll re-reads equal stamps (D-E4).
         let rows = self
             .list(
                 DOCTYPE,
@@ -169,25 +170,32 @@ impl PurchaseRequestSource for Client {
             .filter(|_| items.len() >= limit as usize)
             .map(|l| Cursor {
                 ts: l.changed_at,
-                id: 0,
+                id: String::new(),
             });
         Ok(Page { items, next })
     }
 
-    /// `after_id` is a row offset (D-E5): the full scan advances it by the page length.
+    /// Full scan by name: `after_id` is the last name seen (`""` = start).
     async fn list_eligible_ids(
         &self,
         company_id: &str,
-        after_id: i64,
+        after_id: &str,
         limit: u32,
     ) -> Result<Vec<String>, ProviderError> {
+        let mut filters = vec![
+            json!(["company", "=", company_id]),
+            json!(["docstatus", "=", 0]),
+        ];
+        if !after_id.is_empty() {
+            filters.push(json!(["name", ">", after_id]));
+        }
         let rows = self
             .list(
                 DOCTYPE,
                 &json!(["name"]),
-                &json!([["company", "=", company_id], ["docstatus", "=", 0]]),
+                &Value::Array(filters),
                 "name asc",
-                usize::try_from(after_id.max(0)).unwrap_or(usize::MAX),
+                0,
                 limit as usize,
             )
             .await?;

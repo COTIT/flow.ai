@@ -250,7 +250,8 @@ export default function IntegrationsPage() {
                     </p>
                   ) : null}
                   <div className="flex flex-wrap gap-2">
-                    {p.workflow_key === "wf01_purchase" ? (
+                    {p.workflow_key === "wf01_purchase" ||
+                    p.workflow_key === "wf04_stock" ? (
                       <Link
                         href={`/settings/integrations/${p.id}/mappings`}
                         className="inline-flex items-center rounded-lg border px-2.5 text-sm font-medium max-md:min-h-11 md:h-8"
@@ -687,9 +688,14 @@ function ConnectionDialog({
   )
 }
 
-const WORKFLOWS = ["wf01_purchase", "wf05_report", "wf02_match"] as const
+const WORKFLOWS = [
+  "wf01_purchase",
+  "wf05_report",
+  "wf02_match",
+  "wf04_stock",
+] as const
 
-/** Connect an Odoo (or, for WF-01, ERPNext) connection to a NetSuite connection. */
+/** Connect a source to a target: Odoo → NetSuite, or ERPNext on either side for WF-01. */
 function PairDialog({
   connections,
   onDone,
@@ -701,13 +707,9 @@ function PairDialog({
   const [open, setOpen] = React.useState(false)
   const write = useIntegrationWrite()
   const errors = fieldErrors(write.error)
-  // WF-01 also takes ERPNext drafts as requests; the API refuses it for other workflows.
+  // WF-01 also takes ERPNext on either side; the API refuses it for other workflows.
   const of = (p: "odoo" | "netsuite") =>
-    connections.filter((c) =>
-      p === "odoo"
-        ? c.provider === "odoo" || c.provider === "erpnext"
-        : c.provider === p
-    )
+    connections.filter((c) => c.provider === p || c.provider === "erpnext")
   return (
     <Dialog
       open={open}

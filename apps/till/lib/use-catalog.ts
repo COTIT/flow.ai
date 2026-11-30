@@ -38,15 +38,24 @@ export const catalogStore = createStore<Catalog>()(
   })
 )
 
-async function readAll(workspace: string, updatedSince?: string) {
+async function readAll(
+  workspace: string,
+  updatedSince?: string,
+  signal?: AbortSignal
+) {
   const rows: TillProduct[] = []
   let since: string | null = null
   for (let page = 1; ; page++) {
-    const res = await tillCatalog(workspace, {
-      page,
-      page_size: 100,
-      ...(updatedSince ? { updated_since: updatedSince } : {}),
-    })
+    const res = await tillCatalog(
+      workspace,
+      {
+        page,
+        page_size: 100,
+        ...(updatedSince ? { updated_since: updatedSince } : {}),
+      },
+      undefined,
+      signal
+    )
     rows.push(...res.data)
     // The first page's mark is the earliest: later pages only add repeats on the next delta.
     since ??= res.next_since
@@ -55,10 +64,18 @@ async function readAll(workspace: string, updatedSince?: string) {
 }
 
 /** Full read the first time, then only what changed; a row no longer sellable is dropped. */
-export async function syncCatalog(workspace: string, registerId: string) {
+export async function syncCatalog(
+  workspace: string,
+  registerId: string,
+  signal?: AbortSignal
+) {
   const own = catalogStore.getState().registerId === registerId
   const before = own ? catalogStore.getState() : null
-  const { rows, since } = await readAll(workspace, before?.since ?? undefined)
+  const { rows, since } = await readAll(
+    workspace,
+    before?.since ?? undefined,
+    signal
+  )
   const products = { ...(before?.products ?? {}) }
   for (const p of rows) {
     if (p.sellable) products[p.id] = p
@@ -106,8 +123,9 @@ export function useTillCatalog() {
   const registerId = useTill((s) => s.session?.register.id)
   const query = useQuery({
     queryKey: ["till-catalog", registerId],
-    queryFn: async () => {
-      await syncCatalog(workspace!, registerId!)
+    // Lock cancels it: no page is read with the session that ended.
+    queryFn: async ({ signal }) => {
+      await syncCatalog(workspace!, registerId!, signal)
       return true
     },
     enabled: Boolean(workspace && registerId),

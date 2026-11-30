@@ -1,0 +1,41 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT odoo_location_ids, netsuite_location_id FROM stock_location_scopes\n         WHERE workspace_id = $1 AND pair_id = $2 ORDER BY netsuite_location_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "odoo_location_ids",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "stock_location_scopes",
+            "name": "odoo_location_ids"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "netsuite_location_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "stock_location_scopes",
+            "name": "netsuite_location_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "8aa19f11f21ac7fae5716e730445692c889825f1389a40af7b71dab315fe260f"
+}

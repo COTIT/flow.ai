@@ -31,7 +31,10 @@ import {
 import { noteVoiceFailure, withVoiceTracing } from "@/lib/voice/tracing"
 import { narrate } from "@/lib/voice/narration"
 import { present, viewChoice } from "@/lib/voice/present"
-import { describeCapabilities } from "@/lib/voice/capabilities.server"
+import {
+  describeCapabilities,
+  describeHelp,
+} from "@/lib/voice/capabilities.server"
 import { asksForPage, openPage, pageTool, PAGE_TOOL } from "@/lib/voice/pages"
 import { noteToolCall, trackGap, type GapScope } from "@/lib/voice/gaps"
 import {
@@ -199,7 +202,7 @@ async function handle(request: Request, scope: GapScope) {
           tools: [],
           reason: "unsupported",
           message:
-            "Recorded for review. Tell the user Verzo can't do this; never promise it later.",
+            "Recorded for review. Tell the user Sayla can't do this; never promise it later.",
         })
       }
       // "What can you do?": curated, permission-filtered capability list (capabilities.ts).
@@ -208,6 +211,16 @@ async function handle(request: Request, scope: GapScope) {
           tools: [],
           capabilities: describeCapabilities(context.permissions, language),
         })
+      // "How do I…?": spoken how-to, permission-filtered; a read topic carries its live tool.
+      const helpQuestion = /^help:\s*(.+)/is.exec(query)?.[1]
+      if (helpQuestion) {
+        const { tools, ...help } = describeHelp(
+          helpQuestion,
+          context.permissions,
+          language
+        )
+        return voiceResponse({ tools, help })
+      }
       const found = discoverTools(query, context.permissions)
       const canImport = isToolAllowed(
         getOperation("products_update")!,
@@ -245,7 +258,7 @@ async function handle(request: Request, scope: GapScope) {
         return voiceResponse({
           tools: [],
           reason: "unsupported",
-          message: "No Verzo tool matches this request. Nothing was changed.",
+          message: "No Sayla tool matches this request. Nothing was changed.",
         })
       }
       return voiceResponse({

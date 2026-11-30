@@ -239,7 +239,12 @@
       "decisionReturn": "Imerudishwa",
       "noRight": "Huwezi kuamua ombi hili.",
       "incidentOpen": "Tatizo lililo wazi",
-      "incidentResolved": "Limetatuliwa"
+      "incidentResolved": "Limetatuliwa",
+      "location": "Mahali",
+      "estimate": "Gharama ya makadirio",
+      "replenishment": "Pendekezo la kujaza: {name}",
+      "replenishmentUnnamed": "Pendekezo la kujaza",
+      "replenishNote": "Kanuni ya kuagiza ya Odoo: chini {min}, juu {max}, utabiri {forecast}. Gharama ni makadirio; baada ya idhini Odoo huandaa ombi la bei na idhini ya ununuzi hufuata kama kawaida."
     },
     "execution": {
       "title": "Oda ya NetSuite",
@@ -272,6 +277,7 @@
     },
     "done": {
       "approved": "Imeidhinishwa. Oda ya NetSuite iko kwenye foleni.",
+      "approvedReplenish": "Imeidhinishwa. Odoo itaandaa ombi la bei.",
       "rejected": "Imekataliwa.",
       "returned": "Imerudishwa.",
       "acted": "Imehifadhiwa."
@@ -307,9 +313,9 @@
       "noConnections": "Bado hakuna miunganisho",
       "noConnectionsText": "Ongeza muunganisho wa Odoo na wa NetSuite kuanza.",
       "pairs": "Mitiririko",
-      "addPair": "Unganisha mfumo na NetSuite",
+      "addPair": "Unganisha mifumo miwili",
       "source": "Muunganisho wa Odoo au ERPNext",
-      "target": "Muunganisho wa NetSuite",
+      "target": "Muunganisho wa NetSuite au ERPNext",
       "noPairs": "Bado hakuna mitiririko",
       "noPairsText": "Unganisha muunganisho wa Odoo na muunganisho wa NetSuite.",
       "activate": "Washa",
@@ -330,7 +336,8 @@
       "workflows": {
         "wf01_purchase": "Idhini za ununuzi",
         "wf05_report": "Ripoti za Odoo na NetSuite",
-        "wf02_match": "Ulinganisho wa oda"
+        "wf02_match": "Ulinganisho wa oda",
+        "wf04_stock": "Ukaguzi wa stoku (Odoo dhidi ya NetSuite)"
       },
       "soTemplate": "Kitambulisho cha nje cha oda ya mauzo ya NetSuite",
       "soTemplateMissing": "Weka jinsi oda za mauzo za NetSuite zinavyotaja oda ya Odoo, ukitumia '{source_id}' kwa namba ya oda ya Odoo. Bila hii, ripoti za uwasilishaji haziwezi kufanya kazi.",
@@ -346,7 +353,7 @@
       "apiSecret": "Siri ya API",
       "company": "Kampuni",
       "pageSize": "Safu kwa kila ukurasa",
-      "erpnextHelp": "Unda mtumiaji wa ERPNext kwa ajili ya Verzo mwenye majukumu Purchase User, Stock User, Accounts User na Sales User, kisha tengeneza ufunguo na siri yake ya API. Tumia jina la kampuni kama ERPNext inavyolionyesha."
+      "erpnextHelp": "Unda mtumiaji wa ERPNext kwa ajili ya Sayla mwenye majukumu Purchase User, Stock User, Accounts User na Sales User, kisha tengeneza ufunguo na siri yake ya API. Tumia jina la kampuni kama ERPNext inavyolionyesha."
     },
     "mappings": {
       "title": "Ulinganisho",
@@ -587,6 +594,190 @@
       "notFound": "Kipengee hiki hakikupatikana.",
       "forbidden": "Huna haki ya kufanya hivi.",
       "unknown": "Kuna hitilafu. Jaribu tena."
+    }
+  },
+  "stockChecks": {
+    "title": "Ukaguzi wa stoku",
+    "intro": "Stoku iliyopo kwa kila bidhaa iliyounganishwa na jozi ya maeneo, Odoo kando ya NetSuite. Kusoma tu: hakuna kinachorekebishwa katika mfumo wowote.",
+    "loadError": "Imeshindwa kupakia ukaguzi wa stoku",
+    "retry": "Jaribu tena",
+    "pair": "Jozi",
+    "noPair": "Bado hakuna jozi ya stoku",
+    "noPairHint": "Ongeza jozi yenye mtiririko \"Ukaguzi wa stoku\" chini ya Mipangilio, Miunganisho, kisha unganisha bidhaa na vipimo.",
+    "verifiedNote": "Imekaguliwa dhidi ya mikataba ya Odoo na NetSuite iliyoandikwa; bado haijajaribiwa kwenye mfumo halisi.",
+    "netsuiteNote": "Namba za stoku za NetSuite bado hazijajaribiwa moja kwa moja: kipimo ambacho NetSuite hutumia kwa kila eneo bado hakijulikani.",
+    "actionError": "Haikufanikiwa",
+    "done": {
+      "saved": "Jozi za maeneo zimehifadhiwa",
+      "queued": "Ukaguzi umepangwa. Utaonekana hapa ukimaliza.",
+      "decided": "Uamuzi umehifadhiwa"
+    },
+    "scopesTitle": "Jozi za maeneo",
+    "scopesIntro": "Maeneo gani ya Odoo kwa pamoja yanashikilia stoku ya eneo moja la NetSuite. Maeneo halisi ya Odoo tu ndiyo yanahesabiwa, si maeneo yake madogo.",
+    "scopesEmpty": "Bado hakuna jozi za maeneo",
+    "scopesEmptyHint": "Ongeza moja kuanza kulinganisha stoku.",
+    "scopeLabel": "Jina",
+    "scopeOdoo": "Namba za maeneo ya Odoo (tenganisha kwa koma)",
+    "scopeNetsuite": "Namba ya eneo la NetSuite",
+    "scopeExpected": "Hizi zinapaswa kulingana (onya kukiwa na tofauti)",
+    "scopeRemove": "Ondoa jozi ya maeneo",
+    "scopeAdd": "Ongeza jozi ya maeneo",
+    "scopesSave": "Hifadhi jozi za maeneo",
+    "checkTitle": "Ukaguzi wa mwisho",
+    "runNow": "Kagua sasa",
+    "noChecks": "Bado hakuna ukaguzi",
+    "noChecksHint": "Stoku hukaguliwa kila saa, au sasa kwa kitufe.",
+    "asOf": "Hali ya {when}",
+    "timeZone": "saa za eneo {zone}",
+    "definition": "iliyopo tu",
+    "freshness": "data ya zamani kuliko dakika {minutes} hailinganishwi",
+    "running": "Ukaguzi unaendelea…",
+    "failed": "Ukaguzi wa mwisho umeshindwa",
+    "filter": "Chuja kwa matokeo",
+    "all": "Zote",
+    "noLines": "Hakuna cha kuonyesha",
+    "noLinesHint": "Hakuna jozi ya bidhaa na eneo yenye matokeo haya.",
+    "reasonLabel": "Sababu",
+    "accept": "Imeelezwa",
+    "requestCorrection": "Omba marekebisho",
+    "column": {
+      "odoo": "Iliyopo Odoo",
+      "netsuite": "Iliyopo NetSuite",
+      "diff": "Tofauti"
+    },
+    "result": {
+      "equal": "Sawa",
+      "within_threshold": "Ndani ya kiwango",
+      "discrepancy": "Inatofautiana",
+      "stale": "Data ni ya zamani",
+      "unit_unmapped": "Kipimo hakijaunganishwa",
+      "not_expected_equal": "Imeorodheshwa tu",
+      "unknown": "Nyingine"
+    },
+    "hint": {
+      "within_threshold": "Tofauti iko ndani ya kiwango kinachoruhusiwa.",
+      "stale": "Upande mmoja ulisomwa zamani sana, kwa hiyo haukulinganishwa.",
+      "unit_unmapped": "Kipimo cha Odoo cha bidhaa hakijaunganishwa, kwa hiyo hakikulinganishwa.",
+      "not_expected_equal": "Jozi hii ya maeneo haijawekwa kulingana, kwa hiyo hakuna kesi inayofunguliwa."
+    },
+    "lineReason": {
+      "item_not_found": "Bidhaa ya NetSuite haikupatikana",
+      "permission_denied": "Hakuna ruhusa",
+      "unknown": "Nyingine"
+    },
+    "category": {
+      "transient": "Mfumo ulikuwa na shughuli nyingi. Itajaribiwa tena saa ijayo.",
+      "authorization": "Muunganisho hauna ruhusa ya kusoma stoku. Kagua ruhusa zake.",
+      "data": "Mpangilio si sahihi. Kagua miunganisho.",
+      "conflict": "Data ilibadilika wakati wa kusoma. Kagua tena.",
+      "missing": "Kitu hakikupatikana. Kagua viunganishi.",
+      "unknown_outcome": "Kuna tatizo. Kagua tena.",
+      "unknown": "Kuna tatizo. Kagua tena."
+    },
+    "reason": {
+      "stock_discrepancy": "Stoku inatofautiana",
+      "unknown": "Nyingine"
+    },
+    "decision": {
+      "accept": "Imeelezwa",
+      "request_correction": "Marekebisho yameombwa",
+      "resolve_verified": "Imethibitishwa sawa",
+      "supersede": "Imefungwa: muunganisho umebadilika",
+      "unknown": "Nyingine"
+    },
+    "error": {
+      "scopeInUse": "Jozi hii ya maeneo ina historia ya ukaguzi na haiwezi kuondolewa.",
+      "stale": "Kuna ukaguzi mpya zaidi. Uangalie kabla ya kuamua.",
+      "decided": "Kesi hii tayari imeamuliwa.",
+      "invalid": "Baadhi ya thamani si sahihi. Kagua namba za maeneo na majina.",
+      "notFound": "Kipengee hiki hakikupatikana.",
+      "forbidden": "Huna ruhusa ya kufanya hivi.",
+      "unknown": "Kuna tatizo. Jaribu tena."
+    },
+    "caseStatus": {
+      "open": "Wazi",
+      "awaiting_correction": "Inasubiri marekebisho",
+      "accepted": "Imekubaliwa",
+      "resolved_verified": "Imerekebishwa na kuthibitishwa",
+      "superseded": "Haihusiki tena",
+      "unknown": "Nyingine"
+    }
+  },
+  "replenishment": {
+    "title": "Kujaza hisa",
+    "intro": "Kanuni za kuagiza za Odoo zinazohitaji hisa. Sayla inapendekeza kiasi cha Odoo yenyewe; baada ya idhini Odoo huandaa ombi la bei. Hakuna kinachoagizwa bila idhini.",
+    "verifiedNote": "Imehakikiwa dhidi ya mkataba wa Odoo ulioandikwa na mfumo mmoja wa majaribio; bado haijakaguliwa kwenye mfumo wako hai.",
+    "netsuiteNote": "Hisa iliyoagizwa NetSuite inasomwa kama dokezo kwa maeneo yote pamoja; bado haijakaguliwa moja kwa moja.",
+    "scanLabel": "Soma Odoo",
+    "scan": "Kagua Odoo sasa",
+    "scanPair": "Kagua Odoo sasa (jozi {pair})",
+    "noPair": "Hakuna jozi hai ya kujaza. Weka moja chini ya Mipangilio, Miunganisho.",
+    "filter": "Chuja kwa hali",
+    "all": "Zote",
+    "loading": "Inapakia mapendekezo",
+    "loadError": "Mapendekezo hayakupakia",
+    "retry": "Jaribu tena",
+    "listLabel": "Mapendekezo",
+    "empty": "Hakuna mapendekezo",
+    "emptyHint": "Kanuni za mkono za Odoo hukaguliwa kila saa. Kanuni za otomatiki zinaachiwa Odoo.",
+    "page": "Ukurasa {page} wa {last}",
+    "previous": "Iliyotangulia",
+    "next": "Inayofuata",
+    "unknownProduct": "Bidhaa",
+    "order": "Agiza {qty}{unit}",
+    "why": "Kwa nini kiasi hiki",
+    "calc": {
+      "min": "Kiwango cha chini",
+      "max": "Kiwango cha juu",
+      "forecast": "Utabiri",
+      "inProgress": "Maombi ya bei yaliyo wazi",
+      "qtyToOrder": "Odoo inasema agiza"
+    },
+    "vendor": "Msambazaji",
+    "noVendor": "Hakuna bei ya msambazaji",
+    "unitPrice": "Bei ya kipimo",
+    "estimate": "Gharama ya makadirio",
+    "netsuiteOnOrder": "Imeagizwa NetSuite",
+    "notChecked": "Haijakaguliwa",
+    "asOf": "Kufikia {when}",
+    "estimateNote": "Makadirio: Odoo huchagua msambazaji na bei inapoandaa ombi la bei.",
+    "blockedTitle": "Pendekezo hili haliwezi kutumwa bado",
+    "acknowledged": "Hisa iliyoagizwa imethibitishwa: {reason}",
+    "ackLabel": "Kwa nini uagize ingawa NetSuite inaonyesha hisa iliyoagizwa?",
+    "acknowledge": "Thibitisha na endelea",
+    "submit": "Omba idhini",
+    "waiting": "Inasubiri idhini",
+    "openApprovals": "Fungua idhini",
+    "rfqCreated": "Ombi la bei la Odoo {rfq} limeundwa.",
+    "done": {
+      "submitted": "Imetumwa kwa idhini",
+      "acknowledged": "Imethibitishwa",
+      "scanQueued": "Ukaguzi umepangwa. Onyesha upya baada ya dakika moja."
+    },
+    "error": {
+      "changed": "Pendekezo hili limebadilika. Pakia upya na ujaribu tena.",
+      "notFound": "Pendekezo hili halipo tena.",
+      "forbidden": "Huruhusiwi kufanya hivi.",
+      "unknown": "Kuna hitilafu. Jaribu tena."
+    },
+    "status": {
+      "draft": "Tayari",
+      "blocked": "Imezuiwa",
+      "pending_approval": "Inasubiri idhini",
+      "approved": "Imeidhinishwa",
+      "rejected": "Imekataliwa",
+      "executing": "Inaagizwa",
+      "done": "Imeagizwa",
+      "superseded": "Haihitajiki tena",
+      "failed": "Imeshindwa",
+      "unknown": "Nyingine"
+    },
+    "reason": {
+      "missing_supplier": "Bidhaa haina bei ya msambazaji katika Odoo.",
+      "rfq_linked_to_netsuite_po": "Ombi la bei la Odoo kwa bidhaa hii tayari limekuwa oda ya ununuzi ya NetSuite. Lighairi katika Odoo kwanza.",
+      "netsuite_on_order_unacknowledged": "NetSuite inaonyesha hisa iliyoagizwa kwa bidhaa hii.",
+      "unmapped": "Bidhaa haijaunganishwa na NetSuite.",
+      "unknown": "Sababu nyingine"
     }
   }
 }

@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useTranslations } from "next-intl"
+import { useQueryClient } from "@tanstack/react-query"
 
 import { useTillLogout } from "@verzo/api-client/endpoints/till"
 import { Button } from "@verzo/ui/components/button"
@@ -21,12 +22,18 @@ const nav = [
 /** Lock: ends the till user's session (the device stays paired), back to the PIN screen. */
 export function useLock() {
   const device = useTill((s) => s.device)
+  const queryClient = useQueryClient()
   const logout = useTillLogout({
     mutation: { onSettled: () => tillStore.getState().signOut() },
   })
   return {
     pending: logout.isPending,
-    lock: () => device && logout.mutate({ workspace: device.workspaceId }),
+    lock: () => {
+      if (!device) return
+      // The catalog sync runs with the cashier's session: stop it before that session ends.
+      void queryClient.cancelQueries({ queryKey: ["till-catalog"] })
+      logout.mutate({ workspace: device.workspaceId })
+    },
   }
 }
 

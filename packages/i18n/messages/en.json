@@ -239,7 +239,12 @@
       "decisionReturn": "Sent back",
       "noRight": "You can't decide this request.",
       "incidentOpen": "Open issue",
-      "incidentResolved": "Resolved"
+      "incidentResolved": "Resolved",
+      "location": "Location",
+      "estimate": "Estimated cost",
+      "replenishment": "Replenishment proposal: {name}",
+      "replenishmentUnnamed": "Replenishment proposal",
+      "replenishNote": "Odoo reorder rule: min {min}, max {max}, forecast {forecast}. The cost is an estimate; after approval Odoo drafts the request for quotation and the purchase approval follows as usual."
     },
     "execution": {
       "title": "NetSuite order",
@@ -272,6 +277,7 @@
     },
     "done": {
       "approved": "Approved. The NetSuite order is queued.",
+      "approvedReplenish": "Approved. Odoo will draft the request for quotation.",
       "rejected": "Rejected.",
       "returned": "Sent back.",
       "acted": "Saved."
@@ -307,9 +313,9 @@
       "noConnections": "No connections yet",
       "noConnectionsText": "Add an Odoo and a NetSuite connection to start.",
       "pairs": "Workflows",
-      "addPair": "Connect a system to NetSuite",
+      "addPair": "Connect two systems",
       "source": "Odoo or ERPNext connection",
-      "target": "NetSuite connection",
+      "target": "NetSuite or ERPNext connection",
       "noPairs": "No workflows yet",
       "noPairsText": "Connect an Odoo connection to a NetSuite connection.",
       "activate": "Activate",
@@ -330,7 +336,8 @@
       "workflows": {
         "wf01_purchase": "Purchase approvals",
         "wf05_report": "Odoo vs NetSuite reports",
-        "wf02_match": "PO matching"
+        "wf02_match": "PO matching",
+        "wf04_stock": "Inventory check (Odoo vs NetSuite)"
       },
       "soTemplate": "NetSuite sales order external id",
       "soTemplateMissing": "Set how NetSuite sales orders name the Odoo order, with '{source_id}' for the Odoo order number. Without it, delivery reports cannot run.",
@@ -346,7 +353,7 @@
       "apiSecret": "API secret",
       "company": "Company",
       "pageSize": "Rows per page",
-      "erpnextHelp": "Create an ERPNext user for Verzo with the roles Purchase User, Stock User, Accounts User and Sales User, then generate its API key and secret. Use the company name exactly as ERPNext shows it."
+      "erpnextHelp": "Create an ERPNext user for Sayla with the roles Purchase User, Stock User, Accounts User and Sales User, then generate its API key and secret. Use the company name exactly as ERPNext shows it."
     },
     "mappings": {
       "title": "Mappings",
@@ -587,6 +594,190 @@
       "notFound": "This item was not found.",
       "forbidden": "You do not have the right to do this.",
       "unknown": "Something went wrong. Try again."
+    }
+  },
+  "stockChecks": {
+    "title": "Inventory check",
+    "intro": "On-hand stock per mapped product and location pair, Odoo next to NetSuite. Read-only: nothing is adjusted in either system.",
+    "loadError": "Could not load stock checks",
+    "retry": "Try again",
+    "pair": "Pair",
+    "noPair": "No stock pair yet",
+    "noPairHint": "Add a pair with the workflow \"Inventory check\" under Settings, Integrations, then map products and units.",
+    "verifiedNote": "Verified against the documented Odoo and NetSuite contracts; not yet checked on a live system.",
+    "netsuiteNote": "NetSuite stock numbers are not checked live yet: which unit NetSuite reports per location is still open.",
+    "actionError": "That did not work",
+    "done": {
+      "saved": "Location pairs saved",
+      "queued": "Check queued. It shows here when it ends.",
+      "decided": "Decision saved"
+    },
+    "scopesTitle": "Location pairs",
+    "scopesIntro": "Which Odoo locations together hold the stock of one NetSuite location. Only exact Odoo locations count, not their sub-locations.",
+    "scopesEmpty": "No location pairs yet",
+    "scopesEmptyHint": "Add one to start comparing stock.",
+    "scopeLabel": "Name",
+    "scopeOdoo": "Odoo location ids (comma separated)",
+    "scopeNetsuite": "NetSuite location id",
+    "scopeExpected": "These should match (alert on a difference)",
+    "scopeRemove": "Remove location pair",
+    "scopeAdd": "Add location pair",
+    "scopesSave": "Save location pairs",
+    "checkTitle": "Latest check",
+    "runNow": "Check now",
+    "noChecks": "No check yet",
+    "noChecksHint": "Stock is checked every hour, or now with the button.",
+    "asOf": "As of {when}",
+    "timeZone": "time zone {zone}",
+    "definition": "on hand only",
+    "freshness": "data older than {minutes} min is not compared",
+    "running": "Check running…",
+    "failed": "The last check failed",
+    "filter": "Filter by result",
+    "all": "All",
+    "noLines": "Nothing to show",
+    "noLinesHint": "No product and location pair has this result.",
+    "reasonLabel": "Reason",
+    "accept": "Explained",
+    "requestCorrection": "Ask for correction",
+    "column": {
+      "odoo": "Odoo on hand",
+      "netsuite": "NetSuite on hand",
+      "diff": "Difference"
+    },
+    "result": {
+      "equal": "Equal",
+      "within_threshold": "Within threshold",
+      "discrepancy": "Differs",
+      "stale": "Data too old",
+      "unit_unmapped": "Unit not mapped",
+      "not_expected_equal": "Listed only",
+      "unknown": "Other"
+    },
+    "hint": {
+      "within_threshold": "The difference is inside the allowed threshold.",
+      "stale": "One side was read too long ago, so it was not compared.",
+      "unit_unmapped": "The product's Odoo unit has no unit mapping, so it was not compared.",
+      "not_expected_equal": "This location pair is not marked to match, so no case is opened."
+    },
+    "lineReason": {
+      "item_not_found": "NetSuite item not found",
+      "permission_denied": "No access",
+      "unknown": "Other"
+    },
+    "category": {
+      "transient": "The system was busy. It is tried again next hour.",
+      "authorization": "The connection has no right to read stock. Check its access.",
+      "data": "A setting is not valid. Check the connections.",
+      "conflict": "The data changed during the read. Check again.",
+      "missing": "Something was not found. Check the mappings.",
+      "unknown_outcome": "Something went wrong. Check again.",
+      "unknown": "Something went wrong. Check again."
+    },
+    "reason": {
+      "stock_discrepancy": "Stock differs",
+      "unknown": "Other"
+    },
+    "decision": {
+      "accept": "Explained",
+      "request_correction": "Correction asked",
+      "resolve_verified": "Verified equal",
+      "supersede": "Closed: mapping changed",
+      "unknown": "Other"
+    },
+    "error": {
+      "scopeInUse": "This location pair has check history and cannot be removed.",
+      "stale": "A newer check exists. Look at it before deciding.",
+      "decided": "This case was already decided.",
+      "invalid": "Some values are not valid. Check the location ids and names.",
+      "notFound": "This item was not found.",
+      "forbidden": "You do not have the right to do this.",
+      "unknown": "Something went wrong. Try again."
+    },
+    "caseStatus": {
+      "open": "Open",
+      "awaiting_correction": "Waiting for correction",
+      "accepted": "Accepted",
+      "resolved_verified": "Fixed and verified",
+      "superseded": "No longer relevant",
+      "unknown": "Other"
+    }
+  },
+  "replenishment": {
+    "title": "Replenishment",
+    "intro": "Odoo reorder rules that need stock. Sayla proposes Odoo's own quantity; after approval Odoo drafts the request for quotation. Nothing is ordered without approval.",
+    "verifiedNote": "Verified against the documented Odoo contract and one test system; not yet checked on your live system.",
+    "netsuiteNote": "NetSuite stock on order is read as a hint for all locations together; it is not checked live yet.",
+    "scanLabel": "Read Odoo",
+    "scan": "Check Odoo now",
+    "scanPair": "Check Odoo now (pair {pair})",
+    "noPair": "No active replenishment pair. Set one up under Settings, Integrations.",
+    "filter": "Filter by status",
+    "all": "All",
+    "loading": "Loading proposals",
+    "loadError": "Could not load proposals",
+    "retry": "Try again",
+    "listLabel": "Proposals",
+    "empty": "No proposals",
+    "emptyHint": "Manual Odoo reorder rules are checked every hour. Rules Odoo runs itself (automatic) are left to Odoo.",
+    "page": "Page {page} of {last}",
+    "previous": "Previous",
+    "next": "Next",
+    "unknownProduct": "Product",
+    "order": "Order {qty}{unit}",
+    "why": "Why this quantity",
+    "calc": {
+      "min": "Minimum",
+      "max": "Maximum",
+      "forecast": "Forecast",
+      "inProgress": "Open requests for quotation",
+      "qtyToOrder": "Odoo says to order"
+    },
+    "vendor": "Vendor",
+    "noVendor": "No vendor price",
+    "unitPrice": "Unit price",
+    "estimate": "Estimated cost",
+    "netsuiteOnOrder": "On order in NetSuite",
+    "notChecked": "Not checked",
+    "asOf": "As of {when}",
+    "estimateNote": "Estimate: Odoo picks the vendor and price when it drafts the request for quotation.",
+    "blockedTitle": "This proposal cannot be submitted yet",
+    "acknowledged": "On-order stock acknowledged: {reason}",
+    "ackLabel": "Why order although NetSuite shows stock on order?",
+    "acknowledge": "Acknowledge and continue",
+    "submit": "Ask for approval",
+    "waiting": "Waiting for approval",
+    "openApprovals": "Open approvals",
+    "rfqCreated": "Odoo request for quotation {rfq} created.",
+    "done": {
+      "submitted": "Sent for approval",
+      "acknowledged": "Acknowledged",
+      "scanQueued": "Check queued. Refresh in a minute."
+    },
+    "error": {
+      "changed": "This proposal changed. Reload and try again.",
+      "notFound": "This proposal no longer exists.",
+      "forbidden": "You may not do this.",
+      "unknown": "Something went wrong. Try again."
+    },
+    "status": {
+      "draft": "Ready",
+      "blocked": "Blocked",
+      "pending_approval": "Waiting for approval",
+      "approved": "Approved",
+      "rejected": "Declined",
+      "executing": "Ordering",
+      "done": "Ordered",
+      "superseded": "No longer needed",
+      "failed": "Failed",
+      "unknown": "Other"
+    },
+    "reason": {
+      "missing_supplier": "The product has no vendor price in Odoo.",
+      "rfq_linked_to_netsuite_po": "An Odoo request for quotation for this product already became a NetSuite purchase order. Cancel it in Odoo first.",
+      "netsuite_on_order_unacknowledged": "NetSuite shows stock on order for this product.",
+      "unmapped": "The product is not mapped to NetSuite.",
+      "unknown": "Other reason"
     }
   }
 }

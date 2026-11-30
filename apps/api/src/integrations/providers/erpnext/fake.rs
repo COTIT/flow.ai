@@ -185,6 +185,7 @@ fn keep(doc: &Value, filters: &Value) -> bool {
                 .as_array()
                 .is_some_and(|a| a.iter().any(|w| text(w) == text(have))),
             ">=" => stamp_key(&text(have)) >= stamp_key(&text(want)),
+            ">" => stamp_key(&text(have)) > stamp_key(&text(want)),
             _ => true,
         }
     })

@@ -61,4 +61,38 @@ describe("recordLinks", () => {
       )
     ).toEqual([])
   })
+
+  it("links an integration check, case or sync problem to its Office screen", () => {
+    const at = (path: string, data: unknown = {}, write = false) =>
+      recordLinks({ write, path: `/workspace/w1/${path}` }, data)
+    const screen = (href: string) => [{ label: null, href }]
+    expect(
+      at(
+        `review-cases/${order}/decide`,
+        { data: { workflow_key: "wf02_match" } },
+        true
+      )
+    ).toEqual(screen("/integrations/matching"))
+    expect(
+      at(`review-cases/${order}`, { data: { workflow_key: "wf04_stock" } })
+    ).toEqual(screen("/integrations/stock"))
+    expect(
+      at(`review-cases/${order}`, { data: { workflow_key: "wf09" } })
+    ).toEqual([])
+    expect(at(`workflows/incidents/${order}/resolve`, {}, true)).toEqual(
+      screen("/integrations/incidents")
+    )
+    expect(at(`workflows/incidents/${order}`)).toEqual(
+      screen("/integrations/incidents")
+    )
+    expect(
+      at("workflows/matches/odoo%3Ax%3Apurchase.order%3A7/rerun", {}, true)
+    ).toEqual(screen("/integrations/matching"))
+    expect(
+      at("workflows/stock-checks", { data: { stock_check_id: order } }, true)
+    ).toEqual(screen("/integrations/stock"))
+    // Lists draw their own rows with links; no extra link under them.
+    expect(at("workflows/incidents")).toEqual([])
+    expect(at("review-cases")).toEqual([])
+  })
 })

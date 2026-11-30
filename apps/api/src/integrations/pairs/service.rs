@@ -94,16 +94,22 @@ pub async fn create(
     input: Input,
 ) -> Result<Uuid, AppError> {
     let mut r = Rules::default();
+    // Sayla Office (contracts §15.5) and ERPNext (§13.8) take either WF-01 side; other workflows
+    // stay Odoo → NetSuite.
+    let wf01 = input.workflow_key == "wf01_purchase";
+    let (sources, targets): (&[&str], &[&str]) = if wf01 {
+        (
+            &["odoo", "office", "erpnext"],
+            &["netsuite", "office", "erpnext"],
+        )
+    } else {
+        (&["odoo"], &["netsuite"])
+    };
     let source = side(
         state,
         ws,
         input.source.as_deref(),
-        // ERPNext drafts are WF-01 requests too (EW5, contracts §13.8).
-        if input.workflow_key == "wf01_purchase" {
-            &["odoo", "erpnext"]
-        } else {
-            &["odoo"]
-        },
+        sources,
         "source_connection_id",
         &mut r,
     )
@@ -112,11 +118,7 @@ pub async fn create(
         state,
         ws,
         input.target.as_deref(),
-        if input.workflow_key == "wf01_purchase" {
-            &["netsuite", "erpnext"]
-        } else {
-            &["netsuite"]
-        },
+        targets,
         "target_connection_id",
         &mut r,
     )
@@ -125,8 +127,18 @@ pub async fn create(
     if input.workflow_key == "wf02_match" {
         config.insert("triad_owner".into(), "odoo".into());
     }
+    if input.workflow_key == "wf04_stock" {
+        config.insert("stock_freshness_minutes".into(), 60.into());
+        config.insert("stock_threshold".into(), "0".into());
+    }
     config.extend(input.config.unwrap_or_default());
     let config = check_config(&config, &mut r);
+    if source.is_some() && source == target {
+        r.add(
+            "target_connection_id",
+            "The target connection must differ from the source.",
+        );
+    }
     r.into_result()?;
     let (Some(source), Some(target)) = (source, target) else {
         return Err(AppError::Internal("validated input incomplete".into()));
@@ -198,7 +210,7 @@ pub async fn activate(state: &AppState, ws: Uuid, id: &str) -> Result<PairRow, A
             });
         }
     }
-    // Report (WF-05) and matching (WF-02) pairs only read: WF-01's Odoo approval controls don't apply.
+    // Report (WF-05), matching (WF-02) and stock (WF-04) pairs only read: WF-01's Odoo approval controls don't apply.
     if pair.workflow_key == "wf01_purchase" {
         crate::workflows::wf01_purchase::activation::check(
             &connections::service::ctx(state),

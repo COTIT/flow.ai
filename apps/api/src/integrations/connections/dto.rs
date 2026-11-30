@@ -20,7 +20,7 @@ use crate::{
     outbound::is_public,
 };
 
-pub const PROVIDERS: &[&str] = &["netsuite", "odoo", "zoho_inventory", "erpnext"];
+pub const PROVIDERS: &[&str] = &["netsuite", "odoo", "office", "zoho_inventory", "erpnext"];
 const LABEL_MAX: usize = 100;
 const SECRET_MAX: usize = 4000;
 const TEXT_MAX: usize = 200;
@@ -33,6 +33,8 @@ pub fn secret_name(provider: &str) -> &'static str {
         "odoo" => "api_key",
         "zoho_inventory" => zoho::auth::SECRET_NAME,
         "erpnext" => erpnext::SECRET_NAME,
+        // In-process: nothing to store.
+        "office" => "",
         _ => "private_key",
     }
 }
@@ -42,6 +44,7 @@ pub fn bound_key(provider: &str) -> &'static str {
     match provider {
         "odoo" | "erpnext" => "base_url",
         "zoho_inventory" => "data_centre",
+        "office" => "",
         _ => "rest_domain",
     }
 }
@@ -76,7 +79,9 @@ impl ConnectionResource {
     pub fn new(row: ConnectionRow, stored: bool) -> Self {
         let name = secret_name(&row.provider);
         let mut secrets = Map::new();
-        secrets.insert(name.into(), if stored { MASK.into() } else { Value::Null });
+        if !name.is_empty() {
+            secrets.insert(name.into(), if stored { MASK.into() } else { Value::Null });
+        }
         Self {
             id: row.id,
             secrets: Value::Object(secrets),
@@ -203,6 +208,7 @@ pub fn check_config(provider: &str, config: &Map<String, Value>, r: &mut Rules) 
     let allowed: &[&str] = match provider {
         "odoo" => &["base_url", "database"],
         "erpnext" => &["api_key", "base_url", "company", "page_size"],
+        "office" => &[],
         "zoho_inventory" => &[
             "client_id",
             "daily_call_budget",
@@ -288,6 +294,8 @@ pub fn check_config(provider: &str, config: &Map<String, Value>, r: &mut Rules) 
             out.insert(k.into(), v.map_or(Value::Null, Value::String));
         }
         out.insert("page_size".into(), size.map_or(Value::Null, Value::from));
+    } else if provider == "office" {
+        // Contracts §15.1: no config.
     } else if provider == "zoho_inventory" {
         // Contracts §12.1. Hosts come from the data-centre table, never from input.
         let dc = text(r, "data_centre");

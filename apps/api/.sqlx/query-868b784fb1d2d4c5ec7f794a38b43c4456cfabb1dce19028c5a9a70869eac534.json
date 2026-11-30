@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT (now() AT TIME ZONE coalesce(\n                      (SELECT a.timezone FROM accounting_settings a WHERE a.workspace_id = $1),\n                      'UTC'))::date AS \"d!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "d!",
+        "type_info": "Date",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "868b784fb1d2d4c5ec7f794a38b43c4456cfabb1dce19028c5a9a70869eac534"
+}

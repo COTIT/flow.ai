@@ -51,6 +51,8 @@ pub use modules::accounting::opening;
 pub use modules::gateway;
 pub use modules::invoice_payments;
 pub use modules::invoices::gateway as invoice_gateway;
+/// In-process ports (Sayla Office provider); tests drive `require` inside their own transaction.
+pub use modules::permissions::port as permission_port;
 pub use modules::provider_observations::service as provider_observations;
 pub use modules::{imports, product_bulk_runs, product_fields};
 

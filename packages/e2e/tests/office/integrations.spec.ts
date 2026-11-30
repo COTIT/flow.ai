@@ -230,7 +230,7 @@ test.describe("report workflow (WF-05)", () => {
       allow: ["{source_id}", "odoo-so-{source_id}"],
     })
 
-    await page.getByRole("button", { name: "Connect a system to NetSuite" }).click()
+    await page.getByRole("button", { name: "Connect two systems" }).click()
     await page.getByLabel("Workflow").selectOption("wf05_report")
     await page.getByRole("dialog").getByRole("button", { name: "Save" }).click()
     await expect
@@ -257,7 +257,7 @@ test.describe("ERPNext connection (EW1/EW2)", () => {
     const dialog = page.getByRole("dialog")
     await dialog.getByLabel("System").selectOption("erpnext")
     await expect(
-      dialog.getByText("Create an ERPNext user for Verzo", { exact: false })
+      dialog.getByText("Create an ERPNext user for Sayla", { exact: false })
     ).toBeVisible()
     await dialog.getByLabel("Name").fill("ERPNext main")
     await dialog.getByLabel("ERPNext site address").fill("https://erp.test.com")
@@ -288,7 +288,7 @@ test.describe("ERPNext connection (EW1/EW2)", () => {
       secrets: { api_secret: "erp-very-secret" },
     })
     await page
-      .getByRole("button", { name: "Connect a system to NetSuite" })
+      .getByRole("button", { name: "Connect two systems" })
       .click()
     await expect(
       page

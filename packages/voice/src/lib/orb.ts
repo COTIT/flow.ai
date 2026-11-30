@@ -18,17 +18,17 @@ export type OrbState = (typeof ORB_STATES)[number]
 export type OrbTheme = "dark" | "light"
 type Rgb = [number, number, number]
 
-// Dark pages: luminous pale-glass body, soft gold glow. Light pages: pearl body, deeper gold/teal.
+// Dark pages: luminous pale-glass body, soft mint glow. Light pages: pearl body, deck green/violet.
 const PAL = {
   dark: {
-    G: "#efc977",
-    P: "#f9dd8c",
-    T: "#86e0e4",
+    G: "#8fd3c1",
+    P: "#c3b5ec",
+    T: "#c9f9e7",
     R: "#fda29b",
-    W: "#fff6e6",
-    body: ["#d9d1c0", "#8f887b", "#f3ecdc"],
+    W: "#f0fbf7",
+    body: ["#c9d9d3", "#7f948d", "#e6f1ed"],
     bodyO: [0.34, 0.2, 0.16],
-    glow: "#efc977",
+    glow: "#8fd3c1",
     glowO: 0.22,
     blend: "screen",
     edge: "rgb(255,250,240,0.32)",
@@ -36,17 +36,17 @@ const PAL = {
     coreBoost: 1.35,
   },
   light: {
-    G: "#b8862b",
-    P: "#d9a441",
-    T: "#23898f",
+    G: "#35776b",
+    P: "#614a94",
+    T: "#4d9a8c",
     R: "#c0392b",
-    W: "#a26f1e",
-    body: ["#ffffff", "#f5f0e6", "#e3d8c4"],
+    W: "#735624",
+    body: ["#ffffff", "#eef4f1", "#d5e2dd"],
     bodyO: [1, 1, 1],
-    glow: "#e2b04f",
+    glow: "#5fae9c",
     glowO: 0.3,
     blend: "normal",
-    edge: "rgb(28,27,24,0.16)",
+    edge: "rgb(19,31,30,0.16)",
     hl: 0.7,
     coreBoost: 0.9,
   },

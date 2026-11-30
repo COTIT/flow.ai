@@ -60,111 +60,112 @@
 }
 
 :root {
-  /* Verzo brand (style guide 04.2025, gate G7). Every app and component reads these.
+  /* Sayla brand ("Just say la." investor deck, 2026-11-30): deck green, ochre and violet on a
+     warm off-white. Token names --gold/--teal are kept; they now hold the deck ochre/green.
      Contrast pairs are checked against WCAG AA in tokens.test.ts. */
-  --background: #faf8f3;
-  --foreground: #1c1b18;
+  --background: #f6f7f5;
+  --foreground: #131f1e;
   --card: #ffffff;
-  --card-foreground: #1c1b18;
+  --card-foreground: #131f1e;
   --popover: #ffffff;
-  --popover-foreground: #1c1b18;
-  --primary: #1c1b18;
+  --popover-foreground: #131f1e;
+  --primary: #35776b;
   --primary-foreground: #ffffff;
-  --secondary: #f3efe6;
-  --secondary-foreground: #1c1b18;
-  --muted: #f3efe6;
-  --muted-foreground: #5f5c55;
-  --accent: #f3efe6;
-  --accent-foreground: #1c1b18;
+  --secondary: #ecf2ee;
+  --secondary-foreground: #131f1e;
+  --muted: #ecf2ee;
+  --muted-foreground: #545c58;
+  --accent: #e3f3ec;
+  --accent-foreground: #131f1e;
   --destructive: #b42318;
-  --border: #e4dfd6;
-  --input: #d9d3c8;
-  --ring: #01909b;
-  /* Gold is too light for text on white: use it as a ground under dark text, or decoration. */
-  --gold: #d0a55f;
-  --gold-foreground: #1c1b18;
-  /* Gold text on light surfaces (5.5:1 on white); --gold itself stays a ground or decoration. */
-  --gold-ink: #8a6116;
-  /* Teal sits behind short labels or large text only. #141413, not #1c1b18: that is 4.48:1 on teal, under AA. */
-  --teal: #01909b;
-  --teal-foreground: #141413;
+  --border: #e2e6e4;
+  --input: #cfd6d3;
+  --ring: #35776b;
+  /* Gold = deck ochre: a ground under white text, or decoration. */
+  --gold: #735624;
+  --gold-foreground: #ffffff;
+  /* Ochre text on light surfaces (6.8:1 on white). */
+  --gold-ink: #735624;
+  /* Teal = deck green (5.3:1 with white text). */
+  --teal: #35776b;
+  --teal-foreground: #ffffff;
   --gold-gradient: linear-gradient(
     90deg,
-    #956e46 0%,
-    #f9dd8c 30%,
-    #c3944b 62%,
-    #efc977 84%,
-    #956e46 100%
+    #8fd3c1 0%,
+    #c9f9e7 30%,
+    #c3b5ec 62%,
+    #e6c98e 84%,
+    #8fd3c1 100%
   );
   /* Notice/state accents (borders, tints). Text on them stays foreground, so no contrast pair. */
-  --info: #57534e;
-  --success: #01909b;
-  --warning: #d0a55f;
-  --chart-1: #01909b;
-  --chart-2: #d0a55f;
-  --chart-3: #8a877f;
-  --chart-4: #8b8171;
-  --chart-5: #1c1b18;
+  --info: #614a94;
+  --success: #35776b;
+  --warning: #735624;
+  --chart-1: #35776b;
+  --chart-2: #614a94;
+  --chart-3: #735624;
+  --chart-4: #8aa59c;
+  --chart-5: #131f1e;
   --radius: 0.375rem;
-  --sidebar: #f3efe6;
-  --sidebar-foreground: #1c1b18;
-  --sidebar-primary: #1c1b18;
+  --sidebar: #ecf2ee;
+  --sidebar-foreground: #131f1e;
+  --sidebar-primary: #35776b;
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #e9e3d8;
-  --sidebar-accent-foreground: #1c1b18;
-  --sidebar-border: #e4dfd6;
-  --sidebar-ring: #01909b;
+  --sidebar-accent: #e3f3ec;
+  --sidebar-accent-foreground: #131f1e;
+  --sidebar-border: #e2e6e4;
+  --sidebar-ring: #35776b;
 }
 
-/* Neutral near-black dark mode; gold takes over as the primary colour. */
+/* Green-black dark mode from the deck's dark panel; mint takes over as the primary colour. */
 .dark {
-  --background: #1a1a19;
-  --foreground: #f5f4f0;
-  --card: #262624;
-  --card-foreground: #f5f4f0;
-  --popover: #262624;
-  --popover-foreground: #f5f4f0;
-  --primary: #efc977;
-  --primary-foreground: #1c1b18;
-  --secondary: #30302e;
-  --secondary-foreground: #f5f4f0;
-  --muted: #30302e;
-  --muted-foreground: #a8a69e;
-  --accent: #30302e;
-  --accent-foreground: #f5f4f0;
+  --background: #111a19;
+  --foreground: #f6f7f5;
+  --card: #192827;
+  --card-foreground: #f6f7f5;
+  --popover: #192827;
+  --popover-foreground: #f6f7f5;
+  --primary: #8fd3c1;
+  --primary-foreground: #131f1e;
+  --secondary: #223431;
+  --secondary-foreground: #f6f7f5;
+  --muted: #223431;
+  --muted-foreground: #a9b8b3;
+  --accent: #223431;
+  --accent-foreground: #f6f7f5;
   --destructive: #f97066;
   --border: rgb(255 255 255 / 12%);
   --input: rgb(255 255 255 / 18%);
-  --ring: #efc977;
-  --gold: #efc977;
-  --gold-foreground: #1c1b18;
-  --gold-ink: #efc977;
-  --teal: #01909b;
-  --teal-foreground: #141413;
+  --ring: #8fd3c1;
+  --gold: #e6c98e;
+  --gold-foreground: #131f1e;
+  --gold-ink: #e6c98e;
+  --teal: #8fd3c1;
+  --teal-foreground: #131f1e;
   --gold-gradient: linear-gradient(
     90deg,
-    #956e46 0%,
-    #f9dd8c 30%,
-    #c3944b 62%,
-    #efc977 84%,
-    #956e46 100%
+    #8fd3c1 0%,
+    #c9f9e7 30%,
+    #c3b5ec 62%,
+    #e6c98e 84%,
+    #8fd3c1 100%
   );
-  --info: #a8a69e;
-  --success: #01909b;
-  --warning: #efc977;
-  --chart-1: #01909b;
-  --chart-2: #efc977;
-  --chart-3: #a8a69e;
-  --chart-4: #b5ab9b;
-  --chart-5: #f5f4f0;
-  --sidebar: #1f1f1d;
-  --sidebar-foreground: #f5f4f0;
-  --sidebar-primary: #efc977;
-  --sidebar-primary-foreground: #1c1b18;
-  --sidebar-accent: #30302e;
-  --sidebar-accent-foreground: #f5f4f0;
+  --info: #c3b5ec;
+  --success: #8fd3c1;
+  --warning: #e6c98e;
+  --chart-1: #8fd3c1;
+  --chart-2: #c3b5ec;
+  --chart-3: #e6c98e;
+  --chart-4: #a9b8b3;
+  --chart-5: #f6f7f5;
+  --sidebar: #152120;
+  --sidebar-foreground: #f6f7f5;
+  --sidebar-primary: #8fd3c1;
+  --sidebar-primary-foreground: #131f1e;
+  --sidebar-accent: #223431;
+  --sidebar-accent-foreground: #f6f7f5;
   --sidebar-border: rgb(255 255 255 / 12%);
-  --sidebar-ring: #efc977;
+  --sidebar-ring: #8fd3c1;
 }
 
 /* Glass look (design "A · Frosted mist", docs/design/web-redesign). Office, shop and till put
@@ -172,55 +173,56 @@
    Contrast of text on --glass-solid and --ground-base is checked in tokens.test.ts. */
 .theme-glass {
   --radius: 0.75rem;
-  --ground-base: #faf8f3;
-  --ground: radial-gradient(1100px 640px at 4% -8%, rgb(208 165 95 / 12%), transparent 62%),
-    #faf8f3;
+  --ground-base: #f6f7f5;
+  --ground: radial-gradient(1100px 640px at 4% -8%, rgb(143 211 193 / 18%), transparent 62%),
+    radial-gradient(900px 560px at 100% 0%, rgb(195 181 236 / 16%), transparent 60%),
+    #f6f7f5;
   --glass: rgb(255 255 255 / 64%);
   --glass-strong: rgb(255 255 255 / 80%);
   --glass-subtle: rgb(255 255 255 / 50%);
   --glass-solid: #ffffff;
   --glass-border: rgb(255 255 255 / 85%);
   --glass-highlight: inset 0 1px 0 rgb(255 255 255 / 95%);
-  --glass-shadow: 0 1px 2px rgb(28 27 24 / 4%), 0 10px 30px -12px rgb(28 27 24 / 14%);
+  --glass-shadow: 0 1px 2px rgb(19 31 30 / 4%), 0 10px 30px -12px rgb(19 31 30 / 14%);
   --glass-blur: 12px;
   /* State icons: darker than --info/--success/--warning so they stay visible on their tint. */
-  --tone-info: #57534e;
-  --tone-success: #016a73;
-  --tone-warning: #7a5a1e;
+  --tone-info: #524672;
+  --tone-success: #347364;
+  --tone-warning: #614d22;
   --tone-error: #b42318;
   /* Fields, hairlines and status tints (glass.css --field, --hair, --c-*). */
   --field: rgb(255 255 255 / 78%);
-  --field-border: rgb(28 27 24 / 16%);
-  --hair: rgb(28 27 24 / 8%);
-  --hair-2: rgb(28 27 24 / 14%);
-  --tint-info: rgb(28 27 24 / 6%);
-  --tint-success: rgb(1 144 155 / 13%);
-  --tint-warning: rgb(208 165 95 / 22%);
+  --field-border: rgb(19 31 30 / 16%);
+  --hair: rgb(19 31 30 / 8%);
+  --hair-2: rgb(19 31 30 / 14%);
+  --tint-info: rgb(97 74 148 / 10%);
+  --tint-success: rgb(53 119 107 / 12%);
+  --tint-warning: rgb(115 86 36 / 12%);
   --tint-error: rgb(180 35 24 / 10%);
 }
 
 .dark .theme-glass {
-  --ground-base: #1a1a19;
-  --ground: radial-gradient(1100px 640px at 0% -10%, rgb(239 201 119 / 6%), transparent 60%),
-    #1a1a19;
-  --glass: rgb(38 38 36 / 72%);
-  --glass-strong: rgb(38 38 36 / 88%);
+  --ground-base: #111a19;
+  --ground: radial-gradient(1100px 640px at 0% -10%, rgb(143 211 193 / 7%), transparent 60%),
+    #111a19;
+  --glass: rgb(25 40 39 / 72%);
+  --glass-strong: rgb(25 40 39 / 88%);
   --glass-subtle: rgb(255 255 255 / 4.5%);
-  --glass-solid: #262624;
+  --glass-solid: #192827;
   --glass-border: rgb(255 255 255 / 10%);
   --glass-highlight: inset 0 1px 0 rgb(255 255 255 / 8%);
   --glass-shadow: 0 1px 2px rgb(0 0 0 / 20%), 0 14px 36px -14px rgb(0 0 0 / 55%);
-  --tone-info: #a8a69e;
-  --tone-success: #6fd6dd;
-  --tone-warning: #efc977;
+  --tone-info: #c3b5ec;
+  --tone-success: #8fd3c1;
+  --tone-warning: #e6c98e;
   --tone-error: #fda29b;
   --field: rgb(255 255 255 / 6%);
   --field-border: rgb(255 255 255 / 18%);
   --hair: rgb(255 255 255 / 8%);
   --hair-2: rgb(255 255 255 / 16%);
-  --tint-info: rgb(255 255 255 / 8%);
-  --tint-success: rgb(1 144 155 / 22%);
-  --tint-warning: rgb(239 201 119 / 16%);
+  --tint-info: rgb(195 181 236 / 14%);
+  --tint-success: rgb(143 211 193 / 16%);
+  --tint-warning: rgb(230 201 142 / 14%);
   --tint-error: rgb(249 112 102 / 16%);
 }
 
@@ -540,8 +542,8 @@
     @apply border-border outline-ring/50;
   }
   body {
-    /* Style guide: Poppins with +20 tracking. */
-    @apply bg-background tracking-[0.02em] text-foreground;
+    /* Inter (Sayla deck) at its default tracking. */
+    @apply bg-background text-foreground;
   }
   /* Static, never animated: the glass needs something soft behind it. */
   body.theme-glass {

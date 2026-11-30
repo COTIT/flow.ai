@@ -1076,6 +1076,34 @@ test.describe("reports", () => {
     await expectNoRawValues(page)
   })
 
+  test("the account picker stays open while the book's month loads", async ({
+    page,
+    api,
+  }) => {
+    book(api)
+    // The book's month answers only once the picker is open with a search typed.
+    let release = () => {}
+    const held = new Promise<void>((r) => (release = r))
+    await page.route("**/v1/workspace/*/accounting/setup", async (route) => {
+      await held
+      await api.handle(route)
+    })
+    await page.goto("/accounting/reports?report=general-ledger")
+    const picker = page.getByLabel("Account", { exact: true })
+    await picker.click()
+    const search = page.getByRole("searchbox", { name: "Search", exact: true })
+    await search.fill("rent")
+    release()
+    await expect(page.getByLabel("From")).toHaveValue("2026-11-01")
+    await expect(search).toHaveValue("rent")
+    await page
+      .getByRole("listbox")
+      .getByRole("option", { name: "6100 Rent", exact: true })
+      .click()
+    await expect(picker).toHaveText("6100 Rent")
+    await expectFits(page)
+  })
+
   test("an empty range says so", async ({ page, api }) => {
     book(api)
     api.on("GET", "/workspace/:ws/accounting/reports/trial-balance", () => ({

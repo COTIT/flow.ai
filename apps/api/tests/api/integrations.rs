@@ -1399,3 +1399,51 @@ async fn wf01_pair_accepts_erpnext_source_only_for_wf01(pool: PgPool) {
         .await;
     assert_eq!(s, StatusCode::UNPROCESSABLE_ENTITY, "{b}");
 }
+
+// N2 (contracts §15.5): Sayla Office takes either WF-01 side; never both, never other workflows.
+#[sqlx::test]
+async fn wf01_pairs_take_sayla_office_on_either_side(pool: PgPool) {
+    let w = world(pool).await;
+    let o = w.odoo("O").await;
+    let n = w.netsuite("N").await;
+    let (s, b) = w
+        .post(
+            "/connections",
+            json!({"provider": "office", "label": "Office", "config": {}}),
+        )
+        .await;
+    assert_eq!(s, StatusCode::CREATED, "{b}");
+    let office = b["data"]["connection_id"].as_str().unwrap().to_owned();
+    for (src, tgt) in [(&o, &office), (&office, &n)] {
+        let (s, b) = w
+            .post(
+                "/pairs",
+                json!({"source_connection_id": src, "target_connection_id": tgt}),
+            )
+            .await;
+        assert_eq!(s, StatusCode::CREATED, "{src} → {tgt}: {b}");
+    }
+    let (s, b) = w
+        .post(
+            "/pairs",
+            json!({"source_connection_id": office, "target_connection_id": office}),
+        )
+        .await;
+    assert_eq!(s, StatusCode::UNPROCESSABLE_ENTITY, "{b}");
+    assert_eq!(
+        b["errors"]["target_connection_id"][0],
+        "The target connection must differ from the source."
+    );
+    let (s, b) = w
+        .post(
+            "/pairs",
+            json!({"source_connection_id": office, "target_connection_id": n,
+                   "workflow_key": "wf02_match"}),
+        )
+        .await;
+    assert_eq!(s, StatusCode::UNPROCESSABLE_ENTITY, "{b}");
+    assert_eq!(
+        b["errors"]["source_connection_id"][0],
+        "The selected source connection id is invalid."
+    );
+}

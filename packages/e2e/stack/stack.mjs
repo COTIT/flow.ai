@@ -159,7 +159,7 @@ export function apiEnv(state) {
     // The stack's own mail sink: mail lands in MAIL as files, none leaves the machine.
     SMTP_URL: `smtp://127.0.0.1:${PORTS.mail}`,
     SMTP_ALLOW_INSECURE: "true",
-    MAIL_FROM: "Verzo e2e <no-reply@e2e.test>",
+    MAIL_FROM: "Sayla e2e <no-reply@e2e.test>",
     PAYMENTS_PROVIDER: "fake",
     // WF-01: Odoo and NetSuite answer from the in-process fake (debug builds only); nothing leaves.
     INTEGRATIONS_PROVIDERS: "fake",

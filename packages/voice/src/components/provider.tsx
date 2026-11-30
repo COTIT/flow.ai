@@ -278,6 +278,8 @@ function Session({
   const nextOrdinal = useRef(0)
   const capturePausedRef = useRef(false)
   const captureLost = useRef(false)
+  // One capture resume at a time: the SDK refuses an overlapping device switch.
+  const resuming = useRef(false)
   const proposal = useRef<VoiceReview | null>(null)
   const pendingActionId = useRef<string | undefined>(undefined)
   const activeBatch = useRef<{ id: string; sessionId: string } | null>(null)
@@ -1693,6 +1695,8 @@ function Session({
       session.current &&
       conversation.status === "connected"
     ) {
+      if (resuming.current) return
+      resuming.current = true
       const before = generation.current
       try {
         if (captureLost.current) await conversation.changeInputDevice({})
@@ -1704,6 +1708,8 @@ function Session({
       } catch {
         if (active.current && before === generation.current)
           setError(t("microphoneResumeDenied"))
+      } finally {
+        resuming.current = false
       }
       return
     }
@@ -2097,11 +2103,11 @@ function Session({
               ? {
                   shared_sheets: sheets,
                   sheet_instruction:
-                    "You cannot read these sheets. For prices use assistant_import_prices with attachments.sheet set to the handle; Verzo reads and matches the rows.",
+                    "You cannot read these sheets. For prices use assistant_import_prices with attachments.sheet set to the handle; Sayla reads and matches the rows.",
                 }
               : {}),
             instruction:
-              "Use the Verzo handle for business attachment operations. These references do not authorize a business write.",
+              "Use the Sayla handle for business attachment operations. These references do not authorize a business write.",
           })
         )
         if (ids.length)

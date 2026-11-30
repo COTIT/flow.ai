@@ -1,0 +1,44 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT o.state AS \"trigger?\", (o.qty = $3::text::numeric) AS \"same_qty?\",\n                  EXISTS (SELECT 1 FROM ext_records l JOIN external_links el\n                            ON el.workspace_id = $1 AND el.source_connection_id = l.connection_id\n                           AND el.source_model = 'purchase.order' AND el.source_id = l.parent_ext_id\n                          WHERE l.workspace_id = $1 AND l.read_run_id = $2\n                            AND l.kind = 'purchase_order_line') AS \"linked!\"\n           FROM (SELECT 1) one\n           LEFT JOIN ext_records o ON o.workspace_id = $1 AND o.read_run_id = $2\n                                  AND o.kind = 'orderpoint'",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "trigger?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ext_records",
+            "name": "state"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "same_qty?",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "linked!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      true,
+      null,
+      null
+    ]
+  },
+  "hash": "fc1a8fe7c166cd85656cb09ba9ad5924f541d080b23f443984583e72a8f3be6e"
+}

@@ -38,6 +38,11 @@ Any other key is refused with 422 on `config.<key>`.
 | `netsuite` | `rest_domain`, `environment` (`production` or `sandbox`), `client_id`, `certificate_id`, `alg` (`ES256`), all required | `private_key` (PEM, up to 4000 chars) |
 | `zoho_inventory` | `data_centre` (`com`, `eu`, `in`, `com.au`, `ca`), `organization_id` (digits, up to 30), `client_id` (Self Client id), all required; `daily_call_budget` (1–100000, default 500) | `oauth_refresh`: JSON text `{"client_secret": "…", "refresh_token": "…"}`, both non-empty, else 422 `The secret must be JSON with client_secret and refresh_token.` |
 | `erpnext` | `base_url` (required), `api_key` (API user's key, up to 64 chars), `company` (ERPNext Company name, up to 140 chars), all required; `page_size` (1–500, default 100) | `api_secret` (the API user's secret) |
+| `office` | `{}` (no keys) | none (`secrets` is `{}`) |
+
+`office` is Sayla Office in this same workspace: in-process, no HTTP, no secret. One per workspace (index `integration_connections_office_one`); a second one is 422 on `provider`: `This workspace already has its Sayla Office connection.` Its probe runs `LIMIT 0` reads through the purchasing port and reports `purchase_request.list`, `purchase_order.find_by_external_id`, `purchase_order.create`. Writes run as the approver, whose permission and membership the port re-checks inside the write transaction (contracts §15).
+
+WF-01 pairs (N2) accept `office` as source (its draft purchase orders are the requests; company id = the workspace id; uom `base` = no purchase unit) or as target (an approved request becomes a draft purchase order with `external_ref` = the correlation id, created as the approver; the company must map to the workspace id). Source and target must differ: 422 on `target_connection_id`, `The target connection must differ from the source.` Office orders carry no tax, so a source with tax settles as `succeeded_with_variance`.
 
 Zoho hosts are never taken from input: `https://www.zohoapis.<dc>` and `https://accounts.zoho.<dc>` (Canada `https://accounts.zohocloud.ca`). Changing `data_centre` needs the secret again, like `base_url` and `rest_domain`.
 
