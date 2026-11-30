@@ -1,0 +1,320 @@
+{
+  "restricted": "Dat mag jouw rol niet. Vraag een beheerder van dit account om toegang.",
+  "noTopic": "Daar heb ik geen uitleg voor. Vraag wat ik kan, of zeg wat je gedaan wilt hebben.",
+  "topics": {
+    "create_order": {
+      "questions": [
+        "Hoe maak ik een bestelling?",
+        "Hoe maak ik een nieuwe bestelling voor een klant?",
+        "Waar voeg ik een verkooporder toe?",
+        "Kan ik een bestelling met mijn stem plaatsen?"
+      ],
+      "answer": "Zeg Sayla de klant en de producten, dan zet ik de bestelling klaar om goed te keuren. Office heeft geen knop voor een nieuwe order; de lijst Orders toont alle orders.",
+      "office": "Orders (alleen de lijst); nieuwe orders komen van Sayla, de winkel of de kassa",
+      "flow": "Zeg: nieuwe bestelling voor Juma, tien zakken rijst"
+    },
+    "invoice_order": {
+      "questions": [
+        "Hoe maak ik van een bestelling een factuur?",
+        "Hoe factureer ik een bestelling?",
+        "Waar breng ik een order bij de klant in rekening?"
+      ],
+      "answer": "Vraag Sayla de order te factureren en keur de kaart goed. In Office open je de order en kies je Factuur maken.",
+      "office": "Orders, open de order, dan Factuur maken",
+      "flow": "Zeg: factureer bestelling 1042"
+    },
+    "email_invoice": {
+      "questions": [
+        "Hoe e-mail ik een factuur?",
+        "Hoe stuur ik een factuur naar een klant?",
+        "Kan ik de factuur mailen naar de klant?"
+      ],
+      "answer": "Vraag Sayla de factuur te e-mailen en keur de kaart goed. In Office open je de factuur en verstuur je hem daar.",
+      "office": "Facturen, open de factuur, dan Versturen",
+      "flow": "Zeg: mail factuur 2045 naar de klant"
+    },
+    "resend_invoice": {
+      "questions": [
+        "Hoe stuur ik een factuur opnieuw?",
+        "Hoe verstuur ik een factuur nog een keer?",
+        "De klant is de factuur kwijt, kan ik hem opnieuw sturen?"
+      ],
+      "answer": "Vraag Sayla de factuur opnieuw te sturen en keur de kaart goed. In Office open je de factuur en kies je Opnieuw versturen.",
+      "office": "Facturen, open de factuur, dan Opnieuw versturen",
+      "flow": "Zeg: stuur factuur 2045 opnieuw"
+    },
+    "record_payment": {
+      "questions": [
+        "Hoe boek ik een betaling?",
+        "Een klant heeft betaald, hoe registreer ik de betaling?",
+        "Waar zet ik een factuur op betaald?"
+      ],
+      "answer": "Zeg Sayla het bedrag en de factuur, en keur de kaart goed. In Office open je de factuur en boek je daar de betaling.",
+      "office": "Facturen, open de factuur, dan Betaling registreren",
+      "flow": "Zeg: boek 50.000 betaald op factuur 2045"
+    },
+    "open_invoices": {
+      "questions": [
+        "Hoe zie ik onbetaalde facturen?",
+        "Waar vind ik openstaande of te late facturen?",
+        "Hoe zie ik wie ons nog geld schuldig is?"
+      ],
+      "answer": "Vraag Sayla welke facturen nog openstaan, dan lees ik ze voor. In Office toont de lijst Facturen per factuur de status en het openstaande bedrag.",
+      "office": "Facturen",
+      "flow": "Zeg: welke facturen zijn onbetaald?"
+    },
+    "sales_return": {
+      "questions": [
+        "Hoe verwerk ik een retour van een klant?",
+        "Hoe maak ik een verkoopretour of creditnota?",
+        "Een klant bracht goederen terug, wat doe ik?"
+      ],
+      "answer": "In Office open je de factuur en kies je Crediteren voor een creditnota, of open je de order en kies je Nieuwe retour (eerst controleren). Sayla kan je retouren tonen, maar er nog geen maken met je stem.",
+      "office": "Facturen, open de factuur, dan Crediteren; of Orders, open de order, dan Nieuwe retour (eerst controleren)"
+    },
+    "weekly_sales": {
+      "questions": [
+        "Hoe zie ik de verkoop van deze week?",
+        "Waar zie ik hoeveel we verkocht hebben?",
+        "Hoe krijg ik een verkooptotaal over een periode?"
+      ],
+      "answer": "Vraag Sayla hoeveel je deze week of in een periode verkocht hebt, dan geef ik het totaal. In Flow toont Sales Perspective het verloop per dag.",
+      "office": "Flow, Sales Perspective",
+      "flow": "Zeg: hoeveel hebben we deze week verkocht?"
+    },
+    "till_sales": {
+      "questions": [
+        "Hoe zie ik de kassaverkopen?",
+        "Waar staan de verkopen van de kassa?",
+        "Hoe bekijk ik de toonbankverkopen van vandaag?"
+      ],
+      "answer": "Vraag Sayla naar de kassaverkopen van vandaag. In Office ga je naar Kassa en open je het tabblad Verkopen.",
+      "office": "Kassa, dan Verkopen",
+      "flow": "Zeg: toon de kassaverkopen van vandaag"
+    },
+    "till_shifts": {
+      "questions": [
+        "Hoe zie ik de kassadiensten?",
+        "Waar vind ik de kastelling van een dienst?",
+        "Hoe zie ik wie de kassa heeft afgesloten?"
+      ],
+      "answer": "Vraag Sayla de kassadiensten te tonen. In Office ga je naar Kassa en open je Diensten, met per dienst de kastelling.",
+      "office": "Kassa, dan Diensten",
+      "flow": "Zeg: toon de kassadiensten"
+    },
+    "add_product": {
+      "questions": [
+        "Hoe voeg ik een nieuw product toe?",
+        "Hoe maak ik een product aan?",
+        "Waar zet ik een nieuw artikel in het assortiment?"
+      ],
+      "answer": "Zeg Sayla de naam en prijs van het product, en keur de kaart goed. In Office ga je naar Producten en voeg je een nieuw product toe.",
+      "office": "Producten, dan Nieuw product",
+      "flow": "Zeg: voeg product honing 500 gram toe voor 8.000"
+    },
+    "change_price": {
+      "questions": [
+        "Hoe verander ik een prijs?",
+        "Hoe pas ik de prijs van een product aan?",
+        "Kan ik een artikel goedkoper of duurder maken?"
+      ],
+      "answer": "Zeg Sayla het product en de nieuwe prijs, en keur de kaart goed. In Office open je het product, pas je Prijs excl. btw aan en kies je Wijzigingen opslaan.",
+      "office": "Producten, open het product, Prijs excl. btw, dan Wijzigingen opslaan",
+      "flow": "Zeg: zet de prijs van honing op 9.000"
+    },
+    "import_price_list": {
+      "questions": [
+        "Hoe importeer ik een prijslijst?",
+        "Kan ik een spreadsheet met producten uploaden?",
+        "Hoe laad ik veel producten tegelijk uit Excel?"
+      ],
+      "answer": "Voeg de spreadsheet toe en vraag Sayla hem te importeren; je controleert de wijzigingen voordat iets wordt opgeslagen. In Office ga je naar Importeren, Nieuwe import, Bestaande producten bijwerken; in Flow toont Productimporten elke import.",
+      "office": "Importeren, Nieuwe import, dan Bestaande producten bijwerken",
+      "flow": "Zeg: importeer deze prijslijst, met het bestand erbij"
+    },
+    "check_stock": {
+      "questions": [
+        "Hoe controleer ik de voorraad?",
+        "Waar zie ik hoeveel we op voorraad hebben?",
+        "Hoe vind ik het voorraadniveau van een product?"
+      ],
+      "answer": "Vraag Sayla hoeveel er van een product op voorraad is. In Office toont de pagina Voorraad de niveaus per product en plek.",
+      "office": "Voorraad",
+      "flow": "Zeg: hoeveel rijst is er op voorraad?"
+    },
+    "adjust_stock": {
+      "questions": [
+        "Hoe pas ik de voorraad aan?",
+        "Hoe corrigeer ik een voorraadniveau?",
+        "Het voorraadgetal klopt niet, hoe herstel ik de hoeveelheid?"
+      ],
+      "answer": "Zeg Sayla het product en de juiste hoeveelheid, en keur de kaart goed. In Office open je het product en kies je Voorraad wijzigen om een hoeveelheid bij of af te boeken.",
+      "office": "Producten, open het product, dan Voorraad wijzigen",
+      "flow": "Zeg: zet de voorraad rijst op 40"
+    },
+    "below_zero": {
+      "questions": [
+        "Hoe vind ik producten onder nul?",
+        "Waar zie ik negatieve voorraad?",
+        "Welke producten hebben min voorraad?"
+      ],
+      "answer": "Vraag Sayla wat er onder nul staat. In Office toont Voorraad, Onder nul die producten, elk met een link Corrigeren.",
+      "office": "Voorraad, dan Onder nul",
+      "flow": "Zeg: wat staat er onder nul?"
+    },
+    "stock_count": {
+      "questions": [
+        "Hoe doe ik een voorraadtelling?",
+        "Hoe tel ik het magazijn?",
+        "Waar boek ik een inventarisatie?"
+      ],
+      "answer": "Voorraadtellingen doe je in Office: Voorraad, Tellingen, Nieuwe telling, dan Telling starten, vul in wat je telde en kies Telling boeken. Sayla kan nog geen telling doen met je stem.",
+      "office": "Voorraad, Tellingen, dan Nieuwe telling"
+    },
+    "batch_passport": {
+      "questions": [
+        "Hoe publiceer ik een partijpaspoort?",
+        "Hoe deel ik het paspoort van een oogstpartij?",
+        "Waar maak ik een partijpaspoort openbaar?"
+      ],
+      "answer": "Vraag Sayla het paspoort van de batch te publiceren en keur de kaart goed. In Office open je de batch, kies je Paspoort bewerken en dan Publiceren.",
+      "office": "Batches, open de batch, Paspoort bewerken, dan Publiceren",
+      "flow": "Zeg: publiceer het paspoort van partij 12"
+    },
+    "purchase_order": {
+      "questions": [
+        "Hoe maak ik een inkooporder?",
+        "Hoe bestel ik goederen bij een leverancier?",
+        "Waar ontvang ik goederen van een leverancier?"
+      ],
+      "answer": "Inkooporders maak je in Office: Inkoop, Nieuwe inkooporder; na bevestigen kies je Goederen ontvangen en dan In voorraad boeken. Sayla kan je inkooporders lezen, maar er nog geen maken met je stem.",
+      "office": "Inkoop, dan Nieuwe inkooporder"
+    },
+    "supplier_bill": {
+      "questions": [
+        "Hoe voer ik een leveranciersrekening in?",
+        "Waar boek ik een rekening van een leverancier?",
+        "Hoe koppel ik een inkoopfactuur?"
+      ],
+      "answer": "Inkoopfacturen voer je in Office in: Inkoopfacturen, Nieuwe factuur, dan Factuur boeken. Sayla kan ze lezen, maar er nog geen invoeren met je stem.",
+      "office": "Inkoopfacturen, dan Nieuwe factuur"
+    },
+    "pay_supplier": {
+      "questions": [
+        "Hoe betaal ik een leverancier?",
+        "Waar boek ik een betaling aan een leverancier?",
+        "Hoe vereffen ik wat we een crediteur schuldig zijn?"
+      ],
+      "answer": "Betalingen aan leveranciers leg je vast in Office: Leveranciersbetalingen, Betaling registreren, dan Bekijken en Vastleggen. Sayla kan ze lezen, maar er nog geen vastleggen met je stem.",
+      "office": "Leveranciersbetalingen, dan Betaling registreren"
+    },
+    "profit_loss": {
+      "questions": [
+        "Hoe zie ik winst en verlies?",
+        "Waar is het winstrapport?",
+        "Hoe zie ik of we deze maand winst maakten?"
+      ],
+      "answer": "Vraag Sayla de winst en het verlies van een periode. In Office ga je naar Boekhouding, Rapporten en kies je Winst en verlies.",
+      "office": "Boekhouding, Rapporten, dan Winst en verlies",
+      "flow": "Zeg: wat is onze winst deze maand?"
+    },
+    "bank_statements": {
+      "questions": [
+        "Hoe zie ik bankafschriften?",
+        "Waar staan de bankregels?",
+        "Hoe bekijk ik de transacties op de bankrekening?"
+      ],
+      "answer": "Vraag Sayla de bankafschriften te tonen. In Office ga je naar Boekhouding en open je Bank.",
+      "office": "Boekhouding, dan Bank",
+      "flow": "Zeg: toon de bankafschriften"
+    },
+    "invite_colleague": {
+      "questions": [
+        "Hoe nodig ik een collega uit?",
+        "Hoe voeg ik iemand toe aan het team?",
+        "Kan ik een nieuwe medewerker toegang geven?"
+      ],
+      "answer": "Zeg Sayla het e-mailadres en keur de kaart goed; die persoon krijgt een uitnodiging. In Office ga je naar Uitnodigingen en kies je Iemand uitnodigen.",
+      "office": "Uitnodigingen, dan Iemand uitnodigen",
+      "flow": "Zeg: nodig amina@example.com uit"
+    },
+    "remove_member": {
+      "questions": [
+        "Hoe verwijder ik een lid?",
+        "Hoe neem ik iemands toegang weg?",
+        "Een medewerker is vertrokken, hoe haal ik de toegang van het account weg?"
+      ],
+      "answer": "Zeg Sayla wie eruit moet en keur de kaart goed. In Office ga je naar Leden en kies je Verwijderen.",
+      "office": "Leden, dan Verwijderen",
+      "flow": "Zeg: haal Juma uit het team"
+    },
+    "scheduled_report": {
+      "questions": [
+        "Hoe krijg ik elke week een rapport gemaild?",
+        "Kan ik een wekelijks rapport inplannen?",
+        "Hoe stel ik een automatisch verkooprapport in?"
+      ],
+      "answer": "Zeg Sayla welk rapport en hoe vaak, en keur de kaart goed. Op de pagina Geplande rapporten in Office en de scène Geplande rapporten in Flow kun je ze pauzeren of verwijderen.",
+      "office": "Geplande rapporten",
+      "flow": "Zeg: mail me elke maandag de verkoop"
+    },
+    "storefront": {
+      "questions": [
+        "Hoe verander ik het ontwerp van de webwinkel?",
+        "Hoe pas ik het uiterlijk van de online winkel aan?",
+        "Kan ik de kleuren van mijn webshop veranderen?"
+      ],
+      "answer": "In Flow open je Webwinkel, kies je Herontwerp mijn webwinkel en publiceer je met Nieuwe look publiceren. In Office toont de pagina Webwinkel de ontwerpversies om te bekijken, publiceren of terug te zetten.",
+      "office": "Webwinkel",
+      "flow": "Zeg: maak de knoppen van de winkel groen"
+    },
+    "integrations": {
+      "questions": [
+        "Zijn we gekoppeld aan NetSuite?",
+        "Hoe koppel ik Odoo of NetSuite?",
+        "Waar staan de instellingen van de koppelingen?"
+      ],
+      "answer": "Een beheerder voegt koppelingen met Odoo en NetSuite toe in Office onder Koppelingen met systemen. De controles zijn getoetst aan de beschreven contracten, nog niet aan echte systemen. Sayla kan de status van een koppeling niet met je stem zien, dus kijk op die pagina.",
+      "office": "Koppelingen met systemen"
+    },
+    "arrange_flow": {
+      "questions": [
+        "Hoe richt ik mijn Flow-startscherm in?",
+        "Kan ik de scènes herschikken of verbergen?",
+        "Hoe zet ik Voorraad bovenaan mijn startscherm?"
+      ],
+      "answer": "Zeg Sayla welke scène moet verschuiven of verdwijnen. In Flow open je een scène en kies je Verwijderen uit Your Flow; Verborgen scènes op het startscherm haalt hem terug.",
+      "office": "Flow-startscherm, Your Flow",
+      "flow": "Zeg: zet Voorraad bovenaan"
+    },
+    "morning_briefing": {
+      "questions": [
+        "Hoe zie ik wat mijn aandacht nodig heeft?",
+        "Waar is de ochtendbriefing?",
+        "Waar moet ik vandaag eerst naar kijken?"
+      ],
+      "answer": "Vraag Sayla wat je aandacht nodig heeft. In Flow geeft Morning Pulse de dagelijkse briefing en toont Vraagt je aandacht wat actie nodig heeft.",
+      "office": "Flow, Morning Pulse of Vraagt je aandacht",
+      "flow": "Zeg: wat heeft mijn aandacht nodig?"
+    },
+    "history": {
+      "questions": [
+        "Waar vind ik mijn eerdere gesprekken?",
+        "Kan ik zien wat ik Sayla eerder vroeg?",
+        "Hoe kijk ik terug naar oude chats?"
+      ],
+      "answer": "Open Gespreksgeschiedenis in Flow om je eerdere gesprekken met Sayla te lezen of voort te zetten.",
+      "office": "Flow, Gespreksgeschiedenis",
+      "flow": "Zeg: wat vroeg ik gisteren?"
+    },
+    "approve_purchase": {
+      "questions": [
+        "Hoe keur ik een inkoopverzoek goed?",
+        "Waar keur ik inkopen goed?",
+        "Kan ik een inkoopgoedkeuring afwijzen of terugsturen?"
+      ],
+      "answer": "Open Inkoopgoedkeuringen, kies een verzoek om te beslissen en kies goedkeuren, afwijzen of terugsturen. Een verzoek dat je zelf deed, kun je niet zelf beslissen.",
+      "office": "Inkoopgoedkeuringen"
+    }
+  }
+}
