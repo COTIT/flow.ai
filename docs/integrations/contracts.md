@@ -1750,3 +1750,14 @@ No new `AppError::Reason` codes. Port refusals map to `ProviderError`: `NotFound
 ### 15.7 UI
 
 Settings → Integrations: "Sayla Office (this workspace)" card; one button "Use Sayla Office in workflows" creates the connection (`provider = 'office'`, label "Sayla Office"). User-facing text says "Sayla".
+
+### 15.8 WF-04 stock with Office (N3)
+
+| Item | Frozen value |
+|---|---|
+| Pairs | `wf04_stock` source ∈ {`odoo`, `office`}, target ∈ {`netsuite`, `office`}; source ≠ target |
+| Port | `stock::port::{products, warehouses, on_hand}`; on hand = `sum(stock_lvl)` over the warehouse, bin and lot rows of (product, warehouse), `deleted_at IS NULL`, in SQL |
+| Office as source | Writes Odoo's record kinds: `product_policy` per live mapped product (`uom_ref = 'base'`, so the pair maps uom `base`), `stock_location` per live scope warehouse (`state = 'internal'`), `stock_quant` per (product, warehouse) with a stock row (`ext_id = '<product>:<warehouse>'`). No move explanations (Odoo only) |
+| Office as target | `inventory_location` per live mapped product × live scope warehouse, `qty` 0 without a stock row; a product unknown to Office stores nothing (`item_not_found`) |
+| Scopes | `odoo_location_ids` takes Odoo digits or Office warehouse uuids; `netsuite_location_id` takes a NetSuite id or an Office warehouse uuid. 422 text: "Give 1 to {n} location ids (Odoo numbers or Sayla Office warehouse ids)." |
+| Columns | `stock_check_lines.odoo_qty` / `netsuite_qty` keep their names: source side / target side |

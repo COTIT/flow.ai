@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Sayla Office native provider, N3 stock (contracts §15.8): WF-04 pairs take `office` as source or target; Office on-hand is summed per product and warehouse in SQL (`stock::port`) and written as the snapshot records the comparison already reads; stock scopes accept Office warehouse uuids.
+
 - WF-06 low-stock replenishment, B3 (migration `20261130150000_wf06_replenish`, `docs/api/replenishment.md`):
   - `replenish_proposals` (one open proposal per Odoo orderpoint; status adds `failed`, §11.20 Q1); `workflow_key` += `wf06_replenish` on the four tables and `exchange_expectations`;
   - job `wf06_scan` (hourly, per pair): manual Odoo orderpoints, products, vendor prices, currency decimals and open RFQ lines (`search_read` only) plus NetSuite item `quantityOnOrder` (GET only, hint) into the X1 snapshot; one SQL statement proposes Odoo's own `qty_to_order`, picks the estimate vendor, rounds `price × qty` to the currency in SQL and sets the blocked reasons; proposals no longer needed are superseded (pending requests invalidated);

@@ -1151,9 +1151,10 @@ async fn zoho_connection_routes_refuse_other_workspace(pool: PgPool) {
     }
 }
 
-// N2 (contracts §15.5): Sayla Office takes either WF-01 side; never both, never other workflows.
+// N2/N3 (contracts §15.5, §15.8): Sayla Office takes either WF-01 or WF-04 side; never both,
+// never other workflows.
 #[sqlx::test]
-async fn wf01_pairs_take_sayla_office_on_either_side(pool: PgPool) {
+async fn wf01_and_wf04_pairs_take_sayla_office_on_either_side(pool: PgPool) {
     let w = world(pool).await;
     let o = w.odoo("O").await;
     let n = w.netsuite("N").await;
@@ -1174,6 +1175,14 @@ async fn wf01_pairs_take_sayla_office_on_either_side(pool: PgPool) {
             .await;
         assert_eq!(s, StatusCode::CREATED, "{src} → {tgt}: {b}");
     }
+    let (s, b) = w
+        .post(
+            "/pairs",
+            json!({"source_connection_id": office, "target_connection_id": n,
+                   "workflow_key": "wf04_stock"}),
+        )
+        .await;
+    assert_eq!(s, StatusCode::CREATED, "wf04 Office → NetSuite: {b}");
     let (s, b) = w
         .post(
             "/pairs",
