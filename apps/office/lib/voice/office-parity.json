@@ -1497,5 +1497,20 @@
   },
   "integrations_tolerances_update": {
     "officeOnlyBecause": "PO, receipt and bill matching is reviewed and decided on the Office PO matching screen, where the person sees the source records; WF-02 routes are not assistant tools."
+  },
+  "integrations_stock_scopes_get": {
+    "officeOnlyBecause": "Stock differences between Odoo and NetSuite are reviewed on the Office stock check screen, where the person sees both sides and the location pairs; WF-04 routes are not assistant tools."
+  },
+  "integrations_stock_scopes_update": {
+    "officeOnlyBecause": "Stock differences between Odoo and NetSuite are reviewed on the Office stock check screen, where the person sees both sides and the location pairs; WF-04 routes are not assistant tools."
+  },
+  "workflows_stock_checks_create": {
+    "officeOnlyBecause": "Stock differences between Odoo and NetSuite are reviewed on the Office stock check screen, where the person sees both sides and the location pairs; WF-04 routes are not assistant tools."
+  },
+  "workflows_stock_checks_list": {
+    "officeOnlyBecause": "Stock differences between Odoo and NetSuite are reviewed on the Office stock check screen, where the person sees both sides and the location pairs; WF-04 routes are not assistant tools."
+  },
+  "workflows_stock_checks_get": {
+    "officeOnlyBecause": "Stock differences between Odoo and NetSuite are reviewed on the Office stock check screen, where the person sees both sides and the location pairs; WF-04 routes are not assistant tools."
   }
 }

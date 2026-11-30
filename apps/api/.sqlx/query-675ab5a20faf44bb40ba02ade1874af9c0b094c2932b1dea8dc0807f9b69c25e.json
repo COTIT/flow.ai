@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM stock_location_scopes\n         WHERE workspace_id = $1 AND pair_id = $2 AND NOT (netsuite_location_id = ANY ($3))",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "675ab5a20faf44bb40ba02ade1874af9c0b094c2932b1dea8dc0807f9b69c25e"
+}

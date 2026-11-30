@@ -22,6 +22,7 @@ use crate::{
 pub mod fake;
 pub mod netsuite;
 pub mod odoo;
+pub mod zoho;
 
 /// `INTEGRATIONS_PROVIDERS`: unset = live adapters; `fake` only in debug builds.
 #[derive(Clone, Debug)]

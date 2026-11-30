@@ -180,7 +180,7 @@ pub async fn check(
     Ok(out)
 }
 
-/// WF-06 arm (contracts §11.19 Q2): `wf06_reconcile` owns the Odoo reads, so an unverified
+/// WF-06 arm (contracts §11.20 Q2): `wf06_reconcile` owns the Odoo reads, so an unverified
 /// replenish past its due time only turns `late`; no provider call here.
 async fn wf06_late(db: &PgPool, r: &Row, exec: uuid::Uuid) -> Result<Checked, AppError> {
     let mut tx = db.begin().await?;

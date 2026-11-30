@@ -53,6 +53,17 @@ pub fn check_config(config: &Map<String, Value>, r: &mut Rules) -> Value {
                 "The default locations must map subsidiary ids to location ids.",
             );
             out.insert(key.clone(), value.clone());
+        } else if key == "stock_freshness_minutes" {
+            // D-43 (R-14): WF-04 freshness window.
+            if let Some(n) = r.integer(&field, value, 1, 1440) {
+                out.insert(key.clone(), json!(n));
+            }
+        } else if key == "stock_threshold" {
+            // D-43 (R-14): WF-04 threshold, a decimal string >= 0; compared in SQL.
+            let max = rust_decimal::Decimal::from(1_000_000_000_000i64);
+            if let Some(d) = r.decimal(&field, value, rust_decimal::Decimal::ZERO, max) {
+                out.insert(key.clone(), json!(d.to_string()));
+            }
         } else if key == "triad_owner" {
             // D-21: which system holds PO, receipts and bills (WF-02).
             r.check(
@@ -128,7 +139,8 @@ pub struct PairInput {
 
 /// Shape-checked pair input.
 pub struct Input {
-    /// `wf01_purchase` (default), `wf05_report`, `wf02_match` or `wf06_replenish`; create only.
+    /// `wf01_purchase` (default), `wf05_report`, `wf02_match`, `wf04_stock` or `wf06_replenish`;
+    /// used on create only.
     pub workflow_key: String,
     pub source: Option<String>,
     pub target: Option<String>,
@@ -144,7 +156,7 @@ impl Validate for PairInput {
                 "workflow_key",
                 matches!(
                     k.as_str(),
-                    "wf01_purchase" | "wf05_report" | "wf02_match" | "wf06_replenish"
+                    "wf01_purchase" | "wf05_report" | "wf02_match" | "wf04_stock" | "wf06_replenish"
                 ),
                 "The selected workflow key is invalid.",
             );

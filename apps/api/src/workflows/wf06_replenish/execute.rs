@@ -35,12 +35,12 @@ use crate::{
 };
 
 const OWNER_LOST: &str =
-    "A run stopped while asking Odoo to reorder. Flow is checking whether Odoo created it.";
+    "A run stopped while asking Odoo to reorder. Sayla is checking whether Odoo created it.";
 const AMBIGUOUS: &str =
-    "Odoo did not answer in time. Flow is checking whether the request for quotation was created.";
-const NOT_SEEN: &str = "Odoo answered, but no new request for quotation line was found yet. Flow is checking again before anything else happens.";
+    "Odoo did not answer in time. Sayla is checking whether the request for quotation was created.";
+const NOT_SEEN: &str = "Odoo answered, but no new request for quotation line was found yet. Sayla is checking again before anything else happens.";
 const REFUSED: &str = "Odoo refused to reorder this rule, for example because the product has no vendor price or buy route. Check the product in Odoo, then scan again.";
-const CHANGED_AFTER_SEND: &str = "The reorder rule changed after Flow asked Odoo to reorder. Flow is checking Odoo before anything else happens.";
+const CHANGED_AFTER_SEND: &str = "The reorder rule changed after Sayla asked Odoo to reorder. Sayla is checking Odoo before anything else happens.";
 
 /// `wf06_execute` job: dedupe on the execution id (contracts §11.5).
 pub fn job(ws: Uuid, execution_id: Uuid) -> NewJob {

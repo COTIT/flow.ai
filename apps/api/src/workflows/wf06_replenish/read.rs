@@ -68,6 +68,7 @@ fn record(kind: &'static str, row: &Value) -> Result<NewRecord, ReadError> {
         parent_ext_id: None,
         item_ref: None,
         uom_ref: None,
+        location_ref: None,
         currency_ref: None,
         qty: None,
         amount: None,
@@ -246,6 +247,7 @@ pub async fn netsuite_on_order(
             parent_ext_id: None,
             item_ref: Some(product.clone()),
             uom_ref: None,
+            location_ref: None,
             currency_ref: None,
             // UNVERIFIED (L9): unit of the number; read as the item's own unit
             qty: dec(&body["quantityOnOrder"]),

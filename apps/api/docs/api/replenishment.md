@@ -1,6 +1,6 @@
 # Low-stock replenishment (WF-06)
 
-Contract: `docs/integrations/contracts.md` §11.10, §11.19. Odoo owns stock and reorder rules; Flow proposes Odoo's own quantity, asks a person to approve, then asks Odoo once to reorder (`stock.warehouse.orderpoint.action_replenish`). Odoo drafts the request for quotation; the purchase approval and the NetSuite purchase order stay WF-01. No payment is touched.
+Contract: `docs/integrations/contracts.md` §11.10, §11.20. Odoo owns stock and reorder rules; Flow proposes Odoo's own quantity, asks a person to approve, then asks Odoo once to reorder (`stock.warehouse.orderpoint.action_replenish`). Odoo drafts the request for quotation; the purchase approval and the NetSuite purchase order stay WF-01. No payment is touched.
 
 ## How proposals are made
 

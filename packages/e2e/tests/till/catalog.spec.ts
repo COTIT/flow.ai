@@ -260,3 +260,37 @@ test.describe("session ends during a sync", () => {
     ).toBeVisible()
   })
 })
+
+test("Lock stops a catalog sync mid-way: no page is read with the ended session", async ({
+  page,
+  api,
+}) => {
+  api.on("GET", "/workspace/:ws/till/catalog", ({ query }) =>
+    catalogPage([honey, wax], Number(query.get("page") ?? 1), 1)
+  )
+  // Page 1 of 2 answers only once Lock was pressed: the sync is still running when the session ends.
+  let release = () => {}
+  const locked = new Promise<void>((r) => (release = r))
+  const pages: string[] = []
+  await page.route("**/v1/workspace/*/till/catalog?*", async (route) => {
+    const n = new URL(route.request().url()).searchParams.get("page")
+    pages.push(n ?? "")
+    if (n === "1") await locked
+    // A request the till cancelled can no longer be answered.
+    await api.handle(route).catch(() => {})
+  })
+  const first = page.waitForRequest(/\/till\/catalog\?page=1&/)
+  await seedTill(page)
+  await page.goto("/sale")
+  const request = await first
+  const cancelled = page.waitForEvent("requestfailed", (r) => r === request)
+  await page.getByRole("button", { name: "Lock" }).click()
+  await expect(page).toHaveURL("/login")
+  // The till drops the sync it started for the cashier, then logs out.
+  await cancelled
+  release()
+  await expect
+    .poll(() => api.callsTo("POST", "/workspace/:ws/till/logout").length)
+    .toBe(1)
+  expect(pages).toEqual(["1"])
+})

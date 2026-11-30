@@ -16,12 +16,13 @@ use crate::{
             secrets,
         },
         probe,
-        providers::ConnCtx,
+        providers::{ConnCtx, zoho},
     },
     modules::settings::credentials::{NO_KEY, RE_ENTER},
 };
 
 const LABEL_TAKEN: &str = "The label has already been taken.";
+const ZOHO_SECRET: &str = "The secret must be JSON with client_secret and refresh_token.";
 
 /// Path id → uuid; malformed is 404.
 pub fn parse(id: &str) -> Result<Uuid, AppError> {
@@ -112,6 +113,11 @@ fn secret_rules(
         match change {
             SecretChange::Keep if !keepable => r.add(&field, RE_ENTER),
             SecretChange::Set(_) if state.credentials.is_none() => r.add(&field, NO_KEY),
+            SecretChange::Set(plain)
+                if provider == "zoho_inventory" && zoho::auth::parse_secret(plain).is_none() =>
+            {
+                r.add(&field, ZOHO_SECRET)
+            }
             _ => {}
         }
     }

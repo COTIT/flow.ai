@@ -1,0 +1,60 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, source_connection_id, target_connection_id,\n                  coalesce((config->>'stock_freshness_minutes')::int, 60) AS \"freshness_minutes!\"\n           FROM integration_pairs\n           WHERE workspace_id = $1 AND id = $2 AND workflow_key = 'wf04_stock'",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "integration_pairs",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "source_connection_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "integration_pairs",
+            "name": "source_connection_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "target_connection_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "integration_pairs",
+            "name": "target_connection_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "freshness_minutes!",
+        "type_info": "Int4",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "336cbc79dd6be6685a0c36376d236fc90b2809da83b544beffe597904d45163c"
+}

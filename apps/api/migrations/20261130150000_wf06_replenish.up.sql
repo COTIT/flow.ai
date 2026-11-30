@@ -1,4 +1,4 @@
--- WF-06 low-stock replenishment proposals (contracts §11.10, §11.19 Q1): one proposal per open
+-- WF-06 low-stock replenishment proposals (contracts §11.10, §11.20 Q1): one proposal per open
 -- Odoo orderpoint need; approval, then one `action_replenish` execution.
 
 -- List keeps wf04_stock (20261130130000) so the merged tip loses nothing.

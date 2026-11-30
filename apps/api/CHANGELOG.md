@@ -3,12 +3,22 @@
 ## Unreleased
 
 - WF-06 low-stock replenishment, B3 (migration `20261130150000_wf06_replenish`, `docs/api/replenishment.md`):
-  - `replenish_proposals` (one open proposal per Odoo orderpoint; status adds `failed`, §11.19 Q1); `workflow_key` += `wf06_replenish` on the four tables and `exchange_expectations`;
+  - `replenish_proposals` (one open proposal per Odoo orderpoint; status adds `failed`, §11.20 Q1); `workflow_key` += `wf06_replenish` on the four tables and `exchange_expectations`;
   - job `wf06_scan` (hourly, per pair): manual Odoo orderpoints, products, vendor prices, currency decimals and open RFQ lines (`search_read` only) plus NetSuite item `quantityOnOrder` (GET only, hint) into the X1 snapshot; one SQL statement proposes Odoo's own `qty_to_order`, picks the estimate vendor, rounds `price × qty` to the currency in SQL and sets the blocked reasons; proposals no longer needed are superseded (pending requests invalidated);
   - jobs `wf06_execute` / `wf06_reconcile`: the WF-01 execution contract (claim/takeover, W1, write intent + X4 expectation before the one `action_replenish`, fenced outcome); verify = a new or grown draft RFQ line for the product (SQL compare of before/after reads); an Odoo exception body is a rejection (JSON-2 transaction discarded), anything else is ambiguous and only reconcile reads decide; never a second call without an `allow_retry` grant;
   - routes `workflows_replenishment_list`, `workflows_replenishment_scan` (202), `workflows_replenishment_submit` (201, approval request with the SQL-rounded estimate as amount), `workflows_replenishment_acknowledge`; 409 `proposal_state_changed`; approve/reject/return through the approvals routes (reject/return → `rejected`, resubmit refused); pairs accept `wf06_replenish`;
   - WF-03 sweep: WF-06 expectations turn `late` without a provider call; their incidents point at the Odoo connection;
   - Office `/integrations/replenishment`; replenishment requests show in the approvals screen with their own card. Tested against in-process fakes copied from the L12 live probes.
+- Zoho Inventory provider, ZW1 (migration `20261130140000_zoho_provider`, contracts §12, `docs/api/integrations.md`):
+  - provider `zoho_inventory`: config `data_centre` (`com`, `eu`, `in`, `com.au`, `ca`), `organization_id`, `client_id`, `daily_call_budget` (default 500); one sealed secret `oauth_refresh` (client secret + refresh token as JSON); changing the data centre needs the secret again;
+  - `providers/zoho`: fixed data-centre hosts, Self Client refresh grant with a token cache and one refresh at a time, `GET /inventory/v1/…` with `organization_id`, error map (429 codes 44/45/1070 transient), paging by `has_more_page` with a call cap, exact ids, daily budget check in SQL;
+  - probe keys `auth.token`, `organization.read` (new), `purchase_match.read`; `keys_of` and `probe::run` have explicit Zoho arms (a Zoho row used to fall through to NetSuite's keys);
+  - live smoke tests for gates Z-L2, Z-L3, Z-L8, Z-L9/Z-L10 (`#[ignore]`, `LIVE_ZOHO_*`). Tested against the doc-copied fake only.
+- WF-04 cross-system stock check, B2.2 (migration `20261130130000_wf04_stock`, `docs/api/stock-checks.md`):
+  - `stock_location_scopes`, `stock_checks`, `stock_check_lines`; `workflow_key` += `wf04_stock` on the four tables and `review_cases`; mapping entity += `stock_location`;
+  - job `wf04_stock_check` (hourly, per pair; concurrency per NetSuite connection): Odoo quants (`search_read` only) and NetSuite per-location on hand (GET only) into the X1 snapshot, every item × location pair compared in one SQL statement (sum, difference, threshold, freshness in `numeric`); cases `stock_discrepancy` open, verify and supersede themselves, citing quants, the NetSuite location and the last 20 done move lines; nothing is adjusted (D-44);
+  - routes `integrations_stock_scopes_get`, `integrations_stock_scopes_update` (409 `scope_in_use`), `workflows_stock_checks_create` (202), `workflows_stock_checks_list`, `workflows_stock_checks_get`; review cases accept `workflow_key=wf04_stock`; pairs accept `wf04_stock` with config `stock_freshness_minutes`, `stock_threshold`;
+  - X1 `NewRecord` gains `location_ref`; Office `/integrations/stock`. NetSuite side runs against doc-copied fakes only (L9, L13 UNVERIFIED).
 
 - WF-02 PO, receipt and bill matching + X3 review cases, B2.1 (migration `20261130120000_wf02_match`, `docs/api/matching.md`):
   - `review_cases` (one open case per subject and reason) and append-only `review_case_decisions`; `match_tolerances`, `match_runs` (inputs hash), `match_lines`; `workflow_key` += `wf02_match` on the four tables;

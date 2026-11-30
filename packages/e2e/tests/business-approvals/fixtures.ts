@@ -191,7 +191,7 @@ export const r1 = {
   },
 }
 
-/** A WF-06 replenishment request (contracts §11.10, §11.19 B3-C): decimals as strings. */
+/** A WF-06 replenishment request (contracts §11.10, §11.20 B3-C): decimals as strings. */
 export const r9Replenish = {
   ...r1Row,
   id: "r9",

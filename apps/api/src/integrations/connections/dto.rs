@@ -11,12 +11,14 @@ use uuid::Uuid;
 
 use crate::{
     http::json::{Rules, Validate, present},
-    integrations::{capability::CapabilityCheck, connections::repo::ConnectionRow},
+    integrations::{
+        capability::CapabilityCheck, connections::repo::ConnectionRow, providers::zoho,
+    },
     modules::settings::credentials::MASK,
     outbound::is_public,
 };
 
-pub const PROVIDERS: &[&str] = &["netsuite", "odoo"];
+pub const PROVIDERS: &[&str] = &["netsuite", "odoo", "zoho_inventory"];
 const LABEL_MAX: usize = 100;
 const SECRET_MAX: usize = 4000;
 const TEXT_MAX: usize = 200;
@@ -25,19 +27,19 @@ const REST_DOMAIN: &str = "The rest domain must be a public host name.";
 
 /// The one secret a provider stores.
 pub fn secret_name(provider: &str) -> &'static str {
-    if provider == "odoo" {
-        "api_key"
-    } else {
-        "private_key"
+    match provider {
+        "odoo" => "api_key",
+        "zoho_inventory" => zoho::auth::SECRET_NAME,
+        _ => "private_key",
     }
 }
 
 /// Config key that says where the secret is sent.
 pub fn bound_key(provider: &str) -> &'static str {
-    if provider == "odoo" {
-        "base_url"
-    } else {
-        "rest_domain"
+    match provider {
+        "odoo" => "base_url",
+        "zoho_inventory" => "data_centre",
+        _ => "rest_domain",
     }
 }
 
@@ -195,16 +197,21 @@ impl Validate for ConnectionInput {
 
 /// Check a full config for `provider`; returns it normalized. Unknown keys are refused.
 pub fn check_config(provider: &str, config: &Map<String, Value>, r: &mut Rules) -> Value {
-    let allowed: &[&str] = if provider == "odoo" {
-        &["base_url", "database"]
-    } else {
-        &[
+    let allowed: &[&str] = match provider {
+        "odoo" => &["base_url", "database"],
+        "zoho_inventory" => &[
+            "client_id",
+            "daily_call_budget",
+            "data_centre",
+            "organization_id",
+        ],
+        _ => &[
             "alg",
             "certificate_id",
             "client_id",
             "environment",
             "rest_domain",
-        ]
+        ],
     };
     for key in config.keys().filter(|k| !allowed.contains(&k.as_str())) {
         r.add(
@@ -252,6 +259,47 @@ pub fn check_config(provider: &str, config: &Map<String, Value>, r: &mut Rules) 
             }
         };
         out.insert("database".into(), database);
+    } else if provider == "zoho_inventory" {
+        // Contracts §12.1. Hosts come from the data-centre table, never from input.
+        let dc = text(r, "data_centre");
+        if let Some(d) = &dc {
+            r.check(
+                "config.data_centre",
+                zoho::dc::SUPPORTED.contains(&d.as_str()),
+                "The selected data centre is invalid.",
+            );
+        }
+        let org = text(r, "organization_id");
+        if let Some(o) = &org {
+            r.check(
+                "config.organization_id",
+                o.len() <= 30 && o.bytes().all(|b| b.is_ascii_digit()),
+                "The organization id must be digits only (at most 30).",
+            );
+        }
+        let budget = match config.get("daily_call_budget") {
+            None | Some(Value::Null) => Some(zoho::budget::DEFAULT_DAILY),
+            Some(v) => {
+                let n = v.as_i64().filter(|n| (1..=100_000).contains(n));
+                r.check(
+                    "config.daily_call_budget",
+                    n.is_some(),
+                    "The daily call budget must be a whole number from 1 to 100000.",
+                );
+                n
+            }
+        };
+        for (key, v) in [
+            ("data_centre", dc),
+            ("organization_id", org),
+            ("client_id", text(r, "client_id")),
+        ] {
+            out.insert(key.into(), v.map_or(Value::Null, Value::String));
+        }
+        out.insert(
+            "daily_call_budget".into(),
+            budget.map_or(Value::Null, Value::from),
+        );
     } else {
         let domain = text(r, "rest_domain").inspect(|d| {
             r.check("config.rest_domain", public_host(d), REST_DOMAIN);
