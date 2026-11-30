@@ -26187,5 +26187,409 @@
       "mode": "reconcile_only"
     },
     "confirmationFields": []
+  },
+  "workflows_definitions_validate": {
+    "method": "POST",
+    "path": "/workspace/{workspace}/workflows/definitions/validate",
+    "disposition": "execute",
+    "reason": "WF-07 draft check: validates a workflow spec against the fixed step library; saves nothing and calls no provider; backend rechecks integration.manage",
+    "authorization": {
+      "schemes": [
+        "bearer"
+      ],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": [
+        "integration.manage"
+      ],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [],
+      "authority": [
+        "apps/api/src/modules/orchestration/handlers.rs#validate",
+        "apps/api/src/modules/orchestration/service.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "workflows_definitions_create": {
+    "method": "POST",
+    "path": "/workspace/{workspace}/workflows/definitions",
+    "disposition": "execute",
+    "reason": "WF-07 draft: saves a workflow draft version from the fixed step library (no code, no expressions); never publishes or runs it; another person publishes in Office; backend rechecks integration.manage",
+    "authorization": {
+      "schemes": [
+        "bearer"
+      ],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": [
+        "integration.manage"
+      ],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [],
+      "authority": [
+        "apps/api/src/modules/orchestration/handlers.rs#create",
+        "apps/api/src/modules/orchestration/service.rs"
+      ]
+    },
+    "effects": [
+      "record"
+    ],
+    "risk": "write",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": [
+      "title",
+      "steps"
+    ]
+  },
+  "workflows_definitions_list": {
+    "method": "GET",
+    "path": "/workspace/{workspace}/workflows/definitions",
+    "disposition": "internal",
+    "reason": "WF-07 workflow route: native Office use only; publishing, resuming and cancelling stay with a person; not an assistant tool.",
+    "authorization": {
+      "schemes": [
+        "bearer"
+      ],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": [
+        "integration.view"
+      ],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [
+        "Internal: WF-07 publish, resume, cancel and admin routes are not assistant tools; native Office use only"
+      ],
+      "authority": [
+        "apps/api/src/modules/orchestration/handlers.rs#list",
+        "apps/api/src/modules/orchestration/service.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "workflows_definitions_get": {
+    "method": "GET",
+    "path": "/workspace/{workspace}/workflows/definitions/{definition}",
+    "disposition": "internal",
+    "reason": "WF-07 workflow route: native Office use only; publishing, resuming and cancelling stay with a person; not an assistant tool.",
+    "authorization": {
+      "schemes": [
+        "bearer"
+      ],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": [
+        "integration.view"
+      ],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [
+        "Internal: WF-07 publish, resume, cancel and admin routes are not assistant tools; native Office use only"
+      ],
+      "authority": [
+        "apps/api/src/modules/orchestration/handlers.rs#get",
+        "apps/api/src/modules/orchestration/service.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "workflows_definitions_test": {
+    "method": "POST",
+    "path": "/workspace/{workspace}/workflows/definitions/{definition}/versions/{version}/test",
+    "disposition": "internal",
+    "reason": "WF-07 workflow route: native Office use only; publishing, resuming and cancelling stay with a person; not an assistant tool.",
+    "authorization": {
+      "schemes": [
+        "bearer"
+      ],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": [
+        "integration.manage"
+      ],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [
+        "Internal: WF-07 publish, resume, cancel and admin routes are not assistant tools; native Office use only"
+      ],
+      "authority": [
+        "apps/api/src/modules/orchestration/handlers.rs#test",
+        "apps/api/src/modules/orchestration/service.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "workflows_definitions_publish": {
+    "method": "POST",
+    "path": "/workspace/{workspace}/workflows/definitions/{definition}/versions/{version}/publish",
+    "disposition": "internal",
+    "reason": "WF-07 workflow route: native Office use only; publishing, resuming and cancelling stay with a person; not an assistant tool.",
+    "authorization": {
+      "schemes": [
+        "bearer"
+      ],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": [
+        "integration.manage"
+      ],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [
+        "Internal: WF-07 publish, resume, cancel and admin routes are not assistant tools; native Office use only"
+      ],
+      "authority": [
+        "apps/api/src/modules/orchestration/handlers.rs#publish",
+        "apps/api/src/modules/orchestration/service.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "write",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "workflows_definitions_retire": {
+    "method": "POST",
+    "path": "/workspace/{workspace}/workflows/definitions/{definition}/retire",
+    "disposition": "internal",
+    "reason": "WF-07 workflow route: native Office use only; publishing, resuming and cancelling stay with a person; not an assistant tool.",
+    "authorization": {
+      "schemes": [
+        "bearer"
+      ],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": [
+        "integration.manage"
+      ],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [
+        "Internal: WF-07 publish, resume, cancel and admin routes are not assistant tools; native Office use only"
+      ],
+      "authority": [
+        "apps/api/src/modules/orchestration/handlers.rs#retire",
+        "apps/api/src/modules/orchestration/service.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "write",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "workflows_runs_list": {
+    "method": "GET",
+    "path": "/workspace/{workspace}/workflows/runs",
+    "disposition": "execute",
+    "reason": "WF-07 runs: read-only list of workflow runs and where each waits; backend rechecks integration.view",
+    "authorization": {
+      "schemes": [
+        "bearer"
+      ],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": [
+        "integration.view"
+      ],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [],
+      "authority": [
+        "apps/api/src/modules/orchestration/handlers.rs#runs",
+        "apps/api/src/modules/orchestration/service.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "workflows_runs_get": {
+    "method": "GET",
+    "path": "/workspace/{workspace}/workflows/runs/{run}",
+    "disposition": "execute",
+    "reason": "WF-07 run: read-only step timeline of one workflow run; backend rechecks integration.view",
+    "authorization": {
+      "schemes": [
+        "bearer"
+      ],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": [
+        "integration.view"
+      ],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [],
+      "authority": [
+        "apps/api/src/modules/orchestration/handlers.rs#run",
+        "apps/api/src/modules/orchestration/service.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "workflows_runs_resume": {
+    "method": "POST",
+    "path": "/workspace/{workspace}/workflows/runs/{run}/resume",
+    "disposition": "internal",
+    "reason": "WF-07 workflow route: native Office use only; publishing, resuming and cancelling stay with a person; not an assistant tool.",
+    "authorization": {
+      "schemes": [
+        "bearer"
+      ],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": [
+        "integration.manage"
+      ],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [
+        "Internal: WF-07 publish, resume, cancel and admin routes are not assistant tools; native Office use only"
+      ],
+      "authority": [
+        "apps/api/src/modules/orchestration/handlers.rs#resume",
+        "apps/api/src/modules/orchestration/service.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "write",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "workflows_runs_cancel": {
+    "method": "POST",
+    "path": "/workspace/{workspace}/workflows/runs/{run}/cancel",
+    "disposition": "internal",
+    "reason": "WF-07 workflow route: native Office use only; publishing, resuming and cancelling stay with a person; not an assistant tool.",
+    "authorization": {
+      "schemes": [
+        "bearer"
+      ],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": [
+        "integration.manage"
+      ],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [
+        "Internal: WF-07 publish, resume, cancel and admin routes are not assistant tools; native Office use only"
+      ],
+      "authority": [
+        "apps/api/src/modules/orchestration/handlers.rs#cancel",
+        "apps/api/src/modules/orchestration/service.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "write",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
   }
 }

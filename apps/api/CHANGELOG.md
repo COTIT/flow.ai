@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- WF-07 configurable order-to-fulfilment orchestration, B4 (migration `20261130160000_wf07_orchestration`, `docs/api/orchestration.md`, contracts §11.21):
+  - `workflow_definitions`, `workflow_definition_versions` (published = frozen by trigger; publisher ≠ author CHECK), `workflow_runs`, `workflow_run_steps`; `workflow_key` += `wf07_custom` (lists include `wf04_stock`, `wf06_replenish`); `exchange_expectations.workflow_key` += `wf07_custom`; incident kind `waiting_data`; mapping entity `customer`; `workflow_events.run_id`;
+  - step library v1 + validator (unknown steps, missing fields, owner system, approval before every data-changing step, live gates); Spec v1 conditions compared in SQL `numeric`;
+  - job `wf07_tick` (every minute): Odoo confirmed sale orders start one run per order and workflow on the newest published version; runs move one step per tick (CAS); approval steps open `wf07_custom` approval requests (requester = publisher); `wait_fulfillment` reads Odoo deliveries into the snapshot and opens `waiting_data` incidents past the deadline; hand-offs wait for a person;
+  - routes `workflows_definitions_{validate,create,list,get,test,publish,retire}`, `workflows_runs_{list,get,resume,cancel}`; publish refuses `four_eyes_required`, `version_already_published`, `definition_invalid`, `gate_not_passed`; cancel never undoes a write;
+  - pairs accept `workflow_key: "wf07_custom"`. `check_stock` / `request_purchasing` hand off until WF-04 / WF-06 are wired. Tested against the in-process fakes only.
+
 - WF-02 PO, receipt and bill matching + X3 review cases, B2.1 (migration `20261130120000_wf02_match`, `docs/api/matching.md`):
   - `review_cases` (one open case per subject and reason) and append-only `review_case_decisions`; `match_tolerances`, `match_runs` (inputs hash), `match_lines`; `workflow_key` += `wf02_match` on the four tables;
   - jobs `wf02_match_scan` (hourly, per pair) and `wf02_match_po`: Odoo triad read (`search_read` only) into the X1 snapshot, every line compared in one SQL statement with tolerances in `numeric`; cases open, verify and supersede themselves;

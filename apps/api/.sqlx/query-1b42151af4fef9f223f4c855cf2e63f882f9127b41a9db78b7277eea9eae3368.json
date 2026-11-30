@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO workflow_run_steps (workspace_id, run_id, step_no, step_key, capability_key,\n             status, output)\n         SELECT $1, $2, (n - 1)::int, k, c, CASE WHEN n = 1 THEN 'done' ELSE 'pending' END,\n                CASE WHEN n = 1 THEN $5::jsonb END\n         FROM unnest($3::text[], $4::text[]) WITH ORDINALITY AS s(k, c, n)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "TextArray",
+        "TextArray",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "1b42151af4fef9f223f4c855cf2e63f882f9127b41a9db78b7277eea9eae3368"
+}

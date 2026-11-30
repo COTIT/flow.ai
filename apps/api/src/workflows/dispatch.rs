@@ -1,4 +1,4 @@
-//! Enqueue the execute job for an execution (contracts §4.6, §6); WF-01 arm by C4b.
+//! Enqueue the execute job for an execution (contracts §4.6, §6); WF-01 arm by C4b, WF-07 by B4.
 
 use sqlx::PgConnection;
 use uuid::Uuid;
@@ -25,6 +25,8 @@ pub async fn enqueue_execution(
             jobs::enqueue(tx, &execute::job(ws, execution_id)).await?;
             Ok(())
         }
+        // The engine attaches an approve's execution when its run reaches the write step.
+        "wf07_custom" => Ok(()),
         other => Err(AppError::Internal(format!("unknown workflow_key {other}"))),
     }
 }

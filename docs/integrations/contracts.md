@@ -1588,3 +1588,20 @@ WF-06 and WF-07 executions reuse the WF-01 kinds (§3.7). New: `expectation_met`
 | B2.1-B | Inputs hash | sha256 in SQL over the read run's records and the pair's tolerances | a tolerance change is a new input |
 | B2.1-C | Fake Odoo for WF-02 | own test-only `workflows/wf02_match/fake_odoo.rs` (WF-01's fake untouched) | keeps WF-01's fake stable |
 | B2.1-D | Office nav | Sync problems matches `/integrations/incidents` only; PO matching gets `/integrations/matching` | both live under `/integrations` |
+
+### 11.21 Resolved by B4 (2026-11-30, parent approved)
+
+Numbered 11.21 to leave 11.19 / 11.20 to B2.2 and B3.
+
+| # | item | choice | reason |
+|---|---|---|---|
+| B4-Q1 | Odoo trigger (changes §11.4) | `sales_order.list_changed` lists Odoo too: `sale.order` `state = 'sale'`, `write_date` cursor `wf07:<definition>` from publish time; `trigger_ref` `odoo:<connection_id>:sale.order:<id>`. Trigger params `{"pair_id","system":"odoo"\|"netsuite"}`; `wait_fulfillment.system` must equal the trigger's; `invoice_after_fulfillment` needs a NetSuite trigger | user priority 2026-11-30 (Odoo first); R2-O6, R3-F2, O1 |
+| B4-Q2 | Approval requester | the version's `published_by`; `required_permission` = step `params.permission` (default `integration.approve`), no policy; `blocked` `no_eligible_approver` until someone else may decide | four eyes on the running process; R-27 has no requester |
+| B4-Q3 | Run events (changes §2.2 `workflow_events`) | `run_id uuid NULL` + composite FK → `workflow_runs`; CHECK `execution_id OR approval_request_id OR run_id` | `run_step` / `run_cancelled` often have no execution or request |
+| B4-Q4 | Conditions | per-step `condition` false → step `skipped`; a `condition` step (no library) false → rest `skipped`, run `succeeded`. `left` = `<earlier step>.output.<declared output>`; outputs: trigger `amount`, `wait_fulfillment` `done_deliveries`, `check_stock` `short_qty` | spec has both the kind and the field |
+| B4-Q5 | Test run | reads at most the newest confirmed order and its deliveries; `writes` 0; response `{"steps":[{"step","kind","owner_system","outcome","data"}],"writes":0}` | plan: "dry run against fakes/recorded snapshots, no writes" |
+| B4-Q6 | Existing invoice before the transform | NetSuite SO line `quantityBilled > 0` → no POST (UNVERIFIED, L14) | `q=createdFrom` needs L10 |
+| B4-Q7 | `check_stock`, `request_purchasing` | in the library and validator now; at run time they hand off ("not connected yet") until wired after WF-04 / WF-06 merge | parallel build |
+| B4-A | One run per order | `correlation_id = 'vz-' || md5(definition_id || ':' || trigger_ref)`; `UNIQUE (workspace_id, correlation_id)` | no extra column |
+| B4-B | Run responses | `WorkflowRun` adds `definition_title`; steps add `output`, `updated_at`; `WorkflowDefinition.versions[]` adds `spec`, `created_at` | Office step list and timeline |
+| B4-C | Read failures | 403/404/auth on a read step, or the capability failed on the last probe → step `handed_off`, run `waiting_handoff` (D-73 for read steps); 429/timeout → next tick | plan test `wf07_unavailable_capability_becomes_handoff` |
