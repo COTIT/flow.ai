@@ -1,6 +1,8 @@
 //! Sayla Office as an in-process provider (contracts §15, PLAN-OFFICE-NATIVE): no HTTP, same
 //! database, only `modules::<m>::port` calls. One connection per workspace, no secret.
 
+pub mod wf01;
+
 use sqlx::PgPool;
 use uuid::Uuid;
 

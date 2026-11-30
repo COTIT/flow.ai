@@ -41,6 +41,8 @@ Any other key is refused with 422 on `config.<key>`.
 
 `office` is Sayla Office in this same workspace: in-process, no HTTP, no secret. One per workspace (index `integration_connections_office_one`); a second one is 422 on `provider`: `This workspace already has its Sayla Office connection.` Its probe runs `LIMIT 0` reads through the purchasing port and reports `purchase_request.list`, `purchase_order.find_by_external_id`, `purchase_order.create`. Writes run as the approver, whose permission and membership the port re-checks inside the write transaction (contracts §15).
 
+WF-01 pairs (N2) accept `office` as source (its draft purchase orders are the requests; company id = the workspace id; uom `base` = no purchase unit) or as target (an approved request becomes a draft purchase order with `external_ref` = the correlation id, created as the approver; the company must map to the workspace id). Source and target must differ: 422 on `target_connection_id`, `The target connection must differ from the source.` Office orders carry no tax, so a source with tax settles as `succeeded_with_variance`.
+
 Zoho hosts are never taken from input: `https://www.zohoapis.<dc>` and `https://accounts.zoho.<dc>` (Canada `https://accounts.zohocloud.ca`). Changing `data_centre` needs the secret again, like `base_url` and `rest_domain`.
 
 Address guard on save:

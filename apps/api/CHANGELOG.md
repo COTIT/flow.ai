@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Sayla Office native provider, N2 (migration `20261201210000_purchase_external_ref`, contracts §15.5):
+  - `purchase_orders.external_ref` (unique per workspace when set); `integration_poll_cursors.cursor_id` is text;
+  - capability `Cursor.id` and `list_eligible_ids(after_id)` are opaque text (D-N7); Odoo parses its integer ids from it;
+  - WF-01 pairs take `office` as source (draft POs are the requests) or target (an approved request becomes an Office draft PO keyed by the correlation id, written in one transaction as the approver, whose grant is re-checked there); source and target must differ;
+  - `purchasing::port`: `find_by_external_ref`, `get_many`, `create_draft_in` (validates like `POST /purchase-orders`), `drafts_changed`, `draft_ids_after`; `service::create` shares `create_in` with it.
+
 - Sayla Office native provider, N1 (migration `20261201200000_office_provider`, contracts §15, `docs/api/integrations.md`):
   - provider `office`: no config, no secret, one per workspace (`integration_connections_office_one`, 422 on `provider`);
   - probe keys `purchase_request.list`, `purchase_order.find_by_external_id`, `purchase_order.create` via a `LIMIT 0` purchasing port read;

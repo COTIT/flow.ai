@@ -58,7 +58,7 @@ A test per port proves another workspace's ids are refused (`NotFound`), and a l
 |---|---|---|---|
 | **Target** (Odoo RFQ approved → PO in Office) | PO create with lines, money in SQL (`purchasing/repo.rs:376`, `:149-152`); idempotent create by header key only (`purchasing/service.rs:341,353`) | `purchase_orders.external_ref` (no column; `migrations/20261115170000_purchasing.up.sql:36-60`) | Migration: `external_ref text NULL`, unique `(workspace_id, external_ref)` partial `WHERE external_ref IS NOT NULL`. `OfficeSink` implements `PurchaseOrderSink` (`src/integrations/capability.rs:232`): `find_by_external_id` → port lookup; `create` → `create_draft_in` + confirm per pair config, inside the execution transaction, `CreateOutcome::Created` or `Conflict` on the unique key (never `Ambiguous`). Mappings (vendor, product, uom, currency) reuse `integration_mappings` |
 | **Source** (Office draft PO is the request; approved → NetSuite/Odoo PO) | Draft PO state (`purchasing.up.sql:40-41`), `updated_at` (:60) | No purchase-request entity; `PurchaseRequestSource::list_eligible_ids(after_id: i64)` (`capability.rs:213`) cannot carry UUIDs | Draft PO = request (D-N2). `OfficeSource` implements `PurchaseRequestSource`; cursor = `(updated_at, id)` as text. Widen `after_id: i64` to an opaque `&str` cursor in the trait (ERPNext D-E4/D-E5 need the same; one change for all) |
-| **Office-only** (approve Office's own draft PO, then confirm it) | Confirm with review fingerprint (`purchasing/service.rs:455,467`) | Approval needs a pair; WF-01 pairs need source + target | Single-connection `wf01_purchase` pair (target NULL) whose execution step is `purchasing::port::confirm_in` (D-N3) |
+| **Office-only** (approve Office's own draft PO, then confirm it) | Confirm with review fingerprint (`purchasing/service.rs:455,467`) | Approval needs a pair; WF-01 pairs need source + target | Single-system `wf01_purchase` pair, target = source (parent decision 2026-11-30, Zoho ZW3 §12.8) whose execution step is `purchasing::port::confirm_in` (D-N3) |
 
 ### WF-02 PO / receipt / bill match
 
@@ -164,7 +164,7 @@ A test per port proves another workspace's ids are refused (`NotFound`), and a l
 |---|---|---|---|
 | D-N1 | Call Office in-process or via its HTTP API | In-process through ports, same transaction as the execution | Loop back through `/v1` with an app key (adds ambiguity, recovery, a token to store) |
 | D-N2 | WF-01 "request" in Office | Draft PO is the request | Add a purchase-request entity (new module) |
-| D-N3 | Office-only approval of Office's own PO | Single-connection `wf01_purchase` pair, step `confirm_in` | Approvals without any pair (changes `approval_requests.pair_id` FK) |
+| D-N3 | Office-only approval of Office's own PO | Single-system `wf01_purchase` pair with target = source (Office on both sides; parent 2026-11-30), step `confirm_in` | Approvals without any pair (changes `approval_requests.pair_id` FK) |
 | D-N4 | Actor for workflow writes | The approving user, permission re-checked by the port | A per-workspace system user |
 | D-N5 | WF-06 supplier | Last confirmed PO supplier for the product, else ask | Add a preferred-supplier field to products |
 | D-N6 | Pick list / backorder documents | Draft shipment = pick list; open remainder = backorder | New `pick_lists` / `backorders` tables |

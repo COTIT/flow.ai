@@ -256,6 +256,10 @@ async fn source_now(
             Ok(SourceClient::Odoo(c)) => c,
             // fake provider (debug builds only, e2e stack) holds no POs: the snapshot check decides
             Ok(SourceClient::Fake(_)) => return Ok(seen_at),
+            // WF-02 pairs are Odoo-only until N4.
+            Ok(SourceClient::Office(_)) => {
+                return Err(ReadError::Provider(unreadable("connection")));
+            }
             Err(e) => return Err(ReadError::Provider(e)),
         };
     let po_id: i64 = po_ext

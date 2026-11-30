@@ -1679,7 +1679,7 @@ Plan: [PLAN-OFFICE-NATIVE.md](PLAN-OFFICE-NATIVE.md) (approved 2026-11-30, D-N1.
 | Wave | File | Change |
 |---|---|---|
 | N1 | `20261201200000_office_provider.{up,down}.sql` | `integration_connections_provider_check` += `'office'`; index `integration_connections_office_one`. Down drops the index and restores the CHECK (fails while Office rows exist) |
-| N2 | `20261201210000_purchase_external_ref.{up,down}.sql` | `purchase_orders.external_ref text NULL CHECK (char_length BETWEEN 1 AND 100)`; unique index `purchase_orders_external_ref (workspace_id, external_ref) WHERE external_ref IS NOT NULL` |
+| N2 | `20261201210000_purchase_external_ref.{up,down}.sql` | `purchase_orders.external_ref text NULL CHECK (char_length BETWEEN 1 AND 100)`; unique index `purchase_orders_external_ref (workspace_id, external_ref) WHERE external_ref IS NOT NULL`; `integration_poll_cursors.cursor_id` bigint → text (`USING cursor_id::text`, default `'0'`; D-N7). Down fails while a cursor holds a uuid |
 
 ### 15.3 Capability keys
 
@@ -1697,11 +1697,13 @@ Plan: [PLAN-OFFICE-NATIVE.md](PLAN-OFFICE-NATIVE.md) (approved 2026-11-30, D-N1.
 
 | Item | Frozen value |
 |---|---|
-| Sink | `SinkClient::Office(office::Sink)`; actor = the approval's `decided_by` with `purchaseorder.create`, re-checked inside the create transaction. No actor → `Rejected` (`auth`) "The approver can't create purchase orders in Sayla Office." |
+| Sink | `SinkClient::Office(office::wf01::Sink)`; actor = the approval's `decided_by` (`SinkClient::acting_as`) with `purchaseorder.create`, re-checked inside the create transaction. No actor → `Rejected` (`permission`, not `auth`: `auth` would mark the Office connection unauthorized) "The approver can't create purchase orders in Sayla Office." |
 | Create | one transaction: actor check + PO draft with `external_ref = correlation_id` + lines; returns `Created { id: <po uuid>, location: None }`; unique hit → `Conflict`. Never `Ambiguous` unless the commit itself fails |
-| Mapped ids | vendor → `supplier_id` (contact uuid), currency → `currency_id`, product → `product_id`, uom → `purchase_unit_id` (optional), location → `default_warehouse_id`; `subsidiary_id` (company) is ignored by Office |
-| Source | `SourceClient::Office(office::Source)`; a request = a **draft** PO; `company_id` = the workspace id; `SourceState::Draft`; amounts from SQL; `read_controls` returns `two_step = true, threshold_zero = true` (Office has no separate approval settings) |
-| Cursor (D-N7) | `Cursor { ts, id: String }` (was `i64`); `list_eligible_ids(company_id, after_id: &str, limit)` (was `i64`). Odoo/NetSuite/fake keep numeric ids as decimal text; DB columns that store the cursor unchanged in type when already text, else documented in the N2 migration |
+| Mapped ids | vendor → `supplier_id` (relation uuid), currency → `currency_id`, product → `product_id`, uom → `purchase_unit_id`, or `base` for the product's base unit (no purchase unit), location → `default_warehouse_id`. Company must map to the workspace id, else `Rejected` (`validation`) "The company must map to this Sayla Office workspace."; read-back reports the workspace id as subsidiary |
+| Read-back | `untaxed` = sum of line extensions / 10^decimals in SQL; `tax` = `None` (Office POs carry no tax), so V3 reports `succeeded_with_variance` when the source had tax |
+| Pairs | `wf01_purchase` source ∈ {`odoo`, `office`}, target ∈ {`netsuite`, `office`}; source ≠ target for now (422 `target_connection_id` "The target connection must differ from the source."); other workflow keys stay Odoo → NetSuite. The Office-only pair (D-N3) is **target = source** (the Office connection on both sides, as Zoho ZW3 relaxes `integration_pairs_distinct`, §12.8), never a NULL target; it opens with its `confirm_in` step after ZW3 merges, since a plain WF-01 run on it would copy the draft into a second draft |
+| Source | `SourceClient::Office(office::Source)`; a request = a **draft** PO; `company_id` = the workspace id; `SourceState::Draft` (confirmed/cancelled map to `Confirmed`/`Cancelled`); line uom = purchase unit uuid or `base`; `amount_tax` = 0; amounts from SQL; changed = `(updated_at, id::text)`, full scan = `id::text` order (uuidv7 text sorts by creation); `read_controls` returns `two_step = true, threshold_zero = true` (Office has no separate approval settings) |
+| Cursor (D-N7) | `Cursor { ts, id: String }` (was `i64`); `list_eligible_ids(company_id, after_id: &str, limit)` (was `i64`). Odoo/fake keep numeric ids as decimal text (empty = from the start); `Cursor::key()` orders by (ts, id length, id text), so decimal ids order numerically and uuids by text; `integration_poll_cursors.cursor_id` becomes text in the N2 migration |
 
 ### 15.6 Errors
 

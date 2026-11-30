@@ -187,7 +187,7 @@ pub async fn run(ctx: &Ctx, job: &Claimed) -> Result<Step, AppError> {
     let src = connections::load(&ctx.db, j.ws, e.source_connection_id).await?;
     let tgt = connections::load(&ctx.db, j.ws, e.target_connection_id).await?;
     let source = SourceClient::for_connection(&cc, &src);
-    let sink = SinkClient::for_connection(&cc, &tgt);
+    let sink = SinkClient::for_connection(&cc, &tgt).map(|s| s.acting_as(e.decided_by, e.id));
     execute(
         &ctx.db,
         &j,
