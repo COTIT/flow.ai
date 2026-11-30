@@ -1,5 +1,7 @@
 # CONTROL 360 as a Verzo provider (plan rev 0, C0)
 
+> **Superseded 2026-11-30.** The deck's CONTROL is the Office module, not the legacy PHP CONTROL 360. This plan and its WIP code (commit `347bac7a8`) are not for merge. Current plan: [PLAN-OFFICE-NATIVE.md](PLAN-OFFICE-NATIVE.md).
+
 Status: **DRAFT, waiting for parent approval.** Phase C0 is docs only. No code until the parent approves the decisions in §12.
 
 **Inputs**

@@ -1659,7 +1659,9 @@ None in ZW1. ZW3/ZW4 reuse `wf02_match_scan`, `wf02_match_po`, `wf05_report_run`
 
 `LIVE_ZOHO_DATA_CENTRE`, `LIVE_ZOHO_ORGANIZATION_ID`, `LIVE_ZOHO_CLIENT_ID` (not secret); `LIVE_ZOHO_CLIENT_SECRET`, `LIVE_ZOHO_REFRESH_TOKEN` (secret, written by the user and by `~/.verzo/zoho-exchange.sh`).
 
-## 15. CONTROL 360 frozen names (CW0, 2026-11-30)
+## 15. CONTROL 360 frozen names (CW0, 2026-11-30) — SUPERSEDED
+
+> Superseded 2026-11-30: the deck's CONTROL is the Office module. §15 will be rewritten for the Office-native provider once [PLAN-OFFICE-NATIVE.md](PLAN-OFFICE-NATIVE.md) is approved; the names below are legacy and not built.
 
 Plan: [PLAN-CONTROL.md](PLAN-CONTROL.md) (approved 2026-11-30, D-C1..D-C9 defaults; D-C7, D-C8 flagged to the user). Facts: [facts/control-360.md](facts/control-360.md). Read-only provider: no call writes to CONTROL. Sections 13 (ERPNext) and 14 (order dispatch) belong to sibling plans. Each wave adds only its own rows.
 

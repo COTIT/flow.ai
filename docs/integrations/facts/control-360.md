@@ -1,5 +1,7 @@
 # CONTROL 360 facts pack (C0)
 
+> **Legacy CONTROL 360, not the deck's CONTROL.** Scope change 2026-11-30 (user): the deck's "CONTROL" is this repo's own Office module (`apps/api` + `apps/office`), the improved v2 of CONTROL 360. See [../PLAN-OFFICE-NATIVE.md](../PLAN-OFFICE-NATIVE.md). This pack stays as reference only.
+
 Retrieved 2026-11-30. This pack holds facts only. Each fact cites the CONTROL 360 source code. Anything the code does not show is marked **UNVERIFIED** and gets a live gate **C-L*n***.
 
 **Source**
