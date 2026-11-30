@@ -242,7 +242,10 @@ pub async fn scan_zoho(
         if let Some(m) = r.modified
             && last.as_ref().is_none_or(|l| m > l.ts)
         {
-            last = Some(Cursor { ts: m, id: num });
+            last = Some(Cursor {
+                ts: m,
+                id: r.id.clone(),
+            });
         }
     }
     if let Some(cur) = last.filter(|l| after.is_none_or(|a| l.ts > a)) {
