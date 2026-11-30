@@ -25,8 +25,26 @@ pub async fn enqueue_execution(
             jobs::enqueue(tx, &execute::job(ws, execution_id)).await?;
             Ok(())
         }
-        // The engine attaches an approve's execution when its run reaches the write step.
-        "wf07_custom" => Ok(()),
+        // An approve's execution waits until its run reaches the write step (the engine attaches
+        // and enqueues it); an attached one (retry, allow_retry) gets its job here.
+        "wf07_custom" => {
+            let attached = sqlx::query_scalar!(
+                r#"SELECT EXISTS (SELECT 1 FROM workflow_run_steps
+                                  WHERE workspace_id = $1 AND execution_id = $2) AS "x!""#,
+                ws,
+                execution_id
+            )
+            .fetch_one(&mut *tx)
+            .await?;
+            if attached {
+                jobs::enqueue(
+                    tx,
+                    &crate::workflows::wf07_custom::execute::execute_job(ws, execution_id),
+                )
+                .await?;
+            }
+            Ok(())
+        }
         other => Err(AppError::Internal(format!("unknown workflow_key {other}"))),
     }
 }

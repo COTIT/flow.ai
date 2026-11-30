@@ -11,9 +11,12 @@ use crate::{
     error::AppError,
     integrations::{capability::ProviderError, connections, providers::SinkClient},
     jobs::{kinds::Ctx, repo as jobs, runner::Step},
-    workflows::wf01_purchase::{
-        conn_ctx, reconcile,
-        verify::{Readback, readback},
+    workflows::{
+        wf01_purchase::{
+            conn_ctx, reconcile,
+            verify::{Readback, readback},
+        },
+        wf07_custom,
     },
 };
 
@@ -101,7 +104,16 @@ pub async fn check(
         return Ok(Checked::Met);
     }
     expectations::checked(db, r.workspace_id, r.id, spend).await?;
+    let invoice = r.target_kind == "invoice";
     let found = match sink {
+        // WF-07 invoice step: one externalId lookup (`wf07_custom::execute::readback`).
+        Ok(SinkClient::NetSuite(c)) if invoice => {
+            match wf07_custom::execute::readback(c, &r.target_external_id).await {
+                Ok(Some(id)) => Readback::Matched(id),
+                Ok(None) => Readback::Missing,
+                Err(e) => Readback::Failed(e),
+            }
+        }
         Ok(s) => readback(db, r.workspace_id, exec, s).await?,
         Err(e) => Readback::Failed(e),
     };
@@ -110,8 +122,13 @@ pub async fn check(
         Readback::Matched(po) => {
             expectations::met(&mut tx, r, Some(&po)).await?;
             if status == "awaiting_reconciliation" {
-                // WF-01 settles its own run.
-                jobs::enqueue(&mut tx, &reconcile::job(r.workspace_id, exec)).await?;
+                // Each workflow settles its own run.
+                let job = if invoice {
+                    wf07_custom::execute::reconcile_job(r.workspace_id, exec)
+                } else {
+                    reconcile::job(r.workspace_id, exec)
+                };
+                jobs::enqueue(&mut tx, &job).await?;
             }
             Checked::Met
         }

@@ -155,15 +155,17 @@ pub async fn live_runs(db: impl PgExecutor<'_>, limit: i64) -> Result<Vec<(Uuid,
 /// One step row.
 #[derive(Debug, Clone)]
 pub struct StepRow {
+    pub status: String,
     pub output: Option<Value>,
     pub due_at: Option<DateTime<Utc>>,
     pub approval_request_id: Option<Uuid>,
+    pub execution_id: Option<Uuid>,
 }
 
 pub async fn steps(db: impl PgExecutor<'_>, ws: Uuid, run: Uuid) -> Result<Vec<StepRow>, AppError> {
     Ok(sqlx::query_as!(
         StepRow,
-        "SELECT output, due_at, approval_request_id
+        "SELECT status, output, due_at, approval_request_id, execution_id
          FROM workflow_run_steps WHERE workspace_id = $1 AND run_id = $2 ORDER BY step_no",
         ws,
         run,
@@ -386,4 +388,68 @@ pub async fn unblock_approval(tx: &mut PgConnection, ws: Uuid, id: Uuid) -> Resu
     .execute(&mut *tx)
     .await?;
     Ok(())
+}
+
+/// `pending` → `running` with the step's execution; false when another worker did it first.
+pub async fn claim_step(
+    tx: &mut PgConnection,
+    ws: Uuid,
+    run: Uuid,
+    step_no: i32,
+    execution: Uuid,
+) -> Result<bool, AppError> {
+    let n = sqlx::query!(
+        "UPDATE workflow_run_steps SET status = 'running', execution_id = $4, updated_at = now()
+         WHERE workspace_id = $1 AND run_id = $2 AND step_no = $3 AND status = 'pending'",
+        ws,
+        run,
+        step_no,
+        execution,
+    )
+    .execute(&mut *tx)
+    .await?
+    .rows_affected();
+    Ok(n == 1)
+}
+
+/// An execution's status, reason and target.
+pub struct ExecutionState {
+    pub status: String,
+    pub reason: Option<String>,
+    pub target_ref: Option<String>,
+}
+
+pub async fn execution_state(
+    db: impl PgExecutor<'_>,
+    ws: Uuid,
+    id: Uuid,
+) -> Result<Option<ExecutionState>, AppError> {
+    Ok(sqlx::query_as!(
+        ExecutionState,
+        "SELECT status, reason, target_ref FROM workflow_executions WHERE workspace_id = $1 AND id = $2",
+        ws,
+        id,
+    )
+    .fetch_optional(db)
+    .await?)
+}
+
+/// Trigger refs of `refs` with no run of this definition yet (same correlation id rule as
+/// `start_run`).
+pub async fn without_run(
+    db: impl PgExecutor<'_>,
+    ws: Uuid,
+    definition: Uuid,
+    refs: &[String],
+) -> Result<Vec<String>, AppError> {
+    Ok(sqlx::query_scalar!(
+        r#"SELECT t AS "t!" FROM unnest($3::text[]) t
+           WHERE NOT EXISTS (SELECT 1 FROM workflow_runs r WHERE r.workspace_id = $1
+                               AND r.correlation_id = 'vz-' || md5($2::text || ':' || t))"#,
+        ws,
+        definition.to_string(),
+        refs,
+    )
+    .fetch_all(db)
+    .await?)
 }

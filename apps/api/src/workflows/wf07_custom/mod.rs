@@ -1,13 +1,17 @@
 //! WF-07 configurable order-to-fulfilment orchestration (PLAN-WF02-07 §8, contracts §11.11).
 //! `wf07_tick` polls each published definition's trigger and starts runs pinned to the newest
 //! published version, then moves each live run at most one step (CAS on `current_step`).
-//! Steps: Flow approval, condition, wait for verified fulfilment, hand-off to a person.
+//! Steps: Flow approval, condition, wait for verified fulfilment, NetSuite invoice (W1 execution,
+//! `execute`), hand-off to a person.
 
+pub mod execute;
 pub mod library;
 pub mod read;
 pub mod repo;
 pub mod spec;
 
+#[cfg(test)]
+mod fake_netsuite;
 #[cfg(test)]
 mod fake_odoo;
 #[cfg(test)]
@@ -29,9 +33,9 @@ use crate::{
     integrations::{
         capability::{Cursor, ErrorClass, ProviderError},
         connections, cursors, pairs,
-        providers::{ConnCtx, SourceClient, odoo},
+        providers::{ConnCtx, SinkClient, SourceClient, netsuite, odoo},
     },
-    jobs::{kinds::Ctx, runner::Step},
+    jobs::{kinds::Ctx, repo as jobs, runner::Step},
     modules::approvals::requests,
     workflows::{
         events::{self, Actor, EventRef},
@@ -44,6 +48,8 @@ use crate::{
 /// `workflow_key` of WF-07 pairs, approvals, executions; `ext_read_runs.purpose`.
 pub const WORKFLOW_KEY: &str = "wf07_custom";
 const RUNS_PER_TICK: i64 = 50;
+/// NetSuite SO reads per trigger poll (one GET each).
+const NS_READS: usize = 20;
 const DEFINITIONS_PER_TICK: i64 = 200;
 /// Hand-off text of a step that does not run here yet.
 pub const NOT_WIRED: &str = "This step is not connected yet. Do it by hand, then mark it done.";
@@ -53,7 +59,9 @@ const UNAVAILABLE: &str = "The connection's last check says this data cannot be 
 pub struct Clients {
     pub pair_id: Uuid,
     pub source: Uuid,
+    pub target: Uuid,
     pub odoo: Result<odoo::Client, ProviderError>,
+    pub netsuite: Result<netsuite::Client, ProviderError>,
     /// Capability keys a connection's last probe failed.
     pub failed: Vec<String>,
 }
@@ -78,15 +86,23 @@ pub async fn clients(
         return Ok(None);
     };
     let s = connections::load(db, ws, p.source_connection_id).await?;
+    let t = connections::load(db, ws, p.target_connection_id).await?;
     let odoo = match SourceClient::for_connection(cc, &s) {
         Ok(SourceClient::Odoo(c)) => Ok(c),
         Ok(_) => Err(not_live("Odoo")),
         Err(e) => Err(e),
     };
+    let netsuite = match SinkClient::for_connection(cc, &t) {
+        Ok(SinkClient::NetSuite(c)) => Ok(c),
+        Ok(_) => Err(not_live("NetSuite")),
+        Err(e) => Err(e),
+    };
     Ok(Some(Clients {
         pair_id: pair,
         source: p.source_connection_id,
+        target: p.target_connection_id,
         odoo,
+        netsuite,
         failed: repo::failed_capabilities(db, ws, pair).await?,
     }))
 }
@@ -157,7 +173,48 @@ pub async fn poll(db: &PgPool, d: &repo::Published, cl: &Clients) -> Result<usiz
                 .collect();
             start_runs(db, d, &spec, cl.source, &stream, found).await
         }
-        // NetSuite trigger: B4 C2.
+        "netsuite" => {
+            let c = match &cl.netsuite {
+                Ok(c) => c,
+                Err(e) => return Err(AppError::Internal(e.detail.clone())),
+            };
+            let ws = d.workspace_id;
+            let from = cursors::get(db, ws, cl.target, &stream)
+                .await?
+                .unwrap_or(Cursor {
+                    ts: d.published_at,
+                    id: 0,
+                });
+            let ids = read::ns_order_ids(c, from.ts)
+                .await
+                .map_err(|e| AppError::Internal(e.detail))?;
+            let refs: Vec<String> = ids
+                .iter()
+                .map(|id| format!("netsuite:{}:salesOrder:{id}", cl.target))
+                .collect();
+            let new = repo::without_run(db, ws, d.definition_id, &refs).await?;
+            let mut found = vec![];
+            for (id, trigger_ref) in ids.iter().zip(refs) {
+                if !new.contains(&trigger_ref) || found.len() >= NS_READS {
+                    continue;
+                }
+                let body = read::ns_order(c, id)
+                    .await
+                    .map_err(|e| AppError::Internal(e.detail))?;
+                // Only orders changed after publishing start runs.
+                let Some(at) = read::ns_modified(&body).filter(|t| *t > d.published_at) else {
+                    continue;
+                };
+                let n = id.parse::<i64>().unwrap_or_default();
+                found.push((
+                    trigger_ref,
+                    Cursor { ts: at, id: n },
+                    read::ns_order_output(id, &body),
+                ));
+            }
+            found.sort_by_key(|(_, at, _)| (at.ts, at.id));
+            start_runs(db, d, &spec, cl.target, &stream, found).await
+        }
         _ => Ok(0),
     }
 }
@@ -424,6 +481,14 @@ async fn start(
         && let Some(c) = &st.condition
         && !holds(db, c, spec, rows).await?
     {
+        // A skipped write never runs: its approval's execution is closed unsent.
+        if st.entry().is_some_and(|e| e.side_effect)
+            && let Some(e) = approval_execution(db, run, spec, rows).await?
+        {
+            let mut tx = db.begin().await?;
+            cancel_execution(&mut tx, ws, e, "step_skipped").await?;
+            tx.commit().await?;
+        }
         moved(
             db,
             run,
@@ -437,6 +502,9 @@ async fn start(
         return Ok(());
     }
     let entry = st.entry();
+    if rows.get(n as usize).is_some_and(|r| r.status == "running") {
+        return invoice_progress(db, run, rows, st).await;
+    }
     let unavailable = entry
         .and_then(|e| e.capability)
         .is_some_and(|cap| cl.failed.iter().any(|f| f == cap));
@@ -505,6 +573,9 @@ async fn start(
         _ if !entry.is_some_and(|e| e.wired) => {
             hand_off(db, run, st, "running", NOT_WIRED).await?;
         }
+        _ if entry.is_some_and(|e| e.key == "invoice_after_fulfillment") => {
+            invoice(db, run, spec, rows, st).await?;
+        }
         _ => {
             let mut tx = db.begin().await?;
             if repo::move_run(&mut tx, ws, run.id, run_on, (n, "failed")).await? {
@@ -544,14 +615,17 @@ async fn fulfilment(
         .and_then(|r| r.output.as_ref())
         .and_then(|o| o["order_id"].as_str())
         .unwrap_or_default();
-    match (st.system(), &cl.odoo) {
-        ("odoo", Ok(c)) => match order.parse::<i64>() {
-            Ok(id) => read::odoo_fulfilment(db, run.workspace_id, cl.source, c, id).await,
-            Err(_) => Ok(Err(not_live("Odoo"))),
+    match st.system() {
+        "odoo" => match (&cl.odoo, order.parse::<i64>()) {
+            (Ok(c), Ok(id)) => read::odoo_fulfilment(db, run.workspace_id, cl.source, c, id).await,
+            (Err(e), _) => Ok(Err(e.clone())),
+            (_, Err(_)) => Ok(Err(not_live("Odoo"))),
         },
-        ("odoo", Err(e)) => Ok(Err(e.clone())),
-        // NetSuite fulfilment read: B4 C2.
-        _ => Ok(Err(not_live("NetSuite"))),
+        "netsuite" => match &cl.netsuite {
+            Ok(c) => read::ns_fulfilment(db, run.workspace_id, cl.target, c, order).await,
+            Err(e) => Ok(Err(e.clone())),
+        },
+        _ => Ok(Err(not_live("Odoo or NetSuite"))),
     }
 }
 
@@ -774,5 +848,93 @@ async fn data_wait(
     }
     repo::touch(&mut *tx, ws, run.id).await?;
     tx.commit().await?;
+    Ok(())
+}
+
+/// The execution the approval before step `current_step` created on approve.
+async fn approval_execution(
+    db: &PgPool,
+    run: &Run,
+    spec: &Spec,
+    rows: &[StepRow],
+) -> Result<Option<Uuid>, AppError> {
+    let n = usize::try_from(run.current_step).unwrap_or_default();
+    let approval = spec.steps[..n.min(spec.steps.len())]
+        .iter()
+        .rposition(|s| s.kind == "approval")
+        .and_then(|i| rows.get(i))
+        .and_then(|r| r.approval_request_id);
+    Ok(match approval {
+        Some(id) => repo::approval_state(db, run.workspace_id, id)
+            .await?
+            .and_then(|a| a.execution_id),
+        None => None,
+    })
+}
+
+/// Start the invoice step: attach the execution its preceding approval created and queue
+/// `wf07_execute` (step `running`). No execution (approval rejected or closed) fails the step.
+async fn invoice(
+    db: &PgPool,
+    run: &Run,
+    spec: &Spec,
+    rows: &[StepRow],
+    st: &SpecStep,
+) -> Result<(), AppError> {
+    let n = run.current_step;
+    let ws = run.workspace_id;
+    let exec = approval_execution(db, run, spec, rows).await?;
+    let mut tx = db.begin().await?;
+    let Some(exec) = exec else {
+        if repo::move_run(&mut tx, ws, run.id, (n, "running"), (n, "failed")).await? {
+            repo::set_step(&mut tx, ws, run.id, n, "failed", StepPatch::default()).await?;
+            step_event(&mut tx, ws, run.id, n, &st.key, "failed", Actor::System).await?;
+            tx.commit().await?;
+        }
+        return Ok(());
+    };
+    if !repo::claim_step(&mut tx, ws, run.id, n, exec).await? {
+        return Ok(());
+    }
+    jobs::enqueue(&mut tx, &execute::execute_job(ws, exec)).await?;
+    repo::touch(&mut *tx, ws, run.id).await?;
+    step_event(&mut tx, ws, run.id, n, &st.key, "running", Actor::System).await?;
+    tx.commit().await?;
+    Ok(())
+}
+
+/// The invoice step while its execution runs: done once NetSuite's invoice is verified (or an
+/// invoice already existed), failed when NetSuite refused it; otherwise wait.
+async fn invoice_progress(
+    db: &PgPool,
+    run: &Run,
+    rows: &[StepRow],
+    st: &SpecStep,
+) -> Result<(), AppError> {
+    let n = run.current_step;
+    let ws = run.workspace_id;
+    let Some(exec) = rows.get(n as usize).and_then(|r| r.execution_id) else {
+        return repo::touch(db, ws, run.id).await;
+    };
+    let Some(e) = repo::execution_state(db, ws, exec).await? else {
+        return repo::touch(db, ws, run.id).await;
+    };
+    let done = match (e.status.as_str(), e.reason.as_deref(), &e.target_ref) {
+        ("succeeded" | "succeeded_with_variance" | "resolved_manual", _, Some(t)) => {
+            Some(json!({"invoice_ref": t}))
+        }
+        ("cancelled", Some("invoice_exists"), _) => Some(json!({"invoice": "exists_already"})),
+        ("failed" | "cancelled" | "resolved_manual", _, _) => None,
+        _ => return repo::touch(db, ws, run.id).await,
+    };
+    let (to, status) = match &done {
+        Some(_) => ((n + 1, "running"), "done"),
+        None => ((n, "failed"), "failed"),
+    };
+    let patch = StepPatch {
+        output: done,
+        ..StepPatch::default()
+    };
+    moved(db, run, st, (n, "running"), to, status, patch).await?;
     Ok(())
 }

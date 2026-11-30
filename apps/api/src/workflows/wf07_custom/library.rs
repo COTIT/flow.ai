@@ -88,7 +88,7 @@ pub const LIBRARY: &[Entry] = &[
         side_effect: true,
         systems: &[("netsuite", "L14")],
         outputs: &[],
-        wired: false,
+        wired: true,
     },
     Entry {
         key: "manual_handoff",

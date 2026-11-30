@@ -1,5 +1,5 @@
 //! WF-07 provider reads. Odoo: `search_read` only, fields as WF-05 reads them (R2-O6, R3-F2,
-//! R2-O1, O1 `write_date` polling). Nothing is written.
+//! R2-O1, O1 `write_date` polling). NetSuite: GET only (R2-N7, N2). Nothing is written.
 
 use chrono::{DateTime, Utc};
 use serde_json::{Value, json};
@@ -11,7 +11,7 @@ use crate::{
     integrations::{
         capability::{Cursor, ProviderError},
         fetch,
-        providers::odoo,
+        providers::{netsuite, odoo},
         snapshot::{self, End, NewRecord},
     },
     workflows::wf05_report::read::{dec, m2o, odoo_ts, text},
@@ -176,5 +176,134 @@ pub async fn odoo_fulfilment(
         read_run_id: run,
         done: c.done,
         open: c.open,
+    }))
+}
+
+/// NetSuite SO ids changed on or after `since` (`q=lastModifiedDate ON_OR_AFTER "m/d/yyyy"`, the
+/// date form WF-05 uses for `tranDate`). UNVERIFIED until L10: `lastModifiedDate` is filterable.
+/// shortcut: date granularity re-lists the cursor day; runs dedupe by correlation id.
+pub async fn ns_order_ids(
+    c: &netsuite::Client,
+    since: DateTime<Utc>,
+) -> Result<Vec<String>, ProviderError> {
+    let q = format!(
+        "lastModifiedDate ON_OR_AFTER \"{}\"",
+        since.format("%-m/%-d/%Y")
+    );
+    let page = fetch::netsuite_pages_capped(
+        c,
+        "salesOrder",
+        &q,
+        POLL_LIMIT as usize,
+        POLL_LIMIT as usize,
+    )
+    .await?;
+    Ok(page
+        .rows
+        .iter()
+        .filter_map(|r| match &r["id"] {
+            Value::String(s) if s.bytes().all(|b| b.is_ascii_digit()) && !s.is_empty() => {
+                Some(s.clone())
+            }
+            Value::Number(n) => Some(n.to_string()),
+            _ => None,
+        })
+        .collect())
+}
+
+/// One SO with its item sublist (R2-N7).
+pub async fn ns_order(c: &netsuite::Client, id: &str) -> Result<Value, ProviderError> {
+    c.record(&format!("salesOrder/{id}?expandSubResources=true"))
+        .await
+}
+
+/// Trigger output of a NetSuite SO: id, `tranId`, `total` (exact text), currency name.
+pub fn ns_order_output(id: &str, body: &Value) -> Value {
+    json!({
+        "order_id": id,
+        "name": body["tranId"].as_str(),
+        "amount": dec(&body["total"]).map(|d| d.to_string()),
+        "currency": body["currency"]["refName"].as_str(),
+    })
+}
+
+/// `lastModifiedDate` of a NetSuite record (RFC 3339).
+pub fn ns_modified(body: &Value) -> Option<DateTime<Utc>> {
+    body["lastModifiedDate"]
+        .as_str()
+        .and_then(|s| DateTime::parse_from_rfc3339(s).ok())
+        .map(|t| t.with_timezone(&Utc))
+}
+
+/// SO lines summed in SQL `numeric`: open lines fully fulfilled, any quantity invoiced.
+#[derive(Debug, Clone, Copy)]
+pub struct Lines {
+    pub open: i64,
+    pub fulfilled: i64,
+    pub billed: bool,
+}
+
+pub async fn ns_lines(db: &PgPool, body: &Value) -> Result<Lines, AppError> {
+    let r = sqlx::query!(
+        r#"SELECT count(*) AS "open!",
+                  count(*) FILTER (WHERE coalesce((l->>'quantityFulfilled')::numeric, 0)
+                                         >= (l->>'quantity')::numeric) AS "fulfilled!",
+                  coalesce(bool_or(coalesce((l->>'quantityBilled')::numeric, 0) > 0), false) AS "billed!"
+           FROM jsonb_array_elements(coalesce($1::jsonb #> '{item,items}', '[]')) l
+           WHERE NOT coalesce((l->>'isClosed')::boolean, false)"#,
+        body,
+    )
+    .fetch_one(db)
+    .await?;
+    Ok(Lines {
+        open: r.open,
+        fulfilled: r.fulfilled,
+        billed: r.billed,
+    })
+}
+
+/// NetSuite fulfilment of one SO: header stored in the snapshot (`sales_order`), lines compared
+/// in SQL. Done = every open line `quantityFulfilled >= quantity`. UNVERIFIED (L13).
+pub async fn ns_fulfilment(
+    db: &PgPool,
+    ws: Uuid,
+    connection: Uuid,
+    c: &netsuite::Client,
+    order: &str,
+) -> Result<Result<Fulfilment, ProviderError>, AppError> {
+    let run = snapshot::start_run(db, ws, connection, super::WORKFLOW_KEY).await?;
+    let body = match ns_order(c, order).await {
+        Ok(b) => b,
+        Err(e) => {
+            snapshot::finish(db, ws, run, 1, 0, End::Failed(e.class)).await?;
+            return Ok(Err(e));
+        }
+    };
+    let mut raw = body.clone();
+    if let Some(o) = raw.as_object_mut() {
+        o.remove("item");
+    }
+    let rec = NewRecord {
+        kind: "sales_order",
+        ext_id: order.to_owned(),
+        parent_ext_id: None,
+        item_ref: None,
+        uom_ref: None,
+        qty: None,
+        currency_ref: None,
+        amount: dec(&body["total"]),
+        doc_date: None,
+        event_at: None,
+        state: None,
+        source_modified_at: ns_modified(&body),
+        raw,
+    };
+    snapshot::insert_records(db, ws, run, Utc::now(), &[rec]).await?;
+    snapshot::finish(db, ws, run, 1, 1, End::Succeeded).await?;
+    let l = ns_lines(db, &body).await?;
+    Ok(Ok(Fulfilment {
+        read_run_id: run,
+        done: l.fulfilled,
+        open: l.open - l.fulfilled,
     }))
 }

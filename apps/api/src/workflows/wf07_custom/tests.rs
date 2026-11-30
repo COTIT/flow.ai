@@ -5,9 +5,14 @@ use sqlx::PgPool;
 use uuid::Uuid;
 
 use super::{
-    Clients, NOT_WIRED, advance,
+    Clients, NOT_WIRED, advance, execute,
+    fake_netsuite::{self, Order as NsOrder},
     fake_odoo::{self, Order, Shared},
     poll, repo,
+};
+use crate::{
+    jobs::{kinds::WF07_EXECUTE, repo as jobs, runner::Step},
+    workflows::wf01_purchase::execute::Job,
 };
 
 struct T {
@@ -18,6 +23,8 @@ struct T {
     pair: Uuid,
     def: Uuid,
     od: Shared,
+    ns: fake_netsuite::Shared,
+    nsbase: String,
     cl: Clients,
 }
 
@@ -40,7 +47,7 @@ fn approval() -> Value {
 }
 
 async fn t(pool: PgPool) -> T {
-    let (ws, author, publisher, pair, source): (Uuid, Uuid, Uuid, Uuid, Uuid) =
+    let (ws, author, publisher, pair, source, target): (Uuid, Uuid, Uuid, Uuid, Uuid, Uuid) =
         sqlx::query_as(
             "WITH a AS (INSERT INTO users (email, first_name, last_name, password_hash)
                         VALUES ('a@x.io', 'A', 'X', 'h') RETURNING id),
@@ -57,7 +64,7 @@ async fn t(pool: PgPool) -> T {
                              target_connection_id, config, created_by, status)
                          SELECT w.id, 'wf07_custom', s.id, n.id, '{}', a.id, 'active' FROM w, s, n, a
                          RETURNING id, source_connection_id, target_connection_id)
-             SELECT w.id, a.id, p.id, pr.id, pr.source_connection_id
+             SELECT w.id, a.id, p.id, pr.id, pr.source_connection_id, pr.target_connection_id
              FROM w, a, p, pr",
         )
         .fetch_one(&pool)
@@ -73,10 +80,13 @@ async fn t(pool: PgPool) -> T {
     .await
     .unwrap();
     let (oc, od) = fake_odoo::start().await;
+    let (nc, ns, nsbase) = fake_netsuite::start().await;
     let cl = Clients {
         pair_id: pair,
         source,
+        target,
         odoo: Ok(oc),
+        netsuite: Ok(nc),
         failed: vec![],
     };
     T {
@@ -87,6 +97,8 @@ async fn t(pool: PgPool) -> T {
         pair,
         def,
         od,
+        ns,
+        nsbase,
         cl,
     }
 }
@@ -708,4 +720,270 @@ async fn wf07_test_run_makes_no_writes(pool: PgPool) {
             .await,
         0
     );
+}
+
+// ---- NetSuite steps (C2): doc-copied fake only; L10/L13/L14 UNVERIFIED. ----
+
+fn ns_trig(pair: Uuid) -> Value {
+    json!({"key":"so","kind":"trigger","library":"sales_order_created",
+           "params":{"pair_id":pair,"system":"netsuite"}})
+}
+
+fn ns_wait() -> Value {
+    json!({"key":"shipped","kind":"wait_until","library":"wait_fulfillment",
+           "params":{"system":"netsuite","deadline_hours":1}})
+}
+
+fn invoice_step() -> Value {
+    json!({"key":"invoice","kind":"action","library":"invoice_after_fulfillment"})
+}
+
+impl T {
+    fn ns_order(&self, id: &str, lines: Vec<(&'static str, &'static str, &'static str)>) {
+        let at = (chrono::Utc::now() - chrono::Duration::minutes(10)).to_rfc3339();
+        self.ns.lock().unwrap().orders.insert(
+            id.to_owned(),
+            NsOrder {
+                total: "500.00",
+                last_modified: at,
+                lines,
+            },
+        );
+    }
+
+    /// Trigger, approval, (wait), invoice: run up to the invoice step with its job queued.
+    async fn to_invoice(
+        &self,
+        lines: Vec<(&'static str, &'static str, &'static str)>,
+    ) -> (Uuid, Uuid) {
+        self.publish(
+            1,
+            vec![ns_trig(self.pair), approval(), ns_wait(), invoice_step()],
+        )
+        .await;
+        self.ns_order("77", lines);
+        assert_eq!(self.poll().await, 1);
+        let run = self.only_run().await;
+        self.step(run).await; // approval asked
+        let exec = approve(self, run, "approved").await.unwrap();
+        self.step(run).await; // approval done, execution kept for the invoice
+        self.step(run).await; // fulfilment read
+        self.step(run).await; // invoice: execution attached, job queued
+        (run, exec)
+    }
+
+    async fn claimed(&self) -> Job {
+        let c = jobs::claim(
+            &self.pool,
+            &[WF07_EXECUTE],
+            100,
+            std::time::Duration::from_secs(300),
+        )
+        .await
+        .unwrap()
+        .unwrap();
+        Job {
+            ws: c.workspace_id.unwrap(),
+            execution_id: serde_json::from_value(c.payload["execution_id"].clone()).unwrap(),
+            token: c.token,
+            attempt: c.attempts,
+            max_attempts: c.max_attempts,
+        }
+    }
+
+    fn nc(&self) -> &crate::integrations::providers::netsuite::Client {
+        self.cl.netsuite.as_ref().unwrap()
+    }
+
+    async fn exec_status(&self, e: Uuid) -> (String, Option<String>) {
+        sqlx::query_as("SELECT status, reason FROM workflow_executions WHERE id = $1")
+            .bind(e)
+            .fetch_one(&self.pool)
+            .await
+            .unwrap()
+    }
+}
+
+#[sqlx::test]
+async fn wf07_netsuite_flow_invoices_once(pool: PgPool) {
+    let t = t(pool).await;
+    let (run, exec) = t.to_invoice(vec![("2", "2", "0")]).await;
+    assert_eq!(
+        t.state(run).await,
+        ("running".into(), 3, s(&["done", "done", "done", "running"]))
+    );
+    assert_eq!(t.output(run, 0).await["amount"], "500.00");
+    let j = t.claimed().await;
+    assert_eq!(j.execution_id, exec);
+    assert_eq!(
+        execute::execute(&t.pool, &j, Ok(t.nc())).await.unwrap(),
+        Step::Done
+    );
+    assert_eq!(fake_netsuite::posts(&t.ns), 1);
+    let (status, _) = t.exec_status(exec).await;
+    assert_eq!(status, "succeeded");
+    // The invoice carries the execution's correlation id; the expectation is met.
+    let corr: String =
+        sqlx::query_scalar("SELECT correlation_id FROM workflow_executions WHERE id = $1")
+            .bind(exec)
+            .fetch_one(&t.pool)
+            .await
+            .unwrap();
+    assert_eq!(t.ns.lock().unwrap().invoices[0].1, corr);
+    assert_eq!(
+        t.count("SELECT count(*) FROM exchange_expectations WHERE workspace_id = $1 AND status = 'met' AND workflow_key = 'wf07_custom' AND target_kind = 'invoice'")
+            .await,
+        1
+    );
+    t.step(run).await;
+    assert_eq!(
+        t.output(run, 3).await["invoice_ref"],
+        format!("netsuite:{}:invoice:800", t.cl.target)
+    );
+    t.step(run).await;
+    assert_eq!(t.state(run).await.0, "succeeded");
+    // Only GETs and the one transform POST; never PATCH/PUT.
+    assert!(
+        t.ns.lock()
+            .unwrap()
+            .seen
+            .iter()
+            .all(|(m, _)| m == "GET" || m == "POST")
+    );
+}
+
+#[sqlx::test]
+async fn wf07_invoice_transform_once(pool: PgPool) {
+    let t = std::sync::Arc::new(t(pool).await);
+    let (_, exec) = t.to_invoice(vec![("1", "1", "0")]).await;
+    // Seven more live jobs for the same execution (other dedupe keys), all claimed at once.
+    for i in 0..7 {
+        let mut c = t.pool.acquire().await.unwrap();
+        let j = jobs::NewJob {
+            workspace_id: Some(t.ws),
+            payload: json!({"execution_id": exec}),
+            dedupe_key: Some(format!("w{i}")),
+            ..jobs::NewJob::new(WF07_EXECUTE)
+        };
+        jobs::enqueue(&mut c, &j).await.unwrap();
+    }
+    let mut claimed = vec![];
+    for _ in 0..8 {
+        claimed.push(t.claimed().await);
+    }
+    let gate = std::sync::Arc::new(tokio::sync::Barrier::new(8));
+    let tasks: Vec<_> = claimed
+        .into_iter()
+        .map(|j| {
+            let (t, gate) = (t.clone(), gate.clone());
+            tokio::spawn(async move {
+                gate.wait().await;
+                let c = fake_netsuite::client(&t.nsbase);
+                execute::execute(&t.pool, &j, Ok(&c)).await.unwrap()
+            })
+        })
+        .collect();
+    for task in tasks {
+        task.await.unwrap();
+    }
+    assert_eq!(fake_netsuite::posts(&t.ns), 1);
+    assert_eq!(t.exec_status(exec).await.0, "succeeded");
+}
+
+#[sqlx::test]
+async fn wf07_invoice_exists_already_no_transform(pool: PgPool) {
+    let t = t(pool).await;
+    let (run, exec) = t.to_invoice(vec![("2", "2", "2")]).await;
+    let j = t.claimed().await;
+    execute::execute(&t.pool, &j, Ok(t.nc())).await.unwrap();
+    assert_eq!(fake_netsuite::posts(&t.ns), 0);
+    assert_eq!(
+        t.exec_status(exec).await,
+        ("cancelled".into(), Some("invoice_exists".into()))
+    );
+    t.step(run).await;
+    assert_eq!(t.output(run, 3).await["invoice"], "exists_already");
+    assert_eq!(t.state(run).await.1, 4);
+}
+
+#[sqlx::test]
+async fn wf07_ambiguous_transform_reconciles(pool: PgPool) {
+    let t = t(pool).await;
+    let (run, exec) = t.to_invoice(vec![("1", "1", "0")]).await;
+    // NetSuite creates the invoice but the answer comes after the client's timeout.
+    t.ns.lock().unwrap().transform_replies.push_back(0);
+    let j = t.claimed().await;
+    execute::execute(&t.pool, &j, Ok(t.nc())).await.unwrap();
+    assert_eq!(fake_netsuite::posts(&t.ns), 1);
+    assert_eq!(t.exec_status(exec).await.0, "awaiting_reconciliation");
+    // Another execute run never POSTs again without a grant.
+    let again = Job {
+        token: Uuid::now_v7(),
+        ..j
+    };
+    execute::execute(&t.pool, &again, Ok(t.nc())).await.unwrap();
+    assert_eq!(fake_netsuite::posts(&t.ns), 1);
+    t.step(run).await;
+    assert_eq!(
+        t.state(run).await.0,
+        "running",
+        "run waits while NetSuite is checked"
+    );
+    // Reconcile reads by externalId only.
+    tokio::time::sleep(std::time::Duration::from_secs(3)).await;
+    execute::reconcile(&t.pool, &j, Ok(t.nc())).await.unwrap();
+    assert_eq!(t.exec_status(exec).await.0, "succeeded");
+    assert_eq!(fake_netsuite::posts(&t.ns), 1);
+    t.step(run).await;
+    assert_eq!(t.state(run).await.1, 4);
+}
+
+#[sqlx::test]
+async fn wf07_sweep_reads_back_invoice(pool: PgPool) {
+    let t = t(pool).await;
+    let (_, exec) = t.to_invoice(vec![("1", "1", "0")]).await;
+    t.ns.lock().unwrap().transform_replies.push_back(500);
+    let j = t.claimed().await;
+    execute::execute(&t.pool, &j, Ok(t.nc())).await.unwrap();
+    assert_eq!(t.exec_status(exec).await.0, "awaiting_reconciliation");
+    sqlx::query("UPDATE exchange_expectations SET due_at = now() - interval '1 minute'")
+        .execute(&t.pool)
+        .await
+        .unwrap();
+    let sink =
+        crate::integrations::providers::SinkClient::NetSuite(fake_netsuite::client(&t.nsbase));
+    let out = crate::workflows::recovery::sweep::sweep_with(&t.pool, &sink)
+        .await
+        .unwrap();
+    assert_eq!(out, vec![crate::workflows::recovery::sweep::Checked::Met]);
+    let queued: i64 = sqlx::query_scalar("SELECT count(*) FROM jobs WHERE kind = 'wf07_reconcile'")
+        .fetch_one(&t.pool)
+        .await
+        .unwrap();
+    assert_eq!(queued, 1);
+}
+
+#[sqlx::test]
+async fn wf07_netsuite_trigger_skips_known_and_old_orders(pool: PgPool) {
+    let t = t(pool).await;
+    t.publish(1, vec![ns_trig(t.pair), handoff("h")]).await;
+    t.ns_order("77", vec![("1", "0", "0")]);
+    t.ns.lock().unwrap().orders.insert(
+        "5".into(),
+        NsOrder {
+            total: "1.00",
+            last_modified: "2020-01-01T00:00:00Z".into(),
+            lines: vec![],
+        },
+    );
+    assert_eq!(t.poll().await, 1);
+    assert_eq!(t.poll().await, 0);
+    let gets =
+        t.ns.lock()
+            .unwrap()
+            .seen
+            .iter()
+            .filter(|(m, u)| m == "GET" && u.contains("/salesOrder/77"))
+            .count();
+    assert_eq!(gets, 1, "a known order is not read again");
 }
