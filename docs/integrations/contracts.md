@@ -1658,3 +1658,75 @@ None in ZW1. ZW3/ZW4 reuse `wf02_match_scan`, `wf02_match_po`, `wf05_report_run`
 ### 12.7 Live env names (`~/.verzo/live.env`)
 
 `LIVE_ZOHO_DATA_CENTRE`, `LIVE_ZOHO_ORGANIZATION_ID`, `LIVE_ZOHO_CLIENT_ID` (not secret); `LIVE_ZOHO_CLIENT_SECRET`, `LIVE_ZOHO_REFRESH_TOKEN` (secret, written by the user and by `~/.verzo/zoho-exchange.sh`).
+
+## 15. CONTROL 360 frozen names (CW0, 2026-11-30)
+
+Plan: [PLAN-CONTROL.md](PLAN-CONTROL.md) (approved 2026-11-30, D-C1..D-C9 defaults; D-C7, D-C8 flagged to the user). Facts: [facts/control-360.md](facts/control-360.md). Read-only provider: no call writes to CONTROL. Sections 13 (ERPNext) and 14 (order dispatch) belong to sibling plans. Each wave adds only its own rows.
+
+### 15.1 Provider, config, secret (CW1)
+
+| Item | Frozen value |
+|---|---|
+| Provider key | `control_360` (`integration_connections.provider`, `connections::dto::PROVIDERS`) |
+| Config keys (unknown → 422) | `base_url` = public `https://host[:port]` without path (same rule as Odoo); `workspace_id` = CONTROL workspace UUID (stored lowercase) |
+| Secret name | `api_key` (existing name, no CHECK change). Value is either a Sanctum token `<digits>|<text without spaces>` (sealed as is) or JSON text `{"email": "<text>", "password": "<text>"}` (one-time exchange, below). Anything else → 422 `secrets.api_key` "The secret must be a CONTROL token or JSON with email and password." |
+| One-time exchange | When the value is the JSON form, the API calls `POST <base_url>/v1/login` once, requires `data.token_type == "Bearer"`, a non-empty `data.access_token` and `config.workspace_id` in `data.workspace_ids`, then seals only `access_token`. Email and password are never stored, logged, echoed in a response or put in a URL. In `INTEGRATIONS_PROVIDERS=fake` mode no HTTP call is made: password `wrong-password` is refused, any other yields token `1|fake-control-token` |
+| Exchange refusals (422 on `secrets.api_key`) | 401/422 from CONTROL: `CONTROL refused the email or password.`; workspace not listed: `This CONTROL user is not a member of that workspace.`; not reached / other reply: `CONTROL could not be reached to sign in. Check the base URL and try again.` |
+| Host-bound key | `base_url` (a changed base URL needs the secret again) |
+| Paths | `<base_url>/v1/workspace/<workspace_id>/<area>`; login `<base_url>/v1/login` |
+| Request headers | `Authorization: Bearer <token>`, `Accept: application/json`; GET only (plus the one login POST) |
+| Pacing | ≥ 500 ms between two calls of one client (≤ 2 req/s); `RUN_CALL_CAP = 100` calls per read run; `PAGE_SIZE = 100` (`page_size` query) |
+
+### 15.2 Migrations
+
+| Wave | File | Change |
+|---|---|---|
+| CW1 | `20261201200000_control_provider.{up,down}.sql` | `integration_connections_provider_check` += `'control_360'`. Down restores the previous CHECK (fails while CONTROL rows exist) |
+
+### 15.3 Capability keys (`capability.rs`)
+
+| const | key | provider lists | wave |
+|---|---|---|---|
+| `AUTH_TOKEN` (exists) | `auth.token` | + CONTROL | CW1 |
+| `STOCK_ON_HAND_READ` (§11.4; added by whichever of WF-04 / CW1 lands first) | `stock_on_hand.read` | + CONTROL | CW1 |
+| `SALES_ORDER_LIST` (§12.3; added by whichever of ZW4 / CW1 lands first) | `sales_order.list` | + CONTROL | CW1 |
+| `PURCHASE_MATCH_READ` (exists) | `purchase_match.read` | + CONTROL | CW5 |
+
+`CONTROL_CAPABILITIES` (CW1) = `[AUTH_TOKEN, STOCK_ON_HAND_READ, SALES_ORDER_LIST]`; `keys_of("control_360")` returns it explicitly. Probe calls: `GET …/warehouses?page_size=1` (auth.token), `GET …/products/stocks?page_size=1` (stock_on_hand.read), `GET …/orders?limit=1` (sales_order.list). If auth fails, the other keys report the same error without further calls. A 403 on one key fails only that key. A probe never writes.
+
+### 15.4 Rust module paths (CW1)
+
+`integrations/providers/control/{mod.rs, auth.rs, errors.rs, num.rs, probe.rs, fake.rs (cfg(test)), tests.rs (cfg(test))}`. `providers::control::Client` is not a `SourceClient` / `SinkClient` variant; `probe::run` builds it directly. `num::dec` = exact decimal from a decimal string or number token; `""`, `null`, exponents → `None`. `num::uuid` = canonical UUID text or `None`.
+
+### 15.5 Errors
+
+No new `AppError::Reason` codes. `ProviderError.code` = HTTP status as text (CONTROL has no error codes). CONTROL messages are translated (en/nl), so classes come from the status; only the two fixed English strings below are matched.
+
+| Reply | Class | Detail |
+|---|---|---|
+| not sent / connection lost | `transient` | `CONTROL could not be reached. It will be tried again.` |
+| host refused by the address guard | `validation` | `CONTROL host refused: <reason>` |
+| 401 | `auth` | `CONTROL refused the access token. Create a new token for the integration user.` |
+| 400 with message `Invalid workspace id` | `validation` | `The CONTROL workspace ID is not valid.` |
+| 400 other | `validation` | CONTROL `message` or `error` (≤ 200 chars) |
+| 403 | `permission` | `The CONTROL integration user lacks a permission for this read.` |
+| 404 with message `Page Not Found. If error persists, contact us` | `unknown` | `CONTROL does not have this API route (version mismatch?).` |
+| 404 other | `not_found` | `CONTROL has no such record.` |
+| 422 | `validation` | first `errors` field + its first message, else `message` (≤ 200 chars) |
+| 429 | `transient` | `CONTROL is busy. It will be tried again.` |
+| 5xx | `transient` | `CONTROL had a server error. It will be tried again.` |
+| other status | `unknown` | CONTROL `message` (≤ 200 chars) |
+| 2xx not the expected shape | `unknown` | `CONTROL sent a reply that could not be read (<what>).` |
+| no stored token | `auth` | `No CONTROL token is stored for this connection.` |
+
+### 15.6 Jobs
+
+None in CW1/CW2.
+
+### 15.7 UI (CW2)
+
+Office `settings/integrations`: provider option `CONTROL 360`; fields base URL, CONTROL workspace ID, and a choice "Paste a token" / "Sign in once" (email + password). User-facing text says "Sayla", never "Verzo".
+
+### 15.8 Live env names (`~/.verzo/live.env`)
+
+`LIVE_CONTROL_BASE_URL`, `LIVE_CONTROL_WORKSPACE_ID` (not secret); `LIVE_CONTROL_TOKEN` (secret).
