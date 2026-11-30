@@ -15,7 +15,7 @@ test("one orb moves home → conversation → scene → conversation → home, n
   const header = page.locator("[data-flow-header]")
   await orbAt(page, "ambient")
   await expect(orb(page)).toHaveCount(1)
-  // The Verzo orb, its state in words for assistive tech only (the caption shows it on screen).
+  // The Sayla orb, its state in words for assistive tech only (the caption shows it on screen).
   const verzo = orb(page).locator("[data-verzo-orb]")
   await expect(verzo).toHaveCount(1)
   await expect(verzo).toHaveAttribute("data-state", "idle")

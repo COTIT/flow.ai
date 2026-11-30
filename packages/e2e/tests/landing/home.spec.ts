@@ -3,7 +3,7 @@ import { expect, expectNoHorizontalScroll, test } from "../../src/test"
 test("home page answers with the promise as its heading", async ({ page }) => {
   const response = await page.goto("/")
   expect(response?.status()).toBe(200)
-  await expect(page).toHaveTitle(/Verzo/)
+  await expect(page).toHaveTitle(/Just say la\./)
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Turn your intentions into actions."
   )

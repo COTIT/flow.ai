@@ -48,7 +48,7 @@ export const GARBAGE: readonly string[] = [
   "-0 1e309 0x1F 9007199254740993 ٣٤٥ ½",
   // wake phrase alone and odd
   "hey genesy",
-  "Hey Verzo,,,!!!",
+  "Hey Sayla,,,!!!",
   "HEY VERZO hey genesy hey genesy",
 ]
 
