@@ -1,0 +1,354 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT p.id, p.pair_id, p.status, p.blocked_reasons,\n                  p.rationale->'labels'->>'product' AS product_label,\n                  p.rationale->'labels'->>'location' AS location_label,\n                  p.rationale->'labels'->>'supplier' AS supplier_label,\n                  p.qty::text AS \"qty!\", p.rationale->'labels'->>'uom' AS uom_label,\n                  p.unit_price::text AS unit_price, p.currency_ref, p.est_cost::text AS est_cost,\n                  p.rationale->>'min' AS r_min, p.rationale->>'max' AS r_max,\n                  p.rationale->>'forecast' AS r_forecast,\n                  p.rationale->>'in_progress' AS r_in_progress,\n                  p.rationale->>'qty_to_order' AS r_qty_to_order,\n                  p.rationale->>'netsuite_on_order' AS netsuite_on_order,\n                  p.rationale->'acknowledged'->>'reason' AS acknowledged_reason,\n                  rr.finished_at AS \"as_of?\",\n                  p.approval_request_id, p.result_rfq_ref, p.created_at, p.updated_at,\n                  e.id AS \"e_id?\", e.status AS \"e_status?\", e.phase AS \"e_phase?\",\n                  e.reason AS e_reason, e.resolution AS e_resolution,\n                  e.error_class AS e_error_class, e.error_detail AS e_error_detail,\n                  e.target_ref AS e_target_ref, e.updated_at AS \"e_updated_at?\",\n                  count(*) OVER () AS \"total!\"\n           FROM replenish_proposals p\n           LEFT JOIN ext_read_runs rr ON rr.workspace_id = p.workspace_id\n                AND rr.id = (p.rationale->'read_run_ids'->>0)::uuid\n           LEFT JOIN workflow_executions e ON e.workspace_id = p.workspace_id AND e.id = p.execution_id\n           WHERE p.workspace_id = $1 AND ($2::uuid IS NULL OR p.id = $2)\n             AND ($3::uuid IS NULL OR p.pair_id = $3) AND ($4::text IS NULL OR p.status = $4)\n           ORDER BY p.updated_at DESC, p.id DESC\n           LIMIT $5 OFFSET $6",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "replenish_proposals",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "pair_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "replenish_proposals",
+            "name": "pair_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "replenish_proposals",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "blocked_reasons",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "replenish_proposals",
+            "name": "blocked_reasons"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "product_label",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "location_label",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "supplier_label",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "qty!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 8,
+        "name": "uom_label",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 9,
+        "name": "unit_price",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 10,
+        "name": "currency_ref",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "replenish_proposals",
+            "name": "currency_ref"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "est_cost",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 12,
+        "name": "r_min",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 13,
+        "name": "r_max",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 14,
+        "name": "r_forecast",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 15,
+        "name": "r_in_progress",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 16,
+        "name": "r_qty_to_order",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 17,
+        "name": "netsuite_on_order",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 18,
+        "name": "acknowledged_reason",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 19,
+        "name": "as_of?",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "ext_read_runs",
+            "name": "finished_at"
+          }
+        }
+      },
+      {
+        "ordinal": 20,
+        "name": "approval_request_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "replenish_proposals",
+            "name": "approval_request_id"
+          }
+        }
+      },
+      {
+        "ordinal": 21,
+        "name": "result_rfq_ref",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "replenish_proposals",
+            "name": "result_rfq_ref"
+          }
+        }
+      },
+      {
+        "ordinal": 22,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "replenish_proposals",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 23,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "replenish_proposals",
+            "name": "updated_at"
+          }
+        }
+      },
+      {
+        "ordinal": 24,
+        "name": "e_id?",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "workflow_executions",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 25,
+        "name": "e_status?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workflow_executions",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 26,
+        "name": "e_phase?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workflow_executions",
+            "name": "phase"
+          }
+        }
+      },
+      {
+        "ordinal": 27,
+        "name": "e_reason",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workflow_executions",
+            "name": "reason"
+          }
+        }
+      },
+      {
+        "ordinal": 28,
+        "name": "e_resolution",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workflow_executions",
+            "name": "resolution"
+          }
+        }
+      },
+      {
+        "ordinal": 29,
+        "name": "e_error_class",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workflow_executions",
+            "name": "error_class"
+          }
+        }
+      },
+      {
+        "ordinal": 30,
+        "name": "e_error_detail",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workflow_executions",
+            "name": "error_detail"
+          }
+        }
+      },
+      {
+        "ordinal": 31,
+        "name": "e_target_ref",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workflow_executions",
+            "name": "target_ref"
+          }
+        }
+      },
+      {
+        "ordinal": 32,
+        "name": "e_updated_at?",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "workflow_executions",
+            "name": "updated_at"
+          }
+        }
+      },
+      {
+        "ordinal": 33,
+        "name": "total!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      null
+    ]
+  },
+  "hash": "79519c6d6e382911b66c41330e4963635d7d84045932663027c74dbb776a31f2"
+}

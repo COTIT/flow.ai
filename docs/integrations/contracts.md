@@ -1609,6 +1609,24 @@ WF-06 and WF-07 executions reuse the WF-01 kinds (§3.7). New: `expectation_met`
 | B2.2-E | Run now | a `running` check of the pair answers with its id; the pair job finishes the oldest `running` check | one live job per dedupe key (§11.5) |
 | B2.2-F | Office | `/integrations/stock` (location pairs, latest check, result filter, cases); `?pair=` picks the pair; mappings link shown for `wf04_stock` pairs; freshness/threshold set through the pair config (no form) | plan UI scope |
 
+
+### 11.20 Resolved by B3 (2026-11-30, parent approved)
+
+| # | item | choice | reason |
+|---|---|---|---|
+| B3-Q1 (R-38) | Permanent Odoo rejection | proposal status `failed` (terminal, outside `replenish_proposals_one_open`); execution `failed`, expectation `failed`, incident category `data` | otherwise the one-open index blocks the orderpoint for ever |
+| B3-Q2 (changes B1.1-B for WF-06) | Expectation target | the pair's **source** connection (Odoo) for `wf06_replenish` incidents; the WF-03 sweep makes no provider call for WF-06 (reconcile owns the Odoo reads) and only turns the row `late` | WF-06 writes to Odoo, not NetSuite |
+| B3-Q3 | After reject/return | `approvals …/resubmit` refused for `wf06_replenish` (409 `approval_not_resubmittable`); the scan proposes again only when `qty_to_order` differs from the rejected one | a declined proposal would otherwise come back every hour |
+| B3-Q4 | Pre-check change | orderpoint gone, now `auto`, other `qty_to_order` (SQL compare) or a new WF-01-linked RFQ → execution `cancelled` + proposal `superseded`; after a call may have left (`remote_attempts > 0`) → reconciliation instead | the next scan proposes from fresh data |
+| B3-Q5 | NetSuite hint | item-level `quantityOnOrder` (all locations, R2-N5 body field) of the product's `product` mapping on the pair; read failure or unmapped item → "not checked", not blocking; at most 500 item reads per scan (`partial`, `page_limit`) | per-location needs WF-04's location mapping and `expandSubResources` (L9) |
+| B3-Q6 | Estimate vendor | orderpoint `supplier_id` (read as a `product.supplierinfo` id, UNVERIFIED) else valid price for the product or its template with `min_qty ≤ qty`, ordered `min_qty DESC, price, id`; labelled estimate | Odoo's `_select_seller` order is not in the facts pack |
+| B3-Q7 | Human close | `close_no_po` on a WF-06 execution → proposal `superseded`; `link_existing` is WF-01 only | frees the orderpoint for the next scan |
+| B3-Q8 | Approvals UI | the shared approvals screen (Office + Flow) lists every workflow key and shows a replenishment card for `wf06_replenish` | plan §7.4 |
+| B3-A | Write and verify | body `{"ids":[<orderpoint id>]}` (L12 observed); an error reply with an `odoo.exceptions.*` name = rejected (JSON-2 [DOC] transaction discarded); any other failure = ambiguous; verify = a new or grown `draft` RFQ line for the product in a read after the call vs the read before it (SQL), `before_run` kept in the `write_intent` event | `action_replenish` takes no external id; the orderpoint may vanish after the call (L12 observation 4) |
+| B3-B | Labels and acknowledgement | `rationale.labels` (`product`, `location`, `supplier`, `uom`), `rationale.netsuite_on_order`, `rationale.acknowledged` (`reason`, `by`, `at`); DTO adds `acknowledged_reason` | no columns for display names; the acknowledge body's reason needs a home |
+| B3-C | Approval request snapshot | `{"v":1,"proposal":{id, orderpoint_ref, product, location, supplier, uom, qty, unit_price, currency_ref, est_cost, rationale}}` with decimal strings | K25: the approvals card never parses a float |
+| B3-D | Approval policies | `approvals/dto.rs WORKFLOW_KEYS` unchanged (no `wf06_replenish` policy) | D-64: no threshold policy |
+
 ---
 
 ## 12. Zoho Inventory frozen names (ZW0, 2026-11-30)

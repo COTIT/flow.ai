@@ -238,7 +238,12 @@
       "decisionReturn": "Imerudishwa",
       "noRight": "Huwezi kuamua ombi hili.",
       "incidentOpen": "Tatizo lililo wazi",
-      "incidentResolved": "Limetatuliwa"
+      "incidentResolved": "Limetatuliwa",
+      "location": "Mahali",
+      "estimate": "Gharama ya makadirio",
+      "replenishment": "Pendekezo la kujaza: {name}",
+      "replenishmentUnnamed": "Pendekezo la kujaza",
+      "replenishNote": "Kanuni ya kuagiza ya Odoo: chini {min}, juu {max}, utabiri {forecast}. Gharama ni makadirio; baada ya idhini Odoo huandaa ombi la bei na idhini ya ununuzi hufuata kama kawaida."
     },
     "execution": {
       "title": "Oda ya NetSuite",
@@ -271,6 +276,7 @@
     },
     "done": {
       "approved": "Imeidhinishwa. Oda ya NetSuite iko kwenye foleni.",
+      "approvedReplenish": "Imeidhinishwa. Odoo itaandaa ombi la bei.",
       "rejected": "Imekataliwa.",
       "returned": "Imerudishwa.",
       "acted": "Imehifadhiwa."
@@ -689,6 +695,83 @@
       "resolved_verified": "Imerekebishwa na kuthibitishwa",
       "superseded": "Haihusiki tena",
       "unknown": "Nyingine"
+    }
+  },
+  "replenishment": {
+    "title": "Kujaza hisa",
+    "intro": "Kanuni za kuagiza za Odoo zinazohitaji hisa. Sayla inapendekeza kiasi cha Odoo yenyewe; baada ya idhini Odoo huandaa ombi la bei. Hakuna kinachoagizwa bila idhini.",
+    "verifiedNote": "Imehakikiwa dhidi ya mkataba wa Odoo ulioandikwa na mfumo mmoja wa majaribio; bado haijakaguliwa kwenye mfumo wako hai.",
+    "netsuiteNote": "Hisa iliyoagizwa NetSuite inasomwa kama dokezo kwa maeneo yote pamoja; bado haijakaguliwa moja kwa moja.",
+    "scanLabel": "Soma Odoo",
+    "scan": "Kagua Odoo sasa",
+    "scanPair": "Kagua Odoo sasa (jozi {pair})",
+    "noPair": "Hakuna jozi hai ya kujaza. Weka moja chini ya Mipangilio, Miunganisho.",
+    "filter": "Chuja kwa hali",
+    "all": "Zote",
+    "loading": "Inapakia mapendekezo",
+    "loadError": "Mapendekezo hayakupakia",
+    "retry": "Jaribu tena",
+    "listLabel": "Mapendekezo",
+    "empty": "Hakuna mapendekezo",
+    "emptyHint": "Kanuni za mkono za Odoo hukaguliwa kila saa. Kanuni za otomatiki zinaachiwa Odoo.",
+    "page": "Ukurasa {page} wa {last}",
+    "previous": "Iliyotangulia",
+    "next": "Inayofuata",
+    "unknownProduct": "Bidhaa",
+    "order": "Agiza {qty}{unit}",
+    "why": "Kwa nini kiasi hiki",
+    "calc": {
+      "min": "Kiwango cha chini",
+      "max": "Kiwango cha juu",
+      "forecast": "Utabiri",
+      "inProgress": "Maombi ya bei yaliyo wazi",
+      "qtyToOrder": "Odoo inasema agiza"
+    },
+    "vendor": "Msambazaji",
+    "noVendor": "Hakuna bei ya msambazaji",
+    "unitPrice": "Bei ya kipimo",
+    "estimate": "Gharama ya makadirio",
+    "netsuiteOnOrder": "Imeagizwa NetSuite",
+    "notChecked": "Haijakaguliwa",
+    "asOf": "Kufikia {when}",
+    "estimateNote": "Makadirio: Odoo huchagua msambazaji na bei inapoandaa ombi la bei.",
+    "blockedTitle": "Pendekezo hili haliwezi kutumwa bado",
+    "acknowledged": "Hisa iliyoagizwa imethibitishwa: {reason}",
+    "ackLabel": "Kwa nini uagize ingawa NetSuite inaonyesha hisa iliyoagizwa?",
+    "acknowledge": "Thibitisha na endelea",
+    "submit": "Omba idhini",
+    "waiting": "Inasubiri idhini",
+    "openApprovals": "Fungua idhini",
+    "rfqCreated": "Ombi la bei la Odoo {rfq} limeundwa.",
+    "done": {
+      "submitted": "Imetumwa kwa idhini",
+      "acknowledged": "Imethibitishwa",
+      "scanQueued": "Ukaguzi umepangwa. Onyesha upya baada ya dakika moja."
+    },
+    "error": {
+      "changed": "Pendekezo hili limebadilika. Pakia upya na ujaribu tena.",
+      "notFound": "Pendekezo hili halipo tena.",
+      "forbidden": "Huruhusiwi kufanya hivi.",
+      "unknown": "Kuna hitilafu. Jaribu tena."
+    },
+    "status": {
+      "draft": "Tayari",
+      "blocked": "Imezuiwa",
+      "pending_approval": "Inasubiri idhini",
+      "approved": "Imeidhinishwa",
+      "rejected": "Imekataliwa",
+      "executing": "Inaagizwa",
+      "done": "Imeagizwa",
+      "superseded": "Haihitajiki tena",
+      "failed": "Imeshindwa",
+      "unknown": "Nyingine"
+    },
+    "reason": {
+      "missing_supplier": "Bidhaa haina bei ya msambazaji katika Odoo.",
+      "rfq_linked_to_netsuite_po": "Ombi la bei la Odoo kwa bidhaa hii tayari limekuwa oda ya ununuzi ya NetSuite. Lighairi katika Odoo kwanza.",
+      "netsuite_on_order_unacknowledged": "NetSuite inaonyesha hisa iliyoagizwa kwa bidhaa hii.",
+      "unmapped": "Bidhaa haijaunganishwa na NetSuite.",
+      "unknown": "Sababu nyingine"
     }
   }
 }

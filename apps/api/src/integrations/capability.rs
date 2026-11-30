@@ -51,6 +51,11 @@ pub const PURCHASE_MATCH_READ: CapabilityKey = "purchase_match.read";
 /// Not probed, same reason as WF-05's keys.
 pub const STOCK_ON_HAND_READ: CapabilityKey = "stock_on_hand.read";
 pub const STOCK_MOVEMENT_READ: CapabilityKey = "stock_movement.read";
+/// WF-06 (§11.4): Odoo orderpoints, vendor prices, `action_replenish` write. Not probed, same
+/// reason as WF-05's keys; the write bot needs `stock.group_stock_manager` (L12 observed).
+pub const ORDERPOINT_LIST: CapabilityKey = "orderpoint.list";
+pub const SUPPLIER_PRICE_READ: CapabilityKey = "supplier_price.read";
+pub const REPLENISH_REQUEST: CapabilityKey = "replenish.request";
 /// NetSuite M2M token; Zoho refresh grant.
 pub const AUTH_TOKEN: CapabilityKey = "auth.token";
 /// Zoho org listed for the token, with currency and price precision (contracts §12.3).

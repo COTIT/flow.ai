@@ -15,6 +15,7 @@ pub mod wf01_purchase;
 pub mod wf02_match;
 pub mod wf04_stock;
 pub mod wf05_report;
+pub mod wf06_replenish;
 
 #[cfg(test)]
 pub(crate) mod testkit;

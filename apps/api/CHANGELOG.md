@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- WF-06 low-stock replenishment, B3 (migration `20261130150000_wf06_replenish`, `docs/api/replenishment.md`):
+  - `replenish_proposals` (one open proposal per Odoo orderpoint; status adds `failed`, §11.20 Q1); `workflow_key` += `wf06_replenish` on the four tables and `exchange_expectations`;
+  - job `wf06_scan` (hourly, per pair): manual Odoo orderpoints, products, vendor prices, currency decimals and open RFQ lines (`search_read` only) plus NetSuite item `quantityOnOrder` (GET only, hint) into the X1 snapshot; one SQL statement proposes Odoo's own `qty_to_order`, picks the estimate vendor, rounds `price × qty` to the currency in SQL and sets the blocked reasons; proposals no longer needed are superseded (pending requests invalidated);
+  - jobs `wf06_execute` / `wf06_reconcile`: the WF-01 execution contract (claim/takeover, W1, write intent + X4 expectation before the one `action_replenish`, fenced outcome); verify = a new or grown draft RFQ line for the product (SQL compare of before/after reads); an Odoo exception body is a rejection (JSON-2 transaction discarded), anything else is ambiguous and only reconcile reads decide; never a second call without an `allow_retry` grant;
+  - routes `workflows_replenishment_list`, `workflows_replenishment_scan` (202), `workflows_replenishment_submit` (201, approval request with the SQL-rounded estimate as amount), `workflows_replenishment_acknowledge`; 409 `proposal_state_changed`; approve/reject/return through the approvals routes (reject/return → `rejected`, resubmit refused); pairs accept `wf06_replenish`;
+  - WF-03 sweep: WF-06 expectations turn `late` without a provider call; their incidents point at the Odoo connection;
+  - Office `/integrations/replenishment`; replenishment requests show in the approvals screen with their own card. Tested against in-process fakes copied from the L12 live probes.
 - Credit notes: the refund cap per line (`excl + line VAT`) is summed in SQL (`pricing::repo::line_incl` over `price_lines`), no longer in Rust. Same values; out of range stays 422. No migration.
 - Zoho Inventory provider, ZW1 (migration `20261130140000_zoho_provider`, contracts §12, `docs/api/integrations.md`):
   - provider `zoho_inventory`: config `data_centre` (`com`, `eu`, `in`, `com.au`, `ca`), `organization_id`, `client_id`, `daily_call_budget` (default 500); one sealed secret `oauth_refresh` (client secret + refresh token as JSON); changing the data centre needs the secret again;

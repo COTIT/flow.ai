@@ -29,6 +29,7 @@ use crate::{
         recovery::{expectations, sweep},
         repo::{self, ExecutionRow, HumanMove, IncidentRow, NewResolution},
         wf01_purchase::link,
+        wf06_replenish,
     },
 };
 
@@ -438,7 +439,9 @@ pub async fn resolve(
         "reject_variance" if e.status == "succeeded_with_variance" => {
             (None, "succeeded_with_variance")
         }
-        "link_existing" if e.status == "awaiting_reconciliation" => {
+        "link_existing"
+            if e.status == "awaiting_reconciliation" && e.workflow_key == "wf01_purchase" =>
+        {
             let target = input.target_id.as_deref().unwrap_or_default();
             let outcome = link::link_existing(state, &mut tx, ws, id, target).await?;
             (None, outcome)
@@ -447,6 +450,9 @@ pub async fn resolve(
     };
     if let Some(m) = &m {
         repo::move_execution(&mut *tx, ws, id, m).await?;
+        if e.workflow_key == wf06_replenish::WORKFLOW_KEY && m.to == "resolved_manual" {
+            wf06_replenish::execute::closed_by_hand(&mut *tx, ws, id).await?;
+        }
     }
     if action == "allow_retry" {
         dispatch::enqueue_execution(&mut tx, ws, &e.workflow_key, id).await?;

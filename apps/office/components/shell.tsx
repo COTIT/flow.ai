@@ -38,6 +38,7 @@ import {
   RefreshCw,
   ListChecks,
   Boxes,
+  PackagePlus,
   Scale,
   Undo2,
 } from "lucide-react"
@@ -177,6 +178,12 @@ const items: Item[] = [
     match: "/integrations/stock",
     label: "nav.stockChecks",
     icon: Boxes,
+  },
+  {
+    href: "/integrations/replenishment",
+    match: "/integrations/replenishment",
+    label: "nav.replenishment",
+    icon: PackagePlus,
   },
   {
     href: "/reports/cross",

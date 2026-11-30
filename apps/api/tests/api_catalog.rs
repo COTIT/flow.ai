@@ -114,5 +114,9 @@ mod wf04_schema;
 mod wf04_stock;
 #[path = "api/wf05_schema.rs"]
 mod wf05_schema;
+#[path = "api/wf06_replenishment.rs"]
+mod wf06_replenishment;
+#[path = "api/wf06_schema.rs"]
+mod wf06_schema;
 #[path = "api/workflows.rs"]
 mod workflows;

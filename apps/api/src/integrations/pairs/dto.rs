@@ -139,7 +139,8 @@ pub struct PairInput {
 
 /// Shape-checked pair input.
 pub struct Input {
-    /// `wf01_purchase` (default), `wf05_report`, `wf02_match` or `wf04_stock`; used on create only.
+    /// `wf01_purchase` (default), `wf05_report`, `wf02_match`, `wf04_stock` or `wf06_replenish`;
+    /// used on create only.
     pub workflow_key: String,
     pub source: Option<String>,
     pub target: Option<String>,
@@ -155,7 +156,11 @@ impl Validate for PairInput {
                 "workflow_key",
                 matches!(
                     k.as_str(),
-                    "wf01_purchase" | "wf05_report" | "wf02_match" | "wf04_stock"
+                    "wf01_purchase"
+                        | "wf05_report"
+                        | "wf02_match"
+                        | "wf04_stock"
+                        | "wf06_replenish"
                 ),
                 "The selected workflow key is invalid.",
             );

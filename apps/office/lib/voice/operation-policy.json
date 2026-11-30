@@ -26114,6 +26114,154 @@
     },
     "confirmationFields": []
   },
+  "workflows_replenishment_list": {
+    "method": "GET",
+    "path": "/workspace/{workspace}/workflows/replenishment",
+    "disposition": "internal",
+    "reason": "WF-06 replenishment route: native Office use only; not an assistant tool.",
+    "authorization": {
+      "schemes": [
+        "bearer"
+      ],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": [
+        "integration.view"
+      ],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [
+        "Internal: WF-06 routes are not assistant tools; native Office use only"
+      ],
+      "authority": [
+        "apps/api/src/modules/replenishment/handlers.rs#list",
+        "apps/api/src/modules/replenishment/service.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "workflows_replenishment_scan": {
+    "method": "POST",
+    "path": "/workspace/{workspace}/workflows/replenishment/scan",
+    "disposition": "internal",
+    "reason": "WF-06 replenishment route: native Office use only; not an assistant tool.",
+    "authorization": {
+      "schemes": [
+        "bearer"
+      ],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": [
+        "integration.approve"
+      ],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [
+        "Internal: WF-06 routes are not assistant tools; native Office use only"
+      ],
+      "authority": [
+        "apps/api/src/modules/replenishment/handlers.rs#scan",
+        "apps/api/src/modules/replenishment/service.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "write",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "workflows_replenishment_submit": {
+    "method": "POST",
+    "path": "/workspace/{workspace}/workflows/replenishment/{proposal}/submit",
+    "disposition": "internal",
+    "reason": "WF-06 replenishment route: native Office use only; not an assistant tool.",
+    "authorization": {
+      "schemes": [
+        "bearer"
+      ],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": [
+        "integration.approve"
+      ],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [
+        "Internal: WF-06 routes are not assistant tools; native Office use only"
+      ],
+      "authority": [
+        "apps/api/src/modules/replenishment/handlers.rs#submit",
+        "apps/api/src/modules/replenishment/service.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "high",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "workflows_replenishment_acknowledge": {
+    "method": "POST",
+    "path": "/workspace/{workspace}/workflows/replenishment/{proposal}/acknowledge",
+    "disposition": "internal",
+    "reason": "WF-06 replenishment route: native Office use only; not an assistant tool.",
+    "authorization": {
+      "schemes": [
+        "bearer"
+      ],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": [
+        "integration.approve"
+      ],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [
+        "Internal: WF-06 routes are not assistant tools; native Office use only"
+      ],
+      "authority": [
+        "apps/api/src/modules/replenishment/handlers.rs#acknowledge",
+        "apps/api/src/modules/replenishment/service.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "high",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
   "integrations_tolerances_get": {
     "method": "GET",
     "path": "/workspace/{workspace}/integrations/pairs/{pair}/tolerances",

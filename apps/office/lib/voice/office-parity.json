@@ -1480,6 +1480,18 @@
   "review_cases_decide": {
     "officeOnlyBecause": "PO, receipt and bill matching is reviewed and decided on the Office PO matching screen, where the person sees the source records; WF-02 routes are not assistant tools."
   },
+  "workflows_replenishment_list": {
+    "officeOnlyBecause": "Replenishment proposals are checked, acknowledged and sent for approval on the Office replenishment screen, where the person sees Odoo's numbers and the estimate; WF-06 routes are not assistant tools."
+  },
+  "workflows_replenishment_scan": {
+    "officeOnlyBecause": "Replenishment proposals are checked, acknowledged and sent for approval on the Office replenishment screen, where the person sees Odoo's numbers and the estimate; WF-06 routes are not assistant tools."
+  },
+  "workflows_replenishment_submit": {
+    "officeOnlyBecause": "Replenishment proposals are checked, acknowledged and sent for approval on the Office replenishment screen, where the person sees Odoo's numbers and the estimate; WF-06 routes are not assistant tools."
+  },
+  "workflows_replenishment_acknowledge": {
+    "officeOnlyBecause": "Replenishment proposals are checked, acknowledged and sent for approval on the Office replenishment screen, where the person sees Odoo's numbers and the estimate; WF-06 routes are not assistant tools."
+  },
   "integrations_tolerances_get": {
     "officeOnlyBecause": "PO, receipt and bill matching is reviewed and decided on the Office PO matching screen, where the person sees the source records; WF-02 routes are not assistant tools."
   },

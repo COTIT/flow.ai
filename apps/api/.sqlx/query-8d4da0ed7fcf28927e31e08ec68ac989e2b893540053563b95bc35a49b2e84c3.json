@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE replenish_proposals SET status = 'superseded', updated_at = now()\n         WHERE workspace_id = $1 AND execution_id = $2 AND status = 'executing'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "8d4da0ed7fcf28927e31e08ec68ac989e2b893540053563b95bc35a49b2e84c3"
+}
