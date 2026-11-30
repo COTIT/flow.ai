@@ -12,6 +12,7 @@ Status: **DRAFT, waiting for parent approval.** Phase C0 is docs only. No code u
 - Business rules live in `apps/api`; Office collects settings and shows results.
 - Strict TDD; doc-copied fake (copied from the CONTROL source, the only "doc" there is); live claims only after the gate's `#[ignore]` test runs green.
 - Pre-release: no feature flags.
+- Brand: every new user-facing string (Office screens, help text, error details, emails) says **Sayla**, never "Verzo". "Verzo" stays only in code names and these internal docs.
 
 ---
 
@@ -165,7 +166,7 @@ A 127.0.0.1 axum server like `providers/zoho/fake.rs`, serving `/v1/login` and `
 
 ## 9. Office connection UI (CW2)
 
-- `apps/office/app/(app)/settings/integrations/page.tsx`: provider select gains "CONTROL 360". Fields: base URL, workspace ID (UUID), and either "Paste token" or "Sign in once" (email + password, password input; the help text says the password is used once to get a token and is not stored). Help text: create a dedicated CONTROL user with a read-only role; tokens do not expire, so remove the user in CONTROL to revoke.
+- `apps/office/app/(app)/settings/integrations/page.tsx`: provider select gains "CONTROL 360". Fields: base URL, workspace ID (UUID), and either "Paste token" or "Sign in once" (email + password, password input; the help text says the password is used once to get a token and is not stored). Help text (brand "Sayla"): create a dedicated CONTROL user for Sayla with a read-only role; tokens do not expire, so remove the user in CONTROL to revoke.
 - Per-provider field lookup (Zoho ZW2 already replaced the hard-coded `odoo ? api_key : private_key`).
 - States via shared `Notice`/`EmptyState`: saved, probe result per key, token refused, not a member of the workspace, route missing. No raw codes on screen.
 - Playwright: extend `packages/e2e/tests/office/integrations.spec.ts` (fake API) and add `packages/e2e/tests-stack/control-connection.spec.ts` (API in `INTEGRATIONS_PROVIDERS=fake`): create connection both ways, masked secret, per-key probe, validation (non-https URL, bad UUID); desktop + 375 px; no console errors, no failed requests.
@@ -234,7 +235,7 @@ Reads (CW1–CW4) need none of these. K1 is strongly recommended before any cust
 | Wave | Scope | Depends on | Size / model |
 |---|---|---|---|
 | **C0** | Facts pack + this plan (docs only) | — | done in this run |
-| **CW0** | Parent appends frozen CONTROL names to `contracts.md` §12 (provider key, config keys, secret body shapes, capability keys, migration name, error details) | C0 approved | parent |
+| **CW0** | Parent appends frozen CONTROL names to `contracts.md` §15 (Zoho = §12, ERPNext = §13, order dispatch = §14) (provider key, config keys, secret body shapes, capability keys, migration name, error details) | C0 approved | parent |
 | **CW1** | Migration `20261201200000_control_provider`; `connections/dto.rs`; `providers/control/{mod,auth,errors,num,probe,fake}.rs`; `keys_of` + `probe::run` arms; CW1 tests + live stubs | CW0 | medium; Opus 5.5 medium |
 | **Live-C1** | Parent runs C-L1, C-L3, C-L4, C-L5, C-L7 against the CONTROL test workspace (D-C9); facts updated | CW1 merged, test workspace + user exist | parent |
 | **CW2** | Office connection UI + Playwright | CW1 | small; Opus 5.5 medium |
