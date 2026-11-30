@@ -8,7 +8,7 @@
   "apps/api/src/http/workspace.rs": "a91a043fae371ccc3c4d26abf1e138fbce72b3e3a2e52fe13de6c4de1c009595",
   "apps/api/src/idempotency.rs": "09e3134326814dffe5fc88351ece443e1ff20eb4195d9c9889f5c6d1ec13e8b5",
   "apps/api/src/integrations/connections/handlers.rs": "11868a0870375ac886309b10882249ce03887a8554f40f151f892c27529d5526",
-  "apps/api/src/integrations/connections/service.rs": "5e6891c87ba7f4af5be985daf78012b85d16e2be3a9c8eb92e36aaa66b45432e",
+  "apps/api/src/integrations/connections/service.rs": "818236fa04ddbfc39fc484ce821d5acc10c61a7bf25be6d7fed56ed333ed80f5",
   "apps/api/src/integrations/mappings/handlers.rs": "d6959d09d04a83185fd6ecac07187d902bd49df1384f9fd5eec3cc6d7f7b1fb5",
   "apps/api/src/integrations/mappings/service.rs": "28f7c051b561608efd2f2a809eeb66452276edcd943e54223d392166524a8b60",
   "apps/api/src/integrations/pairs/handlers.rs": "bcf5fe2140b6bd477d2719aa62b7b593a9d24285128ac7b83dc62b04809a3f3c",
