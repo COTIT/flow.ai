@@ -9,6 +9,9 @@ pub mod read;
 pub mod repo;
 #[cfg(test)]
 mod tests;
+pub mod zoho;
+#[cfg(test)]
+mod zoho_tests;
 
 use serde_json::{Value, json};
 use sqlx::PgPool;
@@ -19,7 +22,7 @@ use crate::{
     integrations::{
         capability::{ErrorClass, ProviderError},
         connections,
-        providers::{SinkClient, SourceClient, netsuite, odoo},
+        providers::{SinkClient, SourceClient, odoo, zoho as zoho_p},
         snapshot::{self, End},
     },
     jobs::{
@@ -54,10 +57,10 @@ pub fn check_job(ws: Uuid, pair: Uuid, netsuite_connection: Uuid) -> NewJob {
     }
 }
 
-/// Both live clients of a pair, or why not.
+/// Both live clients of a pair, or why not. The target is NetSuite or Zoho Inventory (§12.11).
 pub struct Clients {
     pub odoo: Result<odoo::Client, ProviderError>,
-    pub netsuite: Result<netsuite::Client, ProviderError>,
+    pub target: Result<SinkClient, ProviderError>,
 }
 
 async fn clients(ctx: &Ctx, ws: Uuid, pair: &repo::Pair) -> Result<Clients, AppError> {
@@ -70,10 +73,9 @@ async fn clients(ctx: &Ctx, ws: Uuid, pair: &repo::Pair) -> Result<Clients, AppE
             Ok(_) => Err(read::not_live("Odoo")),
             Err(e) => Err(e),
         },
-        netsuite: match SinkClient::for_connection(&cc, &dst) {
-            Ok(SinkClient::NetSuite(c)) => Ok(c),
-            Ok(_) => Err(read::not_live("NetSuite")),
-            Err(e) => Err(e),
+        target: match SinkClient::for_connection(&cc, &dst) {
+            Ok(SinkClient::Fake(_)) => Err(read::not_live("NetSuite or Zoho Inventory")),
+            other => other,
         },
     })
 }
@@ -177,8 +179,21 @@ pub async fn execute(
             let ns_run =
                 snapshot::start_run(db, ws, pair.target_connection_id, WORKFLOW_KEY).await?;
             repo::set_runs(db, ws, check, odoo_run, Some(ns_run)).await?;
-            let res = match &c.netsuite {
-                Ok(nc) => read::netsuite_stock(db, ws, ns_run, nc, &setup).await,
+            let res = match &c.target {
+                Ok(SinkClient::NetSuite(nc)) => {
+                    read::netsuite_stock(db, ws, ns_run, nc, &setup).await
+                }
+                Ok(SinkClient::Zoho(zc)) => {
+                    let conn = pair.target_connection_id;
+                    let cap = zoho_p::RUN_CALL_CAP;
+                    let daily = zoho_p::budget::daily(db, ws, conn).await?;
+                    if zoho_p::budget::allows(db, ws, conn, cap as i64, daily).await? {
+                        zoho::stock(db, ws, ns_run, zc, &setup, cap).await
+                    } else {
+                        Err(ReadError::Provider(zoho_p::budget::exhausted()))
+                    }
+                }
+                Ok(SinkClient::Fake(_)) => Err(ReadError::Provider(read::not_live("NetSuite"))),
                 Err(e) => Err(ReadError::Provider(e.clone())),
             };
             end(db, ws, ns_run, &res).await?;

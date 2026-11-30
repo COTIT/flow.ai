@@ -1709,3 +1709,25 @@ None in ZW1. ZW3/ZW4 reuse `wf02_match_scan`, `wf02_match_po`, `wf05_report_run`
 | Row label | `<salesorder_number> · <line name>` |
 | Saved alert | amount lines say "Zoho open quantity × rate, before discounts and tax" |
 | Fake mode | the job fails the run with `data` ("Reports need a live Zoho Inventory connection.") |
+
+### 12.10 ZW7: Zoho Inventory as WF-01 target (`SinkClient::Zoho`)
+
+| Item | Frozen value |
+|---|---|
+| Pair | `wf01_purchase` pair Odoo source → `zoho_inventory` target (two systems). `POST …/integrations/pairs` accepts a Zoho target for `wf01_purchase` and `wf04_stock` only |
+| Mappings | as WF-01; `company` maps to the Zoho `organization_id` of the target connection (Zoho has no subsidiary); a NewPo whose company maps elsewhere is `Rejected` (`validation`) before any call. `currency` maps to the Zoho `currency_id` the PO reads back with (Zoho takes the vendor's currency; no currency argument on create) |
+| Create | `POST /purchaseorders?ignore_auto_number_generation=true`, body `purchaseorder_number` = correlation id (`vz-<32hex>`), `vendor_id`, `location_id?`, `line_items[{item_id, quantity, purchase_rate, unit?}]` (exact number tokens). 201 `code: 0` + `purchase_order.purchaseorder_id` → `Created`; 4xx → `Rejected` (429 `transient`); 5xx, timeout after connect, 2xx without a readable id → `Ambiguous`; connect failure → `Rejected`. A 401 refreshes the token and resends once (Zoho refused before handling it) |
+| Read-back | `GET /purchaseorders/{id}` → `TargetPo`: `external_id` = `purchaseorder_number`, `vendor_id`, `subsidiary_id` = the organization, `currency_id`, lines (`item_id`, `quantity`, `purchase_rate` else `rate`, `unit`), `untaxed` = `sub_total`, `tax` = `tax_total` |
+| Find by external id | list scan `GET /purchaseorders` (≤ 100 pages) for `purchaseorder_number == eid`; miss after the whole list = None; a capped scan = `unknown` (absence not proven); >1 hit = `conflict` |
+| Refs | `target_ref` = `zoho_inventory:<connection>:purchaseorder:<purchaseorder_id>`; link `target_type` stays `purchaseOrder` |
+| Gates | Z-L14 (duplicate number, number filter), Z-L19 (required fields/tax defaults on a real org), Z-L20 (create reply 201 body, `purchase_rate` vs `rate` on read), write scope `purchaseorders.CREATE` |
+
+### 12.11 ZW5: WF-04 stock with Zoho Inventory as target
+
+| Item | Frozen value |
+|---|---|
+| Pair | `wf04_stock` pair Odoo source → `zoho_inventory` target. `stock_location_scopes.netsuite_location_id` holds the Zoho `location_id`; `product` mappings target Zoho `item_id` |
+| Read | budget check (`run_cap` 100); `GET /itemdetails?item_ids=<≤25 ids>` per batch (D-Z11; limit Z-L17); one `inventory_location` record per returned item × scope location: `ext_id` `<item>:<location>`, `item_ref`, `location_ref`, `qty` = `location_stock_on_hand` as exact decimal; `""` or no element for the location → NULL (unknown, never 0); an id Zoho leaves out stores nothing. GET only |
+| Compare | unchanged WF-04 SQL (`fill_lines`), Odoo vs the target's `inventory_location` records |
+| Over budget | the check fails with class `transient` (last attempt) and no Zoho call |
+| Gates | Z-L12 (units, `""` meaning), Z-L17 (batch limit, `locations[]` present) |

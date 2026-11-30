@@ -390,7 +390,9 @@ test("a Zoho matching workflow names one connection and sends no target", async 
   await dialog
     .getByLabel("Source connection (Odoo or Zoho)")
     .selectOption({ label: "Zoho test" })
-  await expect(dialog.getByLabel("NetSuite connection")).toHaveCount(0)
+  await expect(
+    dialog.getByLabel("Target connection (NetSuite or Zoho)")
+  ).toHaveCount(0)
   await expect(
     dialog.getByText(/this workflow needs no second system/)
   ).toBeVisible()
@@ -405,5 +407,45 @@ test("a Zoho matching workflow names one connection and sends no target", async 
   expect(
     api.callsTo("POST", "/workspace/:ws/integrations/pairs")[0]!.body
   ).toEqual({ workflow_key: "wf02_match", source_connection_id: "c2" })
+  await expectFits(page)
+})
+
+test("WF-01 and stock checks may target a Zoho connection; reports may not", async ({
+  page,
+  api,
+}) => {
+  integrationsApi(api).on("POST", "/workspace/:ws/integrations/pairs", () => ({
+    status: 201,
+    body: { data: { pair_id: "p9" } },
+  }))
+  await page.goto("/settings/integrations")
+  await addZoho(page)
+  await expect(page.getByText("Connection added.")).toBeVisible()
+  await page.getByRole("button", { name: "Connect Odoo to NetSuite" }).click()
+  const dialog = page.getByRole("dialog")
+  const target = dialog.getByLabel("Target connection (NetSuite or Zoho)")
+  await expect(target.locator("option", { hasText: "Zoho test" })).toHaveCount(
+    1
+  )
+  await dialog
+    .getByLabel("Workflow")
+    .selectOption({ label: "Odoo vs NetSuite reports" })
+  await expect(target.locator("option", { hasText: "Zoho test" })).toHaveCount(
+    0
+  )
+  await dialog
+    .getByLabel("Workflow")
+    .selectOption({ label: "Purchase approvals" })
+  await target.selectOption({ label: "Zoho test" })
+  await dialog.getByRole("button", { name: "Save" }).click()
+  await expect
+    .poll(() => api.callsTo("POST", "/workspace/:ws/integrations/pairs").length)
+    .toBe(1)
+  expect(
+    api.callsTo("POST", "/workspace/:ws/integrations/pairs")[0]!.body
+  ).toMatchObject({
+    workflow_key: "wf01_purchase",
+    target_connection_id: "c2",
+  })
   await expectFits(page)
 })

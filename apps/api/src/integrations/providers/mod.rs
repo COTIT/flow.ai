@@ -61,6 +61,8 @@ pub enum SourceClient {
 pub enum SinkClient {
     Fake(fake::Client),
     NetSuite(netsuite::Client),
+    /// WF-01 target (ZW7, contracts §12.10).
+    Zoho(zoho::Client),
 }
 
 fn not_built() -> ProviderError {
@@ -102,6 +104,9 @@ impl SinkClient {
         if let Some(c) = fake_client(ctx, row) {
             return Ok(Self::Fake(c));
         }
+        if row.provider == "zoho_inventory" {
+            return zoho::Client::for_connection(ctx, row).map(Self::Zoho);
+        }
         if row.provider != "netsuite" {
             return Err(not_built());
         }
@@ -139,6 +144,7 @@ impl PurchaseOrderSink for SinkClient {
         match self {
             Self::Fake(_) => Err(fake_has_no_orders()),
             Self::NetSuite(c) => c.find_by_external_id(eid).await,
+            Self::Zoho(c) => c.find_by_external_id(eid).await,
         }
     }
 
@@ -146,6 +152,7 @@ impl PurchaseOrderSink for SinkClient {
         match self {
             Self::Fake(_) => CreateOutcome::Rejected(fake_has_no_orders()),
             Self::NetSuite(c) => c.create(po).await,
+            Self::Zoho(c) => c.create(po).await,
         }
     }
 
@@ -153,6 +160,7 @@ impl PurchaseOrderSink for SinkClient {
         match self {
             Self::Fake(_) => Err(fake_has_no_orders()),
             Self::NetSuite(c) => c.read(id).await,
+            Self::Zoho(c) => c.read(id).await,
         }
     }
 }
@@ -229,6 +237,7 @@ impl ConnectionProbe for SinkClient {
         match self {
             Self::Fake(c) => c.fake.test(&c.connection_id, &c.provider),
             Self::NetSuite(c) => c.test().await,
+            Self::Zoho(c) => c.test().await,
         }
     }
 }

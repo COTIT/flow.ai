@@ -309,7 +309,7 @@
       "pairs": "Workflows",
       "addPair": "Odoo met NetSuite verbinden",
       "source": "Bronkoppeling (Odoo of Zoho)",
-      "target": "NetSuite-verbinding",
+      "target": "Doelkoppeling (NetSuite of Zoho)",
       "noPairs": "Nog geen workflows",
       "noPairsText": "Verbind een Odoo-verbinding met een NetSuite-verbinding.",
       "activate": "Activeren",

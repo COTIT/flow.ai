@@ -1254,3 +1254,29 @@ async fn zoho_pair_of_other_workspace_is_refused(pool: PgPool) {
     assert_eq!(s, StatusCode::UNPROCESSABLE_ENTITY, "{b}");
     assert!(b["errors"]["source_connection_id"].is_array(), "{b}");
 }
+
+// ---------- ZW7/ZW5: Zoho Inventory as WF-01 / WF-04 target (contracts §12.10, §12.11) ----------
+
+#[sqlx::test]
+async fn zoho_is_a_wf01_and_wf04_target_only(pool: PgPool) {
+    let w = world(pool).await;
+    let o = w.odoo("O").await;
+    let z = w.zoho("Z").await;
+    for key in ["wf01_purchase", "wf04_stock"] {
+        let (s, b) = w
+            .post(
+                "/pairs",
+                json!({"workflow_key": key, "source_connection_id": o, "target_connection_id": z}),
+            )
+            .await;
+        assert_eq!(s, StatusCode::CREATED, "{key}: {b}");
+    }
+    let (s, b) = w
+        .post(
+            "/pairs",
+            json!({"workflow_key": "wf05_report", "source_connection_id": o, "target_connection_id": z}),
+        )
+        .await;
+    assert_eq!(s, StatusCode::UNPROCESSABLE_ENTITY, "{b}");
+    assert!(b["errors"]["target_connection_id"].is_array(), "{b}");
+}

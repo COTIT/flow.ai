@@ -1025,3 +1025,88 @@ async fn backstop_enqueues_queued_and_orphans_only(pool: PgPool) {
     assert_eq!(payloads, want);
     assert!(!payloads.contains(&json!({"execution_id": waiting})));
 }
+
+// ZW7 (contracts §12.10): the same engine with Zoho Inventory as target. One POST with the
+// correlation id as PO number, read back, verified, linked; refs name Zoho.
+#[sqlx::test]
+async fn zoho_target_posts_once_verifies_and_links(pool: PgPool) {
+    use crate::integrations::providers::zoho::fake as zfake;
+    let w = world(pool).await;
+    w.put(17, Order::draft(T0, 55));
+    w.poll().await.unwrap();
+    sqlx::query(
+        "UPDATE integration_connections SET provider = 'zoho_inventory',
+             config = jsonb_build_object('data_centre', 'com', 'organization_id', $2::text,
+                 'client_id', 'c', 'daily_call_budget', 500)
+         WHERE workspace_id = $1 AND provider = 'netsuite'",
+    )
+    .bind(w.k.ws)
+    .bind(zfake::ORG)
+    .execute(&w.pool)
+    .await
+    .unwrap();
+    sqlx::query(
+        "UPDATE integration_mappings SET target_id = $2 WHERE workspace_id = $1 AND entity = 'company'",
+    )
+    .bind(w.k.ws)
+    .bind(zfake::ORG)
+    .execute(&w.pool)
+    .await
+    .unwrap();
+    let (base, z) = zfake::start().await;
+    z.lock().unwrap().po_currency = Some("1".into());
+    let sink = SinkClient::Zoho(zfake::client(&base));
+    let e = w.approve(17, "queued", "prechecking").await;
+    let j = Job {
+        ws: w.k.ws,
+        execution_id: e,
+        token: Uuid::now_v7(),
+        attempt: 1,
+        max_attempts: 5,
+    };
+    assert_eq!(
+        execute::execute(&w.pool, &j, Ok(&w.client), Ok(&sink))
+            .await
+            .unwrap(),
+        Step::Done
+    );
+    let (status, target_ref, eid): (String, Option<String>, String) = sqlx::query_as(
+        "SELECT status, target_ref, correlation_id FROM workflow_executions WHERE id = $1",
+    )
+    .bind(e)
+    .fetch_one(&w.pool)
+    .await
+    .unwrap();
+    assert!(status.starts_with("succeeded"), "{status}");
+    let target: Uuid = sqlx::query_scalar("SELECT target_connection_id FROM integration_pairs")
+        .fetch_one(&w.pool)
+        .await
+        .unwrap();
+    assert_eq!(
+        target_ref,
+        Some(format!(
+            "zoho_inventory:{target}:purchaseorder:4815000000044973"
+        ))
+    );
+    let posts: Vec<_> = zfake::api_calls(&z)
+        .into_iter()
+        .filter(|s| s.method == "POST")
+        .collect();
+    assert_eq!(posts.len(), 1);
+    let body: Value = serde_json::from_str(&posts[0].body).unwrap();
+    assert_eq!(body["purchaseorder_number"], json!(eid));
+    assert_eq!(body["vendor_id"], "1187");
+    assert_eq!(body["line_items"][0]["item_id"], "501");
+    let link: (String, Option<String>) =
+        sqlx::query_as("SELECT state, target_id FROM external_links WHERE correlation_id = $1")
+            .bind(&eid)
+            .fetch_one(&w.pool)
+            .await
+            .unwrap();
+    assert_eq!(link, ("linked".into(), Some("4815000000044973".into())));
+    // A second run is a no-op: at most one create.
+    execute::execute(&w.pool, &j, Ok(&w.client), Ok(&sink))
+        .await
+        .unwrap();
+    assert_eq!(z.lock().unwrap().created, 1);
+}

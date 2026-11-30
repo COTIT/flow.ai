@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Zoho Inventory ZW7, WF-01 target (contracts §12.10, `docs/api/integrations.md`): `SinkClient::Zoho` (`providers/zoho/sink.rs`): PO create with the correlation id as `purchaseorder_number`, read-back for verify, find by number through a capped list scan; WF-01 pairs accept a Zoho target; `target_ref` names Zoho. The tax-variance incident no longer says "NetSuite". Office pair dialog lists Zoho targets for purchases and stock checks. Doc-copied fake only.
+- Zoho Inventory ZW5, WF-04 target (contracts §12.11): `wf04_stock/zoho.rs` reads `GET /itemdetails` in batches of 25 within the daily call budget into `inventory_location` records; `""` stock is unknown, not 0; WF-04 pairs accept a Zoho target. Doc-copied fake only.
+
 - Zoho Inventory ZW4, WF-05 `shipped_not_invoiced` (migration `20261130180000_zoho_wf05`, contracts §12.9, `docs/api/cross_reports.md`):
   - template for single-system Zoho pairs: SO lines dated in the window with shipped > invoiced; amount = open quantity × rate rounded to the order's `price_precision` in SQL, per currency, before discounts and tax; void/draft orders and non-number quantities left out;
   - `wf05_report/zoho.rs`: `GET /salesorders` pages + `GET /salesorders/{id}` within the daily call budget and the 100-call run cap (`partial`, `page_limit`); `ext_records.kind` += `sales_order_line`;

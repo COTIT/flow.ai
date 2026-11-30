@@ -105,6 +105,8 @@ pub(super) struct Loaded {
     pub pair_id: Uuid,
     pub source_connection_id: Uuid,
     pub target_connection_id: Uuid,
+    /// `netsuite` or `zoho_inventory` (the target's ref prefix).
+    pub target_provider: String,
     pub latest_no: Option<i16>,
     pub latest_outcome: Option<String>,
 }
@@ -118,10 +120,12 @@ impl Loaded {
     }
 
     pub fn target_ref(&self, po_id: &str) -> String {
-        format!(
-            "netsuite:{}:purchaseOrder:{po_id}",
-            self.target_connection_id
-        )
+        let c = self.target_connection_id;
+        match self.target_provider.as_str() {
+            // contracts §12.10 (ZW7)
+            "zoho_inventory" => format!("zoho_inventory:{c}:purchaseorder:{po_id}"),
+            _ => format!("netsuite:{c}:purchaseOrder:{po_id}"),
+        }
     }
 
     pub fn refs(&self) -> IncidentRefs {
@@ -144,11 +148,13 @@ pub(super) async fn load(
         r#"SELECT e.id, e.status, e.phase, e.correlation_id, e.remote_attempts,
                   r.id AS approval_id, r.fingerprint, r.snapshot, r.required_permission,
                   r.decided_by, r.subject_ref, p.id AS pair_id, p.source_connection_id,
-                  p.target_connection_id,
+                  p.target_connection_id, tc.provider AS target_provider,
                   a.attempt_no AS "latest_no?", a.outcome AS "latest_outcome?"
            FROM workflow_executions e
            JOIN approval_requests r ON r.workspace_id = e.workspace_id AND r.id = e.approval_request_id
            JOIN integration_pairs p ON p.workspace_id = r.workspace_id AND p.id = r.pair_id
+           JOIN integration_connections tc ON tc.workspace_id = p.workspace_id
+                AND tc.id = p.target_connection_id
            LEFT JOIN LATERAL (SELECT x.attempt_no, x.outcome FROM workflow_execution_attempts x
                               WHERE x.workspace_id = e.workspace_id AND x.execution_id = e.id ORDER BY x.attempt_no DESC LIMIT 1) a ON true
            WHERE e.workspace_id = $1 AND e.id = $2"#,

@@ -54,12 +54,12 @@ pub async fn get(state: &AppState, ws: Uuid, id: &str) -> Result<PairRow, AppErr
         .ok_or(AppError::NotFound)
 }
 
-/// The connection `id` of the workspace when it has `provider`.
+/// The connection `id` of the workspace when it has one of `providers`.
 async fn side(
     state: &AppState,
     ws: Uuid,
     id: Option<&str>,
-    provider: &str,
+    providers: &[&str],
     field: &str,
     r: &mut Rules,
 ) -> Option<Uuid> {
@@ -74,7 +74,9 @@ async fn side(
             .flatten(),
         Err(_) => None,
     };
-    let ok = found.filter(|c| c.provider == provider).map(|c| c.id);
+    let ok = found
+        .filter(|c| providers.contains(&c.provider.as_str()))
+        .map(|c| c.id);
     if ok.is_none() {
         r.add(
             field,
@@ -113,7 +115,11 @@ pub async fn create(
         state,
         ws,
         input.source.as_deref(),
-        if single { "zoho_inventory" } else { "odoo" },
+        if single {
+            &["zoho_inventory"]
+        } else {
+            &["odoo"]
+        },
         "source_connection_id",
         &mut r,
     )
@@ -139,7 +145,12 @@ pub async fn create(
             state,
             ws,
             input.target.as_deref(),
-            "netsuite",
+            // ZW7/ZW5 (contracts §12.10, §12.11): Zoho Inventory may be the WF-01 or WF-04 target.
+            if matches!(input.workflow_key.as_str(), "wf01_purchase" | "wf04_stock") {
+                &["netsuite", "zoho_inventory"][..]
+            } else {
+                &["netsuite"][..]
+            },
             "target_connection_id",
             &mut r,
         )

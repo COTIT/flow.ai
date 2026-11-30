@@ -19,7 +19,7 @@ pub async fn run(ctx: &ConnCtx, row: &ConnectionRow) -> Vec<CapabilityCheck> {
             Ok(c) => Ok(c.test().await),
             Err(e) => Err(e),
         },
-        // Zoho has no WF-01 role, so no Source/Sink variant: probe its client directly.
+        // Zoho probes its own client (also in fake mode, where the sink would be the fake).
         ("zoho_inventory", Mode::Fake(f)) => Ok(f.test(&row.id.to_string(), &row.provider)),
         ("zoho_inventory", Mode::Live) => match zoho::Client::for_connection(ctx, row) {
             Ok(c) => Ok(c.test().await),

@@ -309,7 +309,7 @@
       "pairs": "Workflows",
       "addPair": "Connect Odoo to NetSuite",
       "source": "Source connection (Odoo or Zoho)",
-      "target": "NetSuite connection",
+      "target": "Target connection (NetSuite or Zoho)",
       "noPairs": "No workflows yet",
       "noPairsText": "Connect an Odoo connection to a NetSuite connection.",
       "activate": "Activate",

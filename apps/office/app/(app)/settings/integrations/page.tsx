@@ -772,6 +772,12 @@ function PairDialog({
   const single =
     connections.find((c) => c.id === source)?.provider === "zoho_inventory"
   const workflows = single ? ZOHO_WORKFLOWS : WORKFLOWS
+  const [workflow, setWorkflow] = React.useState<string>(WORKFLOWS[0])
+  // WF-01 purchases and WF-04 stock checks may target Zoho Inventory (contracts §12.10-11).
+  const targets =
+    workflow === "wf01_purchase" || workflow === "wf04_stock"
+      ? [...of("netsuite"), ...of("zoho_inventory")]
+      : of("netsuite")
   return (
     <Dialog
       open={open}
@@ -824,6 +830,7 @@ function PairDialog({
               name="workflow"
               className={selectClass}
               required
+              onChange={(e) => setWorkflow(e.target.value)}
             >
               {workflows.map((w) => (
                 <option key={w} value={w}>
@@ -844,7 +851,14 @@ function PairDialog({
               className={selectClass}
               required
               value={source}
-              onChange={(e) => setSource(e.target.value)}
+              onChange={(e) => {
+                const id = e.target.value
+                setSource(id)
+                const zoho =
+                  connections.find((c) => c.id === id)?.provider ===
+                  "zoho_inventory"
+                setWorkflow(zoho ? ZOHO_WORKFLOWS[0] : WORKFLOWS[0])
+              }}
             >
               {sources.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -863,8 +877,13 @@ function PairDialog({
               label={t("settings.target")}
               errors={errors.target_connection_id}
             >
-              <select name="target" className={selectClass} required>
-                {of("netsuite").map((c) => (
+              <select
+                key={workflow}
+                name="target"
+                className={selectClass}
+                required
+              >
+                {targets.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.label}
                   </option>

@@ -60,7 +60,7 @@ async fn t(pool: PgPool) -> T {
         ns,
         c: Clients {
             odoo: Ok(oc),
-            netsuite: Ok(nc),
+            target: Ok(SinkClient::NetSuite(nc)),
         },
     };
     // product 9 (unit 1) ↔ item 20; unit 1 mapped; scope: Odoo location 8 ↔ NetSuite location 3
