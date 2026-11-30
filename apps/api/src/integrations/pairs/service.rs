@@ -89,16 +89,17 @@ async fn side(
 /// Workflows a single-system (Zoho Inventory) pair may run.
 const ZOHO_WORKFLOWS: &[&str] = &["wf02_match", "wf05_report"];
 
-/// Whether `source` names a Zoho Inventory connection of the workspace.
-async fn single_system(state: &AppState, ws: Uuid, source: Option<&str>) -> bool {
-    let Some(id) = source.and_then(|s| Uuid::parse_str(s.trim()).ok()) else {
-        return false;
-    };
+/// Workflows an Office-only pair may run (target = source, contracts §15.9).
+const OFFICE_ALONE: &[&str] = &["wf06_replenish"];
+
+/// Provider of the workspace connection `source` names, if any.
+async fn source_provider(state: &AppState, ws: Uuid, source: Option<&str>) -> Option<String> {
+    let id = source.and_then(|s| Uuid::parse_str(s.trim()).ok())?;
     connections::repo::find(&state.db, ws, id, false)
         .await
         .ok()
         .flatten()
-        .is_some_and(|c| c.provider == "zoho_inventory")
+        .map(|c| c.provider)
 }
 
 /// New draft pair.
@@ -110,12 +111,18 @@ pub async fn create(
 ) -> Result<Uuid, AppError> {
     let mut r = Rules::default();
     // A Zoho Inventory source makes a single-system pair: its target is its source (§12.8).
-    let single = single_system(state, ws, input.source.as_deref()).await;
+    let provider = source_provider(state, ws, input.source.as_deref()).await;
+    let single = provider.as_deref() == Some("zoho_inventory");
+    // An Office source of an Office-only workflow is its own target too (§15.9).
+    let alone = provider.as_deref() == Some("office")
+        && OFFICE_ALONE.contains(&input.workflow_key.as_str());
     // Sayla Office takes either WF-01 or WF-04 side (contracts §15.5, §15.8); other workflows stay
     // Odoo → NetSuite.
     let office = ["wf01_purchase", "wf04_stock"].contains(&input.workflow_key.as_str());
     let (sources, targets): (&[&str], &[&str]) = if single {
         (&["zoho_inventory"], &[])
+    } else if alone {
+        (&["office"], &["office"])
     } else if office {
         (&["odoo", "office"], &["netsuite", "office"])
     } else {
@@ -144,6 +151,17 @@ pub async fn create(
             "workflow_key",
             ZOHO_WORKFLOWS.contains(&input.workflow_key.as_str()),
             "Zoho Inventory supports PO matching and reports only.",
+        );
+        source
+    } else if alone {
+        let other = input
+            .target
+            .as_deref()
+            .is_some_and(|t| Some(t.trim()) != input.source.as_deref().map(str::trim));
+        r.check(
+            "target_connection_id",
+            !other,
+            "A Sayla Office replenishment pair has no other target connection.",
         );
         source
     } else {
@@ -177,7 +195,7 @@ pub async fn create(
         );
     }
     let config = check_config(&config, &mut r);
-    if !single && source.is_some() && source == target {
+    if !single && !alone && source.is_some() && source == target {
         r.add(
             "target_connection_id",
             "The target connection must differ from the source.",

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Sayla Office native provider, N5 WF-06 (migration `20261201220000_office_wf06`, contracts §15.9, `docs/api/replenishment.md`): an Office-only `wf06_replenish` pair (target = source); `stock::port::replenish_needs` computes needs, on-order, last supplier, price and estimate in SQL; an approved proposal becomes one Office draft PO in the execution's transaction.
+
 - Sayla Office native provider, N3 stock (contracts §15.8): WF-04 pairs take `office` as source or target; Office on-hand is summed per product and warehouse in SQL (`stock::port`) and written as the snapshot records the comparison already reads; stock scopes accept Office warehouse uuids.
 
 - Zoho Inventory ZW4, WF-05 `shipped_not_invoiced` (migration `20261130180000_zoho_wf05`, contracts §12.9, `docs/api/cross_reports.md`):

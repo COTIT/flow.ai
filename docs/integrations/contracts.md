@@ -1749,6 +1749,7 @@ Plan: [PLAN-OFFICE-NATIVE.md](PLAN-OFFICE-NATIVE.md) (approved 2026-11-30, D-N1.
 |---|---|---|
 | N1 | `20261201200000_office_provider.{up,down}.sql` | `integration_connections_provider_check` += `'office'`; index `integration_connections_office_one`. Down drops the index and restores the CHECK (fails while Office rows exist) |
 | N2 | `20261201210000_purchase_external_ref.{up,down}.sql` | `purchase_orders.external_ref text NULL CHECK (char_length BETWEEN 1 AND 100)`; unique index `purchase_orders_external_ref (workspace_id, external_ref) WHERE external_ref IS NOT NULL`; `integration_poll_cursors.cursor_id` bigint → text (`USING cursor_id::text`, default `'0'`; D-N7). Down fails while a cursor holds a uuid |
+| N5 | `20261201220000_office_wf06.{up,down}.sql` | `integration_pairs_distinct` single-system list (ZW3) += `'wf06_replenish'`. Down fails while such pairs exist |
 
 ### 15.3 Capability keys
 
@@ -1792,3 +1793,12 @@ Settings → Integrations: "Sayla Office (this workspace)" card; one button "Use
 | Office as target | `inventory_location` per live mapped product × live scope warehouse, `qty` 0 without a stock row; a product unknown to Office stores nothing (`item_not_found`) |
 | Scopes | `odoo_location_ids` takes Odoo digits or Office warehouse uuids; `netsuite_location_id` takes a NetSuite id or an Office warehouse uuid. 422 text: "Give 1 to {n} location ids (Odoo numbers or Sayla Office warehouse ids)." |
 | Columns | `stock_check_lines.odoo_qty` / `netsuite_qty` keep their names: source side / target side |
+
+### 15.9 WF-06 replenishment with Office (N5)
+
+| Item | Frozen value |
+|---|---|
+| Pairs | `wf06_replenish` with an `office` source has target = source (Office alone); 422 on `target_connection_id` for any other target: "A Sayla Office replenishment pair has no other target connection." |
+| Port | `stock::port::replenish_needs(conn, ws, only)`: per product × warehouse, `available = Σ(stock_lvl − reserved)`, `minimum`/`maximum` = Σ row levels; a need when `available < minimum` and `qty = maximum − available − on_order > 0`; `on_order` = Σ(base − received − closed) over draft and confirmed PO lines (line warehouse, else the order's default). Supplier, base-unit price `round(unit_price / ratio, 8)` and currency from the product's last confirmed order (D-N5); `est_cost = round(qty × price, currency decimals)`. All in SQL |
+| Proposals | `orderpoint_ref = office:<conn>:stock:<product>:<warehouse>`; `product_ref`, `location_ref`, `supplier_ref` = `office:<conn>:{product,warehouse,relation}:<id>`; `uom_ref = office:<conn>:uom:base`; `currency_ref` = currency code. No supplier → `blocked` (`missing_supplier`). A need gone on the next scan → `superseded` |
+| Execute | One transaction: pre-check (same qty, supplier and price, else `cancelled` `source_changed`), `purchasing::port::create_draft_in` as the approver (`purchaseorder.create` re-checked; missing → `blocked` `approver_revoked`), `external_ref` = proposal id, execution `succeeded` with `target_ref = office:<conn>:purchase_order:<id>`, proposal `done`. No attempt, expectation or reconcile; a refused draft → `failed` (`validation_rejected`) |
