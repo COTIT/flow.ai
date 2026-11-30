@@ -9,6 +9,7 @@
   - routes `workflows_replenishment_list`, `workflows_replenishment_scan` (202), `workflows_replenishment_submit` (201, approval request with the SQL-rounded estimate as amount), `workflows_replenishment_acknowledge`; 409 `proposal_state_changed`; approve/reject/return through the approvals routes (reject/return → `rejected`, resubmit refused); pairs accept `wf06_replenish`;
   - WF-03 sweep: WF-06 expectations turn `late` without a provider call; their incidents point at the Odoo connection;
   - Office `/integrations/replenishment`; replenishment requests show in the approvals screen with their own card. Tested against in-process fakes copied from the L12 live probes.
+- Credit notes: the refund cap per line (`excl + line VAT`) is summed in SQL (`pricing::repo::line_incl` over `price_lines`), no longer in Rust. Same values; out of range stays 422. No migration.
 - Zoho Inventory provider, ZW1 (migration `20261130140000_zoho_provider`, contracts §12, `docs/api/integrations.md`):
   - provider `zoho_inventory`: config `data_centre` (`com`, `eu`, `in`, `com.au`, `ca`), `organization_id`, `client_id`, `daily_call_budget` (default 500); one sealed secret `oauth_refresh` (client secret + refresh token as JSON); changing the data centre needs the secret again;
   - `providers/zoho`: fixed data-centre hosts, Self Client refresh grant with a token cache and one refresh at a time, `GET /inventory/v1/…` with `organization_id`, error map (429 codes 44/45/1070 transient), paging by `has_more_page` with a call cap, exact ids, daily budget check in SQL;
