@@ -293,6 +293,31 @@ Retrieved 2026-11-30. This pack holds facts only. Each fact cites an official Zo
 
 ---
 
+## 17. Per-module OpenAPI files (read 2026-11-30) — **VERIFIED (schema)**
+
+Read with WebFetch and checked by grep on the raw YAML: `https://www.zoho.com/inventory/api/v1/<module>/<module>.yml` for `purchaseorders`, `purchasereceives`, `bills`, `items`, `salesorders`, `organizations` (all `openapi: 3.0.0`). Written below as `YML/<module>`.
+
+| Fact | Source |
+|---|---|
+| `servers: - url: https://www.zohoapis.com/inventory/v1` | YML/purchaseorders |
+| Security scheme `Zoho_Auth`, `type: oauth2`, scopes spelled `ZohoInventory.<module>.<ACTION>` with module names `purchaseorders`, `purchasereceives`, `bills`, `items`, `salesorders`, `invoices`, `settings` (e.g. `ZohoInventory.purchaseorders.READ: Read Purchaseorders`). This settles the spelling Verzo requests (§1c); acceptance by the server stays Z-L2 | YML/* `securitySchemes` |
+| **Ids (Z-L3, schema):** `purchaseorder_id`, `line_item_id`, `item_id`, `vendor_id`, `currency_id`, `bill_id`, `receive_id`, `purchaseorder_item_id`, `receive_item_id`, `salesorder_id`, `location_id`, `organization_id` are all `type: string`. YAML examples are mostly unquoted digits (`example: 4815000000044972`, a YAML integer) and quoted for `location_id` (`'460000000038080'`) and `organization_id` (`'10229182'`) | YML/purchaseorders, YML/purchasereceives, YML/bills, YML/items, YML/salesorders, YML/organizations |
+| **Statuses (Z-L6):** none of the six files has an `enum:`. `status` is `type: string` with examples only: PO `Partially_Received`, bill `paid`, SO `fulfilled`; PO `billed_status` `type: integer` (`1`); SO package `shipment_status` example `3` | same |
+| Money and quantities: `type: number, format: double` (`quantity`, `quantity_received`, `total`, `sub_total`, `bcy_rate`, `purchase_rate`, `item_total`, `quantity_shipped`, `quantity_invoiced`, `stock_on_hand`, `reorder_level`); `price_precision` is `type: number, format: double` (example `2`) | same |
+| Per-location stock: `location_stock_on_hand`, `location_available_stock` are `type: string`, example `''` | YML/items |
+| `last_modified_time`: `type: string`, examples `2015-05-28T00:00:00.000Z` (PO, SO), `2015-05-29T00:00:00.000Z` (bill); no `format` | YML/purchaseorders, YML/bills, YML/salesorders |
+| **List rows (Z-L7, schema):** `list-all-purchase-orders-response` rows carry `purchaseorder_id, status, purchaseorder_number, date, currency_code, price_precision, total, created_time, last_modified_time, receives, …`; `list-all-bills-response` rows carry `bill_id, purchaseorder_id, status, …, created_time, last_modified_time`; `list-all-sales-orders-response` rows carry `salesorder_id, status, date, quantity, quantity_invoiced, quantity_packed, quantity_shipped, currency_code, total, created_time, last_modified_time` | YML/purchaseorders, YML/bills, YML/salesorders |
+| **Items (Z-L12, schema):** `list-all-the-items-response` rows have no `locations` and no stock fields (they do have `last_modified_time`); `bulk-fetch-item-details-response` (`GET /itemdetails`) and `retrieve-an-item-response` include `locations` | YML/items |
+| `GET /purchaseorders` query parameters: `page` (default 1), `per_page` (default 200), `organization_id` (required). No filter or sort parameter | YML/purchaseorders |
+
+What this settles and what stays open:
+- **Z-L3:** the documented contract is "ids are strings". Whether the server sends JSON strings or JSON numbers stays a live gate; the parser accepts both (§14 rule).
+- **Z-L6:** no status set is published anywhere read; stays a live gate. Verzo compares case-insensitively and stores the raw text.
+- **Z-L7:** list rows carry `last_modified_time` per the schema, so a full list read can detect changed POs, bills and SOs without a filter. Filter/sort support and whether receives or bills bump the PO time stay live.
+- **Z-L12:** per-location stock comes from `GET /itemdetails` or `GET /items/{id}`, not from `GET /items`. Units stay live.
+
+---
+
 ## UNVERIFIED (Zoho) — live gates
 
 A gate passes only when its `#[ignore]` test in `apps/api/src/integrations/live.rs` runs green against the test org and the observed blocks are copied into this pack (same rule as L1..L16).
@@ -301,16 +326,16 @@ A gate passes only when its `#[ignore]` test in `apps/api/src/integrations/live.
 |---|---|---|---|
 | **Z-L1** | Free org + 14-day trial by self-signup, no card; plan screen shows which plan gates approvals and webhooks; `GET /organizations` `plan_name` during trial and after | `live_zl1_zoho_org_and_plan` | production claim; D-Z9 |
 | **Z-L2** | Self Client + `ZohoInventory.<module>.READ` scopes (module-page spelling) give a refresh token; refresh without `redirect_uri`; `api_domain` equals the DC table; token-endpoint error bodies (bad secret, revoked token) | `live_zl2_zoho_self_client_refresh` | ZW1 auth |
-| **Z-L3** | Wire type of `purchaseorder_id`, `line_item_id`, `bill_id`, `receive_id`, `item_id`, `location_id`, `currency_id` (number or string; any > 2^53) | `live_zl3_zoho_id_types` | ZW1 parser |
+| **Z-L3** | Wire type of `purchaseorder_id`, `line_item_id`, `bill_id`, `receive_id`, `item_id`, `location_id`, `currency_id` (schema says string, §17; examples are numbers; any > 2^53) | `live_zl3_zoho_id_types` | ZW1 parser |
 | **Z-L4** | Money and quantity encoding (exact decimal text or double artefacts); `item_total` vs `quantity × rate` rounding; stock string format | `live_zl4_zoho_number_encoding` | ZW2/ZW3 amounts |
 | **Z-L5** | Triad links: PO line `quantity_received` meaning; receive line `line_item_id` in GET = PO line id or own id; bill line `purchaseorder_item_id` filled for a bill made from the PO; `receive_line_items` when made from a receive; `in_transit` receive counting | `live_zl5_zoho_triad_links` | ZW3 production claim |
 | **Z-L6** | Full status strings and casing for PO, receive, bill (incl. draft / pending_approval / void) | `live_zl6_zoho_statuses` | ZW3 draft/void rules |
-| **Z-L7** | `sort_column=last_modified_time` / `last_modified_time` filter on PO, bill, SO lists; PO `last_modified_time` bumped by a receive or bill | `live_zl7_zoho_change_detection` | ZW3 scan cost |
+| **Z-L7** | `sort_column=last_modified_time` / `last_modified_time` filter on PO, bill, SO lists; PO `last_modified_time` bumped by a receive or bill (list rows carry the field per §17) | `live_zl7_zoho_change_detection` | ZW3 scan cost |
 | **Z-L8** | 429 bodies for codes 44/45/1070; any `Retry-After`; daily reset time; token calls counted or not | `live_zl8_zoho_rate_limits` (sends ≤ 110 calls in one minute to a 1-row list; run once) | ZW1 backoff values |
 | **Z-L9** | Status + body for missing scope, wrong `organization_id`, unknown id, expired token | `live_zl9_zoho_error_shapes` | ZW1 error map |
 | **Z-L10** | Largest accepted `per_page` | `live_zl10_zoho_per_page_max` | page sizing |
 | **Z-L11** | PO submit/approve/reject on a trial Professional org; error on Free | `live_zl11_zoho_po_approval` | only if Zoho becomes a WF-01 approval target |
-| **Z-L12** | `locations[]` on `GET /items` list vs get-one; units of `location_stock_on_hand` | `live_zl12_zoho_stock_locations` | Zoho WF-04 read |
+| **Z-L12** | Units of `location_stock_on_hand`; that `GET /itemdetails` returns `locations[]` as its schema says (§17: the `GET /items` list schema has none) | `live_zl12_zoho_stock_locations` | Zoho WF-04 read |
 | **Z-L13** | SO line `quantity_shipped`/`quantity_invoiced` semantics after package → shipment → invoice; invoice ↔ SO link | `live_zl13_zoho_sales_quantities` | Zoho WF-05 template |
 | **Z-L14** | Caller-set `purchaseorder_number` with `ignore_auto_number_generation=true`: duplicate refused or accepted; any PO list filter by number | `live_zl14_zoho_po_number_uniqueness` | only if Zoho becomes a WF-01 target |
 | **Z-L15** | Webhook signing, retries, timeouts (Premium) | none yet | webhooks (out of scope) |

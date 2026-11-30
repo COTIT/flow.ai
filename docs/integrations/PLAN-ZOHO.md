@@ -1,6 +1,6 @@
 # Zoho Inventory as the third ERP provider (plan rev 0, Z0)
 
-Status: **DRAFT for parent review, 2026-11-30.** Phase Z0 is docs only. The user approved starting Zoho in parallel on 2026-11-30; NetSuite is now the lowest priority. A sibling child builds WF-04: no wave below touches WF-04 files until WF-04 has merged.
+Status: **APPROVED by the parent 2026-11-30 (D-Z1..D-Z10 defaults).** Phase Z0 is docs only. The user approved starting Zoho in parallel on 2026-11-30; NetSuite is now the lowest priority. A sibling child builds WF-04: no wave below touches WF-04 files until WF-04 has merged.
 
 **Inputs**
 - Facts: [facts/zoho-inventory.md](facts/zoho-inventory.md) (Z0 pack, gates **Z-L1..Z-L16**). Options and corrections: [ERP-OPTIONS.md](ERP-OPTIONS.md).
@@ -142,7 +142,7 @@ A 127.0.0.1 axum server like `wf01_purchase/fake_netsuite.rs`, serving `/oauth/v
 ## 8. Workflow details
 
 ### 8.1 WF-02 Zoho triad (ZW3)
-- **Scan** (`wf02_match_scan`, existing job, hourly): for a pair with `triad_owner = zoho_inventory`, list POs (`GET /purchaseorders`, 200 per page). If Z-L7 shows list rows carry `last_modified_time`, enqueue POs changed since the cursor; until then (default), enqueue POs whose status is not `closed`, `cancelled`, `billed` or `draft` and whose last match run is older than 24 h. `…/matches/{po_ref}/rerun` covers anything missed.
+- **Scan** (`wf02_match_scan`, existing job, hourly): for a pair with `triad_owner = zoho_inventory`, list POs (`GET /purchaseorders`, 200 per page). List rows carry `last_modified_time` (facts §17, schema), so enqueue POs whose row value is newer than the cursor. Because no source says a receive or bill bumps the PO time (Z-L7), also enqueue POs whose status is not `closed`, `cancelled`, `billed` or `draft` and whose last match run is older than 24 h (D-Z5). `…/matches/{po_ref}/rerun` covers anything missed.
 - **Read** (`wf02_match/read.rs::zoho_po`): `GET /purchaseorders/{id}` (1 call) + `GET /bills/{id}` per entry in `bills[]`. Receives are stored from the PO's `purchasereceives[]` (no extra call). Records: `purchase_order` (`currency_ref` = `currency_code`, `source_modified_at` = `last_modified_time`), `purchase_order_line` (`qty` = `quantity`, `amount` = `item_total`, `item_ref` = `item_id`, `uom_ref` = `unit`), `receipt` per receive, `bill` (`state` = `status`), `bill_line` (`parent_ext_id` = `purchaseorder_item_id`, `doc_ext_id` = bill id, `qty`, `amount` = `item_total`).
 - **Matcher** (`wf02_match/repo.rs::fill_lines`, one SQL statement, D-Z3): `recv` = `CASE provider WHEN 'zoho_inventory' THEN (raw->>'quantity_received')::numeric ELSE (raw->>'qty_received')::numeric END`; `billed` = Odoo `qty_invoiced`, Zoho SQL sum of bill-line `qty` over bills whose status is not `void` (draft rule per Z-L6); bill join `b.ext_id = coalesce(l.doc_ext_id, l.raw->'move_id'->>0)`. Odoo results unchanged (existing WF-02 tests stay green).
 - **Never writes** to Zoho; no payment, no approval verbs.
@@ -152,7 +152,7 @@ A 127.0.0.1 axum server like `wf01_purchase/fake_netsuite.rs`, serving `/oauth/v
 - Rows and totals in SQL: `open_qty = quantity_shipped − quantity_invoiced > 0`; `amount = open_qty × rate` rounded to the org `price_precision`, per currency; date range on SO `date` in the workspace time zone. Verzo tool: existing `reports_cross_runs_create` with the new template key (operation-policy unchanged except the enum).
 
 ### 8.3 WF-04 stock (ZW5, after the sibling's WF-04 merges)
-- `GET /items` (paged, `last_modified_time` filter after the first full read), then `GET /items/{id}` only if Z-L12 shows the list lacks `locations[]`. One per-location record per item and location. Exact WF-04 kind, key and compare rules come from WF-04's merged contracts §11.8; this plan adds nothing to them.
+- `GET /items` (paged, `last_modified_time` filter after the first full read) for changed ids, then `GET /itemdetails` for their `locations[]` (the list schema has none, facts §17). One per-location record per item and location. Exact WF-04 kind, key and compare rules come from WF-04's merged contracts §11.8; this plan adds nothing to them.
 
 ---
 
