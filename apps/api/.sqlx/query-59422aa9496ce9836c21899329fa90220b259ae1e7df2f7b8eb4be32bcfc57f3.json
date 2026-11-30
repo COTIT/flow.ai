@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT EXISTS (SELECT 1 FROM integration_pairs\n                          WHERE workspace_id = $1 AND id = $2 AND workflow_key = 'wf06_replenish')\n           AS \"x!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "x!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "59422aa9496ce9836c21899329fa90220b259ae1e7df2f7b8eb4be32bcfc57f3"
+}

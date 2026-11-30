@@ -110,5 +110,9 @@ mod wf02_schema;
 mod wf03_schema;
 #[path = "api/wf05_schema.rs"]
 mod wf05_schema;
+#[path = "api/wf06_replenishment.rs"]
+mod wf06_replenishment;
+#[path = "api/wf06_schema.rs"]
+mod wf06_schema;
 #[path = "api/workflows.rs"]
 mod workflows;

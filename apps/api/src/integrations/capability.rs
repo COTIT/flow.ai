@@ -47,6 +47,11 @@ pub const DELIVERY_LIST: CapabilityKey = "delivery.list";
 pub const SALES_ORDER_FIND: CapabilityKey = "sales_order.find_by_external_id";
 /// WF-02 (§11.4): Odoo PO, receipt and bill reads. Not probed, same reason as WF-05's keys.
 pub const PURCHASE_MATCH_READ: CapabilityKey = "purchase_match.read";
+/// WF-06 (§11.4): Odoo orderpoints, vendor prices, `action_replenish` write. Not probed, same
+/// reason as WF-05's keys; the write bot needs `stock.group_stock_manager` (L12 observed).
+pub const ORDERPOINT_LIST: CapabilityKey = "orderpoint.list";
+pub const SUPPLIER_PRICE_READ: CapabilityKey = "supplier_price.read";
+pub const REPLENISH_REQUEST: CapabilityKey = "replenish.request";
 /// NetSuite M2M token.
 pub const AUTH_TOKEN: CapabilityKey = "auth.token";
 pub const ODOO_CAPABILITIES: &[CapabilityKey] = &[

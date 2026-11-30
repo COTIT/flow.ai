@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- WF-06 low-stock replenishment, B3 (migration `20261130150000_wf06_replenish`, `docs/api/replenishment.md`):
+  - `replenish_proposals` (one open proposal per Odoo orderpoint; status adds `failed`, §11.19 Q1); `workflow_key` += `wf06_replenish` on the four tables and `exchange_expectations`;
+  - job `wf06_scan` (hourly, per pair): manual Odoo orderpoints, products, vendor prices, currency decimals and open RFQ lines (`search_read` only) plus NetSuite item `quantityOnOrder` (GET only, hint) into the X1 snapshot; one SQL statement proposes Odoo's own `qty_to_order`, picks the estimate vendor, rounds `price × qty` to the currency in SQL and sets the blocked reasons; proposals no longer needed are superseded (pending requests invalidated);
+  - jobs `wf06_execute` / `wf06_reconcile`: the WF-01 execution contract (claim/takeover, W1, write intent + X4 expectation before the one `action_replenish`, fenced outcome); verify = a new or grown draft RFQ line for the product (SQL compare of before/after reads); an Odoo exception body is a rejection (JSON-2 transaction discarded), anything else is ambiguous and only reconcile reads decide; never a second call without an `allow_retry` grant;
+  - routes `workflows_replenishment_list`, `workflows_replenishment_scan` (202), `workflows_replenishment_submit` (201, approval request with the SQL-rounded estimate as amount), `workflows_replenishment_acknowledge`; 409 `proposal_state_changed`; approve/reject/return through the approvals routes (reject/return → `rejected`, resubmit refused); pairs accept `wf06_replenish`;
+  - WF-03 sweep: WF-06 expectations turn `late` without a provider call; their incidents point at the Odoo connection;
+  - Office `/integrations/replenishment`; replenishment requests show in the approvals screen with their own card. Tested against in-process fakes copied from the L12 live probes.
+
 - WF-02 PO, receipt and bill matching + X3 review cases, B2.1 (migration `20261130120000_wf02_match`, `docs/api/matching.md`):
   - `review_cases` (one open case per subject and reason) and append-only `review_case_decisions`; `match_tolerances`, `match_runs` (inputs hash), `match_lines`; `workflow_key` += `wf02_match` on the four tables;
   - jobs `wf02_match_scan` (hourly, per pair) and `wf02_match_po`: Odoo triad read (`search_read` only) into the X1 snapshot, every line compared in one SQL statement with tolerances in `numeric`; cases open, verify and supersede themselves;

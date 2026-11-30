@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT a.parent_ext_id FROM ext_records a\n         WHERE a.workspace_id = $1 AND a.read_run_id = $2 AND a.kind = 'purchase_order_line'\n           AND a.state = 'draft' AND a.parent_ext_id IS NOT NULL\n           AND NOT EXISTS (SELECT 1 FROM ext_records b\n                           WHERE b.workspace_id = $1 AND b.read_run_id = $3\n                             AND b.kind = 'purchase_order_line' AND b.ext_id = a.ext_id\n                             AND b.qty >= a.qty)\n         ORDER BY a.ext_id::bigint DESC LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "parent_ext_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ext_records",
+            "name": "parent_ext_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "1299bea08ba88e0c188cf69fcdba6179ead5b36afb57d6549b1ff5f070b89b22"
+}
