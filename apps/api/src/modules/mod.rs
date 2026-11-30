@@ -77,6 +77,7 @@ pub mod shipment_methods;
 pub mod shipments;
 pub mod special_offers;
 pub mod stock;
+pub mod stock_checks;
 pub mod stocktakes;
 pub mod storage_locations;
 pub mod storefront;

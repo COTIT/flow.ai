@@ -47,6 +47,10 @@ pub const DELIVERY_LIST: CapabilityKey = "delivery.list";
 pub const SALES_ORDER_FIND: CapabilityKey = "sales_order.find_by_external_id";
 /// WF-02 (§11.4): Odoo PO, receipt and bill reads. Not probed, same reason as WF-05's keys.
 pub const PURCHASE_MATCH_READ: CapabilityKey = "purchase_match.read";
+/// WF-04 (§11.4): on-hand stock (Odoo quants, NetSuite item locations) and Odoo done move lines.
+/// Not probed, same reason as WF-05's keys.
+pub const STOCK_ON_HAND_READ: CapabilityKey = "stock_on_hand.read";
+pub const STOCK_MOVEMENT_READ: CapabilityKey = "stock_movement.read";
 /// NetSuite M2M token; Zoho refresh grant.
 pub const AUTH_TOKEN: CapabilityKey = "auth.token";
 /// Zoho org listed for the token, with currency and price precision (contracts §12.3).

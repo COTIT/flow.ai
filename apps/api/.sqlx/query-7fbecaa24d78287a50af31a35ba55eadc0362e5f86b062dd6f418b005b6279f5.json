@@ -1,0 +1,42 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT m.source_id, s.odoo_location_ids\n         FROM stock_check_lines l\n         JOIN integration_mappings m ON m.workspace_id = l.workspace_id AND m.id = l.item_map_id\n         JOIN stock_location_scopes s ON s.workspace_id = l.workspace_id AND s.id = l.scope_id\n         WHERE l.workspace_id = $1 AND l.check_id = $2 AND l.result = 'discrepancy'\n         ORDER BY l.id LIMIT $3",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "source_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "integration_mappings",
+            "name": "source_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "odoo_location_ids",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "stock_location_scopes",
+            "name": "odoo_location_ids"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "7fbecaa24d78287a50af31a35ba55eadc0362e5f86b062dd6f418b005b6279f5"
+}

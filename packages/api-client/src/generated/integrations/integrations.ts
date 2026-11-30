@@ -32,6 +32,7 @@ import type {
   EnvelopeMappingCreated,
   EnvelopePairCreated,
   EnvelopePairResource,
+  EnvelopeVecStockScope,
   EnvelopeVecTolerance,
   IntegrationsConnectionsListParams,
   IntegrationsMappingsListParams,
@@ -43,6 +44,7 @@ import type {
   PaginatedMappingResource,
   PaginatedPairResource,
   PairInput,
+  StockScopesRequest,
   TolerancesRequest,
   UnprocessableBody,
   ValidationErrorBody
@@ -1427,6 +1429,175 @@ export const useIntegrationsPairsPause = <TError = ErrorType<MessageBody | Unpro
         TContext
       > => {
       return useMutation(getIntegrationsPairsPauseMutationOptions(options), queryClient);
+    }
+    /**
+ * @summary Get a stock pair's location scopes
+ */
+export const integrationsStockScopesGet = (
+    workspace: string,
+    pair: string,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeVecStockScope>(
+      {url: `/workspace/${workspace}/integrations/pairs/${pair}/stock-scopes`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getIntegrationsStockScopesGetQueryKey = (workspace: string,
+    pair: string,) => {
+    return [
+    `/workspace/${workspace}/integrations/pairs/${pair}/stock-scopes`
+    ] as const;
+    }
+
+
+export const getIntegrationsStockScopesGetQueryOptions = <TData = Awaited<ReturnType<typeof integrationsStockScopesGet>>, TError = ErrorType<MessageBody>>(workspace: string,
+    pair: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof integrationsStockScopesGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getIntegrationsStockScopesGetQueryKey(workspace,pair);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof integrationsStockScopesGet>>> = ({ signal }) => integrationsStockScopesGet(workspace,pair, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspace !== null && workspace !== undefined && pair !== null && pair !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof integrationsStockScopesGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type IntegrationsStockScopesGetQueryResult = NonNullable<Awaited<ReturnType<typeof integrationsStockScopesGet>>>
+export type IntegrationsStockScopesGetQueryError = ErrorType<MessageBody>
+
+
+export function useIntegrationsStockScopesGet<TData = Awaited<ReturnType<typeof integrationsStockScopesGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    pair: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof integrationsStockScopesGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof integrationsStockScopesGet>>,
+          TError,
+          Awaited<ReturnType<typeof integrationsStockScopesGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useIntegrationsStockScopesGet<TData = Awaited<ReturnType<typeof integrationsStockScopesGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    pair: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof integrationsStockScopesGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof integrationsStockScopesGet>>,
+          TError,
+          Awaited<ReturnType<typeof integrationsStockScopesGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useIntegrationsStockScopesGet<TData = Awaited<ReturnType<typeof integrationsStockScopesGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    pair: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof integrationsStockScopesGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get a stock pair's location scopes
+ */
+
+export function useIntegrationsStockScopesGet<TData = Awaited<ReturnType<typeof integrationsStockScopesGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    pair: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof integrationsStockScopesGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getIntegrationsStockScopesGetQueryOptions(workspace,pair,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Upsert by `netsuite_location_id`; scopes not sent are deleted. A scope with check history cannot be deleted (`scope_in_use`).
+ * @summary Save a stock pair's location scopes
+ */
+export const integrationsStockScopesUpdate = (
+    workspace: string,
+    pair: string,
+    stockScopesRequest: BodyType<StockScopesRequest>,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<MessageBody>(
+      {url: `/workspace/${workspace}/integrations/pairs/${pair}/stock-scopes`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: stockScopesRequest, signal
+    },
+      options);
+    }
+
+
+
+
+export const getIntegrationsStockScopesUpdateMutationKey = () => ['integrationsStockScopesUpdate'] as const;
+
+export const getIntegrationsStockScopesUpdateMutationOptions = <TError = ErrorType<MessageBody | ValidationErrorBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof integrationsStockScopesUpdate>>, TError,IntegrationsStockScopesUpdateMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof integrationsStockScopesUpdate>>, TError,IntegrationsStockScopesUpdateMutationVariables, TContext> => {
+
+const mutationKey = getIntegrationsStockScopesUpdateMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof integrationsStockScopesUpdate>>, IntegrationsStockScopesUpdateMutationVariables> = (props) => {
+          const {workspace,pair,data} = props ?? {};
+
+          return  integrationsStockScopesUpdate(workspace,pair,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type IntegrationsStockScopesUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof integrationsStockScopesUpdate>>>
+    export type IntegrationsStockScopesUpdateMutationBody = BodyType<StockScopesRequest>
+    export type IntegrationsStockScopesUpdateMutationError = ErrorType<MessageBody | ValidationErrorBody>
+    export type IntegrationsStockScopesUpdateMutationVariables = {workspace: string;pair: string;data: BodyType<StockScopesRequest>}
+
+    /**
+ * @summary Save a stock pair's location scopes
+ */
+export const useIntegrationsStockScopesUpdate = <TError = ErrorType<MessageBody | ValidationErrorBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof integrationsStockScopesUpdate>>, TError,IntegrationsStockScopesUpdateMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof integrationsStockScopesUpdate>>,
+        TError,
+        IntegrationsStockScopesUpdateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getIntegrationsStockScopesUpdateMutationOptions(options), queryClient);
     }
     /**
  * @summary Get a matching pair's tolerances
