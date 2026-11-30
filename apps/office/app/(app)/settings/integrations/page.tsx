@@ -274,7 +274,8 @@ export default function IntegrationsPage() {
                     </p>
                   ) : null}
                   <div className="flex flex-wrap gap-2">
-                    {p.workflow_key === "wf01_purchase" ? (
+                    {p.workflow_key === "wf01_purchase" ||
+                    p.workflow_key === "wf04_stock" ? (
                       <Link
                         href={`/settings/integrations/${p.id}/mappings`}
                         className="inline-flex items-center rounded-lg border px-2.5 text-sm font-medium max-md:min-h-11 md:h-8"
@@ -741,7 +742,12 @@ function ConnectionDialog({
   )
 }
 
-const WORKFLOWS = ["wf01_purchase", "wf05_report", "wf02_match"] as const
+const WORKFLOWS = [
+  "wf01_purchase",
+  "wf05_report",
+  "wf02_match",
+  "wf04_stock",
+] as const
 // A Zoho Inventory workflow reads one system only: no target connection (contracts §12.8).
 const ZOHO_WORKFLOWS = ["wf02_match", "wf05_report"] as const
 

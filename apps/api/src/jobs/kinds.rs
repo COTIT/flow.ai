@@ -85,6 +85,8 @@ pub const WF05_REPORT_RUN: &str = "wf05_report_run";
 pub const WF02_MATCH_SCAN: &str = "wf02_match_scan";
 /// WF-02: read and compare one PO; dedupe `<pair>:<po_ref>`, concurrency `wf02:<pair>`.
 pub const WF02_MATCH_PO: &str = "wf02_match_po";
+/// WF-04: hourly stock check; system run fans out per active pair (`{"pair_id"}`), §11.5.
+pub const WF04_STOCK_CHECK: &str = "wf04_stock_check";
 
 /// Every kind this build can run; the claim never takes another.
 pub const KINDS: &[&str] = &[
@@ -116,13 +118,14 @@ pub const KINDS: &[&str] = &[
     WF05_REPORT_RUN,
     WF02_MATCH_SCAN,
     WF02_MATCH_PO,
+    WF04_STOCK_CHECK,
 ];
 
 /// One sweep chunk outside the rail (tests, load tests): see `stock::repo::seed_chunk`.
 pub use crate::modules::stock::repo::seed_chunk;
 
 /// Recurring jobs.
-pub static SCHEDULES: [Schedule; 14] = [
+pub static SCHEDULES: [Schedule; 15] = [
     Schedule {
         name: WF01_TICK,
         kind: WF01_TICK,
@@ -191,6 +194,11 @@ pub static SCHEDULES: [Schedule; 14] = [
     Schedule {
         name: WF02_MATCH_SCAN,
         kind: WF02_MATCH_SCAN,
+        every: Every::Minutes(60),
+    },
+    Schedule {
+        name: WF04_STOCK_CHECK,
+        kind: WF04_STOCK_CHECK,
         every: Every::Minutes(60),
     },
 ];
@@ -275,6 +283,7 @@ pub async fn dispatch(ctx: &Ctx, job: Claimed) -> Result<Step, AppError> {
         WF05_REPORT_RUN => return crate::workflows::wf05_report::run(ctx, &job).await,
         WF02_MATCH_SCAN => return crate::workflows::wf02_match::scan(ctx, &job).await,
         WF02_MATCH_PO => return crate::workflows::wf02_match::match_po(ctx, &job).await,
+        WF04_STOCK_CHECK => return crate::workflows::wf04_stock::run(ctx, &job).await,
         // The claim only takes `KINDS`, so this means a kind was listed without an arm.
         other => {
             return Err(AppError::Internal(format!(

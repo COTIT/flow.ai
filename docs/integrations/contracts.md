@@ -1589,6 +1589,26 @@ WF-06 and WF-07 executions reuse the WF-01 kinds (§3.7). New: `expectation_met`
 | B2.1-C | Fake Odoo for WF-02 | own test-only `workflows/wf02_match/fake_odoo.rs` (WF-01's fake untouched) | keeps WF-01's fake stable |
 | B2.1-D | Office nav | Sync problems matches `/integrations/incidents` only; PO matching gets `/integrations/matching` | both live under `/integrations` |
 
+### 11.19 Resolved by B2.2 (2026-11-30, parent approved)
+
+| # | item | choice | reason |
+|---|---|---|---|
+| B2.2-Q1 | X1 `NewRecord` | gains `location_ref` (column in §11.2); earlier callers pass `None` | quants and NetSuite item locations carry a location |
+| B2.2-Q2 | Product unit record | Odoo `product.product` `uom_id` stored as kind `product_policy` (`item_ref`, `uom_ref`) | §11.2 kind list has no `product`; no widening in §11.1 |
+| B2.2-Q3 | `stock_check_lines.item_map_id` | composite FK `ON DELETE CASCADE` | §11.3 "mapping removed → superseded" needs the mapping delete to work; the case and its evidence stay |
+| B2.2-Q4 | `stock_location` mapping entity | DB CHECK widened only; mapping DTO list unchanged | `stock_location_scopes` is the location mapping |
+| B2.2-Q5 | Read failure 401/403 | check `failed` + `error_class`, no lines (as B2.1-Q8); line reason `permission_denied` unused | NetSuite and Odoo refuse per record type, not per item |
+| B2.2-Q6 | Decide on a WF-04 case | status CAS + `snapshot_seen = read_run_id` only; no live re-read | no single record's change date covers a sum of quants; each discrepancy refreshes `read_run_id` |
+| B2.2-Q7 | NetSuite item 404 | line `discrepancy` + `{item_not_found}`, `netsuite_qty` NULL; a case opens only when the scope `expected_equal` | §5.5 "blocked with readable reason" |
+| B2.2-Q8 | Stale | either side's `fetched_at` older than `stock_freshness_minutes` at compare time; no fallback to an older NetSuite read | plan rule; smallest version |
+| B2.2-Q9 | Units | compare when the product's Odoo `uom_id` has a `uom` mapping on the pair; the NetSuite unit is not checked | NetSuite per-location unit UNVERIFIED (L9) |
+| B2.2-A | Result order | `unit_unmapped`, `stale`, `not_expected_equal`, `discrepancy` + `item_not_found`, `equal`, `within_threshold`, `discrepancy` | one rule, in SQL |
+| B2.2-B | Odoo locations | exact scope ids (no `child_of`), quants summed only where the location's `usage = 'internal'` | §5.2 "explicitly mapped internal locations" |
+| B2.2-C | NetSuite location row missing on a found item | on hand read as 0, UNVERIFIED (L9) | RAB names the element, not its absence |
+| B2.2-D | Explanations | last 20 done `stock.move.line` (`'|'` on `location_id` / `location_dest_id`, UNVERIFIED over JSON-2 until the L11 step) for at most 50 discrepancy lines per check; best effort, a failed move read keeps the quants as evidence | bounded calls per hourly check |
+| B2.2-E | Run now | a `running` check of the pair answers with its id; the pair job finishes the oldest `running` check | one live job per dedupe key (§11.5) |
+| B2.2-F | Office | `/integrations/stock` (location pairs, latest check, result filter, cases); `?pair=` picks the pair; mappings link shown for `wf04_stock` pairs; freshness/threshold set through the pair config (no form) | plan UI scope |
+
 ---
 
 ## 12. Zoho Inventory frozen names (ZW0, 2026-11-30)

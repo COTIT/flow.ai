@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT CASE WHEN overflow_at IS NULL\n                        AND abs(excl + line_vat) <= 79228162514264337593543950335\n                       THEN excl + line_vat END\n           FROM price_lines($1, $2, $3, $4, $5, $6, $7) ORDER BY n",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "case",
+        "type_info": "Numeric",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int4",
+        "NumericArray",
+        "NumericArray",
+        "NumericArray",
+        "NumericArray",
+        "NumericArray",
+        "BoolArray"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "fc508d449c18e939d701a402b51738a8b86c970ba6ff01bdf0e54c895aa1128f"
+}
