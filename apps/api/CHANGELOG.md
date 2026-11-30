@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- WF-04 cross-system stock check, B2.2 (migration `20261130130000_wf04_stock`, `docs/api/stock-checks.md`):
+  - `stock_location_scopes`, `stock_checks`, `stock_check_lines`; `workflow_key` += `wf04_stock` on the four tables and `review_cases`; mapping entity += `stock_location`;
+  - job `wf04_stock_check` (hourly, per pair; concurrency per NetSuite connection): Odoo quants (`search_read` only) and NetSuite per-location on hand (GET only) into the X1 snapshot, every item × location pair compared in one SQL statement (sum, difference, threshold, freshness in `numeric`); cases `stock_discrepancy` open, verify and supersede themselves, citing quants, the NetSuite location and the last 20 done move lines; nothing is adjusted (D-44);
+  - routes `integrations_stock_scopes_get`, `integrations_stock_scopes_update` (409 `scope_in_use`), `workflows_stock_checks_create` (202), `workflows_stock_checks_list`, `workflows_stock_checks_get`; review cases accept `workflow_key=wf04_stock`; pairs accept `wf04_stock` with config `stock_freshness_minutes`, `stock_threshold`;
+  - X1 `NewRecord` gains `location_ref`; Office `/integrations/stock`. NetSuite side runs against doc-copied fakes only (L9, L13 UNVERIFIED).
+
 - WF-02 PO, receipt and bill matching + X3 review cases, B2.1 (migration `20261130120000_wf02_match`, `docs/api/matching.md`):
   - `review_cases` (one open case per subject and reason) and append-only `review_case_decisions`; `match_tolerances`, `match_runs` (inputs hash), `match_lines`; `workflow_key` += `wf02_match` on the four tables;
   - jobs `wf02_match_scan` (hourly, per pair) and `wf02_match_po`: Odoo triad read (`search_read` only) into the X1 snapshot, every line compared in one SQL statement with tolerances in `numeric`; cases open, verify and supersede themselves;

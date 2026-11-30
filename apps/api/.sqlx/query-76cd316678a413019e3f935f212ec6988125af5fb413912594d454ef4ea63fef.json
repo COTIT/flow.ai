@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH moved AS (\n               UPDATE review_cases rc SET status = 'superseded', read_run_id = $4, updated_at = now()\n               WHERE rc.workspace_id = $1 AND rc.pair_id = $3 AND rc.workflow_key = 'wf04_stock'\n                 AND rc.status IN ('open', 'awaiting_correction')\n                 AND NOT EXISTS (\n                     SELECT 1 FROM stock_check_lines l\n                     WHERE l.workspace_id = $1 AND l.check_id = $2\n                       AND rc.subject_ref = 'stock:' || l.scope_id || ':' || l.item_map_id)\n               RETURNING rc.id)\n           INSERT INTO review_case_decisions (workspace_id, case_id, decision, actor_kind)\n           SELECT $1, id, 'supersede', 'system' FROM moved",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "76cd316678a413019e3f935f212ec6988125af5fb413912594d454ef4ea63fef"
+}

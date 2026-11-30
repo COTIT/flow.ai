@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE stock_checks SET status = 'failed', error_class = $3, updated_at = now()\n         WHERE workspace_id = $1 AND id = $2 AND status = 'running'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "38dca5ffb156969177aed9f0156efbe4155c3d64f8e661c1718fa0ca71001be4"
+}

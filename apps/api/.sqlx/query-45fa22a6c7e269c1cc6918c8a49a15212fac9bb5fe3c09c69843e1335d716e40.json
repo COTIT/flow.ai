@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO ext_records (workspace_id, connection_id, read_run_id, kind, ext_id,\n             parent_ext_id, currency_ref, amount, doc_date, event_at, state, source_modified_at,\n             fetched_at, raw, item_ref, uom_ref, qty, location_ref)\n         SELECT $1, rr.connection_id, rr.id, u.kind, u.ext_id, u.parent, u.currency, u.amount,\n                u.doc_date, u.event_at, u.state, u.modified, $3, u.raw, u.item, u.uom, u.qty, u.location\n         FROM ext_read_runs rr,\n              unnest($4::text[], $5::text[], $6::text[], $7::text[], $8::numeric[], $9::date[],\n                     $10::timestamptz[], $11::text[], $12::timestamptz[], $13::jsonb[],\n                     $14::text[], $15::text[], $16::numeric[], $17::text[])\n                  AS u (kind, ext_id, parent, currency, amount, doc_date, event_at, state,\n                        modified, raw, item, uom, qty, location)\n         WHERE rr.workspace_id = $1 AND rr.id = $2\n         ON CONFLICT (workspace_id, connection_id, kind, ext_id, read_run_id) DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Timestamptz",
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "NumericArray",
+        "DateArray",
+        "TimestamptzArray",
+        "TextArray",
+        "TimestamptzArray",
+        "JsonbArray",
+        "TextArray",
+        "TextArray",
+        "NumericArray",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "45fa22a6c7e269c1cc6918c8a49a15212fac9bb5fe3c09c69843e1335d716e40"
+}
