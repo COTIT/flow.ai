@@ -13,7 +13,7 @@ import {
   stockRoutes,
   taskLine,
 } from "./task"
-import { fakeAgent, send, startText, v, watch, typeInstead } from "./voice"
+import { fakeAgent, heard, send, startText, v, watch, typeInstead } from "./voice"
 
 // SIMULATED voice (fake ElevenLabs socket + Office-shaped answers); the read-back is the mocked API.
 
@@ -31,12 +31,7 @@ test("A: ambiguous honey → choose 500g → set 120 → 'actually 150' → only
   await page.goto("/")
   await startText(page)
   await send(page, "Update the honey stock.")
-  // An agent answers only what it heard: the page saves the line to history before it sends it.
-  await expect
-    .poll(() =>
-      agent.sent.some((e) => e.type === "user_message" && e.text === "Update the honey stock.")
-    )
-    .toBe(true)
+  await heard(agent, "Update the honey stock.")
   agent.call("products_list", { query: { q: "honey" } })
   await expect.poll(agent.results).toBe(1)
   agent.say("I found three honey products. Which one did you mean?")
