@@ -615,13 +615,13 @@
   },
   "stockChecks": {
     "title": "Inventory check",
-    "intro": "On-hand stock per mapped product and location pair, Odoo next to NetSuite. Read-only: nothing is adjusted in either system.",
+    "intro": "On-hand stock per mapped product and location pair, one system next to the other. Read-only: nothing is adjusted in either system.",
     "loadError": "Could not load stock checks",
     "retry": "Try again",
     "pair": "Pair",
     "noPair": "No stock pair yet",
     "noPairHint": "Add a pair with the workflow \"Inventory check\" under Settings, Integrations, then map products and units.",
-    "verifiedNote": "Verified against the documented Odoo and NetSuite contracts; not yet checked on a live system.",
+    "verifiedNote": "Verified against the documented {source} and {target} contracts; not yet checked on a live system.",
     "netsuiteNote": "NetSuite stock numbers are not checked live yet: which unit NetSuite reports per location is still open.",
     "actionError": "That did not work",
     "done": {
@@ -630,12 +630,12 @@
       "decided": "Decision saved"
     },
     "scopesTitle": "Location pairs",
-    "scopesIntro": "Which Odoo locations together hold the stock of one NetSuite location. Only exact Odoo locations count, not their sub-locations.",
+    "scopesIntro": "Which {source} locations together hold the stock of one {target} location. Only exact {source} locations count, not their sub-locations.",
     "scopesEmpty": "No location pairs yet",
     "scopesEmptyHint": "Add one to start comparing stock.",
     "scopeLabel": "Name",
-    "scopeOdoo": "Odoo location ids (comma separated)",
-    "scopeNetsuite": "NetSuite location id",
+    "scopeOdoo": "{source} location ids (comma separated)",
+    "scopeNetsuite": "{target} location id",
     "scopeExpected": "These should match (alert on a difference)",
     "scopeRemove": "Remove location pair",
     "scopeAdd": "Add location pair",
@@ -658,8 +658,8 @@
     "accept": "Explained",
     "requestCorrection": "Ask for correction",
     "column": {
-      "odoo": "Odoo on hand",
-      "netsuite": "NetSuite on hand",
+      "odoo": "{source} on hand",
+      "netsuite": "{target} on hand",
       "diff": "Difference"
     },
     "result": {
@@ -674,11 +674,11 @@
     "hint": {
       "within_threshold": "The difference is inside the allowed threshold.",
       "stale": "One side was read too long ago, so it was not compared.",
-      "unit_unmapped": "The product's Odoo unit has no unit mapping, so it was not compared.",
+      "unit_unmapped": "The product's {source} unit has no unit mapping, so it was not compared.",
       "not_expected_equal": "This location pair is not marked to match, so no case is opened."
     },
     "lineReason": {
-      "item_not_found": "NetSuite item not found",
+      "item_not_found": "{target} item not found",
       "permission_denied": "No access",
       "unknown": "Other"
     },
@@ -718,6 +718,13 @@
       "resolved_verified": "Fixed and verified",
       "superseded": "No longer relevant",
       "unknown": "Other"
+    },
+    "provider": {
+      "odoo": "Odoo",
+      "netsuite": "NetSuite",
+      "zoho_inventory": "Zoho Inventory",
+      "erpnext": "ERPNext",
+      "office": "Sayla Office"
     }
   },
   "replenishment": {
