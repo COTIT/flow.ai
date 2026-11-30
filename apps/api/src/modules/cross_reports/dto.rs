@@ -11,13 +11,14 @@ use uuid::Uuid;
 
 use crate::{
     http::json::{Rules, Validate},
-    workflows::wf05_report::{FULFILLED, RFQ_VS_PO},
+    workflows::wf05_report::{FULFILLED, RFQ_VS_PO, SHIPPED},
 };
 
 /// One report template.
 #[derive(Serialize, ToSchema)]
 pub struct ReportTemplate {
-    /// `fulfilled_without_invoice` or `rfq_vs_po`.
+    /// `fulfilled_without_invoice`, `rfq_vs_po` (Odoo + NetSuite pairs) or `shipped_not_invoiced`
+    /// (Zoho Inventory pairs).
     pub key: &'static str,
     pub title: &'static str,
     /// Accepted params (`date_from`, `date_to`).
@@ -27,7 +28,7 @@ pub struct ReportTemplate {
 /// Longest date range of one run.
 pub const MAX_DAYS: i64 = 366;
 
-/// Both templates take a date range and nothing else.
+/// Every template takes a date range and nothing else.
 pub const PARAMS: [&str; 2] = ["date_from", "date_to"];
 
 /// The templates.
@@ -43,12 +44,17 @@ pub fn templates() -> Vec<ReportTemplate> {
             title: "Odoo RFQs changed in the window vs NetSuite purchase orders",
             params: PARAMS.to_vec(),
         },
+        ReportTemplate {
+            key: SHIPPED,
+            title: "Zoho sales order lines shipped but not invoiced",
+            params: PARAMS.to_vec(),
+        },
     ]
 }
 
 fn template(r: &mut Rules, v: Option<String>) -> Option<String> {
     let v = r.required("template_key", v)?;
-    let ok = v == FULFILLED || v == RFQ_VS_PO;
+    let ok = [FULFILLED, RFQ_VS_PO, SHIPPED].contains(&v.as_str());
     r.check("template_key", ok, "The selected template key is invalid.");
     ok.then_some(v)
 }

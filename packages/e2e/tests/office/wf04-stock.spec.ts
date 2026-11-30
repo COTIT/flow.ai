@@ -91,6 +91,26 @@ const list = <T>(rows: T[]) => ({
   },
 })
 
+const conn = (id: string, provider: string, label: string) => ({
+  id,
+  provider,
+  label,
+  status: "active",
+  status_reason: null,
+  config: {},
+  secrets: {},
+  credential_expires_at: null,
+  last_probe: null,
+  last_probe_at: null,
+  created_at: "2026-11-21T08:00:00Z",
+  updated_at: "2026-11-21T08:00:00Z",
+})
+const connections = [
+  conn("c1", "odoo", "Odoo"),
+  conn("c2", "netsuite", "NetSuite"),
+  conn("c3", "office", "Sayla Office"),
+]
+
 function stockApi(
   api: FakeApi,
   opts: { checks?: object[]; pairs?: object[] } = {}
@@ -100,6 +120,9 @@ function stockApi(
   return api
     .on("GET", "/workspace/:ws/integrations/pairs", () =>
       list(opts.pairs ?? [pair])
+    )
+    .on("GET", "/workspace/:ws/integrations/connections", () =>
+      list(connections)
     )
     .on("GET", "/workspace/:ws/integrations/pairs/:pair/stock-scopes", () => ({
       data: scopes,
@@ -187,6 +210,30 @@ test("shows Odoo next to NetSuite on hand, filters by result and explains a diff
     snapshot_seen: "rr1",
   })
   expect(call[0]!.headers["idempotency-key"]).toMatch(/^[0-9a-f-]{36}$/)
+})
+
+test("labels name the pair's systems: Sayla Office next to NetSuite", async ({
+  page,
+  api,
+}) => {
+  stockApi(api, { pairs: [{ ...pair, source_connection_id: "c3" }] })
+  await page.goto("/integrations/stock")
+  await expect(
+    page.getByText(
+      /Verified against the documented Sayla Office and NetSuite contracts/
+    )
+  ).toBeVisible()
+  const row = page.getByTestId("stock-scope-row").first()
+  await expect(
+    row.getByLabel("Sayla Office location ids (comma separated)")
+  ).toBeVisible()
+  await expect(row.getByLabel("NetSuite location id")).toBeVisible()
+  const line = page.getByTestId("stock-line").first()
+  await expect(line.getByText("Sayla Office on hand")).toBeVisible()
+  await expect(line.getByText("NetSuite on hand")).toBeVisible()
+  await expect(page.getByText(/Odoo on hand|Odoo location/)).toHaveCount(0)
+  await expectFits(page)
+  await expectNoRawValues(page)
 })
 
 test("saves location pairs and runs a check now", async ({ page, api }) => {

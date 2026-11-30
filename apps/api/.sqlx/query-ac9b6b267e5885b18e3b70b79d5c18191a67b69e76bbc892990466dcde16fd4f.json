@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT l.id AS left_id, l.kind, l.ext_id, l.doc_date, l.event_at,\n                  coalesce(l.raw->>'name', l.raw->>'tranId', l.ext_id) AS \"label!\",\n                  r.match_state, r.currency_ref, r.amount::text AS amount,\n                  coalesce((SELECT jsonb_agg(jsonb_build_object('record_id', x.id, 'kind', x.kind,\n                                'ext_id', x.ext_id,\n                                'label', coalesce(x.raw->>'tranId', x.raw->>'name', x.ext_id))\n                                ORDER BY x.ext_id)\n                            FROM ext_records x\n                            WHERE x.workspace_id = r.workspace_id AND x.id = ANY (r.right_record_ids)),\n                           '[]') AS \"right!\"\n           FROM report_rows r\n           JOIN ext_records l ON l.workspace_id = r.workspace_id AND l.id = r.left_record_id\n           WHERE r.workspace_id = $1 AND r.run_id = $2 AND ($3::text IS NULL OR r.match_state = $3)\n           ORDER BY r.match_state DESC, r.id LIMIT $4 OFFSET $5",
+  "query": "SELECT l.id AS left_id, l.kind, l.ext_id, l.doc_date, l.event_at,\n                  coalesce((SELECT o.raw->>'salesorder_number' || ' · ' || coalesce(l.raw->>'name', l.ext_id)\n                            FROM ext_records o\n                            WHERE l.kind = 'sales_order_line' AND o.workspace_id = l.workspace_id\n                              AND o.read_run_id = l.read_run_id AND o.kind = 'sales_order'\n                              AND o.ext_id = l.parent_ext_id),\n                           l.raw->>'name', l.raw->>'tranId', l.ext_id) AS \"label!\",\n                  r.match_state, r.currency_ref, r.amount::text AS amount,\n                  coalesce((SELECT jsonb_agg(jsonb_build_object('record_id', x.id, 'kind', x.kind,\n                                'ext_id', x.ext_id,\n                                'label', coalesce(x.raw->>'tranId', x.raw->>'name', x.ext_id))\n                                ORDER BY x.ext_id)\n                            FROM ext_records x\n                            WHERE x.workspace_id = r.workspace_id AND x.id = ANY (r.right_record_ids)),\n                           '[]') AS \"right!\"\n           FROM report_rows r\n           JOIN ext_records l ON l.workspace_id = r.workspace_id AND l.id = r.left_record_id\n           WHERE r.workspace_id = $1 AND r.run_id = $2 AND ($3::text IS NULL OR r.match_state = $3)\n           ORDER BY r.match_state DESC, r.id LIMIT $4 OFFSET $5",
   "describe": {
     "columns": [
       {
@@ -121,5 +121,5 @@
       null
     ]
   },
-  "hash": "8a7ca42375d2b85fa09b4301ae136719b0975e6d928d96ed145ccb367a95f124"
+  "hash": "ac9b6b267e5885b18e3b70b79d5c18191a67b69e76bbc892990466dcde16fd4f"
 }

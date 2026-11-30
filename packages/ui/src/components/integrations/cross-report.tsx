@@ -186,6 +186,9 @@ export function CrossReportForm({
       {key === "rfq_vs_po" ? (
         <p className="text-sm text-muted-foreground">{t("changedInWindow")}</p>
       ) : null}
+      {key === "shipped_not_invoiced" ? (
+        <p className="text-sm text-muted-foreground">{t("shippedHint")}</p>
+      ) : null}
       {error ? (
         <Notice variant="error" title={t("runError")}>
           {crossErrorText(t, error)}
@@ -271,6 +274,7 @@ export function CrossReportRun({
       timeZone: "UTC",
     }).format(new Date(`${d}T00:00:00Z`))
   const busy = r.status === "queued" || r.status === "running"
+  const zoho = r.template_key === "shipped_not_invoiced"
   const shown = filter
     ? r.counts[filter]
     : r.counts.matched + r.counts.unmatched + r.counts.ambiguous
@@ -349,8 +353,12 @@ export function CrossReportRun({
               </tbody>
             </table>
           ) : null}
-          <p className="text-xs text-muted-foreground">{t("operational")}</p>
-          <p className="text-xs text-muted-foreground">{t("contractOnly")}</p>
+          <p className="text-xs text-muted-foreground">
+            {t(zoho ? "zohoAmounts" : "operational")}
+          </p>
+          <p className="text-xs text-muted-foreground">
+            {t(zoho ? "zohoContractOnly" : "contractOnly")}
+          </p>
 
           <div
             role="group"
@@ -415,7 +423,7 @@ export function CrossReportRun({
                     </p>
                   ) : (
                     <p className="text-sm text-muted-foreground">
-                      {t("noMatch")}
+                      {t(zoho ? "notInvoiced" : "noMatch")}
                     </p>
                   )}
                 </li>

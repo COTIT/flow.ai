@@ -4,6 +4,7 @@
 use std::collections::BTreeSet;
 
 use chrono::Utc;
+use rust_decimal::Decimal;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -16,9 +17,11 @@ use crate::{
         providers::{
             netsuite::{self, RECORD_PATH},
             odoo,
+            office::{self, provider_error, wf01::BASE_UNIT},
         },
         snapshot::{self, NewRecord},
     },
+    modules::{permissions::port::PortError, stock::port as stock},
     workflows::wf05_report::{
         Limits,
         read::{
@@ -243,6 +246,134 @@ pub async fn netsuite_stock(
     }
     snapshot::insert_records(db, ws, run, Utc::now(), &recs).await?;
     Ok(t)
+}
+
+fn office_rec(kind: &'static str, ext_id: String) -> NewRecord {
+    NewRecord {
+        kind,
+        ext_id,
+        parent_ext_id: None,
+        item_ref: None,
+        uom_ref: None,
+        location_ref: None,
+        currency_ref: None,
+        qty: None,
+        amount: None,
+        doc_date: None,
+        event_at: None,
+        state: None,
+        source_modified_at: None,
+        raw: json!({}),
+    }
+}
+
+fn uuids<'a>(ids: impl Iterator<Item = &'a String>) -> Vec<Uuid> {
+    ids.filter_map(|s| s.parse().ok())
+        .collect::<BTreeSet<_>>()
+        .into_iter()
+        .collect()
+}
+
+async fn office_conn(db: &PgPool) -> Result<sqlx::pool::PoolConnection<sqlx::Postgres>, ReadError> {
+    db.acquire().await.map_err(ReadError::Db)
+}
+
+fn port(e: PortError) -> ReadError {
+    ReadError::Provider(provider_error(e))
+}
+
+/// Sayla Office as the source side (contracts §15.8): the records Odoo's side writes, from the
+/// workspace's own stock. Units are the product's base unit (`base`); warehouses are internal.
+pub async fn office_source(
+    db: &PgPool,
+    ws: Uuid,
+    run: Uuid,
+    c: &office::Client,
+    setup: &Setup,
+) -> Result<Tally, ReadError> {
+    let products = uuids(setup.items.iter().map(|i| &i.source_id));
+    let wanted = uuids(setup.scopes.iter().flat_map(|s| s.odoo_location_ids.iter()));
+    let mut conn = office_conn(db).await?;
+    let known = stock::products(&mut conn, c.ws, &products)
+        .await
+        .map_err(port)?;
+    let houses = stock::warehouses(&mut conn, c.ws, &wanted)
+        .await
+        .map_err(port)?;
+    let levels = stock::on_hand(&mut conn, c.ws, &known, &houses)
+        .await
+        .map_err(port)?;
+    let mut recs = Vec::with_capacity(known.len() + houses.len() + levels.len());
+    for p in &known {
+        let mut r = office_rec("product_policy", p.to_string());
+        r.item_ref = Some(p.to_string());
+        r.uom_ref = Some(BASE_UNIT.to_owned());
+        recs.push(r);
+    }
+    for w in &houses {
+        let mut r = office_rec("stock_location", w.to_string());
+        r.state = Some("internal".to_owned());
+        recs.push(r);
+    }
+    for (p, w, qty) in &levels {
+        let mut r = office_rec("stock_quant", format!("{p}:{w}"));
+        r.item_ref = Some(p.to_string());
+        r.location_ref = Some(w.to_string());
+        r.qty = Some(*qty);
+        recs.push(r);
+    }
+    let rows = i32::try_from(recs.len()).unwrap_or(i32::MAX);
+    snapshot::insert_records(db, ws, run, Utc::now(), &recs).await?;
+    Ok(Tally {
+        pages: 1,
+        rows,
+        ..Tally::default()
+    })
+}
+
+/// Sayla Office as the target side: one `inventory_location` record per known product × scope
+/// warehouse, 0 when it has no stock row; an unknown product stores nothing (`item_not_found`).
+pub async fn office_target(
+    db: &PgPool,
+    ws: Uuid,
+    run: Uuid,
+    c: &office::Client,
+    setup: &Setup,
+) -> Result<Tally, ReadError> {
+    let products = uuids(setup.items.iter().map(|i| &i.target_id));
+    let wanted = uuids(setup.scopes.iter().map(|s| &s.netsuite_location_id));
+    let mut conn = office_conn(db).await?;
+    let known = stock::products(&mut conn, c.ws, &products)
+        .await
+        .map_err(port)?;
+    let houses = stock::warehouses(&mut conn, c.ws, &wanted)
+        .await
+        .map_err(port)?;
+    let levels = stock::on_hand(&mut conn, c.ws, &known, &houses)
+        .await
+        .map_err(port)?;
+    let mut recs = Vec::new();
+    for p in &known {
+        for w in &houses {
+            let qty = levels
+                .iter()
+                .find(|(lp, lw, _)| lp == p && lw == w)
+                .map_or(Decimal::ZERO, |l| l.2);
+            let mut r = office_rec("inventory_location", format!("{p}:{w}"));
+            r.parent_ext_id = Some(p.to_string());
+            r.item_ref = Some(p.to_string());
+            r.location_ref = Some(w.to_string());
+            r.qty = Some(qty);
+            recs.push(r);
+        }
+    }
+    let rows = i32::try_from(recs.len()).unwrap_or(i32::MAX);
+    snapshot::insert_records(db, ws, run, Utc::now(), &recs).await?;
+    Ok(Tally {
+        pages: 1,
+        rows,
+        ..Tally::default()
+    })
 }
 
 /// A provider failure that is not ours to retry or explain.

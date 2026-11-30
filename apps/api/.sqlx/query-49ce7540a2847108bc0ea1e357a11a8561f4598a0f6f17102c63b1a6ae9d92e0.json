@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH n AS (\n               SELECT l.id, l.currency_ref,\n                      CASE WHEN l.raw->>'quantity_shipped' ~ '^-?[0-9]+(\\.[0-9]+)?$'\n                           THEN (l.raw->>'quantity_shipped')::numeric END AS shipped,\n                      CASE WHEN l.raw->>'quantity_invoiced' ~ '^-?[0-9]+(\\.[0-9]+)?$'\n                           THEN (l.raw->>'quantity_invoiced')::numeric END AS invoiced,\n                      CASE WHEN l.raw->>'rate' ~ '^-?[0-9]+(\\.[0-9]+)?$'\n                           THEN (l.raw->>'rate')::numeric END AS rate,\n                      CASE WHEN so.raw->>'price_precision' ~ '^[0-9]{1,2}$'\n                           THEN (so.raw->>'price_precision')::int END AS prec\n               FROM ext_records l\n               JOIN ext_records so ON so.workspace_id = l.workspace_id\n                    AND so.read_run_id = l.read_run_id AND so.kind = 'sales_order'\n                    AND so.ext_id = l.parent_ext_id\n               WHERE l.workspace_id = $1 AND l.read_run_id = $3 AND l.kind = 'sales_order_line')\n           INSERT INTO report_rows (workspace_id, run_id, left_record_id, match_state,\n                                    currency_ref, amount)\n           SELECT $1, $2, id, 'unmatched', currency_ref,\n                  CASE WHEN prec IS NULL THEN (shipped - invoiced) * rate\n                       ELSE round((shipped - invoiced) * rate, prec) END\n           FROM n WHERE shipped > invoiced ORDER BY id",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "49ce7540a2847108bc0ea1e357a11a8561f4598a0f6f17102c63b1a6ae9d92e0"
+}

@@ -5,6 +5,7 @@ Contract: `docs/integrations/contracts.md` §11.3 (review cases), §11.6 (matchi
 ## How a PO is checked
 
 - Job `wf02_match_scan` (hourly): the system run queues one job per active `wf02_match` pair with `triad_owner = odoo`; the pair job reads confirmed POs (`state = 'purchase'`) whose `write_date` is after the cursor `wf02_match:<pair>` and queues `wf02_match_po` per PO (dedupe `<pair>:<po_ref>`, concurrency `wf02:<pair>`).
+- Zoho Inventory (`triad_owner = zoho_inventory`, single-system pair, contracts §12.8): the scan checks the daily call budget, lists `GET /purchaseorders` (a read run, counted in the budget) and queues POs whose `last_modified_time` is after the cursor plus open POs (not `closed`, `cancelled`, `billed`, `draft`) without a match run in the last 24 hours. The PO job reads `GET /purchaseorders/{id}` and `GET /bills/{id}` per bill; received = line `quantity_received`, billed = SQL sum of bill-line quantities of bills not `void` (any casing; drafts count and are labelled). GET only; over budget the run fails as `transient` without a call. Refs: `zoho_inventory:<connection>:purchaseorder:<id>` / `…:purchaseorder.line:<line_item_id>`.
 - `wf02_match_po` reads the PO, its lines, control policies, receipts, bills and bill lines into one `ext_read_runs` row (`search_read` only), then compares every line in one SQL statement:
   - control = ordered when the product's `purchase_method` is `purchase`, else received;
   - tolerance on a base x = `greatest(qty_abs, |x| × qty_pct / 100)` from `match_tolerances` (PO currency; no row = exact);
