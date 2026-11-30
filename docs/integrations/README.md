@@ -7,6 +7,7 @@ WF-01: an Odoo 19 draft RFQ goes to a Flow approval, then exactly one NetSuite `
 - Facts packs (documented contract, not observed behaviour): [facts/odoo-19.md](facts/odoo-19.md), [facts/netsuite-rest.md](facts/netsuite-rest.md)
 - Sandbox setup and live smoke kit: [SANDBOX.md](SANDBOX.md)
 - Zoho Inventory (third provider, draft): [PLAN-ZOHO.md](PLAN-ZOHO.md), [facts/zoho-inventory.md](facts/zoho-inventory.md) (gates Z-L1..Z-L16), [ZOHO-BROWSER-PROMPT.md](ZOHO-BROWSER-PROMPT.md)
+- ERPNext / Frappe v16 (fourth provider, draft): [PLAN-ERPNEXT.md](PLAN-ERPNEXT.md), [facts/erpnext.md](facts/erpnext.md) (gates E-L1..E-L16)
 
 Wording rule (PLAN §8): until every gate below is passed, say "verified against documented contract", never "integrated with Odoo/NetSuite".
 

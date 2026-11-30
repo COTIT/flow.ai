@@ -205,6 +205,10 @@ SO = sales order, Ful = fulfilment/shipment, Inv = sales invoice.
 Update 2026-11-30 (user decision): Zoho Inventory build starts now in parallel; NetSuite is the lowest priority.
 Plan: [PLAN-ZOHO.md](PLAN-ZOHO.md).
 
+Update 2026-11-30 (user decision): ERPNext build starts now in parallel, from the official source at v16.61.0.
+Plan: [PLAN-ERPNEXT.md](PLAN-ERPNEXT.md); facts: [facts/erpnext.md](facts/erpnext.md). The source settles two UNVERIFIED
+items above: Material Request approval = submit (`docstatus 1`) or a Frappe Workflow, and per-warehouse stock = `Bin`.
+
 Not next: Business Central (needs a work-email Microsoft 365 tenant; receipts, shipments and per-location
 stock are read-only or partial in the standard API). QBO and Xero (accounting only: no receipts, sales orders
 or shipments). Sage Intacct, Acumatica and NetSuite (sales-gated). Dolibarr is a free fallback if ERPNext
