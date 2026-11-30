@@ -1729,9 +1729,11 @@ Execution: `target_ref = odoo:<conn>:stock.picking:<id>`; new reason codes `rese
 | POST `/workspace/{workspace}/workflows/dispatch/checks` | `{"pair_id","order"}` + `Idempotency-Key` | 201 `{"data":DispatchPlan}` | 404 pair, 409 `dispatch_in_progress`, 422 `order_not_found` / `order_too_large` / `erp_unreachable` | `workflows_dispatch_check` |
 | GET `/workspace/{workspace}/workflows/dispatch?pair=&status=&page=&page_size=` | — | list (no lines) | 422 status | `workflows_dispatch_list` |
 | GET `/workspace/{workspace}/workflows/dispatch/{plan}` | — | `{"data":DispatchPlan}` with lines, execution, steps | 404 | `workflows_dispatch_get` |
-| POST `/workspace/{workspace}/workflows/dispatch/{plan}/submit` | `{"option"}` + `Idempotency-Key` | `{"data":DispatchPlan}` | 409 `dispatch_plan_changed`, 422 `dispatch_option_unavailable` / `dispatch_blocked` / `no_eligible_approver` | `workflows_dispatch_submit` |
+| POST `/workspace/{workspace}/workflows/dispatch/{plan}/submit` | `{"option"}` + `Idempotency-Key` | `{"data":DispatchPlan}` | 409 `dispatch_plan_changed`, 422 `dispatch_option_unavailable` / `dispatch_blocked` / `no_eligible_approver` / `gate_not_passed` (NetSuite write option) | `workflows_dispatch_submit` |
 
-Pairs: `POST …/integrations/pairs` accepts `workflow_key: "wf08_dispatch"` with `source_connection_id` only (Odoo); a target is refused (422).
+Pairs: `POST …/integrations/pairs` accepts `workflow_key: "wf08_dispatch"` with `source_connection_id` only (Odoo or NetSuite); a target is refused (422), Office is refused as source.
+
+NetSuite (D9, doc-copied fake only): `order_ref = netsuite:<conn>:salesOrder:<id>`, lines `…:line:<n>`; read = `salesOrder?q=tranId IS "<order>"` then `salesOrder/<id>?expandSubResources=true`; per open line (`isClosed` false, `quantity − quantityFulfilled > 0`) ship now = `quantityCommitted` (capped at open), rest backorder; blocked `no_open_delivery`, `picked_lines` (`quantityPicked > 0`). `wait` works; `ship_all` / `split` → 422 `gate_not_passed` until L18 (a fulfillment may also invoice, R2-N7); no NetSuite write code exists yet.
 
 ### 14.5 Error messages (UI maps codes to these sentences)
 
@@ -1740,11 +1742,12 @@ Pairs: `POST …/integrations/pairs` accepts `workflow_key: "wf08_dispatch"` wit
 | 409 | `dispatch_in_progress` | `This order is already waiting for approval or being prepared.` |
 | 409 | `dispatch_plan_changed` | `This plan changed. Check the order again.` |
 | 422 | `pair_not_active` | `This dispatch connection is paused. Ask an admin to turn it on.` |
-| 422 | `order_not_found` | `No sales order with that number in Odoo.` |
-| 422 | `order_too_large` | `This order has too many lines to prepare here. Use Odoo.` |
-| 422 | `erp_unreachable` | `Odoo could not answer: <readable detail>` |
+| 422 | `order_not_found` | `No sales order with that number in <ERP>.` (`Odoo` / `NetSuite`) |
+| 422 | `order_too_large` | `This order has too many lines to prepare here. Use <ERP>.` |
+| 422 | `erp_unreachable` | `<ERP> could not answer: <readable detail>` |
 | 422 | `dispatch_option_unavailable` | `That option is not possible for this order now.` |
-| 422 | `dispatch_blocked` | `This order cannot be prepared here. Open it in Odoo.` |
+| 422 | `dispatch_blocked` | `This order cannot be prepared here. Open it in <ERP>.` |
+| 422 | `gate_not_passed` | `Preparing NetSuite orders is not verified yet.` |
 | 422 | `no_eligible_approver` | `Nobody else in this workspace can approve this. Give a second person approval rights first.` |
 
 ### 14.6 Sayla tools (`apps/office/lib/voice/operation-policy.json`)

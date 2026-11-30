@@ -1,6 +1,6 @@
 # Order dispatch (WF-08)
 
-Contract: `docs/integrations/contracts.md` §14. Plan: `docs/integrations/PLAN-WF08-DISPATCH.md`. Facts: `docs/integrations/facts/odoo-19-ops.md` R4-D1..D7. Odoo only; NetSuite writes wait for live gate L18. Odoo calls verified against the 19.0 source; live gate L17 pending.
+Contract: `docs/integrations/contracts.md` §14. Plan: `docs/integrations/PLAN-WF08-DISPATCH.md`. Facts: `docs/integrations/facts/odoo-19-ops.md` R4-D1..D7. Odoo, and NetSuite for reads and `wait` (doc-copied fake); NetSuite writes wait for live gate L18. Odoo calls verified against the 19.0 source; live gate L17 pending.
 
 "Can this order ship today?" One check reads one Odoo sales order, its open delivery and free stock, and offers options. Shipping options change Odoo only after another person approves.
 
@@ -30,4 +30,10 @@ Contract: `docs/integrations/contracts.md` §14. Plan: `docs/integrations/PLAN-W
 | GET `…/workflows/dispatch/{plan}` | `integration.view` | lines and the latest attempt's Odoo steps |
 | POST `…/workflows/dispatch/{plan}/submit` | `integration.view` | body `{"option"}` + `Idempotency-Key`; 409 `dispatch_plan_changed`; 422 `dispatch_blocked`, `dispatch_option_unavailable`, `no_eligible_approver` |
 
-Pairs: `workflow_key = wf08_dispatch` takes a source (Odoo) connection only; a target is refused. Every route answers 404 for another workspace's plan or pair.
+Pairs: `workflow_key = wf08_dispatch` takes a source (Odoo or NetSuite) connection only; a target is refused. Every route answers 404 for another workspace's plan or pair.
+
+## NetSuite
+
+- Check: `GET salesOrder?q=tranId IS "<order>"` (exactly one match), then `GET salesOrder/<id>?expandSubResources=true` (≤ 200 lines). Each open line (`isClosed` false, `quantity − quantityFulfilled > 0`): ship now = `quantityCommitted` capped at the open quantity, rest backorder; date = the order's `shipDate`. Blocked: `no_open_delivery`, `picked_lines` (`quantityPicked > 0`).
+- Submit: `wait` works. `ship_all` / `split` → 422 `gate_not_passed` "Preparing NetSuite orders is not verified yet." until live gate L18 (a fulfillment may also create an invoice, R2-N7). No NetSuite write code exists yet.
+- Errors and messages name NetSuite ("No sales order with that number in NetSuite.", "NetSuite could not answer: …").

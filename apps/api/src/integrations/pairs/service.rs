@@ -94,10 +94,13 @@ pub async fn create(
     input: Input,
 ) -> Result<Uuid, AppError> {
     let mut r = Rules::default();
-    // Sayla Office takes either WF-01 side (contracts §15.5); other workflows stay Odoo → NetSuite.
+    // Sayla Office takes either WF-01 side (contracts §15.5); dispatch works in Odoo or NetSuite
+    // (§14, D9); other workflows stay Odoo → NetSuite.
     let wf01 = input.workflow_key == "wf01_purchase";
     let (sources, targets): (&[&str], &[&str]) = if wf01 {
         (&["odoo", "office"], &["netsuite", "office"])
+    } else if input.workflow_key == "wf08_dispatch" {
+        (&["odoo", "netsuite"], &[])
     } else {
         (&["odoo"], &["netsuite"])
     };

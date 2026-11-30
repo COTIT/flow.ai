@@ -360,6 +360,37 @@ async fn wf08_pair_create_source_only(pool: PgPool) {
 }
 
 #[sqlx::test]
+async fn wf08_pair_on_netsuite_is_single_erp_office_refused(pool: PgPool) {
+    let w = w(pool).await;
+    let uri = format!("/v1/workspace/{}/integrations/pairs", w.api.ws);
+    for (provider, want) in [
+        ("netsuite", StatusCode::CREATED),
+        ("office", StatusCode::UNPROCESSABLE_ENTITY),
+    ] {
+        let conn: String = sqlx::query_scalar(
+            "INSERT INTO integration_connections (workspace_id, provider, label, config, created_by)
+             SELECT $1::uuid, $2, $2, '{}', created_by_user_id FROM workspaces WHERE id = $1::uuid
+             RETURNING id::text",
+        )
+        .bind(&w.api.ws)
+        .bind(provider)
+        .fetch_one(&w.api.pool)
+        .await
+        .unwrap();
+        let body = json!({"workflow_key": "wf08_dispatch", "source_connection_id": conn});
+        let (s, b) = send(
+            &w.api.app,
+            Method::POST,
+            &uri,
+            Some(body),
+            Some(&w.api.owner),
+        )
+        .await;
+        assert_eq!(s, want, "{provider}: {b}");
+    }
+}
+
+#[sqlx::test]
 async fn wf08_paused_pair_refused_before_reading_odoo(pool: PgPool) {
     let w = w(pool).await;
     sqlx::query("UPDATE integration_pairs SET status = 'paused', paused_reason = 'manual' WHERE id = $1::uuid")

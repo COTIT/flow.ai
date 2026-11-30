@@ -196,6 +196,54 @@ test("a blocked order says what to fix in Odoo and offers no option", async ({
   await expectNoRawValues(page)
 })
 
+test.describe("NetSuite", () => {
+  test.use({
+    allow: {
+      responses: [
+        { url: "/v1/workspace/w1/workflows/dispatch/d1/submit", status: 422 },
+      ],
+    },
+  })
+
+  test("a NetSuite order is read and can wait; preparing it is not offered as done", async ({
+    page,
+    api,
+  }) => {
+    const ns = {
+      ...plan,
+      order_ref: "netsuite:c1:salesOrder:42",
+      order_name: "SO42",
+    }
+    dispatchApi(api, [ns])
+      .on("GET", "/workspace/:ws/workflows/dispatch/:plan", () => ({
+        data: { ...detail, ...ns, picking_name: null },
+      }))
+      .on("POST", "/workspace/:ws/workflows/dispatch/:plan/submit", () => ({
+        status: 422,
+        body: {
+          message: "Preparing NetSuite orders is not verified yet.",
+          code: "gate_not_passed",
+        },
+      }))
+    await page.goto("/integrations/dispatch")
+    await page.getByTestId("dispatch-table").getByRole("button").first().click()
+    await expect(page.getByText(/Read from NetSuite/)).toBeVisible()
+    await expect(
+      page.getByText(
+        "Shipping options go to another person for approval before NetSuite changes."
+      )
+    ).toBeVisible()
+    await page
+      .getByRole("button", { name: /Ship 56 now, backorder 24/ })
+      .click()
+    await expect(
+      page.getByText("Preparing NetSuite orders is not verified yet.")
+    ).toBeVisible()
+    await expectFits(page)
+    await expectNoRawValues(page)
+  })
+})
+
 test.describe("unknown order", () => {
   test.use({
     allow: {

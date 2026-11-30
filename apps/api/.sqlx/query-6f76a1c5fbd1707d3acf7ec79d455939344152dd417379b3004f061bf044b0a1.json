@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT status, options, cardinality(blocked_reasons) > 0 AS \"blocked!\"\n           FROM dispatch_plans WHERE workspace_id = $1 AND id = $2 FOR UPDATE",
+  "query": "SELECT status, order_ref, options, cardinality(blocked_reasons) > 0 AS \"blocked!\"\n           FROM dispatch_plans WHERE workspace_id = $1 AND id = $2 FOR UPDATE",
   "describe": {
     "columns": [
       {
@@ -16,6 +16,17 @@
       },
       {
         "ordinal": 1,
+        "name": "order_ref",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "dispatch_plans",
+            "name": "order_ref"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
         "name": "options",
         "type_info": "TextArray",
         "origin": {
@@ -26,7 +37,7 @@
         }
       },
       {
-        "ordinal": 2,
+        "ordinal": 3,
         "name": "blocked!",
         "type_info": "Bool",
         "origin": "Expression"
@@ -41,8 +52,9 @@
     "nullable": [
       false,
       false,
+      false,
       null
     ]
   },
-  "hash": "bd24d637aed35685341d0f018c19e6258b3198781d0a7ed16c14ea53db0cb69f"
+  "hash": "6f76a1c5fbd1707d3acf7ec79d455939344152dd417379b3004f061bf044b0a1"
 }

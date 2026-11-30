@@ -63,7 +63,13 @@ pub(super) async fn t(pool: PgPool, db: Db) -> T {
 impl T {
     pub async fn check(&self, order: &str) -> Result<Uuid, AppError> {
         check(
-            &self.pool, self.ws, &self.pair, &self.oc, order, self.user, &LIMITS,
+            &self.pool,
+            self.ws,
+            &self.pair,
+            super::Erp::Odoo(&self.oc),
+            order,
+            self.user,
+            &LIMITS,
         )
         .await
     }

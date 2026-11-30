@@ -60,7 +60,7 @@ wf08_execute: claim → precheck (re-read, compare in SQL) → steps reserve →
 ## 3. Rust layout (reuse; WF-01 and siblings untouched except appended arms)
 
 - `integrations/capability.rs` += `DISPATCH_READ` (`dispatch.read`), `DISPATCH_PREPARE` (`dispatch.prepare`, write); Odoo lists. Not in probe lists (WF-05/WF-02 precedent).
-- `integrations/pairs/{dto,service}.rs`: accept `workflow_key: "wf08_dispatch"` with only `source_connection_id` (Odoo; NetSuite after L18); activation = source active.
+- `integrations/pairs/{dto,service}.rs`: accept `workflow_key: "wf08_dispatch"` with only `source_connection_id` (Odoo or NetSuite; NetSuite writes after L18); activation = source active.
 - `modules/approvals/dto.rs` `WORKFLOW_KEYS` += `wf08_dispatch`; one small call in `approvals::service::decide` for reject/return → plan `rejected` (same hook point as B3).
 - `workflows/wf08_dispatch/`
   - `read.rs`: Odoo reads through `fetch::odoo_pages` into X1/X2 (purpose `wf08_dispatch`): `sale.order` by `name` (exact `=`) or id; open pickings `[("sale_id","=",so),("state","not in",["done","cancel"])]` with `picking_type_code, state, move_type, backorder_id, name`; their `stock.move` with `product_id, product_uom_qty, product_qty, product_uom, quantity, state, picked, forecast_availability, forecast_expected_date`; `product.product` `free_qty, uom_id, display_name` with context `{"warehouse_id": so.warehouse_id}`. ≤ 200 moves per order (else 422 `order_too_large`).
@@ -128,7 +128,7 @@ Playwright (desktop + 375 px, no console errors, no failed requests, no raw code
 
 ## 9. NetSuite (second, after Odoo is green)
 
-Reads + options against a doc-copied fake (SO `?expandSubResources=true` lines `quantity`, `quantityCommitted`, `quantityBackOrdered`, `quantityAvailable`, `quantityFulfilled`, `isClosed`). Write = transform to `itemFulfillment` for the committed quantity (R2-N7) built against the fake only. **Q5:** submit of a write option on a NetSuite pair answers 422 `gate_not_passed` ("Preparing NetSuite orders is not verified yet.") until L18 passes, because a fulfillment may also create an invoice when Advanced Shipping is off (R2-N7). `check` and `wait` work.
+Reads + options against a doc-copied fake (SO `?expandSubResources=true` lines `quantity`, `quantityCommitted`, `quantityBackOrdered`, `quantityAvailable`, `quantityFulfilled`, `isClosed`). Write = transform to `itemFulfillment` for the committed quantity (R2-N7), built after L18 (D9 built reads/options only: the write is unreachable before L18). **Q5:** submit of a write option on a NetSuite pair answers 422 `gate_not_passed` ("Preparing NetSuite orders is not verified yet.") until L18 passes, because a fulfillment may also create an invoice when Advanced Shipping is off (R2-N7). `check` and `wait` work.
 
 ## 10. Build order (each step: red test → green → fmt/clippy/sqlx check/related tests via `~/.genesy/heavy.sh` → `voice:check` → local commit)
 

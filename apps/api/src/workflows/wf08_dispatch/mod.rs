@@ -1,10 +1,13 @@
 //! WF-08 order dispatch (PLAN-WF08-DISPATCH, contracts §14): "can this order ship?" in the
-//! customer's Odoo. `check` reads the order into the snapshot and builds a plan with options in
-//! SQL; an approved plan reserves, splits off a backorder and notes the order (execute).
+//! customer's Odoo or NetSuite. `check` reads the order into the snapshot and builds a plan with
+//! options in SQL; an approved Odoo plan reserves, splits off a backorder and notes the order
+//! (execute). NetSuite plans read and wait only until live gate L18 (Q5).
 
 pub mod execute;
 #[cfg(test)]
 pub mod fake_odoo;
+#[cfg(test)]
+mod ns_tests;
 pub mod read;
 pub mod repo;
 #[cfg(test)]
@@ -18,7 +21,7 @@ use crate::{
     error::AppError,
     integrations::{
         capability::ProviderError,
-        providers::odoo,
+        providers::{netsuite, odoo},
         snapshot::{self, End},
     },
     workflows::wf05_report::{Limits, read::ReadError},
@@ -44,12 +47,37 @@ pub fn pair_not_active() -> AppError {
     )
 }
 
-/// 422 `erp_unreachable` with Odoo's readable detail (never a raw code).
-pub fn erp_error(e: &ProviderError) -> AppError {
+/// The ERP a dispatch pair works in (its source connection).
+#[derive(Clone, Copy)]
+pub enum Erp<'a> {
+    Odoo(&'a odoo::Client),
+    NetSuite(&'a netsuite::Client),
+}
+
+impl Erp<'_> {
+    pub fn name(self) -> &'static str {
+        match self {
+            Erp::Odoo(_) => "Odoo",
+            Erp::NetSuite(_) => "NetSuite",
+        }
+    }
+}
+
+/// The ERP name of a plan's `order_ref` (`odoo:…` or `netsuite:…`).
+fn erp_of(order_ref: &str) -> &'static str {
+    if order_ref.starts_with("netsuite:") {
+        "NetSuite"
+    } else {
+        "Odoo"
+    }
+}
+
+/// 422 `erp_unreachable` with the ERP's readable detail (never a raw code).
+pub fn erp_error(erp: &str, e: &ProviderError) -> AppError {
     reason(
         StatusCode::UNPROCESSABLE_ENTITY,
         "erp_unreachable",
-        &format!("Odoo could not answer: {}", e.detail),
+        &format!("{erp} could not answer: {}", e.detail),
     )
 }
 
@@ -68,12 +96,12 @@ pub async fn check(
     db: &PgPool,
     ws: Uuid,
     pair: &repo::Pair,
-    c: &odoo::Client,
+    erp: Erp<'_>,
     name: &str,
     user: Uuid,
     lim: &Limits,
 ) -> Result<Uuid, AppError> {
-    let read = read_order(db, ws, pair, c, name, lim).await?;
+    let read = read_order(db, ws, pair, erp, name, lim).await?;
     let mut tx = db.begin().await?;
     let plan = store_plan(&mut tx, ws, pair, read, user).await?;
     tx.commit().await?;
@@ -83,38 +111,52 @@ pub async fn check(
 /// A finished read of one order.
 pub struct Read {
     run: Uuid,
-    order_id: i64,
+    order_id: String,
+    netsuite: bool,
 }
 
-/// Read order `name` into a new read run. Readable 422 when it is missing, too big or Odoo fails.
+/// Read order `name` into a new read run. Readable 422 when it is missing, too big or the ERP
+/// fails.
 pub async fn read_order(
     db: &PgPool,
     ws: Uuid,
     pair: &repo::Pair,
-    c: &odoo::Client,
+    erp: Erp<'_>,
     name: &str,
     lim: &Limits,
 ) -> Result<Read, AppError> {
     let run = snapshot::start_run(db, ws, pair.source_connection_id, WORKFLOW_KEY).await?;
-    let failed = match read::order(db, ws, run, c, name, lim).await {
+    let found = match erp {
+        Erp::Odoo(c) => read::order(db, ws, run, c, name, lim).await,
+        Erp::NetSuite(c) => read::netsuite_order(db, ws, run, c, name).await,
+    };
+    let failed = match found {
         Ok(read::Found::Order { order_id, tally }) => {
             let end = tally.partial.map_or(End::Succeeded, End::Partial);
             snapshot::finish(db, ws, run, tally.pages, tally.rows, end).await?;
-            return Ok(Read { run, order_id });
+            let netsuite = matches!(erp, Erp::NetSuite(_));
+            return Ok(Read {
+                run,
+                order_id,
+                netsuite,
+            });
         }
         Ok(read::Found::NoOrder) => reason(
             StatusCode::UNPROCESSABLE_ENTITY,
             "order_not_found",
-            "No sales order with that number in Odoo.",
+            &format!("No sales order with that number in {}.", erp.name()),
         ),
         Ok(read::Found::TooLarge) => reason(
             StatusCode::UNPROCESSABLE_ENTITY,
             "order_too_large",
-            "This order has too many lines to prepare here. Use Odoo.",
+            &format!(
+                "This order has too many lines to prepare here. Use {}.",
+                erp.name()
+            ),
         ),
         Err(ReadError::Provider(e)) => {
             snapshot::finish(db, ws, run, 0, 0, End::Failed(e.class)).await?;
-            return Err(erp_error(&e));
+            return Err(erp_error(erp.name(), &e));
         }
         Err(ReadError::Db(e)) => return Err(e.into()),
     };
@@ -131,24 +173,30 @@ pub async fn store_plan(
     user: Uuid,
 ) -> Result<Uuid, AppError> {
     let conn = pair.source_connection_id;
-    let order_ref = repo::odoo_ref(conn, "sale.order", &read.order_id.to_string());
+    let order_ref = if read.netsuite {
+        format!("netsuite:{conn}:salesOrder:{}", read.order_id)
+    } else {
+        repo::odoo_ref(conn, "sale.order", &read.order_id)
+    };
     if let Some((_, status)) = repo::open_status(&mut *tx, ws, pair.id, &order_ref).await?
         && status != "proposed"
     {
         return Err(in_progress());
     }
     repo::supersede_proposed(tx, ws, pair.id, &order_ref).await?;
-    repo::build(tx, ws, pair.id, conn, read.run, user)
-        .await
-        .map_err(|e| {
-            // A concurrent check won the one-open index.
-            if e.as_database_error().and_then(|d| d.constraint()) == Some("dispatch_plans_one_open")
-            {
-                in_progress()
-            } else {
-                AppError::Database(e)
-            }
-        })
+    let built = if read.netsuite {
+        repo::build_netsuite(tx, ws, pair.id, conn, read.run, user).await
+    } else {
+        repo::build(tx, ws, pair.id, conn, read.run, user).await
+    };
+    built.map_err(|e| {
+        // A concurrent check won the one-open index.
+        if e.as_database_error().and_then(|d| d.constraint()) == Some("dispatch_plans_one_open") {
+            in_progress()
+        } else {
+            AppError::Database(e)
+        }
+    })
 }
 
 /// Submit `option` for plan `id` in `tx`: `wait` closes the plan; `ship_all` / `split` create the
@@ -172,7 +220,10 @@ pub async fn submit(
         return Err(reason(
             StatusCode::UNPROCESSABLE_ENTITY,
             "dispatch_blocked",
-            "This order cannot be prepared here. Open it in Odoo.",
+            &format!(
+                "This order cannot be prepared here. Open it in {}.",
+                erp_of(&plan.order_ref)
+            ),
         ));
     }
     if !plan.options.iter().any(|o| o == option) {
@@ -185,6 +236,14 @@ pub async fn submit(
     if option == "wait" {
         repo::wait(tx, ws, id, user).await?;
         return Ok(());
+    }
+    // Q5: a NetSuite fulfillment may also invoice (R2-N7); no write before L18 proves it.
+    if erp_of(&plan.order_ref) == "NetSuite" {
+        return Err(reason(
+            StatusCode::UNPROCESSABLE_ENTITY,
+            "gate_not_passed",
+            "Preparing NetSuite orders is not verified yet.",
+        ));
     }
     let approve = "integration.approve";
     if !crate::modules::approvals::requests::eligible_approver_exists(tx, ws, approve, Some(user))

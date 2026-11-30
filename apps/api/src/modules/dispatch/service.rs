@@ -1,4 +1,4 @@
-//! Dispatch rules at the edge: pair lookup, Odoo client, idempotent check and submit. The
+//! Dispatch rules at the edge: pair lookup, ERP client, idempotent check and submit. The
 //! workflow itself lives in `workflows::wf08_dispatch`.
 
 use serde_json::json;
@@ -18,8 +18,9 @@ use crate::{
     },
     idempotency::{self, Actor, Answer, Key},
     integrations::{
+        capability::{ErrorClass, ProviderError},
         connections,
-        providers::{SourceClient, odoo},
+        providers::{SinkClient, SourceClient},
     },
     modules::scheduled_reports::repo::zone,
     workflows::{
@@ -38,20 +39,16 @@ fn parse(id: &str) -> Result<Uuid, AppError> {
     Uuid::parse_str(id.trim()).map_err(|_| AppError::NotFound)
 }
 
-async fn client(state: &AppState, ws: Uuid, conn: Uuid) -> Result<odoo::Client, AppError> {
-    let row = connections::load(&state.db, ws, conn).await?;
-    match SourceClient::for_connection(&connections::service::ctx(state), &row) {
-        Ok(SourceClient::Odoo(c)) => Ok(c),
-        Ok(_) => Err(wf08::erp_error(
-            &crate::integrations::capability::ProviderError {
-                class: crate::integrations::capability::ErrorClass::Validation,
-                detail: "this connection is not a live Odoo connection.".into(),
-                code: None,
-                http_status: None,
-            },
-        )),
-        Err(e) => Err(wf08::erp_error(&e)),
-    }
+fn not_live(erp: &str) -> AppError {
+    wf08::erp_error(
+        erp,
+        &ProviderError {
+            class: ErrorClass::Validation,
+            detail: format!("this connection is not a live {erp} connection."),
+            code: None,
+            http_status: None,
+        },
+    )
 }
 
 /// Plan resource; `detail` adds lines and Odoo steps.
@@ -179,8 +176,25 @@ pub async fn check(
     if !pair.active {
         return Err(wf08::pair_not_active());
     }
-    let c = client(state, ws, pair.source_connection_id).await?;
-    let read = wf08::read_order(&state.db, ws, &pair, &c, &input.order, &LIMITS).await?;
+    let row = connections::load(&state.db, ws, pair.source_connection_id).await?;
+    let cc = connections::service::ctx(state);
+    let (source, sink);
+    let erp = if row.provider == "netsuite" {
+        sink =
+            SinkClient::for_connection(&cc, &row).map_err(|e| wf08::erp_error("NetSuite", &e))?;
+        match &sink {
+            SinkClient::NetSuite(c) => wf08::Erp::NetSuite(c),
+            _ => return Err(not_live("NetSuite")),
+        }
+    } else {
+        source =
+            SourceClient::for_connection(&cc, &row).map_err(|e| wf08::erp_error("Odoo", &e))?;
+        match &source {
+            SourceClient::Odoo(c) => wf08::Erp::Odoo(c),
+            _ => return Err(not_live("Odoo")),
+        }
+    };
+    let read = wf08::read_order(&state.db, ws, &pair, erp, &input.order, &LIMITS).await?;
     let id = wf08::store_plan(&mut tx, ws, &pair, read, access.user_id).await?;
     let a = answer(&mut tx, ws, id, 201).await?;
     idempotency::finish(&mut tx, ws, key.as_ref(), &a).await?;

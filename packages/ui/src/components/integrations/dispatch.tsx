@@ -76,6 +76,11 @@ function useWhen(locale: string, tz: string) {
       : "–"
 }
 
+/** The ERP a plan was read from: its `order_ref` starts with the provider. */
+function erp(p: { order_ref: string }) {
+  return p.order_ref.startsWith("netsuite:") ? "NetSuite" : "Odoo"
+}
+
 /** "80 ordered · 56 available now · 24 due 3 Dec" for one plan. */
 function headline(
   t: Translate,
@@ -457,14 +462,14 @@ export function DispatchScreen({
                 {headline(t, d, when)}
               </p>
               <p className="text-sm text-muted-foreground">
-                {t("asOf", { when: when(d.as_of, true) })}
+                {t("asOf", { erp: erp(d), when: when(d.as_of, true) })}
                 {d.promised_at
                   ? ` · ${t("promised", { date: when(d.promised_at) })}`
                   : ""}
               </p>
             </header>
             {d.blocked_reasons.length ? (
-              <Notice variant="warning" title={t("blocked")}>
+              <Notice variant="warning" title={t("blocked", { erp: erp(d) })}>
                 <ul className="list-disc pl-5">
                   {d.blocked_reasons.map((r) => (
                     <li key={r}>{word(t, "reason", r)}</li>
@@ -533,7 +538,7 @@ export function DispatchScreen({
                 ))}
                 {d.options.some((o) => o !== "wait") ? (
                   <p className="text-sm text-muted-foreground">
-                    {t("approvalNote")}
+                    {t("approvalNote", { erp: erp(d) })}
                   </p>
                 ) : null}
               </div>

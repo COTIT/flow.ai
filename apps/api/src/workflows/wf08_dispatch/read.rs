@@ -1,5 +1,6 @@
-//! WF-08 Odoo read into the snapshot (X1/X2): one sale order, its open deliveries, their moves and
-//! the products' free stock in the order's warehouse. `search_read` / `read` only (R4-D1, R4-D2).
+//! WF-08 read into the snapshot (X1/X2). Odoo: one sale order, its open deliveries, their moves
+//! and the products' free stock in the order's warehouse; `search_read` / `read` only (R4-D1,
+//! R4-D2). NetSuite: one sales order with its lines (R2-N7, R4-N1); GET only.
 
 use chrono::Utc;
 use serde_json::{Value, json};
@@ -8,13 +9,19 @@ use uuid::Uuid;
 
 use crate::{
     integrations::{
-        capability::ProviderError,
-        providers::odoo,
+        capability::{ErrorClass, ProviderError},
+        fetch::encode,
+        providers::{
+            netsuite::{self, RECORD_PATH},
+            odoo,
+        },
         snapshot::{self, NewRecord},
     },
     workflows::wf05_report::{
         Limits,
-        read::{ReadError, Tally, dec, m2o, odoo_rows, odoo_ts, text, unreadable},
+        read::{
+            ReadError, Tally, dec, id_text, m2o, ns_date, odoo_rows, odoo_ts, text, unreadable,
+        },
     },
 };
 
@@ -54,8 +61,8 @@ pub enum Found {
     NoOrder,
     /// More delivery moves than [`MOVE_CAP`].
     TooLarge,
-    /// Stored; `order_id` is the Odoo id.
-    Order { order_id: i64, tally: Tally },
+    /// Stored; `order_id` is the ERP's id.
+    Order { order_id: String, tally: Tally },
 }
 
 fn rec(kind: &'static str, row: &Value) -> Result<NewRecord, ProviderError> {
@@ -185,7 +192,93 @@ pub async fn order(
     }
     tally.rows = i32::try_from(records.len()).unwrap_or(i32::MAX);
     snapshot::insert_records(db, ws, run, Utc::now(), &records).await?;
-    Ok(Found::Order { order_id, tally })
+    Ok(Found::Order {
+        order_id: order_id.to_string(),
+        tally,
+    })
+}
+
+/// NetSuite: the sales order whose `tranId` is `name`, with its lines (`expandSubResources`).
+/// Lines are stored as `delivery_move` (the open quantity to deliver), parent = the order id.
+pub async fn netsuite_order(
+    db: &PgPool,
+    ws: Uuid,
+    run: Uuid,
+    c: &netsuite::Client,
+    name: &str,
+) -> Result<Found, ReadError> {
+    let mut tally = Tally {
+        pages: 1,
+        ..Tally::default()
+    };
+    let q = encode(&format!("tranId IS \"{}\"", name.replace('"', "")));
+    let found = c
+        .get_json(&format!("{RECORD_PATH}/salesOrder?q={q}"))
+        .await?;
+    let ids: Vec<String> = found["items"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|i| id_text(&i["id"]))
+        .collect();
+    let [id] = ids.as_slice() else {
+        return Ok(Found::NoOrder);
+    };
+    tally.pages += 1;
+    let path = format!(
+        "{RECORD_PATH}/salesOrder/{}?expandSubResources=true",
+        encode(id)
+    );
+    let so = match c.get_json(&path).await {
+        Ok(b) => b,
+        Err(e) if e.class == ErrorClass::NotFound => return Ok(Found::NoOrder),
+        Err(e) => return Err(ReadError::Provider(e)),
+    };
+    let lines = so["item"]["items"].as_array().cloned().unwrap_or_default();
+    if lines.len() > MOVE_CAP {
+        return Ok(Found::TooLarge);
+    }
+    let mut records = Vec::with_capacity(1 + lines.len());
+    let mut head = rec_ns("sales_order", id.clone(), &so);
+    head.raw = json!({"tranId": so["tranId"], "shipDate": so["shipDate"], "status": so["status"]});
+    // shortcut: the ship date as midnight UTC; use the workspace zone if it ever shows a day off.
+    head.event_at = ns_date(&so["shipDate"])
+        .and_then(|d| d.and_hms_opt(0, 0, 0))
+        .map(|t| t.and_utc());
+    records.push(head);
+    for (i, l) in lines.iter().enumerate() {
+        let no = id_text(&l["line"]).unwrap_or_else(|| (i + 1).to_string());
+        let mut r = rec_ns("delivery_move", no, l);
+        r.parent_ext_id = Some(id.clone());
+        r.item_ref = l["item"].get("id").and_then(id_text);
+        r.qty = dec(&l["quantity"]);
+        records.push(r);
+    }
+    tally.rows = i32::try_from(records.len()).unwrap_or(i32::MAX);
+    snapshot::insert_records(db, ws, run, Utc::now(), &records).await?;
+    Ok(Found::Order {
+        order_id: id.clone(),
+        tally,
+    })
+}
+
+fn rec_ns(kind: &'static str, ext_id: String, row: &Value) -> NewRecord {
+    NewRecord {
+        kind,
+        ext_id,
+        parent_ext_id: None,
+        item_ref: None,
+        uom_ref: None,
+        location_ref: None,
+        currency_ref: None,
+        qty: None,
+        amount: None,
+        doc_date: None,
+        event_at: None,
+        state: None,
+        source_modified_at: None,
+        raw: row.clone(),
+    }
 }
 
 /// Verify read after a write: picking `picking` (or its open backorders when `backorders`) and the

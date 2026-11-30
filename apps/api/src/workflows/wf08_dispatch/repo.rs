@@ -139,6 +139,13 @@ pub async fn build(
     )
     .execute(&mut *tx)
     .await?;
+    set_options(tx, ws, plan).await?;
+    Ok(plan)
+}
+
+/// Options from the stored lines: none when blocked, `ship_all` when nothing is short, else
+/// `split` (when something can go now) and `wait`.
+async fn set_options(tx: &mut PgConnection, ws: Uuid, plan: Uuid) -> Result<(), sqlx::Error> {
     sqlx::query!(
         "UPDATE dispatch_plans d SET options = CASE
              WHEN cardinality(d.blocked_reasons) > 0 THEN '{}'::text[]
@@ -154,6 +161,75 @@ pub async fn build(
     )
     .execute(&mut *tx)
     .await?;
+    Ok(())
+}
+
+/// NetSuite plan from read run `run` (D9, R4-N1): per open line (not closed), open = `quantity`
+/// − `quantityFulfilled`; what can go now is the committed quantity, the rest is backordered.
+/// Uncommitted available stock is not taken: committing through REST is UNVERIFIED (L18 #1).
+/// No status block: the meanings of the SO status letters are not documented (R2-N7).
+pub async fn build_netsuite(
+    tx: &mut PgConnection,
+    ws: Uuid,
+    pair: Uuid,
+    conn: Uuid,
+    run: Uuid,
+    user: Uuid,
+) -> Result<Uuid, sqlx::Error> {
+    let prefix = format!("netsuite:{conn}:");
+    let plan = sqlx::query_scalar!(
+        r#"WITH so AS (
+               SELECT ext_id, raw->>'tranId' AS name, event_at FROM ext_records
+               WHERE workspace_id = $1 AND read_run_id = $2 AND kind = 'sales_order' LIMIT 1),
+           ln AS (
+               SELECT (raw->>'quantity')::numeric - coalesce((raw->>'quantityFulfilled')::numeric, 0) AS open,
+                      coalesce((raw->>'quantityPicked')::numeric, 0) AS picked
+               FROM ext_records
+               WHERE workspace_id = $1 AND read_run_id = $2 AND kind = 'delivery_move'
+                 AND NOT coalesce((raw->>'isClosed')::boolean, false))
+           INSERT INTO dispatch_plans (workspace_id, pair_id, order_ref, order_name, read_run_id,
+               promised_at, blocked_reasons, requested_by)
+           SELECT $1, $3, $4 || 'salesOrder:' || so.ext_id, coalesce(so.name, so.ext_id), $2,
+                  so.event_at,
+                  array_remove(ARRAY[
+                      CASE WHEN NOT EXISTS (SELECT 1 FROM ln WHERE open > 0) THEN 'no_open_delivery' END,
+                      CASE WHEN EXISTS (SELECT 1 FROM ln WHERE open > 0 AND picked > 0)
+                           THEN 'picked_lines' END
+                  ], NULL),
+                  $5
+           FROM so
+           RETURNING id"#,
+        ws,
+        run,
+        pair,
+        prefix,
+        user,
+    )
+    .fetch_one(&mut *tx)
+    .await?;
+    sqlx::query!(
+        "INSERT INTO dispatch_plan_lines (workspace_id, plan_id, move_ref, product_ref,
+             product_label, uom_label, open_qty, reserved_qty, free_now_qty, ship_now_qty,
+             backorder_qty, record_ids)
+         SELECT $1, $3, $4 || 'salesOrder:' || l.parent_ext_id || ':line:' || l.ext_id,
+                $4 || 'item:' || coalesce(l.item_ref, '?'),
+                coalesce(l.label, 'Item ' || l.item_ref, 'Item'), 'Units', l.open, l.taken, 0,
+                l.taken, l.open - l.taken, ARRAY[l.id]
+         FROM (SELECT r.id, r.ext_id, r.parent_ext_id, r.item_ref, r.raw->'item'->>'refName' AS label,
+                      o.open, least(o.open, greatest(coalesce((r.raw->>'quantityCommitted')::numeric, 0), 0)) AS taken
+               FROM ext_records r,
+                    LATERAL (SELECT (r.raw->>'quantity')::numeric
+                                    - coalesce((r.raw->>'quantityFulfilled')::numeric, 0) AS open) o
+               WHERE r.workspace_id = $1 AND r.read_run_id = $2 AND r.kind = 'delivery_move'
+                 AND NOT coalesce((r.raw->>'isClosed')::boolean, false) AND o.open > 0) l",
+        ws,
+        run,
+        plan,
+        prefix,
+    )
+    .execute(&mut *tx)
+    .await?;
+    set_options(tx, ws, plan).await?;
     Ok(plan)
 }
 
@@ -251,6 +327,7 @@ pub async fn lines(
 /// Plan fields the submit rules need, locked FOR UPDATE.
 pub struct Lock {
     pub status: String,
+    pub order_ref: String,
     pub options: Vec<String>,
     pub blocked: bool,
 }
@@ -259,7 +336,7 @@ pub struct Lock {
 pub async fn lock(tx: &mut PgConnection, ws: Uuid, id: Uuid) -> Result<Option<Lock>, sqlx::Error> {
     sqlx::query_as!(
         Lock,
-        r#"SELECT status, options, cardinality(blocked_reasons) > 0 AS "blocked!"
+        r#"SELECT status, order_ref, options, cardinality(blocked_reasons) > 0 AS "blocked!"
            FROM dispatch_plans WHERE workspace_id = $1 AND id = $2 FOR UPDATE"#,
         ws,
         id
