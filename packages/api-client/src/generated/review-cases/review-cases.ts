@@ -157,6 +157,105 @@ export function useReviewCasesList<TData = Awaited<ReturnType<typeof reviewCases
 
 
 /**
+ * @summary Get one review case
+ */
+export const reviewCasesGet = (
+    workspace: string,
+    _case: string,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeReviewCase>(
+      {url: `/workspace/${workspace}/review-cases/${_case}`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getReviewCasesGetQueryKey = (workspace: string,
+    _case: string,) => {
+    return [
+    `/workspace/${workspace}/review-cases/${_case}`
+    ] as const;
+    }
+
+
+export const getReviewCasesGetQueryOptions = <TData = Awaited<ReturnType<typeof reviewCasesGet>>, TError = ErrorType<MessageBody>>(workspace: string,
+    _case: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reviewCasesGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getReviewCasesGetQueryKey(workspace,_case);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof reviewCasesGet>>> = ({ signal }) => reviewCasesGet(workspace,_case, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspace !== null && workspace !== undefined && _case !== null && _case !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof reviewCasesGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type ReviewCasesGetQueryResult = NonNullable<Awaited<ReturnType<typeof reviewCasesGet>>>
+export type ReviewCasesGetQueryError = ErrorType<MessageBody>
+
+
+export function useReviewCasesGet<TData = Awaited<ReturnType<typeof reviewCasesGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    _case: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof reviewCasesGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof reviewCasesGet>>,
+          TError,
+          Awaited<ReturnType<typeof reviewCasesGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useReviewCasesGet<TData = Awaited<ReturnType<typeof reviewCasesGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    _case: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reviewCasesGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof reviewCasesGet>>,
+          TError,
+          Awaited<ReturnType<typeof reviewCasesGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useReviewCasesGet<TData = Awaited<ReturnType<typeof reviewCasesGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    _case: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reviewCasesGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get one review case
+ */
+
+export function useReviewCasesGet<TData = Awaited<ReturnType<typeof reviewCasesGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    _case: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof reviewCasesGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getReviewCasesGetQueryOptions(workspace,_case,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
  * Refused with `snapshot_stale` when the source record changed after the check the person saw, or cannot be read now.
  * @summary Accept a variance or request a correction
  */

@@ -12,6 +12,7 @@ pub fn private() -> OpenApiRouter<AppState> {
         .routes(routes!(handlers::get))
         .routes(routes!(handlers::rerun))
         .routes(routes!(handlers::cases))
+        .routes(routes!(handlers::case_one))
         .routes(routes!(handlers::decide))
         .routes(routes!(handlers::tolerances, handlers::save_tolerances))
 }

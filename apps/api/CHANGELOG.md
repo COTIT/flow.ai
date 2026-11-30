@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Integration checks by voice in Flow: review cases and incidents gain `title` (what the item is about in words: PO name · product, scope · item, the order's name or the connection's label; read-time SQL, no migration); new route `review_cases_get` (`GET …/review-cases/{case}`, `integration.view`, 404 unknown/malformed/foreign). `snapshot_seen`, `reason` and `note` describe themselves in OpenAPI for the voice catalog.
+
 - Credit notes: the refund cap per line (`excl + line VAT`) is summed in SQL (`pricing::repo::line_incl` over `price_lines`), no longer in Rust. Same values; out of range stays 422. No migration.
 - Zoho Inventory provider, ZW1 (migration `20261130140000_zoho_provider`, contracts §12, `docs/api/integrations.md`):
   - provider `zoho_inventory`: config `data_centre` (`com`, `eu`, `in`, `com.au`, `ca`), `organization_id`, `client_id`, `daily_call_budget` (default 500); one sealed secret `oauth_refresh` (client secret + refresh token as JSON); changing the data centre needs the secret again;

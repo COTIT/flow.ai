@@ -247,6 +247,8 @@ pub struct IncidentRow {
     pub diagnosis: Option<Value>,
     pub verified_at: Option<DateTime<Utc>>,
     pub resolution_kind: Option<String>,
+    /// What the incident is about in words: the order's name or the connection's label.
+    pub title: Option<String>,
     /// Requester of the linked request (direct or through the execution).
     pub requester_user_id: Option<Uuid>,
     pub total: i64,
@@ -268,10 +270,13 @@ pub async fn incidents(
         r#"SELECT i.id, i.kind, i.subject_ref, i.status, i.pair_id, i.approval_request_id,
                   i.execution_id, i.detail, i.note, i.resolved_by, i.created_at,
                   i.category, i.diagnosis, i.verified_at, i.resolution_kind,
+                  coalesce(r.snapshot->'source'->>'name', c.label) AS title,
                   r.requester_user_id AS "requester_user_id?", count(*) OVER () AS "total!"
            FROM workflow_incidents i
            LEFT JOIN workflow_executions e ON e.id = i.execution_id
            LEFT JOIN approval_requests r ON r.id = coalesce(i.approval_request_id, e.approval_request_id)
+           LEFT JOIN integration_connections c ON c.workspace_id = i.workspace_id
+                AND i.subject_ref = 'connection:' || c.id
            WHERE i.workspace_id = $1
              AND ($2::uuid IS NULL OR i.id = $2)
              AND ($3::text IS NULL OR i.status = $3)

@@ -67,6 +67,8 @@ export type ReviewCaseView = {
   }[]
   created_at: string
   updated_at: string
+  /** What the case is about in words (PO · product, or place · item). */
+  title: string | null
 }
 
 export type Translate = {
