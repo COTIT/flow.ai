@@ -134,8 +134,8 @@ A 127.0.0.1 axum server like `wf01_purchase/fake_netsuite.rs`, serving `/oauth/v
 | Wave | Migration | Change |
 |---|---|---|
 | ZW1 | `<ts>_zoho_provider` | `integration_connections.provider` CHECK += `'zoho_inventory'`; `integration_secrets.name` CHECK += `'oauth_refresh'`. Down: restores the old CHECKs, so it fails while Zoho rows exist (deletes nothing) |
-| ZW3 | `<ts>_zoho_wf02` | `ext_records` += `doc_ext_id text NULL CHECK (char_length BETWEEN 1 AND 100)` (the document a line belongs to: bill id for a bill line); pairs: `target_connection_id` nullable only for single-ERP workflows (D-Z1): `CHECK (target_connection_id IS NOT NULL OR workflow_key IN ('wf02_match','wf05_report'))`, unique key rebuilt `NULLS NOT DISTINCT`; WF-02 `triad_owner` accepts `zoho_inventory` (Rust validation, no CHECK) |
-| ZW4 | `<ts>_zoho_wf05` | `report_definitions.template_key` / `report_runs.template_key` CHECK += `'shipped_not_invoiced'`; `ext_records.kind` CHECK += `'sales_order_line'` |
+| ZW3 | `20261130170000_zoho_wf02` | As built (contracts §12.8, D-Z1/D-Z3 mechanism changed): `integration_pairs_distinct` allows source = target for `wf02_match`/`wf05_report` (single-system pair, target = source, no nullable column); no `doc_ext_id` (Zoho bill lines carry their bill's status and currency); WF-02 `triad_owner` accepts `zoho_inventory` (Rust validation) |
+| ZW4 | `20261130180000_zoho_wf05` | `report_definitions.template_key` / `report_runs.template_key` CHECK += `'shipped_not_invoiced'`; `ext_records.kind` CHECK += `'sales_order_line'` |
 
 ---
 
@@ -149,7 +149,7 @@ A 127.0.0.1 axum server like `wf01_purchase/fake_netsuite.rs`, serving `/oauth/v
 
 ### 8.2 WF-05 `shipped_not_invoiced` (ZW4)
 - One connection, no join rule. Read: `GET /salesorders` (paged) then `GET /salesorders/{id}` for orders not `void`/`draft` (list has no date filter: Z-L7), within the call budget; `sales_order` + `sales_order_line` records (`qty` = `quantity`, raw keeps `quantity_shipped`, `quantity_invoiced`, `rate`).
-- Rows and totals in SQL: `open_qty = quantity_shipped − quantity_invoiced > 0`; `amount = open_qty × rate` rounded to the org `price_precision`, per currency; date range on SO `date` in the workspace time zone. Verzo tool: existing `reports_cross_runs_create` with the new template key (operation-policy unchanged except the enum).
+- Rows and totals in SQL: `open_qty = quantity_shipped − quantity_invoiced > 0`; `amount = open_qty × rate` rounded to the sales order's own `price_precision` (SO GET-one carries it, ZI/salesorders example), per currency; date range on SO `date` in the workspace time zone. Verzo tool: existing `reports_cross_runs_create` with the new template key (operation-policy unchanged except the enum).
 
 ### 8.3 WF-04 stock (ZW5, after the sibling's WF-04 merges)
 - `GET /items` (paged, `last_modified_time` filter after the first full read) for changed ids, then `GET /itemdetails` for their `locations[]` (the list schema has none, facts §17). One per-location record per item and location. Exact WF-04 kind, key and compare rules come from WF-04's merged contracts §11.8; this plan adds nothing to them.
@@ -252,3 +252,115 @@ A 127.0.0.1 axum server like `wf01_purchase/fake_netsuite.rs`, serving `/oauth/v
 | **Live-Z2** | Z-L4, Z-L5, Z-L6, Z-L7, Z-L12, Z-L13 against the test org with sample data; facts update | ZW3–ZW5 | parent |
 
 Heavy jobs (cargo, next build, Playwright) go through `~/.genesy/heavy.sh` with the shared `CARGO_TARGET_DIR`; children run only their own tests + fmt/clippy/sqlx; the parent runs the full gate on the merged tip.
+
+---
+
+## 14. Addendum (2026-11-30, user instruction): remaining workflows from the public docs
+
+**Rule from the user (2026-11-30):** Zoho work does not wait for a Zoho account or sandbox. Every wave below is built from the public API pages against the doc-copied fake (`providers/zoho/fake.rs`), with every unstated behaviour a live gate (Z-L*). No "integrated with Zoho" claim until its gates pass. Migrations start at `20261201000000` (the ERPNext child owns `20261130190000`–`20261130220000`). **Status: proposed, waiting for parent approval.**
+
+Facts cited as `F§n` = `facts/zoho-inventory.md` section n; `ZI/<module>` = `https://www.zoho.com/inventory/api/v1/<module>/` (pages downloaded 2026-11-30 to `~/.verzo/research/zoho/`).
+
+### 14.1 ZW5: WF-04 stock per location (after the WF-04 child merges)
+
+| Need | Zoho call / field | Source | Verdict |
+|---|---|---|---|
+| Items changed since last read | `GET /items?last_modified_time=<yyyy-MM-ddTHH:mm:ssZ>` (on/after), `page`/`per_page` | F§9, ZI/items | VERIFIED (param); live format Z-L7 |
+| Per-location stock | `GET /itemdetails?item_ids=…` or `GET /items/{id}`: `locations[]` with `location_id`, `location_stock_on_hand`, `location_available_stock`, `location_actual_available_stock` (all typed **string**, example `""`) | F§9, F§17 (YML: the list response has no `locations`) | PARTIAL: units and `""` meaning are Z-L12 |
+| Location list (scope mapping) | `GET /locations` (scope `ZohoInventory.settings.READ`) | F§10 | VERIFIED |
+| Item-level totals | `stock_on_hand`, `available_stock` (string in the table, number in the example) | F§9 | DOC CONFLICT; the parser takes both (Z-L4) |
+
+- **How:** a Zoho reader writes the X1 kind WF-04 uses for per-location stock (name from WF-04's merged contracts §11.8), `location_ref` = `location_id`, `qty` = exact decimal of `location_stock_on_hand`; `""` → NULL and the comparison says "unknown", never 0.
+- **Capability:** `stock_on_hand.read` joins `ZOHO_CAPABILITIES` (probe: `GET /items?per_page=1`).
+- **Budget:** `GET /itemdetails` batches ids; the batch limit is **UNVERIFIED** (new gate Z-L17: limit, and whether it returns `locations[]` as its schema says).
+
+### 14.2 ZW6: WF-06 replenishment proposals
+
+| Need | Zoho call / field | Source | Verdict |
+|---|---|---|---|
+| Reorder point per item | item `reorder_level` (double); `filter_by=Status.Lowstock` on `GET /items` | F§9, ZI/items | VERIFIED (field, filter); what "Lowstock" compares (total or per location) is **UNVERIFIED** |
+| Per-location rules | `GET /items/{item_id}/locations/replenishments` → `replenishment_configuration_id`, `location_id`, `status` (`active`/`paused`), `type` (`auto`/`manual`), `order_type` (`purchase_order`/`transfer_order`), `reorder_level`, `max_stock_level`, `order_multiple`, `min_order_quantity`, `max_order_quantity`, `preferred_vendor_id`, `preferred_location_id` | ZI/replenishment (Attribute list) | VERIFIED (fields) |
+| Zoho's own suggestions | `GET /replenishments/tasks` (`filter_by` `Status.All/Pending/Replenished/Completed/Dismissed`, `location_ids`, `vendor_ids`; scope `items.READ`); `GET /replenishments/tasks/{task_id}`; `GET /replenishments/orders?replenishment_configuration_id=&order_type=` | ZI/replenishment | VERIFIED (operations); task body fields and plan gating are Z-L18 |
+| Write: create the purchase | `POST /purchaseorders` (required `vendor_id`, `line_items[]`; `purchaseorder_number` with `ignore_auto_number_generation=true`), or Zoho's own `POST /replenishments/{id}/tasks/generate` | F§6a, ZI/replenishment | VERIFIED (contract); duplicate behaviour Z-L14 |
+
+- **How (default D-Z12):** Verzo proposals from Zoho rules + per-location stock (ZW5), computed in SQL like WF-06 (`max_stock_level − on_hand`, rounded up to `order_multiple`, clamped to the min/max order quantity, all `numeric`). Approval in Flow; execution writes **one draft PO** in Zoho (`purchaseorder_number` = `vz-<32hex>` correlation, `ignore_auto_number_generation=true`, `reference_number` = proposal id), at most once through the existing attempt row; never `status/issued`, never approve.
+- **Re-find before retry:** no documented PO list filter by number (F§6a) → a list scan within budget until Z-L14 shows a filter; an ambiguous result goes to reconciliation, as WF-01.
+- **Gates:** Z-L14, Z-L18, Z-L19 (draft PO create: required fields under a real org's settings, tax defaults).
+- **Migration** `20261201000000_zoho_wf06` only if WF-06's merged refs/CHECKs are Odoo-shaped.
+
+### 14.3 ZW7: WF-01 with Zoho
+
+| Role | Zoho calls | Source | Verdict |
+|---|---|---|---|
+| **Target** (Flow-approved request → Zoho PO) | `POST /purchaseorders?ignore_auto_number_generation=true` with `purchaseorder_number` = correlation id, `vendor_id`, `line_items[{item_id, quantity, rate, location_id?}]`, `reference_number`; read back `GET /purchaseorders/{id}`; find-by-external-id = list scan (no filter documented) | F§6a, F§6b | PARTIAL: Z-L14, Z-L19 |
+| **Source** (Zoho draft PO → Flow approval) | `GET /purchaseorders` rows (`status` draft / pending_approval, `last_modified_time`), `GET /purchaseorders/{id}` | F§6, F§17 | PARTIAL: Z-L6, Z-L7 |
+| Native approval (Professional+) | `POST /purchaseorders/{id}/submit`, `…/approve`, `…/reject` (`reason` ≤ 500), `…/approve/final`; bulk `POST /purchaseorders/submit|approve?purchaseorder_ids=` (scope `purchaseorders.UPDATE`) | F§6a | VERIFIED (contract); behaviour and plan error Z-L11 |
+
+- **Default D-Z13:** Zoho as **WF-01 target first** (Odoo RFQ → Flow approval → Zoho PO), a `SinkClient::Zoho` variant behind the existing `PurchaseOrderSink` (`find_by_external_id`, `create`, `read`). Flow stays the approver; Zoho's native approval is not driven.
+- **Money:** `rate` sent as the snapshot's exact decimal; Zoho computes tax; read-back compares untaxed totals in SQL (WF-01 R3-§2b).
+- **Gates:** Z-L11, Z-L14, Z-L19, Z-L20 (create reply: node name, 201 vs 200), write-scope probe (`purchaseorders.CREATE`).
+- **Migration** `20261201010000_zoho_wf01` only if a provider CHECK appears (today `pairs::service::side` enforces providers in Rust).
+
+### 14.4 ZW8: WF-07 steps (SO → package → shipment → invoice)
+
+| Step (new library key) | Zoho call | Source | Writes | Verdict |
+|---|---|---|---|---|
+| `zoho_sales_order_created` (trigger) | `GET /salesorders` pages; rows carry `last_modified_time`, `status`, `quantity_shipped`, `quantity_invoiced` | F§11, F§17 | no | PARTIAL: Z-L7, Z-L13 |
+| `zoho_wait_shipped` (wait_until) | `GET /salesorders/{id}` → `packages[]` (`status`, `shipment_status`, `shipment_date`), line `quantity_shipped` | F§11 | no | PARTIAL: Z-L13 (shipped vs delivered) |
+| `zoho_create_package` (action) | `POST /packages?salesorder_id=` with `date`, `line_items[]` (line field names to confirm: Z-L21) | ZI/packages | yes | PARTIAL |
+| `zoho_create_shipment` (action) | `POST /shipmentorders?package_ids=&salesorder_id=` with `date`, `delivery_method`, `shipment_number`, `tracking_number`; `POST /shipmentorders/{id}/status/delivered` | F§11 | yes | VERIFIED (required fields); no list endpoint, re-find via the SO's `packages[]` |
+| `zoho_invoice_after_shipment` (action) | `POST /invoices` with `customer_id`, `line_items[{salesorder_item_id, …}]` (`salesorder_item_id` = SO `line_item_id`), `reference_number` = correlation | F§11, ZI/invoices | yes | PARTIAL: SO link Z-L23; re-find by `GET /invoices?reference_number=` (documented filter) |
+
+- **Default D-Z15:** read steps (trigger, wait) + `manual_handoff` first; then package, shipment, invoice one sub-wave each, each at most once with a re-find before retry.
+- **Gates:** Z-L13, Z-L21 (package line field, partial packing), Z-L22 (shipment reply, duplicate `shipment_number`), Z-L23 (invoice from SO lines links the SO and bumps `quantity_invoiced`).
+- **Migration** `20261201020000_zoho_wf07` only if WF-07's library/capability lists are CHECKs.
+
+### 14.4a ZW9: WF-08 order dispatch ("can this order ship today?")
+
+Sibling plan: `PLAN-WF08-DISPATCH.md` (branch `claude/dispatch-wf-b2f261`, Odoo first, waiting for approval). Zoho follows the same flow (check → options `ship_all`/`split`/`wait` → approval → execute → verify) with Zoho objects. `ZI/picklists` = `https://www.zoho.com/inventory/api/v1/picklists/`, read 2026-11-30 (Create section and response examples verbatim; Set Status and the page tail only as a summary, so those rows are PARTIAL).
+
+| Step | Zoho call / field | Source | Writes | Verdict |
+|---|---|---|---|---|
+| Look up the order | `GET /salesorders?salesorder_number=…`? **not documented** → `GET /salesorders` pages (list rows carry `salesorder_number`, `status`, `shipment_date`), then `GET /salesorders/{id}`: lines `line_item_id`, `item_id`, `quantity`, `quantity_packed`, `quantity_shipped`, `unit`, line `location_id`; header `shipment_date`, `location_id`, `packages[]` | F§11, ZI/salesorders | no | PARTIAL: number lookup costs list pages (Z-L24) |
+| Verify stock | `GET /items/{item_id}` (or `/itemdetails`) `locations[]` → `location_available_stock` / `location_actual_available_stock` for the SO line's `location_id`; open qty = `quantity − quantity_packed` (SQL) | F§9, ZI/items | no | PARTIAL: Z-L12, Z-L17; meaning of available vs actual available is Z-L25 |
+| Expected date of the short part | open POs for the item: `GET /items/{id}/…` "List purchase orders for an item" (operation listed in the nav; fields not read) → PO `delivery_date` | ZI/items nav | no | **UNVERIFIED** (Z-L26); default: no date, answer "no expected date in Zoho" |
+| Reserve | **No reservation / committed-stock call in the pages read** (items, salesorders, packages, picklists) | — | — | Not offered; `reserve` step is `not_needed` for Zoho |
+| Pick list for the part that ships now | `POST /picklists` (scope `picklists.CREATE`): required `location_id`, `line_items[]` (flat mode: `salesorder_id`, `so_line_item_id`, `quantity_to_be_picked`); optional `picklist_number` + `ignore_auto_number_generation=true` (correlation `vz-<32hex>`), `notes`, `date`. Reply node `picklist` (`picklist_id`, `picklist_number`, `status` `inprogress`, line `quantity_to_be_picked`, `so_quantity_ordered`, `available_stock_for_picking`) | ZI/picklists (verbatim) | yes | PARTIAL: whether `quantity_to_be_picked` < open qty is allowed is not stated (the example picks 5 of 10) → Z-L27 |
+| Re-find before retry | `GET /picklists?picklist_number=<vz-…>` (documented filter) | ZI/picklists (verbatim) | no | VERIFIED (filter exists); exact-match semantics Z-L27 |
+| Backorder of the rest | Zoho keeps the unpicked quantity open on the SO line (`quantity − quantity_packed`); no separate backorder document in the pages read | ZI/salesorders | no | PARTIAL: Z-L27 checks the SO line after a partial picklist |
+| "Order status updated" | SO has no writable dispatch status (`status/confirmed`, `status/void`, `status/fulfilled` only; `fulfilled` means shipped to the customer). Note = picklist `notes` at create, or `POST /picklists/{id}/comments` | ZI/salesorders, ZI/picklists | yes (with the picklist) | PARTIAL; SO comments endpoint not read |
+| Verify | `GET /picklists/{id}` (`status`, line `quantity_to_be_picked`) + `GET /salesorders/{id}` (line `quantity_packed` unchanged until packing) compared in SQL | ZI/picklists (summary), ZI/salesorders | no | PARTIAL: Get example read only as summary |
+
+- **Default D-Z17:** Zoho dispatch = read + options + **one write: create one picklist** (flat mode, one location) for the `ship_now` quantities, correlation in `picklist_number`, at most once with the re-find above. No reserve step (no documented API), no package/shipment (that is WF-07 §14.4), never `status/fulfilled`.
+- **Default D-Z18:** an SO whose lines span more than one `location_id` is `blocked` `multi_location` ("prepare it in Zoho"), as WF-08 Q6 blocks multi-step routes.
+- **Default D-Z19:** a workspace with the Picklists feature off (Z-L27 shows the error) gets `blocked` `picklists_off`; `wait` still works.
+- **Gates:** Z-L12, Z-L17, Z-L24 (find SO by number: list cost or an undocumented `salesorder_number` filter), Z-L25 (available vs actual available stock), Z-L26 (PO expected date per item), Z-L27 (partial picklist allowed, re-find exact, SO line after picklist, feature-off error, Set Status values).
+- **Pair shape:** single-system Zoho pair as ZW3 (contracts §12.8, target = source). WF-08 plans a nullable target for `wf08_dispatch` instead (its Q2); the parent picks one shape before both merge (§14.5 D-Z20).
+- **Migration** `20261201110000_zoho_wf08` (after WF-08's `20261201100000`), only for `ext_records.kind` += `picklist` and the new blocked reasons if WF-08's lists are CHECKs.
+
+### 14.5 Open questions (recommended default first)
+
+| # | Question | Default | Alternative |
+|---|---|---|---|
+| D-Z11 | WF-04 stock source | `GET /itemdetails` batched over changed item ids | `GET /items/{id}` one by one |
+| D-Z12 | WF-06 with Zoho | Verzo proposals from Zoho rules + stock, Flow approval, one draft PO | Drive Zoho replenishment tasks (`tasks/generate`; plan gating unknown) |
+| D-Z13 | WF-01 role | Zoho as target first, Flow approves | Zoho native `submit/approve` as the approval step (Professional+) |
+| D-Z14 | Zoho as WF-01 source | After the target works and Z-L6/Z-L7 pass | Build now from draft-PO rows |
+| D-Z15 | WF-07 write steps | Read steps + handoff first, then one write step per sub-wave | All three writes in one wave |
+| D-Z16 | Duplicate check for Zoho writes | Correlation id in `purchaseorder_number` / `reference_number`, list scan within budget until a filter is proven | Write only after Z-L14 |
+| D-Z17 | WF-08 dispatch write in Zoho | One picklist for the ship-now quantities (correlation in `picklist_number`); no reserve, no package | Create a package directly (`POST /packages`), skipping picklists |
+| D-Z18 | SO lines in several locations | `blocked` `multi_location` | One picklist per location (several writes per approval) |
+| D-Z19 | Picklists feature off | `blocked` `picklists_off`; `wait` still answers | Fall back to a package |
+| D-Z20 | Single-system pair shape (ZW3 vs WF-08 Q2) | target = source (ZW3 shipped it; no sqlx type changes in WF-01/03/05) | nullable target for all single-system workflows (WF-08's plan); ZW3's CHECK becomes `target IS NULL OR …` |
+
+### 14.6 Waves (after ZW4; one child at a time; each waits for parent approval)
+
+| Wave | Scope | Depends on | Migration |
+|---|---|---|---|
+| ZW5 | WF-04 Zoho stock | WF-04 merged | none expected |
+| ZW6 | WF-06 Zoho proposals + draft PO write | ZW5, WF-06 merged | `20261201000000_zoho_wf06` if needed |
+| ZW7 | WF-01 Zoho target (`SinkClient::Zoho`) | ZW1 | `20261201010000_zoho_wf01` if needed |
+| ZW8 | WF-07 Zoho read steps, then write steps one per sub-wave | ZW4, WF-07 merged | `20261201020000_zoho_wf07` if needed |
+| ZW9 | WF-08 Zoho dispatch: read + options, then the picklist write | ZW5, WF-08 merged, D-Z20 decided | `20261201110000_zoho_wf08` if needed |
+
+New live gates Z-L17..Z-L27 go into `facts/zoho-inventory.md` when their wave starts.

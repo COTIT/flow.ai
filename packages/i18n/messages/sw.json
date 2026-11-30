@@ -199,7 +199,8 @@
     "provider": {
       "odoo": "Odoo",
       "netsuite": "NetSuite",
-      "unknown": "Mfumo mwingine"
+      "unknown": "Mfumo mwingine",
+      "zoho_inventory": "Zoho Inventory"
     },
     "card": {
       "approval": "Idhini",
@@ -313,7 +314,7 @@
       "noConnectionsText": "Ongeza muunganisho wa Odoo na wa NetSuite kuanza.",
       "pairs": "Mitiririko",
       "addPair": "Unganisha Odoo na NetSuite",
-      "source": "Muunganisho wa Odoo",
+      "source": "Muunganisho wa chanzo (Odoo au Zoho)",
       "target": "Muunganisho wa NetSuite",
       "noPairs": "Bado hakuna mitiririko",
       "noPairsText": "Unganisha muunganisho wa Odoo na muunganisho wa NetSuite.",
@@ -332,6 +333,7 @@
       "production": "Uzalishaji",
       "sandbox": "Sandbox (majaribio)",
       "workflow": "Mtiririko",
+      "zohoReports": "Ripoti ya Zoho iliyosafirishwa bila ankara",
       "workflows": {
         "wf01_purchase": "Idhini za ununuzi",
         "wf05_report": "Ripoti za Odoo na NetSuite",
@@ -347,7 +349,23 @@
       "toleranceQtyPct": "% inayoruhusiwa",
       "toleranceQtyAbs": "Kiasi kinachoruhusiwa",
       "toleranceAdd": "Ongeza sarafu",
-      "tolerancesSaved": "Uvumilivu umehifadhiwa"
+      "tolerancesSaved": "Uvumilivu umehifadhiwa",
+      "zohoHelp": "Katika Zoho API Console, unda Self Client yenye ruhusa za kusoma tu za Zoho Inventory. Bandika hapa client ID, client secret na refresh token. Verzo hutumia si zaidi ya bajeti ya kila siku ya miito ya Zoho API ya shirika lako. Siri hazionyeshwi tena.",
+      "dataCentre": "Kituo cha data cha Zoho",
+      "dataCentres": {
+        "us": "Marekani (.com)",
+        "eu": "Ulaya (.eu)",
+        "in": "India (.in)",
+        "au": "Australia (.com.au)",
+        "ca": "Kanada (.ca)"
+      },
+      "organizationId": "Kitambulisho cha shirika la Zoho",
+      "zohoClientId": "Kitambulisho cha Self Client",
+      "dailyBudget": "Bajeti ya kila siku ya miito ya API",
+      "clientSecret": "Client secret",
+      "refreshToken": "Refresh token",
+      "zohoSecret": "Client secret na refresh token",
+      "singleSystem": "Zoho Inventory ina oda, mapokezi na ankara, kwa hiyo mtiririko huu hauhitaji mfumo wa pili."
     },
     "mappings": {
       "title": "Ulinganisho",
@@ -436,6 +454,10 @@
     "saveForEmail": "Hifadhi kwa barua pepe",
     "saved": "Imehifadhiwa. Ongeza barua pepe ya tofauti za Odoo na NetSuite kwenye ripoti zilizopangwa ili uipokee.",
     "changedInWindow": "Inaonyesha maombi ya bei ya Odoo yaliyobadilishwa katika tarehe hizi, si yaliyoagizwa.",
+    "shippedHint": "Inaonyesha mistari ya oda za mauzo za Zoho za tarehe hizi iliyosafirishwa lakini bado haijatozwa ankara kikamilifu.",
+    "zohoAmounts": "Kiasi ni idadi iliyosafirishwa kutoa iliyotozwa ankara mara bei ya Zoho, kabla ya punguzo na kodi.",
+    "zohoContractOnly": "Imekaguliwa dhidi ya kiolesura cha Zoho Inventory kilichoandikwa, bado si dhidi ya mfumo wako halisi.",
+    "notInvoiced": "Bado haijatozwa ankara katika Zoho.",
     "runError": "Ripoti haikuweza kuanza",
     "loadError": "Hii haikuweza kupakiwa",
     "retry": "Jaribu tena",
@@ -471,6 +493,7 @@
     "templates": {
       "fulfilled_without_invoice": "Uwasilishaji bila ankara ya NetSuite",
       "rfq_vs_po": "Maombi ya bei ya Odoo dhidi ya oda za ununuzi za NetSuite",
+      "shipped_not_invoiced": "Mistari ya Zoho iliyosafirishwa bila ankara",
       "unknown": "Ripoti"
     },
     "category": {

@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE replenish_proposals SET status = 'superseded', blocked_reasons = '{}',\n             updated_at = now()\n         WHERE workspace_id = $1 AND pair_id = $2\n           AND status IN ('draft', 'blocked', 'pending_approval')\n           AND NOT (orderpoint_ref = ANY($3))\n         RETURNING approval_request_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "approval_request_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "replenish_proposals",
+            "name": "approval_request_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "TextArray"
+      ]
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "8bb961ec9e5d636954667be1f03b1e10bcea4b75d538b5891549407e8c2748b0"
+}

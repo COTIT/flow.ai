@@ -84,7 +84,7 @@ pub struct Loaded {
 }
 
 impl Loaded {
-    fn at(&self) -> EventRef {
+    pub(super) fn at(&self) -> EventRef {
         EventRef {
             execution_id: Some(self.id),
             ..EventRef::default()
@@ -134,6 +134,9 @@ pub async fn run(ctx: &Ctx, job: &Claimed) -> Result<Step, AppError> {
     let Some(e) = load(&ctx.db, j.ws, j.execution_id).await? else {
         return Ok(Step::Done);
     };
+    if super::is_office(&ctx.db, j.ws, e.conn).await? {
+        return super::office::execute(&ctx.db, &j).await;
+    }
     let c = odoo_client(ctx, j.ws, e.conn).await?;
     execute(&ctx.db, &j, c.as_ref().map_err(Clone::clone)).await
 }
@@ -149,7 +152,7 @@ pub async fn run_reconcile(ctx: &Ctx, job: &Claimed) -> Result<Step, AppError> {
 }
 
 /// Claim a queued row, or take over a running one whose owner lease is dead (P-2).
-async fn own(db: &PgPool, j: &Job) -> Result<bool, AppError> {
+pub(super) async fn own(db: &PgPool, j: &Job) -> Result<bool, AppError> {
     let mut tx = db.begin().await?;
     let how = if executions::claim(&mut *tx, j.ws, j.execution_id, j.token).await? {
         "claim"
@@ -386,7 +389,12 @@ async fn changed(
 }
 
 /// Pre-write: execution `cancelled`, proposal `superseded` (the next scan proposes fresh).
-async fn cancel(db: &PgPool, j: &Job, e: &Loaded, reason: &str) -> Result<Step, AppError> {
+pub(super) async fn cancel(
+    db: &PgPool,
+    j: &Job,
+    e: &Loaded,
+    reason: &str,
+) -> Result<Step, AppError> {
     let mut tx = db.begin().await?;
     let patch = Patch {
         reason: Some(reason.into()),
@@ -436,7 +444,7 @@ pub async fn set_proposal(
 }
 
 /// Fenced `running → blocked(reason)` before any write intent, with a `precheck_failed` event.
-async fn block(
+pub(super) async fn block(
     db: &PgPool,
     j: &Job,
     e: &Loaded,

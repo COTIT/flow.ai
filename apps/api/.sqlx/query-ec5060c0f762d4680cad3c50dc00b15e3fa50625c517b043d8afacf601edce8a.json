@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT DISTINCT po_ref FROM match_runs\n         WHERE workspace_id = $1 AND pair_id = $2 AND created_at > now() - interval '24 hours'",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "po_ref",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "match_runs",
+            "name": "po_ref"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "ec5060c0f762d4680cad3c50dc00b15e3fa50625c517b043d8afacf601edce8a"
+}

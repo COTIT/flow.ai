@@ -199,7 +199,8 @@
     "provider": {
       "odoo": "Odoo",
       "netsuite": "NetSuite",
-      "unknown": "Ander systeem"
+      "unknown": "Ander systeem",
+      "zoho_inventory": "Zoho Inventory"
     },
     "card": {
       "approval": "Goedkeuring",
@@ -313,7 +314,7 @@
       "noConnectionsText": "Voeg een Odoo- en een NetSuite-verbinding toe om te beginnen.",
       "pairs": "Workflows",
       "addPair": "Odoo met NetSuite verbinden",
-      "source": "Odoo-verbinding",
+      "source": "Bronkoppeling (Odoo of Zoho)",
       "target": "NetSuite-verbinding",
       "noPairs": "Nog geen workflows",
       "noPairsText": "Verbind een Odoo-verbinding met een NetSuite-verbinding.",
@@ -332,6 +333,7 @@
       "production": "Productie",
       "sandbox": "Sandbox (test)",
       "workflow": "Werkstroom",
+      "zohoReports": "Zoho-rapport verzonden niet gefactureerd",
       "workflows": {
         "wf01_purchase": "Inkoopgoedkeuringen",
         "wf05_report": "Odoo- en NetSuite-rapporten",
@@ -347,7 +349,23 @@
       "toleranceQtyPct": "Toegestaan %",
       "toleranceQtyAbs": "Toegestane hoeveelheid",
       "toleranceAdd": "Valuta toevoegen",
-      "tolerancesSaved": "Toleranties opgeslagen"
+      "tolerancesSaved": "Toleranties opgeslagen",
+      "zohoHelp": "Maak in de Zoho API Console een Self Client met alleen-lezen Zoho Inventory-scopes. Plak hier de client-ID, het client secret en het refresh token. Verzo gebruikt hoogstens het dagbudget van de Zoho API-aanroepen van je organisatie. Geheimen worden nooit meer getoond.",
+      "dataCentre": "Zoho-datacenter",
+      "dataCentres": {
+        "us": "Verenigde Staten (.com)",
+        "eu": "Europa (.eu)",
+        "in": "India (.in)",
+        "au": "Australië (.com.au)",
+        "ca": "Canada (.ca)"
+      },
+      "organizationId": "Zoho-organisatie-ID",
+      "zohoClientId": "Self Client-ID",
+      "dailyBudget": "Dagbudget API-aanroepen",
+      "clientSecret": "Client secret",
+      "refreshToken": "Refresh token",
+      "zohoSecret": "Client secret en refresh token",
+      "singleSystem": "Zoho Inventory bevat de order, ontvangsten en facturen, dus deze workflow heeft geen tweede systeem nodig."
     },
     "mappings": {
       "title": "Koppelingen",
@@ -436,6 +454,10 @@
     "saveForEmail": "Bewaren voor e-mail",
     "saved": "Bewaard. Voeg de e-mail Odoo- en NetSuite-uitzonderingen toe bij geplande rapporten om hem te krijgen.",
     "changedInWindow": "Toont Odoo-offerteaanvragen die in deze dagen zijn gewijzigd, niet besteld.",
+    "shippedHint": "Toont Zoho-verkooporderregels uit deze dagen die verzonden zijn maar nog niet volledig gefactureerd.",
+    "zohoAmounts": "Bedragen zijn verzonden min gefactureerde hoeveelheid maal de Zoho-prijs, vóór korting en btw.",
+    "zohoContractOnly": "Gecontroleerd tegen de gedocumenteerde Zoho Inventory-interface, nog niet tegen uw live systeem.",
+    "notInvoiced": "Nog niet gefactureerd in Zoho.",
     "runError": "Het rapport kon niet starten",
     "loadError": "Dit kon niet geladen worden",
     "retry": "Opnieuw proberen",
@@ -471,6 +493,7 @@
     "templates": {
       "fulfilled_without_invoice": "Leveringen zonder NetSuite-factuur",
       "rfq_vs_po": "Odoo-offerteaanvragen vs NetSuite-inkooporders",
+      "shipped_not_invoiced": "Zoho-regels verzonden maar niet gefactureerd",
       "unknown": "Rapport"
     },
     "category": {
