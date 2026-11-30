@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- ERPNext as a WF-01 target, EW6 (no migration, contracts §13.8):
+  - `SinkClient::ErpNext`: find by the customer's unique Custom Field `verzo_correlation_id`; create = refuse before any POST when the PO meta lacks the field or a line has no required-by date, insert the draft, then `run_method=submit` (skipped while a Purchase Order Workflow is active: the draft is left for ERPNext's approval); a duplicate value (417 `UniqueValidationError`) is a conflict, a reply lost after the insert is ambiguous, a refused submit is a conflict naming the draft; a found draft (no workflow) or cancelled PO does not count as made;
+  - `NewPoLine.date` carries the source line's `date_planned` (`YYYY-MM-DD`); NetSuite ignores it;
+  - WF-01 pairs accept an `erpnext` target; live smoke `live_el6b_erpnext_sink_create`.
+
 - ERPNext as a WF-01 source, EW5 (no migration, contracts §13.3/§13.8):
   - `SourceClient::ErpNext`: draft Purchase Orders (`docstatus = 0`) polled by `modified >= cursor` (`modified asc, name asc`; names are text, so the cursor id stays 0 and equal stamps are re-read), full scan by row offset (`SourceClient::next_after`), read with children embedded (`net_total`, `total_taxes_and_charges`, `grand_total`, lines `qty`/`rate`/`amount`, currency decimals from `smallest_currency_fraction_value`), deleted names reported gone;
   - source controls = an active Purchase Order Workflow without transition conditions, read from `frappe.desk.form.load.getdoctype` (`Workflow` itself is System Manager only, E-L1);

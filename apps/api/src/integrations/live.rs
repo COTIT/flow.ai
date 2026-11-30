@@ -1033,6 +1033,7 @@ fn new_po(eid: &str, ids: &PoIds, currency: &str, location: Option<String>) -> N
             unit_id: None,
             quantity: Decimal::ONE,
             rate: Decimal::from_str("1.00").expect("decimal"),
+            date: None,
         }],
     }
 }
@@ -1962,6 +1963,74 @@ async fn live_el7_erpnext_submit_and_workflow() {
         &b.chars().take(300).collect::<String>(),
         &secrets,
     );
+}
+
+/// EW6 sink on the sandbox: create (insert + submit) through `PurchaseOrderSink`, find it by the
+/// correlation field, a second create is a conflict; the PO is cancelled at the end.
+#[tokio::test]
+#[ignore = "LIVE EW6: writes and submits a PO in the ERPNext sandbox"]
+async fn live_el6b_erpnext_sink_create() {
+    let Some((c, secrets)) = erpnext_client("E-L6b") else {
+        return;
+    };
+    if !erpnext_writes_ok("E-L6b") {
+        return;
+    }
+    let Some(v) = need("E-L6b", &["LIVE_ERPNEXT_SUPPLIER", "LIVE_ERPNEXT_ITEM"]) else {
+        return;
+    };
+    let eid = format!("vz-{}", Uuid::now_v7().simple());
+    let po = NewPo {
+        external_id: eid.clone(),
+        vendor_id: v[0].clone(),
+        subsidiary_id: c.company().to_owned(),
+        currency_id: "EUR".into(),
+        location_id: None,
+        lines: vec![NewPoLine {
+            item_id: v[1].clone(),
+            unit_id: None,
+            quantity: Decimal::from_str("2").expect("decimal"),
+            rate: Decimal::from_str("7.25").expect("decimal"),
+            date: Some("2026-12-31".into()),
+        }],
+    };
+    let made = c.create(&po).await;
+    observe(
+        "E-L6b",
+        "create",
+        &outcome_json(&made).to_string(),
+        &secrets,
+    );
+    let found = c.find_by_external_id(&eid).await;
+    observe(
+        "E-L6b",
+        "find by correlation field",
+        &format!("{:?}", found.as_ref().map(|o| o.as_ref().map(target_json))),
+        &secrets,
+    );
+    let again = c.create(&po).await;
+    observe(
+        "E-L6b",
+        "second create",
+        &outcome_json(&again).to_string(),
+        &secrets,
+    );
+    if let CreateOutcome::Created { id, .. } = &made {
+        let (s, _, _) = erpnext_send(
+            reqwest::Method::POST,
+            &erpnext::resource_path("Purchase Order", Some(id)),
+            &secrets[0],
+            Some((
+                "application/x-www-form-urlencoded",
+                "run_method=cancel".to_owned(),
+            )),
+        )
+        .await;
+        println!("E-L6b cleanup cancel {id}: {s}");
+    }
+    assert!(matches!(made, CreateOutcome::Created { .. }));
+    assert!(matches!(again, CreateOutcome::Conflict(_)));
+    assert!(found.is_ok_and(|f| f.is_some_and(|t| t.external_id.as_deref() == Some(eid.as_str()))));
 }
 
 #[test]

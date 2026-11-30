@@ -81,7 +81,9 @@ impl ConnectionProbe for Client {
         let lists = self.purchase_lists().await;
         let draft = self.draft().await;
         let read = match &draft {
-            Ok(Some(name)) => self.read(std::slice::from_ref(name)).await.map(|_| None),
+            Ok(Some(name)) => PurchaseRequestSource::read(self, std::slice::from_ref(name))
+                .await
+                .map(|_| None),
             Ok(None) => Ok(Some("No draft purchase order to read yet.".to_owned())),
             Err(e) => Err(e.clone()),
         };

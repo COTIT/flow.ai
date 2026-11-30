@@ -283,6 +283,8 @@ Sandbox: `frappe_docker` `pwd.yml` at `9d73378`, image `frappe/erpnext:v16.61.0`
 | **E-L9** (passed 2026-11-30) | **passed** | With site config `rate_limit = {"window": 60, "limit": …}` every response carries `x-ratelimit-reset`, `x-ratelimit-limit` (µs), `x-ratelimit-remaining`; over budget an `/api/` JSON request gets **429 JSON `{"exc_type":"TooManyRequestsError"}`** with `retry-after: <seconds to window end>`. The budget stays spent until the window ends even after the config is removed |
 | **E-L15** (passed 2026-11-30) | **passed** | Item list (601 rows): `limit_page_length` 100 → 100 rows, 500 → 500, 2000 → 601, **0 → all 601 for the non-admin API user**; each ≤ 13 ms after warm-up (first call ~1–5 s) |
 
+| **EW6 sink** (`live_el6b_erpnext_sink_create`) | **passed** | `PurchaseOrderSink::create` through the real client: insert + `run_method=submit` → `Created` (`PUR-ORD-2026-00009`); `find_by_external_id` returns it (submitted) with lines `qty 2.0`, `rate 7.25` and `uom` "Box" filled by ERPNext from the item's purchase UOM although none was sent; a second create with the same correlation id → `Conflict` (417 `UniqueValidationError`, "Verzo Correlation ID must be unique"); the PO was cancelled afterwards |
+
 Not run in Live-E1 (need EW3/EW4/EW7/EW8 data): E-L4, E-L5, E-L8, E-L10, E-L11, E-L12, E-L13, E-L14, E-L16.
 
 ---

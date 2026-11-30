@@ -48,6 +48,15 @@ pub struct State {
     pub replies: VecDeque<Scripted>,
     /// Documents per DocType, in list order.
     pub docs: HashMap<String, Vec<Value>>,
+    /// PO meta lacks the `verzo_correlation_id` Custom Field.
+    pub no_field: bool,
+    /// A Purchase Order Workflow is active (meta `__workflow_docs`).
+    pub workflow: bool,
+    /// Store the next insert, then answer too late (reply lost after the write).
+    pub slow_insert: bool,
+    /// Refuse the next `run_method=submit` with this exception type.
+    pub refuse_submit: Option<String>,
+    inserted: u32,
 }
 
 pub type Shared = Arc<Mutex<State>>;
@@ -256,6 +265,30 @@ async fn handle(z: Shared, req: Request<Body>) -> Response<Body> {
     let json_wanted = accept
         .as_deref()
         .is_some_and(|a| a.contains("application/json"));
+    let slow = {
+        let s = z.lock().unwrap();
+        s.slow_insert && method == "POST" && !body.contains("run_method")
+    };
+    if slow {
+        let r = answer(&z, method, path, query, auth, accept, body, json_wanted);
+        z.lock().unwrap().slow_insert = false;
+        tokio::time::sleep(Duration::from_secs(4)).await;
+        return r;
+    }
+    answer(&z, method, path, query, auth, accept, body, json_wanted)
+}
+
+#[allow(clippy::too_many_arguments)]
+fn answer(
+    z: &Shared,
+    method: String,
+    path: String,
+    query: HashMap<String, String>,
+    auth: Option<String>,
+    accept: Option<String>,
+    body: String,
+    json_wanted: bool,
+) -> Response<Body> {
     let mut s = z.lock().unwrap();
     s.seen.push(Seen {
         method: method.clone(),
@@ -263,7 +296,7 @@ async fn handle(z: Shared, req: Request<Body>) -> Response<Body> {
         query: query.clone(),
         auth: auth.clone(),
         accept,
-        body,
+        body: body.clone(),
     });
     if let Some(r) = s.replies.pop_front() {
         return reply(r.status, r.body, r.content_type);
@@ -281,12 +314,86 @@ async fn handle(z: Shared, req: Request<Body>) -> Response<Body> {
         ("GET", ["api", "method", "frappe.auth.get_logged_user"]) => {
             json_reply(200, &json!({"message": "verzo-bot@example.test"}))
         }
-        // Meta bundle without an active workflow (seen live in E-L1).
-        ("GET", ["api", "method", "frappe.desk.form.load.getdoctype"]) => json_reply(
-            200,
-            &json!({"docs": [{"name": query.get("doctype").cloned().unwrap_or_default(),
-                "doctype": "DocType", "__workflow_docs": []}]}),
-        ),
+        // Meta bundle (shape seen live in E-L1): custom fields in `fields`, the active
+        // workflow in `__workflow_docs`.
+        ("GET", ["api", "method", "frappe.desk.form.load.getdoctype"]) => {
+            let fields = if s.no_field {
+                json!([{"fieldname": "supplier"}])
+            } else {
+                json!([{"fieldname": "supplier"}, {"fieldname": "verzo_correlation_id"}])
+            };
+            let flows = if s.workflow {
+                json!([{"doctype": "Workflow", "name": "PO Approval", "is_active": 1,
+                    "transitions": [{"condition": null}]}])
+            } else {
+                json!([])
+            };
+            json_reply(
+                200,
+                &json!({"docs": [{"name": query.get("doctype").cloned().unwrap_or_default(),
+                    "doctype": "DocType", "fields": fields, "__workflow_docs": flows}]}),
+            )
+        }
+        ("POST", ["api", "resource", doctype]) => {
+            let mut doc: Value = serde_json::from_str(&body).unwrap_or_default();
+            let eid = doc["verzo_correlation_id"].clone();
+            let docs = s.docs.entry((*doctype).to_owned()).or_default();
+            if !eid.is_null() && docs.iter().any(|d| d["verzo_correlation_id"] == eid) {
+                return json_reply(
+                    417,
+                    &error_body(
+                        "UniqueValidationError",
+                        Some("Verzo Correlation ID must be unique"),
+                    ),
+                );
+            }
+            if doc["items"]
+                .as_array()
+                .is_some_and(|i| i.iter().any(|l| l["schedule_date"].is_null()))
+            {
+                return json_reply(
+                    417,
+                    &error_body("ValidationError", Some("Please enter the Required By.")),
+                );
+            }
+            s.inserted += 1;
+            let name = format!("PUR-ORD-2026-9{:04}", s.inserted);
+            doc["name"] = json!(name);
+            doc["docstatus"] = json!(0);
+            doc["net_total"] = json!(0.0);
+            doc["total_taxes_and_charges"] = json!(0.0);
+            if let Some(items) = doc["items"].as_array_mut() {
+                for (i, l) in items.iter_mut().enumerate() {
+                    l["name"] = json!(format!("row{i}hash00"));
+                }
+            }
+            s.docs
+                .entry((*doctype).to_owned())
+                .or_default()
+                .push(doc.clone());
+            json_reply(200, &json!({"data": doc}))
+        }
+        ("POST", ["api", "resource", doctype, name]) => {
+            let run = query_map(&body).get("run_method").cloned();
+            if let Some(exc) = s.refuse_submit.take() {
+                return json_reply(417, &error_body(&exc, Some("Not allowed to submit")));
+            }
+            let doc = s
+                .docs
+                .get_mut(*doctype)
+                .and_then(|v| v.iter_mut().find(|d| d["name"] == *name));
+            match (run.as_deref(), doc) {
+                (Some("submit"), Some(d)) => {
+                    d["docstatus"] = json!(1);
+                    json_reply(200, &json!({"data": d.clone()}))
+                }
+                (Some("cancel"), Some(d)) => {
+                    d["docstatus"] = json!(2);
+                    json_reply(200, &json!({"data": d.clone()}))
+                }
+                _ => error(json_wanted, 404, "DoesNotExistError", None),
+            }
+        }
         ("GET", ["api", "resource", doctype]) => {
             let start: usize = query
                 .get("limit_start")

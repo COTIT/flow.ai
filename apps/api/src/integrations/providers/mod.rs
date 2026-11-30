@@ -1,6 +1,6 @@
 //! Provider dispatch (K20 style): one enum variant per adapter, chosen per connection row.
 //! Live `odoo` rows get `SourceClient::Odoo` (C3a); live `netsuite` rows get `SinkClient::NetSuite`
-//! (C3b); live `erpnext` rows get `SourceClient::ErpNext` (EW5). A provider without an adapter
+//! (C3b); live `erpnext` rows get `SourceClient::ErpNext` (EW5) or `SinkClient::ErpNext` (EW6). A provider without an adapter
 //! fails every capability check with a readable detail.
 
 use std::sync::Arc;
@@ -60,10 +60,11 @@ pub enum SourceClient {
     ErpNext(erpnext::Client),
 }
 
-/// Target-side clients (NetSuite).
+/// Target-side clients (NetSuite, ERPNext).
 pub enum SinkClient {
     Fake(fake::Client),
     NetSuite(netsuite::Client),
+    ErpNext(erpnext::Client),
 }
 
 fn not_built() -> ProviderError {
@@ -106,6 +107,9 @@ impl SinkClient {
         if let Some(c) = fake_client(ctx, row) {
             return Ok(Self::Fake(c));
         }
+        if row.provider == "erpnext" {
+            return erpnext::Client::for_connection(ctx, row).map(Self::ErpNext);
+        }
         if row.provider != "netsuite" {
             return Err(not_built());
         }
@@ -143,6 +147,7 @@ impl PurchaseOrderSink for SinkClient {
         match self {
             Self::Fake(_) => Err(fake_has_no_orders()),
             Self::NetSuite(c) => c.find_by_external_id(eid).await,
+            Self::ErpNext(c) => c.find_by_external_id(eid).await,
         }
     }
 
@@ -150,6 +155,7 @@ impl PurchaseOrderSink for SinkClient {
         match self {
             Self::Fake(_) => CreateOutcome::Rejected(fake_has_no_orders()),
             Self::NetSuite(c) => c.create(po).await,
+            Self::ErpNext(c) => c.create(po).await,
         }
     }
 
@@ -157,6 +163,7 @@ impl PurchaseOrderSink for SinkClient {
         match self {
             Self::Fake(_) => Err(fake_has_no_orders()),
             Self::NetSuite(c) => c.read(id).await,
+            Self::ErpNext(c) => PurchaseOrderSink::read(c, id).await,
         }
     }
 }
@@ -221,7 +228,7 @@ impl PurchaseRequestSource for SourceClient {
         match self {
             Self::Fake(_) => Ok((Vec::new(), ids.to_vec())),
             Self::Odoo(c) => c.read(ids).await,
-            Self::ErpNext(c) => c.read(ids).await,
+            Self::ErpNext(c) => PurchaseRequestSource::read(c, ids).await,
         }
     }
 
@@ -249,6 +256,7 @@ impl ConnectionProbe for SinkClient {
         match self {
             Self::Fake(c) => c.fake.test(&c.connection_id, &c.provider),
             Self::NetSuite(c) => c.test().await,
+            Self::ErpNext(c) => c.test().await,
         }
     }
 }

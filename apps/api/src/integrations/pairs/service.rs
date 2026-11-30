@@ -112,7 +112,11 @@ pub async fn create(
         state,
         ws,
         input.target.as_deref(),
-        &["netsuite"],
+        if input.workflow_key == "wf01_purchase" {
+            &["netsuite", "erpnext"]
+        } else {
+            &["netsuite"]
+        },
         "target_connection_id",
         &mut r,
     )

@@ -177,6 +177,8 @@ pub struct NewPoLine {
     pub unit_id: Option<String>,
     pub quantity: Decimal,
     pub rate: Decimal,
+    /// Required-by date `YYYY-MM-DD` (source `date_planned`); ERPNext needs it (EW6).
+    pub date: Option<String>,
 }
 
 /// What the target reports (read-back for verify).

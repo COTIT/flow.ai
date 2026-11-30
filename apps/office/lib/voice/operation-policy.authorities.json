@@ -12,7 +12,7 @@
   "apps/api/src/integrations/mappings/handlers.rs": "d6959d09d04a83185fd6ecac07187d902bd49df1384f9fd5eec3cc6d7f7b1fb5",
   "apps/api/src/integrations/mappings/service.rs": "28f7c051b561608efd2f2a809eeb66452276edcd943e54223d392166524a8b60",
   "apps/api/src/integrations/pairs/handlers.rs": "bcf5fe2140b6bd477d2719aa62b7b593a9d24285128ac7b83dc62b04809a3f3c",
-  "apps/api/src/integrations/pairs/service.rs": "9913b16aa8c42a26d659a847486b113804e3d39310732405480f0ff1438a9228",
+  "apps/api/src/integrations/pairs/service.rs": "7430bfb40788ec6e4408074b79e939135ccfe31ef6b75ad8ffa55803e8c4b8da",
   "apps/api/src/jobs/kinds.rs": "0b1cc0036d0e96bd09caedf0080c864b18f1299c771cdd2dba361e6b6d4ee96f",
   "apps/api/src/lib.rs": "e5ce32c1aeb5e059970451c8572e1bcb6158cd7fa1d8058f6d3b5a45cf7b94c7",
   "apps/api/src/main.rs": "6a77065573c3d9cb2c6a00298f512d204f6a04641aa8d18fc0763e7b48936654",

@@ -1381,12 +1381,20 @@ async fn wf01_pair_accepts_erpnext_source_only_for_wf01(pool: PgPool) {
         .await;
     assert_eq!(s, StatusCode::UNPROCESSABLE_ENTITY, "{b}");
     assert!(b["errors"]["source_connection_id"].is_array(), "{b}");
-    // ERPNext is not a WF-01 target before EW6.
+    // ERPNext is a WF-01 target too (EW6), not a WF-05 one.
     let o = w.odoo("O").await;
     let (s, b) = w
         .post(
             "/pairs",
             json!({"source_connection_id": o, "target_connection_id": e}),
+        )
+        .await;
+    assert_eq!(s, StatusCode::CREATED, "{b}");
+    let (s, b) = w
+        .post(
+            "/pairs",
+            json!({"workflow_key": "wf05_report",
+                   "source_connection_id": o, "target_connection_id": e}),
         )
         .await;
     assert_eq!(s, StatusCode::UNPROCESSABLE_ENTITY, "{b}");

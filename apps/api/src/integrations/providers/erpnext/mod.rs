@@ -27,6 +27,7 @@ pub mod errors;
 pub mod fake;
 pub mod num;
 pub mod probe;
+pub mod sink;
 pub mod source;
 #[cfg(test)]
 mod tests;
@@ -155,15 +156,15 @@ impl Client {
             .await
     }
 
-    /// One call to `path` (already encoded) with `query` pairs; `form` sends a form body.
-    /// Returns the 2xx JSON object.
-    pub async fn send(
+    /// One call; returns the status and body bytes, or the transport failure (writes need to
+    /// tell "never sent" from "sent, reply lost").
+    pub async fn raw(
         &self,
         method: reqwest::Method,
         path: &str,
         query: &[(&str, &str)],
-        form: Option<&[(&str, &str)]>,
-    ) -> Result<Value, ProviderError> {
+        body: Option<(&str, String)>,
+    ) -> Result<Result<(u16, Vec<u8>), crate::outbound::Failure>, ProviderError> {
         let secret = self.secret().await?;
         let mut url = format!("{}{path}", self.base_url);
         for (i, (k, v)) in query.iter().enumerate() {
@@ -180,25 +181,41 @@ impl Client {
             )
             .header("Accept", "application/json")
             .header("User-Agent", "verzo");
-        if let Some(f) = form {
-            let body: Vec<String> = f
-                .iter()
-                .map(|(k, v)| format!("{}={}", encode(k), encode(v)))
-                .collect();
-            req = req
-                .header("Content-Type", "application/x-www-form-urlencoded")
-                .body(body.join("&"));
+        if let Some((ctype, b)) = body {
+            req = req.header("Content-Type", ctype).body(b);
         }
-        let res = self
-            .outbound
-            .execute(req)
-            .await
-            .map_err(errors::transport)?;
+        let res = match self.outbound.execute(req).await {
+            Ok(r) => r,
+            Err(f) => return Ok(Err(f)),
+        };
         let status = res.status().as_u16();
         let bytes = res
             .bytes()
             .await
             .map_err(|_| errors::unsent(Some(status)))?;
+        Ok(Ok((status, bytes.to_vec())))
+    }
+
+    /// One call to `path` (already encoded) with `query` pairs; `form` sends a form body.
+    /// Returns the 2xx JSON object.
+    pub async fn send(
+        &self,
+        method: reqwest::Method,
+        path: &str,
+        query: &[(&str, &str)],
+        form: Option<&[(&str, &str)]>,
+    ) -> Result<Value, ProviderError> {
+        let body = form.map(|f| {
+            let pairs: Vec<String> = f
+                .iter()
+                .map(|(k, v)| format!("{}={}", encode(k), encode(v)))
+                .collect();
+            ("application/x-www-form-urlencoded", pairs.join("&"))
+        });
+        let (status, bytes) = self
+            .raw(method, path, query, body)
+            .await?
+            .map_err(errors::transport)?;
         if !(200..300).contains(&status) {
             return Err(errors::from_reply(status, &bytes));
         }

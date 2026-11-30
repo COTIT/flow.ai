@@ -286,6 +286,7 @@ fn po(eid: &str) -> NewPo {
             unit_id: None,
             quantity: dec("3"),
             rate: dec("10.25"),
+            date: None,
         }],
     }
 }

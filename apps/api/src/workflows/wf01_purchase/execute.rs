@@ -117,6 +117,8 @@ impl Loaded {
         }
     }
 
+    // shortcut: an ERPNext target keeps the `netsuite:` prefix (screens show only the last
+    // segment); carry the target provider here when a screen links by prefix.
     pub fn target_ref(&self, po_id: &str) -> String {
         format!(
             "netsuite:{}:purchaseOrder:{po_id}",
@@ -822,6 +824,10 @@ pub(super) fn new_po(e: &Loaded) -> Option<NewPo> {
             unit_id: id(&l["uom"]),
             quantity: dec(&l["quantity"])?,
             rate: dec(&l["price_unit"])?,
+            date: l["date_planned"]
+                .as_str()
+                .and_then(|d| d.get(..10))
+                .map(str::to_owned),
         });
     }
     Some(NewPo {

@@ -1724,4 +1724,12 @@ None in EW1.
 
 ### 13.8 WF-01 names (EW5/EW6)
 
-Customer-created Custom Field `verzo_correlation_id` (Data, Unique, Read Only, No Copy) on Purchase Order; value = the WF-01 correlation id `vz-<32hex>`. WF-01 source record = Purchase Order with `docstatus = 0`. Target create = `POST /api/resource/Purchase Order` then `POST /api/resource/Purchase Order/<name>` form `run_method=submit` (D-E7). With an active PO Workflow the target submit is skipped and the run ends `handed_off` (D-E6).
+Customer-created Custom Field `verzo_correlation_id` (Data, Unique, Read Only, No Copy) on Purchase Order; value = the WF-01 correlation id `vz-<32hex>`. WF-01 source record = Purchase Order with `docstatus = 0`. Target create = `POST /api/resource/Purchase Order` then `POST /api/resource/Purchase Order/<name>` form `run_method=submit` (D-E7). With an active PO Workflow the target submit is skipped (D-E6).
+
+EW5/EW6 as built (2026-11-30):
+- Source controls (`source_controls.read`): met (`two_step` and `threshold_zero`) when the PO meta bundle `GET /api/method/frappe.desk.form.load.getdoctype?doctype=Purchase Order` holds an active Workflow whose transitions have no `condition`. Live E-L7: a user with `submit` permission can still submit directly under that workflow, so it is the analogue of Odoo two-step approval, not a hard lock.
+- Full scan position: `SourceClient::next_after` (Odoo: last id; ERPNext: offset + page length, D-E5). Poll cursor id stays 0 (D-E4).
+- `NewPoLine.date: Option<String>` (`YYYY-MM-DD`, from the snapshot line `date_planned`); ERPNext requires it ("Please enter the Required By.", observed live); NetSuite ignores it.
+- Target: no WF-01 `handed_off` state is added. With an active PO Workflow the sink returns `Created` for the draft and ERPNext's workflow approves it; verify reads that draft. A refused submit returns `Conflict` ("ERPNext created draft <name> but did not submit it: …"); `find_by_external_id` reports a draft (no workflow) or cancelled PO as `conflict`, so reconcile never counts it as made.
+- `target_ref` keeps the `netsuite:<conn>:purchaseOrder:<id>` form for ERPNext targets (screens show the last segment only).
+- Probe: `purchase_request.list`, `purchase_request.read`, `source_controls.read` added to `ERPNEXT_CAPABILITIES` (EW5). The EW6 target keys are not probed (WF-02/05 precedent: a missing Custom Field would degrade read-only connections); create refuses with `Add the unique Custom Field verzo_correlation_id to Purchase Order first.` before any POST.
