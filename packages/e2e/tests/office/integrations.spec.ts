@@ -245,3 +245,136 @@ test.describe("report workflow (WF-05)", () => {
     })
   })
 })
+
+test.describe("CONTROL 360 connection (contracts §15)", () => {
+  const add = async (page: import("@playwright/test").Page) => {
+    await page.goto("/settings/integrations")
+    await page.getByRole("button", { name: "Add connection" }).click()
+    const dialog = page.getByRole("dialog")
+    await dialog.getByLabel("System").selectOption("control_360")
+    await dialog.getByLabel("Name").fill("CONTROL main")
+    await dialog
+      .getByLabel("CONTROL address")
+      .fill("https://api.control.example.com")
+    await dialog
+      .getByLabel("CONTROL workspace ID")
+      .fill("6f1d2c3b-4a5e-4f60-8a7b-9c0d1e2f3a4b")
+    return dialog
+  }
+
+  test("sign in once sends email and password once, then only the mask shows", async ({
+    page,
+    api,
+  }) => {
+    integrationsApi(api)
+    const dialog = await add(page)
+    await expect(dialog.getByText(/user just for Sayla/)).toBeVisible()
+    await expect(dialog.getByText(/Verzo/)).toHaveCount(0)
+    await dialog.getByLabel("Sign in once").check()
+    await expect(dialog.getByLabel("CONTROL token")).toHaveCount(0)
+    await expect(dialog.getByLabel("CONTROL password")).toHaveAttribute(
+      "type",
+      "password"
+    )
+    await expect(dialog.getByText(/password is never stored/)).toBeVisible()
+    await dialog.getByLabel("CONTROL user email").fill("bot@example.com")
+    await dialog.getByLabel("CONTROL password").fill("pw-very-secret")
+    await expectFits(page)
+    await dialog.getByRole("button", { name: "Save" }).click()
+
+    await expect(page.getByText("Connection added.")).toBeVisible()
+    const call = api.callsTo(
+      "POST",
+      "/workspace/:ws/integrations/connections"
+    )[0]!
+    expect(call.body).toEqual({
+      provider: "control_360",
+      label: "CONTROL main",
+      config: {
+        base_url: "https://api.control.example.com",
+        workspace_id: "6f1d2c3b-4a5e-4f60-8a7b-9c0d1e2f3a4b",
+      },
+      secrets: {
+        api_key: JSON.stringify({
+          email: "bot@example.com",
+          password: "pw-very-secret",
+        }),
+      },
+      credential_expires_at: null,
+    })
+    expect(call.path).not.toContain("pw-very-secret")
+    await expect(page.getByText("CONTROL main")).toBeVisible()
+    await expect(page.getByText("CONTROL 360")).toBeVisible()
+    await expect(page.getByText("CONTROL token:")).toBeVisible()
+    expect(await page.content()).not.toContain("pw-very-secret")
+    await expectNoRawValues(page, { allow: ["********"] })
+    await expectFits(page)
+  })
+
+  test("paste a token sends it as the api_key secret", async ({
+    page,
+    api,
+  }) => {
+    integrationsApi(api)
+    const dialog = await add(page)
+    await expect(dialog.getByLabel("Paste a token")).toBeChecked()
+    await expect(dialog.getByLabel("CONTROL token")).toHaveAttribute(
+      "type",
+      "password"
+    )
+    await dialog.getByLabel("CONTROL token").fill("42|ctrlTokenABC")
+    await dialog.getByRole("button", { name: "Save" }).click()
+    await expect(page.getByText("Connection added.")).toBeVisible()
+    expect(
+      api.callsTo("POST", "/workspace/:ws/integrations/connections")[0]!.body
+    ).toMatchObject({
+      provider: "control_360",
+      secrets: { api_key: "42|ctrlTokenABC" },
+    })
+    expect(await page.content()).not.toContain("42|ctrlTokenABC")
+  })
+
+  test.describe("refused sign-in", () => {
+    test.use({
+      allow: {
+        responses: [
+          { url: "/v1/workspace/w1/integrations/connections", status: 422 },
+        ],
+      },
+    })
+    test("shows CONTROL's refusal next to the email, in words", async ({
+      page,
+      api,
+    }) => {
+      integrationsApi(api).on(
+        "POST",
+        "/workspace/:ws/integrations/connections",
+        () => ({
+          status: 422,
+          body: {
+            message: "CONTROL refused the email or password.",
+            errors: {
+              "secrets.api_key": ["CONTROL refused the email or password."],
+              "config.workspace_id": [
+                "The workspace id must be a CONTROL workspace UUID.",
+              ],
+            },
+          },
+        })
+      )
+      const dialog = await add(page)
+      await dialog.getByLabel("Sign in once").check()
+      await dialog.getByLabel("CONTROL user email").fill("bot@example.com")
+      await dialog.getByLabel("CONTROL password").fill("wrong")
+      await dialog.getByRole("button", { name: "Save" }).click()
+      await expect(
+        dialog.getByText("CONTROL refused the email or password.")
+      ).toBeVisible()
+      await expect(
+        dialog.getByText("The workspace id must be a CONTROL workspace UUID.")
+      ).toBeVisible()
+      await expectNoRawValues(page)
+      await expectFits(page)
+    })
+  })
+})

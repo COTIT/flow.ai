@@ -16,13 +16,21 @@ use crate::{
             secrets,
         },
         probe,
-        providers::{ConnCtx, zoho},
+        providers::{
+            ConnCtx, Mode,
+            control::{self, auth::SecretInput},
+            zoho,
+        },
     },
     modules::settings::credentials::{NO_KEY, RE_ENTER},
 };
 
 const LABEL_TAKEN: &str = "The label has already been taken.";
 const ZOHO_SECRET: &str = "The secret must be JSON with client_secret and refresh_token.";
+const CONTROL_SECRET: &str = "The secret must be a CONTROL token or JSON with email and password.";
+/// Fake-mode sign-in (contracts §15.1): this password is refused, any other gets `FAKE_TOKEN`.
+const FAKE_WRONG_PASSWORD: &str = "wrong-password";
+const FAKE_TOKEN: &str = "1|fake-control-token";
 
 /// Path id → uuid; malformed is 404.
 pub fn parse(id: &str) -> Result<Uuid, AppError> {
@@ -118,9 +126,57 @@ fn secret_rules(
             {
                 r.add(&field, ZOHO_SECRET)
             }
+            SecretChange::Set(plain)
+                if provider == "control_360" && control::auth::parse_secret(plain).is_none() =>
+            {
+                r.add(&field, CONTROL_SECRET)
+            }
             _ => {}
         }
     }
+}
+
+/// CONTROL one-time sign-in (contracts §15.1): a `{email, password}` secret becomes the token
+/// `POST /v1/login` returns. The password is dropped here; refusals are 422 on the secret.
+async fn sign_in(
+    state: &AppState,
+    provider: &str,
+    config: &serde_json::Value,
+    changes: Vec<(String, SecretChange)>,
+) -> Result<Vec<(String, SecretChange)>, AppError> {
+    if provider != "control_360" {
+        return Ok(changes);
+    }
+    let mut out = Vec::with_capacity(changes.len());
+    for (name, change) in changes {
+        let SecretChange::Set(plain) = &change else {
+            out.push((name, change));
+            continue;
+        };
+        let Some(SecretInput::Login { email, password }) = control::auth::parse_secret(plain)
+        else {
+            out.push((name, change));
+            continue;
+        };
+        let token = match &state.integrations.mode {
+            Mode::Fake(_) if password.expose() == FAKE_WRONG_PASSWORD => {
+                Err(control::auth::Exchange::Refused)
+            }
+            Mode::Fake(_) => Ok(FAKE_TOKEN.to_owned()),
+            Mode::Live => {
+                let text = |k: &str| config.get(k).and_then(serde_json::Value::as_str);
+                let (Some(base), Some(ws)) = (text("base_url"), text("workspace_id")) else {
+                    return Err(AppError::Internal("validated config incomplete".into()));
+                };
+                control::auth::exchange(&state.integrations.outbound, base, ws, &email, &password)
+                    .await
+                    .map(|t| t.expose().to_owned())
+            }
+        }
+        .map_err(|e| AppError::field(&format!("secrets.{name}"), e.message()))?;
+        out.push((name, SecretChange::Set(token)));
+    }
+    Ok(out)
 }
 
 /// New draft connection.
@@ -149,13 +205,14 @@ pub async fn create(
         return Err(AppError::Internal("validated input incomplete".into()));
     };
     let expires = input.expires_at.flatten();
+    let secrets = sign_in(state, &provider, &config, input.secrets).await?;
     let mut tx = state.db.begin().await?;
     let id = repo::insert(&mut *tx, ws, &provider, &label, &config, expires, user)
         .await
         .map_err(|e| {
             AppError::unique(e, "integration_connections_label_key", "label", LABEL_TAKEN)
         })?;
-    seal(state, &mut tx, ws, id, user, &input.secrets).await?;
+    seal(state, &mut tx, ws, id, user, &secrets).await?;
     tx.commit().await?;
     Ok(id)
 }
@@ -236,6 +293,7 @@ pub async fn update(
     } else {
         (row.status.as_str(), row.status_reason.as_deref())
     };
+    let secrets = sign_in(state, &row.provider, &config, input.secrets).await?;
     let label = input.label.unwrap_or(row.label.clone());
     let expires = input.expires_at.unwrap_or(row.credential_expires_at);
     repo::update(&mut *tx, ws, id, &label, &config, expires, status, reason)
@@ -243,7 +301,7 @@ pub async fn update(
         .map_err(|e| {
             AppError::unique(e, "integration_connections_label_key", "label", LABEL_TAKEN)
         })?;
-    seal(state, &mut tx, ws, id, user, &input.secrets).await?;
+    seal(state, &mut tx, ws, id, user, &secrets).await?;
     tx.commit().await?;
     Ok(())
 }

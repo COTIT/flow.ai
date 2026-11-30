@@ -51,6 +51,10 @@ pub const PURCHASE_MATCH_READ: CapabilityKey = "purchase_match.read";
 pub const AUTH_TOKEN: CapabilityKey = "auth.token";
 /// Zoho org listed for the token, with currency and price precision (contracts §12.3).
 pub const ORGANIZATION_READ: CapabilityKey = "organization.read";
+/// WF-04 stock rows (§11.4); CONTROL probes it (contracts §15.3).
+pub const STOCK_ON_HAND_READ: CapabilityKey = "stock_on_hand.read";
+/// Sales order list read (§12.3); CONTROL probes it (contracts §15.3).
+pub const SALES_ORDER_LIST: CapabilityKey = "sales_order.list";
 pub const ODOO_CAPABILITIES: &[CapabilityKey] = &[
     PURCHASE_REQUEST_LIST,
     PURCHASE_REQUEST_READ,
@@ -64,6 +68,8 @@ pub const NETSUITE_CAPABILITIES: &[CapabilityKey] = &[
 ];
 pub const ZOHO_CAPABILITIES: &[CapabilityKey] =
     &[AUTH_TOKEN, ORGANIZATION_READ, PURCHASE_MATCH_READ];
+pub const CONTROL_CAPABILITIES: &[CapabilityKey] =
+    &[AUTH_TOKEN, STOCK_ON_HAND_READ, SALES_ORDER_LIST];
 
 /// One probed capability.
 #[derive(Debug, Clone, Serialize, Deserialize, utoipa::ToSchema)]
@@ -240,6 +246,7 @@ pub fn keys_of(provider: &str) -> &'static [CapabilityKey] {
     match provider {
         "odoo" => ODOO_CAPABILITIES,
         "zoho_inventory" => ZOHO_CAPABILITIES,
+        "control_360" => CONTROL_CAPABILITIES,
         _ => NETSUITE_CAPABILITIES,
     }
 }

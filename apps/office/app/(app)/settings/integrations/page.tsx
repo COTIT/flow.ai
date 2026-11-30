@@ -54,6 +54,15 @@ import { useCan } from "@/lib/can"
 // The API keeps a stored secret when it gets this mask back (contracts.md §5.2, K18).
 const MASK = "********"
 
+type Provider = ConnectionView["provider"]
+
+/** The one secret each provider stores, and its field label (contracts §5.2, §15.1). */
+const SECRET: Record<Provider, { name: string; label: string }> = {
+  odoo: { name: "api_key", label: "settings.apiKey" },
+  netsuite: { name: "private_key", label: "settings.privateKey" },
+  control_360: { name: "api_key", label: "settings.controlToken" },
+}
+
 /** Odoo and NetSuite connections, and the workflows (pairs) between them. */
 export default function IntegrationsPage() {
   const t = useTranslations("businessApprovals")
@@ -322,11 +331,11 @@ export default function IntegrationsPage() {
 /** Whether a secret is stored: only ever the mask or "not stored", never the value. */
 function SecretLine({ c }: { c: ConnectionView }) {
   const t = useTranslations("businessApprovals")
-  const name = c.provider === "odoo" ? "api_key" : "private_key"
-  const stored = Boolean(c.secrets[name])
+  const secret = SECRET[c.provider] ?? SECRET.netsuite
+  const stored = Boolean(c.secrets[secret.name])
   return (
     <p className="text-sm text-muted-foreground">
-      {t(c.provider === "odoo" ? "settings.apiKey" : "settings.privateKey")}:{" "}
+      {t(secret.label)}:{" "}
       {stored ? (
         <span className="font-mono" aria-label={t("settings.secretStored")}>
           {MASK}
@@ -390,14 +399,19 @@ function ConnectionDialog({
 }) {
   const t = useTranslations("businessApprovals")
   const [open, setOpen] = React.useState(false)
-  const [provider, setProvider] = React.useState<"odoo" | "netsuite">(
+  const [provider, setProvider] = React.useState<Provider>(
     connection?.provider ?? "odoo"
   )
+  // CONTROL: paste a token, or sign in once (the API trades email + password for a token).
+  const [access, setAccess] = React.useState<"token" | "signin">("token")
   const write = useIntegrationWrite()
   const errors = fieldErrors(write.error)
   const cfg = (connection?.config ?? {}) as Record<string, string | null>
-  const secretName = provider === "odoo" ? "api_key" : "private_key"
+  // A provider this screen doesn't know yet edits like NetSuite (secret kept by mask).
+  const secretSpec = SECRET[provider] ?? SECRET.netsuite
+  const secretName = secretSpec.name
   const stored = Boolean(connection?.secrets[secretName])
+  const signIn = provider === "control_360" && access === "signin"
   const title = connection
     ? t("settings.editConnection")
     : t("settings.addConnection")
@@ -432,20 +446,32 @@ function ConnectionDialog({
           onSubmit={(e) => {
             e.preventDefault()
             const f = new FormData(e.currentTarget)
-            const secret = String(f.get("secret") ?? "")
+            const email = text(f, "email")
+            const password = String(f.get("password") ?? "")
+            // The sign-in form travels once, inside the write-only secret (contracts §15.1).
+            const secret = signIn
+              ? email || password
+                ? JSON.stringify({ email, password })
+                : ""
+              : String(f.get("secret") ?? "")
             const config =
               provider === "odoo"
                 ? {
                     base_url: text(f, "base_url"),
                     database: text(f, "database") || null,
                   }
-                : {
-                    rest_domain: text(f, "rest_domain"),
-                    environment: text(f, "environment"),
-                    client_id: text(f, "client_id"),
-                    certificate_id: text(f, "certificate_id"),
-                    alg: "ES256",
-                  }
+                : provider === "control_360"
+                  ? {
+                      base_url: text(f, "base_url"),
+                      workspace_id: text(f, "workspace_id"),
+                    }
+                  : {
+                      rest_domain: text(f, "rest_domain"),
+                      environment: text(f, "environment"),
+                      client_id: text(f, "client_id"),
+                      certificate_id: text(f, "certificate_id"),
+                      alg: "ES256",
+                    }
             const data = {
               ...(connection ? {} : { provider }),
               label: text(f, "label"),
@@ -478,13 +504,14 @@ function ConnectionDialog({
               <select
                 className={selectClass}
                 value={provider}
-                onChange={(e) =>
-                  setProvider(e.target.value as "odoo" | "netsuite")
-                }
+                onChange={(e) => setProvider(e.target.value as Provider)}
               >
                 <option value="odoo">{label(t, "provider", "odoo")}</option>
                 <option value="netsuite">
                   {label(t, "provider", "netsuite")}
+                </option>
+                <option value="control_360">
+                  {label(t, "provider", "control_360")}
                 </option>
               </select>
             </Field>
@@ -517,6 +544,60 @@ function ConnectionDialog({
               >
                 <Input name="database" defaultValue={cfg.database ?? ""} />
               </Field>
+            </>
+          ) : provider === "control_360" ? (
+            <>
+              <p className="text-sm text-muted-foreground">
+                {t("settings.controlHelp")}
+              </p>
+              <Field
+                id="conn-base-url"
+                label={t("settings.controlBaseUrl")}
+                errors={errors["config.base_url"]}
+              >
+                <Input
+                  name="base_url"
+                  type="url"
+                  defaultValue={cfg.base_url ?? ""}
+                  required
+                />
+              </Field>
+              <Field
+                id="conn-workspace-id"
+                label={t("settings.controlWorkspace")}
+                errors={errors["config.workspace_id"]}
+              >
+                <Input
+                  name="workspace_id"
+                  defaultValue={cfg.workspace_id ?? ""}
+                  required
+                />
+              </Field>
+              <fieldset className="flex flex-col gap-2">
+                <legend className="mb-1 text-sm font-medium">
+                  {t("settings.controlAccess")}
+                </legend>
+                {(
+                  [
+                    ["token", "settings.controlPaste"],
+                    ["signin", "settings.controlSignIn"],
+                  ] as const
+                ).map(([value, text]) => (
+                  <label
+                    key={value}
+                    className="flex min-h-11 items-center gap-2 text-sm"
+                  >
+                    <input
+                      type="radio"
+                      name="access"
+                      value={value}
+                      checked={access === value}
+                      onChange={() => setAccess(value)}
+                    />
+                    {t(text)}
+                  </label>
+                ))}
+              </fieldset>
             </>
           ) : (
             <>
@@ -569,21 +650,48 @@ function ConnectionDialog({
               </Field>
             </>
           )}
-          <Field
-            id="conn-secret"
-            label={t(
-              provider === "odoo" ? "settings.apiKey" : "settings.privateKey"
-            )}
-            errors={errors[`secrets.${secretName}`]}
-          >
-            <Input
-              name="secret"
-              type="password"
-              autoComplete="new-password"
-              placeholder={stored ? t("settings.secretStored") : undefined}
-              required={!stored}
-            />
-          </Field>
+          {signIn ? (
+            <>
+              <Field
+                id="conn-email"
+                label={t("settings.controlEmail")}
+                errors={errors[`secrets.${secretName}`]}
+              >
+                <Input
+                  name="email"
+                  type="email"
+                  autoComplete="off"
+                  required={!stored}
+                />
+              </Field>
+              <Field id="conn-password" label={t("settings.controlPassword")}>
+                <Input
+                  name="password"
+                  type="password"
+                  autoComplete="new-password"
+                  placeholder={stored ? t("settings.secretStored") : undefined}
+                  required={!stored}
+                />
+              </Field>
+              <p className="text-sm text-muted-foreground">
+                {t("settings.controlSignInHelp")}
+              </p>
+            </>
+          ) : (
+            <Field
+              id="conn-secret"
+              label={t(secretSpec.label)}
+              errors={errors[`secrets.${secretName}`]}
+            >
+              <Input
+                name="secret"
+                type="password"
+                autoComplete="new-password"
+                placeholder={stored ? t("settings.secretStored") : undefined}
+                required={!stored}
+              />
+            </Field>
+          )}
           <Field
             id="conn-expires"
             label={t("settings.expires")}

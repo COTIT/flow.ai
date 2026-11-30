@@ -199,6 +199,7 @@
     "provider": {
       "odoo": "Odoo",
       "netsuite": "NetSuite",
+      "control_360": "CONTROL 360",
       "unknown": "Ander systeem"
     },
     "card": {
@@ -340,7 +341,17 @@
       "toleranceQtyPct": "Toegestaan %",
       "toleranceQtyAbs": "Toegestane hoeveelheid",
       "toleranceAdd": "Valuta toevoegen",
-      "tolerancesSaved": "Toleranties opgeslagen"
+      "tolerancesSaved": "Toleranties opgeslagen",
+      "controlBaseUrl": "CONTROL-adres",
+      "controlWorkspace": "CONTROL-werkruimte-ID",
+      "controlToken": "CONTROL-token",
+      "controlAccess": "Hoe Sayla toegang krijgt",
+      "controlPaste": "Token plakken",
+      "controlSignIn": "Eén keer inloggen",
+      "controlEmail": "E-mail van de CONTROL-gebruiker",
+      "controlPassword": "CONTROL-wachtwoord",
+      "controlHelp": "Maak in CONTROL een gebruiker alleen voor Sayla, met alleen leesrechten. Sayla leest alleen uit CONTROL. CONTROL-tokens verlopen niet: verwijder die gebruiker in CONTROL om Sayla de toegang te ontnemen.",
+      "controlSignInHelp": "Sayla gebruikt het wachtwoord één keer om een token op te halen en vergeet het daarna. Het wachtwoord wordt nooit bewaard."
     },
     "mappings": {
       "title": "Koppelingen",
