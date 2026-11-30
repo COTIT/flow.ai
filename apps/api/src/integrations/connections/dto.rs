@@ -12,15 +12,13 @@ use uuid::Uuid;
 use crate::{
     http::json::{Rules, Validate, present},
     integrations::{
-        capability::CapabilityCheck,
-        connections::repo::ConnectionRow,
-        providers::{control, zoho},
+        capability::CapabilityCheck, connections::repo::ConnectionRow, providers::zoho,
     },
     modules::settings::credentials::MASK,
     outbound::is_public,
 };
 
-pub const PROVIDERS: &[&str] = &["control_360", "netsuite", "odoo", "zoho_inventory"];
+pub const PROVIDERS: &[&str] = &["netsuite", "odoo", "zoho_inventory"];
 const LABEL_MAX: usize = 100;
 const SECRET_MAX: usize = 4000;
 const TEXT_MAX: usize = 200;
@@ -32,7 +30,6 @@ pub fn secret_name(provider: &str) -> &'static str {
     match provider {
         "odoo" => "api_key",
         "zoho_inventory" => zoho::auth::SECRET_NAME,
-        "control_360" => control::auth::SECRET_NAME,
         _ => "private_key",
     }
 }
@@ -40,7 +37,7 @@ pub fn secret_name(provider: &str) -> &'static str {
 /// Config key that says where the secret is sent.
 pub fn bound_key(provider: &str) -> &'static str {
     match provider {
-        "odoo" | "control_360" => "base_url",
+        "odoo" => "base_url",
         "zoho_inventory" => "data_centre",
         _ => "rest_domain",
     }
@@ -202,7 +199,6 @@ impl Validate for ConnectionInput {
 pub fn check_config(provider: &str, config: &Map<String, Value>, r: &mut Rules) -> Value {
     let allowed: &[&str] = match provider {
         "odoo" => &["base_url", "database"],
-        "control_360" => &["base_url", "workspace_id"],
         "zoho_inventory" => &[
             "client_id",
             "daily_call_budget",
@@ -263,24 +259,6 @@ pub fn check_config(provider: &str, config: &Map<String, Value>, r: &mut Rules) 
             }
         };
         out.insert("database".into(), database);
-    } else if provider == "control_360" {
-        // Contracts §15.1: Odoo's base_url rule + the CONTROL workspace UUID.
-        let base = text(r, "base_url").and_then(|u| {
-            let url = base_url(&u);
-            r.check("config.base_url", url.is_some(), BASE_URL);
-            url
-        });
-        let ws = text(r, "workspace_id").and_then(|w| {
-            let id = control::num::uuid(&Value::String(w));
-            r.check(
-                "config.workspace_id",
-                id.is_some(),
-                "The workspace id must be a CONTROL workspace UUID.",
-            );
-            id
-        });
-        out.insert("base_url".into(), base.map_or(Value::Null, Value::String));
-        out.insert("workspace_id".into(), ws.map_or(Value::Null, Value::String));
     } else if provider == "zoho_inventory" {
         // Contracts §12.1. Hosts come from the data-centre table, never from input.
         let dc = text(r, "data_centre");

@@ -199,7 +199,6 @@
     "provider": {
       "odoo": "Odoo",
       "netsuite": "NetSuite",
-      "control_360": "CONTROL 360",
       "unknown": "Other system"
     },
     "card": {
@@ -341,17 +340,7 @@
       "toleranceQtyPct": "Allowed %",
       "toleranceQtyAbs": "Allowed quantity",
       "toleranceAdd": "Add currency",
-      "tolerancesSaved": "Tolerances saved",
-      "controlBaseUrl": "CONTROL address",
-      "controlWorkspace": "CONTROL workspace ID",
-      "controlToken": "CONTROL token",
-      "controlAccess": "How Sayla gets access",
-      "controlPaste": "Paste a token",
-      "controlSignIn": "Sign in once",
-      "controlEmail": "CONTROL user email",
-      "controlPassword": "CONTROL password",
-      "controlHelp": "Create a CONTROL user just for Sayla, with read-only rights. Sayla only reads from CONTROL. CONTROL tokens do not expire: remove that user in CONTROL to end Sayla's access.",
-      "controlSignInHelp": "Sayla uses the password once to get a token, then forgets it. The password is never stored."
+      "tolerancesSaved": "Tolerances saved"
     },
     "mappings": {
       "title": "Mappings",

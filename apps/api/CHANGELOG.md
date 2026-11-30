@@ -2,11 +2,6 @@
 
 ## Unreleased
 
-- CONTROL 360 provider, CW1 (migration `20261201200000_control_provider`, contracts §15, `docs/api/integrations.md`):
-  - provider `control_360`: config `base_url` (public https, no path), `workspace_id` (CONTROL workspace UUID); secret `api_key` = a CONTROL Sanctum token, or JSON `{email, password}` exchanged once through `POST /v1/login` (only the token is sealed; the password is never stored, logged or echoed); changing `base_url` needs the secret again;
-  - `providers/control`: read-only bearer GETs under `/v1/workspace/<uuid>/`, ≥ 500 ms between calls of one client, paging by `meta.last_page` (`page_size=100`) with a 100-call run cap, exact decimals (`num::dec`, no exponents), error map by HTTP status (CONTROL messages are translated);
-  - probe keys `auth.token`, `stock_on_hand.read`, `sales_order.list` (constants added here); explicit `keys_of` and `probe::run` arms. Tested against a fake built from the CONTROL source; live gates C-L1..C-L14 are open.
-
 - Zoho Inventory provider, ZW1 (migration `20261130140000_zoho_provider`, contracts §12, `docs/api/integrations.md`):
   - provider `zoho_inventory`: config `data_centre` (`com`, `eu`, `in`, `com.au`, `ca`), `organization_id`, `client_id`, `daily_call_budget` (default 500); one sealed secret `oauth_refresh` (client secret + refresh token as JSON); changing the data centre needs the secret again;
   - `providers/zoho`: fixed data-centre hosts, Self Client refresh grant with a token cache and one refresh at a time, `GET /inventory/v1/…` with `organization_id`, error map (429 codes 44/45/1070 transient), paging by `has_more_page` with a call cap, exact ids, daily budget check in SQL;

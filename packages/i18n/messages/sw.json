@@ -199,7 +199,6 @@
     "provider": {
       "odoo": "Odoo",
       "netsuite": "NetSuite",
-      "control_360": "CONTROL 360",
       "unknown": "Mfumo mwingine"
     },
     "card": {
@@ -341,17 +340,7 @@
       "toleranceQtyPct": "% inayoruhusiwa",
       "toleranceQtyAbs": "Kiasi kinachoruhusiwa",
       "toleranceAdd": "Ongeza sarafu",
-      "tolerancesSaved": "Uvumilivu umehifadhiwa",
-      "controlBaseUrl": "Anwani ya CONTROL",
-      "controlWorkspace": "Kitambulisho cha eneo la kazi la CONTROL",
-      "controlToken": "Tokeni ya CONTROL",
-      "controlAccess": "Jinsi Sayla inavyopata ruhusa",
-      "controlPaste": "Bandika tokeni",
-      "controlSignIn": "Ingia mara moja",
-      "controlEmail": "Barua pepe ya mtumiaji wa CONTROL",
-      "controlPassword": "Nenosiri la CONTROL",
-      "controlHelp": "Unda mtumiaji wa CONTROL kwa ajili ya Sayla tu, mwenye haki za kusoma tu. Sayla husoma tu kutoka CONTROL. Tokeni za CONTROL haziishi muda: ondoa mtumiaji huyo kwenye CONTROL kusitisha ruhusa ya Sayla.",
-      "controlSignInHelp": "Sayla hutumia nenosiri mara moja kupata tokeni, kisha hulisahau. Nenosiri halihifadhiwi kamwe."
+      "tolerancesSaved": "Uvumilivu umehifadhiwa"
     },
     "mappings": {
       "title": "Ulinganisho",

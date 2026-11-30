@@ -140,7 +140,7 @@ export type CapabilityCheck = {
 
 export type ConnectionView = {
   id: string
-  provider: "odoo" | "netsuite" | "control_360"
+  provider: "odoo" | "netsuite"
   label: string
   status:
     | "draft"
