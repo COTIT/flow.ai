@@ -27,6 +27,7 @@ pub mod errors;
 pub mod fake;
 pub mod num;
 pub mod probe;
+pub mod source;
 #[cfg(test)]
 mod tests;
 

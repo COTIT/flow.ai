@@ -1292,7 +1292,16 @@ async fn erpnext_probe_in_fake_mode_lists_erpnext_keys(pool: PgPool) {
         .iter()
         .map(|c| c["key"].as_str().unwrap())
         .collect();
-    assert_eq!(keys, ["site.read", "purchase_match.read"]);
+    assert_eq!(
+        keys,
+        [
+            "site.read",
+            "purchase_match.read",
+            "purchase_request.list",
+            "purchase_request.read",
+            "source_controls.read"
+        ]
+    );
     assert_eq!(b["data"]["status"], "active");
 }
 
@@ -1317,7 +1326,7 @@ async fn erpnext_live_probe_without_secret_is_auth_without_network(pool: PgPool)
     .await;
     assert_eq!(s, StatusCode::OK, "{b}");
     let checks = b["data"]["last_probe"].as_array().unwrap();
-    assert_eq!(checks.len(), 2, "{b}");
+    assert_eq!(checks.len(), 5, "{b}");
     assert!(
         checks
             .iter()
@@ -1348,4 +1357,37 @@ async fn erpnext_connection_routes_refuse_other_workspace(pool: PgPool) {
         .await;
         assert_eq!(s, StatusCode::NOT_FOUND, "{method} {path}");
     }
+}
+
+#[sqlx::test]
+async fn wf01_pair_accepts_erpnext_source_only_for_wf01(pool: PgPool) {
+    let w = world(pool).await;
+    let e = w.erpnext("E").await;
+    let n = w.netsuite("N").await;
+    let (s, b) = w
+        .post(
+            "/pairs",
+            json!({"workflow_key": "wf01_purchase",
+                   "source_connection_id": e, "target_connection_id": n}),
+        )
+        .await;
+    assert_eq!(s, StatusCode::CREATED, "{b}");
+    let (s, b) = w
+        .post(
+            "/pairs",
+            json!({"workflow_key": "wf05_report",
+                   "source_connection_id": e, "target_connection_id": n}),
+        )
+        .await;
+    assert_eq!(s, StatusCode::UNPROCESSABLE_ENTITY, "{b}");
+    assert!(b["errors"]["source_connection_id"].is_array(), "{b}");
+    // ERPNext is not a WF-01 target before EW6.
+    let o = w.odoo("O").await;
+    let (s, b) = w
+        .post(
+            "/pairs",
+            json!({"source_connection_id": o, "target_connection_id": e}),
+        )
+        .await;
+    assert_eq!(s, StatusCode::UNPROCESSABLE_ENTITY, "{b}");
 }

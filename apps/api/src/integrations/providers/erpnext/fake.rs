@@ -115,6 +115,12 @@ fn seed() -> HashMap<String, Vec<Value>> {
         vec![purchase_order("PUR-ORD-2026-00001")],
     );
     d.insert(
+        "Currency".to_owned(),
+        vec![
+            json!({"name": "EUR", "smallest_currency_fraction_value": 0.01, "fraction_units": 100}),
+        ],
+    );
+    d.insert(
         "Purchase Receipt".to_owned(),
         vec![json!({"name": "MAT-PRE-2026-00001", "docstatus": 1, "company": COMPANY})],
     );
@@ -148,6 +154,63 @@ fn query_map(q: &str) -> HashMap<String, String> {
         .filter_map(|p| p.split_once('='))
         .map(|(k, v)| (decode(k), decode(v)))
         .collect()
+}
+
+/// Frappe list filter subset: `[field, op, value]` with `=`, `in`, `>=` (text compare, like the
+/// fixed-width datetime text Frappe stores).
+fn keep(doc: &Value, filters: &Value) -> bool {
+    filters.as_array().into_iter().flatten().all(|f| {
+        let (field, op, want) = (
+            f[0].as_str().unwrap_or(""),
+            f[1].as_str().unwrap_or(""),
+            &f[2],
+        );
+        let have = &doc[field];
+        let text = |v: &Value| match v {
+            Value::String(s) => s.clone(),
+            other => other.to_string(),
+        };
+        match op {
+            "=" => text(have) == text(want),
+            "in" => want
+                .as_array()
+                .is_some_and(|a| a.iter().any(|w| text(w) == text(have))),
+            ">=" => stamp_key(&text(have)) >= stamp_key(&text(want)),
+            _ => true,
+        }
+    })
+}
+
+/// Datetime text padded to microseconds, so `10:00:00` == `10:00:00.000000` (Frappe compares
+/// datetimes, not text).
+fn stamp_key(t: &str) -> String {
+    if t.len() >= 19 && t.as_bytes().get(13) == Some(&b':') {
+        let (head, frac) = t.split_once('.').unwrap_or((t, ""));
+        format!("{head}.{frac:0<6}")
+    } else {
+        t.to_owned()
+    }
+}
+
+/// Sort by the `order_by` columns the client sends (`<field> asc`, comma list).
+fn order(rows: &mut [Value], order_by: &str) {
+    let keys: Vec<(String, bool)> = order_by
+        .split(',')
+        .filter_map(|p| {
+            let mut it = p.split_whitespace();
+            Some((it.next()?.to_owned(), it.next() != Some("desc")))
+        })
+        .collect();
+    rows.sort_by(|a, b| {
+        for (k, asc) in &keys {
+            let (x, y) = (a[k].to_string(), b[k].to_string());
+            let o = if *asc { x.cmp(&y) } else { y.cmp(&x) };
+            if o != std::cmp::Ordering::Equal {
+                return o;
+            }
+        }
+        std::cmp::Ordering::Equal
+    });
 }
 
 fn reply(status: u16, body: String, content_type: &str) -> Response<Body> {
@@ -218,6 +281,12 @@ async fn handle(z: Shared, req: Request<Body>) -> Response<Body> {
         ("GET", ["api", "method", "frappe.auth.get_logged_user"]) => {
             json_reply(200, &json!({"message": "verzo-bot@example.test"}))
         }
+        // Meta bundle without an active workflow (seen live in E-L1).
+        ("GET", ["api", "method", "frappe.desk.form.load.getdoctype"]) => json_reply(
+            200,
+            &json!({"docs": [{"name": query.get("doctype").cloned().unwrap_or_default(),
+                "doctype": "DocType", "__workflow_docs": []}]}),
+        ),
         ("GET", ["api", "resource", doctype]) => {
             let start: usize = query
                 .get("limit_start")
@@ -227,7 +296,21 @@ async fn handle(z: Shared, req: Request<Body>) -> Response<Body> {
                 .get("limit_page_length")
                 .and_then(|v| v.parse().ok())
                 .unwrap_or(20);
-            let all = s.docs.get(*doctype).cloned().unwrap_or_default();
+            let filters: Value = query
+                .get("filters")
+                .and_then(|f| serde_json::from_str(f).ok())
+                .unwrap_or_default();
+            let mut all: Vec<Value> = s
+                .docs
+                .get(*doctype)
+                .cloned()
+                .unwrap_or_default()
+                .into_iter()
+                .filter(|d| keep(d, &filters))
+                .collect();
+            if let Some(o) = query.get("order_by") {
+                order(&mut all, o);
+            }
             let len = if len == 0 { all.len() } else { len };
             let rows: Vec<Value> = all.into_iter().skip(start).take(len).collect();
             json_reply(200, &json!({"data": rows}))

@@ -1529,7 +1529,11 @@ async fn erpnext_send(
                 .map(|(k, v)| format!("{k}: {}", v.to_str().unwrap_or("?")))
                 .collect();
             let body = r.text().await.unwrap_or_default();
-            (status, heads.join("; "), body.chars().take(40_000).collect())
+            (
+                status,
+                heads.join("; "),
+                body.chars().take(40_000).collect(),
+            )
         }
         Err(e) => (0, String::new(), format!("{e:?}")),
     }

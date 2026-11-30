@@ -66,7 +66,13 @@ pub const NETSUITE_CAPABILITIES: &[CapabilityKey] = &[
 ];
 pub const ZOHO_CAPABILITIES: &[CapabilityKey] =
     &[AUTH_TOKEN, ORGANIZATION_READ, PURCHASE_MATCH_READ];
-pub const ERPNEXT_CAPABILITIES: &[CapabilityKey] = &[SITE_READ, PURCHASE_MATCH_READ];
+pub const ERPNEXT_CAPABILITIES: &[CapabilityKey] = &[
+    SITE_READ,
+    PURCHASE_MATCH_READ,
+    PURCHASE_REQUEST_LIST,
+    PURCHASE_REQUEST_READ,
+    SOURCE_CONTROLS_READ,
+];
 
 /// One probed capability.
 #[derive(Debug, Clone, Serialize, Deserialize, utoipa::ToSchema)]

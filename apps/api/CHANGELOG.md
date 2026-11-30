@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- ERPNext as a WF-01 source, EW5 (no migration, contracts §13.3/§13.8):
+  - `SourceClient::ErpNext`: draft Purchase Orders (`docstatus = 0`) polled by `modified >= cursor` (`modified asc, name asc`; names are text, so the cursor id stays 0 and equal stamps are re-read), full scan by row offset (`SourceClient::next_after`), read with children embedded (`net_total`, `total_taxes_and_charges`, `grand_total`, lines `qty`/`rate`/`amount`, currency decimals from `smallest_currency_fraction_value`), deleted names reported gone;
+  - source controls = an active Purchase Order Workflow without transition conditions, read from `frappe.desk.form.load.getdoctype` (`Workflow` itself is System Manager only, E-L1);
+  - probe adds `purchase_request.list`, `purchase_request.read`, `source_controls.read`; WF-01 pairs accept an `erpnext` source (other workflows still need Odoo); WF-02's live PO re-check refuses an ERPNext source;
+  - Live-E1 results in `docs/integrations/facts/erpnext.md` (E-L1, E-L2, E-L3, E-L6, E-L7, E-L9, E-L15).
+
 - ERPNext provider, EW1 (migration `20261130190000_erpnext_provider`, contracts §13, `docs/api/integrations.md`):
   - provider `erpnext`: config `base_url` (public https, Odoo rule), `api_key`, `company`, `page_size` (default 100); one sealed secret `api_secret`; changing `base_url` needs the secret again;
   - `providers/erpnext`: v1 REST client with `token key:secret` + `Accept: application/json`, percent-encoded DocType/name paths, error map from status + `exc_type` + `_server_messages`, offset paging until a short page with a row ceiling;

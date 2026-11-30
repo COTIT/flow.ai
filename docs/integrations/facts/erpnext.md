@@ -119,7 +119,7 @@ Two API versions are mounted side by side: `/api/*` and `/api/v1/*` use the v1 r
 | `LinkExpired` | 410 | 314-315 |
 | anything without `http_status_code` | 500 | F/frappe/app.py:363 |
 
-- Duplicate `name` on insert → `DuplicateEntryError` (409) unless `ignore_if_duplicate`; a **unique-constraint** violation on another field → `show_unique_validation_message` (F/frappe/model/document.py:2832-2842). The exception class/status it raises was not traced: **UNVERIFIED (E-L6)**.
+- Duplicate `name` on insert → `DuplicateEntryError` (409) unless `ignore_if_duplicate`; a **unique-constraint** violation on another field → `show_unique_validation_message` (F/frappe/model/document.py:2832-2842), observed live as **417 `UniqueValidationError`** (E-L6).
 
 ---
 
@@ -268,13 +268,32 @@ Format: `field: Type options` (JSON line). `ro` = read-only, `nocopy` = not copi
 
 ---
 
+## Live run Live-E1 (2026-11-30, local sandbox)
+
+Sandbox: `frappe_docker` `pwd.yml` at `9d73378`, image `frappe/erpnext:v16.61.0`, MariaDB 11.8, published on `127.0.0.1:18080`, seeded only through the REST API (setup wizard `frappe.desk.page.setup_wizard.setup_wizard.setup_complete`, country Germany, currency EUR, time zone Europe/Berlin, company "Verzo Test GmbH"). API user `verzo-bot@example.test` with roles Purchase User, Purchase Manager, Stock User, Accounts User, Sales User, keys from `frappe.core.doctype.user.user.generate_keys`. Tests: `apps/api/src/integrations/live.rs` `live_el*`, run with `LIVE_ERPNEXT_*` from a local env file; outputs redacted. Torn down after the run (PLAN-ERPNEXT §12).
+
+| Gate | Result | Observed |
+|---|---|---|
+| **E-L1** | **passed** | `token key:secret` works on `/api/resource` and `/api/method`. Probe `site.read` + `purchase_match.read` green. The API user can list Material Request, Purchase Order/Receipt/Invoice, Sales Order, Delivery Note, Sales Invoice, Bin, Stock Ledger Entry, Warehouse, Item, Currency and read `Stock Settings`. It gets **403 on `System Settings`, `Workflow` and `Custom Field`** (System Manager only). The active workflow is still visible through `GET /api/method/frappe.desk.form.load.getdoctype?doctype=Purchase Order` → `docs[0].__workflow_docs` (Workflow doc with `transitions[].condition`, plus its Workflow State docs) |
+| **E-L2** (passed 2026-11-30) | **passed** | Currency/Float values are JSON numbers with a float form: `"qty": 10.0`, `"conversion_rate": 1.0`, `"amount": 1234.6`. A rate sent as `123.456789` is stored and returned as `123.46` (rounded to the EUR precision 2 on save); `amount` 1234.6 (= 10 × 123.46). `modified` text `2026-11-30 11:39:31.179417` (space, microseconds, no zone). Child row `name` is a 10-char hash (`dupfp7nhb9`). Document `name` `PUR-ORD-2026-00001` |
+| **E-L3** (passed 2026-11-30) | **passed** | 401 bad secret: JSON `{"exc_type":"AuthenticationError"}` only. 404 unknown doc: `exc_type` `DoesNotExistError` + `_server_messages` ("Purchase Order NOPE-1 not found"). 403 restricted DocType: `exc_type` `PermissionError` + `exception` + `exc` traceback, **no `_server_messages`**. 417 insert with a bad link: `LinkValidationError`, `_server_messages` "Could not find Company: x", plus `exception` and `exc`. This site sends tracebacks (`exc`) to the API user; Verzo never shows them |
+| **E-L6** (passed 2026-11-30) | **passed** | Custom Field `verzo_correlation_id` (Data, Unique, Read Only, No Copy, created by Administrator): insert with the field → 200, draft `docstatus 0`; list filter `[["verzo_correlation_id","=",<id>]]` finds exactly that PO; a second insert with the same value → **417 `UniqueValidationError`**, `_server_messages` "Verzo Correlation ID must be unique" (not 409) |
+| **E-L7** (passed 2026-11-30) | **passed** (no Workflow) | `POST /api/resource/Purchase Order/<name>` form `run_method=submit` → 200 with the submitted doc in `data`; `docstatus` 1, `status` "To Receive and Bill". `run_method=cancel` → 200, `docstatus` 2. `PUT` carrying a stale `modified` → **417 `TimestampMismatchError`** ("… has been modified after you have opened it …") |
+| **E-L7** (Workflow active) | **observed** | Workflow "PO Approval" (Draft →Approve→ Approved, allowed Purchase Manager, `allow_self_approval` 0) active. The API user (owner, with Purchase Manager) still submits directly with `run_method=submit` → 200, `docstatus` 1, `workflow_state` set to "Approved" by Frappe. So **a Workflow does not stop a user who holds `submit` permission from submitting directly**; it only constrains the workflow path. `apply_workflow` on that already-submitted doc → 417 "Not a valid Workflow Action". Without a workflow, `apply_workflow` → 403 (no read on Workflow) |
+| **E-L9** (passed 2026-11-30) | **passed** | With site config `rate_limit = {"window": 60, "limit": …}` every response carries `x-ratelimit-reset`, `x-ratelimit-limit` (µs), `x-ratelimit-remaining`; over budget an `/api/` JSON request gets **429 JSON `{"exc_type":"TooManyRequestsError"}`** with `retry-after: <seconds to window end>`. The budget stays spent until the window ends even after the config is removed |
+| **E-L15** (passed 2026-11-30) | **passed** | Item list (601 rows): `limit_page_length` 100 → 100 rows, 500 → 500, 2000 → 601, **0 → all 601 for the non-admin API user**; each ≤ 13 ms after warm-up (first call ~1–5 s) |
+
+Not run in Live-E1 (need EW3/EW4/EW7/EW8 data): E-L4, E-L5, E-L8, E-L10, E-L11, E-L12, E-L13, E-L14, E-L16.
+
+---
+
 ## UNVERIFIED (ERPNext) — live gates
 
 A gate passes only when its `#[ignore]` test in `apps/api/src/integrations/live.rs` runs green against the local v16.61.0 sandbox (runbook in [PLAN-ERPNEXT.md](../PLAN-ERPNEXT.md) §12) and the observed blocks are copied into this pack.
 
 | Gate | What it proves | Test | Blocks |
 |---|---|---|---|
-| **E-L1** | `token key:secret` on `/api/resource` for a non-admin API user with roles Purchase User, Stock User, Accounts User, Sales User; `get_logged_user`; which roles can read `System Settings` / `Stock Settings` / `Currency` | `live_el1_erpnext_token_and_roles` | EW1 probe |
+| **E-L1** (passed 2026-11-30) | `token key:secret` on `/api/resource` for a non-admin API user with roles Purchase User, Stock User, Accounts User, Sales User; `get_logged_user`; which roles can read `System Settings` / `Stock Settings` / `Currency` | `live_el1_erpnext_token_and_roles` | EW1 probe |
 | **E-L2** | Wire encoding of `Currency`/`Float` values (number tokens, artefacts beyond 15 digits, `0` vs `0.0`), `conversion_factor`, percents | `live_el2_erpnext_number_encoding` | EW1 parser, all amounts |
 | **E-L3** | Bodies and status for 401 (bad token), 403, 404, 417 (mandatory, link, timestamp mismatch), 409, plus `exc_type` / `_server_messages` present without tracebacks | `live_el3_erpnext_error_shapes` | EW1 error map |
 | **E-L4** | `modified` text format and zone vs System Settings `time_zone`; PO `modified` bumped by PR and PI submit; `modified >= ts` + `order_by=modified asc, name asc` paging stable | `live_el4_erpnext_change_detection` | EW3+ scans |

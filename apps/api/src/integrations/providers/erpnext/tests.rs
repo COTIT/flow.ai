@@ -400,10 +400,22 @@ async fn erpnext_probe_reports_each_key() {
         .filter(|s| s.query.contains_key("filters"))
         .map(|s| (s.path.clone(), s.query["filters"].clone()))
         .collect();
-    assert_eq!(lists.len(), 3);
-    for (_, f) in &lists {
+    assert_eq!(lists.len(), 4);
+    for (_, f) in &lists[..3] {
         assert_eq!(f, r#"[["company","=","Acme Ltd"]]"#);
     }
+    assert_eq!(
+        lists[3].1,
+        r#"[["company","=","Acme Ltd"],["docstatus","=",0]]"#
+    );
+    assert_eq!(
+        checks[3].detail.as_deref(),
+        Some("No draft purchase order to read yet.")
+    );
+    assert_eq!(
+        checks[4].detail.as_deref(),
+        Some("No active Purchase Order workflow without conditions.")
+    );
     assert!(fake::calls(&z).iter().all(|s| s.method == "GET"));
 }
 

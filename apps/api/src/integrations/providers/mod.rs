@@ -1,6 +1,7 @@
 //! Provider dispatch (K20 style): one enum variant per adapter, chosen per connection row.
 //! Live `odoo` rows get `SourceClient::Odoo` (C3a); live `netsuite` rows get `SinkClient::NetSuite`
-//! (C3b). A provider without an adapter fails every capability check with a readable detail.
+//! (C3b); live `erpnext` rows get `SourceClient::ErpNext` (EW5). A provider without an adapter
+//! fails every capability check with a readable detail.
 
 use std::sync::Arc;
 
@@ -52,10 +53,11 @@ pub struct ConnCtx {
     pub mode: Mode,
 }
 
-/// Source-side clients (Odoo).
+/// Source-side clients (Odoo, ERPNext).
 pub enum SourceClient {
     Fake(fake::Client),
     Odoo(odoo::Client),
+    ErpNext(erpnext::Client),
 }
 
 /// Target-side clients (NetSuite).
@@ -92,6 +94,7 @@ impl SourceClient {
         }
         match row.provider.as_str() {
             "odoo" => odoo::Client::for_connection(ctx, row).map(Self::Odoo),
+            "erpnext" => erpnext::Client::for_connection(ctx, row).map(Self::ErpNext),
             _ => Err(not_built()),
         }
     }
@@ -158,11 +161,23 @@ impl PurchaseOrderSink for SinkClient {
     }
 }
 
+impl SourceClient {
+    /// Next full-scan position after `ids` (read from `after`): Odoo pages by id, ERPNext by row
+    /// offset because its names are text (D-E5).
+    pub fn next_after(&self, after: i64, ids: &[String]) -> i64 {
+        match self {
+            Self::ErpNext(_) => after.saturating_add(ids.len() as i64),
+            _ => ids.last().and_then(|l| l.parse().ok()).unwrap_or(i64::MAX),
+        }
+    }
+}
+
 impl ConnectionProbe for SourceClient {
     async fn test(&self) -> Vec<CapabilityCheck> {
         match self {
             Self::Fake(c) => c.fake.test(&c.connection_id, &c.provider),
             Self::Odoo(c) => c.test().await,
+            Self::ErpNext(c) => c.test().await,
         }
     }
 }
@@ -182,6 +197,7 @@ impl PurchaseRequestSource for SourceClient {
                 next: None,
             }),
             Self::Odoo(c) => c.list_changed(company_ids, cursor, limit).await,
+            Self::ErpNext(c) => c.list_changed(company_ids, cursor, limit).await,
         }
     }
 
@@ -194,6 +210,7 @@ impl PurchaseRequestSource for SourceClient {
         match self {
             Self::Fake(_) => Ok(Vec::new()),
             Self::Odoo(c) => c.list_eligible_ids(company_id, after_id, limit).await,
+            Self::ErpNext(c) => c.list_eligible_ids(company_id, after_id, limit).await,
         }
     }
 
@@ -204,6 +221,7 @@ impl PurchaseRequestSource for SourceClient {
         match self {
             Self::Fake(_) => Ok((Vec::new(), ids.to_vec())),
             Self::Odoo(c) => c.read(ids).await,
+            Self::ErpNext(c) => c.read(ids).await,
         }
     }
 
@@ -221,6 +239,7 @@ impl PurchaseRequestSource for SourceClient {
                 })
                 .collect()),
             Self::Odoo(c) => c.read_controls(company_ids).await,
+            Self::ErpNext(c) => c.read_controls(company_ids).await,
         }
     }
 }
@@ -245,6 +264,26 @@ mod tests {
         assert!(matches!(select(Some("fake"), false), Ok(Mode::Fake(_))));
         assert!(select(Some("fake"), true).unwrap_err().contains("release"));
         assert!(select(Some("odoo"), false).is_err());
+    }
+
+    #[test]
+    fn full_scan_position_is_id_for_odoo_and_offset_for_erpnext() {
+        let ids = vec!["PO-7".to_owned(), "PO-9".to_owned()];
+        let erp = SourceClient::ErpNext(erpnext::Client::new(
+            Outbound::new(&[]).unwrap(),
+            "https://erp.example.com",
+            "k",
+            "Acme",
+            Some("s"),
+        ));
+        assert_eq!(erp.next_after(100, &ids), 102);
+        let fake = SourceClient::Fake(fake::Client {
+            fake: fake::Fake::default(),
+            connection_id: "c".into(),
+            provider: "odoo".into(),
+        });
+        assert_eq!(fake.next_after(0, &["41".into(), "42".into()]), 42);
+        assert_eq!(fake.next_after(0, &ids), i64::MAX);
     }
 
     #[tokio::test]

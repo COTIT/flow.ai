@@ -39,8 +39,10 @@ pub async fn scan_pair(db: &PgPool, pair: &PairCtx, client: &SourceClient) -> Re
                 .list_eligible_ids(&company, after, PAGE)
                 .await
                 .map_err(provider)?;
-            let Some(last) = ids.last() else { break };
-            after = last.parse().unwrap_or(i64::MAX);
+            if ids.is_empty() {
+                break;
+            }
+            after = client.next_after(after, &ids);
             let (found, _) = client.read(&ids).await.map_err(provider)?;
             let mut tx = db.begin().await?;
             for r in &found {
