@@ -327,6 +327,7 @@
       "production": "Productie",
       "sandbox": "Sandbox (test)",
       "workflow": "Werkstroom",
+      "zohoReports": "Zoho-rapport verzonden niet gefactureerd",
       "workflows": {
         "wf01_purchase": "Inkoopgoedkeuringen",
         "wf05_report": "Odoo- en NetSuite-rapporten",
@@ -446,6 +447,10 @@
     "saveForEmail": "Bewaren voor e-mail",
     "saved": "Bewaard. Voeg de e-mail Odoo- en NetSuite-uitzonderingen toe bij geplande rapporten om hem te krijgen.",
     "changedInWindow": "Toont Odoo-offerteaanvragen die in deze dagen zijn gewijzigd, niet besteld.",
+    "shippedHint": "Toont Zoho-verkooporderregels uit deze dagen die verzonden zijn maar nog niet volledig gefactureerd.",
+    "zohoAmounts": "Bedragen zijn verzonden min gefactureerde hoeveelheid maal de Zoho-prijs, vóór korting en btw.",
+    "zohoContractOnly": "Gecontroleerd tegen de gedocumenteerde Zoho Inventory-interface, nog niet tegen uw live systeem.",
+    "notInvoiced": "Nog niet gefactureerd in Zoho.",
     "runError": "Het rapport kon niet starten",
     "loadError": "Dit kon niet geladen worden",
     "retry": "Opnieuw proberen",
@@ -481,6 +486,7 @@
     "templates": {
       "fulfilled_without_invoice": "Leveringen zonder NetSuite-factuur",
       "rfq_vs_po": "Odoo-offerteaanvragen vs NetSuite-inkooporders",
+      "shipped_not_invoiced": "Zoho-regels verzonden maar niet gefactureerd",
       "unknown": "Rapport"
     },
     "category": {

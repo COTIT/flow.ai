@@ -18,7 +18,7 @@ use crate::{
         repo::{NewJob, enqueue},
     },
     modules::scheduled_reports::repo::zone,
-    workflows::recovery::category,
+    workflows::{recovery::category, wf05_report::SHIPPED},
 };
 
 const STATES: [&str; 3] = ["matched", "unmatched", "ambiguous"];
@@ -28,6 +28,22 @@ const MAX_SAVED: i64 = 10;
 
 fn parse(id: &str) -> Result<Uuid, AppError> {
     Uuid::parse_str(id).map_err(|_| AppError::NotFound)
+}
+
+/// 422 on `template_key` when the template does not read the pair's systems (§12.9).
+async fn fits(
+    db: impl sqlx::PgExecutor<'_>,
+    ws: Uuid,
+    pair: &Uuid,
+    template: &str,
+) -> Result<(), AppError> {
+    if repo::template_fits(db, ws, *pair, template).await? {
+        return Ok(());
+    }
+    Err(AppError::field(
+        "template_key",
+        "This report does not fit the systems of the selected pair.",
+    ))
 }
 
 /// Queue a run and its job in one transaction (also used by the scheduled alert).
@@ -90,6 +106,7 @@ pub async fn create_run(
     if !repo::pair_ok(&mut *tx, ws, input.pair_id).await? {
         return Err(AppError::NotFound);
     }
+    fits(&mut *tx, ws, &input.pair_id, &input.template_key).await?;
     let id = queue_run(&mut tx, ws, Some(access.user_id), None, &input).await?;
     let answer = Answer {
         status: 202,
@@ -163,6 +180,7 @@ pub async fn create_definition(
     if !repo::pair_ok(&state.db, ws, input.pair_id).await? {
         return Err(AppError::NotFound);
     }
+    fits(&state.db, ws, &input.pair_id, &input.template_key).await?;
     if input.saved && repo::saved_count(&state.db, ws, access.user_id).await? >= MAX_SAVED {
         return Err(AppError::field(
             "saved",
@@ -252,10 +270,12 @@ pub async fn alert_text(
                 continue;
             }
             if let (Some(amount), Some(cur)) = (t.amount, t.currency_ref) {
-                out.push_str(&format!(
-                    "- {} {amount} {cur} (Odoo amounts, operational)\n",
-                    t.match_state
-                ));
+                let basis = if d.template_key == SHIPPED {
+                    "Zoho open quantity × rate, before discounts and tax"
+                } else {
+                    "Odoo amounts, operational"
+                };
+                out.push_str(&format!("- {} {amount} {cur} ({basis})\n", t.match_state));
             }
         }
     }

@@ -1182,6 +1182,14 @@ async fn zoho_pair_has_its_source_as_target_and_activates(pool: PgPool) {
         .await;
     assert_eq!(s, StatusCode::UNPROCESSABLE_ENTITY, "{b}");
     assert!(b["errors"]["source_connection_id"].is_array(), "{b}");
+    // ZW4: the same connection also runs the shipped-not-invoiced report.
+    let (s, b) = w
+        .post(
+            "/pairs",
+            json!({"workflow_key": "wf05_report", "source_connection_id": z}),
+        )
+        .await;
+    assert_eq!(s, StatusCode::CREATED, "{b}");
 }
 
 #[sqlx::test]

@@ -327,6 +327,7 @@
       "production": "Uzalishaji",
       "sandbox": "Sandbox (majaribio)",
       "workflow": "Mtiririko",
+      "zohoReports": "Ripoti ya Zoho iliyosafirishwa bila ankara",
       "workflows": {
         "wf01_purchase": "Idhini za ununuzi",
         "wf05_report": "Ripoti za Odoo na NetSuite",
@@ -446,6 +447,10 @@
     "saveForEmail": "Hifadhi kwa barua pepe",
     "saved": "Imehifadhiwa. Ongeza barua pepe ya tofauti za Odoo na NetSuite kwenye ripoti zilizopangwa ili uipokee.",
     "changedInWindow": "Inaonyesha maombi ya bei ya Odoo yaliyobadilishwa katika tarehe hizi, si yaliyoagizwa.",
+    "shippedHint": "Inaonyesha mistari ya oda za mauzo za Zoho za tarehe hizi iliyosafirishwa lakini bado haijatozwa ankara kikamilifu.",
+    "zohoAmounts": "Kiasi ni idadi iliyosafirishwa kutoa iliyotozwa ankara mara bei ya Zoho, kabla ya punguzo na kodi.",
+    "zohoContractOnly": "Imekaguliwa dhidi ya kiolesura cha Zoho Inventory kilichoandikwa, bado si dhidi ya mfumo wako halisi.",
+    "notInvoiced": "Bado haijatozwa ankara katika Zoho.",
     "runError": "Ripoti haikuweza kuanza",
     "loadError": "Hii haikuweza kupakiwa",
     "retry": "Jaribu tena",
@@ -481,6 +486,7 @@
     "templates": {
       "fulfilled_without_invoice": "Uwasilishaji bila ankara ya NetSuite",
       "rfq_vs_po": "Maombi ya bei ya Odoo dhidi ya oda za ununuzi za NetSuite",
+      "shipped_not_invoiced": "Mistari ya Zoho iliyosafirishwa bila ankara",
       "unknown": "Ripoti"
     },
     "category": {

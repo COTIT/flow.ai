@@ -22,6 +22,29 @@ pub async fn pair_ok(db: impl PgExecutor<'_>, ws: Uuid, pair: Uuid) -> Result<bo
     .is_some())
 }
 
+/// Whether `template` reads the pair's systems: `shipped_not_invoiced` needs a Zoho Inventory
+/// source, the others an Odoo source (§12.9).
+pub async fn template_fits(
+    db: impl PgExecutor<'_>,
+    ws: Uuid,
+    pair: Uuid,
+    template: &str,
+) -> Result<bool, sqlx::Error> {
+    Ok(sqlx::query_scalar!(
+        r#"SELECT ($3 = 'shipped_not_invoiced') = (c.provider = 'zoho_inventory') AS "fits!"
+           FROM integration_pairs p
+           JOIN integration_connections c ON c.workspace_id = p.workspace_id
+                AND c.id = p.source_connection_id
+           WHERE p.workspace_id = $1 AND p.id = $2"#,
+        ws,
+        pair,
+        template,
+    )
+    .fetch_optional(db)
+    .await?
+    .unwrap_or(false))
+}
+
 /// A queued run. `params` is `{"date_from","date_to"}`.
 #[allow(clippy::too_many_arguments)]
 pub async fn insert_run(
@@ -136,7 +159,12 @@ pub async fn rows(
 ) -> Result<Vec<RowOut>, sqlx::Error> {
     let found = sqlx::query!(
         r#"SELECT l.id AS left_id, l.kind, l.ext_id, l.doc_date, l.event_at,
-                  coalesce(l.raw->>'name', l.raw->>'tranId', l.ext_id) AS "label!",
+                  coalesce((SELECT o.raw->>'salesorder_number' || ' · ' || coalesce(l.raw->>'name', l.ext_id)
+                            FROM ext_records o
+                            WHERE l.kind = 'sales_order_line' AND o.workspace_id = l.workspace_id
+                              AND o.read_run_id = l.read_run_id AND o.kind = 'sales_order'
+                              AND o.ext_id = l.parent_ext_id),
+                           l.raw->>'name', l.raw->>'tranId', l.ext_id) AS "label!",
                   r.match_state, r.currency_ref, r.amount::text AS amount,
                   coalesce((SELECT jsonb_agg(jsonb_build_object('record_id', x.id, 'kind', x.kind,
                                 'ext_id', x.ext_id,

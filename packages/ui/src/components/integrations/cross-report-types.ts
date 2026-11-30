@@ -6,7 +6,7 @@ export type RunStatus =
   "queued" | "running" | "succeeded" | "partial" | "failed"
 
 export type CrossTemplateView = {
-  key: "fulfilled_without_invoice" | "rfq_vs_po"
+  key: "fulfilled_without_invoice" | "rfq_vs_po" | "shipped_not_invoiced"
   title: string
   params: string[]
 }

@@ -290,7 +290,7 @@
   "apps/api/src/modules/accounting/close.rs": "bbcf0a46342f530bbf2d2a2492699304c2ed63a22a8abbad25eb6ce495e9b023",
   "apps/api/src/modules/accounting/opening.rs": "74d0cead6dc01508af44059f501130a04df24f0a94da46b723420fae47ba1c7a",
   "apps/api/src/modules/cross_reports/handlers.rs": "d7a43b51697a835f25c8082fe71e3081aa0e58bee2dc7954817404ad9bd52597",
-  "apps/api/src/modules/cross_reports/service.rs": "4b0c29d7fa7c38e1ff32634d1083bb65c987bd05688bc65372259117174d7685",
+  "apps/api/src/modules/cross_reports/service.rs": "adae653fc33150df879b3a738c9ac5b95d617b1b8afe0921dc2ccce3abf43dce",
   "apps/api/src/modules/matching/handlers.rs": "668353fa3b15ceb4d38eca2240243b7eab2c11e95c49299e12d462c824fbbedf",
   "apps/api/src/modules/matching/service.rs": "244818ff95030f948b4d0eaae24a789a07e721309d4268d3ba6ae5bd8f0ab4a0"
 }

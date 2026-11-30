@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Zoho Inventory ZW4, WF-05 `shipped_not_invoiced` (migration `20261130180000_zoho_wf05`, contracts §12.9, `docs/api/cross_reports.md`):
+  - template for single-system Zoho pairs: SO lines dated in the window with shipped > invoiced; amount = open quantity × rate rounded to the order's `price_precision` in SQL, per currency, before discounts and tax; void/draft orders and non-number quantities left out;
+  - `wf05_report/zoho.rs`: `GET /salesorders` pages + `GET /salesorders/{id}` within the daily call budget and the 100-call run cap (`partial`, `page_limit`); `ext_records.kind` += `sales_order_line`;
+  - runs and definitions refuse a template that does not fit the pair's systems (422 `template_key`); Office pair dialog offers reports for a Zoho connection; report screen labels Zoho amounts. Tested against the doc-copied fake only.
+
 - Zoho Inventory ZW3, WF-02 single-system triad (migration `20261130170000_zoho_wf02`, contracts §12.8, `docs/api/matching.md`, `docs/api/integrations.md`):
   - a pair whose source is a `zoho_inventory` connection has target = source (`integration_pairs_distinct` relaxed for `wf02_match`/`wf05_report`); `triad_owner` accepts `zoho_inventory`;
   - `wf02_match/zoho_read.rs`: PO + `purchasereceives[]` + bills by id into the X1 snapshot, GET only, within the daily call budget; scan lists POs (cursor on `last_modified_time` + 24 h rescan of open POs, D-Z5);

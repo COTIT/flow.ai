@@ -223,22 +223,24 @@ export default function IntegrationsPage() {
           <ul className="divide-y">
             {pairs.data.data.map((p) => {
               // A single-system (Zoho) pair names its one connection (contracts §12.8).
-              const name =
-                p.source_connection_id === p.target_connection_id
-                  ? (byId.get(p.source_connection_id)?.label ?? "Zoho")
-                  : t("settings.pairName", {
-                      source: byId.get(p.source_connection_id)?.label ?? "Odoo",
-                      target:
-                        byId.get(p.target_connection_id)?.label ?? "NetSuite",
-                    })
+              const single = p.source_connection_id === p.target_connection_id
+              const name = single
+                ? (byId.get(p.source_connection_id)?.label ?? "Zoho")
+                : t("settings.pairName", {
+                    source: byId.get(p.source_connection_id)?.label ?? "Odoo",
+                    target:
+                      byId.get(p.target_connection_id)?.label ?? "NetSuite",
+                  })
               return (
                 <li key={p.id} className="flex flex-col gap-2 p-4">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-medium">{name}</span>
                     <span className="text-sm text-muted-foreground">
-                      {t.has(`settings.workflows.${p.workflow_key}`)
-                        ? t(`settings.workflows.${p.workflow_key}`)
-                        : t("settings.pairs")}
+                      {single && p.workflow_key === "wf05_report"
+                        ? t("settings.zohoReports")
+                        : t.has(`settings.workflows.${p.workflow_key}`)
+                          ? t(`settings.workflows.${p.workflow_key}`)
+                          : t("settings.pairs")}
                     </span>
                     <StatusBadge
                       status={p.status}
@@ -252,7 +254,7 @@ export default function IntegrationsPage() {
                       label={label(t, "pairStatus", p.status)}
                     />
                   </div>
-                  {p.workflow_key === "wf05_report" ? (
+                  {p.workflow_key === "wf05_report" && !single ? (
                     <JoinRule
                       pair={p.id}
                       manage={manage}
@@ -741,7 +743,7 @@ function ConnectionDialog({
 
 const WORKFLOWS = ["wf01_purchase", "wf05_report", "wf02_match"] as const
 // A Zoho Inventory workflow reads one system only: no target connection (contracts §12.8).
-const ZOHO_WORKFLOWS = ["wf02_match"] as const
+const ZOHO_WORKFLOWS = ["wf02_match", "wf05_report"] as const
 
 /**
  * Connect an Odoo connection to a NetSuite connection (WF-01 purchases or WF-05 reports), or
@@ -810,10 +812,18 @@ function PairDialog({
             label={t("settings.workflow")}
             errors={errors.workflow_key}
           >
-            <select name="workflow" className={selectClass} required>
+            {/* remount on source kind so the first allowed workflow is picked */}
+            <select
+              key={single ? "zoho" : "pair"}
+              name="workflow"
+              className={selectClass}
+              required
+            >
               {workflows.map((w) => (
                 <option key={w} value={w}>
-                  {t(`settings.workflows.${w}`)}
+                  {single && w === "wf05_report"
+                    ? t("settings.zohoReports")
+                    : t(`settings.workflows.${w}`)}
                 </option>
               ))}
             </select>

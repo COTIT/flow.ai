@@ -35056,7 +35056,7 @@
         "description": "One report template.",
         "properties": {
           "key": {
-            "description": "`fulfilled_without_invoice` or `rfq_vs_po`.",
+            "description": "`fulfilled_without_invoice`, `rfq_vs_po` (Odoo + NetSuite pairs) or `shipped_not_invoiced`\n(Zoho Inventory pairs).",
             "type": "string"
           },
           "params": {

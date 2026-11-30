@@ -10,7 +10,10 @@
  * One report template.
  */
 export interface ReportTemplate {
-  /** `fulfilled_without_invoice` or `rfq_vs_po`. */
+  /**
+     * `fulfilled_without_invoice`, `rfq_vs_po` (Odoo + NetSuite pairs) or `shipped_not_invoiced`
+     * (Zoho Inventory pairs).
+     */
   key: string;
   /** Accepted params (`date_from`, `date_to`). */
   params: string[];

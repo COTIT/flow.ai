@@ -1674,3 +1674,18 @@ None in ZW1. ZW3/ZW4 reuse `wf02_match_scan`, `wf02_match_po`, `wf05_report_run`
 | Scan | `wf02_match_scan` fans out to `odoo` and `zoho_inventory` pairs. Zoho: budget check (`run_cap` 100), `GET /purchaseorders` pages, then enqueue each PO whose row `last_modified_time` is after the cursor, plus each PO whose status is not `closed`, `cancelled`, `billed` or `draft` and that has no match run in the last 24 h (D-Z5). The scan's own calls are a read run (`purpose = wf02_match`, rows 0) so the budget counts them |
 | PO read | budget check (`run_cap` 20), then `GET /purchaseorders/{id}` and `GET /bills/{id}` per entry of its `bills[]`; over budget → the run is not started and fails as `transient` |
 | Decide freshness | Zoho: `GET /purchaseorders/{id}` `last_modified_time` (fake mode: snapshot check decides, as for Odoo) |
+
+### 12.9 ZW4: WF-05 `shipped_not_invoiced` (single-system Zoho report)
+
+| Item | Frozen value |
+|---|---|
+| Template key | `shipped_not_invoiced`, title "Zoho sales order lines shipped but not invoiced"; params `date_from`, `date_to` only |
+| Pair | single-system Zoho pair (§12.8, `workflow_key` `wf05_report`, target = source). Template ↔ pair: `shipped_not_invoiced` needs a `zoho_inventory` source, the two Odoo templates an Odoo source; else 422 `template_key` "This report does not fit the systems of the selected pair." on runs and definitions |
+| Migration `20261130180000_zoho_wf05` | `report_definitions` / `report_runs` `template_key` CHECK += `shipped_not_invoiced`; `ext_records.kind` CHECK += `sales_order_line`. Down restores both (fails while such rows exist) |
+| Read | budget check (`run_cap` 100); `GET /salesorders` pages; orders whose list `date` is in `date_from..=date_to` (SO `date` is a plain date, no time-zone shift) and whose `status` is not `void`/`draft` (any casing); `GET /salesorders/{id}` each, until the cap (`partial`, `page_limit`); a 404 between list and read is skipped. GET only |
+| Records (X1) | `sales_order` (`currency_ref` = `currency_code`, `doc_date` = `date`, `state` = `status`); `sales_order_line` (`parent_ext_id` = salesorder id, `item_ref` = `item_id`, `uom_ref` = `unit`, `qty` = `quantity`, `currency_ref`, `doc_date`, `state` = the order's status; raw keeps `rate`, `quantity_shipped`, `quantity_invoiced`) |
+| Rows | one `unmatched` row per line with `quantity_shipped > quantity_invoiced` (both numbers; a line with a non-number is left out); `amount` = `(shipped − invoiced) × rate` in SQL, `round(…, price_precision)` of the order (half away from zero), unrounded when the order has none; `currency_ref` = order currency; totals per currency at read time, no FX. Amount is before discounts and tax |
+| Read-run slot | the one read sits in `report_runs.odoo_read_run_id` (source slot); `netsuite_read_run_id` stays NULL |
+| Row label | `<salesorder_number> · <line name>` |
+| Saved alert | amount lines say "Zoho open quantity × rate, before discounts and tax" |
+| Fake mode | the job fails the run with `data` ("Reports need a live Zoho Inventory connection.") |

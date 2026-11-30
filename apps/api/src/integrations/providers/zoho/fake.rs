@@ -1,5 +1,5 @@
 //! Test-only Zoho Inventory on 127.0.0.1: refresh-token grant and `/inventory/v1` list reads
-//! with bodies copied from facts zoho-inventory.md (§0, §4, §5, §17). One-shot scripted replies
+//! with bodies copied from facts zoho-inventory.md (§0, §4, §5, §11, §17). One-shot scripted replies
 //! for adversarial cases; every request logged. GUESSED (not in any Zoho page, listed under
 //! Z-L9): the 401 body and the token-refusal body. The client must never depend on them.
 
@@ -87,6 +87,12 @@ fn example(module: &str) -> Value {
             "purchaseorder_id": 4815000000044972u64, "status": "paid",
             "bill_number": "BL-00002", "total": 350, "balance": 100,
             "last_modified_time": "2015-05-29T00:00:00.000Z"}),
+        "salesorders" => json!({"salesorder_id": 4815000000044895u64, "customer_name": "Molly",
+            "customer_id": 4815000000044080u64, "status": "fulfilled",
+            "salesorder_number": "SO-00003", "reference_number": "REF-S-00003",
+            "date": "2015-05-28", "shipment_date": "2015-06-02", "quantity": 2,
+            "quantity_invoiced": 2, "quantity_packed": 2, "quantity_shipped": 2,
+            "currency_code": "USD", "total": 350, "last_modified_time": "2015-05-28T00:00:00.000Z"}),
         _ => json!({"receive_id": 4815000000045035u64, "receive_number": "PR-00002",
             "purchaseorder_id": 4815000000044972u64, "date": "2015-05-28"}),
     }
@@ -169,7 +175,7 @@ async fn handle(z: Shared, base: String, req: Request<Body>) -> Response<Body> {
             200,
             &json!({"code": 0, "message": "success", "organizations": [org_row()]}),
         ),
-        "purchaseorders" | "bills" | "purchasereceives" => {
+        "purchaseorders" | "bills" | "purchasereceives" | "salesorders" => {
             let page: usize = q.get("page").and_then(|p| p.parse().ok()).unwrap_or(1);
             let per: usize = q
                 .get("per_page")
