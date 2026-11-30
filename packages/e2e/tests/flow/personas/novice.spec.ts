@@ -20,7 +20,7 @@ import {
   stockRoutes,
   taskLine,
 } from "../task"
-import { startText, v } from "../voice"
+import { heard, startText, v } from "../voice"
 import { markInjected } from "../../../src/test"
 import { expect, test, type Persona, type Step } from "./harness"
 
@@ -552,6 +552,7 @@ test("probe: cancel halfway, then the same goal another way", async ({
     .click({ timeout: 5_000 })
     .catch(() => {})
   await persona.say("set the hony stock to 130 pls", "enter")
+  await heard(persona.agent, "set the hony stock to 130 pls")
   persona.agent.call("stock_set_levels", {
     path: { product: "p-500" },
     body: { warehouses: [{ warehouse_id: "wh-main", stock_lvl: 130 }] },
@@ -612,6 +613,7 @@ test("probe: a member asks for a change they may not make and is told so", async
   await page.goto("/")
   await startText(page)
   await persona.say("make honey 120", "enter")
+  await heard(persona.agent, "make honey 120")
   persona.agent.call("stock_set_levels", {
     path: { product: "p-500" },
     body: { warehouses: [{ warehouse_id: "wh-main", stock_lvl: 120 }] },
