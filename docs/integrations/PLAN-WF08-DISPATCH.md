@@ -123,7 +123,7 @@ Playwright (desktop + 375 px, no console errors, no failed requests, no raw code
 
 ## 8. Live gates
 
-- **L17 `live_l17_odoo_dispatch_split`** (`integrations/live.rs`, `#[ignore]`), on a local `odoo:19` CE container per `SANDBOX.md` §1b; `sandbox/odoo_seed.py` += product with 56 on hand, SO for 80 confirmed (`picking_policy` direct), PO for 24 with a Thursday receipt date, dispatch bot (`stock.group_stock_user` + `sales_team.group_sale_salesman`, lowest that works recorded). Proves R4 #2–#5: forecast unit/date, `action_assign`, split result + second-call `UserError`, `message_post` return, `mail.message` read. Results copied to the facts pack, README gate row, SANDBOX section. Docker: start, run, tear down (images and volumes removed, `postgres:18-alpine` kept), via `heavy.sh`.
+- **L17 `live_l17_odoo_dispatch_split`** (`integrations/live.rs`, `#[ignore]`), on a local `odoo:19` CE container per `SANDBOX.md` §1b; `sandbox/odoo_seed.py` += product with 56 on hand, SO for 80 confirmed (`picking_policy` direct), PO for 24 with a Thursday receipt date, dispatch bot (`stock.group_stock_user` + `sales_team.group_sale_salesman`, lowest that works recorded). **Passed 2026-11-30** with `sales_team.group_sale_salesman_all_leads` (plain salesman hid the admin's order); facts "Gate run L17". Proves R4 #2–#5: forecast unit/date, `action_assign`, split result + second-call `UserError`, `message_post` return, `mail.message` read. Results copied to the facts pack, README gate row, SANDBOX section. Docker: start, run, tear down (images and volumes removed, `postgres:18-alpine` kept), via `heavy.sh`.
 - **L18 `live_l18_netsuite_dispatch_fulfillment`**: R4-N1 #1–#6. No sandbox; not run.
 
 ## 9. NetSuite (second, after Odoo is green)

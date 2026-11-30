@@ -1,6 +1,6 @@
 # Order dispatch (WF-08)
 
-Contract: `docs/integrations/contracts.md` §14. Plan: `docs/integrations/PLAN-WF08-DISPATCH.md`. Facts: `docs/integrations/facts/odoo-19-ops.md` R4-D1..D7. Odoo, and NetSuite for reads and `wait` (doc-copied fake); NetSuite writes wait for live gate L18. Odoo calls verified against the 19.0 source; live gate L17 pending.
+Contract: `docs/integrations/contracts.md` §14. Plan: `docs/integrations/PLAN-WF08-DISPATCH.md`. Facts: `docs/integrations/facts/odoo-19-ops.md` R4-D1..D7. Odoo, and NetSuite for reads and `wait` (doc-copied fake); NetSuite writes wait for live gate L18. Odoo calls verified against the 19.0 source and live gate L17 (local Odoo 19 CE, 2026-11-30). The Odoo user needs Inventory / User and Sales / All Documents (a plain salesman sees only its own orders).
 
 "Can this order ship today?" One check reads one Odoo sales order, its open delivery and free stock, and offers options. Shipping options change Odoo only after another person approves.
 

@@ -6,7 +6,7 @@
   - `dispatch_plans` (one open plan per order), append-only `dispatch_plan_lines`, set-once `dispatch_write_steps`; SQL function `wf08_plan_lines` (reserved, shared free stock, ship now, backorder in `numeric`); `workflow_key` += `wf08_dispatch`; single-ERP pair with target = source (`integration_pairs_distinct` widened, contracts §12.8; down restores the previous rule);
   - routes `workflows_dispatch_check` (synchronous Odoo read), `workflows_dispatch_list`, `workflows_dispatch_get`, `workflows_dispatch_submit`; approvals arm (four eyes; reject marks the plan; no resubmit);
   - jobs `wf08_execute`, `wf08_reconcile`: `action_assign`, `action_split_transfer`, `message_post`, each behind a set-once intent row; unknown answers are settled by reading Odoo, never resent; recovery sweep marks late expectations without calling Odoo;
-  - Office `/integrations/dispatch` and Sayla tools check/get/submit. Odoo verified against the 19.0 source; live gate L17 pending.
+  - Office `/integrations/dispatch` and Sayla tools check/get/submit. Odoo verified against the 19.0 source and live gate L17 (local Odoo 19 CE); the dispatch bot needs Sales / All Documents.
   - NetSuite (D9): a dispatch pair may use a NetSuite connection; check reads the sales order by `tranId` with its lines (GET only, doc-copied fake) and offers options from `quantityCommitted`; `wait` works, `ship_all` / `split` answer 422 `gate_not_passed` until live gate L18. Messages name the ERP of the order.
 - WF-06 low-stock replenishment, B3 (migration `20261130150000_wf06_replenish`, `docs/api/replenishment.md`):
   - `replenish_proposals` (one open proposal per Odoo orderpoint; status adds `failed`, §11.20 Q1); `workflow_key` += `wf06_replenish` on the four tables and `exchange_expectations`;

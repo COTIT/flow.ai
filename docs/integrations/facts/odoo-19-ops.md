@@ -1712,7 +1712,31 @@ Note: the line where `sale_stock` copies `picking_policy` into the picking's `mo
 
 1. Line where `sale_stock` sets the picking `move_type` from `picking_policy`.
 2. Unit of `forecast_availability` on unreserved outgoing moves; both forecast computes readable over JSON-2 by the bot.
-3. Lowest groups for the dispatch bot: read `sale.order` + `action_assign` + `action_split_transfer` + `message_post` (start: `stock.group_stock_user` + `sales_team.group_sale_salesman`).
-4. `action_split_transfer` result on the 80 / 56 / 24 case: original keeps 56 reserved and `assigned`; backorder holds 24 with `backorder_id`; return value over JSON-2; second call → `UserError` and nothing written.
-5. `message_post` return value; `mail.message` `search_read` by the bot.
+3. Lowest groups for the dispatch bot: read `sale.order` + `action_assign` + `action_split_transfer` + `message_post` (start: `stock.group_stock_user` + `sales_team.group_sale_salesman`). **OBSERVED (live, 2026-11-30, self-hosted Odoo 19.0-20261123 CE, fresh local db `verzo`, gate L17)**: plain salesman read `[]` for an order owned by another user (own-orders rule); `base.group_user` + `stock.group_stock_user` + **`sales_team.group_sale_salesman_all_leads`** passes every call. See "Gate run L17".
+4. `action_split_transfer` result on the 80 / 56 / 24 case: original keeps 56 reserved and `assigned`; backorder holds 24 with `backorder_id`; return value over JSON-2; second call → `UserError` and nothing written. **OBSERVED (live, 2026-11-30, self-hosted Odoo 19.0-20261123 CE, fresh local db `verzo`, gate L17)** except the return value (not kept): see "Gate run L17".
+5. `message_post` return value; `mail.message` `search_read` by the bot. **OBSERVED (live, 2026-11-30, self-hosted Odoo 19.0-20261123 CE, fresh local db `verzo`, gate L17)**: returns `[<message id>]`; the bot reads it back. See "Gate run L17".
 6. Multi-step delivery routes (pick → pack → ship): WF-08 refuses them (`multi_step_route`); the picking chain was not read.
+
+## Gate run L17 — VERIFIED (live, 2026-11-30, self-hosted Odoo 19.0-20261123 Community, fresh local db `verzo`)
+
+`live_l17_odoo_dispatch_split` passed on a throwaway local `odoo:19` container (SANDBOX.md §1b), seeded by `sandbox/odoo_seed.py`: product with 56 on hand, a confirmed sale order for 80 (`picking_policy` direct), a confirmed PO for 24 due Thursday. Containers, network, volumes and the `odoo:19` image were removed after the run.
+
+- **Run 1 failed** at the first read: the dispatch bot with `sales_team.group_sale_salesman` got `[]` from `sale.order search_read [["name","=","S00002"]]`. The order belongs to the admin; a plain salesman sees only own or unassigned orders (sale `ir_rules.xml`, R2 rights table). A dispatch bot checks anyone's orders, so the seed now gives **`sales_team.group_sale_salesman_all_leads`** (Sales / All Documents). With it, run 2 passed.
+- Dispatch bot groups that pass every L17 call: `base.group_user`, `stock.group_stock_user`, `sales_team.group_sale_salesman_all_leads`. Not tried lower.
+- Asserted by the test (passed): bot reads `free_qty`; `stock.picking/action_assign` allowed, after it the move holds `quantity` 56; `action_split_transfer` passes and creates exactly one backorder; a second split is refused; `sale.order/message_post` allowed; the note reads back once.
+
+```
+=== OBSERVED L17: stock.move search_read [["picking_id","in",[5,6]]] fields ["picking_id", "product_uom_qty", "quantity", "state"] ===
+[{"id":7,"picking_id":[5,"WH/OUT/00002"],"product_uom_qty":56.0,"quantity":56.0,"state":"assigned"},
+ {"id":8,"picking_id":[6,"WH/OUT/00003"],"product_uom_qty":24.0,"quantity":0.0,"state":"confirmed"}]
+=== OBSERVED L17: second action_split_transfer [5] ===
+{"class":"validation","code":"odoo.exceptions.UserError","http_status":422,
+ "detail":"Odoo rejected the request: WH/OUT/00002: Nothing to split, all demand is done. For split you need at least one line not fully fulfilled"}
+=== OBSERVED L17: sale.order message_post [2] ===
+[152]
+=== OBSERVED L17: mail.message search_read [["model","=","sale.order"],["res_id","=",2],["body","ilike","Ready for dispatch (L17 1796076537)"]] fields ["id","message_type","subtype_id","body"] ===
+[{"body":"<p>Ready for dispatch (L17 1796076537)</p>","id":152,"message_type":"comment","subtype_id":[2,"Note"]}]
+```
+
+- Split: the original picking keeps 56 reserved (`assigned`); the backorder holds the other 24, unreserved (`confirmed`), as R4-D5 derived from the code. The repeat-safety claim holds: the second call is a `UserError` (JSON-2 → HTTP 422).
+- Still UNVERIFIED (the run kept only the last 80 output lines, so these blocks were lost; the asserts passed): the raw `sale.order` read, the unit of `forecast_availability`, the `action_assign` / `action_split_transfer` return values. Items 1 (`move_type` line) and 6 (multi-step routes) were not part of L17.

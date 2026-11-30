@@ -85,8 +85,9 @@ inv = so._create_invoices()
 inv.action_post()
 
 # L17 dispatch (WF-08): 56 on hand, a confirmed SO for 80 (one-step delivery), 24 inbound Thursday.
+# All Documents: plain salesman sees only own or unassigned orders (facts: sale ir_rules), and L17 run 1 read [].
 dispatch_bot = bot('verzo-dispatch-bot', ['base.group_user', 'stock.group_stock_user',
-                                          'sales_team.group_sale_salesman'])
+                                          'sales_team.group_sale_salesman_all_leads'])
 dispatch_key = K.with_user(dispatch_bot)._generate(None, 'verzo-l17', exp)
 p5 = prod('Verzo Dispatch Maize 10kg', v)
 env['stock.quant'].with_context(inventory_mode=True).create(
