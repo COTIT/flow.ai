@@ -83,7 +83,7 @@
       "selected": "Ready to send",
       "uploading": "Uploading…",
       "uploaded": "Ready to send",
-      "submitted": "Sent to Verzo",
+      "submitted": "Sent to Sayla",
       "failed": "Couldn't add this file. Try again."
     },
     "fileErrors": {
@@ -133,7 +133,7 @@
     "microphoneMissing": "No microphone was found. Connect one, or keep typing.",
     "offline": "You're offline. Reconnect, then try again.",
     "offlineNotSent": "You're offline. Nothing was sent; approve again when you're back online.",
-    "connectionLost": "Couldn't reach Verzo. Check your connection and try again.",
+    "connectionLost": "Couldn't reach Sayla. Check your connection and try again.",
     "upgradeFailed": "Voice could not start. Your earlier messages remain here.",
     "batchProgress": "Batch progress",
     "batchSteps": "Ordered batch steps",
@@ -305,7 +305,7 @@
       "company_name": "Company name"
     },
     "requestErrors": {
-      "unsupported": "Verzo can't do this yet. Nothing was changed.",
+      "unsupported": "Sayla can't do this yet. Nothing was changed.",
       "invalid": "Check the requested details, then prepare a fresh review. Check any uncertain action in Office before repeating it.",
       "expired": "Your session expired. Sign in again to check the recorded task.",
       "forbidden": "You do not have permission for this action. Check your access in Office.",
@@ -875,7 +875,7 @@
       }
     },
     "sheetRequest": "I shared a spreadsheet. Ask me what to do with it.",
-    "sheetNoPreview": "Verzo reads this spreadsheet when you ask; there is no preview here.",
+    "sheetNoPreview": "Sayla reads this spreadsheet when you ask; there is no preview here.",
     "importRows": "Rows {from}–{to} of {total}",
     "moreParts": "{count} more changes after this review. Each part gets its own review.",
     "notIncluded": {

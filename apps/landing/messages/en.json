@@ -1,6 +1,6 @@
 {
   "landing": {
-    "title": "Verzo",
+    "title": "Just say la.",
     "description": "Connect your existing software, create workflows in natural language, and automate work across systems.",
     "skip": "Skip to content",
     "nav": {
@@ -11,7 +11,7 @@
       "contact": "Contact",
       "language": "Language",
       "theme": "Switch light or dark",
-      "home": "Verzo home"
+      "home": "Just say la. home"
     },
     "cta": "Talk to us",
     "hero": {
@@ -144,7 +144,7 @@
       "till": "Till",
       "about": "About",
       "contact": "Contact",
-      "copyright": "© {year} Verzo",
+      "copyright": "© {year} Just say la.",
       "languages": "Languages"
     },
     "features": {
@@ -159,7 +159,7 @@
         "Money exact to the cent"
       ]
     },
-    "seoTitle": "Verzo | The AI-native operating platform for businesses",
-    "ogAlt": "Verzo. Turn your intentions into actions."
+    "seoTitle": "Just say la. | Sayla, AI for ERP operations",
+    "ogAlt": "Sayla. Say it. See it done."
   }
 }

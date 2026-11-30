@@ -16,7 +16,7 @@ export default function NotFound() {
               This page does not exist
             </span>
           }
-          description="The link may be old or mistyped. Pick a language to go to the Verzo home page."
+          description="The link may be old or mistyped. Pick a language to go to the Just say la. home page."
           action={
             <nav
               aria-label="Languages"

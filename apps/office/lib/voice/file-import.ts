@@ -22,7 +22,7 @@ export type NotIncluded = {
 export const importPricesTool = {
   id: IMPORT_PRICES_OPERATION,
   summary:
-    "Update product prices from a shared price-list spreadsheet (.xlsx or .csv). Verzo reads the sheet, matches products and prices itself and shows one review of up to 50 rows; never copy prices yourself. If it returns needs_input, ask which column holds the product and which holds the price. If data.rows.next is set, offer the next part after this review is finished.",
+    "Update product prices from a shared price-list spreadsheet (.xlsx or .csv). Sayla reads the sheet, matches products and prices itself and shows one review of up to 50 rows; never copy prices yourself. If it returns needs_input, ask which column holds the product and which holds the price. If data.rows.next is set, offer the next part after this review is finished.",
   method: "POST",
   write: true,
   body: {

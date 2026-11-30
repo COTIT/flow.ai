@@ -2097,11 +2097,11 @@ function Session({
               ? {
                   shared_sheets: sheets,
                   sheet_instruction:
-                    "You cannot read these sheets. For prices use assistant_import_prices with attachments.sheet set to the handle; Verzo reads and matches the rows.",
+                    "You cannot read these sheets. For prices use assistant_import_prices with attachments.sheet set to the handle; Sayla reads and matches the rows.",
                 }
               : {}),
             instruction:
-              "Use the Verzo handle for business attachment operations. These references do not authorize a business write.",
+              "Use the Sayla handle for business attachment operations. These references do not authorize a business write.",
           })
         )
         if (ids.length)

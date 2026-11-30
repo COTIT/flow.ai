@@ -1,6 +1,6 @@
 {
   "landing": {
-    "title": "Verzo",
+    "title": "Just say la.",
     "description": "Koppel uw bestaande software, maak workflows in gewone taal en automatiseer werk over meerdere systemen heen.",
     "skip": "Naar de inhoud",
     "nav": {
@@ -11,7 +11,7 @@
       "contact": "Contact",
       "language": "Taal",
       "theme": "Wissel licht of donker",
-      "home": "Verzo home"
+      "home": "Just say la. home"
     },
     "cta": "Neem contact op",
     "hero": {
@@ -144,7 +144,7 @@
       "till": "Kassa",
       "about": "Over",
       "contact": "Contact",
-      "copyright": "© {year} Verzo",
+      "copyright": "© {year} Just say la.",
       "languages": "Talen"
     },
     "features": {
@@ -159,7 +159,7 @@
         "Geld tot op de cent"
       ]
     },
-    "seoTitle": "Verzo | Het AI-native bedrijfsplatform",
-    "ogAlt": "Verzo. Zet uw intenties om in acties."
+    "seoTitle": "Just say la. | Sayla, AI voor ERP-werk",
+    "ogAlt": "Sayla. Zeg het. Zie het gebeuren."
   }
 }

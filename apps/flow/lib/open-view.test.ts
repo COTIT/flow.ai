@@ -12,7 +12,7 @@ const views: View[] = [
     path: "/scenes/sales_last_month",
   },
   { view: "storefront", title: "Storefront", path: "/storefront" },
-  { view: "explore", title: "What can Verzo do?", path: "/explore" },
+  { view: "explore", title: "What can Sayla do?", path: "/explore" },
 ]
 
 describe("resolveView (P4)", () => {

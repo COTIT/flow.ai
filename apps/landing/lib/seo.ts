@@ -30,7 +30,7 @@ export function pageMetadata(
     },
     openGraph: {
       type: "website",
-      siteName: "Verzo",
+      siteName: "Just say la.",
       title,
       description,
       url: pageUrl(locale),
