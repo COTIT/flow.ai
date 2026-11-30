@@ -1697,6 +1697,37 @@ None in ZW1. ZW3/ZW4 reuse `wf02_match_scan`, `wf02_match_po`, `wf05_report_run`
 
 `LIVE_ZOHO_DATA_CENTRE`, `LIVE_ZOHO_ORGANIZATION_ID`, `LIVE_ZOHO_CLIENT_ID` (not secret); `LIVE_ZOHO_CLIENT_SECRET`, `LIVE_ZOHO_REFRESH_TOKEN` (secret, written by the user and by `~/.verzo/zoho-exchange.sh`).
 
+### 12.8 ZW3: WF-02 single-ERP Zoho triad (approved D-Z1, D-Z3; mechanism changes noted)
+
+| Item | Frozen value |
+|---|---|
+| Single-system pair | A pair whose source is a `zoho_inventory` connection has **target = source** (same connection id). `POST …/integrations/pairs` takes no `target_connection_id` for it (or the same id); another id → 422 `target_connection_id` "A Zoho Inventory workflow has no target connection." Allowed `workflow_key`: `wf02_match` (ZW3), `wf05_report` (ZW4); others → 422 `workflow_key` "Zoho Inventory supports PO matching and reports only." |
+| Why not a nullable target (D-Z1 mechanism change) | `integration_pairs.target_connection_id` is read as non-null by WF-01 (`execute`, `evaluate`, `verify`, `link`), WF-03 (`expectations`, `sweep`) and WF-05 (`repo`) through sqlx macros; NULL would change those types and WF-01 code. Same outcome (one connection, no second system) with only a CHECK widening |
+| Migration `20261130170000_zoho_wf02` | `integration_pairs_distinct` becomes `CHECK (source_connection_id <> target_connection_id OR workflow_key IN ('wf02_match', 'wf05_report'))`. Down restores the old CHECK (fails while single-system pairs exist) |
+| `triad_owner` | `zoho_inventory` (set by the API for a Zoho source; refused on an Odoo source; `odoo`/`netsuite` refused on a Zoho source) |
+| `po_ref` / line ref | `zoho_inventory:<connection>:purchaseorder:<purchaseorder_id>` / `zoho_inventory:<connection>:purchaseorder.line:<line_item_id>` |
+| Records (X1) | `purchase_order` (`state` = Zoho `status`, `currency_ref` = `currency_code`, `source_modified_at` = `last_modified_time`); `purchase_order_line` (`qty` = `quantity`, `amount` = `item_total`, `item_ref` = `item_id`, `uom_ref` = `unit`; raw keeps `quantity_received`); `receipt` per `purchasereceives[]` entry; `bill` per GET bill (`state` = `status`); `bill_line` (`parent_ext_id` = `purchaseorder_item_id`, `qty`, `amount` = `item_total`, **`state` = the bill's `status`, `currency_ref` = the bill's `currency_code`**) |
+| No `ext_records.doc_ext_id` (D-Z3 mechanism change) | Bill lines carry their bill's status and currency (copied as read), so the matcher needs no bill join and `snapshot::NewRecord` keeps its fields (siblings construct it) |
+| Matcher (D-Z3) | one `CASE` on the connection's provider in `fill_lines`: Zoho `received` = line `quantity_received`; Zoho `billed` = SQL sum of bill-line `qty` whose state is not `void` (case-insensitive; drafts count, D-Z7); draft flag, currency mismatch and amounts from the same bill lines. Odoo inputs and outputs are unchanged (golden test `wf02_odoo_results_unchanged_golden`) |
+| Scan | `wf02_match_scan` fans out to `odoo` and `zoho_inventory` pairs. Zoho: budget check (`run_cap` 100), `GET /purchaseorders` pages, then enqueue each PO whose row `last_modified_time` is after the cursor, plus each PO whose status is not `closed`, `cancelled`, `billed` or `draft` and that has no match run in the last 24 h (D-Z5). The scan's own calls are a read run (`purpose = wf02_match`, rows 0) so the budget counts them |
+| PO read | budget check (`run_cap` 20), then `GET /purchaseorders/{id}` and `GET /bills/{id}` per entry of its `bills[]`; over budget → the run is not started and fails as `transient` |
+| Decide freshness | Zoho: `GET /purchaseorders/{id}` `last_modified_time` (fake mode: snapshot check decides, as for Odoo) |
+
+### 12.9 ZW4: WF-05 `shipped_not_invoiced` (single-system Zoho report)
+
+| Item | Frozen value |
+|---|---|
+| Template key | `shipped_not_invoiced`, title "Zoho sales order lines shipped but not invoiced"; params `date_from`, `date_to` only |
+| Pair | single-system Zoho pair (§12.8, `workflow_key` `wf05_report`, target = source). Template ↔ pair: `shipped_not_invoiced` needs a `zoho_inventory` source, the two Odoo templates an Odoo source; else 422 `template_key` "This report does not fit the systems of the selected pair." on runs and definitions |
+| Migration `20261130180000_zoho_wf05` | `report_definitions` / `report_runs` `template_key` CHECK += `shipped_not_invoiced`; `ext_records.kind` CHECK += `sales_order_line`. Down restores both (fails while such rows exist) |
+| Read | budget check (`run_cap` 100); `GET /salesorders` pages; orders whose list `date` is in `date_from..=date_to` (SO `date` is a plain date, no time-zone shift) and whose `status` is not `void`/`draft` (any casing); `GET /salesorders/{id}` each, until the cap (`partial`, `page_limit`); a 404 between list and read is skipped. GET only |
+| Records (X1) | `sales_order` (`currency_ref` = `currency_code`, `doc_date` = `date`, `state` = `status`); `sales_order_line` (`parent_ext_id` = salesorder id, `item_ref` = `item_id`, `uom_ref` = `unit`, `qty` = `quantity`, `currency_ref`, `doc_date`, `state` = the order's status; raw keeps `rate`, `quantity_shipped`, `quantity_invoiced`) |
+| Rows | one `unmatched` row per line with `quantity_shipped > quantity_invoiced` (both numbers; a line with a non-number is left out); `amount` = `(shipped − invoiced) × rate` in SQL, `round(…, price_precision)` of the order (half away from zero), unrounded when the order has none; `currency_ref` = order currency; totals per currency at read time, no FX. Amount is before discounts and tax |
+| Read-run slot | the one read sits in `report_runs.odoo_read_run_id` (source slot); `netsuite_read_run_id` stays NULL |
+| Row label | `<salesorder_number> · <line name>` |
+| Saved alert | amount lines say "Zoho open quantity × rate, before discounts and tax" |
+| Fake mode | the job fails the run with `data` ("Reports need a live Zoho Inventory connection.") |
+
 ## 15. Sayla Office native provider frozen names (N-CW0, 2026-11-30)
 
 Plan: [PLAN-OFFICE-NATIVE.md](PLAN-OFFICE-NATIVE.md) (approved 2026-11-30, D-N1..D-N8 defaults). The deck's "CONTROL" is this repo's Office module. The legacy PHP CONTROL 360 names drafted here earlier were never built (WIP `347bac7a8`, reverted in `0025f7492`). Each wave adds only its own rows.

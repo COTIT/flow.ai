@@ -199,7 +199,8 @@
     "provider": {
       "odoo": "Odoo",
       "netsuite": "NetSuite",
-      "unknown": "Other system"
+      "unknown": "Other system",
+      "zoho_inventory": "Zoho Inventory"
     },
     "card": {
       "approval": "Approval",
@@ -313,7 +314,7 @@
       "noConnectionsText": "Add an Odoo and a NetSuite connection to start.",
       "pairs": "Workflows",
       "addPair": "Connect Odoo to NetSuite",
-      "source": "Odoo connection",
+      "source": "Source connection (Odoo or Zoho)",
       "target": "NetSuite connection",
       "noPairs": "No workflows yet",
       "noPairsText": "Connect an Odoo connection to a NetSuite connection.",
@@ -332,6 +333,7 @@
       "production": "Production",
       "sandbox": "Sandbox (test)",
       "workflow": "Workflow",
+      "zohoReports": "Zoho shipped-not-invoiced report",
       "workflows": {
         "wf01_purchase": "Purchase approvals",
         "wf05_report": "Odoo vs NetSuite reports",
@@ -347,7 +349,23 @@
       "toleranceQtyPct": "Allowed %",
       "toleranceQtyAbs": "Allowed quantity",
       "toleranceAdd": "Add currency",
-      "tolerancesSaved": "Tolerances saved"
+      "tolerancesSaved": "Tolerances saved",
+      "zohoHelp": "In the Zoho API Console, create a Self Client with read-only Zoho Inventory scopes. Paste its client ID, client secret and refresh token here. Verzo uses at most the daily budget of your organization's Zoho API calls. Secrets are never shown again.",
+      "dataCentre": "Zoho data centre",
+      "dataCentres": {
+        "us": "United States (.com)",
+        "eu": "Europe (.eu)",
+        "in": "India (.in)",
+        "au": "Australia (.com.au)",
+        "ca": "Canada (.ca)"
+      },
+      "organizationId": "Zoho organization ID",
+      "zohoClientId": "Self Client ID",
+      "dailyBudget": "Daily API call budget",
+      "clientSecret": "Client secret",
+      "refreshToken": "Refresh token",
+      "zohoSecret": "Client secret and refresh token",
+      "singleSystem": "Zoho Inventory holds the order, receipts and bills, so this workflow needs no second system."
     },
     "mappings": {
       "title": "Mappings",
@@ -436,6 +454,10 @@
     "saveForEmail": "Save for email",
     "saved": "Saved. Add the Odoo and NetSuite exceptions email in scheduled reports to get it.",
     "changedInWindow": "Lists Odoo requests for quotation changed in these dates, not ordered in them.",
+    "shippedHint": "Lists Zoho sales order lines dated in these days that were shipped but not yet invoiced in full.",
+    "zohoAmounts": "Amounts are shipped minus invoiced quantity times the Zoho rate, before discounts and tax.",
+    "zohoContractOnly": "Checked against the documented Zoho Inventory interface, not yet against your live system.",
+    "notInvoiced": "Not invoiced in Zoho yet.",
     "runError": "The report could not start",
     "loadError": "This could not be loaded",
     "retry": "Try again",
@@ -471,6 +493,7 @@
     "templates": {
       "fulfilled_without_invoice": "Deliveries without a NetSuite invoice",
       "rfq_vs_po": "Odoo quotations vs NetSuite purchase orders",
+      "shipped_not_invoiced": "Zoho lines shipped but not invoiced",
       "unknown": "Report"
     },
     "category": {

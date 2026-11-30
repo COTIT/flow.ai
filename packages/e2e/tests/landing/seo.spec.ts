@@ -30,11 +30,11 @@ for (const [path, canonical] of [
   })
 
 for (const [path, alt] of [
-  ["/", "Verzo. Turn your intentions into actions."],
-  ["/nl", "Verzo. Zet uw intenties om in acties."],
-  ["/sw", "Verzo. Geuza nia zako kuwa vitendo."],
+  ["/", "Sayla. Say it. See it done."],
+  ["/nl", "Sayla. Zeg het. Zie het gebeuren."],
+  ["/sw", "Sayla. Sema. Ione ikifanyika."],
 ] as const) {
-  test(`${path} serves its localized Verzo share image`, async ({
+  test(`${path} serves its localized Sayla share image`, async ({
     page,
     request,
   }) => {

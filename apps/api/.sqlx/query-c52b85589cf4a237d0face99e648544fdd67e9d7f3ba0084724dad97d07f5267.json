@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id, workspace_id FROM integration_pairs\n         WHERE status = 'active' AND workflow_key = 'wf02_match'\n           AND coalesce(config->>'triad_owner', 'odoo') = 'odoo'\n         ORDER BY id",
+  "query": "SELECT id, workspace_id FROM integration_pairs\n         WHERE status = 'active' AND workflow_key = 'wf02_match'\n           AND coalesce(config->>'triad_owner', 'odoo') IN ('odoo', 'zoho_inventory')\n         ORDER BY id",
   "describe": {
     "columns": [
       {
@@ -34,5 +34,5 @@
       false
     ]
   },
-  "hash": "27116ca3671c1ea3068c04cf46f323bac94e1dd0a9af6cfad80741afa7b87d70"
+  "hash": "c52b85589cf4a237d0face99e648544fdd67e9d7f3ba0084724dad97d07f5267"
 }

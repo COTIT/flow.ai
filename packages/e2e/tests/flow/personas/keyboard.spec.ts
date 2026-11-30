@@ -248,7 +248,7 @@ function keyboardSteps(
       },
     },
     {
-      name: "Verzo proposes a stock change",
+      name: "Sayla proposes a stock change",
       weight: 2,
       run: async () => {
         if (

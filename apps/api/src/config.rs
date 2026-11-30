@@ -633,7 +633,7 @@ mod tests {
         ("FRONTEND_URL", "https://app.test"),
         ("API_PUBLIC_URL", "https://api.test"),
         ("SMTP_URL", "smtps://smtp.test:465"),
-        ("MAIL_FROM", "Verzo <no-reply@genesy.test>"),
+        ("MAIL_FROM", "Sayla <no-reply@genesy.test>"),
     ];
 
     /// `pairs` win over REQUIRED defaults; pair value "" means unset.

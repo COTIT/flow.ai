@@ -26,6 +26,7 @@ const templates = [
     params: ["date_from", "date_to"],
   },
   { key: "rfq_vs_po", title: "t", params: ["date_from", "date_to"] },
+  { key: "shipped_not_invoiced", title: "t", params: ["date_from", "date_to"] },
 ]
 const ref = (id: string, label: string, kind = "invoice") => ({
   record_id: id,
@@ -195,6 +196,78 @@ test("saves the choice for the exceptions email", async ({ page, api }) => {
     saved: true,
   })
   await expectFits(page)
+})
+
+test("a Zoho shipped-not-invoiced run labels Zoho amounts and open lines", async ({
+  page,
+  api,
+}) => {
+  const zohoRun = {
+    ...run,
+    template_key: "shipped_not_invoiced",
+    totals: [
+      {
+        currency_ref: "USD",
+        match_state: "unmatched",
+        amount: "50.20",
+        count: 2,
+      },
+    ],
+    counts: { matched: 0, unmatched: 2, ambiguous: 0 },
+    rows: [
+      {
+        left: {
+          ...ref(
+            "11",
+            "SO-00003 · Laptop-white/15inch/dell",
+            "sales_order_line"
+          ),
+          doc_date: "2026-11-10",
+          event_at: null,
+        },
+        right: [],
+        match_state: "unmatched",
+        currency_ref: "USD",
+        amount: "50.00",
+      },
+      {
+        left: {
+          ...ref("14", "SO-00003 · Cable", "sales_order_line"),
+          doc_date: "2026-11-10",
+          event_at: null,
+        },
+        right: [],
+        match_state: "unmatched",
+        currency_ref: "USD",
+        amount: "0.20",
+      },
+    ],
+  }
+  crossApi(api, zohoRun)
+  await page.goto("/reports/cross")
+  await page
+    .getByRole("button", { name: "Zoho lines shipped but not invoiced" })
+    .click()
+  await expect(
+    page.getByText(/shipped but not yet invoiced in full/)
+  ).toBeVisible()
+  await page.getByLabel("From").fill("2026-11-01")
+  await page.getByLabel("To").fill("2026-11-30")
+  await page.getByRole("button", { name: "Run report" }).click()
+  await expect(page).toHaveURL(/\/reports\/cross\/runs\/r1$/)
+  expect(
+    api.callsTo("POST", "/workspace/:ws/reports/cross/runs")[0]!.body
+  ).toMatchObject({ template_key: "shipped_not_invoiced", pair_id: "p5" })
+  const view = page.getByTestId("cross-run")
+  await expect(view.getByText("50.20 USD")).toBeVisible()
+  await expect(view.getByText(/before discounts and tax/)).toBeVisible()
+  await expect(
+    view.getByText(/documented Zoho Inventory interface/)
+  ).toBeVisible()
+  await expect(view.getByText("Not invoiced in Zoho yet.")).toHaveCount(2)
+  await expect(view.getByText(/Odoo amounts before tax/)).toHaveCount(0)
+  await expectFits(page)
+  await expectNoRawValues(page)
 })
 
 test("a partial read says why in words", async ({ page, api }) => {

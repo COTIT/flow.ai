@@ -71,7 +71,7 @@ test("a blocked request links each missing match to Office's mappings", async ({
   await expectNoRawValues(page)
 })
 
-// T37: pin the agent-task approval scene and dock after the Verzo rename.
+// T37: pin the agent-task approval scene and dock after the Sayla rename.
 // task-review.spec.ts and offline-approve.spec.ts cover their behavior.
 guarded("T37: the agent-task approval scene is unchanged", () => {
   const blob = (path: string) => {

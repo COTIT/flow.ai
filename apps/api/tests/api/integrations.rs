@@ -1151,6 +1151,110 @@ async fn zoho_connection_routes_refuse_other_workspace(pool: PgPool) {
     }
 }
 
+// ---------- Zoho single-system pairs (contracts §12.8) ----------
+
+#[sqlx::test]
+async fn zoho_pair_has_its_source_as_target_and_activates(pool: PgPool) {
+    let w = world(pool).await;
+    let z = w.zoho("Z").await;
+    let (s, b) = w
+        .post(
+            "/pairs",
+            json!({"workflow_key": "wf02_match", "source_connection_id": z}),
+        )
+        .await;
+    assert_eq!(s, StatusCode::CREATED, "{b}");
+    let pair = b["data"]["pair_id"].as_str().unwrap().to_owned();
+    let (_, b) = w.get(&format!("/pairs/{pair}")).await;
+    assert_eq!(b["data"]["source_connection_id"], z.as_str());
+    assert_eq!(b["data"]["target_connection_id"], z.as_str());
+    assert_eq!(b["data"]["config"]["triad_owner"], "zoho_inventory");
+    w.activate_conn(&z).await;
+    let (s, b) = w.post(&format!("/pairs/{pair}/activate"), json!({})).await;
+    assert_eq!(s, StatusCode::OK, "{b}");
+    assert_eq!(b["data"]["status"], "active");
+    // the same id as target is fine; a second pair for it is a duplicate
+    let (s, b) = w
+        .post(
+            "/pairs",
+            json!({"workflow_key": "wf02_match", "source_connection_id": z, "target_connection_id": z}),
+        )
+        .await;
+    assert_eq!(s, StatusCode::UNPROCESSABLE_ENTITY, "{b}");
+    assert!(b["errors"]["source_connection_id"].is_array(), "{b}");
+    // ZW4: the same connection also runs the shipped-not-invoiced report.
+    let (s, b) = w
+        .post(
+            "/pairs",
+            json!({"workflow_key": "wf05_report", "source_connection_id": z}),
+        )
+        .await;
+    assert_eq!(s, StatusCode::CREATED, "{b}");
+}
+
+#[sqlx::test]
+async fn zoho_pair_refuses_other_target_workflow_and_owner(pool: PgPool) {
+    let w = world(pool).await;
+    let z = w.zoho("Z").await;
+    let n = w.netsuite("N").await;
+    let o = w.odoo("O").await;
+    let cases = [
+        (
+            json!({"workflow_key": "wf02_match", "source_connection_id": z, "target_connection_id": n}),
+            "target_connection_id",
+            "A Zoho Inventory workflow has no target connection.",
+        ),
+        (
+            json!({"workflow_key": "wf01_purchase", "source_connection_id": z}),
+            "workflow_key",
+            "Zoho Inventory supports PO matching and reports only.",
+        ),
+        (
+            json!({"workflow_key": "wf02_match", "source_connection_id": z,
+                   "config": {"triad_owner": "odoo"}}),
+            "config.triad_owner",
+            "The triad owner must match the source connection's system.",
+        ),
+        (
+            json!({"workflow_key": "wf02_match", "source_connection_id": o, "target_connection_id": n,
+                   "config": {"triad_owner": "zoho_inventory"}}),
+            "config.triad_owner",
+            "The triad owner must match the source connection's system.",
+        ),
+    ];
+    for (body, field, message) in cases {
+        let (s, b) = w.post("/pairs", body.clone()).await;
+        assert_eq!(s, StatusCode::UNPROCESSABLE_ENTITY, "{body}: {b}");
+        assert_eq!(b["errors"][field][0], message, "{body}: {b}");
+    }
+    // An Odoo pair still needs its NetSuite target.
+    let (s, b) = w
+        .post(
+            "/pairs",
+            json!({"workflow_key": "wf02_match", "source_connection_id": o}),
+        )
+        .await;
+    assert_eq!(s, StatusCode::UNPROCESSABLE_ENTITY);
+    assert!(b["errors"]["target_connection_id"].is_array(), "{b}");
+}
+
+#[sqlx::test]
+async fn zoho_pair_of_other_workspace_is_refused(pool: PgPool) {
+    let w = world(pool).await;
+    let z = w.zoho("Z").await;
+    let (bob, bob_ws) = signup(&w.app, "bob@example.com", "bobco").await;
+    let (s, b) = send(
+        &w.app,
+        Method::POST,
+        &format!("/v1/workspace/{bob_ws}/integrations/pairs"),
+        Some(json!({"workflow_key": "wf02_match", "source_connection_id": z})),
+        Some(&bob),
+    )
+    .await;
+    assert_eq!(s, StatusCode::UNPROCESSABLE_ENTITY, "{b}");
+    assert!(b["errors"]["source_connection_id"].is_array(), "{b}");
+}
+
 // N2/N3 (contracts §15.5, §15.8): Sayla Office takes either WF-01 or WF-04 side; never both,
 // never other workflows.
 #[sqlx::test]

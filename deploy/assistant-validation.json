@@ -171,7 +171,7 @@
     "paidMultilingualAcceptance": "Deferred by user scope correction: exhaustive model/capability benchmark not completed and not a gate for initial deployment.",
     "environmentAgentBindings": "Production agent matches verified development conversation/platform settings; private credentials and single-workspace allowlist prepared on server, admission disabled. Applying runtime configuration remains pending deployment.",
     "physicalDevices": "user-owned after production deployment: Android/Chrome and iPhone/Safari microphone, speaker and camera; not tested",
-    "agentTemplateAhead": "Verzo template 5dfebad2fe94e426d761efa25a5f0cacc28da8e270718ae2973afbdde778418b is pending publication to development, staging, and production. Previous provider observations still apply to their recorded templates."
+    "agentTemplateAhead": "Sayla template 8c2f7a7720c44cc1e02d14aaf9143b07d45b60a095d890481743ccd9f3cdf3f8 is pending publication to development, staging, and production. Previous provider observations still apply to their recorded templates."
   },
   "scopeCorrection": "User directed stop scope creep: finish existing implementation and queued checks; no added features, test matrices or exhaustive model benchmark.",
   "continuity": {

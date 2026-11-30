@@ -202,7 +202,7 @@ async function handle(request: Request, scope: GapScope) {
           tools: [],
           reason: "unsupported",
           message:
-            "Recorded for review. Tell the user Verzo can't do this; never promise it later.",
+            "Recorded for review. Tell the user Sayla can't do this; never promise it later.",
         })
       }
       // "What can you do?": curated, permission-filtered capability list (capabilities.ts).
@@ -258,7 +258,7 @@ async function handle(request: Request, scope: GapScope) {
         return voiceResponse({
           tools: [],
           reason: "unsupported",
-          message: "No Verzo tool matches this request. Nothing was changed.",
+          message: "No Sayla tool matches this request. Nothing was changed.",
         })
       }
       return voiceResponse({

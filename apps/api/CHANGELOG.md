@@ -4,6 +4,15 @@
 
 - Sayla Office native provider, N3 stock (contracts §15.8): WF-04 pairs take `office` as source or target; Office on-hand is summed per product and warehouse in SQL (`stock::port`) and written as the snapshot records the comparison already reads; stock scopes accept Office warehouse uuids.
 
+- Zoho Inventory ZW4, WF-05 `shipped_not_invoiced` (migration `20261130180000_zoho_wf05`, contracts §12.9, `docs/api/cross_reports.md`):
+  - template for single-system Zoho pairs: SO lines dated in the window with shipped > invoiced; amount = open quantity × rate rounded to the order's `price_precision` in SQL, per currency, before discounts and tax; void/draft orders and non-number quantities left out;
+  - `wf05_report/zoho.rs`: `GET /salesorders` pages + `GET /salesorders/{id}` within the daily call budget and the 100-call run cap (`partial`, `page_limit`); `ext_records.kind` += `sales_order_line`;
+  - runs and definitions refuse a template that does not fit the pair's systems (422 `template_key`); Office pair dialog offers reports for a Zoho connection; report screen labels Zoho amounts. Tested against the doc-copied fake only.
+
+- Zoho Inventory ZW3, WF-02 single-system triad (migration `20261130170000_zoho_wf02`, contracts §12.8, `docs/api/matching.md`, `docs/api/integrations.md`):
+  - a pair whose source is a `zoho_inventory` connection has target = source (`integration_pairs_distinct` relaxed for `wf02_match`/`wf05_report`); `triad_owner` accepts `zoho_inventory`;
+  - `wf02_match/zoho_read.rs`: PO + `purchasereceives[]` + bills by id into the X1 snapshot, GET only, within the daily call budget; scan lists POs (cursor on `last_modified_time` + 24 h rescan of open POs, D-Z5);
+  - `fill_lines` takes `received`/`billed` from Zoho fields through one provider `CASE` (D-Z3); Odoo outputs unchanged, proven by the golden test `wf02_odoo_results_unchanged_golden`. Tested against the doc-copied fake only.
 - WF-06 low-stock replenishment, B3 (migration `20261130150000_wf06_replenish`, `docs/api/replenishment.md`):
   - `replenish_proposals` (one open proposal per Odoo orderpoint; status adds `failed`, §11.20 Q1); `workflow_key` += `wf06_replenish` on the four tables and `exchange_expectations`;
   - job `wf06_scan` (hourly, per pair): manual Odoo orderpoints, products, vendor prices, currency decimals and open RFQ lines (`search_read` only) plus NetSuite item `quantityOnOrder` (GET only, hint) into the X1 snapshot; one SQL statement proposes Odoo's own `qty_to_order`, picks the estimate vendor, rounds `price × qty` to the currency in SQL and sets the blocked reasons; proposals no longer needed are superseded (pending requests invalidated);

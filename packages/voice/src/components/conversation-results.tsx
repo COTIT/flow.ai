@@ -266,7 +266,7 @@ export function ConversationResults({
   }
   const labels: ReportLabels = {
     locale,
-    brand: "VERZO",
+    brand: "SAYLA",
     businessName: workspaces.data?.data.find(
       (workspace) => workspace.id === workspaceId
     )?.display_name,
@@ -551,7 +551,7 @@ export function ConversationResults({
             left: -10000,
             top: 0,
             width: 720,
-            color: "#1c1b18",
+            color: "#131f1e",
             background: "#fff",
             pointerEvents: "none",
           }}

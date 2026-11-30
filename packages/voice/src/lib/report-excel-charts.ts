@@ -29,7 +29,7 @@ const xml = (value: string | number) =>
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&apos;")
 const font =
-  '<a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="950"><a:solidFill><a:srgbClr val="252622"/></a:solidFill><a:latin typeface="Poppins"/></a:defRPr></a:pPr><a:endParaRPr lang="en-US"/></a:p>'
+  '<a:bodyPr/><a:lstStyle/><a:p><a:pPr><a:defRPr sz="950"><a:solidFill><a:srgbClr val="131F1E"/></a:solidFill><a:latin typeface="Poppins"/></a:defRPr></a:pPr><a:endParaRPr lang="en-US"/></a:p>'
 const fill = (color: string) =>
   `<a:solidFill><a:srgbClr val="${color}"/></a:solidFill>`
 
@@ -50,7 +50,7 @@ function chartXml(chart: WorkbookChart) {
     largest >= 1e9 || (largest > 0 && largest < 0.01)
       ? "0.##E+0"
       : `#,##0${majorUnit < 1 ? `.${"#".repeat(Math.min(8, 1 - Math.floor(Math.log10(majorUnit))))}` : ""}`
-  const colors = ["C5A15B", "7C6844", "D6BE90", "7B8170", "B5BBA9", "444D40"]
+  const colors = ["35776B", "614A94", "735624", "8AA59C", "C3B5EC", "E6C98E"]
   const points = chart.categories
     .map((category, i) => `<c:pt idx="${i}"><c:v>${xml(category)}</c:v></c:pt>`)
     .join("")
@@ -59,10 +59,10 @@ function chartXml(chart: WorkbookChart) {
       value === null ? [] : [`<c:pt idx="${i}"><c:v>${value}</c:v></c:pt>`]
     )
     .join("")
-  const series = `<c:ser><c:idx val="0"/><c:order val="0"/><c:tx><c:v>${xml(chart.title)}</c:v></c:tx><c:spPr>${line ? `<a:ln w="28575">${fill("C5A15B")}</a:ln>` : fill("C5A15B")}</c:spPr>${line ? '<c:marker><c:symbol val="none"/></c:marker>' : ""}${polar ? chart.values.map((_, i) => `<c:dPt><c:idx val="${i}"/><c:spPr>${fill(colors[i % colors.length]!)}</c:spPr></c:dPt>`).join("") : ""}<c:cat><c:strRef><c:f>${xml(chart.categoryRef)}</c:f><c:strCache><c:ptCount val="${chart.categories.length}"/>${points}</c:strCache></c:strRef></c:cat><c:val><c:numRef><c:f>${xml(chart.valueRef)}</c:f><c:numCache><c:formatCode>${xml(chart.numberFormat)}</c:formatCode><c:ptCount val="${chart.values.length}"/>${values}</c:numCache></c:numRef></c:val>${line ? '<c:smooth val="0"/>' : ""}</c:ser>`
+  const series = `<c:ser><c:idx val="0"/><c:order val="0"/><c:tx><c:v>${xml(chart.title)}</c:v></c:tx><c:spPr>${line ? `<a:ln w="28575">${fill("35776B")}</a:ln>` : fill("35776B")}</c:spPr>${line ? '<c:marker><c:symbol val="none"/></c:marker>' : ""}${polar ? chart.values.map((_, i) => `<c:dPt><c:idx val="${i}"/><c:spPr>${fill(colors[i % colors.length]!)}</c:spPr></c:dPt>`).join("") : ""}<c:cat><c:strRef><c:f>${xml(chart.categoryRef)}</c:f><c:strCache><c:ptCount val="${chart.categories.length}"/>${points}</c:strCache></c:strRef></c:cat><c:val><c:numRef><c:f>${xml(chart.valueRef)}</c:f><c:numCache><c:formatCode>${xml(chart.numberFormat)}</c:formatCode><c:ptCount val="${chart.values.length}"/>${values}</c:numCache></c:numRef></c:val>${line ? '<c:smooth val="0"/>' : ""}</c:ser>`
   const axes = polar
     ? ""
-    : `<c:catAx><c:axId val="1"/><c:scaling><c:orientation val="${horizontal ? "maxMin" : "minMax"}"/></c:scaling><c:axPos val="${horizontal ? "l" : "b"}"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/><c:txPr>${font}</c:txPr><c:crossAx val="2"/><c:crosses val="autoZero"/><c:auto val="1"/><c:lblAlgn val="ctr"/><c:lblOffset val="100"/><c:tickLblSkip val="${Math.max(1, Math.ceil(chart.categories.length / (horizontal ? 15 : 6)))}"/></c:catAx><c:valAx><c:axId val="2"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:axPos val="${horizontal ? "b" : "l"}"/><c:majorGridlines><c:spPr><a:ln>${fill("E5E2DA")}</a:ln></c:spPr></c:majorGridlines><c:numFmt formatCode="${xml(axisFormat)}" sourceLinked="0"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/><c:txPr>${font}</c:txPr><c:crossAx val="1"/><c:crosses val="${horizontal ? "max" : "autoZero"}"/><c:crossBetween val="between"/><c:majorUnit val="${majorUnit}"/></c:valAx>`
+    : `<c:catAx><c:axId val="1"/><c:scaling><c:orientation val="${horizontal ? "maxMin" : "minMax"}"/></c:scaling><c:axPos val="${horizontal ? "l" : "b"}"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/><c:txPr>${font}</c:txPr><c:crossAx val="2"/><c:crosses val="autoZero"/><c:auto val="1"/><c:lblAlgn val="ctr"/><c:lblOffset val="100"/><c:tickLblSkip val="${Math.max(1, Math.ceil(chart.categories.length / (horizontal ? 15 : 6)))}"/></c:catAx><c:valAx><c:axId val="2"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:axPos val="${horizontal ? "b" : "l"}"/><c:majorGridlines><c:spPr><a:ln>${fill("E2E6E4")}</a:ln></c:spPr></c:majorGridlines><c:numFmt formatCode="${xml(axisFormat)}" sourceLinked="0"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/><c:txPr>${font}</c:txPr><c:crossAx val="1"/><c:crosses val="${horizontal ? "max" : "autoZero"}"/><c:crossBetween val="between"/><c:majorUnit val="${majorUnit}"/></c:valAx>`
   const plot = polar
     ? chart.kind === "donut"
       ? `<c:doughnutChart><c:varyColors val="1"/>${series}<c:firstSliceAng val="270"/><c:holeSize val="55"/></c:doughnutChart>`

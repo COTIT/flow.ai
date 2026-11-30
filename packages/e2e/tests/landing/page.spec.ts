@@ -32,7 +32,7 @@ test("the one call to action opens an email to the configured address", async ({
   await page.goto("/")
   await expect(page.getByRole("link", { name: "Email us" })).toHaveAttribute(
     "href",
-    "mailto:team@genesy.test?subject=Verzo%20for%20my%20organisation"
+    "mailto:team@genesy.test?subject=Sayla%20for%20my%20organisation"
   )
   await expect(
     page.getByRole("link", { name: "team@genesy.test" })

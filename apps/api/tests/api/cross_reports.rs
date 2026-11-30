@@ -115,7 +115,7 @@ async fn seeded(api: &Api, pair: &str, definition: Option<Uuid>, status: &str) -
 }
 
 #[sqlx::test]
-async fn templates_list_both(pool: PgPool) {
+async fn templates_list_all(pool: PgPool) {
     let api = Api::new(pool, "/reports/cross").await;
     let (s, body) = api.call(Method::GET, "/templates", None, &api.owner).await;
     assert_eq!(s, StatusCode::OK, "{body}");
@@ -125,7 +125,14 @@ async fn templates_list_both(pool: PgPool) {
         .iter()
         .map(|t| t["key"].as_str().unwrap())
         .collect();
-    assert_eq!(keys, ["fulfilled_without_invoice", "rfq_vs_po"]);
+    assert_eq!(
+        keys,
+        [
+            "fulfilled_without_invoice",
+            "rfq_vs_po",
+            "shipped_not_invoiced"
+        ]
+    );
     assert_eq!(body["data"][0]["params"], json!(["date_from", "date_to"]));
 }
 
@@ -453,7 +460,7 @@ async fn wf05_saved_alert_scheduled_reports(pool: PgPool) {
             .lock()
             .unwrap()
             .iter()
-            .filter(|m| m.subject.starts_with("Verzo report"))
+            .filter(|m| m.subject.starts_with("Sayla report"))
             .cloned()
             .collect::<Vec<_>>()
     };
@@ -686,4 +693,88 @@ async fn saved_definitions_are_capped(pool: PgPool) {
         .await;
     assert_eq!(s, StatusCode::UNPROCESSABLE_ENTITY);
     assert!(res["errors"]["saved"].is_array(), "{res}");
+}
+
+// ---------- Zoho Inventory `shipped_not_invoiced` (contracts §12.9) ----------
+
+/// An active single-system WF-05 pair on one Zoho Inventory connection (target = source).
+async fn zoho_pair(api: &Api) -> String {
+    sqlx::query_scalar(
+        "WITH u AS (SELECT created_by_user_id AS id FROM workspaces WHERE id = $1::uuid),
+              s AS (INSERT INTO integration_connections (workspace_id, provider, label, config, created_by)
+                    SELECT $1::uuid, 'zoho_inventory', 'z', '{}', id FROM u RETURNING id)
+         INSERT INTO integration_pairs (workspace_id, workflow_key, source_connection_id,
+             target_connection_id, config, created_by, status)
+         SELECT $1::uuid, 'wf05_report', s.id, s.id, '{}', u.id, 'active' FROM s, u RETURNING id::text",
+    )
+    .bind(&api.ws)
+    .fetch_one(&api.pool)
+    .await
+    .unwrap()
+}
+
+fn zoho_body(pair: &str, template: &str) -> Value {
+    json!({"template_key": template, "pair_id": pair,
+           "date_from": "2026-11-01", "date_to": "2026-11-30"})
+}
+
+#[sqlx::test]
+async fn wf05_zoho_template_fits_only_zoho_pairs(pool: PgPool) {
+    let api = Api::new(pool, "/reports/cross").await;
+    let z = zoho_pair(&api).await;
+    let o = pair(&api, "active", "wf05_report").await;
+    let (s, b) = api
+        .call(
+            Method::POST,
+            "/runs",
+            Some(zoho_body(&z, "shipped_not_invoiced")),
+            &api.owner,
+        )
+        .await;
+    assert_eq!(s, StatusCode::ACCEPTED, "{b}");
+    for (p, tpl) in [
+        (&o, "shipped_not_invoiced"),
+        (&z, "fulfilled_without_invoice"),
+        (&z, "rfq_vs_po"),
+    ] {
+        let (s, b) = api
+            .call(Method::POST, "/runs", Some(zoho_body(p, tpl)), &api.owner)
+            .await;
+        assert_eq!(s, StatusCode::UNPROCESSABLE_ENTITY, "{tpl}: {b}");
+        assert_eq!(
+            b["errors"]["template_key"][0],
+            "This report does not fit the systems of the selected pair."
+        );
+        let def = json!({"template_key": tpl, "pair_id": p,
+                         "params": {"date_from": "2026-11-01", "date_to": "2026-11-07"}});
+        let (s, _) = api
+            .call(Method::POST, "/definitions", Some(def), &api.owner)
+            .await;
+        assert_eq!(s, StatusCode::UNPROCESSABLE_ENTITY, "{tpl}");
+    }
+}
+
+#[sqlx::test]
+async fn wf05_zoho_other_workspace_refused(pool: PgPool) {
+    let api = Api::new(pool, "/reports/cross").await;
+    let z = zoho_pair(&api).await;
+    let other = api.as_new_owner("eve@example.com", "evil").await;
+    let (s, _) = other
+        .call(
+            Method::POST,
+            "/runs",
+            Some(zoho_body(&z, "shipped_not_invoiced")),
+            &other.owner,
+        )
+        .await;
+    assert_eq!(s, StatusCode::NOT_FOUND);
+    let (s, _) = api
+        .call(
+            Method::POST,
+            "/runs",
+            Some(zoho_body(&z, "shipped_not_invoiced")),
+            &other.owner,
+        )
+        .await;
+    assert_eq!(s, StatusCode::NOT_FOUND);
 }

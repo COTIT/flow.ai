@@ -1,8 +1,11 @@
 import type { ComponentProps } from "react"
 import { cn } from "cn"
 
-const symbol =
-  "M28 9 7 30a5 5 0 0 0 0 7l11 11 7-7-8-8L35 16zm18 6-7 7 8 8-18 17 7 8 21-21a5 5 0 0 0 0-7zM23 33l10-10 8 8-10 10z"
+// "Just say la." mark (investor deck, slide 1): two rounded halves facing each other.
+const halves = [
+  "M8 13C14 12 20 15 24 19Q14 32 24 46C20 51 14 54 8 54C4 54 2 51 2 47V20C2 16 4 13 8 13Z",
+  "M32 15C34 12 46 5 54 4C59 3 62 6 62 11V55C62 60 59 62 54 62H40C35 62 31 60 33 56Q46 35 32 15Z",
+]
 
 type LogoProps = ComponentProps<"svg"> & {
   /** `onDark` is for dark or photographic backgrounds in either theme. */
@@ -12,37 +15,30 @@ type LogoProps = ComponentProps<"svg"> & {
 function Logo({ tone = "auto", className, ...props }: LogoProps) {
   return (
     <svg
-      viewBox="0 0 274 64"
+      viewBox="0 0 300 64"
       role="img"
-      aria-label="Verzo"
+      aria-label="Just say la."
       className={cn("h-8 w-auto min-w-[100px] shrink-0", className)}
       {...props}
     >
-      <path
-        d={symbol}
-        className={tone === "onDark" ? "fill-[#efc977]" : "fill-gold-ink"}
-      />
-      <g
-        transform="translate(70 6)"
-        className={tone === "onDark" ? "text-white" : "text-foreground"}
-        stroke="currentColor"
-        strokeWidth="1"
-        strokeLinejoin="round"
-      >
-        <path
-          d="M2 8h9l11 28L33 8h9L26 44h-8ZM50 8h29v7H58v8h18v7H58v7h21v7H50ZM127 8h31v6l-20 23h21v7h-32v-6l20-23h-20Z"
-          fill="currentColor"
-        />
-        <path
-          d="M89 44V8h17c8 0 13 4 13 11 0 5-3 9-8 10l10 15h-10l-9-14h-5v14Zm8-21h9c3 0 5-1 5-4s-2-4-5-4h-9Z"
-          fill="currentColor"
-        />
-        <path
-          d="M174 8h19l9 9v18l-9 9h-19l-9-9V17Zm4 7-5 5v12l5 5h11l5-5V20l-5-5Z"
-          fill="currentColor"
-          fillRule="evenodd"
-        />
+      <g className={tone === "onDark" ? "fill-[#8fd3c1]" : "fill-primary"}>
+        {halves.map((d) => (
+          <path key={d} d={d} />
+        ))}
       </g>
+      {/* Wordmark in the app font; textLength keeps the lockup width fixed whatever the font. */}
+      <text
+        x="78"
+        y="46"
+        fontSize="40"
+        fontWeight="700"
+        textLength="218"
+        lengthAdjust="spacingAndGlyphs"
+        fill="currentColor"
+        className={tone === "onDark" ? "text-white" : "text-foreground"}
+      >
+        Just say la.
+      </text>
     </svg>
   )
 }
@@ -52,11 +48,13 @@ function LogoIcon({ className, ...props }: ComponentProps<"svg">) {
     <svg
       viewBox="0 0 64 64"
       role="img"
-      aria-label="Verzo"
-      className={cn("size-8 shrink-0 fill-gold-ink", className)}
+      aria-label="Sayla"
+      className={cn("size-8 shrink-0 fill-primary", className)}
       {...props}
     >
-      <path d={symbol} />
+      {halves.map((d) => (
+        <path key={d} d={d} />
+      ))}
     </svg>
   )
 }
