@@ -278,6 +278,8 @@ function Session({
   const nextOrdinal = useRef(0)
   const capturePausedRef = useRef(false)
   const captureLost = useRef(false)
+  // One capture resume at a time: the SDK refuses an overlapping device switch.
+  const resuming = useRef(false)
   const proposal = useRef<VoiceReview | null>(null)
   const pendingActionId = useRef<string | undefined>(undefined)
   const activeBatch = useRef<{ id: string; sessionId: string } | null>(null)
@@ -1693,6 +1695,8 @@ function Session({
       session.current &&
       conversation.status === "connected"
     ) {
+      if (resuming.current) return
+      resuming.current = true
       const before = generation.current
       try {
         if (captureLost.current) await conversation.changeInputDevice({})
@@ -1704,6 +1708,8 @@ function Session({
       } catch {
         if (active.current && before === generation.current)
           setError(t("microphoneResumeDenied"))
+      } finally {
+        resuming.current = false
       }
       return
     }
