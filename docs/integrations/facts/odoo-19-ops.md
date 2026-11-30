@@ -1629,3 +1629,90 @@ orderpoints [1, 2] after replenish: []   (manual orderpoints created by OdooBot 
 - The response names the RFQ (`params.links[0].label`, id in the URL); no RFQ id field.
 - The no-vendor error is a config error that will not clear by retrying, yet the adapter classes it `transient` ("It will be tried again"). Reported to the parent; adapter unchanged.
 - L12 is not re-runnable on the same data: the manual orderpoints are gone after the run. Re-seed first.
+
+---
+
+# R4 (D1–D7): order dispatch facts (WF-08 `wf08_dispatch`)
+
+Retrieved 2026-11-30 from the same pinned commit `61d8ae93ae5d` (short form `GH/<path>#Lx` as above). Source reads only. Nothing here was run live; the live gate is **L17** (below).
+
+## R4-D1. Sales order header: promise date, shipping policy, warehouse, deliveries — **VERIFIED (code)**
+
+| Field | Definition | Source |
+|---|---|---|
+| `commitment_date` | `Datetime("Delivery Date")`, `copy=False`. Help: "This is the delivery date promised to the customer. If set, the delivery order will be scheduled based on this date rather than product lead times." | [GH/addons/sale/models/sale_order.py#L88-L92](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/addons/sale/models/sale_order.py#L88-L92) |
+| `expected_date` (`sale_stock` help) | "Delivery date you can promise to the customer, computed from the minimum lead time …" (uses `picking_policy`) | [GH/addons/sale_stock/models/sale_order.py#L52-L55](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/addons/sale_stock/models/sale_order.py#L52-L55), [#L111-L113](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/addons/sale_stock/models/sale_order.py#L111-L113) |
+| `picking_policy` | `direct` ("As soon as possible"), `one` ("When all products are ready"), required, default `direct` | [GH/addons/sale_stock/models/sale_order.py#L21-L26](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/addons/sale_stock/models/sale_order.py#L21-L26) |
+| `warehouse_id` | `Many2one('stock.warehouse')`, stored compute | [#L27-L30](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/addons/sale_stock/models/sale_order.py#L27-L30) |
+| `picking_ids` | `One2many('stock.picking','sale_id')` (R2-O6) | [#L31](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/addons/sale_stock/models/sale_order.py#L31) |
+| `late_availability` | compute with `search`: true when any picking has `products_availability_state == 'late'` | [#L42-L47](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/addons/sale_stock/models/sale_order.py#L42-L47), [#L115-L130](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/addons/sale_stock/models/sale_order.py#L115-L130) |
+| No "ready for dispatch" field | `sale.order.state` has `draft`, `sent`, `sale`, `cancel` only (R2-O6); `delivery_status` is a stored compute from pickings (R2-O6), not writable. A dispatch status on the order is therefore a **chatter note** (R4-D6), not a field write | R2-O6 |
+
+`sale.order.line` (`sale_stock`) has computed, **not stored** helpers `virtual_available_at_date`, `scheduled_date`, `forecast_expected_date`, `free_qty_today`, `qty_available_today`, `qty_to_deliver` (= `product_uom_qty − qty_delivered`) ([GH/addons/sale_stock/models/sale_order_line.py#L17-L26](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/addons/sale_stock/models/sale_order_line.py#L17-L26), [#L55-L58](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/addons/sale_stock/models/sale_order_line.py#L55-L58)). WF-08 reads quantities from the delivery's `stock.move` rows instead (R4-D2), because reservation lives there.
+
+## R4-D2. Delivery moves: demand, reserved quantity, forecast — **VERIFIED (code)**; forecast unit and live values UNVERIFIED (L17)
+
+| Field | Definition | Source |
+|---|---|---|
+| `stock.move.product_uom_qty` | 'Demand', in `product_uom`. Help: "Lowering this quantity does not generate a backorder." | [GH/addons/stock/models/stock_move.py#L58-L65](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/addons/stock/models/stock_move.py#L58-L65) |
+| `stock.move.product_qty` | Demand in the product's default UoM, stored (R2-O1) | R2-O1 |
+| `stock.move.quantity` | Stored compute = Σ move-line `quantity` (R2-O1). On a not-done move this is the **reserved** quantity: `_action_assign` docstring "A stock move is considered reserved once the sum of `reserved_qty` for all its move lines is equal to its `product_qty`. If it is less, the stock move is considered partially available." | [stock_move.py#L171-L172](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/addons/stock/models/stock_move.py#L171-L172), [#L2064-L2069](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/addons/stock/models/stock_move.py#L2064-L2069) |
+| `stock.move.state` after reservation | `_recompute_state`: `quantity >= product_uom_qty` → `assigned`; `0 < quantity < product_uom_qty` → `partially_available`; else `waiting`/`confirmed` | [stock_move.py#L2436-L2456](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/addons/stock/models/stock_move.py#L2436-L2456) |
+| `stock.move.picked` | Boolean. Help: "This checkbox is just indicative, it doesn't validate or generate any product moves." `_action_assign` skips picked moves | [stock_move.py#L121-L124](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/addons/stock/models/stock_move.py#L121-L124), [#L2083-L2086](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/addons/stock/models/stock_move.py#L2083-L2086) |
+| `forecast_availability`, `forecast_expected_date` | compute **not stored**, `compute_sudo=True` | [stock_move.py#L190-L191](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/addons/stock/models/stock_move.py#L190-L191) |
+| Forecast for an unreserved outgoing move | for moves in `waiting`, `confirmed`, `partially_available` that consume stock, both values come from `_get_forecast_availability_outgoing` over the warehouse's forecast report; `forecast_expected_date` = the `date` of the incoming move that fills it (latest one when several) | [stock_move.py#L514-L591](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/addons/stock/models/stock_move.py#L514-L591), [#L2719-L2741](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/addons/stock/models/stock_move.py#L2719-L2741) |
+| Forecast for an `assigned` move | `forecast_availability` = reserved `quantity` converted to the product UoM, no date | [stock_move.py#L556-L558](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/addons/stock/models/stock_move.py#L556-L558) |
+| Picking roll-up | `stock.picking.products_availability_state` ∈ `available`, `expected`, `late` (compute with `search`), for `waiting`/`confirmed`/`assigned` outgoing or internal pickings; `late` when a move's `forecast_availability` < `product_qty`, or the latest `forecast_expected_date` is after `scheduled_date` | [GH/addons/stock/models/stock_picking.py#L680-L686](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/addons/stock/models/stock_picking.py#L680-L686), [#L755-L786](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/addons/stock/models/stock_picking.py#L755-L786) |
+| Free stock | `product.product.free_qty` in a `warehouse_id` context (R2-O5) | R2-O5 |
+
+UNVERIFIED → L17: the unit of `forecast_availability` for an unreserved outgoing move (the forecast report line `quantity`; the code does not convert it); that the read bot can read the two non-stored computes over JSON-2.
+
+## R4-D3. Picking policy and reservation method — **VERIFIED (code)**
+
+| Fact | Source |
+|---|---|
+| `stock.picking.move_type` `direct` / `one`, stored compute from the picking type (`sale_stock` sets it from `picking_policy`, UNVERIFIED line, see note) | [stock_picking.py#L570-L573](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/addons/stock/models/stock_picking.py#L570-L573), [#L719-L721](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/addons/stock/models/stock_picking.py#L719-L721) |
+| Picking `state` help: `confirmed` "(a) … 'As soon as possible': no product could be reserved. (b) … 'When all products are ready': not all the products could be reserved"; `assigned` "(a) … at least one product has been reserved. (b) … all product have been reserved" | [stock_picking.py#L574-L587](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/addons/stock/models/stock_picking.py#L574-L587) |
+| `stock.picking.type.reservation_method` `at_confirm` (default), `manual`, `by_date` | [stock_picking.py#L67-L70](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/addons/stock/models/stock_picking.py#L67-L70) |
+| `stock.picking.type.create_backorder` `ask` (default), `always`, `never` — applies "When validating a transfer" | [stock_picking.py#L132-L137](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/addons/stock/models/stock_picking.py#L132-L137) |
+
+Note: the line where `sale_stock` copies `picking_policy` into the picking's `move_type` was not read (UNVERIFIED, R4 #1). WF-08 reads `move_type` from the picking itself, so it does not depend on it.
+
+## R4-D4. Reserve: `stock.picking.action_assign` — **VERIFIED (code)**
+
+- Public (no `_`, no `@api.private`; rule R2-O7, [GH/odoo/service/model.py#L45-L71](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/odoo/service/model.py#L45-L71)). UI button "Check Availability" ([GH/addons/stock/views/stock_picking_views.xml#L118](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/addons/stock/views/stock_picking_views.xml#L118)).
+- Body ([stock_picking.py#L1233-L1246](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/addons/stock/models/stock_picking.py#L1233-L1246)): confirms draft pickings, then calls `_action_assign` on moves not in `draft`/`cancel`/`done`; raises `UserError("Nothing to check the availability for.")` when there are none; returns `True`.
+- `_action_assign` only reserves the **missing** part (`product_uom_qty − quantity`) of moves that are not picked and in `confirmed`/`waiting`/`partially_available` ([stock_move.py#L2083-L2096](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/addons/stock/models/stock_move.py#L2083-L2096)). A repeat call therefore never un-reserves; it may reserve **more** if stock arrived meanwhile.
+- Undo: `do_unreserve` (public, [stock_picking.py#L1447-L1448](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/addons/stock/models/stock_picking.py#L1447-L1448)). WF-08 never calls it.
+
+## R4-D5. Split + backorder without shipping: `stock.picking.action_split_transfer` — **VERIFIED (code)**
+
+- Public; shipped as the UI server action "Split" on the transfer form ([GH/addons/stock/views/stock_picking_views.xml#L701-L708](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/addons/stock/views/stock_picking_views.xml#L701-L708): `action = records.action_split_transfer()`).
+- Body ([stock_picking.py#L1512-L1523](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/addons/stock/models/stock_picking.py#L1512-L1523)):
+  - `UserError` "…: Nothing to split. Fill the quantities you want in a new transfer in the done quantities" when every move has `quantity` 0;
+  - `UserError` "…: Nothing to split, all demand is done. For split you need at least one line not fully fulfilled" when every move has `quantity == product_uom_qty`;
+  - `UserError` "…: Can't split: quantities done can't be above demand" when any `quantity > product_uom_qty`;
+  - otherwise moves not done/cancel with `quantity != 0` are split by `stock.move._create_backorder` (each move with `quantity < product_uom_qty` keeps `quantity` as its new demand; a new move gets the rest, [stock_move.py#L2338-L2352](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/addons/stock/models/stock_move.py#L2338-L2352), `_split` [#L2384-L2434](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/addons/stock/models/stock_move.py#L2384-L2434)); moves with `quantity == 0` also go to the backorder;
+  - `_create_backorder` copies the picking with `backorder_id = <original>`, moves those moves (and their move lines) to it with `picked = False`, posts "The backorder %s has been created." on the original, and runs `action_assign` on the backorder when its type reserves `at_confirm` ([stock_picking.py#L1619-L1655](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/addons/stock/models/stock_picking.py#L1619-L1655)).
+- Nothing is validated: `_action_done` / `button_validate` are not called. The original picking keeps the reserved quantities (the pick list for "ship now"); the backorder is a separate picking (`backorder_id` set, R2-O1).
+- **Repeat-safety (derived from the code above):** after a successful split every remaining move on the original has `quantity == product_uom_qty`, so a second call raises the "all demand is done" `UserError`, and JSON-2 discards the call ([DOC], `odoo-19.md` l.40). Unless reservation changed in between (L17 checks the normal case).
+- Contrast: `button_validate` marks moves done (ships) and offers the `stock.backorder.confirmation` wizard ([stock_picking.py#L1450-L1510](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/addons/stock/models/stock_picking.py#L1450-L1510), [#L1585-L1597](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/addons/stock/models/stock_picking.py#L1585-L1597)). WF-08 never validates; the warehouse ships in Odoo.
+
+## R4-D6. Order note: `sale.order.message_post` — **VERIFIED (code)**; return shape UNVERIFIED (L17)
+
+- `mail.thread.message_post(self, *, body='', subject=None, message_type='notification', …, subtype_xmlid=None, …, body_is_html=False, **kwargs)`; docstring: "str content will be escaped, Markup for html body"; `self.ensure_one()` ([GH/addons/mail/models/mail_thread.py#L2205-L2253](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/addons/mail/models/mail_thread.py#L2205-L2253)). Public.
+- `sale.order._mail_post_access = "read"` ([GH/addons/sale/models/sale_order.py#L40](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/addons/sale/models/sale_order.py#L40)); the default is `'write'` ([mail_thread.py#L132](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/addons/mail/models/mail_thread.py#L132)). So posting a note needs only read access on the order.
+- Not idempotent: each call adds a message. UNVERIFIED → L17: the JSON-2 return value (the new `mail.message` id) and whether the bot can `search_read` `mail.message` by `model`, `res_id` and a body match (used to prove the note exists after an unclear reply).
+
+## R4-D7. Rights for the write bot — ACL lines **VERIFIED**, end-to-end UNVERIFIED (L17)
+
+`stock.group_stock_user`: `stock.picking` read/write/create/unlink ([GH/addons/stock/security/ir.model.access.csv#L7](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/addons/stock/security/ir.model.access.csv#L7)), `stock.move` read/write/create ([#L14](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/addons/stock/security/ir.model.access.csv#L14)), `stock.quant` read/write/create ([#L21](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/addons/stock/security/ir.model.access.csv#L21)), `stock.move.line` full ([#L32](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/addons/stock/security/ir.model.access.csv#L32)). Reading `sale.order` needs a Sales group (the L11 bot did not have one; UNVERIFIED which is lowest).
+
+## UNVERIFIED (Odoo, R4) → live gate L17 `live_l17_odoo_dispatch_split`
+
+1. Line where `sale_stock` sets the picking `move_type` from `picking_policy`.
+2. Unit of `forecast_availability` on unreserved outgoing moves; both forecast computes readable over JSON-2 by the bot.
+3. Lowest groups for the dispatch bot: read `sale.order` + `action_assign` + `action_split_transfer` + `message_post` (start: `stock.group_stock_user` + `sales_team.group_sale_salesman`).
+4. `action_split_transfer` result on the 80 / 56 / 24 case: original keeps 56 reserved and `assigned`; backorder holds 24 with `backorder_id`; return value over JSON-2; second call → `UserError` and nothing written.
+5. `message_post` return value; `mail.message` `search_read` by the bot.
+6. Multi-step delivery routes (pick → pack → ship): WF-08 refuses them (`multi_step_route`); the picking chain was not read.
