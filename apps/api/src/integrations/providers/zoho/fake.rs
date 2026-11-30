@@ -1,7 +1,7 @@
 //! Test-only Zoho Inventory on 127.0.0.1: refresh-token grant and `/inventory/v1` list reads
 //! with bodies copied from facts zoho-inventory.md (§0, §4, §5, §17). One-shot scripted replies
-//! for adversarial cases; every request logged. Bodies of 401 and token refusals are UNVERIFIED
-//! (Z-L2, Z-L9): the fake sends the documented status with a guessed body the client must not need.
+//! for adversarial cases; every request logged. GUESSED (not in any Zoho page, listed under
+//! Z-L9): the 401 body and the token-refusal body. The client must never depend on them.
 
 use std::{
     collections::{HashMap, VecDeque},
@@ -54,6 +54,13 @@ pub struct State {
     pub lists: HashMap<String, Vec<Value>>,
     /// List modules whose pages say `has_more_page: true` with no rows.
     pub hollow: Vec<String>,
+    /// GET-one replies by path after `/inventory/v1/` (e.g. `purchaseorders/7`): the whole body.
+    pub records: HashMap<String, Value>,
+}
+
+/// Body of a GET-one reply: `{"code": 0, "message": "success", <node>: record}`.
+pub fn one(node: &str, record: Value) -> Value {
+    json!({"code": 0, "message": "success", node: record})
 }
 
 pub type Shared = Arc<Mutex<State>>;
@@ -152,6 +159,7 @@ async fn handle(z: Shared, base: String, req: Request<Body>) -> Response<Body> {
     let s = z.lock().unwrap();
     let expected = s.current.as_ref().map(|t| format!("Zoho-oauthtoken {t}"));
     if auth.is_none() || auth != expected {
+        // GUESSED body (Z-L9): only the 401 status is documented.
         return reply(401, &json!({"message": "Unauthorized (Invalid AuthToken)"}));
     }
     let q = query_map(&query);
@@ -192,7 +200,10 @@ async fn handle(z: Shared, base: String, req: Request<Body>) -> Response<Body> {
                 &json!({"code": 0, "message": "success", module: rows, "page_context": ctx}),
             )
         }
-        _ => reply(404, &json!({"message": "URL Not Found"})),
+        m => match s.records.get(m) {
+            Some(body) => reply(200, body),
+            None => reply(404, &json!({"message": "URL Not Found"})),
+        },
     }
 }
 
@@ -208,7 +219,7 @@ fn token(z: &Shared, base: &str, body: &str) -> Response<Body> {
         && form.get("client_secret").map(String::as_str) == Some(CLIENT_SECRET)
         && form.get("refresh_token").map(String::as_str) == Some(REFRESH);
     if !ok {
-        // UNVERIFIED shape (Z-L2).
+        // GUESSED body (Z-L9; token side Z-L2): only "refused" is known, not its shape.
         return reply(400, &json!({"error": "invalid_client"}));
     }
     s.tokens_issued += 1;

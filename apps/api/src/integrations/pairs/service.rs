@@ -84,6 +84,21 @@ async fn side(
     ok
 }
 
+/// Workflows a single-system (Zoho Inventory) pair may run.
+const ZOHO_WORKFLOWS: &[&str] = &["wf02_match", "wf05_report"];
+
+/// Whether `source` names a Zoho Inventory connection of the workspace.
+async fn single_system(state: &AppState, ws: Uuid, source: Option<&str>) -> bool {
+    let Some(id) = source.and_then(|s| Uuid::parse_str(s.trim()).ok()) else {
+        return false;
+    };
+    connections::repo::find(&state.db, ws, id, false)
+        .await
+        .ok()
+        .flatten()
+        .is_some_and(|c| c.provider == "zoho_inventory")
+}
+
 /// New draft pair.
 pub async fn create(
     state: &AppState,
@@ -92,29 +107,59 @@ pub async fn create(
     input: Input,
 ) -> Result<Uuid, AppError> {
     let mut r = Rules::default();
+    // A Zoho Inventory source makes a single-system pair: its target is its source (§12.8).
+    let single = single_system(state, ws, input.source.as_deref()).await;
     let source = side(
         state,
         ws,
         input.source.as_deref(),
-        "odoo",
+        if single { "zoho_inventory" } else { "odoo" },
         "source_connection_id",
         &mut r,
     )
     .await;
-    let target = side(
-        state,
-        ws,
-        input.target.as_deref(),
-        "netsuite",
-        "target_connection_id",
-        &mut r,
-    )
-    .await;
+    let target = if single {
+        let other = input
+            .target
+            .as_deref()
+            .is_some_and(|t| Some(t.trim()) != input.source.as_deref().map(str::trim));
+        r.check(
+            "target_connection_id",
+            !other,
+            "A Zoho Inventory workflow has no target connection.",
+        );
+        r.check(
+            "workflow_key",
+            ZOHO_WORKFLOWS.contains(&input.workflow_key.as_str()),
+            "Zoho Inventory supports PO matching and reports only.",
+        );
+        source
+    } else {
+        side(
+            state,
+            ws,
+            input.target.as_deref(),
+            "netsuite",
+            "target_connection_id",
+            &mut r,
+        )
+        .await
+    };
     let mut config = default_config();
     if input.workflow_key == "wf02_match" {
-        config.insert("triad_owner".into(), "odoo".into());
+        let owner = if single { "zoho_inventory" } else { "odoo" };
+        config.insert("triad_owner".into(), owner.into());
     }
     config.extend(input.config.unwrap_or_default());
+    if input.workflow_key == "wf02_match" {
+        let zoho_owner =
+            config.get("triad_owner").and_then(|v| v.as_str()) == Some("zoho_inventory");
+        r.check(
+            "config.triad_owner",
+            zoho_owner == single,
+            "The triad owner must match the source connection's system.",
+        );
+    }
     let config = check_config(&config, &mut r);
     r.into_result()?;
     let (Some(source), Some(target)) = (source, target) else {

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Zoho Inventory ZW3, WF-02 single-system triad (migration `20261130170000_zoho_wf02`, contracts §12.8, `docs/api/matching.md`, `docs/api/integrations.md`):
+  - a pair whose source is a `zoho_inventory` connection has target = source (`integration_pairs_distinct` relaxed for `wf02_match`/`wf05_report`); `triad_owner` accepts `zoho_inventory`;
+  - `wf02_match/zoho_read.rs`: PO + `purchasereceives[]` + bills by id into the X1 snapshot, GET only, within the daily call budget; scan lists POs (cursor on `last_modified_time` + 24 h rescan of open POs, D-Z5);
+  - `fill_lines` takes `received`/`billed` from Zoho fields through one provider `CASE` (D-Z3); Odoo outputs unchanged, proven by the golden test `wf02_odoo_results_unchanged_golden`. Tested against the doc-copied fake only.
+
 - Zoho Inventory provider, ZW1 (migration `20261130140000_zoho_provider`, contracts §12, `docs/api/integrations.md`):
   - provider `zoho_inventory`: config `data_centre` (`com`, `eu`, `in`, `com.au`, `ca`), `organization_id`, `client_id`, `daily_call_budget` (default 500); one sealed secret `oauth_refresh` (client secret + refresh token as JSON); changing the data centre needs the secret again;
   - `providers/zoho`: fixed data-centre hosts, Self Client refresh grant with a token cache and one refresh at a time, `GET /inventory/v1/…` with `organization_id`, error map (429 codes 44/45/1070 transient), paging by `has_more_page` with a call cap, exact ids, daily budget check in SQL;

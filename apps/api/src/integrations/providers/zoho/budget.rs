@@ -4,8 +4,21 @@
 use sqlx::PgExecutor;
 use uuid::Uuid;
 
+use crate::integrations::capability::{ErrorClass, ProviderError};
+
 /// Budget when the config names none.
 pub const DEFAULT_DAILY: i64 = 500;
+
+/// A read refused because today's budget is used: transient, the next day's runs go ahead.
+pub fn exhausted() -> ProviderError {
+    ProviderError {
+        class: ErrorClass::Transient,
+        detail: "The Zoho daily call budget of this connection is used up. Sayla reads again after 00:00 UTC."
+            .into(),
+        code: None,
+        http_status: None,
+    }
+}
 
 /// Whether `run_cap` more calls fit `daily_budget` for this connection today (UTC).
 pub async fn allows(

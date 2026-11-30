@@ -579,3 +579,79 @@ async fn wf02_stale_snapshot_decision_409(pool: PgPool) {
         })
     ));
 }
+
+/// Every stored output of the Odoo path for a mixed set of POs (draft, refund, currency mismatch,
+/// over-billed, ordered policy, tolerance), ids masked. ZW3 (Zoho) must leave it unchanged.
+async fn odoo_golden(t: &T) -> String {
+    sqlx::query_scalar(
+        "SELECT string_agg(row, E'\n' ORDER BY row) FROM (
+             SELECT concat_ws(' | ', mr.po_ref, mr.inputs_hash, mr.status, ml.po_line_ref,
+                    ml.ordered_qty::text, ml.received_qty::text, ml.billed_qty::text,
+                    ml.ordered_amount::text, ml.billed_amount::text, ml.currency_ref, ml.control,
+                    ml.result, array_to_string(ml.reasons, ','), ml.draft_billed::text,
+                    cardinality(ml.record_ids)::text) AS row
+             FROM match_runs mr JOIN match_lines ml ON ml.run_id = mr.id
+             WHERE mr.workspace_id = $1
+             UNION ALL
+             SELECT concat_ws(' | ', 'case', reason, status, evidence->>'summary')
+             FROM review_cases WHERE workspace_id = $1) g",
+    )
+    .bind(t.ws)
+    .fetch_one(&t.pool)
+    .await
+    .unwrap()
+}
+
+#[sqlx::test]
+async fn wf02_odoo_results_unchanged_golden(pool: PgPool) {
+    let t = t(pool).await;
+    let mut a = Order::one("2026-11-20 10:00:00", "10.0", "10.0", "10.0");
+    a.bills.insert(80, bill("draft", "in_invoice", 1, "10.0"));
+    t.put(1, a, "receive");
+    let mut b = Order::one("2026-11-20 10:00:00", "4.0", "4.0", "4.0");
+    b.bills.insert(81, bill("posted", "in_invoice", 1, "6.0"));
+    let mut r = bill("posted", "in_refund", 1, "2.0");
+    r.lines = vec![(901, 70, "2.0", "15.00")];
+    b.bills.insert(82, r);
+    t.put(2, b, "receive");
+    let mut c = Order::one("2026-11-20 10:00:00", "10.0", "4.0", "6.0");
+    c.bills.insert(83, bill("posted", "in_invoice", 2, "6.0"));
+    t.put(3, c, "receive");
+    t.put(
+        4,
+        Order::one("2026-11-20 10:00:00", "10.0", "0.0", "10.0"),
+        "purchase",
+    );
+    sqlx::query(
+        "INSERT INTO match_tolerances (workspace_id, pair_id, currency_ref, qty_pct, qty_abs,
+             amount_pct, amount_abs_minor) VALUES ($1, $2, 'EUR', 2, 0, 0, 0)",
+    )
+    .bind(t.ws)
+    .bind(t.pair.id)
+    .execute(&t.pool)
+    .await
+    .unwrap();
+    t.put(
+        5,
+        Order::one("2026-11-20 10:00:00", "100.0", "101.0", "101.0"),
+        "receive",
+    );
+    for po in 1..=5 {
+        t.exec(po, &LIMITS, 1).await.unwrap();
+    }
+    let got = odoo_golden(&t)
+        .await
+        .replace(&t.pair.source_connection_id.to_string(), "C");
+    assert_eq!(got, GOLDEN, "\n--- actual ---\n{got}\n");
+}
+
+/// Captured from the Odoo matcher before ZW3 (tip 952060a61). The fake shares line 70 and
+/// product 9 across POs, so later runs move earlier cases; that is part of the recorded output.
+const GOLDEN: &str = "\
+case | currency_mismatch | resolved_verified | A bill for this line is in another currency than the order.
+case | over_billed | resolved_verified | Ordered 10, received 0, billed 10.
+odoo:C:purchase.order:1 | 54635de633d7962d6b178bd3071bbfc1fd7f4d5796270c13542d726f176c9658 | done | odoo:C:purchase.order.line:70 | 10.0 | 10.0 | 10.0 | 100.00 | 40.00 | EUR | received | matched |  | true | 5
+odoo:C:purchase.order:2 | 32f816eb03e7f14479045b2d69507e8ea49cd770ed992f7f4b7c5ae9582a263a | done | odoo:C:purchase.order.line:70 | 4.0 | 4.0 | 4.0 | 100.00 | 25.00 | EUR | received | matched |  | false | 7
+odoo:C:purchase.order:3 | 014a40c5e430d1c9ba51a3ec417bb0ac48cb3d195162605b182f4bd0def56812 | done | odoo:C:purchase.order.line:70 | 10.0 | 4.0 | 6.0 | 100.00 | EUR | received | mismatch | currency_mismatch,over_billed | false | 5
+odoo:C:purchase.order:4 | 3fcf156d3bf60a73abfb23ba3bc9eaf89d1c32bf95bf2a7c617846313093ff10 | done | odoo:C:purchase.order.line:70 | 10.0 | 0.0 | 10.0 | 100.00 | EUR | received | mismatch | over_billed | false | 3
+odoo:C:purchase.order:5 | 3ca4dcf9ab27b252dc551c5988f564dd156b25fef08ed66cb45eef84f69537ec | done | odoo:C:purchase.order.line:70 | 100.0 | 101.0 | 101.0 | 100.00 | EUR | received | within_tolerance |  | false | 3";

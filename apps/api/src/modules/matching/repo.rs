@@ -51,7 +51,8 @@ pub async fn summaries(
                           ORDER BY array_position(ARRAY['unverifiable','mismatch','awaiting_receipt',
                               'awaiting_bill','within_tolerance','matched'], ml.result) LIMIT 1),
                           'matched') END AS worst,
-                      po.raw->>'name' AS po_name, coalesce(po.currency_ref, '') AS cur,
+                      coalesce(po.raw->>'name', po.raw->>'purchaseorder_number') AS po_name,
+                      coalesce(po.currency_ref, '') AS cur,
                       coalesce(rr.finished_at, rr.started_at, l.created_at) AS as_of
                FROM latest l
                LEFT JOIN ext_read_runs rr ON rr.workspace_id = $1 AND rr.id = l.read_run_id
@@ -108,8 +109,8 @@ pub async fn lines(
 ) -> Result<Vec<LineRow>, sqlx::Error> {
     sqlx::query_as!(
         LineRow,
-        r#"SELECT ml.po_line_ref, pl.raw->'product_id'->>1 AS product_label,
-                  pl.raw->'product_uom_id'->>1 AS uom_label, ml.control,
+        r#"SELECT ml.po_line_ref, coalesce(pl.raw->'product_id'->>1, pl.raw->>'name') AS product_label,
+                  coalesce(pl.raw->'product_uom_id'->>1, pl.raw->>'unit') AS uom_label, ml.control,
                   ml.ordered_qty::text AS "ordered_qty!", ml.received_qty::text AS "received_qty!",
                   ml.billed_qty::text AS "billed_qty!", ml.ordered_amount::text AS ordered_amount,
                   ml.billed_amount::text AS billed_amount, ml.draft_billed, ml.result, ml.reasons,
@@ -123,7 +124,7 @@ pub async fn lines(
            JOIN match_runs mr ON mr.workspace_id = ml.workspace_id AND mr.id = ml.run_id
            LEFT JOIN ext_records pl ON pl.workspace_id = $1 AND pl.read_run_id = mr.read_run_id
                 AND pl.kind = 'purchase_order_line'
-                AND ml.po_line_ref LIKE '%:purchase.order.line:' || pl.ext_id
+                AND ml.po_line_ref LIKE '%.line:' || pl.ext_id
            WHERE ml.workspace_id = $1 AND ml.run_id = $2
            ORDER BY ml.po_line_ref"#,
         ws,

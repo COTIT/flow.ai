@@ -332,7 +332,7 @@ A gate passes only when its `#[ignore]` test in `apps/api/src/integrations/live.
 | **Z-L6** | Full status strings and casing for PO, receive, bill (incl. draft / pending_approval / void) | `live_zl6_zoho_statuses` | ZW3 draft/void rules |
 | **Z-L7** | `sort_column=last_modified_time` / `last_modified_time` filter on PO, bill, SO lists; PO `last_modified_time` bumped by a receive or bill (list rows carry the field per §17) | `live_zl7_zoho_change_detection` | ZW3 scan cost |
 | **Z-L8** | 429 bodies for codes 44/45/1070; any `Retry-After`; daily reset time; token calls counted or not | `live_zl8_zoho_rate_limits` (sends ≤ 110 calls in one minute to a 1-row list; run once) | ZW1 backoff values |
-| **Z-L9** | Status + body for missing scope, wrong `organization_id`, unknown id, expired token | `live_zl9_zoho_error_shapes` | ZW1 error map |
+| **Z-L9** | Status + body for missing scope, wrong `organization_id`, unknown id, expired token. **GUESSED in the fake** (`providers/zoho/fake.rs`): 401 body `{"message": "Unauthorized (Invalid AuthToken)"}` and token-refusal body `{"error": "invalid_client"}`; the client classifies by HTTP status only and copies a token `error` field into the detail when one is present (else names the status) | `live_zl9_zoho_error_shapes` | ZW1 error map |
 | **Z-L10** | Largest accepted `per_page` | `live_zl10_zoho_per_page_max` | page sizing |
 | **Z-L11** | PO submit/approve/reject on a trial Professional org; error on Free | `live_zl11_zoho_po_approval` | only if Zoho becomes a WF-01 approval target |
 | **Z-L12** | Units of `location_stock_on_hand`; that `GET /itemdetails` returns `locations[]` as its schema says (§17: the `GET /items` list schema has none) | `live_zl12_zoho_stock_locations` | Zoho WF-04 read |
