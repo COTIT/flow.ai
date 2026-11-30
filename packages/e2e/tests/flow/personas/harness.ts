@@ -429,9 +429,11 @@ export class Persona {
     ).toBeVisible()
     const task = page.locator("[data-task-state]")
     const scene = page.locator('[aria-labelledby="flow-results-title"]')
+    // The card where the conversation is hides the capsule (it says the same): either one counts.
+    const card = page.locator("[data-inline-task]:not(:empty)")
     if ((await task.count()) && !(await scene.count()))
       await expect(
-        task.first(),
+        task.or(card).filter({ visible: true }).first(),
         "a task exists but cannot be reached"
       ).toBeVisible()
   }
