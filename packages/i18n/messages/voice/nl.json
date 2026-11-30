@@ -446,7 +446,29 @@
       "creating": "Wordt aangemaakt",
       "open": "Open",
       "returned": "Geretourneerd",
-      "partially_returned": "Deels geretourneerd"
+      "partially_returned": "Deels geretourneerd",
+      "over_billed": "Meer gefactureerd dan toegestaan",
+      "over_received": "Meer ontvangen dan besteld",
+      "currency_mismatch": "Factuur in andere munt",
+      "stock_discrepancy": "Voorraad verschilt",
+      "mismatch": "Klopt niet",
+      "awaiting_bill": "Wacht op factuur",
+      "awaiting_receipt": "Wacht op ontvangst",
+      "within_tolerance": "Binnen tolerantie",
+      "unverifiable": "Kon niet worden gecontroleerd",
+      "discrepancy": "Verschillend",
+      "stale": "Te oud om te vergelijken",
+      "unit_unmapped": "Eenheid niet gekoppeld",
+      "not_expected_equal": "Hoeft niet gelijk",
+      "transient": "Tijdelijk probleem",
+      "authorization": "Toegangsprobleem",
+      "data": "Gegevensprobleem",
+      "conflict": "Conflict",
+      "missing": "Niet aangekomen",
+      "unknown_outcome": "Uitkomst onbekend",
+      "unmatched": "Niet gekoppeld",
+      "ambiguous": "Onduidelijk",
+      "matched": "Gekoppeld"
     },
     "closeAssistant": "Assistent sluiten",
     "recordReference": "Geselecteerde verwijzing {number}",
@@ -540,7 +562,13 @@
         "invoices_overdue": "Achterstallige facturen",
         "till_open_shifts": "Open kassadiensten",
         "lots_quarantined": "Partijen in quarantaine",
-        "webhooks_failed": "Mislukte webhooks"
+        "webhooks_failed": "Mislukte webhooks",
+        "review_cases_wf02_match": "Verschillen in inkooporders",
+        "review_cases_wf04_stock": "Voorraadverschillen om te verklaren",
+        "matches": "Gecontroleerde inkooporders",
+        "incidents": "Synchronisatieproblemen",
+        "stock_checks": "Voorraadcontrole Odoo en NetSuite",
+        "cross_report": "Rapport Odoo en NetSuite"
       },
       "counts": {
         "open": "Open",
@@ -553,7 +581,16 @@
         "failed": "Mislukt",
         "negative": "Negatieve voorraad",
         "acknowledged": "Gezien",
-        "snoozed": "Uitgesteld"
+        "snoozed": "Uitgesteld",
+        "discrepancy": "Verschillend",
+        "equal": "Gelijk",
+        "within_threshold": "Binnen de marge",
+        "stale": "Te oud om te vergelijken",
+        "unit_unmapped": "Eenheid niet gekoppeld",
+        "not_expected_equal": "Hoeft niet gelijk",
+        "matched": "Gekoppeld",
+        "unmatched": "Niet gekoppeld",
+        "ambiguous": "Onduidelijk"
       },
       "attempts": "{count, plural, one {# poging} other {# pogingen}}",
       "level": "Niveau {level}",
@@ -668,7 +705,8 @@
       "products": "Producten",
       "stock": "Voorraad",
       "till": "Kassa",
-      "settings": "Team"
+      "settings": "Team",
+      "integrations": "Odoo en NetSuite"
     },
     "capabilities": {
       "open_invoices": {
@@ -734,6 +772,18 @@
       "team_members": {
         "label": "Teamleden",
         "prompt": "Wie zit er in mijn team?"
+      },
+      "review_differences": {
+        "label": "Verschillen om te beoordelen",
+        "prompt": "Welke verschillen wachten op beoordeling?"
+      },
+      "sync_problems": {
+        "label": "Synchronisatieproblemen",
+        "prompt": "Zijn er synchronisatieproblemen met NetSuite?"
+      },
+      "stock_differences": {
+        "label": "Voorraad Odoo en NetSuite",
+        "prompt": "Zijn er voorraadverschillen tussen Odoo en NetSuite?"
       }
     },
     "pages": {

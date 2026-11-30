@@ -446,7 +446,29 @@
       "creating": "Inaundwa",
       "open": "Wazi",
       "returned": "Imerudishwa",
-      "partially_returned": "Imerudishwa kwa sehemu"
+      "partially_returned": "Imerudishwa kwa sehemu",
+      "over_billed": "Ankara zaidi ya inavyoruhusiwa",
+      "over_received": "Imepokelewa zaidi ya iliyoagizwa",
+      "currency_mismatch": "Ankara kwa sarafu nyingine",
+      "stock_discrepancy": "Stoo inatofautiana",
+      "mismatch": "Hailingani",
+      "awaiting_bill": "Inasubiri ankara",
+      "awaiting_receipt": "Inasubiri bidhaa",
+      "within_tolerance": "Ndani ya uvumilivu",
+      "unverifiable": "Haikuweza kukaguliwa",
+      "discrepancy": "Tofauti",
+      "stale": "Ya zamani mno kulinganisha",
+      "unit_unmapped": "Kipimo hakijaunganishwa",
+      "not_expected_equal": "Haitarajiwi kulingana",
+      "transient": "Tatizo la muda",
+      "authorization": "Tatizo la ruhusa",
+      "data": "Tatizo la data",
+      "conflict": "Mgongano",
+      "missing": "Haijafika",
+      "unknown_outcome": "Matokeo hayajulikani",
+      "unmatched": "Haijalingana",
+      "ambiguous": "Haieleweki",
+      "matched": "Imelingana"
     },
     "closeAssistant": "Funga msaidizi",
     "recordReference": "Rejeleo lililochaguliwa {number}",
@@ -540,7 +562,13 @@
         "invoices_overdue": "Ankara zilizochelewa",
         "till_open_shifts": "Zamu za kaunta zilizo wazi",
         "lots_quarantined": "Loti zilizotengwa",
-        "webhooks_failed": "Webhook zilizoshindwa"
+        "webhooks_failed": "Webhook zilizoshindwa",
+        "review_cases_wf02_match": "Tofauti za oda za ununuzi",
+        "review_cases_wf04_stock": "Tofauti za stoo za kueleza",
+        "matches": "Oda za ununuzi zilizokaguliwa",
+        "incidents": "Matatizo ya usawazishaji",
+        "stock_checks": "Ukaguzi wa stoo Odoo na NetSuite",
+        "cross_report": "Ripoti ya Odoo na NetSuite"
       },
       "counts": {
         "open": "Wazi",
@@ -553,7 +581,16 @@
         "failed": "Zimeshindwa",
         "negative": "Stoo hasi",
         "acknowledged": "Imeonekana",
-        "snoozed": "Imeahirishwa"
+        "snoozed": "Imeahirishwa",
+        "discrepancy": "Tofauti",
+        "equal": "Sawa",
+        "within_threshold": "Ndani ya kiwango",
+        "stale": "Ya zamani mno kulinganisha",
+        "unit_unmapped": "Kipimo hakijaunganishwa",
+        "not_expected_equal": "Haitarajiwi kulingana",
+        "matched": "Zimelingana",
+        "unmatched": "Hazijalingana",
+        "ambiguous": "Haieleweki"
       },
       "attempts": "{count, plural, one {jaribio #} other {majaribio #}}",
       "level": "Kiwango {level}",
@@ -668,7 +705,8 @@
       "products": "Bidhaa",
       "stock": "Hisa",
       "till": "Kaunta",
-      "settings": "Timu"
+      "settings": "Timu",
+      "integrations": "Odoo na NetSuite"
     },
     "capabilities": {
       "open_invoices": {
@@ -734,6 +772,18 @@
       "team_members": {
         "label": "Wanatimu",
         "prompt": "Nani yuko kwenye timu yangu?"
+      },
+      "review_differences": {
+        "label": "Tofauti za kukagua",
+        "prompt": "Tofauti gani zinasubiri kukaguliwa?"
+      },
+      "sync_problems": {
+        "label": "Matatizo ya usawazishaji",
+        "prompt": "Kuna matatizo ya usawazishaji na NetSuite?"
+      },
+      "stock_differences": {
+        "label": "Stoo ya Odoo na NetSuite",
+        "prompt": "Kuna tofauti za stoo kati ya Odoo na NetSuite?"
       }
     },
     "pages": {
