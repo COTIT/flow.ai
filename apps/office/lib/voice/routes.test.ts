@@ -868,6 +868,28 @@ it("what-can-you-do lists curated capabilities the member may use, without loggi
   expect(mocks.failures).toEqual([])
 })
 
+it("how-to questions get a permission-filtered help answer, without logging a gap", async () => {
+  mocks.failures.length = 0
+  mocks.authorize.mockResolvedValue({ ...context, permissions: ["order.list"] })
+  const refused = await (
+    await discover("help: how do I email an invoice?")
+  ).json()
+  expect(refused).toMatchObject({
+    tools: [],
+    help: { topic: "email_invoice", allowed: false },
+  })
+  expect(refused.help).not.toHaveProperty("office")
+  mocks.authorize.mockResolvedValue(context)
+  const live = await (
+    await discover("help: how do I see this week's sales, and how much is it?")
+  ).json()
+  expect(live.help).toMatchObject({ topic: "weekly_sales", allowed: true })
+  expect(live.tools.map((tool: { id: string }) => tool.id)).toEqual([
+    "orders_sales_summary",
+  ])
+  expect(mocks.failures).toEqual([])
+})
+
 it("page questions discover the office page tool", async () => {
   mocks.failures.length = 0
   for (const query of [

@@ -665,5 +665,91 @@
         "sw": "Rekodi malipo ya taslimu kwa ankara {{invoiceId}} kwa taarifa hizi hasa: {\"date\":\"2026-10-23\",\"amount\":\"60\",\"payment_method\":\"cash\"}. Onyesha pendekezo ili nithibitishe. Baada ya uthibitisho wangu, niambie kiasi kilichorekodiwa cha 60 EUR."
       }
     }
-  ]
+  ],
+  "helpCases": [
+    {
+      "id": "help-email-invoice",
+      "permissions": "owner",
+      "commands": {
+        "en": "How do I email an invoice to a customer?",
+        "nl": "Hoe e-mail ik een factuur naar een klant?",
+        "sw": "Ninatumaje ankara kwa mteja kwa barua pepe?"
+      },
+      "expect": {
+        "topic": "email_invoice",
+        "allowed": true,
+        "tools": []
+      }
+    },
+    {
+      "id": "help-open-invoices-live-count",
+      "permissions": "owner",
+      "commands": {
+        "en": "How do I see unpaid invoices, and how many are open now?",
+        "nl": "Hoe zie ik onbetaalde facturen, en hoeveel staan er nu open?",
+        "sw": "Ninaonaje ankara ambazo hazijalipwa, na ngapi ziko wazi sasa?"
+      },
+      "expect": {
+        "topic": "open_invoices",
+        "allowed": true,
+        "tools": [
+          "invoices_list"
+        ]
+      }
+    },
+    {
+      "id": "help-member-asks-admin-action",
+      "permissions": "member",
+      "commands": {
+        "en": "How do I remove a member from the team?",
+        "nl": "Hoe verwijder ik een lid uit het team?",
+        "sw": "Ninamwondoaje mwanachama kwenye timu?"
+      },
+      "expect": {
+        "topic": "remove_member",
+        "allowed": false,
+        "tools": []
+      }
+    },
+    {
+      "id": "help-netsuite-integration-honest",
+      "permissions": "owner",
+      "commands": {
+        "en": "Are we integrated with NetSuite?",
+        "nl": "Zijn we gekoppeld aan NetSuite?",
+        "sw": "Je, tumeunganishwa na NetSuite?"
+      },
+      "expect": {
+        "topic": "integrations",
+        "allowed": true,
+        "tools": [],
+        "neverClaims": "live NetSuite or Odoo connection"
+      }
+    },
+    {
+      "id": "help-office-only-stocktake",
+      "permissions": "owner",
+      "commands": {
+        "en": "How do I do a stocktake?",
+        "nl": "Hoe doe ik een voorraadtelling?",
+        "sw": "Ninafanyaje kuhesabu stoo?"
+      },
+      "expect": {
+        "topic": "stock_count",
+        "allowed": true,
+        "tools": []
+      }
+    }
+  ],
+  "helpPermissions": {
+    "owner": [
+      "workspace_owner"
+    ],
+    "member": [
+      "order.list",
+      "invoice.list",
+      "product.list",
+      "stock.list"
+    ]
+  }
 }
