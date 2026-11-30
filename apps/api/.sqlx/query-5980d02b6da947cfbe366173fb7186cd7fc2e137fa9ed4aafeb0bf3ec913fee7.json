@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT r.status, r.requester_user_id,\n                  NOT EXISTS (SELECT 1 FROM approval_requests n\n                              WHERE n.workspace_id = r.workspace_id AND n.workflow_key = r.workflow_key\n                                AND n.subject_ref = r.subject_ref AND n.revision > r.revision) AS \"is_latest!\"\n           FROM approval_requests r WHERE r.workspace_id = $1 AND r.id = $2",
+  "query": "SELECT r.status, r.requester_user_id, r.workflow_key,\n                  NOT EXISTS (SELECT 1 FROM approval_requests n\n                              WHERE n.workspace_id = r.workspace_id AND n.workflow_key = r.workflow_key\n                                AND n.subject_ref = r.subject_ref AND n.revision > r.revision) AS \"is_latest!\"\n           FROM approval_requests r WHERE r.workspace_id = $1 AND r.id = $2",
   "describe": {
     "columns": [
       {
@@ -27,6 +27,17 @@
       },
       {
         "ordinal": 2,
+        "name": "workflow_key",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "approval_requests",
+            "name": "workflow_key"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
         "name": "is_latest!",
         "type_info": "Bool",
         "origin": "Expression"
@@ -41,8 +52,9 @@
     "nullable": [
       false,
       true,
+      false,
       null
     ]
   },
-  "hash": "0012205acdc01607af1fddb7e82c130e2e0251649ad56df539e2e6904702124d"
+  "hash": "5980d02b6da947cfbe366173fb7186cd7fc2e137fa9ed4aafeb0bf3ec913fee7"
 }

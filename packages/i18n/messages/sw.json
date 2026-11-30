@@ -205,6 +205,14 @@
       "approval": "Idhini",
       "order": "Oda ya Odoo {name}",
       "orderUnnamed": "Oda ya Odoo",
+      "dispatch": "Kusafirisha oda {name}",
+      "dispatchUnnamed": "Kusafirisha oda",
+      "dispatchOption": {
+        "split": "Hifadhi stoku kwenye orodha ya kuchukua {pick} na zilizobaki ziwe oda ya baadaye kwenye Odoo.",
+        "ship_all": "Hifadhi stoku yote kwenye orodha ya kuchukua {pick} kwenye Odoo."
+      },
+      "dispatchLine": "{now} {uom} sasa · {later} {uom} oda ya baadaye",
+      "dispatchDue": "zinatarajiwa {date}",
       "company": "Kampuni",
       "vendor": "Msambazaji",
       "requestedBy": "Imeombwa na {name}",
@@ -271,6 +279,7 @@
     },
     "done": {
       "approved": "Imeidhinishwa. Oda ya NetSuite iko kwenye foleni.",
+      "approvedDispatch": "Imeidhinishwa. Sayla itaandaa oda kwenye Odoo.",
       "rejected": "Imekataliwa.",
       "returned": "Imerudishwa.",
       "acted": "Imehifadhiwa."
@@ -329,7 +338,8 @@
       "workflows": {
         "wf01_purchase": "Idhini za ununuzi",
         "wf05_report": "Ripoti za Odoo na NetSuite",
-        "wf02_match": "Ulinganisho wa oda"
+        "wf02_match": "Ulinganisho wa oda",
+        "wf08_dispatch": "Kusafirisha oda"
       },
       "soTemplate": "Kitambulisho cha nje cha oda ya mauzo ya NetSuite",
       "soTemplateMissing": "Weka jinsi oda za mauzo za NetSuite zinavyotaja oda ya Odoo, ukitumia '{source_id}' kwa namba ya oda ya Odoo. Bila hii, ripoti za uwasilishaji haziwezi kufanya kazi.",
@@ -581,6 +591,104 @@
       "notFound": "Kipengee hiki hakikupatikana.",
       "forbidden": "Huna haki ya kufanya hivi.",
       "unknown": "Kuna hitilafu. Jaribu tena."
+    }
+  },
+  "dispatch": {
+    "title": "Kusafirisha oda",
+    "intro": "Je oda hii inaweza kusafirishwa leo? Sayla inasoma oda na stoku kwenye Odoo, kisha inapendekeza kusafirisha kilichopo sasa na zilizobaki ziwe oda ya baadaye. Odoo inabadilika tu baada ya mtu mwingine kuidhinisha.",
+    "listLabel": "Oda zilizokaguliwa",
+    "filter": "Chuja kwa hali",
+    "all": "Zote",
+    "loadError": "Imeshindwa kupakia mipango ya kusafirisha",
+    "retry": "Jaribu tena",
+    "empty": "Bado hakuna oda iliyokaguliwa",
+    "emptyHint": "Andika namba ya oda juu ili uikague.",
+    "page": "Ukurasa {page} wa {last}",
+    "previous": "Iliyotangulia",
+    "next": "Inayofuata",
+    "detailLabel": "Mpango wa kusafirisha",
+    "pick": "Kagua au chagua oda",
+    "pickHint": "Mpango unaonyesha kinachoweza kusafirishwa sasa na kinachosubiri.",
+    "back": "Rudi kwenye orodha",
+    "noPairs": "Bado hakuna muunganisho wa kusafirisha",
+    "noPairsHint": "Msimamizi anaweka muunganisho wa kusafirisha kwenye skrini ya miunganisho.",
+    "pair": "Muunganisho",
+    "order": "Namba ya oda",
+    "check": "Kagua",
+    "checking": "Inakagua…",
+    "checkError": "Oda haikukaguliwa",
+    "submitError": "Chaguo halikuhifadhiwa",
+    "headline": "{open} zimeagizwa · {now} zinaweza kusafirishwa sasa · {later} zinatarajiwa {date}",
+    "pickList": "orodha ya kuchukua {name}",
+    "asOf": "Imesomwa kutoka Odoo {when}",
+    "promised": "imeahidiwa {date}",
+    "expected": "Zilizobaki zinatarajiwa {date}",
+    "blocked": "Andaa oda hii kwenye Odoo kwanza",
+    "options": "Machaguo",
+    "option": {
+      "split": "Safirisha {now} sasa, {later} ziwe oda ya baadaye ({date})",
+      "ship_all": "Safirisha zote {open} sasa",
+      "wait": "Subiri hadi {date} na usafirishe pamoja"
+    },
+    "approvalNote": "Machaguo ya kusafirisha yanaenda kwa mtu mwingine kuidhinishwa kabla Odoo haijabadilika.",
+    "sentForApproval": "Imetumwa kuidhinishwa. Odoo inabadilika baada ya mtu mwingine kuidhinisha.",
+    "approvalHint": "Mtu mwingine lazima aidhinishe kabla Odoo haijabadilika.",
+    "executingHint": "Sayla inahifadhi stoku na kuandaa orodha ya kuchukua kwenye Odoo.",
+    "doneTitle": "Tayari kusafirishwa",
+    "doneSplit": "Stoku imehifadhiwa kwenye orodha ya kuchukua {pick}. Oda ya baadaye {backorder} ina zilizobaki. Maelezo yameongezwa kwenye oda.",
+    "doneAll": "Stoku imehifadhiwa kwenye orodha ya kuchukua {pick}. Maelezo yameongezwa kwenye oda.",
+    "waitingHint": "Hakuna kilichobadilishwa kwenye Odoo. Kagua tena baada ya {date}.",
+    "failedHint": "Odoo haikukubali mabadiliko. Hakuna kingine kilichotumwa.",
+    "rejectedHint": "Mwidhinishaji alikataa. Kagua oda tena ili kupata mpango mpya.",
+    "supersededHint": "Ukaguzi mpya wa oda hii umechukua nafasi ya mpango huu.",
+    "decide": "Uamuzi wako",
+    "approve": "Idhinisha na uandae kwenye Odoo",
+    "decline": "Kataa",
+    "decideError": "Uamuzi haukuhifadhiwa",
+    "steps": "Hatua kwenye Odoo",
+    "column": {
+      "open": "Wazi",
+      "free": "Zilizopo sasa",
+      "shipNow": "Safirisha sasa",
+      "backorder": "Oda ya baadaye"
+    },
+    "status": {
+      "proposed": "Chagua chaguo",
+      "pending_approval": "Inasubiri idhini",
+      "executing": "Inaandaliwa kwenye Odoo",
+      "done": "Tayari kusafirishwa",
+      "failed": "Haikufanyika",
+      "waiting": "Inasubiri stoku",
+      "rejected": "Imekataliwa",
+      "superseded": "Imebadilishwa",
+      "unknown": "Nyingine"
+    },
+    "reason": {
+      "order_not_confirmed": "Oda haijathibitishwa kwenye Odoo.",
+      "no_open_delivery": "Oda haina usafirishaji ulio wazi.",
+      "several_deliveries": "Oda ina usafirishaji zaidi ya mmoja ulio wazi.",
+      "multi_step_route": "Ghala linatumia hatua za kuchukua au kufunga kabla ya kusafirisha.",
+      "picked_lines": "Baadhi ya mistari tayari imechukuliwa.",
+      "unknown": "Kitu kwenye oda kinahitaji mtu."
+    },
+    "step": {
+      "reserve": "Hifadhi stoku",
+      "split": "Tenganisha oda ya baadaye",
+      "note": "Maelezo kwenye oda",
+      "unknown": "Hatua nyingine"
+    },
+    "outcome": {
+      "done": "Imefanyika",
+      "rejected": "Imekataliwa na Odoo",
+      "not_needed": "Haihitajiki",
+      "ambiguous": "Haijulikani, inakaguliwa",
+      "pending": "Inatuma",
+      "unknown": "Nyingine"
+    },
+    "error": {
+      "notFound": "Kipengee hiki hakikupatikana.",
+      "forbidden": "Huna ruhusa ya kufanya hivi.",
+      "unknown": "Kuna tatizo. Jaribu tena."
     }
   }
 }

@@ -1836,5 +1836,74 @@
     "en": ["odoo", "netsuite", "save", "saved", "alert", "definition"],
     "nl": ["odoo", "netsuite", "bewaar", "bewaren", "melding"],
     "sw": ["odoo", "netsuite", "hifadhi", "tahadhari"]
+  },
+  "workflows_dispatch_check": {
+    "en": [
+      "ship",
+      "today",
+      "dispatch",
+      "order",
+      "can",
+      "available",
+      "stock"
+    ],
+    "nl": [
+      "verzonden",
+      "verzenden",
+      "vandaag",
+      "order",
+      "kan",
+      "voorraad"
+    ],
+    "sw": [
+      "kusafirishwa",
+      "inaweza",
+      "leo",
+      "oda",
+      "hisa"
+    ]
+  },
+  "workflows_dispatch_get": {
+    "en": [
+      "dispatch",
+      "plan",
+      "show",
+      "order"
+    ],
+    "nl": [
+      "verzendplan",
+      "toon",
+      "order"
+    ],
+    "sw": [
+      "mpango",
+      "kusafirisha",
+      "onyesha",
+      "oda"
+    ]
+  },
+  "workflows_dispatch_submit": {
+    "en": [
+      "ship",
+      "now",
+      "backorder",
+      "rest",
+      "split",
+      "dispatch"
+    ],
+    "nl": [
+      "verstuur",
+      "nu",
+      "nalevering",
+      "rest",
+      "splits"
+    ],
+    "sw": [
+      "safirisha",
+      "sasa",
+      "zilizobaki",
+      "baadaye",
+      "gawanya"
+    ]
   }
 }

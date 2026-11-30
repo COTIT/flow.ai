@@ -52,6 +52,8 @@ export function buildCatalog(spec, policies) {
     "till_shift_count_quote",
     // WF-05 (contracts §11.12): queues a read-only report run; nothing changes in either ERP.
     "reports_cross_runs_create",
+    // WF-08 (contracts §14.6): reads the order and stock and stores a plan; nothing changes in the ERP.
+    "workflows_dispatch_check",
   ])
   const security = (requirements) =>
     (requirements ?? [])

@@ -2,7 +2,13 @@ import { createHash } from "node:crypto"
 import { readFileSync } from "node:fs"
 
 import { expectNoRawValues, test as guarded } from "../../src/test"
-import { approvalsApi, hex64, r1, r2 } from "../business-approvals/fixtures"
+import {
+  approvalsApi,
+  hex64,
+  r1,
+  r10Dispatch,
+  r2,
+} from "../business-approvals/fixtures"
 import { expect, test } from "./storefront-api"
 
 // Sample data from contracts.md §5.7 (mocked API, C5). Business approvals in Flow are a route of
@@ -83,4 +89,33 @@ guarded("T37: the agent-task approval scene is unchanged", () => {
   expect(blob("components/frame/dock.tsx")).toBe(
     "1e18cdc0f5ef1eea78a0918849fa3ca5f564af7f"
   )
+})
+
+test("a dispatch plan is approved from Flow with its own card and no money", async ({
+  page,
+  api,
+}) => {
+  approvalsApi(api, [r10Dispatch])
+  await page.goto("/approvals/purchases")
+  await page.getByRole("button", { name: /Order dispatch/ }).click()
+  await expect(
+    page.getByRole("heading", { name: "Order dispatch S00042" })
+  ).toBeVisible()
+  const card = page.getByTestId("dispatch-approval")
+  await expect(
+    card.getByText(/Reserve stock on pick list WH\/OUT\/00012/)
+  ).toBeVisible()
+  await expect(
+    card.getByText(/56 Units now · 24 Units backorder/)
+  ).toBeVisible()
+  await expect(page.getByText("XXX")).toHaveCount(0)
+  await page.getByRole("button", { name: "Approve" }).click()
+  await expect(
+    page.getByText("Approved. Sayla will prepare the order in Odoo.")
+  ).toBeVisible()
+  expect(
+    api.callsTo("POST", "/workspace/:ws/approvals/requests/:id/approve")[0]!
+      .body
+  ).toEqual({ fingerprint: hex64("d8a1") })
+  await expectNoRawValues(page)
 })

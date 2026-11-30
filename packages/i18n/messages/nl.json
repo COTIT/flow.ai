@@ -205,6 +205,14 @@
       "approval": "Goedkeuring",
       "order": "Odoo-order {name}",
       "orderUnnamed": "Odoo-order",
+      "dispatch": "Verzending order {name}",
+      "dispatchUnnamed": "Verzending order",
+      "dispatchOption": {
+        "split": "Voorraad reserveren op picklijst {pick} en de rest in nalevering zetten in Odoo.",
+        "ship_all": "Alle voorraad reserveren op picklijst {pick} in Odoo."
+      },
+      "dispatchLine": "{now} {uom} nu · {later} {uom} nalevering",
+      "dispatchDue": "verwacht {date}",
       "company": "Bedrijf",
       "vendor": "Leverancier",
       "requestedBy": "Aangevraagd door {name}",
@@ -271,6 +279,7 @@
     },
     "done": {
       "approved": "Goedgekeurd. De NetSuite-order staat in de wachtrij.",
+      "approvedDispatch": "Goedgekeurd. Sayla zet de order klaar in Odoo.",
       "rejected": "Afgewezen.",
       "returned": "Teruggestuurd.",
       "acted": "Opgeslagen."
@@ -329,7 +338,8 @@
       "workflows": {
         "wf01_purchase": "Inkoopgoedkeuringen",
         "wf05_report": "Odoo- en NetSuite-rapporten",
-        "wf02_match": "Inkoopafstemming"
+        "wf02_match": "Inkoopafstemming",
+        "wf08_dispatch": "Orders verzenden"
       },
       "soTemplate": "Extern id van NetSuite-verkooporder",
       "soTemplateMissing": "Geef aan hoe NetSuite-verkooporders de Odoo-order noemen, met '{source_id}' voor het Odoo-ordernummer. Zonder dit kunnen leveringsrapporten niet draaien.",
@@ -581,6 +591,104 @@
       "notFound": "Dit item is niet gevonden.",
       "forbidden": "U hebt geen recht om dit te doen.",
       "unknown": "Er ging iets mis. Probeer het opnieuw."
+    }
+  },
+  "dispatch": {
+    "title": "Orders verzenden",
+    "intro": "Kan deze order vandaag weg? Sayla leest de order en de voorraad in Odoo en stelt voor wat nu vrij is te verzenden en de rest in nalevering te zetten. Odoo verandert pas nadat iemand anders goedkeurt.",
+    "listLabel": "Gecontroleerde orders",
+    "filter": "Filter op status",
+    "all": "Alle",
+    "loadError": "Verzendplannen niet geladen",
+    "retry": "Opnieuw proberen",
+    "empty": "Nog geen orders gecontroleerd",
+    "emptyHint": "Typ hierboven een ordernummer om het te controleren.",
+    "page": "Pagina {page} van {last}",
+    "previous": "Vorige",
+    "next": "Volgende",
+    "detailLabel": "Verzendplan",
+    "pick": "Controleer of kies een order",
+    "pickHint": "Het plan toont wat nu weg kan en wat wacht.",
+    "back": "Terug naar de lijst",
+    "noPairs": "Nog geen verzendkoppeling",
+    "noPairsHint": "Een beheerder stelt een verzendkoppeling in op het integratiescherm.",
+    "pair": "Koppeling",
+    "order": "Ordernummer",
+    "check": "Controleer",
+    "checking": "Bezig…",
+    "checkError": "De order is niet gecontroleerd",
+    "submitError": "De keuze is niet opgeslagen",
+    "headline": "{open} besteld · {now} kan nu weg · {later} verwacht {date}",
+    "pickList": "picklijst {name}",
+    "asOf": "Gelezen uit Odoo {when}",
+    "promised": "beloofd {date}",
+    "expected": "Rest verwacht {date}",
+    "blocked": "Bereid deze order eerst voor in Odoo",
+    "options": "Opties",
+    "option": {
+      "split": "Verstuur er nu {now}, {later} in nalevering (verwacht {date})",
+      "ship_all": "Verstuur alle {open} nu",
+      "wait": "Wacht tot {date} en verstuur samen"
+    },
+    "approvalNote": "Verzendopties gaan eerst naar iemand anders ter goedkeuring voordat Odoo verandert.",
+    "sentForApproval": "Ter goedkeuring verstuurd. Odoo verandert nadat iemand anders goedkeurt.",
+    "approvalHint": "Iemand anders moet goedkeuren voordat Odoo verandert.",
+    "executingHint": "Sayla reserveert voorraad en maakt de picklijst klaar in Odoo.",
+    "doneTitle": "Klaar voor verzending",
+    "doneSplit": "Voorraad gereserveerd op picklijst {pick}. Nalevering {backorder} bevat de rest. Er staat een notitie op de order.",
+    "doneAll": "Voorraad gereserveerd op picklijst {pick}. Er staat een notitie op de order.",
+    "waitingHint": "Er is niets veranderd in Odoo. Controleer opnieuw na {date}.",
+    "failedHint": "Odoo nam de wijziging niet aan. Er is niets meer verstuurd.",
+    "rejectedHint": "De goedkeurder weigerde. Controleer de order opnieuw voor een nieuw plan.",
+    "supersededHint": "Een nieuwere controle van deze order verving dit plan.",
+    "decide": "Jouw besluit",
+    "approve": "Goedkeuren en klaarzetten in Odoo",
+    "decline": "Weigeren",
+    "decideError": "Het besluit is niet opgeslagen",
+    "steps": "Stappen in Odoo",
+    "column": {
+      "open": "Open",
+      "free": "Nu vrij",
+      "shipNow": "Nu verzenden",
+      "backorder": "Nalevering"
+    },
+    "status": {
+      "proposed": "Kies een optie",
+      "pending_approval": "Wacht op goedkeuring",
+      "executing": "Bezig in Odoo",
+      "done": "Klaar voor verzending",
+      "failed": "Niet gelukt",
+      "waiting": "Wacht op voorraad",
+      "rejected": "Geweigerd",
+      "superseded": "Vervangen",
+      "unknown": "Overig"
+    },
+    "reason": {
+      "order_not_confirmed": "De order is niet bevestigd in Odoo.",
+      "no_open_delivery": "De order heeft geen open levering.",
+      "several_deliveries": "De order heeft meer dan één open levering.",
+      "multi_step_route": "Het magazijn gebruikt pick- of pakstappen voor de levering.",
+      "picked_lines": "Sommige regels zijn al gepickt.",
+      "unknown": "Iets op de order vraagt om een mens."
+    },
+    "step": {
+      "reserve": "Voorraad reserveren",
+      "split": "Nalevering afsplitsen",
+      "note": "Notitie op de order",
+      "unknown": "Andere stap"
+    },
+    "outcome": {
+      "done": "Klaar",
+      "rejected": "Geweigerd door Odoo",
+      "not_needed": "Niet nodig",
+      "ambiguous": "Onbekend, wordt gecontroleerd",
+      "pending": "Bezig",
+      "unknown": "Overig"
+    },
+    "error": {
+      "notFound": "Dit item is niet gevonden.",
+      "forbidden": "Je hebt geen recht om dit te doen.",
+      "unknown": "Er ging iets mis. Probeer opnieuw."
     }
   }
 }

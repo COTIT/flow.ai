@@ -25,18 +25,24 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  DispatchCheckRequest,
+  DispatchSubmitRequest,
+  EnvelopeDispatchPlan,
   EnvelopeExecutionResource,
   EnvelopeIncidentDetail,
   EnvelopeIncidentResource,
   EnvelopeMatchDetail,
   IncidentResolveRequest,
   MessageBody,
+  PaginatedDispatchPlan,
   PaginatedExecutionResource,
   PaginatedIncidentResource,
   PaginatedMatchSummary,
   ResolveRequest,
   RetryRequest,
+  UnprocessableBody,
   ValidationErrorBody,
+  WorkflowsDispatchListParams,
   WorkflowsExecutionsListParams,
   WorkflowsIncidentsListParams,
   WorkflowsMatchesListParams
@@ -66,6 +72,344 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
 };
 
 /**
+ * @summary List dispatch plans
+ */
+export const workflowsDispatchList = (
+    workspace: string,
+    params?: WorkflowsDispatchListParams,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<PaginatedDispatchPlan>(
+      {url: `/workspace/${workspace}/workflows/dispatch`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+
+
+
+
+export const getWorkflowsDispatchListQueryKey = (workspace: string,
+    params?: WorkflowsDispatchListParams,) => {
+    return [
+    `/workspace/${workspace}/workflows/dispatch`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getWorkflowsDispatchListQueryOptions = <TData = Awaited<ReturnType<typeof workflowsDispatchList>>, TError = ErrorType<MessageBody | ValidationErrorBody>>(workspace: string,
+    params?: WorkflowsDispatchListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsDispatchList>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getWorkflowsDispatchListQueryKey(workspace,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof workflowsDispatchList>>> = ({ signal }) => workflowsDispatchList(workspace,params, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspace !== null && workspace !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof workflowsDispatchList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type WorkflowsDispatchListQueryResult = NonNullable<Awaited<ReturnType<typeof workflowsDispatchList>>>
+export type WorkflowsDispatchListQueryError = ErrorType<MessageBody | ValidationErrorBody>
+
+
+export function useWorkflowsDispatchList<TData = Awaited<ReturnType<typeof workflowsDispatchList>>, TError = ErrorType<MessageBody | ValidationErrorBody>>(
+ workspace: string,
+    params: undefined |  WorkflowsDispatchListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsDispatchList>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof workflowsDispatchList>>,
+          TError,
+          Awaited<ReturnType<typeof workflowsDispatchList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWorkflowsDispatchList<TData = Awaited<ReturnType<typeof workflowsDispatchList>>, TError = ErrorType<MessageBody | ValidationErrorBody>>(
+ workspace: string,
+    params?: WorkflowsDispatchListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsDispatchList>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof workflowsDispatchList>>,
+          TError,
+          Awaited<ReturnType<typeof workflowsDispatchList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWorkflowsDispatchList<TData = Awaited<ReturnType<typeof workflowsDispatchList>>, TError = ErrorType<MessageBody | ValidationErrorBody>>(
+ workspace: string,
+    params?: WorkflowsDispatchListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsDispatchList>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary List dispatch plans
+ */
+
+export function useWorkflowsDispatchList<TData = Awaited<ReturnType<typeof workflowsDispatchList>>, TError = ErrorType<MessageBody | ValidationErrorBody>>(
+ workspace: string,
+    params?: WorkflowsDispatchListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsDispatchList>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getWorkflowsDispatchListQueryOptions(workspace,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Reads the sales order, its open delivery and free stock from the ERP (reads only) and stores a plan with the options it allows: `ship_all`, `split` (ship what is free now, backorder the rest) or `wait`. Quantities and options are computed by the server. A new check replaces an earlier unsubmitted plan of the same order.
+ * @summary Can this order ship? Check an order now
+ */
+export const workflowsDispatchCheck = (
+    workspace: string,
+    dispatchCheckRequest: BodyType<DispatchCheckRequest>,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeDispatchPlan>(
+      {url: `/workspace/${workspace}/workflows/dispatch/checks`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: dispatchCheckRequest, signal
+    },
+      options);
+    }
+
+
+
+
+export const getWorkflowsDispatchCheckMutationKey = () => ['workflowsDispatchCheck'] as const;
+
+export const getWorkflowsDispatchCheckMutationOptions = <TError = ErrorType<MessageBody | UnprocessableBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof workflowsDispatchCheck>>, TError,WorkflowsDispatchCheckMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof workflowsDispatchCheck>>, TError,WorkflowsDispatchCheckMutationVariables, TContext> => {
+
+const mutationKey = getWorkflowsDispatchCheckMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof workflowsDispatchCheck>>, WorkflowsDispatchCheckMutationVariables> = (props) => {
+          const {workspace,data} = props ?? {};
+
+          return  workflowsDispatchCheck(workspace,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type WorkflowsDispatchCheckMutationResult = NonNullable<Awaited<ReturnType<typeof workflowsDispatchCheck>>>
+    export type WorkflowsDispatchCheckMutationBody = BodyType<DispatchCheckRequest>
+    export type WorkflowsDispatchCheckMutationError = ErrorType<MessageBody | UnprocessableBody>
+    export type WorkflowsDispatchCheckMutationVariables = {workspace: string;data: BodyType<DispatchCheckRequest>}
+
+    /**
+ * @summary Can this order ship? Check an order now
+ */
+export const useWorkflowsDispatchCheck = <TError = ErrorType<MessageBody | UnprocessableBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof workflowsDispatchCheck>>, TError,WorkflowsDispatchCheckMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof workflowsDispatchCheck>>,
+        TError,
+        WorkflowsDispatchCheckMutationVariables,
+        TContext
+      > => {
+      return useMutation(getWorkflowsDispatchCheckMutationOptions(options), queryClient);
+    }
+    /**
+ * @summary Get one dispatch plan
+ */
+export const workflowsDispatchGet = (
+    workspace: string,
+    plan: string,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeDispatchPlan>(
+      {url: `/workspace/${workspace}/workflows/dispatch/${plan}`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getWorkflowsDispatchGetQueryKey = (workspace: string,
+    plan: string,) => {
+    return [
+    `/workspace/${workspace}/workflows/dispatch/${plan}`
+    ] as const;
+    }
+
+
+export const getWorkflowsDispatchGetQueryOptions = <TData = Awaited<ReturnType<typeof workflowsDispatchGet>>, TError = ErrorType<MessageBody>>(workspace: string,
+    plan: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsDispatchGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getWorkflowsDispatchGetQueryKey(workspace,plan);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof workflowsDispatchGet>>> = ({ signal }) => workflowsDispatchGet(workspace,plan, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspace !== null && workspace !== undefined && plan !== null && plan !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof workflowsDispatchGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type WorkflowsDispatchGetQueryResult = NonNullable<Awaited<ReturnType<typeof workflowsDispatchGet>>>
+export type WorkflowsDispatchGetQueryError = ErrorType<MessageBody>
+
+
+export function useWorkflowsDispatchGet<TData = Awaited<ReturnType<typeof workflowsDispatchGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    plan: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsDispatchGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof workflowsDispatchGet>>,
+          TError,
+          Awaited<ReturnType<typeof workflowsDispatchGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWorkflowsDispatchGet<TData = Awaited<ReturnType<typeof workflowsDispatchGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    plan: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsDispatchGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof workflowsDispatchGet>>,
+          TError,
+          Awaited<ReturnType<typeof workflowsDispatchGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWorkflowsDispatchGet<TData = Awaited<ReturnType<typeof workflowsDispatchGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    plan: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsDispatchGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get one dispatch plan
+ */
+
+export function useWorkflowsDispatchGet<TData = Awaited<ReturnType<typeof workflowsDispatchGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    plan: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsDispatchGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getWorkflowsDispatchGetQueryOptions(workspace,plan,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * `wait` closes the plan with no ERP change. `ship_all` and `split` create an approval request; nothing changes in the ERP until another person approves it.
+ * @summary Choose how to dispatch an order
+ */
+export const workflowsDispatchSubmit = (
+    workspace: string,
+    plan: string,
+    dispatchSubmitRequest: BodyType<DispatchSubmitRequest>,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeDispatchPlan>(
+      {url: `/workspace/${workspace}/workflows/dispatch/${plan}/submit`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: dispatchSubmitRequest, signal
+    },
+      options);
+    }
+
+
+
+
+export const getWorkflowsDispatchSubmitMutationKey = () => ['workflowsDispatchSubmit'] as const;
+
+export const getWorkflowsDispatchSubmitMutationOptions = <TError = ErrorType<MessageBody | UnprocessableBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof workflowsDispatchSubmit>>, TError,WorkflowsDispatchSubmitMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof workflowsDispatchSubmit>>, TError,WorkflowsDispatchSubmitMutationVariables, TContext> => {
+
+const mutationKey = getWorkflowsDispatchSubmitMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof workflowsDispatchSubmit>>, WorkflowsDispatchSubmitMutationVariables> = (props) => {
+          const {workspace,plan,data} = props ?? {};
+
+          return  workflowsDispatchSubmit(workspace,plan,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type WorkflowsDispatchSubmitMutationResult = NonNullable<Awaited<ReturnType<typeof workflowsDispatchSubmit>>>
+    export type WorkflowsDispatchSubmitMutationBody = BodyType<DispatchSubmitRequest>
+    export type WorkflowsDispatchSubmitMutationError = ErrorType<MessageBody | UnprocessableBody>
+    export type WorkflowsDispatchSubmitMutationVariables = {workspace: string;plan: string;data: BodyType<DispatchSubmitRequest>}
+
+    /**
+ * @summary Choose how to dispatch an order
+ */
+export const useWorkflowsDispatchSubmit = <TError = ErrorType<MessageBody | UnprocessableBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof workflowsDispatchSubmit>>, TError,WorkflowsDispatchSubmitMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof workflowsDispatchSubmit>>,
+        TError,
+        WorkflowsDispatchSubmitMutationVariables,
+        TContext
+      > => {
+      return useMutation(getWorkflowsDispatchSubmitMutationOptions(options), queryClient);
+    }
+    /**
  * @summary List workflow runs
  */
 export const workflowsExecutionsList = (

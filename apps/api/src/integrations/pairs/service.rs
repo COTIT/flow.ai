@@ -101,15 +101,27 @@ pub async fn create(
         &mut r,
     )
     .await;
-    let target = side(
-        state,
-        ws,
-        input.target.as_deref(),
-        "netsuite",
-        "target_connection_id",
-        &mut r,
-    )
-    .await;
+    // A dispatch pair works inside one ERP (contracts §14, §12.8): target = source.
+    let single = input.workflow_key == "wf08_dispatch";
+    if single && input.target.is_some() {
+        r.add(
+            "target_connection_id",
+            "A dispatch pair has no target connection.",
+        );
+    }
+    let target = if single {
+        source
+    } else {
+        side(
+            state,
+            ws,
+            input.target.as_deref(),
+            "netsuite",
+            "target_connection_id",
+            &mut r,
+        )
+        .await
+    };
     let mut config = default_config();
     if input.workflow_key == "wf02_match" {
         config.insert("triad_owner".into(), "odoo".into());

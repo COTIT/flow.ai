@@ -351,6 +351,8 @@ pub async fn decide(
         let execution = repo::insert_execution(&mut *tx, ws, id, &facts.workflow_key).await?;
         dispatch::enqueue_execution(&mut tx, ws, &facts.workflow_key, execution).await?;
         at.execution_id = Some(execution);
+    } else if facts.workflow_key == crate::workflows::wf08_dispatch::WORKFLOW_KEY {
+        crate::workflows::wf08_dispatch::repo::reject(&mut tx, ws, id).await?;
     }
     let payload = json!({ "decision": decision.as_str(), "permission_used": permission_used });
     events::record(
@@ -402,7 +404,11 @@ pub async fn resubmit(
             "Only the latest rejected or returned request can be resubmitted.",
         )
     };
-    if !facts.is_latest || !matches!(facts.status.as_str(), "rejected" | "returned") {
+    // A dispatch plan is checked again instead (its stock moved on).
+    if !facts.is_latest
+        || !matches!(facts.status.as_str(), "rejected" | "returned")
+        || facts.workflow_key == crate::workflows::wf08_dispatch::WORKFLOW_KEY
+    {
         return Err(not());
     }
     let new = repo::insert_resubmission(&mut *tx, ws, id, access.user_id)

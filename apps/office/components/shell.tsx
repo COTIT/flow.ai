@@ -172,6 +172,12 @@ const items: Item[] = [
     icon: ListChecks,
   },
   {
+    href: "/integrations/dispatch",
+    match: "/integrations/dispatch",
+    label: "nav.dispatch",
+    icon: Truck,
+  },
+  {
     href: "/reports/cross",
     match: "/reports/cross",
     label: "nav.crossReports",

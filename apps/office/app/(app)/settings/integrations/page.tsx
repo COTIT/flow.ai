@@ -611,7 +611,14 @@ function ConnectionDialog({
   )
 }
 
-const WORKFLOWS = ["wf01_purchase", "wf05_report", "wf02_match"] as const
+const WORKFLOWS = [
+  "wf01_purchase",
+  "wf05_report",
+  "wf02_match",
+  "wf08_dispatch",
+] as const
+/** Workflows that read one ERP only: no target connection. */
+const SOURCE_ONLY: readonly string[] = ["wf08_dispatch"]
 
 /** Connect an Odoo connection to a NetSuite connection (WF-01 purchases or WF-05 reports). */
 function PairDialog({
@@ -623,9 +630,11 @@ function PairDialog({
 }) {
   const t = useTranslations("businessApprovals")
   const [open, setOpen] = React.useState(false)
+  const [workflow, setWorkflow] = React.useState<string>(WORKFLOWS[0])
   const write = useIntegrationWrite()
   const errors = fieldErrors(write.error)
   const of = (p: string) => connections.filter((c) => c.provider === p)
+  const single = SOURCE_ONLY.includes(workflow)
   return (
     <Dialog
       open={open}
@@ -654,7 +663,9 @@ function PairDialog({
                 integrationsPairsCreate(ws, {
                   workflow_key: String(f.get("workflow")),
                   source_connection_id: String(f.get("source")),
-                  target_connection_id: String(f.get("target")),
+                  ...(single
+                    ? {}
+                    : { target_connection_id: String(f.get("target")) }),
                 }),
               {
                 onSuccess: () => {
@@ -670,7 +681,13 @@ function PairDialog({
             label={t("settings.workflow")}
             errors={errors.workflow_key}
           >
-            <select name="workflow" className={selectClass} required>
+            <select
+              name="workflow"
+              className={selectClass}
+              required
+              value={workflow}
+              onChange={(e) => setWorkflow(e.target.value)}
+            >
               {WORKFLOWS.map((w) => (
                 <option key={w} value={w}>
                   {t(`settings.workflows.${w}`)}
@@ -683,22 +700,24 @@ function PairDialog({
               ["source", "odoo", "settings.source"],
               ["target", "netsuite", "settings.target"],
             ] as const
-          ).map(([name, provider, text]) => (
-            <Field
-              key={name}
-              id={`pair-${name}`}
-              label={t(text)}
-              errors={errors[`${name}_connection_id`]}
-            >
-              <select name={name} className={selectClass} required>
-                {of(provider).map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.label}
-                  </option>
-                ))}
-              </select>
-            </Field>
-          ))}
+          )
+            .filter(([name]) => !single || name === "source")
+            .map(([name, provider, text]) => (
+              <Field
+                key={name}
+                id={`pair-${name}`}
+                label={t(text)}
+                errors={errors[`${name}_connection_id`]}
+              >
+                <select name={name} className={selectClass} required>
+                  {of(provider).map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.label}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            ))}
           {write.error && !Object.keys(errors).length ? (
             <Notice variant="error" title={errorText(t, write.error)} />
           ) : null}

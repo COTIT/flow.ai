@@ -112,6 +112,34 @@ describe("reviewed operation coverage", () => {
     ).toBe("internal")
   })
 
+  it("wf08_submit_requires_confirmation: check and get read; submit is a review card naming the option", () => {
+    const tool = (id: string) => tools.find((t) => t.id === id)
+    for (const id of ["workflows_dispatch_check", "workflows_dispatch_get"]) {
+      expect(tool(id)?.write, id).toBe(false)
+      expect(tool(id)?.risk, id).toBe("read")
+      expect(isToolAllowed(tool(id)!, ["order.list"]), id).toBe(false)
+      expect(isToolAllowed(tool(id)!, ["integration.view"]), id).toBe(true)
+    }
+    const submit = operationManifest.find(
+      (m) => m.id === "workflows_dispatch_submit"
+    )
+    expect(tool("workflows_dispatch_submit")?.write).toBe(true)
+    expect(submit?.confirmationFields).toEqual(["option"])
+    expect(submit?.authorization.allOf).toEqual(["integration.view"])
+  })
+
+  it("wf08_approve_not_a_tool: the plan list and approvals stay off the assistant", () => {
+    const op = (id: string) => operationManifest.find((m) => m.id === id)
+    for (const id of [
+      "workflows_dispatch_list",
+      "approvals_requests_approve",
+      "approvals_requests_reject",
+    ]) {
+      expect(tools.find((t) => t.id === id), id).toBeUndefined()
+      expect(op(id)?.disposition, id).not.toBe("execute")
+    }
+  })
+
   it("reviews attention marks like design edits; priorities and daily sales are reads", () => {
     const tool = (id: string) => tools.find((t) => t.id === id)
     for (const id of ["attention_marks_set", "attention_marks_delete"]) {
@@ -506,14 +534,14 @@ describe("reviewed operation coverage", () => {
       )
     )
     expect(operationManifest.map((op) => op.id).sort()).toEqual(ids.sort())
-    expect(operationManifest).toHaveLength(772)
-    expect(tools).toHaveLength(456)
+    expect(operationManifest).toHaveLength(776)
+    expect(tools).toHaveLength(459)
     expect(
       operationManifest.filter((op) => op.disposition === "secure_ui")
     ).toHaveLength(15)
     expect(
       operationManifest.filter((op) => op.disposition === "internal")
-    ).toHaveLength(246)
+    ).toHaveLength(247)
     expect(new Set(operationManifest.map((op) => op.id)).size).toBe(ids.length)
     expect(
       operationManifest.every((op) => op.authorization.authority.length > 0)
@@ -611,9 +639,18 @@ describe("reviewed operation coverage", () => {
   })
 
   it("keeps every other ERP route internal: writes, reviews, imports, write-form lookups and privileged Till", () => {
-    const rest = erp().filter((op) => !(op.id in erpReads))
-    expect(erp()).toHaveLength(203)
-    expect(rest).toHaveLength(166)
+    // WF-08 (contracts §14.6): check reads, submit only asks for approval; the ERP write
+    // happens after another person approves, and approvals_ stays internal.
+    const dispatch = [
+      "workflows_dispatch_check",
+      "workflows_dispatch_get",
+      "workflows_dispatch_submit",
+    ]
+    const rest = erp().filter(
+      (op) => !(op.id in erpReads) && !dispatch.includes(op.id)
+    )
+    expect(erp()).toHaveLength(207)
+    expect(rest).toHaveLength(167)
     for (const op of rest) {
       expect(op.disposition, op.id).toBe("internal")
       expect(
@@ -622,7 +659,9 @@ describe("reviewed operation coverage", () => {
       ).toBe(false)
     }
     // Every ERP write or native review stays out until an assistant capture binds the native fingerprint.
-    for (const op of erp().filter((op) => op.method !== "GET"))
+    for (const op of erp().filter(
+      (op) => op.method !== "GET" && !dispatch.includes(op.id)
+    ))
       expect(op.disposition, op.id).toBe("internal")
   })
 

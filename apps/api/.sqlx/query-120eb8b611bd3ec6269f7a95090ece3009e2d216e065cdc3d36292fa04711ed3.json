@@ -1,0 +1,32 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH so AS (\n               SELECT ext_id, raw->>'name' AS name, state, event_at FROM ext_records\n               WHERE workspace_id = $1 AND read_run_id = $2 AND kind = 'sales_order' LIMIT 1),\n           pk AS (\n               SELECT ext_id, raw->>'name' AS name, raw->>'picking_type_code' AS code FROM ext_records\n               WHERE workspace_id = $1 AND read_run_id = $2 AND kind = 'delivery'),\n           outp AS (SELECT * FROM pk WHERE code = 'outgoing'),\n           mv AS (\n               SELECT coalesce((raw->>'picked')::boolean, false) AS picked FROM ext_records\n               WHERE workspace_id = $1 AND read_run_id = $2 AND kind = 'delivery_move')\n           INSERT INTO dispatch_plans (workspace_id, pair_id, order_ref, order_name, picking_ref,\n               picking_name, read_run_id, promised_at, blocked_reasons, requested_by)\n           SELECT $1, $3, $4 || 'sale.order:' || so.ext_id, so.name,\n                  CASE WHEN (SELECT count(*) FROM outp) = 1\n                       THEN (SELECT $4 || 'stock.picking:' || ext_id FROM outp) END,\n                  CASE WHEN (SELECT count(*) FROM outp) = 1 THEN (SELECT name FROM outp) END,\n                  $2, so.event_at,\n                  array_remove(ARRAY[\n                      CASE WHEN so.state IS DISTINCT FROM 'sale' THEN 'order_not_confirmed' END,\n                      CASE WHEN NOT EXISTS (SELECT 1 FROM outp) THEN 'no_open_delivery' END,\n                      CASE WHEN (SELECT count(*) FROM outp) > 1 THEN 'several_deliveries' END,\n                      CASE WHEN EXISTS (SELECT 1 FROM pk WHERE code IS DISTINCT FROM 'outgoing')\n                           THEN 'multi_step_route' END,\n                      CASE WHEN EXISTS (SELECT 1 FROM mv WHERE picked) THEN 'picked_lines' END\n                  ], NULL),\n                  $5\n           FROM so\n           RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "dispatch_plans",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "120eb8b611bd3ec6269f7a95090ece3009e2d216e065cdc3d36292fa04711ed3"
+}

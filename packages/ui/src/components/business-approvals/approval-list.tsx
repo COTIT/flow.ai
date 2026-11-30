@@ -43,14 +43,16 @@ export function ApprovalList({
           >
             <span className="flex w-full flex-wrap items-center justify-between gap-2">
               <span className="font-medium">{orderName(r, t)}</span>
-              <span className="font-medium tabular-nums">
-                {formatMoney(
-                  r.amount.minor,
-                  r.amount.decimals,
-                  r.amount.currency_ref,
-                  locale
-                )}
-              </span>
+              {r.workflow_key === "wf08_dispatch" ? null : (
+                <span className="font-medium tabular-nums">
+                  {formatMoney(
+                    r.amount.minor,
+                    r.amount.decimals,
+                    r.amount.currency_ref,
+                    locale
+                  )}
+                </span>
+              )}
             </span>
             <span className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
               <Badge

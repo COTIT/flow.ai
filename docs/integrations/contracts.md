@@ -1658,3 +1658,57 @@ None in ZW1. ZW3/ZW4 reuse `wf02_match_scan`, `wf02_match_po`, `wf05_report_run`
 ### 12.7 Live env names (`~/.verzo/live.env`)
 
 `LIVE_ZOHO_DATA_CENTRE`, `LIVE_ZOHO_ORGANIZATION_ID`, `LIVE_ZOHO_CLIENT_ID` (not secret); `LIVE_ZOHO_CLIENT_SECRET`, `LIVE_ZOHO_REFRESH_TOKEN` (secret, written by the user and by `~/.verzo/zoho-exchange.sh`).
+
+---
+
+## 14. WF-08 order dispatch frozen names (2026-12-01, draft for the parent)
+
+Plan: [PLAN-WF08-DISPATCH.md](PLAN-WF08-DISPATCH.md) (approved, Q1–Q8 defaults). Facts: `facts/odoo-19-ops.md` R4-D1..D7, `facts/netsuite-rest-ops.md` R4-N1.
+
+### 14.1 Migration `20261201100000_wf08_dispatch.{up,down}.sql`
+
+- Lists widened by OR-ing onto whatever is there (merge order free); each widened constraint keeps its previous definition in its comment and the down migration restores exactly that: `workflow_key` += `wf08_dispatch` on `integration_pairs`, `approval_policies`, `approval_requests`, `workflow_executions`, `exchange_expectations`; `ext_read_runs.purpose` += `wf08_dispatch`; `ext_records.kind` += `delivery_move`, `product_stock`.
+- Single-ERP pair: `target_connection_id = source_connection_id` (§12.8). `integration_pairs_distinct` widened the same way: `… OR workflow_key = 'wf08_dispatch'`; `integration_pairs_key` keeps one dispatch pair per source.
+- Tables `dispatch_plans`, `dispatch_plan_lines` (never updated), `dispatch_write_steps` (set once, `UNIQUE (execution_id, attempt_no, step)`); SQL function `wf08_plan_lines(ws, run)` (quantities, shared free stock).
+- Shared code unchanged (target stays non-null). The sweep marks a wf08 expectation late without a provider call.
+
+### 14.2 States
+
+`dispatch_plans.status`: `proposed → pending_approval → executing → done | failed`; `pending_approval → rejected`; `proposed → waiting` (option `wait`, no approval); `proposed|executing → superseded`. `blocked_reasons`: `order_not_confirmed`, `no_open_delivery`, `several_deliveries`, `multi_step_route`, `picked_lines`. `options` ⊆ `ship_all`, `split`, `wait`.
+
+Approval request: `subject_ref = 'wf08:<plan_id>'`, revision 1, `amount_minor 0`, `currency_ref 'XXX'`, `currency_decimals 0`, `required_permission 'integration.approve'`, snapshot `{"v":1,"dispatch":{…plan, lines}}`, fingerprint sha256 in SQL. Resubmit refused (`approval_not_resubmittable`); a new check makes a new plan.
+
+Execution: `target_ref = odoo:<conn>:stock.picking:<id>`; new reason codes `reservation_differs`; reused `validation_rejected`, `permission_denied`, `connection_unauthorized`, `connection_inactive`, `pair_paused`, cancelled `source_changed`. Expectation `target_kind = 'stock.picking'`, id = picking id; the WF-03 sweep marks a wf08 row late with no provider call.
+
+### 14.3 Jobs
+
+`WF08_EXECUTE` `wf08_execute` (dedupe execution id, max 5), `WF08_RECONCILE` `wf08_reconcile` (dedupe `wf08_reconcile:<exec>`, max 10). No schedule. Dispatch arm `"wf08_dispatch"`.
+
+### 14.4 Routes (`integration.view` on all four)
+
+| method + path | body | success | errors | operation_id |
+|---|---|---|---|---|
+| POST `/workspace/{workspace}/workflows/dispatch/checks` | `{"pair_id","order"}` + `Idempotency-Key` | 201 `{"data":DispatchPlan}` | 404 pair, 409 `dispatch_in_progress`, 422 `order_not_found` / `order_too_large` / `erp_unreachable` | `workflows_dispatch_check` |
+| GET `/workspace/{workspace}/workflows/dispatch?pair=&status=&page=&page_size=` | — | list (no lines) | 422 status | `workflows_dispatch_list` |
+| GET `/workspace/{workspace}/workflows/dispatch/{plan}` | — | `{"data":DispatchPlan}` with lines, execution, steps | 404 | `workflows_dispatch_get` |
+| POST `/workspace/{workspace}/workflows/dispatch/{plan}/submit` | `{"option"}` + `Idempotency-Key` | `{"data":DispatchPlan}` | 409 `dispatch_plan_changed`, 422 `dispatch_option_unavailable` / `dispatch_blocked` / `no_eligible_approver` | `workflows_dispatch_submit` |
+
+Pairs: `POST …/integrations/pairs` accepts `workflow_key: "wf08_dispatch"` with `source_connection_id` only (Odoo); a target is refused (422).
+
+### 14.5 Error messages (UI maps codes to these sentences)
+
+| status | code | message |
+|---|---|---|
+| 409 | `dispatch_in_progress` | `This order is already waiting for approval or being prepared.` |
+| 409 | `dispatch_plan_changed` | `This plan changed. Check the order again.` |
+| 422 | `pair_not_active` | `This dispatch connection is paused. Ask an admin to turn it on.` |
+| 422 | `order_not_found` | `No sales order with that number in Odoo.` |
+| 422 | `order_too_large` | `This order has too many lines to prepare here. Use Odoo.` |
+| 422 | `erp_unreachable` | `Odoo could not answer: <readable detail>` |
+| 422 | `dispatch_option_unavailable` | `That option is not possible for this order now.` |
+| 422 | `dispatch_blocked` | `This order cannot be prepared here. Open it in Odoo.` |
+| 422 | `no_eligible_approver` | `Nobody else in this workspace can approve this. Give a second person approval rights first.` |
+
+### 14.6 Sayla tools (`apps/office/lib/voice/operation-policy.json`)
+
+`workflows_dispatch_check` (execute, read, no effects: it saves only a Sayla plan row, like WF-05 runs), `workflows_dispatch_get` (execute, read), `workflows_dispatch_submit` (execute, write, `confirmationFields: ["option"]`). `workflows_dispatch_list` internal. Approve/reject stay internal (approvals routes; the Office dispatch screen offers them to a person who can decide).

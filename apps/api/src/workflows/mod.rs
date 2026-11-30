@@ -14,6 +14,7 @@ mod service;
 pub mod wf01_purchase;
 pub mod wf02_match;
 pub mod wf05_report;
+pub mod wf08_dispatch;
 
 #[cfg(test)]
 pub(crate) mod testkit;

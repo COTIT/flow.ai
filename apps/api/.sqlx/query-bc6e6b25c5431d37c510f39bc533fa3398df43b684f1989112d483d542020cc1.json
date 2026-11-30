@@ -1,0 +1,31 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH snap AS (\n               SELECT d.pair_id, jsonb_build_object('v', 1, 'dispatch', jsonb_build_object(\n                   'plan_id', d.id, 'order_ref', d.order_ref, 'order_name', d.order_name,\n                   'picking_ref', d.picking_ref, 'picking_name', d.picking_name, 'option', $3::text,\n                   'promised_at', d.promised_at,\n                   'lines', coalesce((SELECT jsonb_agg(jsonb_build_object(\n                       'move_ref', l.move_ref, 'product_label', l.product_label, 'uom_label', l.uom_label,\n                       'open_qty', l.open_qty, 'reserved_qty', l.reserved_qty,\n                       'ship_now_qty', l.ship_now_qty, 'backorder_qty', l.backorder_qty,\n                       'expected_at', l.expected_at) ORDER BY l.move_ref)\n                     FROM dispatch_plan_lines l WHERE l.workspace_id = d.workspace_id AND l.plan_id = d.id),\n                     '[]'::jsonb))) AS s\n               FROM dispatch_plans d WHERE d.workspace_id = $1 AND d.id = $2)\n           INSERT INTO approval_requests (workspace_id, workflow_key, pair_id, subject_ref, revision,\n               fingerprint, snapshot, amount_minor, currency_ref, currency_decimals,\n               required_permission, requester_user_id, status, blocked_reasons)\n           SELECT $1, 'wf08_dispatch', snap.pair_id, 'wf08:' || $2::uuid, 1,\n                  encode(sha256(convert_to(snap.s::text, 'UTF8')), 'hex'), snap.s, 0, 'XXX', 0,\n                  'integration.approve', $4, 'pending', '{}'::text[]\n           FROM snap\n           RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "approval_requests",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "bc6e6b25c5431d37c510f39bc533fa3398df43b684f1989112d483d542020cc1"
+}

@@ -1,0 +1,33 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT coalesce(bool_and(coalesce(f.reserved >= l.ship_now_qty, false)), false) AS \"met!\",\n                  coalesce(bool_and(coalesce(f.reserved = l.ship_now_qty, false)), false) AS \"exact!\"\n           FROM dispatch_plan_lines l\n           LEFT JOIN wf08_plan_lines($1, $3) f ON l.move_ref = $4 || 'stock.move:' || f.ext_id\n           WHERE l.workspace_id = $1 AND l.plan_id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "met!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "exact!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "3b1781e46eed3842a1d8198f2febba0441bfd8d40de97d3f0deb8fbeb714eacb"
+}

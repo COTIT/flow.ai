@@ -87,6 +87,7 @@
     "syncProblems": "Sync problems",
     "matching": "PO matching",
     "crossReports": "Odoo vs NetSuite",
+    "dispatch": "Order dispatch",
     "integrations": "Integrations",
     "salesReturns": "Returns",
     "supplierBills": "Supplier bills",

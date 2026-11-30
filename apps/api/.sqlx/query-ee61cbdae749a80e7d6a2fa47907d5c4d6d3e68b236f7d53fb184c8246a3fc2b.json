@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE dispatch_plans d SET status = 'executing', execution_id = $2, updated_at = now()\n         FROM workflow_executions e\n         WHERE e.workspace_id = $1 AND e.id = $2 AND d.workspace_id = $1\n           AND d.approval_request_id = e.approval_request_id AND d.status = 'pending_approval'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ee61cbdae749a80e7d6a2fa47907d5c4d6d3e68b236f7d53fb184c8246a3fc2b"
+}

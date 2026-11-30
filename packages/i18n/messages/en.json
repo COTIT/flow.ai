@@ -205,6 +205,14 @@
       "approval": "Approval",
       "order": "Odoo order {name}",
       "orderUnnamed": "Odoo order",
+      "dispatch": "Order dispatch {name}",
+      "dispatchUnnamed": "Order dispatch",
+      "dispatchOption": {
+        "split": "Reserve stock on pick list {pick} and backorder the rest in Odoo.",
+        "ship_all": "Reserve all stock on pick list {pick} in Odoo."
+      },
+      "dispatchLine": "{now} {uom} now · {later} {uom} backorder",
+      "dispatchDue": "due {date}",
       "company": "Company",
       "vendor": "Vendor",
       "requestedBy": "Requested by {name}",
@@ -271,6 +279,7 @@
     },
     "done": {
       "approved": "Approved. The NetSuite order is queued.",
+      "approvedDispatch": "Approved. Sayla will prepare the order in Odoo.",
       "rejected": "Rejected.",
       "returned": "Sent back.",
       "acted": "Saved."
@@ -329,7 +338,8 @@
       "workflows": {
         "wf01_purchase": "Purchase approvals",
         "wf05_report": "Odoo vs NetSuite reports",
-        "wf02_match": "PO matching"
+        "wf02_match": "PO matching",
+        "wf08_dispatch": "Order dispatch"
       },
       "soTemplate": "NetSuite sales order external id",
       "soTemplateMissing": "Set how NetSuite sales orders name the Odoo order, with '{source_id}' for the Odoo order number. Without it, delivery reports cannot run.",
@@ -578,6 +588,104 @@
     "error": {
       "stale": "This record changed in Odoo after this check. Check again before deciding.",
       "decided": "This case was already decided.",
+      "notFound": "This item was not found.",
+      "forbidden": "You do not have the right to do this.",
+      "unknown": "Something went wrong. Try again."
+    }
+  },
+  "dispatch": {
+    "title": "Order dispatch",
+    "intro": "Can this order ship today? Sayla reads the order and stock in Odoo, then offers to ship what is free now and backorder the rest. Odoo is changed only after another person approves.",
+    "listLabel": "Checked orders",
+    "filter": "Filter by status",
+    "all": "All",
+    "loadError": "Could not load dispatch plans",
+    "retry": "Try again",
+    "empty": "No orders checked yet",
+    "emptyHint": "Type an order number above to check it.",
+    "page": "Page {page} of {last}",
+    "previous": "Previous",
+    "next": "Next",
+    "detailLabel": "Dispatch plan",
+    "pick": "Check or pick an order",
+    "pickHint": "The plan shows what can ship now and what waits.",
+    "back": "Back to the list",
+    "noPairs": "No dispatch connection yet",
+    "noPairsHint": "An admin sets up an order dispatch pair on the integrations screen.",
+    "pair": "Connection",
+    "order": "Order number",
+    "check": "Check",
+    "checking": "Checking…",
+    "checkError": "The order was not checked",
+    "submitError": "The choice was not saved",
+    "headline": "{open} ordered · {now} can ship now · {later} due {date}",
+    "pickList": "pick list {name}",
+    "asOf": "Read from Odoo {when}",
+    "promised": "promised {date}",
+    "expected": "Rest expected {date}",
+    "blocked": "Prepare this order in Odoo first",
+    "options": "Options",
+    "option": {
+      "split": "Ship {now} now, backorder {later} (due {date})",
+      "ship_all": "Ship all {open} now",
+      "wait": "Wait until {date} and ship together"
+    },
+    "approvalNote": "Shipping options go to another person for approval before Odoo changes.",
+    "sentForApproval": "Sent for approval. Odoo changes after another person approves.",
+    "approvalHint": "Another person must approve before Odoo changes.",
+    "executingHint": "Sayla is reserving stock and preparing the pick list in Odoo.",
+    "doneTitle": "Ready for dispatch",
+    "doneSplit": "Stock reserved on pick list {pick}. Backorder {backorder} holds the rest. A note was added to the order.",
+    "doneAll": "Stock reserved on pick list {pick}. A note was added to the order.",
+    "waitingHint": "Nothing was changed in Odoo. Check again after {date}.",
+    "failedHint": "Odoo did not accept the change. Nothing more was sent.",
+    "rejectedHint": "The approver declined. Check the order again to make a new plan.",
+    "supersededHint": "A newer check of this order replaced this plan.",
+    "decide": "Your decision",
+    "approve": "Approve and prepare in Odoo",
+    "decline": "Decline",
+    "decideError": "The decision was not saved",
+    "steps": "Odoo steps",
+    "column": {
+      "open": "Open",
+      "free": "Free now",
+      "shipNow": "Ship now",
+      "backorder": "Backorder"
+    },
+    "status": {
+      "proposed": "Choose an option",
+      "pending_approval": "Waiting for approval",
+      "executing": "Preparing in Odoo",
+      "done": "Ready for dispatch",
+      "failed": "Not done",
+      "waiting": "Waiting for stock",
+      "rejected": "Declined",
+      "superseded": "Replaced",
+      "unknown": "Other"
+    },
+    "reason": {
+      "order_not_confirmed": "The order is not confirmed in Odoo.",
+      "no_open_delivery": "The order has no open delivery.",
+      "several_deliveries": "The order has more than one open delivery.",
+      "multi_step_route": "The warehouse uses pick or pack steps before delivery.",
+      "picked_lines": "Some lines are already picked.",
+      "unknown": "Something on the order needs a person."
+    },
+    "step": {
+      "reserve": "Reserve stock",
+      "split": "Split off the backorder",
+      "note": "Note on the order",
+      "unknown": "Other step"
+    },
+    "outcome": {
+      "done": "Done",
+      "rejected": "Refused by Odoo",
+      "not_needed": "Not needed",
+      "ambiguous": "Unknown, being checked",
+      "pending": "Sending",
+      "unknown": "Other"
+    },
+    "error": {
       "notFound": "This item was not found.",
       "forbidden": "You do not have the right to do this.",
       "unknown": "Something went wrong. Try again."

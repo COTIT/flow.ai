@@ -55,7 +55,7 @@ wf08_execute: claim → precheck (re-read, compare in SQL) → steps reserve →
 - **`dispatch_plan_lines`** (one `INSERT … SELECT`, never updated): `plan_id` (composite FK, CASCADE), `move_ref text(1..300)`, `product_ref`, `product_label`, `uom_label`, `open_qty numeric` (move `product_qty`, product default UoM), `reserved_qty numeric`, `free_now_qty numeric` (`least(open − reserved, free_qty share)` in SQL), `ship_now_qty numeric`, `backorder_qty numeric` (= `open − ship_now`, SQL), `expected_at timestamptz NULL` (`forecast_expected_date`), `record_ids uuid[]`. `UNIQUE (plan_id, move_ref)`; `CHECK (ship_now_qty >= 0 AND backorder_qty >= 0)`. Two lines on the same product share free stock: allocated in SQL by move id order (window `sum() OVER`).
 - **`dispatch_write_steps`** (**Q1**; AO except set-once, K5 like `workflow_execution_attempts`): `execution_id` (composite FK), `step text CHECK IN ('reserve','split','note')`, `write_intent_at` default `clock_timestamp()`, `sent_at`, `outcome CHECK IN ('done','rejected','not_needed','ambiguous')`, `evidence jsonb` (`{http_status?, error_code?, picking_ids?, message_id?}`), `UNIQUE (execution_id, step)`. Trigger `dispatch_write_steps_set_once`.
 - `ext_records.kind` += `delivery_move`, `product_stock` (`sales_order` and `delivery` exist; B1.2 froze the list, so parent confirms the widening); `ext_read_runs.purpose` += `wf08_dispatch`.
-- Schema tests `tests/api/wf08_schema.rs` (in `api_catalog.rs`): `wf08_one_open_plan_per_order`, `wf08_write_step_set_once` (UPDATE outcome twice / DELETE refused), `wf08_cross_workspace_fk_refused` (plan → other ws pair, line → other ws plan), `wf08_pair_without_target_only_for_dispatch`, `wf08_key_accepted_on_four_tables`.
+- Schema tests `tests/api/wf08_schema.rs` (in `api_catalog.rs`): `wf08_one_open_plan_per_order`, `wf08_write_step_set_once` (UPDATE outcome twice / DELETE refused), `wf08_cross_workspace_fk_refused` (plan → other ws pair, line → other ws plan), `wf08_pair_target_is_source_only_for_dispatch`, `wf08_key_accepted_on_four_tables`.
 
 ## 3. Rust layout (reuse; WF-01 and siblings untouched except appended arms)
 
@@ -105,7 +105,7 @@ Error codes (§11.13 style, UI maps each to a sentence): 422 `order_not_found` "
 
 ## 5. Verzo (assistant tools + voice policy)
 
-`operation-policy.json`: `workflows_dispatch_check` (execute, risk `read` — writes only a Verzo plan row, no ERP write; `integration.view`), `workflows_dispatch_get` (execute, read), `workflows_dispatch_submit` (execute, risk `write`, `confirmationFields: ["option"]`, `integration.view`; the ERP write still needs another person's approval). `workflows_dispatch_list` and approvals stay `internal`. `office-parity.json` entries, catalog regenerate, authorities hashes, `pnpm --filter @verzo/office voice:check` green before each commit. Utterances covered by the catalog descriptions: "Can S00042 ship today?", "Prepare this order for dispatch", "Ship 56 now and backorder the rest". Verzo never computes quantities: it reads `summary`/`lines` from the API.
+`operation-policy.json`: `workflows_dispatch_check` (execute, risk `read`, no effects — writes only a Sayla plan row, no ERP write; `integration.view`), `workflows_dispatch_get` (execute, read), `workflows_dispatch_submit` (execute, risk `write`, `confirmationFields: ["option"]`, `integration.view`; the ERP write still needs another person's approval). `workflows_dispatch_list` and approvals stay `internal`. `office-parity.json` entries, catalog regenerate, authorities hashes, `pnpm --filter @verzo/office voice:check` green before each commit. Utterances covered by the catalog descriptions: "Can S00042 ship today?", "Prepare this order for dispatch", "Ship 56 now and backorder the rest". Verzo never computes quantities: it reads `summary`/`lines` from the API.
 
 ## 6. UI (Office + Flow; shared code in `packages/ui`)
 
@@ -137,7 +137,7 @@ D1 facts + this plan (done, docs only) · D2 migration + schema tests · D3 Odoo
 ## 11. Open questions (default in bold; I proceed with defaults on "go")
 
 - **Q1 multi-write execution.** WF-01's attempt contract allows one remote write per attempt; dispatch needs up to three Odoo calls. **New set-once `dispatch_write_steps` (one intent row per step; execution attempt 1 covers the sequence; reconcile settles an open step from Odoo state and may continue only not-started steps).** Alt: one execution per step (needs three approvals or WF-07's engine, unmerged).
-- **Q2 pair shape.** **Single-ERP pair: `target_connection_id` NULL allowed for `wf08_dispatch`.** Alt: require an Odoo+NetSuite pair (Odoo-only customers could not use it).
+- **Q2 pair shape.** ~~`target_connection_id` NULL~~ → parent decision 2026-12-01: **single-ERP pair with `target_connection_id = source_connection_id`** (contracts §12.8, as ZW3); `integration_pairs_distinct` widened for `wf08_dispatch`. Alt: require an Odoo+NetSuite pair.
 - **Q3 check route.** **Synchronous** (voice answers in one turn; ≤ 4 bounded reads). Alt: 202 + job like WF-05.
 - **Q4 submit permission.** **`integration.view`** (submit writes nothing to the ERP; another person with `integration.approve` must approve). Alt: `integration.approve` like WF-06 (R-32).
 - **Q5 NetSuite writes.** **Built on fakes, refused at runtime with `gate_not_passed` until L18.** Alt: build reads/options only, no write code.
@@ -147,3 +147,13 @@ D1 facts + this plan (done, docs only) · D2 migration + schema tests · D3 Odoo
 - **Q9 contracts.** I draft §13 (names above) in `contracts.md` for the parent to accept per the change rule; I touch no other section.
 
 Skipped on purpose (no deck claim): printing the pick list PDF, validating/shipping, carrier labels, customer emails, Zoho/ERPNext dispatch.
+
+## 12. Deviations during build (2026-12-01)
+
+- Approval `subject_ref` is `wf08:<plan_id>` (one request per plan), not the order ref.
+- Blocked reason `several_deliveries` added; `connection_inactive` dropped (a paused pair answers 422 `pair_not_active` at check time instead).
+- Submit refuses with 422 `no_eligible_approver` when nobody else could approve, so a plan never waits forever.
+- `dispatch_write_steps` carries `attempt_no`; unique `(execution_id, attempt_no, step)`.
+- Contracts section is §14 (parent assignment), not §13.
+- Approve and decline also show on the Office dispatch screen for a person who can decide (same approvals routes, same four-eyes rule).
+- Q2 changed by the parent: single-ERP pair is target = source (contracts §12.8, like ZW3), not a nullable target; `integration_pairs_distinct` widened for `wf08_dispatch`; shared WF-01/03/05 code untouched.

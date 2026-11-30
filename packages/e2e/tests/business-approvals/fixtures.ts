@@ -191,6 +191,40 @@ export const r1 = {
   },
 }
 
+/** A WF-08 dispatch request (contracts §14.2): no money; quantities from SQL `numeric`. */
+export const r10Dispatch = {
+  ...r1Row,
+  id: "r10",
+  workflow_key: "wf08_dispatch",
+  subject_ref: "wf08:018f0000-0000-7000-8000-000000000001",
+  fingerprint: hex64("d8a1"),
+  amount: { minor: 0, currency_ref: "XXX", decimals: 0 },
+  snapshot: {
+    v: 1,
+    dispatch: {
+      plan_id: "018f0000-0000-7000-8000-000000000001",
+      order_ref: "odoo:c1:sale.order:42",
+      order_name: "S00042",
+      picking_ref: "odoo:c1:stock.picking:12",
+      picking_name: "WH/OUT/00012",
+      option: "split",
+      promised_at: null,
+      lines: [
+        {
+          move_ref: "odoo:c1:stock.move:100",
+          product_label: "Maize seed 10 kg",
+          uom_label: "Units",
+          open_qty: 80,
+          reserved_qty: 0,
+          ship_now_qty: 56,
+          backorder_qty: 24,
+          expected_at: "2026-12-03T08:00:00+00:00",
+        },
+      ],
+    },
+  },
+}
+
 export const approvedExecution = {
   id: "e1",
   status: "queued",

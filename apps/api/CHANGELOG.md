@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- WF-08 order dispatch (migration `20261201100000_wf08_dispatch`, contracts §14 draft, `docs/api/dispatch.md`):
+  - `dispatch_plans` (one open plan per order), append-only `dispatch_plan_lines`, set-once `dispatch_write_steps`; SQL function `wf08_plan_lines` (reserved, shared free stock, ship now, backorder in `numeric`); `workflow_key` += `wf08_dispatch`; single-ERP pair with target = source (`integration_pairs_distinct` widened, contracts §12.8; down restores the previous rule);
+  - routes `workflows_dispatch_check` (synchronous Odoo read), `workflows_dispatch_list`, `workflows_dispatch_get`, `workflows_dispatch_submit`; approvals arm (four eyes; reject marks the plan; no resubmit);
+  - jobs `wf08_execute`, `wf08_reconcile`: `action_assign`, `action_split_transfer`, `message_post`, each behind a set-once intent row; unknown answers are settled by reading Odoo, never resent; recovery sweep marks late expectations without calling Odoo;
+  - Office `/integrations/dispatch` and Sayla tools check/get/submit. Odoo verified against the 19.0 source; live gate L17 pending.
+
 - Zoho Inventory provider, ZW1 (migration `20261130140000_zoho_provider`, contracts §12, `docs/api/integrations.md`):
   - provider `zoho_inventory`: config `data_centre` (`com`, `eu`, `in`, `com.au`, `ca`), `organization_id`, `client_id`, `daily_call_budget` (default 500); one sealed secret `oauth_refresh` (client secret + refresh token as JSON); changing the data centre needs the secret again;
   - `providers/zoho`: fixed data-centre hosts, Self Client refresh grant with a token cache and one refresh at a time, `GET /inventory/v1/…` with `organization_id`, error map (429 codes 44/45/1070 transient), paging by `has_more_page` with a call cap, exact ids, daily budget check in SQL;
