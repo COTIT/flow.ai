@@ -389,12 +389,17 @@ pub async fn linked(tx: &mut PgConnection, ws: Uuid, run: Uuid) -> Result<Vec<Li
     .await?)
 }
 
-/// WF-04 pairs of the workspace (`check_stock` reads one's locations).
-pub async fn stock_pairs(db: impl PgExecutor<'_>, ws: Uuid) -> Result<Vec<Uuid>, AppError> {
+/// Pairs of one workflow in the workspace (`check_stock` → WF-04, `request_purchasing` → WF-06).
+pub async fn pairs_of(
+    db: impl PgExecutor<'_>,
+    ws: Uuid,
+    workflow_key: &str,
+) -> Result<Vec<Uuid>, AppError> {
     Ok(sqlx::query_scalar!(
-        "SELECT id FROM integration_pairs WHERE workspace_id = $1 AND workflow_key = 'wf04_stock'
+        "SELECT id FROM integration_pairs WHERE workspace_id = $1 AND workflow_key = $2
          ORDER BY id LIMIT 200",
         ws,
+        workflow_key,
     )
     .fetch_all(db)
     .await?)

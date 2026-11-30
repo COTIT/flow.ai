@@ -911,6 +911,15 @@
       "forbidden": "You do not have the right to do this.",
       "unknown": "Something went wrong. Try again."
     },
-    "runOrder": "Sales order {id}"
+    "runOrder": "Sales order {id}",
+    "replenishmentQueued": "Replenishment check queued. Approve the purchase proposals on the Replenishment screen.",
+    "executionReason": {
+      "no_write_step": "nothing follows this approval that changes data",
+      "sent_to_replenishment": "purchasing is asked through Replenishment, which has its own approval",
+      "step_skipped": "the step was skipped",
+      "run_cancelled": "the run was cancelled",
+      "invoice_exists": "the order already has an invoice",
+      "unknown": "closed"
+    }
   }
 }

@@ -316,6 +316,7 @@ pub async fn dispatch(ctx: &Ctx, job: Claimed) -> Result<Step, AppError> {
         WF06_EXECUTE => return crate::workflows::wf06_replenish::execute::run(ctx, &job).await,
         WF06_RECONCILE => {
             return crate::workflows::wf06_replenish::execute::run_reconcile(ctx, &job).await;
+        }
         WF07_TICK => return crate::workflows::wf07_custom::tick(ctx).await,
         WF07_EXECUTE => return crate::workflows::wf07_custom::execute::run(ctx, &job).await,
         WF07_RECONCILE => {

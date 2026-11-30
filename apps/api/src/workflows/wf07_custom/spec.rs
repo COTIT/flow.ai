@@ -130,6 +130,8 @@ pub struct PairFacts {
     pub failed: Vec<String>,
     /// WF-04 (`wf04_stock`) pairs of the workspace, for `check_stock`.
     pub stock_pairs: Vec<Uuid>,
+    /// WF-06 (`wf06_replenish`) pairs of the workspace, for `request_purchasing`.
+    pub replenish_pairs: Vec<Uuid>,
 }
 
 fn issue(r: &mut ValidationReport, step: &str, code: &str, message: impl Into<String>) {
@@ -398,6 +400,21 @@ fn params(
                 );
             }
         }
+        "request_purchasing" => {
+            let pair = st
+                .params
+                .get("replenish_pair_id")
+                .and_then(Value::as_str)
+                .and_then(|s| Uuid::parse_str(s).ok());
+            if !pair.is_some_and(|p| facts.is_some_and(|f| f.replenish_pairs.contains(&p))) {
+                issue(
+                    r,
+                    k,
+                    "missing_field",
+                    "Choose the replenishment setup (Odoo reorder rules) to ask.",
+                );
+            }
+        }
         "invoice_after_fulfillment" if trigger_system != "netsuite" => issue(
             r,
             k,
@@ -507,12 +524,14 @@ mod tests {
 
     const PAIR: &str = "0190f000-0000-7000-8000-000000000001";
     const STOCK: &str = "0190f000-0000-7000-8000-000000000002";
+    const REPLENISH: &str = "0190f000-0000-7000-8000-000000000003";
 
     fn facts() -> PairFacts {
         PairFacts {
             workflow_key: "wf07_custom".into(),
             failed: vec![],
             stock_pairs: vec![Uuid::parse_str(STOCK).unwrap()],
+            replenish_pairs: vec![Uuid::parse_str(REPLENISH).unwrap()],
         }
     }
 
@@ -603,6 +622,25 @@ mod tests {
             Some(&f),
         );
         assert_eq!(codes(&r), [("inv".into(), "capability_unavailable".into())]);
+    }
+
+    #[test]
+    fn request_purchasing_needs_a_replenish_pair_and_approval() {
+        let buy = |pair: &str| json!({"key":"buy","kind":"action","library":"request_purchasing","params":{"replenish_pair_id":pair}});
+        let ok = json!({"key":"ok","kind":"approval","library":"approval"});
+        let r = validate(
+            &spec(vec![trig("odoo"), ok.clone(), buy(REPLENISH)]),
+            Some(&facts()),
+        );
+        assert!(r.ok, "{:?}", r.errors);
+        assert!(!r.gate_blocked(), "L12 passed");
+        let r = validate(&spec(vec![trig("odoo"), ok, buy(STOCK)]), Some(&facts()));
+        assert_eq!(codes(&r), [("buy".into(), "missing_field".into())]);
+        let r = validate(&spec(vec![trig("odoo"), buy(REPLENISH)]), Some(&facts()));
+        assert_eq!(
+            codes(&r),
+            [("buy".into(), "side_effect_without_approval".into())]
+        );
     }
 
     #[test]

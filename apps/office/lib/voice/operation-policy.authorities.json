@@ -13,7 +13,7 @@
   "apps/api/src/integrations/mappings/service.rs": "28f7c051b561608efd2f2a809eeb66452276edcd943e54223d392166524a8b60",
   "apps/api/src/integrations/pairs/handlers.rs": "bcf5fe2140b6bd477d2719aa62b7b593a9d24285128ac7b83dc62b04809a3f3c",
   "apps/api/src/integrations/pairs/service.rs": "373b7b8c0b50679130ea28b71b362eed38e77159e3d56a81d160373c78503243",
-  "apps/api/src/jobs/kinds.rs": "45e20294f82890b7f4d818ce1b5403b8310d031a69daf6fef7ba1ee751065dac",
+  "apps/api/src/jobs/kinds.rs": "a839c84428931a3ef0f287e9bad44f031b395bd275b857c24bdd0bac0c45f3d0",
   "apps/api/src/lib.rs": "b750c3d363847052ed10ddd50dbebf3d40f660bfd27aa89e79caf154b8ca3292",
   "apps/api/src/main.rs": "6a77065573c3d9cb2c6a00298f512d204f6a04641aa8d18fc0763e7b48936654",
   "apps/api/src/modules/accounting/banking.rs": "f24fd369baef7a06f97276465b43cbc25cc11f73f0353855eefe91765d3c5127",
@@ -298,5 +298,5 @@
   "apps/api/src/workflows/handlers.rs": "43baa9dd4cbc943125315620056a2c73b360fef1b5cd20363d580e5d06dfbeba",
   "apps/api/src/workflows/service.rs": "df04a8eede8838e297751dc7e4a53a212e5cde0520d292d7aff41efca476a2ec",
   "apps/api/src/modules/orchestration/handlers.rs": "e8e8f5a656609579f1e9c7803813d6e8f4da15b3aa034d9a8ffe6e9a744eb94c",
-  "apps/api/src/modules/orchestration/service.rs": "58be0d7fa3537a332e3bfd313900c0b0cf4d32eed17be870ca9ed6ed47b196c8"
+  "apps/api/src/modules/orchestration/service.rs": "168b07481e95784f621bcba10568db5daa8c54378a98197f3b7d6107eabc42d2"
 }

@@ -188,9 +188,15 @@ function RunStepItem({
           {t("due", { when: when(step.due_at) })}
         </p>
       ) : null}
+      {text("replenishment") ? (
+        <p className="text-sm">{t("replenishmentQueued")}</p>
+      ) : null}
       {step.execution ? (
         <p className="text-xs text-muted-foreground">
           {word(t, "execution", step.execution.status)}
+          {step.execution.status === "cancelled" && step.execution.reason
+            ? ` · ${word(t, "executionReason", step.execution.reason)}`
+            : ""}
         </p>
       ) : null}
       <p className="text-xs text-muted-foreground">

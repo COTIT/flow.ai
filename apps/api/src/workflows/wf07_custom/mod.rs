@@ -160,7 +160,7 @@ pub async fn poll(db: &PgPool, d: &repo::Published, cl: &Clients) -> Result<usiz
                 .await?
                 .unwrap_or(Cursor {
                     ts: d.published_at,
-                    id: 0,
+                    id: String::new(),
                 });
             let rows = read::odoo_orders(c, &from)
                 .await
@@ -168,7 +168,7 @@ pub async fn poll(db: &PgPool, d: &repo::Published, cl: &Clients) -> Result<usiz
             let found: Vec<_> = rows
                 .iter()
                 .filter_map(read::odoo_order_output)
-                .filter(|(_, at, _)| (at.ts, at.id) > (from.ts, from.id))
+                .filter(|(_, at, _)| at.key() > from.key())
                 .map(|(id, at, out)| (format!("odoo:{}:sale.order:{id}", cl.source), at, out))
                 .collect();
             start_runs(db, d, &spec, cl.source, &stream, found).await
@@ -183,7 +183,7 @@ pub async fn poll(db: &PgPool, d: &repo::Published, cl: &Clients) -> Result<usiz
                 .await?
                 .unwrap_or(Cursor {
                     ts: d.published_at,
-                    id: 0,
+                    id: String::new(),
                 });
             let ids = read::ns_order_ids(c, from.ts)
                 .await
@@ -205,14 +205,16 @@ pub async fn poll(db: &PgPool, d: &repo::Published, cl: &Clients) -> Result<usiz
                 let Some(at) = read::ns_modified(&body).filter(|t| *t > d.published_at) else {
                     continue;
                 };
-                let n = id.parse::<i64>().unwrap_or_default();
                 found.push((
                     trigger_ref,
-                    Cursor { ts: at, id: n },
+                    Cursor {
+                        ts: at,
+                        id: id.clone(),
+                    },
                     read::ns_order_output(id, &body),
                 ));
             }
-            found.sort_by_key(|(_, at, _)| (at.ts, at.id));
+            found.sort_by(|a, b| a.1.key().cmp(&b.1.key()));
             start_runs(db, d, &spec, cl.target, &stream, found).await
         }
         _ => Ok(0),
@@ -573,6 +575,9 @@ async fn start(
         _ if !entry.is_some_and(|e| e.wired) => {
             hand_off(db, run, st, "running", NOT_WIRED).await?;
         }
+        _ if entry.is_some_and(|e| e.key == "request_purchasing") => {
+            request_purchasing(db, run, spec, rows, st).await?;
+        }
         _ if entry.is_some_and(|e| e.key == "check_stock") => {
             check_stock(db, run, rows, st, cl).await?;
         }
@@ -723,12 +728,18 @@ async fn approval_wait(
                 output: Some(json!({"decision": "approved"})),
                 ..StepPatch::default()
             };
+            let closed = match a.execution_id {
+                Some(e) if !keeps_execution(spec, n as usize) => {
+                    cancel_execution(&mut tx, ws, e, "no_write_step").await?;
+                    Some(e)
+                }
+                _ => None,
+            };
+            let patch = StepPatch {
+                execution_id: closed,
+                ..patch
+            };
             repo::set_step(&mut tx, ws, run.id, n, "done", patch).await?;
-            if let Some(e) = a.execution_id
-                && !keeps_execution(spec, n as usize)
-            {
-                cancel_execution(&mut tx, ws, e, "no_write_step").await?;
-            }
             step_event(&mut tx, ws, run.id, n, &st.key, "done", Actor::System).await?;
         }
         "rejected" | "returned" | "invalidated" => {
@@ -1018,3 +1029,56 @@ async fn check_stock(
     }
     Ok(())
 }
+
+/// `request_purchasing` (B4 C4b): queue WF-06's scan for the chosen WF-06 pair. The purchase is
+/// written by WF-06 after its own proposal approval; this step's approval execution is closed
+/// unsent (`sent_to_replenishment`) and kept on the step so the screen can say so.
+async fn request_purchasing(
+    db: &PgPool,
+    run: &Run,
+    spec: &Spec,
+    rows: &[StepRow],
+    st: &SpecStep,
+) -> Result<(), AppError> {
+    let n = run.current_step;
+    let ws = run.workspace_id;
+    let pair = st
+        .params
+        .get("replenish_pair_id")
+        .and_then(Value::as_str)
+        .and_then(|s| Uuid::parse_str(s).ok());
+    let Some(pair) = pair else {
+        hand_off(db, run, st, "running", NO_REPLENISH).await?;
+        return Ok(());
+    };
+    if !repo::is_pair(db, ws, pair, crate::workflows::wf06_replenish::WORKFLOW_KEY).await? {
+        hand_off(db, run, st, "running", NO_REPLENISH).await?;
+        return Ok(());
+    }
+    let exec = approval_execution(db, run, spec, rows).await?;
+    let mut tx = db.begin().await?;
+    if !repo::move_run(&mut tx, ws, run.id, (n, "running"), (n + 1, "running")).await? {
+        return Ok(());
+    }
+    if let Some(e) = exec {
+        cancel_execution(&mut tx, ws, e, "sent_to_replenishment").await?;
+    }
+    jobs::enqueue(
+        &mut tx,
+        &crate::workflows::wf06_replenish::scan_job(ws, pair),
+    )
+    .await?;
+    let patch = StepPatch {
+        output: Some(json!({"replenishment": "scan_queued", "replenish_pair_id": pair})),
+        execution_id: exec,
+        ..StepPatch::default()
+    };
+    repo::set_step(&mut tx, ws, run.id, n, "done", patch).await?;
+    step_event(&mut tx, ws, run.id, n, &st.key, "done", Actor::System).await?;
+    tx.commit().await?;
+    Ok(())
+}
+
+/// Hand-off text when the chosen WF-06 pair is gone.
+pub const NO_REPLENISH: &str =
+    "The chosen replenishment setup is gone. Ask purchasing by hand, then mark it done.";

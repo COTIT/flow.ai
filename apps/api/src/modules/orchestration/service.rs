@@ -69,12 +69,14 @@ pub async fn report(
                 workflow_key,
                 failed,
                 stock_pairs: vec![],
+                replenish_pairs: vec![],
             }),
         None => None,
     };
     let facts = match facts {
         Some(f) => Some(PairFacts {
-            stock_pairs: repo::stock_pairs(&state.db, ws).await?,
+            stock_pairs: repo::pairs_of(&state.db, ws, "wf04_stock").await?,
+            replenish_pairs: repo::pairs_of(&state.db, ws, "wf06_replenish").await?,
             ..f
         }),
         None => None,

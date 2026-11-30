@@ -2,12 +2,9 @@
 //! effect, owner systems with their live gate, and the numeric outputs conditions may read.
 
 use crate::integrations::capability::{
-    CapabilityKey, FULFILLMENT_READ, INVOICE_FROM_SALES_ORDER, SALES_ORDER_LIST_CHANGED,
-    STOCK_ON_HAND_READ,
+    CapabilityKey, FULFILLMENT_READ, INVOICE_FROM_SALES_ORDER, REPLENISH_REQUEST,
+    SALES_ORDER_LIST_CHANGED, STOCK_ON_HAND_READ,
 };
-
-// shortcut: WF-06 owns this const (§11.4); swap to it when WF-06 merges.
-const REPLENISH_REQUEST: CapabilityKey = "replenish.request";
 
 /// Step kinds of Spec v1.
 pub const KINDS: [&str; 6] = [
@@ -34,7 +31,7 @@ pub struct Entry {
     pub wired: bool,
 }
 
-/// Library v1. `request_purchasing` is wired after WF-06 merges (B4 C4).
+/// Library v1. Every entry runs (B4 C4: `check_stock` over WF-04, `request_purchasing` via WF-06).
 pub const LIBRARY: &[Entry] = &[
     Entry {
         key: "sales_order_created",
@@ -70,7 +67,7 @@ pub const LIBRARY: &[Entry] = &[
         side_effect: true,
         systems: &[("odoo", "L12")],
         outputs: &[],
-        wired: false,
+        wired: true,
     },
     Entry {
         key: "wait_fulfillment",

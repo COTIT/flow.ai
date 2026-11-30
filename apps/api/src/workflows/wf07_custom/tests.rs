@@ -5,7 +5,7 @@ use sqlx::PgPool;
 use uuid::Uuid;
 
 use super::{
-    Clients, NOT_WIRED, advance, execute,
+    Clients, advance, execute,
     fake_netsuite::{self, Order as NsOrder},
     fake_odoo::{self, Order, Shared},
     poll, repo,
@@ -623,7 +623,7 @@ async fn wf07_429_retries_next_tick(pool: PgPool) {
 }
 
 #[sqlx::test]
-async fn wf07_unwired_step_hands_off(pool: PgPool) {
+async fn wf07_purchasing_without_wf06_pair_hands_off(pool: PgPool) {
     let t = t(pool).await;
     t.publish(
         1,
@@ -638,7 +638,12 @@ async fn wf07_unwired_step_hands_off(pool: PgPool) {
     let run = t.only_run().await;
     t.step(run).await;
     assert_eq!(t.state(run).await.0, "waiting_handoff");
-    assert_eq!(t.output(run, 1).await["instructions"], NOT_WIRED);
+    assert_eq!(t.output(run, 1).await["instructions"], super::NO_REPLENISH);
+    let scans: i64 = sqlx::query_scalar("SELECT count(*) FROM jobs WHERE kind = 'wf06_scan'")
+        .fetch_one(&t.pool)
+        .await
+        .unwrap();
+    assert_eq!(scans, 0);
     assert!(
         t.od.lock()
             .unwrap()
@@ -1103,4 +1108,66 @@ async fn wf07_check_stock_without_locations_hands_off(pool: PgPool) {
             .iter()
             .all(|c| c.starts_with("sale.order/"))
     );
+}
+
+// ---- request_purchasing (B4 C4b): via WF-06's own scan, proposal and approval. ----
+
+#[sqlx::test]
+async fn wf07_request_purchasing_queues_wf06_scan_and_closes_execution(pool: PgPool) {
+    let t = t(pool).await;
+    let rp: Uuid = sqlx::query_scalar(
+        "INSERT INTO integration_pairs (workspace_id, workflow_key, source_connection_id,
+             target_connection_id, config, created_by, status)
+         VALUES ($1, 'wf06_replenish', $2, $3, '{}', $4, 'active') RETURNING id",
+    )
+    .bind(t.ws)
+    .bind(t.cl.source)
+    .bind(t.cl.target)
+    .bind(t.author)
+    .fetch_one(&t.pool)
+    .await
+    .unwrap();
+    let buy = json!({"key":"buy","kind":"action","library":"request_purchasing",
+                     "params":{"replenish_pair_id":rp}});
+    t.publish(1, vec![trig(t.pair), approval(), buy]).await;
+    t.order(7, "10", vec![]);
+    t.poll().await;
+    let run = t.only_run().await;
+    t.step(run).await;
+    let exec = approve(&t, run, "approved").await.unwrap();
+    t.step(run).await; // approval done; execution kept for the write step
+    assert_eq!(t.exec_status(exec).await.0, "queued");
+    t.step(run).await;
+    assert_eq!(
+        t.state(run).await,
+        ("running".into(), 3, s(&["done", "done", "done"]))
+    );
+    assert_eq!(t.output(run, 2).await["replenishment"], "scan_queued");
+    // WF-06 does the write after its own approval; nothing is sent from this workflow.
+    assert_eq!(
+        t.exec_status(exec).await,
+        ("cancelled".into(), Some("sent_to_replenishment".into()))
+    );
+    let scans: i64 = sqlx::query_scalar(
+        "SELECT count(*) FROM jobs WHERE kind = 'wf06_scan' AND dedupe_key = $1",
+    )
+    .bind(format!("wf06_scan:{rp}"))
+    .fetch_one(&t.pool)
+    .await
+    .unwrap();
+    assert_eq!(scans, 1);
+    let attached: Option<Uuid> = sqlx::query_scalar(
+        "SELECT execution_id FROM workflow_run_steps WHERE run_id = $1 AND step_no = 2",
+    )
+    .bind(run)
+    .fetch_one(&t.pool)
+    .await
+    .unwrap();
+    assert_eq!(
+        attached,
+        Some(exec),
+        "the closed execution shows on the step"
+    );
+    t.step(run).await;
+    assert_eq!(t.state(run).await.0, "succeeded");
 }

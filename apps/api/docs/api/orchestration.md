@@ -22,7 +22,7 @@ Contract: `docs/integrations/contracts.md` §11.11, §11.19. A workflow is a lis
 | `sales_order_created` | trigger | odoo (L11), netsuite (L10) | no | `amount` |
 | `approval` | approval | flow | no | — |
 | `check_stock` | action | odoo (L11) | no | `short_qty`; params `{"stock_pair_id"}` (a WF-04 pair); Odoo trigger only |
-| `request_purchasing` | action | odoo (L12) | yes | — (not connected yet) |
+| `request_purchasing` | action | odoo (L12) | yes | params `{"replenish_pair_id"}` (a WF-06 pair): queues WF-06's scan; WF-06 writes after its own approval |
 | `wait_fulfillment` | wait_until | odoo (L11), netsuite (L13) | no | `done_deliveries` |
 | `invoice_after_fulfillment` | action | netsuite (L14) | yes | — |
 | `manual_handoff` | manual_handoff | flow | no | — |
@@ -42,7 +42,8 @@ Conditions: `{"left": "<earlier step>.output.<output>", "op": "eq|ne|gt|gte|lt|l
 - Approval: an `approval_requests` row (`wf07_custom`, `subject_ref = wf07:<run>:<step>`, amount 0 `XXX`). The requester is the version's publisher, so four eyes keeps them from approving their own process. Decided with the existing approvals routes. Rejected or returned: the run fails. When no step that changes data follows before the next approval, the approve's execution is cancelled (`no_write_step`).
 - Wait for fulfilment (Odoo): outgoing `stock.picking` of the sale order, stored in `ext_records` (`delivery`). Met when at least one is `done` and none is open. Past `deadline_hours`, it opens one incident `waiting_data` (category `missing`), keeps the run `waiting_data` and keeps reading.
 - Check stock: the order's lines against Odoo on-hand stock at the WF-04 pair's locations (quants at `internal` locations only, as WF-04); `short_qty` = Σ max(0, ordered − on hand), in SQL. An order unit that differs from the stock unit, or a WF-04 pair with no locations, hands the step to a person.
-- Hand-off, a step not connected yet (`request_purchasing` until WF-06), a read the provider refuses (403, 404, auth), or a capability the last probe says is missing: the step becomes `handed_off` and the run `waiting_handoff` until a person resumes it. A 429 or timeout retries on the next tick.
+- Request purchasing: queues WF-06's scan for the chosen WF-06 pair; the RFQ is written by WF-06 after its own proposal approval. The WF-07 approval's execution is closed unsent (`sent_to_replenishment`) and shown on the step.
+- Hand-off, a read the provider refuses (403, 404, auth), or a capability the last probe says is missing: the step becomes `handed_off` and the run `waiting_handoff` until a person resumes it. A 429 or timeout retries on the next tick.
 
 Fields read: Odoo `sale.order` `name, currency_id, amount_untaxed, date_order, state, write_date`; `stock.picking.type` `id` (`code = outgoing`); `stock.picking` `name, sale_id, date_done, state, write_date`. Same lists as WF-05; L11 covers them.
 

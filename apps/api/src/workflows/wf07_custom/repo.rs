@@ -453,3 +453,21 @@ pub async fn without_run(
     .fetch_all(db)
     .await?)
 }
+
+/// True when `pair` is a pair of `workflow_key` in the workspace.
+pub async fn is_pair(
+    db: impl PgExecutor<'_>,
+    ws: Uuid,
+    pair: Uuid,
+    workflow_key: &str,
+) -> Result<bool, AppError> {
+    Ok(sqlx::query_scalar!(
+        r#"SELECT EXISTS (SELECT 1 FROM integration_pairs
+                          WHERE workspace_id = $1 AND id = $2 AND workflow_key = $3) AS "x!""#,
+        ws,
+        pair,
+        workflow_key,
+    )
+    .fetch_one(db)
+    .await?)
+}

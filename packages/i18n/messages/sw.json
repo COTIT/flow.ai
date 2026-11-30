@@ -911,6 +911,15 @@
       "forbidden": "Huna haki ya kufanya hili.",
       "unknown": "Kuna hitilafu. Jaribu tena."
     },
-    "runOrder": "Oda ya mauzo {id}"
+    "runOrder": "Oda ya mauzo {id}",
+    "replenishmentQueued": "Ukaguzi wa kujaza hisa umepangwa. Idhinisha mapendekezo ya ununuzi kwenye skrini ya Kujaza hisa.",
+    "executionReason": {
+      "no_write_step": "hakuna hatua inayobadilisha data baada ya idhini hii",
+      "sent_to_replenishment": "ununuzi unaombwa kupitia Kujaza hisa, yenye idhini yake",
+      "step_skipped": "hatua imerukwa",
+      "run_cancelled": "mzunguko umesitishwa",
+      "invoice_exists": "oda tayari ina ankara",
+      "unknown": "imefungwa"
+    }
   }
 }

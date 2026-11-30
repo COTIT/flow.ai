@@ -911,6 +911,15 @@
       "forbidden": "Je hebt geen recht om dit te doen.",
       "unknown": "Er ging iets mis. Probeer het opnieuw."
     },
-    "runOrder": "Verkooporder {id}"
+    "runOrder": "Verkooporder {id}",
+    "replenishmentQueued": "Aanvulcontrole ingepland. Keur de inkoopvoorstellen goed op het scherm Aanvullen.",
+    "executionReason": {
+      "no_write_step": "na deze goedkeuring wijzigt niets gegevens",
+      "sent_to_replenishment": "inkoop wordt gevraagd via Aanvullen, met een eigen goedkeuring",
+      "step_skipped": "de stap is overgeslagen",
+      "run_cancelled": "de run is gestopt",
+      "invoice_exists": "de order heeft al een factuur",
+      "unknown": "gesloten"
+    }
   }
 }

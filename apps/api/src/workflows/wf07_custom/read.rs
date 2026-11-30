@@ -77,7 +77,14 @@ pub fn odoo_order_output(row: &Value) -> Option<(i64, Cursor, Value)> {
         "amount": dec(&row["amount_untaxed"]).map(|d| d.to_string()),
         "currency": row["currency_id"].get(1).and_then(Value::as_str),
     });
-    Some((id, Cursor { ts, id }, out))
+    Some((
+        id,
+        Cursor {
+            ts,
+            id: id.to_string(),
+        },
+        out,
+    ))
 }
 
 /// Result of a fulfilment read.
