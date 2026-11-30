@@ -664,6 +664,93 @@
         "nl": "Boek een contante betaling op factuur {{invoiceId}} met exact deze velden: {\"date\":\"2026-10-23\",\"amount\":\"60\",\"payment_method\":\"cash\"}. Toon het voorstel zodat ik het kan bevestigen. Meld na mijn bevestiging het vastgelegde bedrag van 60 EUR.",
         "sw": "Rekodi malipo ya taslimu kwa ankara {{invoiceId}} kwa taarifa hizi hasa: {\"date\":\"2026-10-23\",\"amount\":\"60\",\"payment_method\":\"cash\"}. Onyesha pendekezo ili nithibitishe. Baada ya uthibitisho wangu, niambie kiasi kilichorekodiwa cha 60 EUR."
       }
+    },
+    {
+      "id": "review-cases-open",
+      "operationId": "review_cases_list",
+      "scenario": "happy",
+      "request": {
+        "query": {
+          "status": "open"
+        }
+      },
+      "expectedStatus": 200,
+      "assertions": [
+        {
+          "path": "data",
+          "type": "array"
+        }
+      ],
+      "commands": {
+        "en": "What differences between Odoo and NetSuite are waiting for review?",
+        "nl": "Welke verschillen tussen Odoo en NetSuite wachten op beoordeling?",
+        "sw": "Tofauti gani kati ya Odoo na NetSuite zinasubiri kukaguliwa?"
+      },
+      "resultEvidence": false
+    },
+    {
+      "id": "sync-problems-open",
+      "operationId": "workflows_incidents_list",
+      "scenario": "happy",
+      "request": {
+        "query": {
+          "status": "open"
+        }
+      },
+      "expectedStatus": 200,
+      "assertions": [
+        {
+          "path": "data",
+          "type": "array"
+        }
+      ],
+      "commands": {
+        "en": "Are there any open sync problems with NetSuite?",
+        "nl": "Zijn er open synchronisatieproblemen met NetSuite?",
+        "sw": "Kuna matatizo ya usawazishaji yaliyo wazi na NetSuite?"
+      },
+      "resultEvidence": false
+    },
+    {
+      "id": "stock-checks-latest",
+      "operationId": "workflows_stock_checks_list",
+      "scenario": "happy",
+      "request": {
+        "query": {
+          "page_size": "1"
+        }
+      },
+      "expectedStatus": 200,
+      "assertions": [
+        {
+          "path": "data",
+          "type": "array",
+          "maxLength": 1
+        }
+      ],
+      "commands": {
+        "en": "Show the latest stock check between Odoo and NetSuite.",
+        "nl": "Toon de laatste voorraadcontrole tussen Odoo en NetSuite.",
+        "sw": "Nionyeshe ukaguzi wa mwisho wa stoo kati ya Odoo na NetSuite."
+      },
+      "resultEvidence": false
+    },
+    {
+      "id": "review-case-get-malformed-id",
+      "operationId": "review_cases_get",
+      "scenario": "validation",
+      "request": {
+        "path": {
+          "case": "not-a-uuid"
+        }
+      },
+      "expectedStatus": 404,
+      "assertions": [
+        {
+          "path": "message",
+          "type": "string"
+        }
+      ]
     }
   ]
 }
