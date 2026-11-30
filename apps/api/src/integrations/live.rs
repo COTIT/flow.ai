@@ -4,7 +4,7 @@
 //! (sandbox host form is UNVERIFIED, facts netsuite-rest.md l.27). Odoo is read only, except L12
 //! (local host in `LIVE_OUTBOUND_TRUSTED` only). Asserts = documented contract;
 //! `=== OBSERVED ===` blocks = docs silent, copy into `docs/integrations/facts/*.md`.
-//! Runbook: `docs/integrations/SANDBOX.md`.
+//! Runbook: `docs/integrations/SANDBOX.md`; ERPNext gates E-L*: `docs/integrations/PLAN-ERPNEXT.md` §12.
 
 use std::{str::FromStr, time::Duration};
 
@@ -19,7 +19,7 @@ use crate::{
             ProviderError, PurchaseOrderSink, PurchaseRequest, PurchaseRequestSource, SourceState,
             TargetPo,
         },
-        providers::{netsuite, odoo, zoho},
+        providers::{erpnext, netsuite, odoo, zoho},
     },
     outbound::Outbound,
 };
@@ -33,6 +33,7 @@ const SECRET_KEYS: &[&str] = &[
     "private_key",
     "client_secret",
     "refresh_token",
+    "api_secret",
 ];
 
 /// Text with every known secret value and every `SECRET_KEYS` JSON value replaced.
@@ -1467,6 +1468,498 @@ async fn live_zl8_zoho_rate_limits() {
     observe("Z-L8", "110 calls", "no 429 seen", &secrets);
 }
 
+// ---------- ERPNext (contracts §13.7, facts erpnext.md gates) ----------
+
+const ERPNEXT_VARS: &[&str] = &[
+    "LIVE_ERPNEXT_URL",
+    "LIVE_ERPNEXT_API_KEY",
+    "LIVE_ERPNEXT_API_SECRET",
+    "LIVE_ERPNEXT_COMPANY",
+];
+
+fn erpnext_client(gate: &str) -> Option<(erpnext::Client, Vec<String>)> {
+    let v = need(gate, ERPNEXT_VARS)?;
+    let c = erpnext::Client::new(outbound(), &v[0], &v[1], &v[3], Some(&v[2]));
+    Some((c, vec![v[2].clone(), format!("{}:{}", v[1], v[2])]))
+}
+
+/// Raw call (status, chosen headers, body text) so error and limit shapes are seen as sent.
+async fn erpnext_raw(
+    method: reqwest::Method,
+    path: &str,
+    secret: &str,
+    form: Option<&str>,
+) -> (u16, String, String) {
+    erpnext_send(
+        method,
+        path,
+        secret,
+        form.map(|f| ("application/x-www-form-urlencoded", f.to_owned())),
+    )
+    .await
+}
+
+/// `erpnext_raw` with any body type.
+async fn erpnext_send(
+    method: reqwest::Method,
+    path: &str,
+    secret: &str,
+    body: Option<(&str, String)>,
+) -> (u16, String, String) {
+    let v = need("E-raw", ERPNEXT_VARS).expect("checked by caller");
+    let out = outbound();
+    let mut req = out
+        .request(method, &format!("{}{path}", v[0].trim_end_matches('/')))
+        .timeout(Duration::from_secs(60))
+        .header("Authorization", format!("token {}:{secret}", v[1]))
+        .header("Accept", "application/json");
+    if let Some((ctype, b)) = body {
+        req = req.header("Content-Type", ctype).body(b);
+    }
+    match out.execute(req).await {
+        Ok(r) => {
+            let status = r.status().as_u16();
+            let heads: Vec<String> = r
+                .headers()
+                .iter()
+                .filter(|(k, _)| {
+                    let k = k.as_str();
+                    k.starts_with("x-ratelimit") || k == "retry-after" || k == "content-type"
+                })
+                .map(|(k, v)| format!("{k}: {}", v.to_str().unwrap_or("?")))
+                .collect();
+            let body = r.text().await.unwrap_or_default();
+            (status, heads.join("; "), body.chars().take(40_000).collect())
+        }
+        Err(e) => (0, String::new(), format!("{e:?}")),
+    }
+}
+
+fn erpnext_result(r: &Result<Value, ProviderError>) -> String {
+    match r {
+        Ok(v) => v.to_string().chars().take(3000).collect(),
+        Err(e) => err_json(e).to_string(),
+    }
+}
+
+/// E-L1: token auth, probe, and which DocTypes the API user's roles can list or read.
+#[tokio::test]
+#[ignore = "LIVE E-L1: needs the ERPNext sandbox (PLAN-ERPNEXT §12)"]
+async fn live_el1_erpnext_token_and_roles() {
+    let Some((c, secrets)) = erpnext_client("E-L1") else {
+        return;
+    };
+    let checks = c.test().await;
+    observe("E-L1", "probe checks", &checks_json(&checks), &secrets);
+    let mut seen = serde_json::Map::new();
+    for dt in [
+        "Material Request",
+        "Purchase Order",
+        "Purchase Receipt",
+        "Purchase Invoice",
+        "Sales Order",
+        "Delivery Note",
+        "Sales Invoice",
+        "Bin",
+        "Stock Ledger Entry",
+        "Warehouse",
+        "Item",
+        "Currency",
+        "Workflow",
+        "Custom Field",
+    ] {
+        let r = c
+            .list(dt, &json!(["name"]), &json!([]), "modified desc", 0, 1)
+            .await;
+        seen.insert(
+            dt.into(),
+            json!(
+                r.map(|_| "ok".to_owned())
+                    .unwrap_or_else(|e| format!("{:?}: {}", e.class, e.detail))
+            ),
+        );
+    }
+    for (dt, name) in [
+        ("Stock Settings", "Stock Settings"),
+        ("System Settings", "System Settings"),
+        ("Currency", "EUR"),
+    ] {
+        let r = c.get_doc(dt, name).await;
+        seen.insert(
+            format!("GET {dt}"),
+            json!(
+                r.map(|_| "ok".to_owned())
+                    .unwrap_or_else(|e| format!("{:?}: {}", e.class, e.detail))
+            ),
+        );
+    }
+    observe(
+        "E-L1",
+        "list/read per DocType",
+        &Value::Object(seen).to_string(),
+        &secrets,
+    );
+    assert!(checks.iter().all(|x| x.ok), "{}", checks_json(&checks));
+}
+
+/// E-L2: number and datetime text exactly as sent (raw body, no parse).
+#[tokio::test]
+#[ignore = "LIVE E-L2: needs the ERPNext sandbox with one submitted PO"]
+async fn live_el2_erpnext_number_encoding() {
+    let Some((c, secrets)) = erpnext_client("E-L2") else {
+        return;
+    };
+    let rows = c
+        .list(
+            "Purchase Order",
+            &json!(["name"]),
+            &json!([["docstatus", "=", 1], ["company", "=", c.company()]]),
+            "modified desc",
+            0,
+            1,
+        )
+        .await;
+    observe(
+        "E-L2",
+        "submitted PO list",
+        &erpnext_result(&rows.clone().map(Value::from)),
+        &secrets,
+    );
+    let Some(name) = rows.ok().and_then(|r| {
+        r.first()
+            .and_then(|x| x["name"].as_str().map(str::to_owned))
+    }) else {
+        return;
+    };
+    let path = erpnext::resource_path("Purchase Order", Some(&name));
+    let (status, _, body) = erpnext_raw(reqwest::Method::GET, &path, &secrets[0], None).await;
+    observe(
+        "E-L2",
+        &format!("GET {path} raw ({status})"),
+        &body,
+        &secrets,
+    );
+}
+
+/// E-L3: error status and body for bad secret, unknown doc, restricted DocType, mandatory field.
+/// The insert fails validation, so nothing is created.
+#[tokio::test]
+#[ignore = "LIVE E-L3: needs the ERPNext sandbox"]
+async fn live_el3_erpnext_error_shapes() {
+    let Some((_c, secrets)) = erpnext_client("E-L3") else {
+        return;
+    };
+    let po = erpnext::resource_path("Purchase Order", None);
+    for (what, method, path, secret, form) in [
+        (
+            "bad secret",
+            reqwest::Method::GET,
+            "/api/method/frappe.auth.get_logged_user".to_owned(),
+            "wrong-secret",
+            None,
+        ),
+        (
+            "unknown doc",
+            reqwest::Method::GET,
+            erpnext::resource_path("Purchase Order", Some("NOPE-1")),
+            secrets[0].as_str(),
+            None,
+        ),
+        (
+            "restricted DocType",
+            reqwest::Method::GET,
+            erpnext::resource_path("Error Log", None),
+            secrets[0].as_str(),
+            None,
+        ),
+        (
+            "insert without supplier",
+            reqwest::Method::POST,
+            po.clone(),
+            secrets[0].as_str(),
+            Some(format!(
+                "data={}",
+                crate::integrations::fetch::encode(&json!({"company": "x"}).to_string())
+            )),
+        ),
+    ] {
+        let (status, heads, body) = erpnext_raw(method, &path, secret, form.as_deref()).await;
+        observe(
+            "E-L3",
+            &format!("{what}: {status} [{heads}]"),
+            &body,
+            &secrets,
+        );
+    }
+}
+
+/// E-L9: up to 300 small calls; first 429 with headers (needs site `rate_limit`, runbook §12).
+#[tokio::test]
+#[ignore = "LIVE E-L9: needs the ERPNext sandbox with rate_limit set"]
+async fn live_el9_erpnext_rate_limit() {
+    let Some((_c, secrets)) = erpnext_client("E-L9") else {
+        return;
+    };
+    let path = "/api/method/frappe.auth.get_logged_user";
+    let (s0, h0, _) = erpnext_raw(reqwest::Method::GET, path, &secrets[0], None).await;
+    observe("E-L9", &format!("first call {s0}"), &h0, &secrets);
+    for i in 1..=300 {
+        let (s, h, b) = erpnext_raw(reqwest::Method::GET, path, &secrets[0], None).await;
+        if s == 429 {
+            observe("E-L9", &format!("call {i}: 429 [{h}]"), &b, &secrets);
+            return;
+        }
+    }
+    observe("E-L9", "300 calls", "no 429 seen", &secrets);
+}
+
+/// E-L15: time of one list page at several sizes, and `limit_page_length=0` for the API user.
+#[tokio::test]
+#[ignore = "LIVE E-L15: needs the ERPNext sandbox with many Items"]
+async fn live_el15_erpnext_page_size() {
+    let Some((_c, secrets)) = erpnext_client("E-L15") else {
+        return;
+    };
+    let base = erpnext::resource_path("Item", None);
+    for len in ["100", "500", "2000", "0"] {
+        let started = std::time::Instant::now();
+        let (s, _, b) = erpnext_raw(
+            reqwest::Method::GET,
+            &format!("{base}?fields=%5B%22name%22%5D&limit_page_length={len}"),
+            &secrets[0],
+            None,
+        )
+        .await;
+        let rows = serde_json::from_str::<Value>(&b)
+            .ok()
+            .and_then(|v| v["data"].as_array().map(Vec::len));
+        observe(
+            "E-L15",
+            &format!("limit_page_length={len}"),
+            &format!(
+                "status {s}, rows {rows:?}, {} ms",
+                started.elapsed().as_millis()
+            ),
+            &secrets,
+        );
+    }
+}
+
+/// Writes to ERPNext need a trusted sandbox host and `LIVE_ERPNEXT_CONFIRM_SANDBOX=yes`.
+fn erpnext_writes_ok(gate: &str) -> bool {
+    let host = var("LIVE_ERPNEXT_URL").and_then(|u| crate::outbound::host_of(&u));
+    let trusted = trusted_hosts(var("LIVE_OUTBOUND_TRUSTED").as_deref());
+    let ok = host.is_some_and(|h| trusted.contains(&h))
+        && var("LIVE_ERPNEXT_CONFIRM_SANDBOX").as_deref() == Some("yes");
+    if !ok {
+        println!(
+            "SKIP {gate}: writes need a host in LIVE_OUTBOUND_TRUSTED and LIVE_ERPNEXT_CONFIRM_SANDBOX=yes"
+        );
+    }
+    ok
+}
+
+/// Draft PO body from `LIVE_ERPNEXT_SUPPLIER` / `LIVE_ERPNEXT_ITEM`, optional correlation id.
+fn erpnext_po_body(eid: Option<&str>) -> Option<String> {
+    let v = need(
+        "E-PO",
+        &[
+            "LIVE_ERPNEXT_SUPPLIER",
+            "LIVE_ERPNEXT_ITEM",
+            "LIVE_ERPNEXT_COMPANY",
+        ],
+    )?;
+    let mut b = json!({"supplier": v[0], "company": v[2], "transaction_date": "2026-11-30",
+        "schedule_date": "2026-12-15",
+        "items": [{"item_code": v[1], "qty": 3, "rate": 12.34, "schedule_date": "2026-12-15"}]});
+    if let Some(e) = eid {
+        b["verzo_correlation_id"] = json!(e);
+    }
+    Some(b.to_string())
+}
+
+fn name_of(body: &str) -> Option<String> {
+    serde_json::from_str::<Value>(body).ok()?["data"]["name"]
+        .as_str()
+        .map(str::to_owned)
+}
+
+/// E-L6: correlation Custom Field: insert with it, find by it, duplicate value refused (class,
+/// status, body). Drafts made here are deleted at the end.
+#[tokio::test]
+#[ignore = "LIVE E-L6: writes drafts to the ERPNext sandbox; needs the custom field (runbook §12)"]
+async fn live_el6_erpnext_correlation_field() {
+    let Some((c, secrets)) = erpnext_client("E-L6") else {
+        return;
+    };
+    if !erpnext_writes_ok("E-L6") {
+        return;
+    }
+    let eid = format!("vz-{}", Uuid::now_v7().simple());
+    let po = erpnext::resource_path("Purchase Order", None);
+    let json_t = "application/json";
+    let (s1, _, b1) = erpnext_send(
+        reqwest::Method::POST,
+        &po,
+        &secrets[0],
+        Some((json_t, erpnext_po_body(Some(&eid)).expect("vars"))),
+    )
+    .await;
+    observe("E-L6", &format!("insert with field: {s1}"), &b1, &secrets);
+    let found = c
+        .list(
+            "Purchase Order",
+            &json!(["name", "verzo_correlation_id", "docstatus"]),
+            &json!([["verzo_correlation_id", "=", eid]]),
+            "modified desc",
+            0,
+            5,
+        )
+        .await;
+    observe(
+        "E-L6",
+        "list by field",
+        &erpnext_result(&found.map(Value::from)),
+        &secrets,
+    );
+    let (s2, _, b2) = erpnext_send(
+        reqwest::Method::POST,
+        &po,
+        &secrets[0],
+        Some((json_t, erpnext_po_body(Some(&eid)).expect("vars"))),
+    )
+    .await;
+    observe(
+        "E-L6",
+        &format!("insert duplicate value: {s2}"),
+        &b2,
+        &secrets,
+    );
+    for b in [&b1, &b2] {
+        if let Some(n) = name_of(b) {
+            let (s, _, _) = erpnext_raw(
+                reqwest::Method::DELETE,
+                &erpnext::resource_path("Purchase Order", Some(&n)),
+                &secrets[0],
+                None,
+            )
+            .await;
+            println!("E-L6 cleanup {n}: {s}");
+        }
+    }
+    assert_eq!(s1, 200, "{b1}");
+}
+
+/// E-L7: submit via `run_method=submit`, stale `modified` on update, cancel. With
+/// `LIVE_ERPNEXT_WORKFLOW=1` (a PO Workflow active, runbook §12): direct submit and
+/// `apply_workflow` by the API user instead.
+#[tokio::test]
+#[ignore = "LIVE E-L7: writes and submits POs in the ERPNext sandbox"]
+async fn live_el7_erpnext_submit_and_workflow() {
+    let Some((_c, secrets)) = erpnext_client("E-L7") else {
+        return;
+    };
+    if !erpnext_writes_ok("E-L7") {
+        return;
+    }
+    let po = erpnext::resource_path("Purchase Order", None);
+    let json_t = "application/json";
+    let form_t = "application/x-www-form-urlencoded";
+    let workflow = var("LIVE_ERPNEXT_WORKFLOW").as_deref() == Some("1");
+    let tag = if workflow { "E-L7 workflow" } else { "E-L7" };
+    let (s, _, b) = erpnext_send(
+        reqwest::Method::POST,
+        &po,
+        &secrets[0],
+        Some((json_t, erpnext_po_body(None).expect("vars"))),
+    )
+    .await;
+    observe(tag, &format!("insert draft: {s}"), &b, &secrets);
+    let Some(name) = name_of(&b) else { return };
+    let one = erpnext::resource_path("Purchase Order", Some(&name));
+    let (s, _, b) = erpnext_send(
+        reqwest::Method::POST,
+        &one,
+        &secrets[0],
+        Some((form_t, "run_method=submit".to_owned())),
+    )
+    .await;
+    observe(tag, &format!("POST run_method=submit: {s}"), &b, &secrets);
+    let (s, _, b) = erpnext_raw(reqwest::Method::GET, &one, &secrets[0], None).await;
+    let doc: Value = serde_json::from_str(&b).unwrap_or_default();
+    observe(tag, &format!("after submit: {s}"), &json!({"docstatus": doc["data"]["docstatus"], "status": doc["data"]["status"], "workflow_state": doc["data"]["workflow_state"], "modified": doc["data"]["modified"]}).to_string(), &secrets);
+    if workflow {
+        let args = format!(
+            "doc={}&action={}",
+            crate::integrations::fetch::encode(
+                &json!({"doctype": "Purchase Order", "name": name}).to_string()
+            ),
+            crate::integrations::fetch::encode(
+                &var("LIVE_ERPNEXT_WORKFLOW_ACTION").unwrap_or_else(|| "Approve".into())
+            )
+        );
+        let (s, _, b) = erpnext_send(
+            reqwest::Method::POST,
+            "/api/method/frappe.model.workflow.apply_workflow",
+            &secrets[0],
+            Some((form_t, args)),
+        )
+        .await;
+        observe(
+            tag,
+            &format!("apply_workflow by API user (owner): {s}"),
+            &b,
+            &secrets,
+        );
+        return;
+    }
+    // Stale `modified`: second draft, update once, then update with the first `modified`.
+    let (_, _, b) = erpnext_send(
+        reqwest::Method::POST,
+        &po,
+        &secrets[0],
+        Some((json_t, erpnext_po_body(None).expect("vars"))),
+    )
+    .await;
+    let Some(n2) = name_of(&b) else { return };
+    let old: Value = serde_json::from_str(&b).unwrap_or_default();
+    let two = erpnext::resource_path("Purchase Order", Some(&n2));
+    let (s, _, _) = erpnext_send(
+        reqwest::Method::PUT,
+        &two,
+        &secrets[0],
+        Some((json_t, json!({"schedule_date": "2026-12-16"}).to_string())),
+    )
+    .await;
+    println!("E-L7 first update: {s}");
+    let (s, _, b) = erpnext_send(
+        reqwest::Method::PUT,
+        &two,
+        &secrets[0],
+        Some((
+            json_t,
+            json!({"schedule_date": "2026-12-17", "modified": old["data"]["modified"]}).to_string(),
+        )),
+    )
+    .await;
+    observe(tag, &format!("PUT with stale modified: {s}"), &b, &secrets);
+    let (s, _, _) = erpnext_raw(reqwest::Method::DELETE, &two, &secrets[0], None).await;
+    println!("E-L7 cleanup {n2}: {s}");
+    let (s, _, b) = erpnext_send(
+        reqwest::Method::POST,
+        &one,
+        &secrets[0],
+        Some((form_t, "run_method=cancel".to_owned())),
+    )
+    .await;
+    observe(
+        tag,
+        &format!("POST run_method=cancel: {s}"),
+        &b.chars().take(300).collect::<String>(),
+        &secrets,
+    );
+}
+
 #[test]
 fn printed_output_never_holds_secrets() {
     let token = "eyJhbGciOiJFUzI1NiJ9.secret-token-value";
@@ -1477,11 +1970,13 @@ fn printed_output_never_holds_secrets() {
         "detail": format!("echo {token}"),
         "approvalStatus": {"id": "1"},
         "zoho": {"refresh_token": "1000.zoho-refresh-value", "client_secret": "zoho-secret-value"},
+        "erpnext": {"api_secret": "erpnext-secret-value"},
     })
     .to_string();
     let out = redact(&sample, &[token.to_owned()]);
     assert!(!out.contains(token) && !out.contains("secret-token-value"));
     assert!(!out.contains("zoho-refresh-value") && !out.contains("zoho-secret-value"));
+    assert!(!out.contains("erpnext-secret-value"), "{out}");
     assert!(!out.contains("aaa.bbb.ccc") && !out.contains("xyz-123456789"));
     assert!(out.contains("approvalStatus"), "{out}");
     // Plain text: only the known value goes.

@@ -1689,7 +1689,7 @@ Plan: [PLAN-ERPNEXT.md](PLAN-ERPNEXT.md) (approved, D-E1..D-E10 defaults). Facts
 | `PURCHASE_REQUEST_LIST`, `PURCHASE_REQUEST_READ`, `SOURCE_CONTROLS_READ` (exist) | | + ERPNext | EW5 |
 | `PURCHASE_ORDER_FIND`, `PURCHASE_ORDER_CREATE`, `PURCHASE_ORDER_READ` (exist) | | + ERPNext | EW6 |
 
-`ERPNEXT_CAPABILITIES` (EW1) = `[SITE_READ, PURCHASE_MATCH_READ]`; `keys_of("erpnext")` returns it explicitly. Probe calls: `GET /api/method/frappe.auth.get_logged_user`; `GET /api/resource/Company/<company>` (`default_currency` present); `GET /api/resource/System Settings/System Settings` (`time_zone`; `currency_precision`, `float_precision` copied into the passing check's `detail` as `ERPNext site: time zone <tz>, currency <cur>`); `GET /api/resource/{Purchase Order, Purchase Receipt, Purchase Invoice}?fields=["name"]&limit_page_length=1&filters=[["company","=",<company>]]`. A probe never writes.
+`ERPNEXT_CAPABILITIES` (EW1) = `[SITE_READ, PURCHASE_MATCH_READ]`; `keys_of("erpnext")` returns it explicitly. Probe calls: `GET /api/method/frappe.auth.get_logged_user`; `GET /api/resource/Company/<company>` (`default_currency` present; the passing check's `detail` = `ERPNext company currency: <cur>`). System Settings is not read: a user with Purchase/Stock/Accounts/Sales roles gets 403 on it (E-L1, live 2026-11-30); `GET /api/resource/{Purchase Order, Purchase Receipt, Purchase Invoice}?fields=["name"]&limit_page_length=1&filters=[["company","=",<company>]]`. A probe never writes.
 
 ### 13.4 Rust module paths (EW1)
 
@@ -1706,7 +1706,7 @@ No new `AppError::Reason` codes. `ProviderError.code` = `exc_type` when present;
 | 401, or 400 `InvalidAuthorization*` / `CSRFTokenError` | `auth` | `ERPNext refused the API key and secret. Generate new keys for the API user.` |
 | 403 | `permission` | `The ERPNext API user lacks a role for this.` |
 | 404 | `not_found` | `ERPNext has no such record.` |
-| 409 | `conflict` | first server message (≤ 200 chars) or `ERPNext refused a duplicate.` |
+| 409, or 417 `UniqueValidationError` (unique Custom Field clash, E-L6) | `conflict` | first server message (≤ 200 chars) or `ERPNext refused a duplicate.` |
 | 417 `TimestampMismatchError` | `conflict` | `The ERPNext document changed meanwhile.` |
 | 417 other | `validation` | first server message (≤ 200 chars, tags stripped) or `ERPNext refused the request.` |
 | 429 | `transient` | `ERPNext asked Verzo to slow down. It will be tried again.` |

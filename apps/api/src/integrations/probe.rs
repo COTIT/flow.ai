@@ -6,7 +6,7 @@ use chrono::{DateTime, Duration, Utc};
 use crate::integrations::{
     capability::{CapabilityCheck, ConnectionProbe, ErrorClass, ProviderError, keys_of},
     connections::repo::ConnectionRow,
-    providers::{ConnCtx, Mode, SinkClient, SourceClient, zoho},
+    providers::{ConnCtx, Mode, SinkClient, SourceClient, erpnext, zoho},
 };
 
 /// Days before expiry a connection turns `degraded`.
@@ -22,6 +22,11 @@ pub async fn run(ctx: &ConnCtx, row: &ConnectionRow) -> Vec<CapabilityCheck> {
         // Zoho has no WF-01 role, so no Source/Sink variant: probe its client directly.
         ("zoho_inventory", Mode::Fake(f)) => Ok(f.test(&row.id.to_string(), &row.provider)),
         ("zoho_inventory", Mode::Live) => match zoho::Client::for_connection(ctx, row) {
+            Ok(c) => Ok(c.test().await),
+            Err(e) => Err(e),
+        },
+        ("erpnext", Mode::Fake(f)) => Ok(f.test(&row.id.to_string(), &row.provider)),
+        ("erpnext", Mode::Live) => match erpnext::Client::for_connection(ctx, row) {
             Ok(c) => Ok(c.test().await),
             Err(e) => Err(e),
         },

@@ -51,6 +51,8 @@ pub const PURCHASE_MATCH_READ: CapabilityKey = "purchase_match.read";
 pub const AUTH_TOKEN: CapabilityKey = "auth.token";
 /// Zoho org listed for the token, with currency and price precision (contracts §12.3).
 pub const ORGANIZATION_READ: CapabilityKey = "organization.read";
+/// ERPNext logged user, Company and System Settings readable (contracts §13.3).
+pub const SITE_READ: CapabilityKey = "site.read";
 pub const ODOO_CAPABILITIES: &[CapabilityKey] = &[
     PURCHASE_REQUEST_LIST,
     PURCHASE_REQUEST_READ,
@@ -64,6 +66,7 @@ pub const NETSUITE_CAPABILITIES: &[CapabilityKey] = &[
 ];
 pub const ZOHO_CAPABILITIES: &[CapabilityKey] =
     &[AUTH_TOKEN, ORGANIZATION_READ, PURCHASE_MATCH_READ];
+pub const ERPNEXT_CAPABILITIES: &[CapabilityKey] = &[SITE_READ, PURCHASE_MATCH_READ];
 
 /// One probed capability.
 #[derive(Debug, Clone, Serialize, Deserialize, utoipa::ToSchema)]
@@ -240,6 +243,7 @@ pub fn keys_of(provider: &str) -> &'static [CapabilityKey] {
     match provider {
         "odoo" => ODOO_CAPABILITIES,
         "zoho_inventory" => ZOHO_CAPABILITIES,
+        "erpnext" => ERPNEXT_CAPABILITIES,
         _ => NETSUITE_CAPABILITIES,
     }
 }
@@ -256,5 +260,10 @@ mod tests {
         );
         assert_eq!(keys_of("netsuite"), NETSUITE_CAPABILITIES);
         assert_eq!(keys_of("odoo"), ODOO_CAPABILITIES);
+    }
+
+    #[test]
+    fn erpnext_keys_of_returns_erpnext_keys_not_netsuite() {
+        assert_eq!(keys_of("erpnext"), ERPNEXT_CAPABILITIES);
     }
 }

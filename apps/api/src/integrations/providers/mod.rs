@@ -19,6 +19,7 @@ use crate::{
     outbound::Outbound,
 };
 
+pub mod erpnext;
 pub mod fake;
 pub mod netsuite;
 pub mod odoo;

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- ERPNext provider, EW1 (migration `20261130190000_erpnext_provider`, contracts §13, `docs/api/integrations.md`):
+  - provider `erpnext`: config `base_url` (public https, Odoo rule), `api_key`, `company`, `page_size` (default 100); one sealed secret `api_secret`; changing `base_url` needs the secret again;
+  - `providers/erpnext`: v1 REST client with `token key:secret` + `Accept: application/json`, percent-encoded DocType/name paths, error map from status + `exc_type` + `_server_messages`, offset paging until a short page with a row ceiling;
+  - probe keys `site.read` (new) and `purchase_match.read`; explicit `erpnext` arms in `keys_of` and `probe::run`;
+  - live smoke tests for gates E-L1, E-L2, E-L3, E-L9, E-L15 (`#[ignore]`, `LIVE_ERPNEXT_*`).
+
 - Zoho Inventory provider, ZW1 (migration `20261130140000_zoho_provider`, contracts §12, `docs/api/integrations.md`):
   - provider `zoho_inventory`: config `data_centre` (`com`, `eu`, `in`, `com.au`, `ca`), `organization_id`, `client_id`, `daily_call_budget` (default 500); one sealed secret `oauth_refresh` (client secret + refresh token as JSON); changing the data centre needs the secret again;
   - `providers/zoho`: fixed data-centre hosts, Self Client refresh grant with a token cache and one refresh at a time, `GET /inventory/v1/…` with `organization_id`, error map (429 codes 44/45/1070 transient), paging by `has_more_page` with a call cap, exact ids, daily budget check in SQL;
