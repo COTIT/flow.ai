@@ -25,21 +25,27 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AcknowledgeRequest,
   EnvelopeExecutionResource,
   EnvelopeIncidentDetail,
   EnvelopeIncidentResource,
   EnvelopeMatchDetail,
+  EnvelopeProposalSubmitted,
+  EnvelopeReplenishProposal,
   IncidentResolveRequest,
   MessageBody,
   PaginatedExecutionResource,
   PaginatedIncidentResource,
   PaginatedMatchSummary,
+  PaginatedReplenishProposal,
   ResolveRequest,
   RetryRequest,
+  ScanRequest,
   ValidationErrorBody,
   WorkflowsExecutionsListParams,
   WorkflowsIncidentsListParams,
-  WorkflowsMatchesListParams
+  WorkflowsMatchesListParams,
+  WorkflowsReplenishmentListParams
 } from '../model';
 
 import { apiRequest } from '../../mutator';
@@ -1007,4 +1013,308 @@ export const useWorkflowsMatchesRerun = <TError = ErrorType<MessageBody>,
         TContext
       > => {
       return useMutation(getWorkflowsMatchesRerunMutationOptions(options), queryClient);
+    }
+    /**
+ * One proposal per Odoo reorder rule that needs stock; the cost is an estimate.
+ * @summary List replenishment proposals
+ */
+export const workflowsReplenishmentList = (
+    workspace: string,
+    params?: WorkflowsReplenishmentListParams,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<PaginatedReplenishProposal>(
+      {url: `/workspace/${workspace}/workflows/replenishment`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+
+
+
+
+export const getWorkflowsReplenishmentListQueryKey = (workspace: string,
+    params?: WorkflowsReplenishmentListParams,) => {
+    return [
+    `/workspace/${workspace}/workflows/replenishment`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getWorkflowsReplenishmentListQueryOptions = <TData = Awaited<ReturnType<typeof workflowsReplenishmentList>>, TError = ErrorType<MessageBody | ValidationErrorBody>>(workspace: string,
+    params?: WorkflowsReplenishmentListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsReplenishmentList>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getWorkflowsReplenishmentListQueryKey(workspace,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof workflowsReplenishmentList>>> = ({ signal }) => workflowsReplenishmentList(workspace,params, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspace !== null && workspace !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof workflowsReplenishmentList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type WorkflowsReplenishmentListQueryResult = NonNullable<Awaited<ReturnType<typeof workflowsReplenishmentList>>>
+export type WorkflowsReplenishmentListQueryError = ErrorType<MessageBody | ValidationErrorBody>
+
+
+export function useWorkflowsReplenishmentList<TData = Awaited<ReturnType<typeof workflowsReplenishmentList>>, TError = ErrorType<MessageBody | ValidationErrorBody>>(
+ workspace: string,
+    params: undefined |  WorkflowsReplenishmentListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsReplenishmentList>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof workflowsReplenishmentList>>,
+          TError,
+          Awaited<ReturnType<typeof workflowsReplenishmentList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWorkflowsReplenishmentList<TData = Awaited<ReturnType<typeof workflowsReplenishmentList>>, TError = ErrorType<MessageBody | ValidationErrorBody>>(
+ workspace: string,
+    params?: WorkflowsReplenishmentListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsReplenishmentList>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof workflowsReplenishmentList>>,
+          TError,
+          Awaited<ReturnType<typeof workflowsReplenishmentList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWorkflowsReplenishmentList<TData = Awaited<ReturnType<typeof workflowsReplenishmentList>>, TError = ErrorType<MessageBody | ValidationErrorBody>>(
+ workspace: string,
+    params?: WorkflowsReplenishmentListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsReplenishmentList>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary List replenishment proposals
+ */
+
+export function useWorkflowsReplenishmentList<TData = Awaited<ReturnType<typeof workflowsReplenishmentList>>, TError = ErrorType<MessageBody | ValidationErrorBody>>(
+ workspace: string,
+    params?: WorkflowsReplenishmentListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsReplenishmentList>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getWorkflowsReplenishmentListQueryOptions(workspace,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * @summary Read Odoo reorder rules now
+ */
+export const workflowsReplenishmentScan = (
+    workspace: string,
+    scanRequest: BodyType<ScanRequest>,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<MessageBody>(
+      {url: `/workspace/${workspace}/workflows/replenishment/scan`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: scanRequest, signal
+    },
+      options);
+    }
+
+
+
+
+export const getWorkflowsReplenishmentScanMutationKey = () => ['workflowsReplenishmentScan'] as const;
+
+export const getWorkflowsReplenishmentScanMutationOptions = <TError = ErrorType<MessageBody | ValidationErrorBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof workflowsReplenishmentScan>>, TError,WorkflowsReplenishmentScanMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof workflowsReplenishmentScan>>, TError,WorkflowsReplenishmentScanMutationVariables, TContext> => {
+
+const mutationKey = getWorkflowsReplenishmentScanMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof workflowsReplenishmentScan>>, WorkflowsReplenishmentScanMutationVariables> = (props) => {
+          const {workspace,data} = props ?? {};
+
+          return  workflowsReplenishmentScan(workspace,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type WorkflowsReplenishmentScanMutationResult = NonNullable<Awaited<ReturnType<typeof workflowsReplenishmentScan>>>
+    export type WorkflowsReplenishmentScanMutationBody = BodyType<ScanRequest>
+    export type WorkflowsReplenishmentScanMutationError = ErrorType<MessageBody | ValidationErrorBody>
+    export type WorkflowsReplenishmentScanMutationVariables = {workspace: string;data: BodyType<ScanRequest>}
+
+    /**
+ * @summary Read Odoo reorder rules now
+ */
+export const useWorkflowsReplenishmentScan = <TError = ErrorType<MessageBody | ValidationErrorBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof workflowsReplenishmentScan>>, TError,WorkflowsReplenishmentScanMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof workflowsReplenishmentScan>>,
+        TError,
+        WorkflowsReplenishmentScanMutationVariables,
+        TContext
+      > => {
+      return useMutation(getWorkflowsReplenishmentScanMutationOptions(options), queryClient);
+    }
+    /**
+ * @summary Acknowledge NetSuite stock on order
+ */
+export const workflowsReplenishmentAcknowledge = (
+    workspace: string,
+    proposal: string,
+    acknowledgeRequest: BodyType<AcknowledgeRequest>,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeReplenishProposal>(
+      {url: `/workspace/${workspace}/workflows/replenishment/${proposal}/acknowledge`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: acknowledgeRequest, signal
+    },
+      options);
+    }
+
+
+
+
+export const getWorkflowsReplenishmentAcknowledgeMutationKey = () => ['workflowsReplenishmentAcknowledge'] as const;
+
+export const getWorkflowsReplenishmentAcknowledgeMutationOptions = <TError = ErrorType<MessageBody | ValidationErrorBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof workflowsReplenishmentAcknowledge>>, TError,WorkflowsReplenishmentAcknowledgeMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof workflowsReplenishmentAcknowledge>>, TError,WorkflowsReplenishmentAcknowledgeMutationVariables, TContext> => {
+
+const mutationKey = getWorkflowsReplenishmentAcknowledgeMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof workflowsReplenishmentAcknowledge>>, WorkflowsReplenishmentAcknowledgeMutationVariables> = (props) => {
+          const {workspace,proposal,data} = props ?? {};
+
+          return  workflowsReplenishmentAcknowledge(workspace,proposal,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type WorkflowsReplenishmentAcknowledgeMutationResult = NonNullable<Awaited<ReturnType<typeof workflowsReplenishmentAcknowledge>>>
+    export type WorkflowsReplenishmentAcknowledgeMutationBody = BodyType<AcknowledgeRequest>
+    export type WorkflowsReplenishmentAcknowledgeMutationError = ErrorType<MessageBody | ValidationErrorBody>
+    export type WorkflowsReplenishmentAcknowledgeMutationVariables = {workspace: string;proposal: string;data: BodyType<AcknowledgeRequest>}
+
+    /**
+ * @summary Acknowledge NetSuite stock on order
+ */
+export const useWorkflowsReplenishmentAcknowledge = <TError = ErrorType<MessageBody | ValidationErrorBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof workflowsReplenishmentAcknowledge>>, TError,WorkflowsReplenishmentAcknowledgeMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof workflowsReplenishmentAcknowledge>>,
+        TError,
+        WorkflowsReplenishmentAcknowledgeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getWorkflowsReplenishmentAcknowledgeMutationOptions(options), queryClient);
+    }
+    /**
+ * @summary Ask for approval of a proposal
+ */
+export const workflowsReplenishmentSubmit = (
+    workspace: string,
+    proposal: string,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeProposalSubmitted>(
+      {url: `/workspace/${workspace}/workflows/replenishment/${proposal}/submit`, method: 'POST', signal
+    },
+      options);
+    }
+
+
+
+
+export const getWorkflowsReplenishmentSubmitMutationKey = () => ['workflowsReplenishmentSubmit'] as const;
+
+export const getWorkflowsReplenishmentSubmitMutationOptions = <TError = ErrorType<MessageBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof workflowsReplenishmentSubmit>>, TError,WorkflowsReplenishmentSubmitMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof workflowsReplenishmentSubmit>>, TError,WorkflowsReplenishmentSubmitMutationVariables, TContext> => {
+
+const mutationKey = getWorkflowsReplenishmentSubmitMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof workflowsReplenishmentSubmit>>, WorkflowsReplenishmentSubmitMutationVariables> = (props) => {
+          const {workspace,proposal} = props ?? {};
+
+          return  workflowsReplenishmentSubmit(workspace,proposal,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type WorkflowsReplenishmentSubmitMutationResult = NonNullable<Awaited<ReturnType<typeof workflowsReplenishmentSubmit>>>
+
+    export type WorkflowsReplenishmentSubmitMutationError = ErrorType<MessageBody>
+    export type WorkflowsReplenishmentSubmitMutationVariables = {workspace: string;proposal: string}
+
+    /**
+ * @summary Ask for approval of a proposal
+ */
+export const useWorkflowsReplenishmentSubmit = <TError = ErrorType<MessageBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof workflowsReplenishmentSubmit>>, TError,WorkflowsReplenishmentSubmitMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof workflowsReplenishmentSubmit>>,
+        TError,
+        WorkflowsReplenishmentSubmitMutationVariables,
+        TContext
+      > => {
+      return useMutation(getWorkflowsReplenishmentSubmitMutationOptions(options), queryClient);
     }

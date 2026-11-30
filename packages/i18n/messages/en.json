@@ -238,7 +238,12 @@
       "decisionReturn": "Sent back",
       "noRight": "You can't decide this request.",
       "incidentOpen": "Open issue",
-      "incidentResolved": "Resolved"
+      "incidentResolved": "Resolved",
+      "location": "Location",
+      "estimate": "Estimated cost",
+      "replenishment": "Replenishment proposal: {name}",
+      "replenishmentUnnamed": "Replenishment proposal",
+      "replenishNote": "Odoo reorder rule: min {min}, max {max}, forecast {forecast}. The cost is an estimate; after approval Odoo drafts the request for quotation and the purchase approval follows as usual."
     },
     "execution": {
       "title": "NetSuite order",
@@ -271,6 +276,7 @@
     },
     "done": {
       "approved": "Approved. The NetSuite order is queued.",
+      "approvedReplenish": "Approved. Odoo will draft the request for quotation.",
       "rejected": "Rejected.",
       "returned": "Sent back.",
       "acted": "Saved."
@@ -581,6 +587,83 @@
       "notFound": "This item was not found.",
       "forbidden": "You do not have the right to do this.",
       "unknown": "Something went wrong. Try again."
+    }
+  },
+  "replenishment": {
+    "title": "Replenishment",
+    "intro": "Odoo reorder rules that need stock. Flow proposes Odoo's own quantity; after approval Odoo drafts the request for quotation. Nothing is ordered without approval.",
+    "verifiedNote": "Verified against the documented Odoo contract and one test system; not yet checked on your live system.",
+    "netsuiteNote": "NetSuite stock on order is read as a hint for all locations together; it is not checked live yet.",
+    "scanLabel": "Read Odoo",
+    "scan": "Check Odoo now",
+    "scanPair": "Check Odoo now (pair {pair})",
+    "noPair": "No active replenishment pair. Set one up under Settings, Integrations.",
+    "filter": "Filter by status",
+    "all": "All",
+    "loading": "Loading proposals",
+    "loadError": "Could not load proposals",
+    "retry": "Try again",
+    "listLabel": "Proposals",
+    "empty": "No proposals",
+    "emptyHint": "Manual Odoo reorder rules are checked every hour. Rules Odoo runs itself (automatic) are left to Odoo.",
+    "page": "Page {page} of {last}",
+    "previous": "Previous",
+    "next": "Next",
+    "unknownProduct": "Product",
+    "order": "Order {qty}{unit}",
+    "why": "Why this quantity",
+    "calc": {
+      "min": "Minimum",
+      "max": "Maximum",
+      "forecast": "Forecast",
+      "inProgress": "Open requests for quotation",
+      "qtyToOrder": "Odoo says to order"
+    },
+    "vendor": "Vendor",
+    "noVendor": "No vendor price",
+    "unitPrice": "Unit price",
+    "estimate": "Estimated cost",
+    "netsuiteOnOrder": "On order in NetSuite",
+    "notChecked": "Not checked",
+    "asOf": "As of {when}",
+    "estimateNote": "Estimate: Odoo picks the vendor and price when it drafts the request for quotation.",
+    "blockedTitle": "This proposal cannot be submitted yet",
+    "acknowledged": "On-order stock acknowledged: {reason}",
+    "ackLabel": "Why order although NetSuite shows stock on order?",
+    "acknowledge": "Acknowledge and continue",
+    "submit": "Ask for approval",
+    "waiting": "Waiting for approval",
+    "openApprovals": "Open approvals",
+    "rfqCreated": "Odoo request for quotation {rfq} created.",
+    "done": {
+      "submitted": "Sent for approval",
+      "acknowledged": "Acknowledged",
+      "scanQueued": "Check queued. Refresh in a minute."
+    },
+    "error": {
+      "changed": "This proposal changed. Reload and try again.",
+      "notFound": "This proposal no longer exists.",
+      "forbidden": "You may not do this.",
+      "unknown": "Something went wrong. Try again."
+    },
+    "status": {
+      "draft": "Ready",
+      "blocked": "Blocked",
+      "pending_approval": "Waiting for approval",
+      "approved": "Approved",
+      "rejected": "Declined",
+      "executing": "Ordering",
+      "done": "Ordered",
+      "superseded": "No longer needed",
+      "failed": "Failed",
+      "unknown": "Other"
+    },
+    "reason": {
+      "missing_supplier": "The product has no vendor price in Odoo.",
+      "rfq_linked_to_netsuite_po": "An Odoo request for quotation for this product already became a NetSuite purchase order. Cancel it in Odoo first.",
+      "netsuite_on_order_unacknowledged": "NetSuite shows stock on order for this product.",
+      "unmapped": "The product is not mapped to NetSuite.",
+      "unknown": "Other reason"
     }
   }
 }

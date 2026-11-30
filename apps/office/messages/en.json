@@ -86,6 +86,7 @@
     "purchaseApprovals": "Purchase approvals",
     "syncProblems": "Sync problems",
     "matching": "PO matching",
+    "replenishment": "Replenishment",
     "crossReports": "Odoo vs NetSuite",
     "integrations": "Integrations",
     "salesReturns": "Returns",

@@ -238,7 +238,12 @@
       "decisionReturn": "Teruggestuurd",
       "noRight": "Je kunt niet over dit verzoek beslissen.",
       "incidentOpen": "Open probleem",
-      "incidentResolved": "Opgelost"
+      "incidentResolved": "Opgelost",
+      "location": "Locatie",
+      "estimate": "Geschatte kosten",
+      "replenishment": "Aanvulvoorstel: {name}",
+      "replenishmentUnnamed": "Aanvulvoorstel",
+      "replenishNote": "Odoo-bestelregel: min {min}, max {max}, prognose {forecast}. De kosten zijn een schatting; na goedkeuring maakt Odoo de offerteaanvraag en volgt de inkoopgoedkeuring zoals gewoonlijk."
     },
     "execution": {
       "title": "NetSuite-order",
@@ -271,6 +276,7 @@
     },
     "done": {
       "approved": "Goedgekeurd. De NetSuite-order staat in de wachtrij.",
+      "approvedReplenish": "Goedgekeurd. Odoo maakt de offerteaanvraag.",
       "rejected": "Afgewezen.",
       "returned": "Teruggestuurd.",
       "acted": "Opgeslagen."
@@ -581,6 +587,83 @@
       "notFound": "Dit item is niet gevonden.",
       "forbidden": "U hebt geen recht om dit te doen.",
       "unknown": "Er ging iets mis. Probeer het opnieuw."
+    }
+  },
+  "replenishment": {
+    "title": "Aanvullen",
+    "intro": "Odoo-bestelregels die voorraad nodig hebben. Flow stelt de hoeveelheid van Odoo zelf voor; na goedkeuring maakt Odoo de offerteaanvraag. Zonder goedkeuring wordt niets besteld.",
+    "verifiedNote": "Gecontroleerd tegen het gedocumenteerde Odoo-contract en één testsysteem; nog niet op uw live systeem.",
+    "netsuiteNote": "Voorraad in bestelling in NetSuite wordt als hint voor alle locaties samen gelezen; nog niet live gecontroleerd.",
+    "scanLabel": "Odoo lezen",
+    "scan": "Odoo nu controleren",
+    "scanPair": "Odoo nu controleren (koppeling {pair})",
+    "noPair": "Geen actieve aanvulkoppeling. Stel er een in onder Instellingen, Integraties.",
+    "filter": "Filter op status",
+    "all": "Alle",
+    "loading": "Voorstellen laden",
+    "loadError": "Voorstellen konden niet worden geladen",
+    "retry": "Opnieuw proberen",
+    "listLabel": "Voorstellen",
+    "empty": "Geen voorstellen",
+    "emptyHint": "Handmatige Odoo-bestelregels worden elk uur gecontroleerd. Automatische regels laat Flow aan Odoo.",
+    "page": "Pagina {page} van {last}",
+    "previous": "Vorige",
+    "next": "Volgende",
+    "unknownProduct": "Product",
+    "order": "Bestel {qty}{unit}",
+    "why": "Waarom deze hoeveelheid",
+    "calc": {
+      "min": "Minimum",
+      "max": "Maximum",
+      "forecast": "Prognose",
+      "inProgress": "Open offerteaanvragen",
+      "qtyToOrder": "Odoo zegt te bestellen"
+    },
+    "vendor": "Leverancier",
+    "noVendor": "Geen leveranciersprijs",
+    "unitPrice": "Stukprijs",
+    "estimate": "Geschatte kosten",
+    "netsuiteOnOrder": "In bestelling in NetSuite",
+    "notChecked": "Niet gecontroleerd",
+    "asOf": "Stand {when}",
+    "estimateNote": "Schatting: Odoo kiest leverancier en prijs bij het maken van de offerteaanvraag.",
+    "blockedTitle": "Dit voorstel kan nog niet worden ingediend",
+    "acknowledged": "Voorraad in bestelling bevestigd: {reason}",
+    "ackLabel": "Waarom bestellen terwijl NetSuite voorraad in bestelling toont?",
+    "acknowledge": "Bevestigen en doorgaan",
+    "submit": "Goedkeuring vragen",
+    "waiting": "Wacht op goedkeuring",
+    "openApprovals": "Goedkeuringen openen",
+    "rfqCreated": "Odoo-offerteaanvraag {rfq} gemaakt.",
+    "done": {
+      "submitted": "Ter goedkeuring verstuurd",
+      "acknowledged": "Bevestigd",
+      "scanQueued": "Controle ingepland. Vernieuw over een minuut."
+    },
+    "error": {
+      "changed": "Dit voorstel is gewijzigd. Laad opnieuw en probeer het nog eens.",
+      "notFound": "Dit voorstel bestaat niet meer.",
+      "forbidden": "U mag dit niet doen.",
+      "unknown": "Er ging iets mis. Probeer het opnieuw."
+    },
+    "status": {
+      "draft": "Klaar",
+      "blocked": "Geblokkeerd",
+      "pending_approval": "Wacht op goedkeuring",
+      "approved": "Goedgekeurd",
+      "rejected": "Afgewezen",
+      "executing": "Wordt besteld",
+      "done": "Besteld",
+      "superseded": "Niet meer nodig",
+      "failed": "Mislukt",
+      "unknown": "Overig"
+    },
+    "reason": {
+      "missing_supplier": "Het product heeft geen leveranciersprijs in Odoo.",
+      "rfq_linked_to_netsuite_po": "Een Odoo-offerteaanvraag voor dit product is al een NetSuite-inkooporder geworden. Annuleer die eerst in Odoo.",
+      "netsuite_on_order_unacknowledged": "NetSuite toont voorraad in bestelling voor dit product.",
+      "unmapped": "Het product is niet aan NetSuite gekoppeld.",
+      "unknown": "Andere reden"
     }
   }
 }
