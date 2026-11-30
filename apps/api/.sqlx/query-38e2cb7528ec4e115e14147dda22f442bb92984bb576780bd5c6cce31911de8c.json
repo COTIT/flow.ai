@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT ($3 = 'shipped_not_invoiced') = (c.provider IN ('zoho_inventory', 'office'))\n                  AS \"fits!\"\n           FROM integration_pairs p\n           JOIN integration_connections c ON c.workspace_id = p.workspace_id\n                AND c.id = p.source_connection_id\n           WHERE p.workspace_id = $1 AND p.id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "fits!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "38e2cb7528ec4e115e14147dda22f442bb92984bb576780bd5c6cce31911de8c"
+}

@@ -514,6 +514,12 @@
       "notFound": "This report or connection was not found.",
       "forbidden": "You do not have access to these reports.",
       "unknown": "Something went wrong. Try again."
+    },
+    "office": {
+      "shippedTitle": "Sayla Office shipments not invoiced",
+      "shippedHint": "Lists posted Sayla Office shipments with an accounting date in these days that no invoice holds yet, one row per shipment.",
+      "amounts": "Amounts are each shipment's net in Sayla Office, after discounts and before tax.",
+      "notInvoiced": "No invoice holds this shipment yet."
     }
   },
   "matching": {

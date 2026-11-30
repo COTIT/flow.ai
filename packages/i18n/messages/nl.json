@@ -514,6 +514,12 @@
       "notFound": "Dit rapport of deze koppeling is niet gevonden.",
       "forbidden": "U heeft geen toegang tot deze rapporten.",
       "unknown": "Er ging iets mis. Probeer het opnieuw."
+    },
+    "office": {
+      "shippedTitle": "Sayla Office-zendingen niet gefactureerd",
+      "shippedHint": "Toont geboekte Sayla Office-zendingen met een boekdatum in deze dagen die nog op geen factuur staan, één regel per zending.",
+      "amounts": "Bedragen zijn het netto van elke zending in Sayla Office, na korting en vóór btw.",
+      "notInvoiced": "Deze zending staat nog op geen factuur."
     }
   },
   "matching": {

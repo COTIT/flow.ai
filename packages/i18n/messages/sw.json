@@ -514,6 +514,12 @@
       "notFound": "Ripoti hii au muunganisho huu haukupatikana.",
       "forbidden": "Huna ruhusa kwa ripoti hizi.",
       "unknown": "Kuna hitilafu. Jaribu tena."
+    },
+    "office": {
+      "shippedTitle": "Usafirishaji wa Sayla Office bila ankara",
+      "shippedHint": "Inaonyesha usafirishaji uliochapishwa wa Sayla Office wenye tarehe ya uhasibu katika siku hizi ambao bado haupo kwenye ankara yoyote, mstari mmoja kwa kila usafirishaji.",
+      "amounts": "Kiasi ni thamani halisi ya kila usafirishaji katika Sayla Office, baada ya punguzo na kabla ya kodi.",
+      "notInvoiced": "Usafirishaji huu bado haupo kwenye ankara yoyote."
     }
   },
   "matching": {
