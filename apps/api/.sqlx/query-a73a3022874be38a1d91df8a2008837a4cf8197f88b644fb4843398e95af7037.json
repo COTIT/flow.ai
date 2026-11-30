@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO review_case_decisions (workspace_id, case_id, decision, actor_kind, actor_user_id,\n             reason, snapshot_seen) VALUES ($1, $2, $3, 'user', $4, $5, $6)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Uuid",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a73a3022874be38a1d91df8a2008837a4cf8197f88b644fb4843398e95af7037"
+}

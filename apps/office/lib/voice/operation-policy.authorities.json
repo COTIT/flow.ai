@@ -12,8 +12,8 @@
   "apps/api/src/integrations/mappings/handlers.rs": "d6959d09d04a83185fd6ecac07187d902bd49df1384f9fd5eec3cc6d7f7b1fb5",
   "apps/api/src/integrations/mappings/service.rs": "28f7c051b561608efd2f2a809eeb66452276edcd943e54223d392166524a8b60",
   "apps/api/src/integrations/pairs/handlers.rs": "bcf5fe2140b6bd477d2719aa62b7b593a9d24285128ac7b83dc62b04809a3f3c",
-  "apps/api/src/integrations/pairs/service.rs": "3bde448a907f02ea2b7d86dc324fed9a80ce94de302fe6fc470f41bdd4fea8da",
-  "apps/api/src/jobs/kinds.rs": "066a19d680c11bbf8394dbcc8a975dca46d34af77743ac2c6bcd3a0bce10b032",
+  "apps/api/src/integrations/pairs/service.rs": "a80caad7e01bcf5d085341856b815378546274a5d0ec0e8a7b71c0f66b4d559c",
+  "apps/api/src/jobs/kinds.rs": "0b1cc0036d0e96bd09caedf0080c864b18f1299c771cdd2dba361e6b6d4ee96f",
   "apps/api/src/lib.rs": "e5ce32c1aeb5e059970451c8572e1bcb6158cd7fa1d8058f6d3b5a45cf7b94c7",
   "apps/api/src/main.rs": "6a77065573c3d9cb2c6a00298f512d204f6a04641aa8d18fc0763e7b48936654",
   "apps/api/src/modules/accounting/handlers.rs": "af6f3fb7d6d032382fb858e62c981923a82ce36777a1012902d3d4861d353793",
@@ -270,7 +270,7 @@
   "apps/api/src/modules/workspaces/handlers.rs": "9766a5f326a08ba1db481f15cfa6a6e00cdc8446f98761a5cdcac7fa5edf4297",
   "apps/api/src/modules/workspaces/service.rs": "6b8b6c901d71387f37a1c0eadbf237fd4d97b17953e48a512bbf36aaf74909f6",
   "apps/api/src/money.rs": "ec8929ded1c344ea115e88323e3d348017948219920c361d066deb656d5c3b1f",
-  "apps/api/src/openapi.rs": "38a259d97c53d5df75d4de256e9a287a182a8b442618828e075383d8cbc8e7f5",
+  "apps/api/src/openapi.rs": "4360d8353d69cba013bdcdc009b6318bfec0b5a9c978f476a1c8459f69359ac3",
   "apps/api/src/modules/payables/bills.rs": "8e025557502b5676d91175904eb1cd7342812d23e3b9d90c895a2ffb65ad3ada",
   "apps/api/src/modules/payables/costs.rs": "43207171cc45b5a0480e5aa1810be1a4c294c22122fcec6d8af3866380c9790c",
   "apps/api/src/modules/payables/handlers.rs": "9adc93c77d5a7f6d32f49fcf2574e559531391c9b71f66ab3f4dd22d8145b6c8",
@@ -290,5 +290,7 @@
   "apps/api/src/modules/accounting/close.rs": "bbcf0a46342f530bbf2d2a2492699304c2ed63a22a8abbad25eb6ce495e9b023",
   "apps/api/src/modules/accounting/opening.rs": "74d0cead6dc01508af44059f501130a04df24f0a94da46b723420fae47ba1c7a",
   "apps/api/src/modules/cross_reports/handlers.rs": "d7a43b51697a835f25c8082fe71e3081aa0e58bee2dc7954817404ad9bd52597",
-  "apps/api/src/modules/cross_reports/service.rs": "4b0c29d7fa7c38e1ff32634d1083bb65c987bd05688bc65372259117174d7685"
+  "apps/api/src/modules/cross_reports/service.rs": "4b0c29d7fa7c38e1ff32634d1083bb65c987bd05688bc65372259117174d7685",
+  "apps/api/src/modules/matching/handlers.rs": "668353fa3b15ceb4d38eca2240243b7eab2c11e95c49299e12d462c824fbbedf",
+  "apps/api/src/modules/matching/service.rs": "9e3381a4fb876e9f94510192763693c4eca75c4a85f9cab28329e8a797b3d600"
 }

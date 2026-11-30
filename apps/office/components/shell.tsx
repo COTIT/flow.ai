@@ -36,6 +36,7 @@ import {
   Banknote,
   Receipt,
   RefreshCw,
+  ListChecks,
   Scale,
   Undo2,
 } from "lucide-react"
@@ -160,9 +161,15 @@ const items: Item[] = [
   },
   {
     href: "/integrations/incidents",
-    match: "/integrations",
+    match: "/integrations/incidents",
     label: "nav.syncProblems",
     icon: RefreshCw,
+  },
+  {
+    href: "/integrations/matching",
+    match: "/integrations/matching",
+    label: "nav.matching",
+    icon: ListChecks,
   },
   {
     href: "/reports/cross",

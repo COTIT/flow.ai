@@ -1,0 +1,133 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT ml.po_line_ref, pl.raw->'product_id'->>1 AS product_label,\n                  pl.raw->'product_uom_id'->>1 AS uom_label, ml.control,\n                  ml.ordered_qty::text AS \"ordered_qty!\", ml.received_qty::text AS \"received_qty!\",\n                  ml.billed_qty::text AS \"billed_qty!\", ml.ordered_amount::text AS ordered_amount,\n                  ml.billed_amount::text AS billed_amount, ml.draft_billed, ml.result, ml.reasons,\n                  coalesce((SELECT jsonb_agg(jsonb_build_object('record_id', e.id, 'kind', e.kind,\n                                'ext_id', e.ext_id, 'label', coalesce(e.raw->>'name', e.raw->'product_id'->>1,\n                                    initcap(replace(e.kind, '_', ' ')) || ' ' || e.ext_id))\n                                ORDER BY e.kind, e.ext_id)\n                            FROM ext_records e WHERE e.workspace_id = $1 AND e.id = ANY (ml.record_ids)),\n                           '[]') AS \"sources!\"\n           FROM match_lines ml\n           JOIN match_runs mr ON mr.workspace_id = ml.workspace_id AND mr.id = ml.run_id\n           LEFT JOIN ext_records pl ON pl.workspace_id = $1 AND pl.read_run_id = mr.read_run_id\n                AND pl.kind = 'purchase_order_line'\n                AND ml.po_line_ref LIKE '%:purchase.order.line:' || pl.ext_id\n           WHERE ml.workspace_id = $1 AND ml.run_id = $2\n           ORDER BY ml.po_line_ref",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "po_line_ref",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "match_lines",
+            "name": "po_line_ref"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "product_label",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "uom_label",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "control",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "match_lines",
+            "name": "control"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "ordered_qty!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "received_qty!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "billed_qty!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "ordered_amount",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 8,
+        "name": "billed_amount",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 9,
+        "name": "draft_billed",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "match_lines",
+            "name": "draft_billed"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "result",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "match_lines",
+            "name": "result"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "reasons",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "match_lines",
+            "name": "reasons"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "sources!",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      null,
+      null,
+      false,
+      null,
+      null,
+      null,
+      null,
+      null,
+      false,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "1baf767b05f0bddaa339a81f3114b53b20281d062c6934858e10c4f52b7ac807"
+}

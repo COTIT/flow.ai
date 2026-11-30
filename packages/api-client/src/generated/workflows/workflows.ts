@@ -28,15 +28,18 @@ import type {
   EnvelopeExecutionResource,
   EnvelopeIncidentDetail,
   EnvelopeIncidentResource,
+  EnvelopeMatchDetail,
   IncidentResolveRequest,
   MessageBody,
   PaginatedExecutionResource,
   PaginatedIncidentResource,
+  PaginatedMatchSummary,
   ResolveRequest,
   RetryRequest,
   ValidationErrorBody,
   WorkflowsExecutionsListParams,
-  WorkflowsIncidentsListParams
+  WorkflowsIncidentsListParams,
+  WorkflowsMatchesListParams
 } from '../model';
 
 import { apiRequest } from '../../mutator';
@@ -738,4 +741,270 @@ export const useWorkflowsIncidentsVerify = <TError = ErrorType<MessageBody>,
         TContext
       > => {
       return useMutation(getWorkflowsIncidentsVerifyMutationOptions(options), queryClient);
+    }
+    /**
+ * Latest comparison per purchase order; read-only. A failed read shows `unverifiable`.
+ * @summary List PO, receipt and bill matches
+ */
+export const workflowsMatchesList = (
+    workspace: string,
+    params?: WorkflowsMatchesListParams,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<PaginatedMatchSummary>(
+      {url: `/workspace/${workspace}/workflows/matches`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+
+
+
+
+export const getWorkflowsMatchesListQueryKey = (workspace: string,
+    params?: WorkflowsMatchesListParams,) => {
+    return [
+    `/workspace/${workspace}/workflows/matches`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getWorkflowsMatchesListQueryOptions = <TData = Awaited<ReturnType<typeof workflowsMatchesList>>, TError = ErrorType<MessageBody | ValidationErrorBody>>(workspace: string,
+    params?: WorkflowsMatchesListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsMatchesList>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getWorkflowsMatchesListQueryKey(workspace,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof workflowsMatchesList>>> = ({ signal }) => workflowsMatchesList(workspace,params, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspace !== null && workspace !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof workflowsMatchesList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type WorkflowsMatchesListQueryResult = NonNullable<Awaited<ReturnType<typeof workflowsMatchesList>>>
+export type WorkflowsMatchesListQueryError = ErrorType<MessageBody | ValidationErrorBody>
+
+
+export function useWorkflowsMatchesList<TData = Awaited<ReturnType<typeof workflowsMatchesList>>, TError = ErrorType<MessageBody | ValidationErrorBody>>(
+ workspace: string,
+    params: undefined |  WorkflowsMatchesListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsMatchesList>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof workflowsMatchesList>>,
+          TError,
+          Awaited<ReturnType<typeof workflowsMatchesList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWorkflowsMatchesList<TData = Awaited<ReturnType<typeof workflowsMatchesList>>, TError = ErrorType<MessageBody | ValidationErrorBody>>(
+ workspace: string,
+    params?: WorkflowsMatchesListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsMatchesList>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof workflowsMatchesList>>,
+          TError,
+          Awaited<ReturnType<typeof workflowsMatchesList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWorkflowsMatchesList<TData = Awaited<ReturnType<typeof workflowsMatchesList>>, TError = ErrorType<MessageBody | ValidationErrorBody>>(
+ workspace: string,
+    params?: WorkflowsMatchesListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsMatchesList>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary List PO, receipt and bill matches
+ */
+
+export function useWorkflowsMatchesList<TData = Awaited<ReturnType<typeof workflowsMatchesList>>, TError = ErrorType<MessageBody | ValidationErrorBody>>(
+ workspace: string,
+    params?: WorkflowsMatchesListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsMatchesList>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getWorkflowsMatchesListQueryOptions(workspace,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * @summary Get one PO's match
+ */
+export const workflowsMatchesGet = (
+    workspace: string,
+    poRef: string,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeMatchDetail>(
+      {url: `/workspace/${workspace}/workflows/matches/${poRef}`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getWorkflowsMatchesGetQueryKey = (workspace: string,
+    poRef: string,) => {
+    return [
+    `/workspace/${workspace}/workflows/matches/${poRef}`
+    ] as const;
+    }
+
+
+export const getWorkflowsMatchesGetQueryOptions = <TData = Awaited<ReturnType<typeof workflowsMatchesGet>>, TError = ErrorType<MessageBody>>(workspace: string,
+    poRef: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsMatchesGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getWorkflowsMatchesGetQueryKey(workspace,poRef);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof workflowsMatchesGet>>> = ({ signal }) => workflowsMatchesGet(workspace,poRef, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspace !== null && workspace !== undefined && poRef !== null && poRef !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof workflowsMatchesGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type WorkflowsMatchesGetQueryResult = NonNullable<Awaited<ReturnType<typeof workflowsMatchesGet>>>
+export type WorkflowsMatchesGetQueryError = ErrorType<MessageBody>
+
+
+export function useWorkflowsMatchesGet<TData = Awaited<ReturnType<typeof workflowsMatchesGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    poRef: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsMatchesGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof workflowsMatchesGet>>,
+          TError,
+          Awaited<ReturnType<typeof workflowsMatchesGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWorkflowsMatchesGet<TData = Awaited<ReturnType<typeof workflowsMatchesGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    poRef: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsMatchesGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof workflowsMatchesGet>>,
+          TError,
+          Awaited<ReturnType<typeof workflowsMatchesGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWorkflowsMatchesGet<TData = Awaited<ReturnType<typeof workflowsMatchesGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    poRef: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsMatchesGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Get one PO's match
+ */
+
+export function useWorkflowsMatchesGet<TData = Awaited<ReturnType<typeof workflowsMatchesGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    poRef: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsMatchesGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getWorkflowsMatchesGetQueryOptions(workspace,poRef,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * @summary Read and compare a PO again
+ */
+export const workflowsMatchesRerun = (
+    workspace: string,
+    poRef: string,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<MessageBody>(
+      {url: `/workspace/${workspace}/workflows/matches/${poRef}/rerun`, method: 'POST', signal
+    },
+      options);
+    }
+
+
+
+
+export const getWorkflowsMatchesRerunMutationKey = () => ['workflowsMatchesRerun'] as const;
+
+export const getWorkflowsMatchesRerunMutationOptions = <TError = ErrorType<MessageBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof workflowsMatchesRerun>>, TError,WorkflowsMatchesRerunMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof workflowsMatchesRerun>>, TError,WorkflowsMatchesRerunMutationVariables, TContext> => {
+
+const mutationKey = getWorkflowsMatchesRerunMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof workflowsMatchesRerun>>, WorkflowsMatchesRerunMutationVariables> = (props) => {
+          const {workspace,poRef} = props ?? {};
+
+          return  workflowsMatchesRerun(workspace,poRef,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type WorkflowsMatchesRerunMutationResult = NonNullable<Awaited<ReturnType<typeof workflowsMatchesRerun>>>
+
+    export type WorkflowsMatchesRerunMutationError = ErrorType<MessageBody>
+    export type WorkflowsMatchesRerunMutationVariables = {workspace: string;poRef: string}
+
+    /**
+ * @summary Read and compare a PO again
+ */
+export const useWorkflowsMatchesRerun = <TError = ErrorType<MessageBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof workflowsMatchesRerun>>, TError,WorkflowsMatchesRerunMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof workflowsMatchesRerun>>,
+        TError,
+        WorkflowsMatchesRerunMutationVariables,
+        TContext
+      > => {
+      return useMutation(getWorkflowsMatchesRerunMutationOptions(options), queryClient);
     }

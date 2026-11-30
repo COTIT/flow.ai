@@ -17,7 +17,9 @@ import {
   integrationsConnectionsUpdate,
   integrationsPairsActivate,
   integrationsJoinRulesSave,
+  integrationsTolerancesUpdate,
   useIntegrationsJoinRulesGet,
+  useIntegrationsTolerancesGet,
   integrationsPairsCreate,
   integrationsPairsPause,
 } from "@verzo/api-client/endpoints/integrations"
@@ -233,6 +235,13 @@ export default function IntegrationsPage() {
                       pair={p.id}
                       manage={manage}
                       onDone={() => done.show(t("settings.templateSaved"))}
+                    />
+                  ) : null}
+                  {p.workflow_key === "wf02_match" ? (
+                    <Tolerances
+                      pair={p.id}
+                      manage={manage}
+                      onDone={() => done.show(t("settings.tolerancesSaved"))}
                     />
                   ) : null}
                   {p.paused_reason ? (
@@ -602,7 +611,7 @@ function ConnectionDialog({
   )
 }
 
-const WORKFLOWS = ["wf01_purchase", "wf05_report"] as const
+const WORKFLOWS = ["wf01_purchase", "wf05_report", "wf02_match"] as const
 
 /** Connect an Odoo connection to a NetSuite connection (WF-01 purchases or WF-05 reports). */
 function PairDialog({
@@ -781,3 +790,125 @@ function JoinRule({
 }
 
 const RULE = "so_external_id_template"
+
+type ToleranceRow = {
+  currency_ref: string
+  qty_pct: string
+  qty_abs: string
+  amount_pct: string
+  amount_abs_minor: number
+}
+
+/** WF-02 quantity tolerances per currency (full replace). No row = exact (D-24). */
+function Tolerances({
+  pair,
+  manage,
+  onDone,
+}: {
+  pair: string
+  manage: boolean
+  onDone: () => void
+}) {
+  const t = useTranslations("businessApprovals")
+  const ws = useSession((s) => s.workspaceId) ?? ""
+  const read = useIntegrationsTolerancesGet(ws, pair, {
+    query: { enabled: Boolean(ws) },
+  })
+  const write = useIntegrationWrite()
+  const errors = fieldErrors(write.error)
+  const saved = (read.data?.data ?? []) as ToleranceRow[]
+  const [draft, setDraft] = React.useState<ToleranceRow[] | null>(null)
+  const rows = draft ?? saved
+  if (read.isPending) return null
+  if (read.isError)
+    return <LoadError error={read.error} onRetry={() => void read.refetch()} />
+  const set = (
+    i: number,
+    k: "currency_ref" | "qty_pct" | "qty_abs",
+    v: string
+  ) => setDraft(rows.map((r, j) => (j === i ? { ...r, [k]: v } : r)))
+  return (
+    <form
+      className="flex flex-col gap-2"
+      aria-label={t("settings.tolerances")}
+      onSubmit={(e) => {
+        e.preventDefault()
+        write.mutate(
+          (w) => integrationsTolerancesUpdate(w, pair, { tolerances: rows }),
+          {
+            onSuccess: () => {
+              setDraft(null)
+              void read.refetch()
+              onDone()
+            },
+          }
+        )
+      }}
+    >
+      <p className="text-sm font-medium">{t("settings.tolerances")}</p>
+      {rows.length === 0 ? (
+        <p className="text-sm text-muted-foreground">
+          {t("settings.tolerancesNone")}
+        </p>
+      ) : null}
+      {rows.map((r, i) => (
+        <div key={i} className="grid grid-cols-3 gap-2">
+          {(
+            [
+              ["currency_ref", "settings.toleranceCurrency"],
+              ["qty_pct", "settings.toleranceQtyPct"],
+              ["qty_abs", "settings.toleranceQtyAbs"],
+            ] as const
+          ).map(([k, l]) => (
+            <Field
+              key={k}
+              id={`tol-${pair}-${i}-${k}`}
+              label={t(l)}
+              errors={errors[`tolerances.${i}.${k}`]}
+            >
+              <Input
+                id={`tol-${pair}-${i}-${k}`}
+                className="max-md:min-h-11"
+                value={r[k]}
+                inputMode={k === "currency_ref" ? "text" : "decimal"}
+                readOnly={!manage}
+                onChange={(e) => set(i, k, e.target.value)}
+              />
+            </Field>
+          ))}
+        </div>
+      ))}
+      {manage ? (
+        <div className="flex flex-wrap gap-2">
+          <Button
+            type="button"
+            variant="ghost"
+            className="max-md:min-h-11"
+            onClick={() =>
+              setDraft([
+                ...rows,
+                {
+                  currency_ref: "",
+                  qty_pct: "0",
+                  qty_abs: "0",
+                  amount_pct: "0",
+                  amount_abs_minor: 0,
+                },
+              ])
+            }
+          >
+            {t("settings.toleranceAdd")}
+          </Button>
+          <Button
+            type="submit"
+            variant="outline"
+            className="max-md:min-h-11"
+            disabled={write.isPending || draft === null}
+          >
+            {t("settings.save")}
+          </Button>
+        </div>
+      ) : null}
+    </form>
+  )
+}

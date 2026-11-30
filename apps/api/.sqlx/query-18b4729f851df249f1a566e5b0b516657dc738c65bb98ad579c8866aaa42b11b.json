@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO review_cases (workspace_id, workflow_key, pair_id, subject_ref, reason,\n               read_run_id, evidence)\n           SELECT $1, 'wf02_match', $2, ml.po_line_ref, r.reason, $4,\n                  jsonb_build_object('record_ids', to_jsonb(ml.record_ids), 'summary',\n                      CASE r.reason\n                          WHEN 'currency_mismatch'\n                              THEN 'A bill for this line is in another currency than the order.'\n                          ELSE format('Ordered %s, received %s, billed %s.',\n                              trim_scale(ml.ordered_qty), trim_scale(ml.received_qty),\n                              trim_scale(ml.billed_qty)) END)\n           FROM match_lines ml CROSS JOIN LATERAL unnest(ml.reasons) AS r (reason)\n           WHERE ml.workspace_id = $1 AND ml.run_id = $3 AND ml.result = 'mismatch'\n           ON CONFLICT (workspace_id, workflow_key, subject_ref, reason)\n               WHERE status IN ('open', 'awaiting_correction')\n           DO UPDATE SET read_run_id = EXCLUDED.read_run_id, evidence = EXCLUDED.evidence,\n                         updated_at = now()",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "18b4729f851df249f1a566e5b0b516657dc738c65bb98ad579c8866aaa42b11b"
+}

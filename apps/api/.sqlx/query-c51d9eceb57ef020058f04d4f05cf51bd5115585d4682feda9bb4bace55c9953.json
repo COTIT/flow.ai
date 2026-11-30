@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT source_connection_id FROM integration_pairs\n         WHERE workspace_id = $1 AND id = $2 AND workflow_key = 'wf02_match'",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "source_connection_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "integration_pairs",
+            "name": "source_connection_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "c51d9eceb57ef020058f04d4f05cf51bd5115585d4682feda9bb4bace55c9953"
+}

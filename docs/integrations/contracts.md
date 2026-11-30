@@ -1571,3 +1571,20 @@ WF-06 and WF-07 executions reuse the WF-01 kinds (§3.7). New: `expectation_met`
 | B1.2-F | WF-05 pair setup (parent decision) | `POST …/integrations/pairs` accepts `workflow_key: "wf05_report"` (same sides: Odoo source, NetSuite target). Activation of a report pair checks only that both connections are active; WF-01's Odoo approval controls do not apply | a report pair only reads; without a route the feature could only be set up with SQL |
 | B1.2-G | Join rule routes (parent decision) | `GET` and `POST …/integrations/pairs/{pair}/join-rules/{rule}` (`integrations_join_rules_get` view, `integrations_join_rules_save` manage), `rule` = `so_external_id_template`; POST inserts or replaces by `(pair, rule_key)`; `{template}` 1..200 chars containing `{source_id}`; 404 for another workspace's pair, a non-report pair or another rule. Both `internal` in the Verzo policy | K9 has no PUT (R-2), so the upsert is a POST |
 | B1.2-H | Review limits (rust + security review) | a run covers at most 366 days, years 2000..2100; a run for the same pair, template and dates while one is queued or running answers with that run (no second job); at most 10 saved definitions per member; one-by-one NetSuite record reads stop at 5,000 per run (`partial`, `page_limit`); deliveries without a sale order are left out; a sale order's amount counts on its first delivery only (backorders); NetSuite ids must be `[0-9A-Za-z_-]` | bounded load on the customer's systems; no false exceptions or double totals |
+
+### 11.18 Resolved by B2.1 (2026-11-21, parent approved)
+
+| # | item | choice | reason |
+|---|---|---|---|
+| B2.1-Q1 | Control policy read | `product.product` `search_read` fields `["purchase_method"]`; UNVERIFIED (template delegation is in no facts pack), added to L11 | `purchase_method` lives on `product.template` (R2-O2); no pack names the path from a PO line's `product_id` |
+| B2.1-Q2 | X1 `NewRecord` | gains `item_ref`, `uom_ref`, `qty` (columns already in §11.2); WF-05 passes `None` | WF-02 stores line product, unit and quantity |
+| B2.1-Q3 | WF-02 pair setup | `POST …/integrations/pairs` accepts `workflow_key: "wf02_match"`; config `triad_owner` (`odoo` default, `netsuite`); activation checks only that both connections are active; the scan skips `netsuite` pairs until L7 + L10 | same reason as B1.2-F |
+| B2.1-Q4 | Tolerance rule | within when the difference ≤ `greatest(qty_abs, |base| × qty_pct / 100)`, computed in SQL | plan gives fields, not the rule |
+| B2.1-Q5 | `price_variance`, `stale_snapshot` | not emitted in B2.1; amounts are stored and shown; amount tolerances stored, unused | plan gives no price formula; R3 UNVERIFIED #2 |
+| B2.1-Q6 | Change scan | `purchase.order` `state = 'purchase'` and `write_date > cursor`; UNVERIFIED whether a receipt or bill bumps the PO `write_date`, added to L11; `…/rerun` covers a miss | O1 is the documented polling field |
+| B2.1-Q7 | Decide when Odoo cannot be read | 409 `snapshot_stale` (also when the PO is gone) | conservative; no new code |
+| B2.1-Q8 | Permanent read failure (403 AccessError etc.) | `match_runs` `failed` + `error_class`, no lines, no case; list and detail show `worst_result = unverifiable` | `match_lines` needs a reason for `unverifiable`; no reason fits a permission error |
+| B2.1-A | Quantities compared | Odoo's own `product_qty`, `qty_received`, `qty_invoiced` (all in the line UoM, R2-O2); bill lines are read for currency, draft flag, amounts and citations only | no UoM conversion (§3.2) |
+| B2.1-B | Inputs hash | sha256 in SQL over the read run's records and the pair's tolerances | a tolerance change is a new input |
+| B2.1-C | Fake Odoo for WF-02 | own test-only `workflows/wf02_match/fake_odoo.rs` (WF-01's fake untouched) | keeps WF-01's fake stable |
+| B2.1-D | Office nav | Sync problems matches `/integrations/incidents` only; PO matching gets `/integrations/matching` | both live under `/integrations` |

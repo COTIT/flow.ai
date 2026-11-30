@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- WF-02 PO, receipt and bill matching + X3 review cases, B2.1 (migration `20261130120000_wf02_match`, `docs/api/matching.md`):
+  - `review_cases` (one open case per subject and reason) and append-only `review_case_decisions`; `match_tolerances`, `match_runs` (inputs hash), `match_lines`; `workflow_key` += `wf02_match` on the four tables;
+  - jobs `wf02_match_scan` (hourly, per pair) and `wf02_match_po`: Odoo triad read (`search_read` only) into the X1 snapshot, every line compared in one SQL statement with tolerances in `numeric`; cases open, verify and supersede themselves;
+  - routes `workflows_matches_list`, `workflows_matches_get`, `workflows_matches_rerun`, `review_cases_list`, `review_cases_decide` (409 `snapshot_stale` / `review_case_already_decided`), `integrations_tolerances_get`, `integrations_tolerances_update`; pairs accept `wf02_match` with config `triad_owner`;
+  - X1 `NewRecord` gains `item_ref`, `uom_ref`, `qty`; Office `/integrations/matching`. NetSuite triad stays stubbed until L7 + L10.
+
 - Full local API validation reuses immutable route definitions, generated OpenAPI data and response validators, and optimizes SQLx’s SCRAM authentication loop in development builds. Deployment helper tests run alongside the API gate.
 
 - Run `node scripts/test-endpoint.mjs <feature>[::<test_name>]` from the API directory to rebuild and run focused endpoint tests.

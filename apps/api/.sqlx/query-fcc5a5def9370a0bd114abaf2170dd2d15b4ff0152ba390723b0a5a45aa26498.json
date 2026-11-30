@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM match_tolerances WHERE workspace_id = $1 AND pair_id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "fcc5a5def9370a0bd114abaf2170dd2d15b4ff0152ba390723b0a5a45aa26498"
+}
