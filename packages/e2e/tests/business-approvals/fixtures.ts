@@ -319,6 +319,8 @@ export function approvalsApi(
     ["e6", structuredClone(e6)],
   ])
   api
+    // WF-07: Flow's approvals page also lists workflow steps waiting on a person.
+    .on("GET", "/workspace/:ws/workflows/runs", () => list([]))
     .on("GET", "/workspace/:ws/approvals/requests", ({ query }) =>
       list(
         [...byId.values()]

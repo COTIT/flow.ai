@@ -37,6 +37,7 @@ import {
   Receipt,
   RefreshCw,
   ListChecks,
+  Workflow,
   Scale,
   Undo2,
 } from "lucide-react"
@@ -170,6 +171,12 @@ const items: Item[] = [
     match: "/integrations/matching",
     label: "nav.matching",
     icon: ListChecks,
+  },
+  {
+    href: "/integrations/workflows",
+    match: "/integrations/workflows",
+    label: "nav.workflows",
+    icon: Workflow,
   },
   {
     href: "/reports/cross",

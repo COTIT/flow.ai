@@ -1485,5 +1485,40 @@
   },
   "integrations_tolerances_update": {
     "officeOnlyBecause": "PO, receipt and bill matching is reviewed and decided on the Office PO matching screen, where the person sees the source records; WF-02 routes are not assistant tools."
+  },
+  "workflows_definitions_list": {
+    "officeOnlyBecause": "Workflows are drafted with Verzo but checked, published, tested, resumed and cancelled by a person on the Office workflows screen; WF-07 admin routes are not assistant tools."
+  },
+  "workflows_definitions_get": {
+    "officeOnlyBecause": "Workflows are drafted with Verzo but checked, published, tested, resumed and cancelled by a person on the Office workflows screen; WF-07 admin routes are not assistant tools."
+  },
+  "workflows_definitions_test": {
+    "officeOnlyBecause": "Workflows are drafted with Verzo but checked, published, tested, resumed and cancelled by a person on the Office workflows screen; WF-07 admin routes are not assistant tools."
+  },
+  "workflows_definitions_publish": {
+    "officeOnlyBecause": "Workflows are drafted with Verzo but checked, published, tested, resumed and cancelled by a person on the Office workflows screen; WF-07 admin routes are not assistant tools."
+  },
+  "workflows_definitions_retire": {
+    "officeOnlyBecause": "Workflows are drafted with Verzo but checked, published, tested, resumed and cancelled by a person on the Office workflows screen; WF-07 admin routes are not assistant tools."
+  },
+  "workflows_runs_list": {
+    "ask": {
+      "en": ["which workflow runs are waiting"],
+      "nl": ["welke workflow runs wachten"],
+      "sw": ["mitiririko ipi inasubiri"]
+    }
+  },
+  "workflows_runs_get": {
+    "ask": {
+      "en": ["show the steps of this workflow run"],
+      "nl": ["toon de stappen van deze workflow run"],
+      "sw": ["onyesha hatua za mtiririko huu"]
+    }
+  },
+  "workflows_runs_resume": {
+    "officeOnlyBecause": "Workflows are drafted with Verzo but checked, published, tested, resumed and cancelled by a person on the Office workflows screen; WF-07 admin routes are not assistant tools."
+  },
+  "workflows_runs_cancel": {
+    "officeOnlyBecause": "Workflows are drafted with Verzo but checked, published, tested, resumed and cancelled by a person on the Office workflows screen; WF-07 admin routes are not assistant tools."
   }
 }
