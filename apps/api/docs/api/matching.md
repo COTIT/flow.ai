@@ -25,8 +25,11 @@ UNVERIFIED until L11: `purchase_method` read through `product.product`; whether 
 | GET `…/workflows/matches/{po_ref}` | `integration.view` | percent-encoded `odoo:<connection>:purchase.order:<id>`; lines with sources; `payment_state` is Odoo's own value |
 | POST `…/workflows/matches/{po_ref}/rerun` | `integration.view` | 202 `{"message":"ok"}`; 404 for a PO never matched in this workspace |
 | GET `…/review-cases?workflow_key=&status=&page=&page_size=` | `integration.view` | 422 unknown key or status |
+| GET `…/review-cases/{case}` | `integration.view` | one case; 404 for an unknown, malformed or foreign id |
 | POST `…/review-cases/{case}/decide` | `integration.reconcile` | body `{"decision":"accept"\|"request_correction","reason","snapshot_seen"}` + `Idempotency-Key`; 409 `snapshot_stale` (newer check, PO changed in Odoo, or Odoo unreadable), 409 `review_case_already_decided`, 422 fields |
 | GET `…/integrations/pairs/{pair}/tolerances` | `integration.view` | per currency |
 | POST `…/integrations/pairs/{pair}/tolerances` | `integration.manage` | full replace `{"tolerances":[{"currency_ref","qty_pct","qty_abs","amount_pct","amount_abs_minor"}]}`; numbers as strings, zero or more; one per currency |
 
 Every route answers 404 for another workspace's PO, case or pair.
+
+A case carries `title`: what it is about in words, from SQL at read time. WF-02: the PO's `name` and the line's product from the snapshot the case cites (`P00042 · Honey 500g`); WF-04: the scope label and the mapped item (`Main WH · Honey`). Null when the snapshot has neither.

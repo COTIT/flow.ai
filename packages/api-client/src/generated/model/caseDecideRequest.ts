@@ -13,12 +13,13 @@ export interface CaseDecideRequest {
      */
   decision?: string | null;
   /**
+     * Why, in the person's own words.
      * @maxLength 2000
      * @nullable
      */
   reason?: string | null;
   /**
-     * The `read_run_id` shown to the person.
+     * The case's `read_run_id` exactly as listed: the check the person saw.
      * @nullable
      */
   snapshot_seen?: string | null;

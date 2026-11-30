@@ -8,15 +8,12 @@ import { chromium } from "@playwright/test"
 const root = join(import.meta.dirname, "../../..")
 const read = (p) => readFileSync(join(root, p), "utf8").replace(/^<\?xml[^>]*\?>/, "")
 
-const bars = read("apps/office/app/icon.svg")
+const mark = read("docs/design/sayla/assets/symbol-dark.svg")
 const apps = {
-  // Gold bars on navy.
-  office: { background: "#0a183a", logo: bars },
-  // Navy bars on gold, so the two apps differ at a glance on the phone.
-  till: {
-    background: "#efc977",
-    logo: bars.replace(/fill:url\(#linear-gradient(-\d)?\)/g, "fill:#0a183a"),
-  },
+  // Sayla mark in mint on the deck's dark panel.
+  office: { background: "#192827", logo: mark },
+  // Dark mark on mint, so the two apps differ at a glance on the phone.
+  till: { background: "#8fd3c1", logo: mark.replace('fill="#8fd3c1"', 'fill="#192827"') },
   // The Ruaha drop only: its first three paths (x 0-171), centred in a 256 square; the
   // wordmark paths are dropped. On the field app's cream.
   field: {
@@ -40,7 +37,10 @@ const icons = [
 
 const browser = await chromium.launch()
 const page = await browser.newPage()
+// Field is RUAHA's own app: `node make-app-icons.mjs office till` re-renders only those.
+const only = process.argv.slice(2)
 for (const [app, { background, logo }] of Object.entries(apps)) {
+  if (only.length && !only.includes(app)) continue
   const out = join(root, "apps", app, "public/icons")
   mkdirSync(out, { recursive: true })
   for (const [file, size, share] of icons) {

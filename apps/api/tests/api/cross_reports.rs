@@ -460,7 +460,7 @@ async fn wf05_saved_alert_scheduled_reports(pool: PgPool) {
             .lock()
             .unwrap()
             .iter()
-            .filter(|m| m.subject.starts_with("Verzo report"))
+            .filter(|m| m.subject.starts_with("Sayla report"))
             .cloned()
             .collect::<Vec<_>>()
     };

@@ -44,6 +44,7 @@
     "./business-approvals": "./src/business-approvals.ts",
     "./cross-reports": "./src/cross-reports.ts",
     "./matching": "./src/matching.ts",
-    "./stock-checks": "./src/stock-checks.ts"
+    "./stock-checks": "./src/stock-checks.ts",
+    "./replenishment": "./src/replenishment.ts"
   }
 }

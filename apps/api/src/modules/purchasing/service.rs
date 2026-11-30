@@ -329,6 +329,23 @@ fn header(input: &OrderInput) -> Header<'_> {
     }
 }
 
+/// A numbered draft on the caller's transaction (HTTP create and the purchasing port).
+pub(super) async fn create_in(
+    conn: &mut PgConnection,
+    ws: Uuid,
+    input: &OrderInput,
+    by: Uuid,
+) -> Result<Uuid, AppError> {
+    gate::shared(&mut *conn, &[ws]).await?;
+    let lines = prepare(&mut *conn, ws, input).await?;
+    let number = numbering::next(&mut *conn, ws, Series::PurchaseOrder, 1).await?;
+    let id = repo::insert_order(&mut *conn, ws, number, &header(input), by).await?;
+    repo::replace_lines(&mut *conn, ws, id, &lines)
+        .await
+        .map_err(too_large)?;
+    Ok(id)
+}
+
 /// POST /purchase-orders: a numbered draft.
 pub async fn create(
     state: &AppState,
@@ -341,14 +358,7 @@ pub async fn create(
     if let Some(a) = idempotency::command_replay(&mut tx, ws, OP, access.user_id, &cmd).await? {
         return Ok(a);
     }
-    gate::shared(&mut tx, &[ws]).await?;
-    let input = &cmd.input.payload;
-    let lines = prepare(&mut tx, ws, input).await?;
-    let number = numbering::next(&mut tx, ws, Series::PurchaseOrder, 1).await?;
-    let id = repo::insert_order(&mut tx, ws, number, &header(input), access.user_id).await?;
-    repo::replace_lines(&mut tx, ws, id, &lines)
-        .await
-        .map_err(too_large)?;
+    let id = create_in(&mut tx, ws, &cmd.input.payload, access.user_id).await?;
     let answer = created(&get(&mut tx, ws, id).await?);
     idempotency::command_finish(&mut tx, ws, OP, &cmd, &answer, &[id]).await?;
     tx.commit().await?;

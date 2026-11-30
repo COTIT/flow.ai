@@ -59,11 +59,11 @@ export async function Journey() {
             <svg className="scene" viewBox="0 0 800 480" aria-hidden="true">
               <defs>
                 <linearGradient id="bg" x1="0" x2="1">
-                  <stop offset="0" stopColor="#956e46" />
-                  <stop offset=".3" stopColor="#f9dd8c" />
-                  <stop offset=".62" stopColor="#c3944b" />
-                  <stop offset=".84" stopColor="#efc977" />
-                  <stop offset="1" stopColor="#956e46" />
+                  <stop offset="0" stopColor="#35776b" />
+                  <stop offset=".3" stopColor="#8fd3c1" />
+                  <stop offset=".62" stopColor="#614a94" />
+                  <stop offset=".84" stopColor="#c3b5ec" />
+                  <stop offset="1" stopColor="#35776b" />
                 </linearGradient>
               </defs>
               <rect

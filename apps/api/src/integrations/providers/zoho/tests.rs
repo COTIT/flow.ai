@@ -184,7 +184,7 @@ async fn zoho_429_codes_44_45_1070_are_transient() {
         ),
         (
             Some(45),
-            "Zoho's daily API limit for this organization is used up. Verzo tries again tomorrow.",
+            "Zoho's daily API limit for this organization is used up. Sayla tries again tomorrow.",
         ),
         (Some(1070), "Zoho is busy. It will be tried again."),
         (None, "Zoho is busy. It will be tried again."),

@@ -23,6 +23,7 @@ use crate::{
 
 const LABEL_TAKEN: &str = "The label has already been taken.";
 const ZOHO_SECRET: &str = "The secret must be JSON with client_secret and refresh_token.";
+const OFFICE_TAKEN: &str = "This workspace already has its Sayla Office connection.";
 
 /// Path id → uuid; malformed is 404.
 pub fn parse(id: &str) -> Result<Uuid, AppError> {
@@ -152,9 +153,14 @@ pub async fn create(
     let mut tx = state.db.begin().await?;
     let id = repo::insert(&mut *tx, ws, &provider, &label, &config, expires, user)
         .await
-        .map_err(|e| {
-            AppError::unique(e, "integration_connections_label_key", "label", LABEL_TAKEN)
-        })?;
+        .map_err(
+            |e| match e.as_database_error().and_then(|d| d.constraint()) {
+                Some("integration_connections_office_one") => {
+                    AppError::field("provider", OFFICE_TAKEN)
+                }
+                _ => AppError::unique(e, "integration_connections_label_key", "label", LABEL_TAKEN),
+            },
+        )?;
     seal(state, &mut tx, ws, id, user, &input.secrets).await?;
     tx.commit().await?;
     Ok(id)

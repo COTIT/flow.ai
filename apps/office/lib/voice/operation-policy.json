@@ -25109,8 +25109,8 @@
   "workflows_incidents_list": {
     "method": "GET",
     "path": "/workspace/{workspace}/workflows/incidents",
-    "disposition": "internal",
-    "reason": "WF-01 approvals, workflow and integration route: native Office use only; not an assistant tool.",
+    "disposition": "execute",
+    "reason": "WF-03 sync problem read for Flow voice: what failed to arrive, why in plain words and what was checked; read-only",
     "authorization": {
       "schemes": [
         "bearer"
@@ -25127,7 +25127,7 @@
       "anyOf": [],
       "roleAnyOf": [],
       "predicates": [
-        "Internal: WF-01 routes are not assistant tools; native Office use only"
+        "Read-only on this workspace's own check results; backend rechecks integration.view and the workspace"
       ],
       "authority": [
         "apps/api/src/workflows/handlers.rs#incidents",
@@ -25146,8 +25146,8 @@
   "workflows_incidents_get": {
     "method": "GET",
     "path": "/workspace/{workspace}/workflows/incidents/{incident}",
-    "disposition": "internal",
-    "reason": "WF-03 recovery route: native Office use only; not an assistant tool.",
+    "disposition": "execute",
+    "reason": "WF-03 sync problem read for Flow voice: what failed to arrive, why in plain words and what was checked; read-only",
     "authorization": {
       "schemes": [
         "bearer"
@@ -25164,7 +25164,7 @@
       "anyOf": [],
       "roleAnyOf": [],
       "predicates": [
-        "Internal: WF-03 routes are not assistant tools; native Office use only"
+        "Read-only on this workspace's own check results; backend rechecks integration.view and the workspace"
       ],
       "authority": [
         "apps/api/src/workflows/handlers.rs#get_incident",
@@ -25183,8 +25183,8 @@
   "workflows_incidents_verify": {
     "method": "POST",
     "path": "/workspace/{workspace}/workflows/incidents/{incident}/verify",
-    "disposition": "internal",
-    "reason": "WF-03 recovery route: native Office use only; not an assistant tool.",
+    "disposition": "execute",
+    "reason": "WF-03 sync problem: checks now whether the record arrived in the other system (read-back only, no write); may close the incident as reconciled on proof, so a review card first",
     "authorization": {
       "schemes": [
         "bearer"
@@ -25201,14 +25201,16 @@
       "anyOf": [],
       "roleAnyOf": [],
       "predicates": [
-        "Internal: WF-03 routes are not assistant tools; native Office use only"
+        "integration.reconcile; 409 already resolved; 422 when nothing can be verified"
       ],
       "authority": [
         "apps/api/src/workflows/handlers.rs#verify_incident",
         "apps/api/src/workflows/service.rs"
       ]
     },
-    "effects": [],
+    "effects": [
+      "record"
+    ],
     "risk": "write",
     "handoff": null,
     "reconciliation": [],
@@ -25220,8 +25222,8 @@
   "workflows_incidents_resolve": {
     "method": "POST",
     "path": "/workspace/{workspace}/workflows/incidents/{incident}/resolve",
-    "disposition": "internal",
-    "reason": "WF-01 approvals, workflow and integration route: native Office use only; not an assistant tool.",
+    "disposition": "execute",
+    "reason": "WF-03 sync problem: closes a sync problem with the person's note; same route, permission and four-eyes rule as the Office screen; a review card first",
     "authorization": {
       "schemes": [
         "bearer"
@@ -25238,21 +25240,26 @@
       "anyOf": [],
       "roleAnyOf": [],
       "predicates": [
-        "Internal: WF-01 routes are not assistant tools; native Office use only"
+        "integration.reconcile; four-eyes: the requester of the linked approval request gets 403 four_eyes_required; reconciled needs a verified read-back"
       ],
       "authority": [
         "apps/api/src/workflows/handlers.rs#resolve_incident",
         "apps/api/src/workflows/service.rs"
       ]
     },
-    "effects": [],
+    "effects": [
+      "record"
+    ],
     "risk": "high",
     "handoff": null,
     "reconciliation": [],
     "retry": {
       "mode": "reconcile_only"
     },
-    "confirmationFields": []
+    "confirmationFields": [
+      "note",
+      "resolution_kind"
+    ]
   },
   "accounting_opening_corrections_create": {
     "method": "POST",
@@ -25932,8 +25939,8 @@
   "workflows_matches_list": {
     "method": "GET",
     "path": "/workspace/{workspace}/workflows/matches",
-    "disposition": "internal",
-    "reason": "WF-02 PO, receipt and bill matching route: native Office use only; not an assistant tool.",
+    "disposition": "execute",
+    "reason": "WF-02 PO, receipt and bill matching read for Flow voice: the latest check per PO with lines and cited records; read-only, no Odoo call",
     "authorization": {
       "schemes": [
         "bearer"
@@ -25950,7 +25957,7 @@
       "anyOf": [],
       "roleAnyOf": [],
       "predicates": [
-        "Internal: WF-02 routes are not assistant tools; native Office use only"
+        "Read-only on this workspace's own check results; backend rechecks integration.view and the workspace"
       ],
       "authority": [
         "apps/api/src/modules/matching/handlers.rs#list",
@@ -25969,8 +25976,8 @@
   "workflows_matches_get": {
     "method": "GET",
     "path": "/workspace/{workspace}/workflows/matches/{po_ref}",
-    "disposition": "internal",
-    "reason": "WF-02 PO, receipt and bill matching route: native Office use only; not an assistant tool.",
+    "disposition": "execute",
+    "reason": "WF-02 PO, receipt and bill matching read for Flow voice: the latest check per PO with lines and cited records; read-only, no Odoo call",
     "authorization": {
       "schemes": [
         "bearer"
@@ -25987,7 +25994,7 @@
       "anyOf": [],
       "roleAnyOf": [],
       "predicates": [
-        "Internal: WF-02 routes are not assistant tools; native Office use only"
+        "Read-only on this workspace's own check results; backend rechecks integration.view and the workspace"
       ],
       "authority": [
         "apps/api/src/modules/matching/handlers.rs#get",
@@ -26006,8 +26013,8 @@
   "workflows_matches_rerun": {
     "method": "POST",
     "path": "/workspace/{workspace}/workflows/matches/{po_ref}/rerun",
-    "disposition": "internal",
-    "reason": "WF-02 PO, receipt and bill matching route: native Office use only; not an assistant tool.",
+    "disposition": "execute",
+    "reason": "WF-02 PO, receipt and bill matching: queues a fresh read of one PO from Odoo (search_read only); nothing is written to Odoo or NetSuite; answers 202",
     "authorization": {
       "schemes": [
         "bearer"
@@ -26024,7 +26031,7 @@
       "anyOf": [],
       "roleAnyOf": [],
       "predicates": [
-        "Internal: WF-02 routes are not assistant tools; native Office use only"
+        "Queues a read job only; backend rechecks integration.view and 404s a PO never matched in this workspace"
       ],
       "authority": [
         "apps/api/src/modules/matching/handlers.rs#rerun",
@@ -26032,7 +26039,7 @@
       ]
     },
     "effects": [],
-    "risk": "write",
+    "risk": "read",
     "handoff": null,
     "reconciliation": [],
     "retry": {
@@ -26043,8 +26050,8 @@
   "review_cases_list": {
     "method": "GET",
     "path": "/workspace/{workspace}/review-cases",
-    "disposition": "internal",
-    "reason": "WF-02 PO, receipt and bill matching route: native Office use only; not an assistant tool.",
+    "disposition": "execute",
+    "reason": "WF-02/WF-04 review cases for Flow voice: what a person must look at; read-only",
     "authorization": {
       "schemes": [
         "bearer"
@@ -26061,7 +26068,7 @@
       "anyOf": [],
       "roleAnyOf": [],
       "predicates": [
-        "Internal: WF-02 routes are not assistant tools; native Office use only"
+        "Read-only on this workspace's own check results; backend rechecks integration.view and the workspace"
       ],
       "authority": [
         "apps/api/src/modules/matching/handlers.rs#cases",
@@ -26077,11 +26084,48 @@
     },
     "confirmationFields": []
   },
+  "review_cases_get": {
+    "method": "GET",
+    "path": "/workspace/{workspace}/review-cases/{case}",
+    "disposition": "execute",
+    "reason": "WF-02/WF-04 review case read for Flow voice and the review card's name; read-only",
+    "authorization": {
+      "schemes": [
+        "bearer"
+      ],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": [
+        "integration.view"
+      ],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [
+        "Read-only on this workspace's own check results; backend rechecks integration.view and the workspace"
+      ],
+      "authority": [
+        "apps/api/src/modules/matching/handlers.rs#case_one",
+        "apps/api/src/modules/matching/service.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
   "review_cases_decide": {
     "method": "POST",
     "path": "/workspace/{workspace}/review-cases/{case}/decide",
-    "disposition": "internal",
-    "reason": "WF-02 PO, receipt and bill matching route: native Office use only; not an assistant tool.",
+    "disposition": "execute",
+    "reason": "WF-02/WF-04 decision: accept the difference or ask for a correction with the person's reason; same route, permission and stale-snapshot check as the Office screen; a review card first",
     "authorization": {
       "schemes": [
         "bearer"
@@ -26098,11 +26142,164 @@
       "anyOf": [],
       "roleAnyOf": [],
       "predicates": [
-        "Internal: WF-02 routes are not assistant tools; native Office use only"
+        "integration.reconcile; 409 snapshot_stale when the source changed after the check the person saw; 409 when already decided"
       ],
       "authority": [
         "apps/api/src/modules/matching/handlers.rs#decide",
         "apps/api/src/modules/matching/service.rs"
+      ]
+    },
+    "effects": [
+      "record"
+    ],
+    "risk": "high",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": [
+      "decision",
+      "reason"
+    ]
+  },
+  "workflows_replenishment_list": {
+    "method": "GET",
+    "path": "/workspace/{workspace}/workflows/replenishment",
+    "disposition": "internal",
+    "reason": "WF-06 replenishment route: native Office use only; not an assistant tool.",
+    "authorization": {
+      "schemes": [
+        "bearer"
+      ],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": [
+        "integration.view"
+      ],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [
+        "Internal: WF-06 routes are not assistant tools; native Office use only"
+      ],
+      "authority": [
+        "apps/api/src/modules/replenishment/handlers.rs#list",
+        "apps/api/src/modules/replenishment/service.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "workflows_replenishment_scan": {
+    "method": "POST",
+    "path": "/workspace/{workspace}/workflows/replenishment/scan",
+    "disposition": "internal",
+    "reason": "WF-06 replenishment route: native Office use only; not an assistant tool.",
+    "authorization": {
+      "schemes": [
+        "bearer"
+      ],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": [
+        "integration.approve"
+      ],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [
+        "Internal: WF-06 routes are not assistant tools; native Office use only"
+      ],
+      "authority": [
+        "apps/api/src/modules/replenishment/handlers.rs#scan",
+        "apps/api/src/modules/replenishment/service.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "write",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "workflows_replenishment_submit": {
+    "method": "POST",
+    "path": "/workspace/{workspace}/workflows/replenishment/{proposal}/submit",
+    "disposition": "internal",
+    "reason": "WF-06 replenishment route: native Office use only; not an assistant tool.",
+    "authorization": {
+      "schemes": [
+        "bearer"
+      ],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": [
+        "integration.approve"
+      ],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [
+        "Internal: WF-06 routes are not assistant tools; native Office use only"
+      ],
+      "authority": [
+        "apps/api/src/modules/replenishment/handlers.rs#submit",
+        "apps/api/src/modules/replenishment/service.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "high",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "workflows_replenishment_acknowledge": {
+    "method": "POST",
+    "path": "/workspace/{workspace}/workflows/replenishment/{proposal}/acknowledge",
+    "disposition": "internal",
+    "reason": "WF-06 replenishment route: native Office use only; not an assistant tool.",
+    "authorization": {
+      "schemes": [
+        "bearer"
+      ],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": [
+        "integration.approve"
+      ],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [
+        "Internal: WF-06 routes are not assistant tools; native Office use only"
+      ],
+      "authority": [
+        "apps/api/src/modules/replenishment/handlers.rs#acknowledge",
+        "apps/api/src/modules/replenishment/service.rs"
       ]
     },
     "effects": [],
@@ -26265,8 +26462,8 @@
   "workflows_stock_checks_create": {
     "method": "POST",
     "path": "/workspace/{workspace}/workflows/stock-checks",
-    "disposition": "internal",
-    "reason": "WF-04 cross-system stock check route: native Office use only; not an assistant tool.",
+    "disposition": "execute",
+    "reason": "WF-04 Odoo/NetSuite stock check: starts a check now (GET/search_read only on both systems, no adjustment); a running check of the pair answers with its id; answers 202",
     "authorization": {
       "schemes": [
         "bearer"
@@ -26283,7 +26480,7 @@
       "anyOf": [],
       "roleAnyOf": [],
       "predicates": [
-        "Internal: WF-04 routes are not assistant tools; native Office use only"
+        "Queues a read job only; backend rechecks integration.view and the pair's workspace"
       ],
       "authority": [
         "apps/api/src/modules/stock_checks/handlers.rs#create",
@@ -26291,7 +26488,7 @@
       ]
     },
     "effects": [],
-    "risk": "write",
+    "risk": "read",
     "handoff": null,
     "reconciliation": [],
     "retry": {
@@ -26302,8 +26499,8 @@
   "workflows_stock_checks_list": {
     "method": "GET",
     "path": "/workspace/{workspace}/workflows/stock-checks",
-    "disposition": "internal",
-    "reason": "WF-04 cross-system stock check route: native Office use only; not an assistant tool.",
+    "disposition": "execute",
+    "reason": "WF-04 Odoo/NetSuite stock check read for Flow voice: on-hand quantities on both sides as the API wrote them; read-only",
     "authorization": {
       "schemes": [
         "bearer"
@@ -26320,7 +26517,7 @@
       "anyOf": [],
       "roleAnyOf": [],
       "predicates": [
-        "Internal: WF-04 routes are not assistant tools; native Office use only"
+        "Read-only on this workspace's own check results; backend rechecks integration.view and the workspace"
       ],
       "authority": [
         "apps/api/src/modules/stock_checks/handlers.rs#list",
@@ -26339,8 +26536,8 @@
   "workflows_stock_checks_get": {
     "method": "GET",
     "path": "/workspace/{workspace}/workflows/stock-checks/{stock_check}",
-    "disposition": "internal",
-    "reason": "WF-04 cross-system stock check route: native Office use only; not an assistant tool.",
+    "disposition": "execute",
+    "reason": "WF-04 Odoo/NetSuite stock check read for Flow voice: on-hand quantities on both sides as the API wrote them; read-only",
     "authorization": {
       "schemes": [
         "bearer"
@@ -26357,7 +26554,7 @@
       "anyOf": [],
       "roleAnyOf": [],
       "predicates": [
-        "Internal: WF-04 routes are not assistant tools; native Office use only"
+        "Read-only on this workspace's own check results; backend rechecks integration.view and the workspace"
       ],
       "authority": [
         "apps/api/src/modules/stock_checks/handlers.rs#get",

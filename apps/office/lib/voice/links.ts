@@ -16,7 +16,8 @@ export function recordLinks(
   action: { write: boolean; path: string },
   data: unknown
 ): RecordLink[] {
-  const run = reportRun(action.path, data)
+  const run =
+    reportRun(action.path, data) ?? integrationScreen(action.path, data)
   if (run) return [run]
   if (!action.write) return []
   const [, , , resource, pathId] = action.path.split(/[/?]/)
@@ -40,4 +41,33 @@ function reportRun(path: string, data: unknown): RecordLink | undefined {
   const id = pathId ?? body?.report_run_id
   if (typeof id !== "string" || !UUID.test(id)) return
   return { label: null, href: `/reports/cross/runs/${id.toLowerCase()}` }
+}
+
+const CASE_SCREENS: Record<string, string> = {
+  wf02_match: "/integrations/matching",
+  wf04_stock: "/integrations/stock",
+}
+
+/** One integration check, case or sync problem as its Office screen (lists show their own rows). */
+function integrationScreen(
+  path: string,
+  data: unknown
+): RecordLink | undefined {
+  const [, , , a, b, c] = path.split(/[/?]/)
+  const body = (
+    data as { data?: { workflow_key?: unknown; stock_check_id?: unknown } }
+  )?.data
+  let href: string | undefined
+  if (a === "review-cases" && b) href = CASE_SCREENS[String(body?.workflow_key)]
+  else if (a === "workflows" && b === "incidents" && c)
+    href = "/integrations/incidents"
+  else if (a === "workflows" && b === "matches" && c)
+    href = "/integrations/matching"
+  else if (
+    a === "workflows" &&
+    b === "stock-checks" &&
+    (c || body?.stock_check_id)
+  )
+    href = "/integrations/stock"
+  return href ? { label: null, href } : undefined
 }

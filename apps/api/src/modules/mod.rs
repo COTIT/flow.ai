@@ -68,6 +68,7 @@ pub mod provider_observations;
 pub mod purchase_units;
 pub mod purchasing;
 pub mod relations;
+pub mod replenishment;
 pub mod sales_groups;
 pub mod sales_returns;
 pub mod scheduled_reports;

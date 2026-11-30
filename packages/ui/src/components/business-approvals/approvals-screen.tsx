@@ -152,7 +152,12 @@ export function ApprovalsScreen({
             <Notice
               variant="success"
               live={false}
-              title={t(`done.${s.done}`)}
+              title={t(
+                s.done === "approved" &&
+                  request?.workflow_key === "wf06_replenish"
+                  ? "done.approvedReplenish"
+                  : `done.${s.done}`
+              )}
             />
           ) : null}
         </div>

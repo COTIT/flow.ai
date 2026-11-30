@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE replenish_proposals SET status = 'rejected', updated_at = now()\n         WHERE workspace_id = $1 AND approval_request_id = $2 AND status = 'pending_approval'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a550bd85a125f4875e5f6b7a11e47742c8307641adc4ccee82266c8b163b7acc"
+}

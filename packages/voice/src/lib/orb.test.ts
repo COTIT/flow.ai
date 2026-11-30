@@ -120,12 +120,12 @@ describe("orbFrame (SVG)", () => {
     expect(error.rimC).toBe("rgb(253,162,155)")
   })
 
-  it("uses the pearl body and deeper gold in the light theme", () => {
+  it("uses the pearl body and deck green in the light theme", () => {
     const dark = orbFrame(createOrb("idle"), "dark")
     const light = orbFrame(createOrb("idle"), "light")
     expect(light.body0).toBe("#ffffff")
-    expect(light.strands[0]!.c).toBe("rgb(184,134,43)")
-    expect(dark.strands[0]!.c).toBe("rgb(239,201,119)")
+    expect(light.strands[0]!.c).toBe("rgb(53,119,107)")
+    expect(dark.strands[0]!.c).toBe("rgb(143,211,193)")
   })
 
   it("orbits sparks only while thinking", () => {

@@ -164,6 +164,7 @@
     "relations_delete",
     "relations_update",
     "reports_cross_definitions_create",
+    "review_cases_decide",
     "sales_groups_create",
     "sales_groups_delete",
     "sales_groups_update",
@@ -236,6 +237,8 @@
     "webhooks_create",
     "webhooks_delete",
     "webhooks_update",
+    "workflows_incidents_resolve",
+    "workflows_incidents_verify",
     "workspaces_update"
   ]
 }

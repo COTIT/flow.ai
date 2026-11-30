@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id, workspace_id, execution_id, source_ref, target_kind, target_external_id,\n                due_at, status, checks, last_checked_at\n         FROM exchange_expectations\n         WHERE workspace_id = $1\n           AND (execution_id = $2 OR incident_id = $3)\n         ORDER BY id DESC LIMIT 1",
+  "query": "SELECT id, workspace_id, workflow_key, execution_id, source_ref, target_kind,\n                target_external_id, due_at, status, checks, last_checked_at\n         FROM exchange_expectations\n         WHERE status IN ('pending', 'late') AND due_at <= now() AND checks < 10\n         ORDER BY due_at LIMIT $1",
   "describe": {
     "columns": [
       {
@@ -27,6 +27,17 @@
       },
       {
         "ordinal": 2,
+        "name": "workflow_key",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "exchange_expectations",
+            "name": "workflow_key"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
         "name": "execution_id",
         "type_info": "Uuid",
         "origin": {
@@ -37,7 +48,7 @@
         }
       },
       {
-        "ordinal": 3,
+        "ordinal": 4,
         "name": "source_ref",
         "type_info": "Text",
         "origin": {
@@ -48,7 +59,7 @@
         }
       },
       {
-        "ordinal": 4,
+        "ordinal": 5,
         "name": "target_kind",
         "type_info": "Text",
         "origin": {
@@ -59,7 +70,7 @@
         }
       },
       {
-        "ordinal": 5,
+        "ordinal": 6,
         "name": "target_external_id",
         "type_info": "Text",
         "origin": {
@@ -70,7 +81,7 @@
         }
       },
       {
-        "ordinal": 6,
+        "ordinal": 7,
         "name": "due_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -81,7 +92,7 @@
         }
       },
       {
-        "ordinal": 7,
+        "ordinal": 8,
         "name": "status",
         "type_info": "Text",
         "origin": {
@@ -92,7 +103,7 @@
         }
       },
       {
-        "ordinal": 8,
+        "ordinal": 9,
         "name": "checks",
         "type_info": "Int2",
         "origin": {
@@ -103,7 +114,7 @@
         }
       },
       {
-        "ordinal": 9,
+        "ordinal": 10,
         "name": "last_checked_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -116,12 +127,11 @@
     ],
     "parameters": {
       "Left": [
-        "Uuid",
-        "Uuid",
-        "Uuid"
+        "Int8"
       ]
     },
     "nullable": [
+      false,
       false,
       false,
       true,
@@ -134,5 +144,5 @@
       true
     ]
   },
-  "hash": "b370ad5259b5dcb950ca2cc89255f3f9d18377aa6e17452f0df9d52205331885"
+  "hash": "5324013058e5db16f2b655d061f677fcc6a54b12377e5b3828689a8ab42bb676"
 }

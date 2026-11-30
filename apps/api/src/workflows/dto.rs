@@ -221,6 +221,9 @@ pub struct IncidentResource {
     pub verified_at: Option<DateTime<Utc>>,
     /// `reconciled` or `manual_closed` once resolved.
     pub resolution_kind: Option<String>,
+    /// What the incident is about in words: the order's name or the connection's label.
+    #[schema(required = true)]
+    pub title: Option<String>,
 }
 
 /// Expectation behind an incident (contracts §11.7).

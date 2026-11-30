@@ -95,7 +95,6 @@ export default function ReportsPage({
       <ListCard
         filters={
           <form
-            key={`${from}|${to}`}
             className="flex flex-wrap items-end gap-3 max-md:w-full max-md:flex-col max-md:items-stretch"
             onSubmit={(e) => {
               e.preventDefault()
@@ -127,15 +126,33 @@ export default function ReportsPage({
             </Field>
             {kind === "balance-sheet" ? (
               <Field id="rp-asof" label={t("accounting.reports.asOf")}>
-                <Input type="date" name="as_of" required defaultValue={asOf} />
+                <Input
+                  key={asOf}
+                  type="date"
+                  name="as_of"
+                  required
+                  defaultValue={asOf}
+                />
               </Field>
             ) : (
               <>
                 <Field id="rp-from" label={t("accounting.reports.from")}>
-                  <Input type="date" name="from" required defaultValue={from} />
+                  <Input
+                    key={from}
+                    type="date"
+                    name="from"
+                    required
+                    defaultValue={from}
+                  />
                 </Field>
                 <Field id="rp-to" label={t("accounting.reports.to")}>
-                  <Input type="date" name="to" required defaultValue={to} />
+                  <Input
+                    key={to}
+                    type="date"
+                    name="to"
+                    required
+                    defaultValue={to}
+                  />
                 </Field>
               </>
             )}

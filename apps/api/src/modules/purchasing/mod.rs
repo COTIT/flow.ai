@@ -3,6 +3,7 @@
 
 pub mod dto;
 pub mod handlers;
+pub mod port;
 pub mod receipts;
 pub mod repo;
 pub mod routes;

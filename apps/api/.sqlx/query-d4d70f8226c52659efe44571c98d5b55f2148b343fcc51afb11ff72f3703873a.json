@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE replenish_proposals\n         SET on_order_acknowledged_by = $3,\n             blocked_reasons = array_remove(blocked_reasons, 'netsuite_on_order_unacknowledged'),\n             status = CASE WHEN cardinality(array_remove(blocked_reasons,\n                          'netsuite_on_order_unacknowledged')) > 0 THEN 'blocked' ELSE 'draft' END,\n             rationale = rationale || jsonb_build_object('acknowledged',\n                 jsonb_build_object('reason', $4::text, 'by', $3::uuid, 'at', now())),\n             updated_at = now()\n         WHERE workspace_id = $1 AND id = $2 AND status = 'blocked'\n           AND 'netsuite_on_order_unacknowledged' = ANY(blocked_reasons)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d4d70f8226c52659efe44571c98d5b55f2148b343fcc51afb11ff72f3703873a"
+}

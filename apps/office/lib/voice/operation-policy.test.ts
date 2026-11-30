@@ -112,6 +112,63 @@ describe("reviewed operation coverage", () => {
     ).toBe("internal")
   })
 
+  it("wf02_04_flow_voice_tools: integration checks are read tools, decisions are high-risk review cards", () => {
+    const tool = (id: string) => tools.find((t) => t.id === id)
+    const reads: Record<string, string[]> = {
+      workflows_matches_list: ["integration.view"],
+      workflows_matches_get: ["integration.view"],
+      workflows_matches_rerun: ["integration.view"],
+      review_cases_list: ["integration.view"],
+      review_cases_get: ["integration.view"],
+      workflows_incidents_list: ["integration.view"],
+      workflows_incidents_get: ["integration.view"],
+      workflows_stock_checks_create: ["integration.view"],
+      workflows_stock_checks_list: ["integration.view"],
+      workflows_stock_checks_get: ["integration.view"],
+    }
+    for (const [id, allOf] of Object.entries(reads)) {
+      expect(tool(id)?.write, id).toBe(false)
+      expect(tool(id)?.risk, id).toBe("read")
+      expect(tool(id)?.authorization.allOf, id).toEqual(allOf)
+      expect(isToolAllowed(tool(id)!, ["order.list"]), id).toBe(false)
+    }
+    // Rerun and run-now only read Odoo and NetSuite; the retry key makes a repeat harmless.
+    for (const id of [
+      "workflows_matches_rerun",
+      "workflows_stock_checks_create",
+    ])
+      expect(tool(id)?.retry.mode, id).toBe("reconcile_only")
+    const writes: Record<string, { risk: string; confirm: string[] }> = {
+      review_cases_decide: { risk: "high", confirm: ["decision", "reason"] },
+      workflows_incidents_verify: { risk: "write", confirm: [] },
+      workflows_incidents_resolve: {
+        risk: "high",
+        confirm: ["note", "resolution_kind"],
+      },
+    }
+    for (const [id, { risk, confirm }] of Object.entries(writes)) {
+      expect(tool(id)?.write, id).toBe(true)
+      expect(tool(id)?.risk, id).toBe(risk)
+      expect(tool(id)?.effects, id).toEqual(["record"])
+      expect(tool(id)?.confirmationFields, id).toEqual(confirm)
+      expect(tool(id)?.authorization.allOf, id).toEqual([
+        "integration.reconcile",
+      ])
+      expect(tool(id)?.idempotent, id).toBe(true)
+      expect(isToolAllowed(tool(id)!, ["integration.view"]), id).toBe(false)
+    }
+    // Setup stays on the Office screens.
+    for (const id of [
+      "integrations_tolerances_get",
+      "integrations_tolerances_update",
+      "integrations_stock_scopes_get",
+      "integrations_stock_scopes_update",
+      "workflows_executions_resolve",
+      "workflows_executions_retry",
+    ])
+      expect(tool(id), id).toBeUndefined()
+  })
+
   it("reviews attention marks like design edits; priorities and daily sales are reads", () => {
     const tool = (id: string) => tools.find((t) => t.id === id)
     for (const id of ["attention_marks_set", "attention_marks_delete"]) {
@@ -506,14 +563,14 @@ describe("reviewed operation coverage", () => {
       )
     )
     expect(operationManifest.map((op) => op.id).sort()).toEqual(ids.sort())
-    expect(operationManifest).toHaveLength(777)
-    expect(tools).toHaveLength(456)
+    expect(operationManifest).toHaveLength(782)
+    expect(tools).toHaveLength(469)
     expect(
       operationManifest.filter((op) => op.disposition === "secure_ui")
     ).toHaveLength(15)
     expect(
       operationManifest.filter((op) => op.disposition === "internal")
-    ).toHaveLength(251)
+    ).toHaveLength(243)
     expect(new Set(operationManifest.map((op) => op.id)).size).toBe(ids.length)
     expect(
       operationManifest.every((op) => op.authorization.authority.length > 0)
@@ -611,9 +668,24 @@ describe("reviewed operation coverage", () => {
   })
 
   it("keeps every other ERP route internal: writes, reviews, imports, write-form lookups and privileged Till", () => {
-    const rest = erp().filter((op) => !(op.id in erpReads))
-    expect(erp()).toHaveLength(208)
-    expect(rest).toHaveLength(171)
+    // WF-02/03/04 voice tools: covered by wf02_04_flow_voice_tools.
+    const flowVoice = new Set([
+      "workflows_matches_list",
+      "workflows_matches_get",
+      "workflows_matches_rerun",
+      "workflows_incidents_list",
+      "workflows_incidents_get",
+      "workflows_incidents_verify",
+      "workflows_incidents_resolve",
+      "workflows_stock_checks_create",
+      "workflows_stock_checks_list",
+      "workflows_stock_checks_get",
+    ])
+    const rest = erp().filter(
+      (op) => !(op.id in erpReads) && !flowVoice.has(op.id)
+    )
+    expect(erp()).toHaveLength(212)
+    expect(rest).toHaveLength(165)
     for (const op of rest) {
       expect(op.disposition, op.id).toBe("internal")
       expect(
@@ -622,7 +694,10 @@ describe("reviewed operation coverage", () => {
       ).toBe(false)
     }
     // Every ERP write or native review stays out until an assistant capture binds the native fingerprint.
-    for (const op of erp().filter((op) => op.method !== "GET"))
+    // WF-02/03 decisions bind their own check instead (snapshot_seen; four-eyes, verified read-back).
+    for (const op of erp().filter(
+      (op) => op.method !== "GET" && !flowVoice.has(op.id)
+    ))
       expect(op.disposition, op.id).toBe("internal")
   })
 

@@ -1609,6 +1609,24 @@ WF-06 and WF-07 executions reuse the WF-01 kinds (§3.7). New: `expectation_met`
 | B2.2-E | Run now | a `running` check of the pair answers with its id; the pair job finishes the oldest `running` check | one live job per dedupe key (§11.5) |
 | B2.2-F | Office | `/integrations/stock` (location pairs, latest check, result filter, cases); `?pair=` picks the pair; mappings link shown for `wf04_stock` pairs; freshness/threshold set through the pair config (no form) | plan UI scope |
 
+
+### 11.20 Resolved by B3 (2026-11-30, parent approved)
+
+| # | item | choice | reason |
+|---|---|---|---|
+| B3-Q1 (R-38) | Permanent Odoo rejection | proposal status `failed` (terminal, outside `replenish_proposals_one_open`); execution `failed`, expectation `failed`, incident category `data` | otherwise the one-open index blocks the orderpoint for ever |
+| B3-Q2 (changes B1.1-B for WF-06) | Expectation target | the pair's **source** connection (Odoo) for `wf06_replenish` incidents; the WF-03 sweep makes no provider call for WF-06 (reconcile owns the Odoo reads) and only turns the row `late` | WF-06 writes to Odoo, not NetSuite |
+| B3-Q3 | After reject/return | `approvals …/resubmit` refused for `wf06_replenish` (409 `approval_not_resubmittable`); the scan proposes again only when `qty_to_order` differs from the rejected one | a declined proposal would otherwise come back every hour |
+| B3-Q4 | Pre-check change | orderpoint gone, now `auto`, other `qty_to_order` (SQL compare) or a new WF-01-linked RFQ → execution `cancelled` + proposal `superseded`; after a call may have left (`remote_attempts > 0`) → reconciliation instead | the next scan proposes from fresh data |
+| B3-Q5 | NetSuite hint | item-level `quantityOnOrder` (all locations, R2-N5 body field) of the product's `product` mapping on the pair; read failure or unmapped item → "not checked", not blocking; at most 500 item reads per scan (`partial`, `page_limit`) | per-location needs WF-04's location mapping and `expandSubResources` (L9) |
+| B3-Q6 | Estimate vendor | orderpoint `supplier_id` (read as a `product.supplierinfo` id, UNVERIFIED) else valid price for the product or its template with `min_qty ≤ qty`, ordered `min_qty DESC, price, id`; labelled estimate | Odoo's `_select_seller` order is not in the facts pack |
+| B3-Q7 | Human close | `close_no_po` on a WF-06 execution → proposal `superseded`; `link_existing` is WF-01 only | frees the orderpoint for the next scan |
+| B3-Q8 | Approvals UI | the shared approvals screen (Office + Flow) lists every workflow key and shows a replenishment card for `wf06_replenish` | plan §7.4 |
+| B3-A | Write and verify | body `{"ids":[<orderpoint id>]}` (L12 observed); an error reply with an `odoo.exceptions.*` name = rejected (JSON-2 [DOC] transaction discarded); any other failure = ambiguous; verify = a new or grown `draft` RFQ line for the product in a read after the call vs the read before it (SQL), `before_run` kept in the `write_intent` event | `action_replenish` takes no external id; the orderpoint may vanish after the call (L12 observation 4) |
+| B3-B | Labels and acknowledgement | `rationale.labels` (`product`, `location`, `supplier`, `uom`), `rationale.netsuite_on_order`, `rationale.acknowledged` (`reason`, `by`, `at`); DTO adds `acknowledged_reason` | no columns for display names; the acknowledge body's reason needs a home |
+| B3-C | Approval request snapshot | `{"v":1,"proposal":{id, orderpoint_ref, product, location, supplier, uom, qty, unit_price, currency_ref, est_cost, rationale}}` with decimal strings | K25: the approvals card never parses a float |
+| B3-D | Approval policies | `approvals/dto.rs WORKFLOW_KEYS` unchanged (no `wf06_replenish` policy) | D-64: no threshold policy |
+
 ---
 
 ## 12. Zoho Inventory frozen names (ZW0, 2026-11-30)
@@ -1709,3 +1727,57 @@ None in ZW1. ZW3/ZW4 reuse `wf02_match_scan`, `wf02_match_po`, `wf05_report_run`
 | Row label | `<salesorder_number> · <line name>` |
 | Saved alert | amount lines say "Zoho open quantity × rate, before discounts and tax" |
 | Fake mode | the job fails the run with `data` ("Reports need a live Zoho Inventory connection.") |
+
+## 15. Sayla Office native provider frozen names (N-CW0, 2026-11-30)
+
+Plan: [PLAN-OFFICE-NATIVE.md](PLAN-OFFICE-NATIVE.md) (approved 2026-11-30, D-N1..D-N8 defaults). The deck's "CONTROL" is this repo's Office module. The legacy PHP CONTROL 360 names drafted here earlier were never built (WIP `347bac7a8`, reverted in `0025f7492`). Each wave adds only its own rows.
+
+### 15.1 Provider (N1)
+
+| Item | Frozen value |
+|---|---|
+| Provider key | `office` (`integration_connections.provider`, `connections::dto::PROVIDERS`) |
+| Config | `{}`; any key → 422 `config.<key>` "The config.<key> field is not allowed." |
+| Secret | none: `secret_name("office") = ""`; any secret → 422 `secrets.<name>` "The selected secret is invalid." |
+| Host-bound key | none |
+| One per workspace | partial unique index `integration_connections_office_one (workspace_id) WHERE provider = 'office'`; a second create → 422 `provider` "This workspace already has its Sayla Office connection." |
+| Transport | in-process: no HTTP, same Postgres, calls `modules::<m>::port` only |
+
+### 15.2 Migrations
+
+| Wave | File | Change |
+|---|---|---|
+| N1 | `20261201200000_office_provider.{up,down}.sql` | `integration_connections_provider_check` += `'office'`; index `integration_connections_office_one`. Down drops the index and restores the CHECK (fails while Office rows exist) |
+| N2 | `20261201210000_purchase_external_ref.{up,down}.sql` | `purchase_orders.external_ref text NULL CHECK (char_length BETWEEN 1 AND 100)`; unique index `purchase_orders_external_ref (workspace_id, external_ref) WHERE external_ref IS NOT NULL`; `integration_poll_cursors.cursor_id` bigint → text (`USING cursor_id::text`, default `'0'`; D-N7). Down fails while a cursor holds a uuid |
+
+### 15.3 Capability keys
+
+`OFFICE_CAPABILITIES` (N1) = `[PURCHASE_REQUEST_LIST, PURCHASE_ORDER_FIND, PURCHASE_ORDER_CREATE]`; `keys_of("office")` returns it explicitly. Probe: each key runs its port read with `LIMIT 0` in the workspace (proves tables and port reachable); always passes unless the database errors. Later waves append `purchase_match.read`, `stock_on_hand.read`, `sales_order.list`, `dispatch.read`, `dispatch.prepare`.
+
+### 15.4 Ports (Rust)
+
+- Path `modules/<m>/port.rs`; plain types only (`ws: Uuid`, `&mut PgConnection`, `Actor`), no axum, no `Command`, no `WorkspaceAccess`.
+- `pub struct Actor { pub user_id: Uuid, pub execution_id: Option<Uuid> }` in `modules/permissions/port.rs`, with `pub async fn require(conn, ws, actor, permission) -> Result<(), PortError>`: inside the caller's transaction, the user must be an active member of `ws` whose grants allow `permission` (`Granted::allows`). Refusal → `PortError::Forbidden`.
+- `PortError { NotFound, Forbidden, Invalid(BTreeMap<field, Vec<message>>), Conflict(String), Db }`.
+- Rule (test `ports_only_workflows_never_touch_repo_or_service`): code under `src/workflows/**` and `src/integrations/providers/office/**` never names `modules::<m>::repo` or `modules::<m>::service`.
+- N1/N2 `purchasing::port`: `find_by_external_ref(conn, ws, ext) -> Option<PoView>`; `get(conn, ws, id) -> Option<PoView>`; `create_draft_in(conn, ws, &Actor, NewDraft) -> Result<Uuid, PortError>` (requires `purchaseorder.create`; validates like `POST /purchase-orders`; `external_ref` unique → `Conflict`); `list_drafts_changed(conn, ws, after: &Cursor, limit)`; `read_requests(conn, ws, ids)`.
+
+### 15.5 WF-01 with Office (N2)
+
+| Item | Frozen value |
+|---|---|
+| Sink | `SinkClient::Office(office::wf01::Sink)`; actor = the approval's `decided_by` (`SinkClient::acting_as`) with `purchaseorder.create`, re-checked inside the create transaction. No actor → `Rejected` (`permission`, not `auth`: `auth` would mark the Office connection unauthorized) "The approver can't create purchase orders in Sayla Office." |
+| Create | one transaction: actor check + PO draft with `external_ref = correlation_id` + lines; returns `Created { id: <po uuid>, location: None }`; unique hit → `Conflict`. Never `Ambiguous` unless the commit itself fails |
+| Mapped ids | vendor → `supplier_id` (relation uuid), currency → `currency_id`, product → `product_id`, uom → `purchase_unit_id`, or `base` for the product's base unit (no purchase unit), location → `default_warehouse_id`. Company must map to the workspace id, else `Rejected` (`validation`) "The company must map to this Sayla Office workspace."; read-back reports the workspace id as subsidiary |
+| Read-back | `untaxed` = sum of line extensions / 10^decimals in SQL; `tax` = `None` (Office POs carry no tax), so V3 reports `succeeded_with_variance` when the source had tax |
+| Pairs | `wf01_purchase` source ∈ {`odoo`, `office`}, target ∈ {`netsuite`, `office`}; source ≠ target for now (422 `target_connection_id` "The target connection must differ from the source."); other workflow keys stay Odoo → NetSuite. The Office-only pair (D-N3) is **target = source** (the Office connection on both sides, as Zoho ZW3 relaxes `integration_pairs_distinct`, §12.8), never a NULL target; it opens with its `confirm_in` step after ZW3 merges, since a plain WF-01 run on it would copy the draft into a second draft |
+| Source | `SourceClient::Office(office::Source)`; a request = a **draft** PO; `company_id` = the workspace id; `SourceState::Draft` (confirmed/cancelled map to `Confirmed`/`Cancelled`); line uom = purchase unit uuid or `base`; `amount_tax` = 0; amounts from SQL; changed = `(updated_at, id::text)`, full scan = `id::text` order (uuidv7 text sorts by creation); `read_controls` returns `two_step = true, threshold_zero = true` (Office has no separate approval settings) |
+| Cursor (D-N7) | `Cursor { ts, id: String }` (was `i64`); `list_eligible_ids(company_id, after_id: &str, limit)` (was `i64`). Odoo/fake keep numeric ids as decimal text (empty = from the start); `Cursor::key()` orders by (ts, id length, id text), so decimal ids order numerically and uuids by text; `integration_poll_cursors.cursor_id` becomes text in the N2 migration |
+
+### 15.6 Errors
+
+No new `AppError::Reason` codes. Port refusals map to `ProviderError`: `NotFound` → `not_found`, `Forbidden` → `permission`, `Invalid` → `validation` (first field + message), `Conflict` → `conflict`, `Db` → `transient`.
+
+### 15.7 UI
+
+Settings → Integrations: "Sayla Office (this workspace)" card; one button "Use Sayla Office in workflows" creates the connection (`provider = 'office'`, label "Sayla Office"). User-facing text says "Sayla".
