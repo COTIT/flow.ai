@@ -4941,6 +4941,7 @@
             ]
           },
           "reason": {
+            "description": "Why, in the person's own words.",
             "maxLength": 2000,
             "type": [
               "string",
@@ -4948,7 +4949,7 @@
             ]
           },
           "snapshot_seen": {
-            "description": "The `read_run_id` shown to the person.",
+            "description": "The case's `read_run_id` exactly as listed: the check the person saw.",
             "format": "uuid",
             "type": [
               "string",
@@ -17831,6 +17832,13 @@
           "subject_ref": {
             "type": "string"
           },
+          "title": {
+            "description": "What the incident is about in words: the order's name or the connection's label.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "verified_at": {
             "format": "date-time",
             "type": [
@@ -17845,7 +17853,8 @@
           "subject_ref",
           "status",
           "detail",
-          "created_at"
+          "created_at",
+          "title"
         ],
         "type": "object"
       },
@@ -36860,6 +36869,13 @@
           "subject_ref": {
             "type": "string"
           },
+          "title": {
+            "description": "What the case is about in words: `P00042 · Honey 500g` (WF-02) or `Main WH · Honey` (WF-04).",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "updated_at": {
             "format": "date-time",
             "type": "string"
@@ -36880,7 +36896,8 @@
           "evidence",
           "decisions",
           "created_at",
-          "updated_at"
+          "updated_at",
+          "title"
         ],
         "type": "object"
       },
@@ -143582,6 +143599,150 @@
           }
         ],
         "summary": "List review cases",
+        "tags": [
+          "review_cases"
+        ]
+      }
+    },
+    "/workspace/{workspace}/review-cases/{case}": {
+      "get": {
+        "operationId": "review_cases_get",
+        "parameters": [
+          {
+            "description": "Workspace id",
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Case id",
+            "in": "path",
+            "name": "case",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_ReviewCase"
+                }
+              }
+            },
+            "description": "The case"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Malformed optional assistant action headers"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing `integration.view`"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Unknown or foreign case"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Optional assistant action approval unavailable, changed, expired or consumed"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Busy or timed out; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get one review case",
         "tags": [
           "review_cases"
         ]

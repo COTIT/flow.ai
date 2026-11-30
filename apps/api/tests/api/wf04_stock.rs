@@ -400,6 +400,7 @@ async fn wf04_case_decide_explained(pool: PgPool) {
         .await;
     assert_eq!(st, StatusCode::OK, "{body}");
     assert_eq!(body["data"][0]["id"], s.case.as_str());
+    assert_eq!(body["data"][0]["title"], "Main WH · Maize 50kg");
     let (st, body) = post_keyed(
         &api,
         &api.owner,

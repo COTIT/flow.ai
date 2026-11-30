@@ -142,6 +142,30 @@
         "description": "Bekijk de dagelijkse omzet voor dezelfde periode.",
         "example": "Toon de dagelijkse omzet voor deze periode.",
         "prompt": "Toon de totale dagelijkse omzet voor dezelfde datums en verkoopbron als mijn laatste resultaat. Houd de productrangschikking apart; suggereer geen trend per product."
+      },
+      "review_differences": {
+        "label": "Verschillen om te beoordelen",
+        "description": "Inkooporders en voorraad die verschillen tussen Odoo en NetSuite en op iemand wachten.",
+        "example": "Wat wacht op beoordeling?",
+        "prompt": "Welke verschillen wachten op beoordeling?"
+      },
+      "sync_problems": {
+        "label": "Synchronisatieproblemen",
+        "description": "Orders die niet in het andere systeem aankwamen, en waarom.",
+        "example": "Zijn er synchronisatieproblemen?",
+        "prompt": "Zijn er synchronisatieproblemen met NetSuite?"
+      },
+      "stock_differences": {
+        "label": "Voorraad Odoo en NetSuite",
+        "description": "Vergelijk de voorraad in Odoo en NetSuite.",
+        "example": "Zijn er voorraadverschillen?",
+        "prompt": "Zijn er voorraadverschillen tussen Odoo en NetSuite?"
+      },
+      "decide_difference": {
+        "label": "Beslis over een verschil",
+        "description": "Accepteer een verschil of vraag om een correctie, met je reden. Je keurt goed voordat er iets verandert.",
+        "example": "Accepteer het verschil op P00042, de leverancier stuurde extra.",
+        "prompt": "Ik wil over een verschil beslissen."
       }
     }
   }

@@ -510,6 +510,7 @@ fn incident(r: IncidentRow) -> IncidentResource {
         diagnosis,
         verified_at: r.verified_at,
         resolution_kind: r.resolution_kind,
+        title: r.title,
     }
 }
 

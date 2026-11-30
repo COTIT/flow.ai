@@ -205,12 +205,52 @@ async fn wf02_review_cases_list_and_filters(pool: PgPool) {
         body["data"][0]["evidence"]["summary"],
         "Ordered 10, received 4, billed 6."
     );
+    assert_eq!(body["data"][0]["title"], "P00007 · Maize");
     for q in ["workflow_key=wf09", "status=closed"] {
         let (st, _) = api
             .call(Method::GET, &format!("/review-cases?{q}"), None, &api.owner)
             .await;
         assert_eq!(st, StatusCode::UNPROCESSABLE_ENTITY, "{q}");
     }
+}
+
+#[sqlx::test]
+async fn wf02_review_case_get_one(pool: PgPool) {
+    let api = Api::new(pool.clone(), "").await;
+    let s = seed(&api).await;
+    let (st, body) = api
+        .call(
+            Method::GET,
+            &format!("/review-cases/{}", s.case),
+            None,
+            &api.owner,
+        )
+        .await;
+    assert_eq!(st, StatusCode::OK, "{body}");
+    assert_eq!(body["data"]["id"], s.case.as_str());
+    assert_eq!(body["data"]["title"], "P00007 · Maize");
+    assert_eq!(body["data"]["read_run_id"], s.read_run.as_str());
+    for id in ["00000000-0000-0000-0000-000000000000", "not-a-uuid"] {
+        let (st, _) = api
+            .call(
+                Method::GET,
+                &format!("/review-cases/{id}"),
+                None,
+                &api.owner,
+            )
+            .await;
+        assert_eq!(st, StatusCode::NOT_FOUND, "{id}");
+    }
+    let none = member_with(&api.app, &pool, &api.ws, "no@example.com", &[]).await;
+    let (st, _) = api
+        .call(
+            Method::GET,
+            &format!("/review-cases/{}", s.case),
+            None,
+            &none,
+        )
+        .await;
+    assert_eq!(st, StatusCode::FORBIDDEN, "needs integration.view");
 }
 
 async fn decide(api: &Api, token: &str, case: &str, body: Value, key: &str) -> (StatusCode, Value) {
@@ -417,6 +457,7 @@ async fn wf02_other_workspace_refused(pool: PgPool) {
     let po = enc(&s.po_ref);
     let gets = [
         format!("/workflows/matches/{po}"),
+        format!("/review-cases/{}", s.case),
         format!("/integrations/pairs/{}/tolerances", s.pair),
     ];
     for p in &gets {

@@ -446,7 +446,29 @@
       "creating": "Creating",
       "open": "Open",
       "returned": "Returned",
-      "partially_returned": "Partly returned"
+      "partially_returned": "Partly returned",
+      "over_billed": "Billed more than allowed",
+      "over_received": "Received more than ordered",
+      "currency_mismatch": "Bill in another currency",
+      "stock_discrepancy": "Stock differs",
+      "mismatch": "Does not match",
+      "awaiting_bill": "Waiting for the bill",
+      "awaiting_receipt": "Waiting for the goods",
+      "within_tolerance": "Within tolerance",
+      "unverifiable": "Could not be checked",
+      "discrepancy": "Different",
+      "stale": "Too old to compare",
+      "unit_unmapped": "Unit not linked",
+      "not_expected_equal": "Not meant to match",
+      "transient": "Temporary problem",
+      "authorization": "Access problem",
+      "data": "Data problem",
+      "conflict": "Conflict",
+      "missing": "Did not arrive",
+      "unknown_outcome": "Outcome unknown",
+      "unmatched": "Not matched",
+      "ambiguous": "Unclear",
+      "matched": "Matched"
     },
     "closeAssistant": "Close assistant",
     "recordReference": "Selected reference {number}",
@@ -540,7 +562,13 @@
         "invoices_overdue": "Overdue invoices",
         "till_open_shifts": "Open till shifts",
         "lots_quarantined": "Quarantined lots",
-        "webhooks_failed": "Failed webhooks"
+        "webhooks_failed": "Failed webhooks",
+        "review_cases_wf02_match": "Purchase order differences",
+        "review_cases_wf04_stock": "Stock differences to explain",
+        "matches": "Checked purchase orders",
+        "incidents": "Sync problems",
+        "stock_checks": "Odoo and NetSuite stock check",
+        "cross_report": "Odoo and NetSuite report"
       },
       "counts": {
         "open": "Open",
@@ -553,7 +581,16 @@
         "failed": "Failed",
         "negative": "Negative stock",
         "acknowledged": "Seen",
-        "snoozed": "Snoozed"
+        "snoozed": "Snoozed",
+        "discrepancy": "Different",
+        "equal": "Equal",
+        "within_threshold": "Within limit",
+        "stale": "Too old to compare",
+        "unit_unmapped": "Unit not linked",
+        "not_expected_equal": "Not meant to match",
+        "matched": "Matched",
+        "unmatched": "Not matched",
+        "ambiguous": "Unclear"
       },
       "attempts": "{count, plural, one {# attempt} other {# attempts}}",
       "level": "Level {level}",
@@ -668,7 +705,8 @@
       "products": "Products",
       "stock": "Stock",
       "till": "Till",
-      "settings": "Team"
+      "settings": "Team",
+      "integrations": "Odoo and NetSuite"
     },
     "capabilities": {
       "open_invoices": {
@@ -734,6 +772,18 @@
       "team_members": {
         "label": "Team members",
         "prompt": "Who is in my team?"
+      },
+      "review_differences": {
+        "label": "Differences to review",
+        "prompt": "What differences are waiting for review?"
+      },
+      "sync_problems": {
+        "label": "Sync problems",
+        "prompt": "Any sync problems with NetSuite?"
+      },
+      "stock_differences": {
+        "label": "Odoo and NetSuite stock",
+        "prompt": "Any stock differences between Odoo and NetSuite?"
       }
     },
     "pages": {
