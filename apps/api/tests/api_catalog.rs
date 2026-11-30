@@ -56,6 +56,8 @@ mod load_deals;
 mod load_jobs;
 #[path = "api/netsuite.rs"]
 mod netsuite;
+#[path = "api/office_provider.rs"]
+mod office_provider;
 #[path = "api/pdf_templates.rs"]
 mod pdf_templates;
 #[path = "api/price_corrections.rs"]
@@ -114,6 +116,10 @@ mod wf04_schema;
 mod wf04_stock;
 #[path = "api/wf05_schema.rs"]
 mod wf05_schema;
+#[path = "api/wf06_replenishment.rs"]
+mod wf06_replenishment;
+#[path = "api/wf06_schema.rs"]
+mod wf06_schema;
 #[path = "api/wf07_orchestration.rs"]
 mod wf07_orchestration;
 #[path = "api/wf07_schema.rs"]

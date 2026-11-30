@@ -4,10 +4,10 @@
     "next": "Hiki ndicho unachoweza kufanya sasa",
     "hint": {
       "lead": "Hujui pa kuanzia?",
-      "text": "Verzo inaweza kukusaidia {areas}.",
-      "textGeneral": "Verzo inaweza kukusaidia kuendesha biashara yako kwa sauti au maandishi.",
+      "text": "Sayla inaweza kukusaidia {areas}.",
+      "textGeneral": "Sayla inaweza kukusaidia kuendesha biashara yako kwa sauti au maandishi.",
       "explore": "Gundua ninachoweza kufanya",
-      "whatCanDo": "Verzo inaweza kufanya nini?",
+      "whatCanDo": "Sayla inaweza kufanya nini?",
       "dismiss": "Funga dokezo",
       "areas": {
         "stock": "kusimamia hisa",
@@ -17,7 +17,7 @@
       }
     },
     "explorer": {
-      "title": "Gundua Verzo inachoweza kufanya",
+      "title": "Gundua Sayla inachoweza kufanya",
       "text": "Chagua aina ya kazi. Kila kitu hapa kinatumia ruhusa zako halisi.",
       "groups": {
         "understand": "Hali",
@@ -128,7 +128,7 @@
       },
       "explore": {
         "label": "Gundua uwezekano",
-        "description": "Kila kitu Verzo inaweza kukufanyia, kwa aina ya kazi.",
+        "description": "Kila kitu Sayla inaweza kukufanyia, kwa aina ya kazi.",
         "example": "Unaweza kunisaidia na nini?"
       },
       "compare_sales_periods": {
@@ -142,6 +142,30 @@
         "description": "Angalia mauzo ya kila siku ya kipindi hicho.",
         "example": "Onyesha mauzo ya kila siku ya kipindi hiki.",
         "prompt": "Onyesha mauzo yote ya kila siku ya tarehe na chanzo cha mauzo cha matokeo yangu ya mwisho. Weka orodha ya bidhaa kando; usidokeze mwelekeo wa mauzo wa kila bidhaa."
+      },
+      "review_differences": {
+        "label": "Tofauti za kukagua",
+        "description": "Oda za ununuzi na stoo zinazotofautiana kati ya Odoo na NetSuite, zinazomsubiri mtu.",
+        "example": "Nini kinasubiri kukaguliwa?",
+        "prompt": "Tofauti gani zinasubiri kukaguliwa?"
+      },
+      "sync_problems": {
+        "label": "Matatizo ya usawazishaji",
+        "description": "Oda ambazo hazikufika kwenye mfumo mwingine, na sababu.",
+        "example": "Kuna matatizo ya usawazishaji?",
+        "prompt": "Kuna matatizo ya usawazishaji na NetSuite?"
+      },
+      "stock_differences": {
+        "label": "Stoo ya Odoo na NetSuite",
+        "description": "Linganisha stoo iliyopo kwenye Odoo na NetSuite.",
+        "example": "Kuna tofauti za stoo?",
+        "prompt": "Kuna tofauti za stoo kati ya Odoo na NetSuite?"
+      },
+      "decide_difference": {
+        "label": "Amua tofauti",
+        "description": "Kubali tofauti au omba marekebisho, ukitoa sababu. Unaidhinisha kabla chochote hakijabadilika.",
+        "example": "Kubali tofauti kwenye P00042, msambazaji alituma zaidi.",
+        "prompt": "Nataka kuamua tofauti."
       }
     }
   }

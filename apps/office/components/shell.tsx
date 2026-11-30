@@ -38,6 +38,7 @@ import {
   RefreshCw,
   ListChecks,
   Boxes,
+  PackagePlus,
   Workflow,
   Scale,
   Undo2,
@@ -178,6 +179,12 @@ const items: Item[] = [
     match: "/integrations/stock",
     label: "nav.stockChecks",
     icon: Boxes,
+  },
+  {
+    href: "/integrations/replenishment",
+    match: "/integrations/replenishment",
+    label: "nav.replenishment",
+    icon: PackagePlus,
   },
   {
     href: "/integrations/workflows",

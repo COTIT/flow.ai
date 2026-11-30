@@ -35,6 +35,8 @@ export const internalFields = new Set([
   "body_sha256",
   "sha256",
   "fingerprint",
+  // A review-case decision's check id: the API compares it, the person never needs it.
+  "snapshot_seen",
   "digest",
   "httpStatus",
   "recoverable",

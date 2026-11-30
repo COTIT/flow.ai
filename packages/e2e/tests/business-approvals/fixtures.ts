@@ -191,6 +191,32 @@ export const r1 = {
   },
 }
 
+/** A WF-06 replenishment request (contracts §11.10, §11.20 B3-C): decimals as strings. */
+export const r9Replenish = {
+  ...r1Row,
+  id: "r9",
+  workflow_key: "wf06_replenish",
+  subject_ref: "odoo:c1:stock.warehouse.orderpoint:1",
+  fingerprint: hex64("6b1d"),
+  amount: { minor: 2003, currency_ref: "EUR", decimals: 2 },
+  snapshot: {
+    v: 1,
+    proposal: {
+      id: "rp1",
+      orderpoint_ref: "odoo:c1:stock.warehouse.orderpoint:1",
+      product: "Verzo Maize 50kg",
+      location: "WH/Stock",
+      supplier: "Verzo Vendor One",
+      uom: "Units",
+      qty: "15.0",
+      unit_price: "1.335",
+      currency_ref: "EUR",
+      est_cost: "20.03",
+      rationale: { min: "10.0", max: "20.0", forecast: "0.0" },
+    },
+  },
+}
+
 export const approvedExecution = {
   id: "e1",
   status: "queued",

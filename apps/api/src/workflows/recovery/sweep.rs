@@ -104,6 +104,9 @@ pub async fn check(
         return Ok(Checked::Met);
     }
     expectations::checked(db, r.workspace_id, r.id, spend).await?;
+    if r.workflow_key == crate::workflows::wf06_replenish::WORKFLOW_KEY {
+        return wf06_late(db, r, exec).await;
+    }
     let invoice = r.target_kind == "invoice";
     let found = match sink {
         // WF-07 invoice step: one externalId lookup (`wf07_custom::execute::readback`).
@@ -192,4 +195,26 @@ pub async fn check(
     };
     tx.commit().await?;
     Ok(out)
+}
+
+/// WF-06 arm (contracts §11.20 Q2): `wf06_reconcile` owns the Odoo reads, so an unverified
+/// replenish past its due time only turns `late`; no provider call here.
+async fn wf06_late(db: &PgPool, r: &Row, exec: uuid::Uuid) -> Result<Checked, AppError> {
+    let mut tx = db.begin().await?;
+    let latest = sqlx::query_scalar!(
+        "SELECT outcome FROM workflow_execution_attempts
+         WHERE workspace_id = $1 AND execution_id = $2 ORDER BY attempt_no DESC LIMIT 1",
+        r.workspace_id,
+        exec,
+    )
+    .fetch_optional(&mut *tx)
+    .await?
+    .flatten();
+    let category = match latest.as_deref() {
+        None | Some("ambiguous") | Some("created") => "unknown_outcome",
+        _ => "missing",
+    };
+    expectations::late(&mut tx, r, category).await?;
+    tx.commit().await?;
+    Ok(Checked::Late)
 }

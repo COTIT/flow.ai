@@ -72,7 +72,10 @@ export function PurchaseApprovalCard({
   const [needComment, setNeedComment] = React.useState(false)
   const commentRef = React.useRef<HTMLTextAreaElement>(null)
   const id = React.useId()
-  const s = request.snapshot
+  // The WF-01 snapshot shape; a replenishment proposal (WF-06) carries its own.
+  const s =
+    request.workflow_key === "wf06_replenish" ? undefined : request.snapshot
+  const rp = replenishment(request)
   const decimals = s?.currency.decimals ?? request.amount.decimals
   const currency = s?.currency.ref ?? request.amount.currency_ref
   const money = (minor: number) =>
@@ -147,6 +150,38 @@ export function PurchaseApprovalCard({
         <Notice variant="info" title={t("card.invalidatedTitle")} live={false}>
           {label(t, "invalidated", request.invalidated_reason)}
         </Notice>
+      ) : null}
+
+      {rp ? (
+        <section
+          aria-label={t("card.approval")}
+          className="flex flex-col gap-2"
+          data-testid="replenish-approval"
+        >
+          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+            <dt className="text-muted-foreground">{t("card.product")}</dt>
+            <dd className="break-words">{rp.product ?? t("card.noName")}</dd>
+            <dt className="text-muted-foreground">{t("card.location")}</dt>
+            <dd className="break-words">{rp.location ?? t("card.noName")}</dd>
+            <dt className="text-muted-foreground">{t("card.quantity")}</dt>
+            <dd className="tabular-nums">
+              {trimQty(rp.qty ?? "")} {rp.uom ?? ""}
+            </dd>
+            <dt className="text-muted-foreground">{t("card.vendor")}</dt>
+            <dd className="break-words">{rp.supplier ?? t("card.noName")}</dd>
+            <dt className="text-muted-foreground">{t("card.estimate")}</dt>
+            <dd className="tabular-nums">
+              {rp.est_cost ? `${rp.est_cost} ${rp.currency_ref ?? ""}` : "–"}
+            </dd>
+          </dl>
+          <p className="text-sm text-muted-foreground">
+            {t("card.replenishNote", {
+              min: trimQty(rp.rationale?.min ?? "–"),
+              max: trimQty(rp.rationale?.max ?? "–"),
+              forecast: trimQty(rp.rationale?.forecast ?? "–"),
+            })}
+          </p>
+        </section>
       ) : null}
 
       {s ? (
@@ -284,9 +319,38 @@ export function PurchaseApprovalCard({
   )
 }
 
+type ReplenishSnapshot = {
+  product?: string | null
+  location?: string | null
+  supplier?: string | null
+  uom?: string | null
+  qty?: string | null
+  currency_ref?: string | null
+  est_cost?: string | null
+  rationale?: {
+    min?: string | null
+    max?: string | null
+    forecast?: string | null
+  }
+}
+
+/** The WF-06 proposal inside a replenishment request's snapshot (decimals as strings). */
+function replenishment(r: ApprovalRequestView): ReplenishSnapshot | undefined {
+  if (r.workflow_key !== "wf06_replenish") return undefined
+  return (r.snapshot as unknown as { proposal?: ReplenishSnapshot } | undefined)
+    ?.proposal
+}
+
 /** "Odoo order P00018", from the snapshot name or the subject's last segment. */
 export function orderName(r: ApprovalRequestView, t: Translate) {
-  const name = r.snapshot?.source.name ?? r.subject_ref.split(":").pop()
+  // list rows carry no snapshot: the product name shows on the opened card only
+  if (r.workflow_key === "wf06_replenish") {
+    const product = replenishment(r)?.product
+    return product
+      ? t("card.replenishment", { name: product })
+      : t("card.replenishmentUnnamed")
+  }
+  const name = r.snapshot?.source?.name ?? r.subject_ref.split(":").pop()
   return name ? t("card.order", { name }) : t("card.orderUnnamed")
 }
 

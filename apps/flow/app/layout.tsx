@@ -11,7 +11,7 @@ import { cn } from "@verzo/ui/lib/utils"
 import { OfflineNavigation } from "@/components/offline-navigation"
 import { ThemeProvider } from "@/components/theme-provider"
 
-export const metadata: Metadata = { title: "Verzo Flow" }
+export const metadata: Metadata = { title: "Sayla Flow" }
 
 export const viewport: Viewport = {
   width: "device-width",

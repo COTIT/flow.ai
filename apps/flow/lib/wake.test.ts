@@ -20,6 +20,7 @@ describe("typed Hey Verzo", () => {
 
   it("only starts when nothing follows", () => {
     expect(parseWake("Hey Verzo")).toEqual({ wake: true, rest: "" })
+    expect(parseWake("Hey Sayla, show my orders")).toEqual({ wake: true, rest: "show my orders" })
     expect(parseWake("Hey Verzo.")).toEqual({ wake: true, rest: "" })
   })
 

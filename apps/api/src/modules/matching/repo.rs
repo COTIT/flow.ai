@@ -166,6 +166,8 @@ pub struct CaseRow {
     pub decisions: Value,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
+    /// What the case is about in words (PO name · product, or place · item); None when unknown.
+    pub title: Option<String>,
     pub total: i64,
 }
 
@@ -189,9 +191,30 @@ pub async fn cases(
                                 'reason', d.reason, 'created_at', d.created_at) ORDER BY d.created_at)
                             FROM review_case_decisions d LEFT JOIN users u ON u.id = d.actor_user_id
                             WHERE d.workspace_id = $1 AND d.case_id = rc.id), '[]') AS "decisions!",
-                  rc.created_at, rc.updated_at, count(*) OVER () AS "total!"
+                  rc.created_at, rc.updated_at, t.title, count(*) OVER () AS "total!"
            FROM review_cases rc
            JOIN ext_read_runs rr ON rr.workspace_id = rc.workspace_id AND rr.id = rc.read_run_id
+           -- names from the snapshot the case cites (WF-02) or the pair's own setup (WF-04)
+           LEFT JOIN LATERAL (
+               SELECT CASE rc.workflow_key
+                   WHEN 'wf02_match' THEN (
+                       SELECT nullif(concat_ws(' · ', po.raw->>'name', pl.raw->'product_id'->>1), '')
+                       FROM ext_records po
+                       LEFT JOIN ext_records pl ON pl.workspace_id = po.workspace_id
+                            AND pl.read_run_id = po.read_run_id AND pl.kind = 'purchase_order_line'
+                            AND rc.subject_ref LIKE '%:purchase.order.line:' || pl.ext_id
+                       WHERE po.workspace_id = rc.workspace_id AND po.read_run_id = rc.read_run_id
+                         AND po.kind = 'purchase_order'
+                       LIMIT 1)
+                   WHEN 'wf04_stock' THEN (
+                       SELECT concat_ws(' · ', sc.label,
+                                        coalesce(m.source_label, 'Odoo product ' || m.source_id))
+                       FROM stock_location_scopes sc
+                       JOIN integration_mappings m ON m.workspace_id = sc.workspace_id
+                            AND m.id = split_part(rc.subject_ref, ':', 3)::uuid
+                       WHERE sc.workspace_id = rc.workspace_id
+                         AND sc.id = split_part(rc.subject_ref, ':', 2)::uuid)
+               END AS title) t ON true
            WHERE rc.workspace_id = $1 AND ($2::uuid IS NULL OR rc.id = $2)
              AND ($3::text IS NULL OR rc.workflow_key = $3) AND ($4::text IS NULL OR rc.status = $4)
            ORDER BY rc.updated_at DESC, rc.id

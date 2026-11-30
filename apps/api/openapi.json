@@ -129,6 +129,19 @@
         ],
         "type": "object"
       },
+      "AcknowledgeRequest": {
+        "properties": {
+          "reason": {
+            "description": "Why ordering is right although NetSuite shows stock on order.",
+            "maxLength": 2000,
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
       "ActionInput": {
         "additionalProperties": false,
         "description": "Explicit session binding for approval and cancellation.",
@@ -4928,6 +4941,7 @@
             ]
           },
           "reason": {
+            "description": "Why, in the person's own words.",
             "maxLength": 2000,
             "type": [
               "string",
@@ -4935,7 +4949,7 @@
             ]
           },
           "snapshot_seen": {
-            "description": "The `read_run_id` shown to the person.",
+            "description": "The case's `read_run_id` exactly as listed: the check the person saw.",
             "format": "uuid",
             "type": [
               "string",
@@ -13124,6 +13138,18 @@
         ],
         "type": "object"
       },
+      "Envelope_ProposalSubmitted": {
+        "description": "Success body: the result under `data`.",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ProposalSubmitted"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
       "Envelope_PublicInvoice": {
         "description": "Success body: the result under `data`.",
         "properties": {
@@ -13363,6 +13389,18 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/RelationResource"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "Envelope_ReplenishProposal": {
+        "description": "Success body: the result under `data`.",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ReplenishProposal"
           }
         },
         "required": [
@@ -14296,18 +14334,6 @@
         ],
         "type": "object"
       },
-      "Envelope_ValidationReport": {
-        "description": "Success body: the result under `data`.",
-        "properties": {
-          "data": {
-            "$ref": "#/components/schemas/ValidationReport"
-          }
-        },
-        "required": [
-          "data"
-        ],
-        "type": "object"
-      },
       "Envelope_Value": {
         "description": "Success body: the result under `data`.",
         "properties": {
@@ -14935,54 +14961,6 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/WebhookEndpointResource"
-          }
-        },
-        "required": [
-          "data"
-        ],
-        "type": "object"
-      },
-      "Envelope_WorkflowCreated": {
-        "description": "Success body: the result under `data`.",
-        "properties": {
-          "data": {
-            "$ref": "#/components/schemas/WorkflowCreated"
-          }
-        },
-        "required": [
-          "data"
-        ],
-        "type": "object"
-      },
-      "Envelope_WorkflowDefinition": {
-        "description": "Success body: the result under `data`.",
-        "properties": {
-          "data": {
-            "$ref": "#/components/schemas/WorkflowDefinition"
-          }
-        },
-        "required": [
-          "data"
-        ],
-        "type": "object"
-      },
-      "Envelope_WorkflowRun": {
-        "description": "Success body: the result under `data`.",
-        "properties": {
-          "data": {
-            "$ref": "#/components/schemas/WorkflowRun"
-          }
-        },
-        "required": [
-          "data"
-        ],
-        "type": "object"
-      },
-      "Envelope_WorkflowTestRun": {
-        "description": "Success body: the result under `data`.",
-        "properties": {
-          "data": {
-            "$ref": "#/components/schemas/WorkflowTestRun"
           }
         },
         "required": [
@@ -17854,6 +17832,13 @@
           "subject_ref": {
             "type": "string"
           },
+          "title": {
+            "description": "What the incident is about in words: the order's name or the connection's label.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "verified_at": {
             "format": "date-time",
             "type": [
@@ -17868,7 +17853,8 @@
           "subject_ref",
           "status",
           "detail",
-          "created_at"
+          "created_at",
+          "title"
         ],
         "type": "object"
       },
@@ -25466,6 +25452,25 @@
         ],
         "type": "object"
       },
+      "Paginated_ReplenishProposal": {
+        "description": "One page of results plus paging details.",
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/ReplenishProposal"
+            },
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "type": "object"
+      },
       "Paginated_ReviewCase": {
         "description": "One page of results plus paging details.",
         "properties": {
@@ -26079,44 +26084,6 @@
           "data": {
             "items": {
               "$ref": "#/components/schemas/WebhookEndpointResource"
-            },
-            "type": "array"
-          },
-          "meta": {
-            "$ref": "#/components/schemas/Meta"
-          }
-        },
-        "required": [
-          "data",
-          "meta"
-        ],
-        "type": "object"
-      },
-      "Paginated_WorkflowDefinition": {
-        "description": "One page of results plus paging details.",
-        "properties": {
-          "data": {
-            "items": {
-              "$ref": "#/components/schemas/WorkflowDefinition"
-            },
-            "type": "array"
-          },
-          "meta": {
-            "$ref": "#/components/schemas/Meta"
-          }
-        },
-        "required": [
-          "data",
-          "meta"
-        ],
-        "type": "object"
-      },
-      "Paginated_WorkflowRun": {
-        "description": "One page of results plus paging details.",
-        "properties": {
-          "data": {
-            "items": {
-              "$ref": "#/components/schemas/WorkflowRun"
             },
             "type": "array"
           },
@@ -31037,6 +31004,18 @@
         ],
         "type": "object"
       },
+      "ProposalSubmitted": {
+        "properties": {
+          "approval_request_id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "approval_request_id"
+        ],
+        "type": "object"
+      },
       "Provenance": {
         "description": "How a record was learned and checked. Registration never verifies; verification is its own step and is one-way.",
         "properties": {
@@ -33242,6 +33221,50 @@
         ],
         "type": "object"
       },
+      "Rationale": {
+        "description": "The Odoo figures the quantity comes from, as read (decimal strings).",
+        "properties": {
+          "forecast": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "in_progress": {
+            "description": "Open request-for-quotation quantity of the product (all locations).",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "max": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "min": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "qty_to_order": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "min",
+          "max",
+          "forecast",
+          "in_progress",
+          "qty_to_order"
+        ],
+        "type": "object"
+      },
       "RawProduct": {
         "description": "A product a raw lot may be of.",
         "properties": {
@@ -35056,6 +35079,162 @@
         ],
         "type": "object"
       },
+      "ReplenishProposal": {
+        "description": "One replenishment proposal for an Odoo reorder rule.",
+        "properties": {
+          "acknowledged_reason": {
+            "description": "Reason given when the on-order hint was acknowledged.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "approval_request_id": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "as_of": {
+            "description": "When Odoo was read for this proposal.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "blocked_reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "currency_ref": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "est_cost": {
+            "description": "Estimate: `unit_price × qty` rounded to the currency's decimals in SQL.",
+            "example": "4.01",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "execution": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ExecutionSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "location_label": {
+            "type": "string"
+          },
+          "netsuite_on_order": {
+            "description": "NetSuite `quantityOnOrder` of the mapped item, all locations; null = not checked.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "pair_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "product_label": {
+            "type": "string"
+          },
+          "qty": {
+            "example": "5.00000000",
+            "type": "string"
+          },
+          "rationale": {
+            "$ref": "#/components/schemas/Rationale"
+          },
+          "result_rfq_ref": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "supplier_label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "unit_price": {
+            "description": "Vendor price, unrounded, in `currency_ref`.",
+            "example": "1.335",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "uom_label": {
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "pair_id",
+          "status",
+          "blocked_reasons",
+          "product_label",
+          "location_label",
+          "supplier_label",
+          "qty",
+          "uom_label",
+          "unit_price",
+          "currency_ref",
+          "est_cost",
+          "rationale",
+          "netsuite_on_order",
+          "acknowledged_reason",
+          "as_of",
+          "approval_request_id",
+          "execution",
+          "result_rfq_ref",
+          "created_at",
+          "updated_at"
+        ],
+        "type": "object"
+      },
+      "ReplenishScanRequest": {
+        "properties": {
+          "pair_id": {
+            "description": "The `wf06_replenish` pair whose Odoo reorder rules are read now.",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
       "ReportAccount": {
         "description": "An account as named on a report.",
         "properties": {
@@ -36690,6 +36869,13 @@
           "subject_ref": {
             "type": "string"
           },
+          "title": {
+            "description": "What the case is about in words: `P00042 · Honey 500g` (WF-02) or `Main WH · Honey` (WF-04).",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "updated_at": {
             "format": "date-time",
             "type": "string"
@@ -36710,7 +36896,8 @@
           "evidence",
           "decisions",
           "created_at",
-          "updated_at"
+          "updated_at",
+          "title"
         ],
         "type": "object"
       },
@@ -46578,87 +46765,6 @@
         ],
         "type": "object"
       },
-      "ValidationIssue": {
-        "description": "One problem.",
-        "properties": {
-          "code": {
-            "description": "`unknown_capability`, `missing_field`, `side_effect_without_approval` or `capability_unavailable`.",
-            "type": "string"
-          },
-          "message": {
-            "type": "string"
-          },
-          "step": {
-            "description": "Step key, or `spec` for the whole spec.",
-            "type": "string"
-          }
-        },
-        "required": [
-          "step",
-          "code",
-          "message"
-        ],
-        "type": "object"
-      },
-      "ValidationReport": {
-        "description": "Validation report (contracts §11.11).",
-        "properties": {
-          "errors": {
-            "items": {
-              "$ref": "#/components/schemas/ValidationIssue"
-            },
-            "type": "array"
-          },
-          "ok": {
-            "type": "boolean"
-          },
-          "steps": {
-            "items": {
-              "$ref": "#/components/schemas/ValidationStep"
-            },
-            "type": "array"
-          }
-        },
-        "required": [
-          "ok",
-          "errors",
-          "steps"
-        ],
-        "type": "object"
-      },
-      "ValidationStep": {
-        "description": "What a step does and who owns it.",
-        "properties": {
-          "dangerous": {
-            "description": "Changes data in another system.",
-            "type": "boolean"
-          },
-          "gate": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "gate_passed": {
-            "type": "boolean"
-          },
-          "owner_system": {
-            "description": "`odoo`, `netsuite` or `flow`.",
-            "type": "string"
-          },
-          "step": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "step",
-          "owner_system",
-          "dangerous",
-          "gate",
-          "gate_passed"
-        ],
-        "type": "object"
-      },
       "ValuationRow": {
         "description": "One product × warehouse pool on `as_of`.",
         "properties": {
@@ -48445,380 +48551,6 @@
           "supply.source_status_changed"
         ],
         "type": "string"
-      },
-      "WorkflowCreateRequest": {
-        "description": "POST …/definitions: new key → definition + v1; existing key → next draft version.",
-        "properties": {
-          "key": {
-            "description": "`^[a-z][a-z0-9_]{0,63}$`.",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "steps": {
-            "description": "Spec v1 steps.",
-            "items": {
-              "type": "object"
-            },
-            "type": "array"
-          },
-          "title": {
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "steps"
-        ],
-        "type": "object"
-      },
-      "WorkflowCreated": {
-        "description": "201 body of create.",
-        "properties": {
-          "definition_id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "version": {
-            "format": "int32",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "definition_id",
-          "version"
-        ],
-        "type": "object"
-      },
-      "WorkflowDefinition": {
-        "description": "WorkflowDefinition (contracts §11.11), newest version first.",
-        "properties": {
-          "created_at": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "created_by": {
-            "$ref": "#/components/schemas/WorkflowUserRef"
-          },
-          "id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "key": {
-            "type": "string"
-          },
-          "status": {
-            "description": "`draft`, `published` or `retired`.",
-            "type": "string"
-          },
-          "title": {
-            "type": "string"
-          },
-          "updated_at": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "versions": {
-            "items": {
-              "$ref": "#/components/schemas/WorkflowVersion"
-            },
-            "type": "array"
-          }
-        },
-        "required": [
-          "id",
-          "key",
-          "title",
-          "status",
-          "created_by",
-          "versions",
-          "created_at",
-          "updated_at"
-        ],
-        "type": "object"
-      },
-      "WorkflowDryStep": {
-        "description": "One step of a dry run.",
-        "properties": {
-          "data": {
-            "type": [
-              "object",
-              "null"
-            ]
-          },
-          "kind": {
-            "type": "string"
-          },
-          "outcome": {
-            "description": "Readable: what the step would do now.",
-            "type": "string"
-          },
-          "owner_system": {
-            "type": "string"
-          },
-          "step": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "step",
-          "kind",
-          "owner_system",
-          "outcome",
-          "data"
-        ],
-        "type": "object"
-      },
-      "WorkflowReasonRequest": {
-        "description": "POST …/runs/{run}/resume|cancel.",
-        "properties": {
-          "reason": {
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "type": "object"
-      },
-      "WorkflowRun": {
-        "description": "WorkflowRun (contracts §11.11).",
-        "properties": {
-          "correlation_id": {
-            "type": "string"
-          },
-          "created_at": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "current_step": {
-            "format": "int32",
-            "type": "integer"
-          },
-          "definition_id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "definition_title": {
-            "type": "string"
-          },
-          "id": {
-            "format": "uuid",
-            "type": "string"
-          },
-          "status": {
-            "type": "string"
-          },
-          "steps": {
-            "description": "Empty on list rows.",
-            "items": {
-              "$ref": "#/components/schemas/WorkflowRunStep"
-            },
-            "type": "array"
-          },
-          "trigger_ref": {
-            "type": "string"
-          },
-          "updated_at": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "version": {
-            "format": "int32",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "id",
-          "definition_id",
-          "definition_title",
-          "version",
-          "trigger_ref",
-          "correlation_id",
-          "status",
-          "current_step",
-          "created_at",
-          "updated_at",
-          "steps"
-        ],
-        "type": "object"
-      },
-      "WorkflowRunStep": {
-        "description": "One run step.",
-        "properties": {
-          "approval_request_id": {
-            "format": "uuid",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "capability_key": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "due_at": {
-            "format": "date-time",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "execution": {
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/ExecutionSummary"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "output": {
-            "description": "What the step read or decided (amounts and counts as decimal text).",
-            "type": [
-              "object",
-              "null"
-            ]
-          },
-          "status": {
-            "description": "`pending`, `running`, `waiting`, `done`, `failed`, `skipped` or `handed_off`.",
-            "type": "string"
-          },
-          "step_key": {
-            "type": "string"
-          },
-          "step_no": {
-            "format": "int32",
-            "type": "integer"
-          },
-          "updated_at": {
-            "format": "date-time",
-            "type": "string"
-          }
-        },
-        "required": [
-          "step_no",
-          "step_key",
-          "capability_key",
-          "status",
-          "output",
-          "due_at",
-          "approval_request_id",
-          "execution",
-          "updated_at"
-        ],
-        "type": "object"
-      },
-      "WorkflowTestRun": {
-        "description": "Dry run (no writes to any system).",
-        "properties": {
-          "steps": {
-            "items": {
-              "$ref": "#/components/schemas/WorkflowDryStep"
-            },
-            "type": "array"
-          },
-          "writes": {
-            "description": "Always 0.",
-            "format": "int32",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "steps",
-          "writes"
-        ],
-        "type": "object"
-      },
-      "WorkflowUserRef": {
-        "description": "A user shown by name.",
-        "properties": {
-          "name": {
-            "type": "string"
-          },
-          "user_id": {
-            "format": "uuid",
-            "type": "string"
-          }
-        },
-        "required": [
-          "user_id",
-          "name"
-        ],
-        "type": "object"
-      },
-      "WorkflowValidateRequest": {
-        "description": "POST …/definitions/validate.",
-        "properties": {
-          "spec": {
-            "description": "Spec v1: `{\"v\":1,\"title\",\"steps\":[…]}`.",
-            "type": "object"
-          }
-        },
-        "required": [
-          "spec"
-        ],
-        "type": "object"
-      },
-      "WorkflowVersion": {
-        "description": "One version of a definition.",
-        "properties": {
-          "created_at": {
-            "format": "date-time",
-            "type": "string"
-          },
-          "created_by": {
-            "$ref": "#/components/schemas/WorkflowUserRef"
-          },
-          "published_at": {
-            "format": "date-time",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "published_by": {
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/WorkflowUserRef"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "spec": {
-            "description": "The spec as drafted.",
-            "type": "object"
-          },
-          "spec_hash": {
-            "type": "string"
-          },
-          "validation": {
-            "$ref": "#/components/schemas/ValidationReport"
-          },
-          "version": {
-            "format": "int32",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "version",
-          "spec_hash",
-          "spec",
-          "validation",
-          "created_by",
-          "published_by",
-          "published_at",
-          "created_at"
-        ],
-        "type": "object"
       },
       "WorkspaceAccount": {
         "description": "Bank details. Unset values are null.",
@@ -143872,6 +143604,150 @@
         ]
       }
     },
+    "/workspace/{workspace}/review-cases/{case}": {
+      "get": {
+        "operationId": "review_cases_get",
+        "parameters": [
+          {
+            "description": "Workspace id",
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Case id",
+            "in": "path",
+            "name": "case",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_ReviewCase"
+                }
+              }
+            },
+            "description": "The case"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Malformed optional assistant action headers"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing `integration.view`"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Unknown or foreign case"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Optional assistant action approval unavailable, changed, expired or consumed"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Busy or timed out; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get one review case",
+        "tags": [
+          "review_cases"
+        ]
+      }
+    },
     "/workspace/{workspace}/review-cases/{case}/decide": {
       "post": {
         "description": "Refused with `snapshot_stale` when the source record changed after the check the person saw, or cannot be read now.",
@@ -175343,1135 +175219,6 @@
         ]
       }
     },
-    "/workspace/{workspace}/workflows/definitions": {
-      "get": {
-        "operationId": "workflows_definitions_list",
-        "parameters": [
-          {
-            "description": "Workspace id",
-            "in": "path",
-            "name": "workspace",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "page",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "page_size",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Paginated_WorkflowDefinition"
-                }
-              }
-            },
-            "description": "One page, newest first"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "Malformed optional assistant action headers"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "Missing, invalid or expired token"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "Missing `integration.view`"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "Unknown workspace, or caller not a member"
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "Optional assistant action approval unavailable, changed, expired or consumed"
-          },
-          "429": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "Too many requests",
-            "headers": {
-              "Retry-After": {
-                "description": "Seconds to wait before retrying",
-                "schema": {
-                  "type": "integer"
-                }
-              }
-            }
-          },
-          "500": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "Server error"
-          },
-          "503": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "Busy or timed out; retry later",
-            "headers": {
-              "Retry-After": {
-                "description": "Seconds to wait before retrying",
-                "schema": {
-                  "type": "integer"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "List workflows",
-        "tags": [
-          "workflows"
-        ]
-      },
-      "post": {
-        "description": "A new key creates the workflow and version 1; an existing key adds the next draft version. Nothing runs until another person publishes it.",
-        "operationId": "workflows_definitions_create",
-        "parameters": [
-          {
-            "description": "Workspace id",
-            "in": "path",
-            "name": "workspace",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/WorkflowCreateRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Envelope_WorkflowCreated"
-                }
-              }
-            },
-            "description": "Saved as a draft"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "Malformed optional assistant action headers"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "Missing, invalid or expired token"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "Missing `integration.manage`"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "Unknown workspace, or caller not a member"
-          },
-          "408": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "Request body arrived too slowly"
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "Optional assistant action approval unavailable, changed, expired or consumed"
-          },
-          "413": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "Request body too large"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationErrorBody"
-                }
-              }
-            },
-            "description": "Bad key, title or steps"
-          },
-          "429": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "Too many requests",
-            "headers": {
-              "Retry-After": {
-                "description": "Seconds to wait before retrying",
-                "schema": {
-                  "type": "integer"
-                }
-              }
-            }
-          },
-          "500": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "Server error"
-          },
-          "503": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "Busy or timed out; retry later",
-            "headers": {
-              "Retry-After": {
-                "description": "Seconds to wait before retrying",
-                "schema": {
-                  "type": "integer"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Save a workflow draft",
-        "tags": [
-          "workflows"
-        ]
-      }
-    },
-    "/workspace/{workspace}/workflows/definitions/validate": {
-      "post": {
-        "description": "Read-only. Reports unknown steps, missing fields, the system that owns each step, steps that change data and live checks not passed yet.",
-        "operationId": "workflows_definitions_validate",
-        "parameters": [
-          {
-            "description": "Workspace id",
-            "in": "path",
-            "name": "workspace",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/WorkflowValidateRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Envelope_ValidationReport"
-                }
-              }
-            },
-            "description": "The report"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "Malformed optional assistant action headers"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "Missing, invalid or expired token"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "Missing `integration.manage`"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "Unknown workspace, or caller not a member"
-          },
-          "408": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "Request body arrived too slowly"
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "Optional assistant action approval unavailable, changed, expired or consumed"
-          },
-          "413": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "Request body too large"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationErrorBody"
-                }
-              }
-            },
-            "description": "The spec is not an object"
-          },
-          "429": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "Too many requests",
-            "headers": {
-              "Retry-After": {
-                "description": "Seconds to wait before retrying",
-                "schema": {
-                  "type": "integer"
-                }
-              }
-            }
-          },
-          "500": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "Server error"
-          },
-          "503": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "Busy or timed out; retry later",
-            "headers": {
-              "Retry-After": {
-                "description": "Seconds to wait before retrying",
-                "schema": {
-                  "type": "integer"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Check a workflow draft",
-        "tags": [
-          "workflows"
-        ]
-      }
-    },
-    "/workspace/{workspace}/workflows/definitions/{definition}": {
-      "get": {
-        "operationId": "workflows_definitions_get",
-        "parameters": [
-          {
-            "description": "Workspace id",
-            "in": "path",
-            "name": "workspace",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          },
-          {
-            "description": "Workflow id",
-            "in": "path",
-            "name": "definition",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Envelope_WorkflowDefinition"
-                }
-              }
-            },
-            "description": "Versions newest first"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "Malformed optional assistant action headers"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "Missing, invalid or expired token"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "Missing `integration.view`"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "Unknown or foreign workflow"
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "Optional assistant action approval unavailable, changed, expired or consumed"
-          },
-          "429": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "Too many requests",
-            "headers": {
-              "Retry-After": {
-                "description": "Seconds to wait before retrying",
-                "schema": {
-                  "type": "integer"
-                }
-              }
-            }
-          },
-          "500": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "Server error"
-          },
-          "503": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "Busy or timed out; retry later",
-            "headers": {
-              "Retry-After": {
-                "description": "Seconds to wait before retrying",
-                "schema": {
-                  "type": "integer"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Get a workflow with its versions",
-        "tags": [
-          "workflows"
-        ]
-      }
-    },
-    "/workspace/{workspace}/workflows/definitions/{definition}/retire": {
-      "post": {
-        "description": "No new runs start; runs in progress finish on their version.",
-        "operationId": "workflows_definitions_retire",
-        "parameters": [
-          {
-            "description": "Workspace id",
-            "in": "path",
-            "name": "workspace",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          },
-          {
-            "description": "Workflow id",
-            "in": "path",
-            "name": "definition",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Envelope_WorkflowDefinition"
-                }
-              }
-            },
-            "description": "Retired"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "Malformed optional assistant action headers"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "Missing, invalid or expired token"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "Missing `integration.manage`"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "Unknown or foreign workflow"
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "Optional assistant action approval unavailable, changed, expired or consumed"
-          },
-          "429": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "Too many requests",
-            "headers": {
-              "Retry-After": {
-                "description": "Seconds to wait before retrying",
-                "schema": {
-                  "type": "integer"
-                }
-              }
-            }
-          },
-          "500": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "Server error"
-          },
-          "503": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "Busy or timed out; retry later",
-            "headers": {
-              "Retry-After": {
-                "description": "Seconds to wait before retrying",
-                "schema": {
-                  "type": "integer"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Retire a workflow",
-        "tags": [
-          "workflows"
-        ]
-      }
-    },
-    "/workspace/{workspace}/workflows/definitions/{definition}/versions/{version}/publish": {
-      "post": {
-        "description": "Another person than the author publishes (four eyes). Steps that change data need their live check passed. A published version never changes; new orders run on the newest published version.",
-        "operationId": "workflows_definitions_publish",
-        "parameters": [
-          {
-            "description": "Workspace id",
-            "in": "path",
-            "name": "workspace",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          },
-          {
-            "description": "Workflow id",
-            "in": "path",
-            "name": "definition",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          },
-          {
-            "description": "Version number",
-            "in": "path",
-            "name": "version",
-            "required": true,
-            "schema": {
-              "format": "int32",
-              "type": "integer"
-            }
-          },
-          {
-            "description": "1 to 255 visible characters; a retry replays the first answer.",
-            "in": "header",
-            "name": "Idempotency-Key",
-            "required": false,
-            "schema": {
-              "type": [
-                "string",
-                "null"
-              ]
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Envelope_WorkflowDefinition"
-                }
-              }
-            },
-            "description": "Published"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "Malformed optional assistant action headers"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "Missing, invalid or expired token"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "Missing `integration.manage`, or `four_eyes_required`"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "Unknown or foreign workflow or version"
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "`version_already_published`"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "`definition_invalid` or `gate_not_passed`"
-          },
-          "429": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "Too many requests",
-            "headers": {
-              "Retry-After": {
-                "description": "Seconds to wait before retrying",
-                "schema": {
-                  "type": "integer"
-                }
-              }
-            }
-          },
-          "500": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "Server error"
-          },
-          "503": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "Busy or timed out; retry later",
-            "headers": {
-              "Retry-After": {
-                "description": "Seconds to wait before retrying",
-                "schema": {
-                  "type": "integer"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Publish a workflow version",
-        "tags": [
-          "workflows"
-        ]
-      }
-    },
-    "/workspace/{workspace}/workflows/definitions/{definition}/versions/{version}/test": {
-      "post": {
-        "description": "Dry run: reads at most the newest order and its delivery state; never writes to Odoo or NetSuite (`writes` is always 0).",
-        "operationId": "workflows_definitions_test",
-        "parameters": [
-          {
-            "description": "Workspace id",
-            "in": "path",
-            "name": "workspace",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          },
-          {
-            "description": "Workflow id",
-            "in": "path",
-            "name": "definition",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          },
-          {
-            "description": "Version number",
-            "in": "path",
-            "name": "version",
-            "required": true,
-            "schema": {
-              "format": "int32",
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Envelope_WorkflowTestRun"
-                }
-              }
-            },
-            "description": "What each step would do now"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "Malformed optional assistant action headers"
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "Missing, invalid or expired token"
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "Missing `integration.manage`"
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "Unknown or foreign workflow or version"
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "Optional assistant action approval unavailable, changed, expired or consumed"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "`definition_invalid`"
-          },
-          "429": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "Too many requests",
-            "headers": {
-              "Retry-After": {
-                "description": "Seconds to wait before retrying",
-                "schema": {
-                  "type": "integer"
-                }
-              }
-            }
-          },
-          "500": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "Server error"
-          },
-          "503": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "Busy or timed out; retry later",
-            "headers": {
-              "Retry-After": {
-                "description": "Seconds to wait before retrying",
-                "schema": {
-                  "type": "integer"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "bearer": []
-          }
-        ],
-        "summary": "Test a workflow version",
-        "tags": [
-          "workflows"
-        ]
-      }
-    },
     "/workspace/{workspace}/workflows/executions": {
       "get": {
         "operationId": "workflows_executions_list",
@@ -178347,10 +177094,10 @@
         ]
       }
     },
-    "/workspace/{workspace}/workflows/runs": {
+    "/workspace/{workspace}/workflows/replenishment": {
       "get": {
-        "description": "`status` takes one status or a comma-separated list.",
-        "operationId": "workflows_runs_list",
+        "description": "One proposal per Odoo reorder rule that needs stock; the cost is an estimate.",
+        "operationId": "workflows_replenishment_list",
         "parameters": [
           {
             "description": "Workspace id",
@@ -178363,9 +177110,9 @@
             }
           },
           {
-            "description": "Definition id.",
+            "description": "WF-06 pair id.",
             "in": "query",
-            "name": "definition",
+            "name": "pair",
             "required": false,
             "schema": {
               "type": "string"
@@ -178401,11 +177148,11 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Paginated_WorkflowRun"
+                  "$ref": "#/components/schemas/Paginated_ReplenishProposal"
                 }
               }
             },
-            "description": "One page, newest first; no steps"
+            "description": "One page, newest first"
           },
           "400": {
             "content": {
@@ -178465,7 +177212,7 @@
                 }
               }
             },
-            "description": "Unknown status or bad workflow id"
+            "description": "Unknown status or bad pair id"
           },
           "429": {
             "content": {
@@ -178519,15 +177266,15 @@
             "bearer": []
           }
         ],
-        "summary": "List workflow runs",
+        "summary": "List replenishment proposals",
         "tags": [
           "workflows"
         ]
       }
     },
-    "/workspace/{workspace}/workflows/runs/{run}": {
-      "get": {
-        "operationId": "workflows_runs_get",
+    "/workspace/{workspace}/workflows/replenishment/scan": {
+      "post": {
+        "operationId": "workflows_replenishment_scan",
         "parameters": [
           {
             "description": "Workspace id",
@@ -178538,28 +177285,28 @@
               "format": "uuid",
               "type": "string"
             }
-          },
-          {
-            "description": "Run id",
-            "in": "path",
-            "name": "run",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReplenishScanRequest"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
-          "200": {
+          "202": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Envelope_WorkflowRun"
+                  "$ref": "#/components/schemas/MessageBody"
                 }
               }
             },
-            "description": "Run with its step timeline"
+            "description": "Queued"
           },
           "400": {
             "content": {
@@ -178589,7 +177336,7 @@
                 }
               }
             },
-            "description": "Missing `integration.view`"
+            "description": "Missing `integration.approve`"
           },
           "404": {
             "content": {
@@ -178599,7 +177346,17 @@
                 }
               }
             },
-            "description": "Unknown or foreign run"
+            "description": "Unknown, foreign or non-replenishment pair"
+          },
+          "408": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Request body arrived too slowly"
           },
           "409": {
             "content": {
@@ -178611,6 +177368,26 @@
             },
             "description": "Optional assistant action approval unavailable, changed, expired or consumed"
           },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Request body too large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorBody"
+                }
+              }
+            },
+            "description": "Missing or bad pair id"
+          },
           "429": {
             "content": {
               "application/json": {
@@ -178663,16 +177440,15 @@
             "bearer": []
           }
         ],
-        "summary": "Get a workflow run with its steps",
+        "summary": "Read Odoo reorder rules now",
         "tags": [
           "workflows"
         ]
       }
     },
-    "/workspace/{workspace}/workflows/runs/{run}/cancel": {
+    "/workspace/{workspace}/workflows/replenishment/{proposal}/acknowledge": {
       "post": {
-        "description": "Stops the run. Never undoes what a step already changed in another system.",
-        "operationId": "workflows_runs_cancel",
+        "operationId": "workflows_replenishment_acknowledge",
         "parameters": [
           {
             "description": "Workspace id",
@@ -178685,9 +177461,9 @@
             }
           },
           {
-            "description": "Run id",
+            "description": "Proposal id",
             "in": "path",
-            "name": "run",
+            "name": "proposal",
             "required": true,
             "schema": {
               "format": "uuid",
@@ -178711,7 +177487,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/WorkflowReasonRequest"
+                "$ref": "#/components/schemas/AcknowledgeRequest"
               }
             }
           },
@@ -178722,11 +177498,11 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Envelope_WorkflowRun"
+                  "$ref": "#/components/schemas/Envelope_ReplenishProposal"
                 }
               }
             },
-            "description": "Cancelled"
+            "description": "Acknowledged"
           },
           "400": {
             "content": {
@@ -178756,7 +177532,7 @@
                 }
               }
             },
-            "description": "Missing `integration.manage`"
+            "description": "Missing `integration.approve`"
           },
           "404": {
             "content": {
@@ -178766,7 +177542,7 @@
                 }
               }
             },
-            "description": "Unknown or foreign run"
+            "description": "Unknown or foreign proposal"
           },
           "408": {
             "content": {
@@ -178786,7 +177562,7 @@
                 }
               }
             },
-            "description": "`run_state_changed`"
+            "description": "`proposal_state_changed`"
           },
           "413": {
             "content": {
@@ -178806,7 +177582,7 @@
                 }
               }
             },
-            "description": "Missing or long reason"
+            "description": "Missing or too long reason"
           },
           "429": {
             "content": {
@@ -178860,15 +177636,15 @@
             "bearer": []
           }
         ],
-        "summary": "Cancel a workflow run",
+        "summary": "Acknowledge NetSuite stock on order",
         "tags": [
           "workflows"
         ]
       }
     },
-    "/workspace/{workspace}/workflows/runs/{run}/resume": {
+    "/workspace/{workspace}/workflows/replenishment/{proposal}/submit": {
       "post": {
-        "operationId": "workflows_runs_resume",
+        "operationId": "workflows_replenishment_submit",
         "parameters": [
           {
             "description": "Workspace id",
@@ -178881,9 +177657,9 @@
             }
           },
           {
-            "description": "Run id",
+            "description": "Proposal id",
             "in": "path",
-            "name": "run",
+            "name": "proposal",
             "required": true,
             "schema": {
               "format": "uuid",
@@ -178903,26 +177679,16 @@
             }
           }
         ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/WorkflowReasonRequest"
-              }
-            }
-          },
-          "required": true
-        },
         "responses": {
-          "200": {
+          "201": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Envelope_WorkflowRun"
+                  "$ref": "#/components/schemas/Envelope_ProposalSubmitted"
                 }
               }
             },
-            "description": "Resumed"
+            "description": "Approval request created"
           },
           "400": {
             "content": {
@@ -178952,7 +177718,7 @@
                 }
               }
             },
-            "description": "Missing `integration.manage`"
+            "description": "Missing `integration.approve`"
           },
           "404": {
             "content": {
@@ -178962,17 +177728,7 @@
                 }
               }
             },
-            "description": "Unknown or foreign run"
-          },
-          "408": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "Request body arrived too slowly"
+            "description": "Unknown or foreign proposal"
           },
           "409": {
             "content": {
@@ -178982,27 +177738,7 @@
                 }
               }
             },
-            "description": "`run_state_changed`"
-          },
-          "413": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MessageBody"
-                }
-              }
-            },
-            "description": "Request body too large"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationErrorBody"
-                }
-              }
-            },
-            "description": "Missing or long reason"
+            "description": "`proposal_state_changed`"
           },
           "429": {
             "content": {
@@ -179056,7 +177792,7 @@
             "bearer": []
           }
         ],
-        "summary": "Mark a hand-off or a wait done",
+        "summary": "Ask for approval of a proposal",
         "tags": [
           "workflows"
         ]

@@ -1,9 +1,14 @@
-//! Enqueue the execute job for an execution (contracts §4.6, §6); WF-01 arm by C4b, WF-07 by B4.
+//! Enqueue the execute job for an execution (contracts §4.6, §6); WF-01 arm by C4b, WF-06 arm
+//! by B3 (its proposal moves to `executing` in the same transaction), WF-07 arm by B4.
 
 use sqlx::PgConnection;
 use uuid::Uuid;
 
-use crate::{error::AppError, jobs::repo as jobs, workflows::wf01_purchase::execute};
+use crate::{
+    error::AppError,
+    jobs::repo as jobs,
+    workflows::{wf01_purchase::execute, wf06_replenish},
+};
 
 /// Called in the approve / retry / allow_retry transaction. A live job for the execution is
 /// reused (dedupe on the execution id), never stacked. An id outside `ws` is an error.
@@ -43,6 +48,11 @@ pub async fn enqueue_execution(
                 )
                 .await?;
             }
+            Ok(())
+        }
+        "wf06_replenish" => {
+            wf06_replenish::approved(tx, ws, execution_id).await?;
+            jobs::enqueue(tx, &wf06_replenish::execute::job(ws, execution_id)).await?;
             Ok(())
         }
         other => Err(AppError::Internal(format!("unknown workflow_key {other}"))),

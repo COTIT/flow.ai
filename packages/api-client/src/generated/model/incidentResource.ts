@@ -43,6 +43,11 @@ export interface IncidentResource {
   resolved_by?: string | null;
   status: string;
   subject_ref: string;
+  /**
+     * What the incident is about in words: the order's name or the connection's label.
+     * @nullable
+     */
+  title: string | null;
   /** @nullable */
   verified_at?: string | null;
 }
