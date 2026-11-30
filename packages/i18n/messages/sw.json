@@ -199,7 +199,8 @@
     "provider": {
       "odoo": "Odoo",
       "netsuite": "NetSuite",
-      "unknown": "Mfumo mwingine"
+      "unknown": "Mfumo mwingine",
+      "zoho_inventory": "Zoho Inventory"
     },
     "card": {
       "approval": "Idhini",
@@ -307,7 +308,7 @@
       "noConnectionsText": "Ongeza muunganisho wa Odoo na wa NetSuite kuanza.",
       "pairs": "Mitiririko",
       "addPair": "Unganisha Odoo na NetSuite",
-      "source": "Muunganisho wa Odoo",
+      "source": "Muunganisho wa chanzo (Odoo au Zoho)",
       "target": "Muunganisho wa NetSuite",
       "noPairs": "Bado hakuna mitiririko",
       "noPairsText": "Unganisha muunganisho wa Odoo na muunganisho wa NetSuite.",
@@ -340,7 +341,23 @@
       "toleranceQtyPct": "% inayoruhusiwa",
       "toleranceQtyAbs": "Kiasi kinachoruhusiwa",
       "toleranceAdd": "Ongeza sarafu",
-      "tolerancesSaved": "Uvumilivu umehifadhiwa"
+      "tolerancesSaved": "Uvumilivu umehifadhiwa",
+      "zohoHelp": "Katika Zoho API Console, unda Self Client yenye ruhusa za kusoma tu za Zoho Inventory. Bandika hapa client ID, client secret na refresh token. Verzo hutumia si zaidi ya bajeti ya kila siku ya miito ya Zoho API ya shirika lako. Siri hazionyeshwi tena.",
+      "dataCentre": "Kituo cha data cha Zoho",
+      "dataCentres": {
+        "us": "Marekani (.com)",
+        "eu": "Ulaya (.eu)",
+        "in": "India (.in)",
+        "au": "Australia (.com.au)",
+        "ca": "Kanada (.ca)"
+      },
+      "organizationId": "Kitambulisho cha shirika la Zoho",
+      "zohoClientId": "Kitambulisho cha Self Client",
+      "dailyBudget": "Bajeti ya kila siku ya miito ya API",
+      "clientSecret": "Client secret",
+      "refreshToken": "Refresh token",
+      "zohoSecret": "Client secret na refresh token",
+      "singleSystem": "Zoho Inventory ina oda, mapokezi na ankara, kwa hiyo mtiririko huu hauhitaji mfumo wa pili."
     },
     "mappings": {
       "title": "Ulinganisho",

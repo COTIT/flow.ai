@@ -245,3 +245,164 @@ test.describe("report workflow (WF-05)", () => {
     })
   })
 })
+
+// Zoho Inventory (contracts §12.1): one sealed secret holding both values; hosts come from the
+// data centre, never from input.
+const ZOHO_SECRET = "zoho-client-SECRET-123"
+const ZOHO_REFRESH = "1000.refresh-TOKEN-456"
+
+async function addZoho(page: import("@playwright/test").Page) {
+  await page.getByRole("button", { name: "Add connection" }).click()
+  const dialog = page.getByRole("dialog")
+  await dialog.getByLabel("System").selectOption("zoho_inventory")
+  await dialog.getByLabel("Name").fill("Zoho test")
+  await dialog.getByLabel("Zoho data centre").selectOption("eu")
+  await dialog.getByLabel("Zoho organization ID").fill("10229182")
+  await dialog.getByLabel("Self Client ID").fill("1000.SELF")
+  await expect(dialog.getByLabel("Daily API call budget")).toHaveValue("500")
+  for (const l of ["Client secret", "Refresh token"])
+    await expect(dialog.getByLabel(l)).toHaveAttribute("type", "password")
+  await dialog.getByLabel("Client secret").fill(ZOHO_SECRET)
+  await dialog.getByLabel("Refresh token").fill(ZOHO_REFRESH)
+  await dialog.getByRole("button", { name: "Save" }).click()
+}
+
+test("adding a Zoho connection sends one oauth_refresh secret and shows only the mask", async ({
+  page,
+  api,
+}) => {
+  integrationsApi(api)
+  await page.goto("/settings/integrations")
+  await addZoho(page)
+  await expect(page.getByText("Connection added.")).toBeVisible()
+  const call = api.callsTo(
+    "POST",
+    "/workspace/:ws/integrations/connections"
+  )[0]!
+  expect(call.body).toMatchObject({
+    provider: "zoho_inventory",
+    label: "Zoho test",
+    config: {
+      data_centre: "eu",
+      organization_id: "10229182",
+      client_id: "1000.SELF",
+      daily_call_budget: 500,
+    },
+  })
+  const secrets = (call.body as { secrets: Record<string, string> }).secrets
+  expect(Object.keys(secrets)).toEqual(["oauth_refresh"])
+  expect(JSON.parse(secrets.oauth_refresh!)).toEqual({
+    client_secret: ZOHO_SECRET,
+    refresh_token: ZOHO_REFRESH,
+  })
+  await expect(page.getByText("Zoho test")).toBeVisible()
+  await expect(
+    page.getByRole("main").getByText("Zoho Inventory", { exact: true })
+  ).toBeVisible()
+  await expect(
+    page.getByText("Client secret and refresh token:", { exact: false })
+  ).toBeVisible()
+  const html = await page.content()
+  expect(html).not.toContain(ZOHO_SECRET)
+  expect(html).not.toContain(ZOHO_REFRESH)
+  await expectNoRawValues(page, { allow: ["********"] })
+  await expectFits(page)
+})
+
+test("editing a Zoho connection without new secrets sends the mask back", async ({
+  page,
+  api,
+}) => {
+  integrationsApi(api)
+  await page.goto("/settings/integrations")
+  await addZoho(page)
+  await expect(page.getByText("Connection added.")).toBeVisible()
+  await page.getByRole("button", { name: "Edit: Zoho test" }).click()
+  const dialog = page.getByRole("dialog")
+  await expect(dialog.getByLabel("Zoho data centre")).toHaveValue("eu")
+  await expect(dialog.getByLabel("Refresh token")).toHaveValue("")
+  await dialog.getByRole("button", { name: "Save" }).click()
+  await expect(page.getByText("Connection saved.")).toBeVisible()
+  expect(
+    api.callsTo("POST", "/workspace/:ws/integrations/connections/:id")[0]!.body
+  ).toMatchObject({ secrets: { oauth_refresh: "********" } })
+  await expectFits(page)
+})
+
+test.describe("Zoho field errors", () => {
+  test.use({
+    allow: {
+      responses: [
+        { url: "/v1/workspace/w1/integrations/connections", status: 422 },
+      ],
+    },
+  })
+  test("the API's words show next to the Zoho fields", async ({
+    page,
+    api,
+  }) => {
+    integrationsApi(api).on(
+      "POST",
+      "/workspace/:ws/integrations/connections",
+      () => ({
+        status: 422,
+        body: {
+          message: "The organization id must be digits only (at most 30).",
+          errors: {
+            "config.organization_id": [
+              "The organization id must be digits only (at most 30).",
+            ],
+            "secrets.oauth_refresh": [
+              "The secret must be JSON with client_secret and refresh_token.",
+            ],
+          },
+        },
+      })
+    )
+    await page.goto("/settings/integrations")
+    await addZoho(page)
+    const dialog = page.getByRole("dialog")
+    await expect(
+      dialog.getByText("The organization id must be digits only (at most 30).")
+    ).toBeVisible()
+    await expect(
+      dialog.getByText(
+        "The secret must be JSON with client_secret and refresh_token."
+      )
+    ).toBeVisible()
+    await expectFits(page)
+  })
+})
+
+test("a Zoho matching workflow names one connection and sends no target", async ({
+  page,
+  api,
+}) => {
+  integrationsApi(api).on("POST", "/workspace/:ws/integrations/pairs", () => ({
+    status: 201,
+    body: { data: { pair_id: "p9" } },
+  }))
+  await page.goto("/settings/integrations")
+  await addZoho(page)
+  await expect(page.getByText("Connection added.")).toBeVisible()
+  await page.getByRole("button", { name: "Connect Odoo to NetSuite" }).click()
+  const dialog = page.getByRole("dialog")
+  await dialog
+    .getByLabel("Source connection (Odoo or Zoho)")
+    .selectOption({ label: "Zoho test" })
+  await expect(dialog.getByLabel("NetSuite connection")).toHaveCount(0)
+  await expect(
+    dialog.getByText(/this workflow needs no second system/)
+  ).toBeVisible()
+  await expect(dialog.getByLabel("Workflow").locator("option")).toHaveText([
+    "PO matching",
+  ])
+  await dialog.getByRole("button", { name: "Save" }).click()
+  await expect
+    .poll(() => api.callsTo("POST", "/workspace/:ws/integrations/pairs").length)
+    .toBe(1)
+  expect(
+    api.callsTo("POST", "/workspace/:ws/integrations/pairs")[0]!.body
+  ).toEqual({ workflow_key: "wf02_match", source_connection_id: "c2" })
+  await expectFits(page)
+})

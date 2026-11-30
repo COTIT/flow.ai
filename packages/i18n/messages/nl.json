@@ -199,7 +199,8 @@
     "provider": {
       "odoo": "Odoo",
       "netsuite": "NetSuite",
-      "unknown": "Ander systeem"
+      "unknown": "Ander systeem",
+      "zoho_inventory": "Zoho Inventory"
     },
     "card": {
       "approval": "Goedkeuring",
@@ -307,7 +308,7 @@
       "noConnectionsText": "Voeg een Odoo- en een NetSuite-verbinding toe om te beginnen.",
       "pairs": "Workflows",
       "addPair": "Odoo met NetSuite verbinden",
-      "source": "Odoo-verbinding",
+      "source": "Bronkoppeling (Odoo of Zoho)",
       "target": "NetSuite-verbinding",
       "noPairs": "Nog geen workflows",
       "noPairsText": "Verbind een Odoo-verbinding met een NetSuite-verbinding.",
@@ -340,7 +341,23 @@
       "toleranceQtyPct": "Toegestaan %",
       "toleranceQtyAbs": "Toegestane hoeveelheid",
       "toleranceAdd": "Valuta toevoegen",
-      "tolerancesSaved": "Toleranties opgeslagen"
+      "tolerancesSaved": "Toleranties opgeslagen",
+      "zohoHelp": "Maak in de Zoho API Console een Self Client met alleen-lezen Zoho Inventory-scopes. Plak hier de client-ID, het client secret en het refresh token. Verzo gebruikt hoogstens het dagbudget van de Zoho API-aanroepen van je organisatie. Geheimen worden nooit meer getoond.",
+      "dataCentre": "Zoho-datacenter",
+      "dataCentres": {
+        "us": "Verenigde Staten (.com)",
+        "eu": "Europa (.eu)",
+        "in": "India (.in)",
+        "au": "Australië (.com.au)",
+        "ca": "Canada (.ca)"
+      },
+      "organizationId": "Zoho-organisatie-ID",
+      "zohoClientId": "Self Client-ID",
+      "dailyBudget": "Dagbudget API-aanroepen",
+      "clientSecret": "Client secret",
+      "refreshToken": "Refresh token",
+      "zohoSecret": "Client secret en refresh token",
+      "singleSystem": "Zoho Inventory bevat de order, ontvangsten en facturen, dus deze workflow heeft geen tweede systeem nodig."
     },
     "mappings": {
       "title": "Koppelingen",
