@@ -18,7 +18,7 @@ use crate::{
             ProviderError, PurchaseOrderSink, PurchaseRequest, PurchaseRequestSource, SourceState,
             TargetPo,
         },
-        providers::{netsuite, odoo},
+        providers::{netsuite, odoo, zoho},
     },
     outbound::Outbound,
 };
@@ -30,6 +30,8 @@ const SECRET_KEYS: &[&str] = &[
     "authorization",
     "api_key",
     "private_key",
+    "client_secret",
+    "refresh_token",
 ];
 
 /// Text with every known secret value and every `SECRET_KEYS` JSON value replaced.
@@ -610,6 +612,178 @@ async fn live_l6_netsuite_currency_vendor_restriction() {
     created_id("L6", &eid, &o);
 }
 
+// ---------- Zoho Inventory (Z-L2, Z-L3, Z-L8, Z-L9, Z-L10, Z-L16; read only) ----------
+
+const ZOHO_VARS: &[&str] = &[
+    "LIVE_ZOHO_DATA_CENTRE",
+    "LIVE_ZOHO_ORGANIZATION_ID",
+    "LIVE_ZOHO_CLIENT_ID",
+    "LIVE_ZOHO_CLIENT_SECRET",
+    "LIVE_ZOHO_REFRESH_TOKEN",
+];
+
+/// Client from `LIVE_ZOHO_*` (contracts §12.7) and the secrets to redact, or SKIP.
+fn zoho_client(gate: &str) -> Option<(zoho::Client, Vec<String>)> {
+    let v = need(gate, ZOHO_VARS)?;
+    let Some(endpoints) = zoho::dc::endpoints(&v[0]) else {
+        println!(
+            "SKIP {gate}: LIVE_ZOHO_DATA_CENTRE {} is not supported",
+            v[0]
+        );
+        return None;
+    };
+    let blob = json!({"client_secret": v[3], "refresh_token": v[4]}).to_string();
+    let client = zoho::Client::new(
+        outbound(),
+        endpoints,
+        &v[1],
+        &v[2],
+        zoho::SecretSource::Plain(crate::modules::auth::token::PlainSecret::new(blob)),
+    );
+    Some((client, vec![v[3].clone(), v[4].clone()]))
+}
+
+fn zoho_result(r: &Result<Value, ProviderError>) -> String {
+    match r {
+        Ok(v) => v.to_string(),
+        Err(e) => err_json(e).to_string(),
+    }
+}
+
+/// JSON type of every `*_id` field in `v` (Z-L3: schema says string, examples are numbers).
+fn id_types(v: &Value, out: &mut std::collections::BTreeMap<String, String>) {
+    match v {
+        Value::Object(m) => {
+            for (k, val) in m {
+                if k.ends_with("_id") && !val.is_object() && !val.is_array() {
+                    let t = match val {
+                        Value::String(_) => "string",
+                        Value::Number(_) => "number",
+                        Value::Null => "null",
+                        _ => "other",
+                    };
+                    out.insert(k.clone(), t.into());
+                } else {
+                    id_types(val, out);
+                }
+            }
+        }
+        Value::Array(a) => a.iter().for_each(|x| id_types(x, out)),
+        _ => {}
+    }
+}
+
+/// Z-L2 (+ Z-L16 time zone): refresh grant and probe with READ scopes; org row as listed.
+#[tokio::test]
+#[ignore = "LIVE Z-L2: needs a Zoho Inventory org + Self Client; see docs/integrations/ZOHO-BROWSER-PROMPT.md"]
+async fn live_zl2_zoho_self_client_refresh() {
+    let Some((c, secrets)) = zoho_client("Z-L2") else {
+        return;
+    };
+    let checks = c.test().await;
+    observe("Z-L2", "probe checks", &checks_json(&checks), &secrets);
+    let orgs = c.get_json("/organizations", &[]).await;
+    observe("Z-L16", "GET /organizations", &zoho_result(&orgs), &secrets);
+    assert!(checks.iter().all(|x| x.ok), "{}", checks_json(&checks));
+}
+
+/// Z-L3: wire type of every id in a PO list row and in the PO itself.
+#[tokio::test]
+#[ignore = "LIVE Z-L3: needs a Zoho org with at least one purchase order"]
+async fn live_zl3_zoho_id_types() {
+    let Some((c, secrets)) = zoho_client("Z-L3") else {
+        return;
+    };
+    let list = c.get_json("/purchaseorders", &[("per_page", "1")]).await;
+    let mut types = std::collections::BTreeMap::new();
+    if let Ok(v) = &list {
+        id_types(v, &mut types);
+        if let Some(id) = zoho::num::id(&v["purchaseorders"][0]["purchaseorder_id"]) {
+            let po = c.get_json(&format!("/purchaseorders/{id}"), &[]).await;
+            if let Ok(p) = &po {
+                id_types(p, &mut types);
+            }
+            observe(
+                "Z-L3",
+                "GET /purchaseorders/{id}",
+                &zoho_result(&po),
+                &secrets,
+            );
+        }
+    }
+    observe(
+        "Z-L3",
+        "id field types",
+        &json!(types).to_string(),
+        &secrets,
+    );
+    assert!(list.is_ok(), "{}", zoho_result(&list));
+}
+
+/// Z-L9: unknown id and wrong organization; Z-L10: a large `per_page`.
+#[tokio::test]
+#[ignore = "LIVE Z-L9/Z-L10: needs a Zoho org"]
+async fn live_zl9_zoho_error_shapes() {
+    let Some((c, secrets)) = zoho_client("Z-L9") else {
+        return;
+    };
+    let unknown = c.get_json("/purchaseorders/1", &[]).await;
+    observe(
+        "Z-L9",
+        "GET /purchaseorders/1 (unknown id)",
+        &zoho_result(&unknown),
+        &secrets,
+    );
+    let big = c.get_json("/bills", &[("per_page", "1000")]).await;
+    let ctx = big.map(|v| v["page_context"].clone());
+    observe(
+        "Z-L10",
+        "GET /bills?per_page=1000 page_context",
+        &zoho_result(&ctx),
+        &secrets,
+    );
+    let Some(v) = need("Z-L9", ZOHO_VARS) else {
+        return;
+    };
+    let blob = json!({"client_secret": v[3], "refresh_token": v[4]}).to_string();
+    let wrong = zoho::Client::new(
+        outbound(),
+        zoho::dc::endpoints(&v[0]).expect("checked above"),
+        "1",
+        &v[2],
+        zoho::SecretSource::Plain(crate::modules::auth::token::PlainSecret::new(blob)),
+    );
+    let r = wrong.get_json("/bills", &[("per_page", "1")]).await;
+    observe(
+        "Z-L9",
+        "GET /bills with organization_id=1",
+        &zoho_result(&r),
+        &secrets,
+    );
+}
+
+/// Z-L8: 110 one-row reads inside a minute (per-minute limit is 100). Costs 110 of the daily
+/// calls; run once, on purpose.
+#[tokio::test]
+#[ignore = "LIVE Z-L8: spends 110 Zoho API calls; run once"]
+async fn live_zl8_zoho_rate_limits() {
+    let Some((c, secrets)) = zoho_client("Z-L8") else {
+        return;
+    };
+    for i in 1..=110 {
+        if let Err(e) = c.get_json("/bills", &[("per_page", "1")]).await {
+            observe(
+                "Z-L8",
+                &format!("call {i} refused"),
+                &err_json(&e).to_string(),
+                &secrets,
+            );
+            return;
+        }
+    }
+    observe("Z-L8", "110 calls", "no 429 seen", &secrets);
+}
+
 #[test]
 fn printed_output_never_holds_secrets() {
     let token = "eyJhbGciOiJFUzI1NiJ9.secret-token-value";
@@ -619,10 +793,12 @@ fn printed_output_never_holds_secrets() {
         "nested": {"Authorization": "Bearer xyz-123456789"},
         "detail": format!("echo {token}"),
         "approvalStatus": {"id": "1"},
+        "zoho": {"refresh_token": "1000.zoho-refresh-value", "client_secret": "zoho-secret-value"},
     })
     .to_string();
     let out = redact(&sample, &[token.to_owned()]);
     assert!(!out.contains(token) && !out.contains("secret-token-value"));
+    assert!(!out.contains("zoho-refresh-value") && !out.contains("zoho-secret-value"));
     assert!(!out.contains("aaa.bbb.ccc") && !out.contains("xyz-123456789"));
     assert!(out.contains("approvalStatus"), "{out}");
     // Plain text: only the known value goes.

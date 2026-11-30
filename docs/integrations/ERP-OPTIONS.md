@@ -77,7 +77,7 @@ SO = sales order, Ful = fulfilment/shipment, Inv = sales invoice.
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | **Odoo 19 CE (self-host)** | Free Docker, no signup | JSON-2 POST, bearer API key | Y | Y | Y | Y | Y | Y | Y | none documented | ? (CE automation-rule webhooks UNVERIFIED) | SMB–mid |
 | **ERPNext / Frappe** | Free Docker (`frappe_docker`), or Frappe Cloud 14-day trial, self-serve; sites from $5/mo | REST `/api/resource/<DocType>`, token or OAuth2 | Y | Y | Y | P | Y | Y | Y | opt-in on self-host | Y, HMAC-signed | SMB |
-| **Zoho Inventory** | Free plan (50 orders, 2 locations) + 14-day trial; self-serve **?** | REST, OAuth (`Zoho-oauthtoken`) | Y | Y | Y | Y | Y | Y | Y | 100/min/org; 1,000/day on Free | Y (workflow rules, some plans) | SMB |
+| **Zoho Inventory** | Free plan (50 orders, 2 locations) + 14-day trial; self-serve **?** | REST, OAuth (`Zoho-oauthtoken`) | Y (+ native approval API, Professional+) | Y | Y | Y | Y | Y | Y | 100/min/org; 1,000/day on Free (paid tiers differ between two official pages) | Y (workflow rules, **Premium+ only**) | SMB |
 | **Dolibarr** | Free Docker (`dolibarr/dolibarr`), no signup; online demo | REST + Swagger, `DOLAPIKEY` header | Y | Y | Y | Y | Y | Y | Y | none documented | Y (Webhook module) | SMB |
 | **Business Central** | Free trial; needs work/school email (Microsoft 365 tenant) | OData v4 REST v2.0, Entra OAuth2 (S2S ok) | Y | P (read; post via PO action) | Y | P (total only) | Y | P (read) | Y | 6,000 / 5 min per user | Y (subscriptions; no PO/receipt) | SMB–mid |
 | **QuickBooks Online** | Free sandbox (up to 10, 2 years), self-serve | REST + GraphQL, OAuth2 | Y | N? | Y | P (no locations?) | N? | N? | Y | 500/min per company | Y, HMAC-signed | SMB |
@@ -104,6 +104,24 @@ SO = sales order, Ful = fulfilment/shipment, Inv = sales invoice.
 - Books: free under US$50K revenue; PO/SO need Professional or higher: https://www.zoho.com/books/pricing/
 - API objects (Purchase Orders, Purchase Receives, Bills, Locations, Transfer Orders, Sales Orders, Packages, Shipment Orders, Invoices) and limits (100/min; per day Free 1,000 → Premium 10,000; HTTP 429): https://www.zoho.com/inventory/api/v1/introduction/
 - Webhooks: https://www.zoho.com/us/inventory/kb/automation/create-webhook.html. Signing is **UNVERIFIED**.
+
+**Corrections (2026-11-30, research report `~/.verzo/research/erp-research-2026-11-30.md`; full facts in [facts/zoho-inventory.md](facts/zoho-inventory.md))**
+- **Webhooks are Premium ($129) and Enterprise only.** The comparison page shows a cross for Free, Standard and
+  Professional and "Unlimited" for Premium and Enterprise; custom functions follow the same split:
+  https://www.zoho.com/inventory/pricing-comparison/. The webhook KB page itself names no plan. A WebFetch re-read
+  on 2026-11-30 saw "Unlimited" in two of five columns but could not map them to plans, so Z-L1 confirms it on
+  the plan screen.
+- **Two official daily-limit tables disagree.** API introduction: Free 1,000 / Standard 2,000 / Professional
+  5,000 / Premium 10,000 / Enterprise 10,000 requests per day
+  (https://www.zoho.com/inventory/api/v1/introduction/). Comparison page: 1,000 / 2,500 / 5,000 / 7,500 /
+  10,000 calls per day (https://www.zoho.com/inventory/pricing-comparison/). Free is 1,000 on both. Both pages
+  agree on 100 requests per minute per organization; 429 carries code 44 (minute), 45 (day) or 1070
+  (concurrency: Free 5, paid 10 soft).
+- **Native PO approval API exists.** `POST /purchaseorders/{id}/submit`, `…/approve`, `…/reject` (`reason`
+  ≤ 500), `…/approve/final` ("bypassing the remaining approval sequence"), plus bulk `POST
+  /purchaseorders/submit` and `/approve`; receives, bills, sales orders and invoices have the same verbs:
+  https://www.zoho.com/inventory/api/v1/purchaseorders/. Purchase approvals need Professional ($79) or higher
+  per the research report's reading of https://www.zoho.com/inventory/pricing-comparison/.
 
 **Dolibarr**
 - Docker: https://github.com/Dolibarr/dolibarr-docker. Demo and SaaS: https://www.dolibarr.org/
@@ -184,7 +202,35 @@ SO = sales order, Ful = fulfilment/shipment, Inv = sales invoice.
    multi-location stock on the free tier, and documented limits. It proves Verzo against a real cloud
    tenant with OAuth, where the first two are self-hosted. Watch the 1,000 calls/day on the free plan.
 
+Update 2026-11-30 (user decision): Zoho Inventory build starts now in parallel; NetSuite is the lowest priority.
+Plan: [PLAN-ZOHO.md](PLAN-ZOHO.md).
+
 Not next: Business Central (needs a work-email Microsoft 365 tenant; receipts, shipments and per-location
 stock are read-only or partial in the standard API). QBO and Xero (accounting only: no receipts, sales orders
 or shipments). Sage Intacct, Acumatica and NetSuite (sales-gated). Dolibarr is a free fallback if ERPNext
 disappoints. Katana and Cin7 suit manufacturing/inventory niches, and Cin7's API costs extra.
+
+---
+
+## 5. Widely used ERPs: vendor-stated counts (2026-11-30)
+
+From the research report `~/.verzo/research/erp-research-2026-11-30.md`, Part 2. Each vendor counts something
+different (customers, users, subscribers, finance teams), so the numbers are not comparable with each other.
+**UNVERIFIED** = no official page gave a figure.
+
+| ERP | Vendor count (as stated) | Source |
+|---|---|---|
+| SAP Business One | 85,000+ customers; also "83,000+" customers / 1.2M users | https://www.sap.com/products/erp/business-one.html ; https://news.sap.com/2025/12/global-success-of-sap-business-one/ |
+| SAP S/4HANA Cloud Public | UNVERIFIED (30-day trial; integration not in trial) | https://www.sap.com/products/erp/s4hana/trial.html |
+| Oracle NetSuite | 44,000+ | oracle.com (Nov 2026) |
+| Epicor Kinetic | 23,000+ (as of 2024) | https://www.epicor.com/en/company/why |
+| Infor CloudSuite | 60,000+ (old IDC excerpt; current figure UNVERIFIED) | — |
+| Sage X3 / 200 / 50 | UNVERIFIED | — |
+| Odoo | 28M+ users | https://www.odoo.com/page/about-us |
+| Dynamics 365 Business Central | over 55,000 SMBs | https://www.microsoft.com/en-us/dynamics-365/products/business-central |
+| QuickBooks | 7 million businesses | https://quickbooks.intuit.com/ |
+| Xero | 4.6M subscribers (Jan 2026); 5.1M on the factsheet | https://www.xero.com/us/media/factsheet/ |
+| Acumatica | 10K+ | https://www.acumatica.com/about-us/ |
+| Sage Intacct | 30,000+ finance teams | (research report; vendor page) |
+| ERPNext | UNVERIFIED | — |
+| Zoho (all products) | 1M+ paying customers, 150M+ users (Feb 2026); Zoho Inventory alone UNVERIFIED | https://www.zoho.com/news/zoho-corporation-marks-30-years-now-supports-over-one-million-organisations.html |
