@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Credit notes: the refund cap per line (`excl + line VAT`) is summed in SQL (`pricing::repo::line_incl` over `price_lines`), no longer in Rust. Same values; out of range stays 422. No migration.
 - Zoho Inventory provider, ZW1 (migration `20261130140000_zoho_provider`, contracts §12, `docs/api/integrations.md`):
   - provider `zoho_inventory`: config `data_centre` (`com`, `eu`, `in`, `com.au`, `ca`), `organization_id`, `client_id`, `daily_call_budget` (default 500); one sealed secret `oauth_refresh` (client secret + refresh token as JSON); changing the data centre needs the secret again;
   - `providers/zoho`: fixed data-centre hosts, Self Client refresh grant with a token cache and one refresh at a time, `GET /inventory/v1/…` with `organization_id`, error map (429 codes 44/45/1070 transient), paging by `has_more_page` with a call cap, exact ids, daily budget check in SQL;
