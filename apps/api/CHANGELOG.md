@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Sayla Office native provider, N1 (migration `20261201200000_office_provider`, contracts §15, `docs/api/integrations.md`):
+  - provider `office`: no config, no secret, one per workspace (`integration_connections_office_one`, 422 on `provider`);
+  - probe keys `purchase_request.list`, `purchase_order.find_by_external_id`, `purchase_order.create` via a `LIMIT 0` purchasing port read;
+  - ports `permissions::port::require` (membership, active flag and grant re-checked on the caller's transaction) and `purchasing::port`; a unit test keeps workflows and the Office provider off module `repo`/`service`.
+
 - Zoho Inventory provider, ZW1 (migration `20261130140000_zoho_provider`, contracts §12, `docs/api/integrations.md`):
   - provider `zoho_inventory`: config `data_centre` (`com`, `eu`, `in`, `com.au`, `ca`), `organization_id`, `client_id`, `daily_call_budget` (default 500); one sealed secret `oauth_refresh` (client secret + refresh token as JSON); changing the data centre needs the secret again;
   - `providers/zoho`: fixed data-centre hosts, Self Client refresh grant with a token cache and one refresh at a time, `GET /inventory/v1/…` with `organization_id`, error map (429 codes 44/45/1070 transient), paging by `has_more_page` with a call cap, exact ids, daily budget check in SQL;

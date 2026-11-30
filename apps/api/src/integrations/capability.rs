@@ -64,6 +64,12 @@ pub const NETSUITE_CAPABILITIES: &[CapabilityKey] = &[
 ];
 pub const ZOHO_CAPABILITIES: &[CapabilityKey] =
     &[AUTH_TOKEN, ORGANIZATION_READ, PURCHASE_MATCH_READ];
+/// Sayla Office, in-process (contracts §15.3).
+pub const OFFICE_CAPABILITIES: &[CapabilityKey] = &[
+    PURCHASE_REQUEST_LIST,
+    PURCHASE_ORDER_FIND,
+    PURCHASE_ORDER_CREATE,
+];
 
 /// One probed capability.
 #[derive(Debug, Clone, Serialize, Deserialize, utoipa::ToSchema)]
@@ -240,6 +246,7 @@ pub fn keys_of(provider: &str) -> &'static [CapabilityKey] {
     match provider {
         "odoo" => ODOO_CAPABILITIES,
         "zoho_inventory" => ZOHO_CAPABILITIES,
+        "office" => OFFICE_CAPABILITIES,
         _ => NETSUITE_CAPABILITIES,
     }
 }
