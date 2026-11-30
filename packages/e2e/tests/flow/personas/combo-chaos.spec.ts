@@ -93,13 +93,15 @@ test("combo: double-clicker, flaky network, two tabs", async ({
       weight: 2,
       run: () =>
         persona.failApi(
+          // The API only: a bare "/orders" also matches the page /scenes/orders and replaces it.
           new RegExp(
-            persona.pick([
-              "/sales-summary",
-              "/attention",
-              "/orders",
-              "/sales/daily",
-            ])
+            "/v1/workspace/w1" +
+              persona.pick([
+                "/sales-summary",
+                "/attention",
+                "/orders",
+                "/sales/daily",
+              ])
           ),
           persona.pick([500, 503, 429]),
           4
