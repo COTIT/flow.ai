@@ -573,6 +573,9 @@ async fn start(
         _ if !entry.is_some_and(|e| e.wired) => {
             hand_off(db, run, st, "running", NOT_WIRED).await?;
         }
+        _ if entry.is_some_and(|e| e.key == "check_stock") => {
+            check_stock(db, run, rows, st, cl).await?;
+        }
         _ if entry.is_some_and(|e| e.key == "invoice_after_fulfillment") => {
             invoice(db, run, spec, rows, st).await?;
         }
@@ -936,5 +939,82 @@ async fn invoice_progress(
         ..StepPatch::default()
     };
     moved(db, run, st, (n, "running"), to, status, patch).await?;
+    Ok(())
+}
+
+const UNIT_DIFFERS: &str = "The order's units differ from the stock units in Odoo. Check stock by hand, then mark it done.";
+const NO_LOCATIONS: &str = "The chosen stock check has no locations yet. Set them on the stock check screen, or check stock by hand.";
+
+/// `check_stock` (B4 C4): the order's lines against Odoo on-hand stock at the chosen WF-04
+/// pair's locations; output `short_qty` (SQL). Units that differ hand the step to a person.
+async fn check_stock(
+    db: &PgPool,
+    run: &Run,
+    rows: &[StepRow],
+    st: &SpecStep,
+    cl: &Clients,
+) -> Result<(), AppError> {
+    let n = run.current_step;
+    let ws = run.workspace_id;
+    let stock_pair = st
+        .params
+        .get("stock_pair_id")
+        .and_then(Value::as_str)
+        .and_then(|s| Uuid::parse_str(s).ok());
+    let scopes = match stock_pair {
+        Some(p) => {
+            crate::workflows::wf04_stock::repo::setup(db, ws, p)
+                .await?
+                .scopes
+        }
+        None => vec![],
+    };
+    if scopes.is_empty() {
+        hand_off(db, run, st, "running", NO_LOCATIONS).await?;
+        return Ok(());
+    }
+    let order = rows
+        .first()
+        .and_then(|r| r.output.as_ref())
+        .and_then(|o| o["order_id"].as_str())
+        .and_then(|s| s.parse::<i64>().ok());
+    let (c, order) = match (&cl.odoo, order) {
+        (Ok(c), Some(o)) => (c, o),
+        (Err(e), _) => {
+            hand_off(db, run, st, "running", &e.detail).await?;
+            return Ok(());
+        }
+        (_, None) => {
+            hand_off(db, run, st, "running", NOT_WIRED).await?;
+            return Ok(());
+        }
+    };
+    match read::odoo_stock_check(db, ws, cl.source, c, order, scopes).await? {
+        Ok(s) if s.unit_differs > 0 => {
+            hand_off(db, run, st, "running", UNIT_DIFFERS).await?;
+        }
+        Ok(s) => {
+            let patch = StepPatch {
+                output: Some(json!({
+                    "short_qty": s.short_qty, "products": s.products, "read_run_id": s.read_run_id,
+                })),
+                ..StepPatch::default()
+            };
+            moved(
+                db,
+                run,
+                st,
+                (n, "running"),
+                (n + 1, "running"),
+                "done",
+                patch,
+            )
+            .await?;
+        }
+        Err(e) if retry(&e) => repo::touch(db, ws, run.id).await?,
+        Err(e) => {
+            hand_off(db, run, st, "running", &e.detail).await?;
+        }
+    }
     Ok(())
 }

@@ -296,5 +296,5 @@
   "apps/api/src/workflows/handlers.rs": "43baa9dd4cbc943125315620056a2c73b360fef1b5cd20363d580e5d06dfbeba",
   "apps/api/src/workflows/service.rs": "6c8d848bbd84c0f2ceecd5962f874d747ff73793851f575076ecb8a7aa845b11",
   "apps/api/src/modules/orchestration/handlers.rs": "e8e8f5a656609579f1e9c7803813d6e8f4da15b3aa034d9a8ffe6e9a744eb94c",
-  "apps/api/src/modules/orchestration/service.rs": "67b03e3948310a29cf69248ceb02737e73aee1604c04a5f2bd5db8e29583d452"
+  "apps/api/src/modules/orchestration/service.rs": "58be0d7fa3537a332e3bfd313900c0b0cf4d32eed17be870ca9ed6ed47b196c8"
 }

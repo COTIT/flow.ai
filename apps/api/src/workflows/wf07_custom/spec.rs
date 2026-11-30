@@ -128,6 +128,8 @@ pub struct PairFacts {
     pub workflow_key: String,
     /// Capability keys a connection's last probe reported as failed.
     pub failed: Vec<String>,
+    /// WF-04 (`wf04_stock`) pairs of the workspace, for `check_stock`.
+    pub stock_pairs: Vec<Uuid>,
 }
 
 fn issue(r: &mut ValidationReport, step: &str, code: &str, message: impl Into<String>) {
@@ -356,6 +358,7 @@ fn params(
     pair: Option<&PairFacts>,
 ) {
     let k = st.key.as_str();
+    let facts = pair;
     match e.key {
         "sales_order_created" => match (st.pair_id(), pair) {
             (Some(_), Some(p)) if p.workflow_key == "wf07_custom" => {}
@@ -370,6 +373,29 @@ fn params(
             let h = st.params.get("deadline_hours").and_then(Value::as_i64);
             if !h.is_some_and(|h| (1..=720).contains(&h)) {
                 issue(r, k, "missing_field", "Give a deadline of 1 to 720 hours.");
+            }
+        }
+        "check_stock" => {
+            let pair = st
+                .params
+                .get("stock_pair_id")
+                .and_then(Value::as_str)
+                .and_then(|s| Uuid::parse_str(s).ok());
+            if !pair.is_some_and(|p| facts.is_some_and(|f| f.stock_pairs.contains(&p))) {
+                issue(
+                    r,
+                    k,
+                    "missing_field",
+                    "Choose the stock check (Odoo and NetSuite locations) to read.",
+                );
+            }
+            if trigger_system != "odoo" {
+                issue(
+                    r,
+                    k,
+                    "capability_unavailable",
+                    "Checking stock needs a workflow that starts from an Odoo sales order.",
+                );
             }
         }
         "invoice_after_fulfillment" if trigger_system != "netsuite" => issue(
@@ -480,11 +506,13 @@ mod tests {
     use super::*;
 
     const PAIR: &str = "0190f000-0000-7000-8000-000000000001";
+    const STOCK: &str = "0190f000-0000-7000-8000-000000000002";
 
     fn facts() -> PairFacts {
         PairFacts {
             workflow_key: "wf07_custom".into(),
             failed: vec![],
+            stock_pairs: vec![Uuid::parse_str(STOCK).unwrap()],
         }
     }
 
@@ -509,7 +537,7 @@ mod tests {
         spec(vec![
             trig("odoo"),
             json!({"key":"artwork","kind":"approval","library":"approval","instructions":"Check the artwork."}),
-            json!({"key":"stock","kind":"action","library":"check_stock"}),
+            json!({"key":"stock","kind":"action","library":"check_stock","params":{"stock_pair_id":STOCK}}),
             json!({"key":"shipped","kind":"wait_until","library":"wait_fulfillment",
                    "params":{"system":"odoo","deadline_hours":72}}),
             json!({"key":"invoice","kind":"manual_handoff","library":"manual_handoff",
@@ -578,6 +606,19 @@ mod tests {
     }
 
     #[test]
+    fn check_stock_needs_a_stock_pair_and_odoo_trigger() {
+        let stock = |pair: &str| json!({"key":"stock","kind":"action","library":"check_stock","params":{"stock_pair_id":pair}});
+        assert!(validate(&spec(vec![trig("odoo"), stock(STOCK)]), Some(&facts())).ok);
+        let r = validate(&spec(vec![trig("odoo"), stock(PAIR)]), Some(&facts()));
+        assert_eq!(codes(&r), [("stock".into(), "missing_field".into())]);
+        let r = validate(&spec(vec![trig("netsuite"), stock(STOCK)]), Some(&facts()));
+        assert_eq!(
+            codes(&r),
+            [("stock".into(), "capability_unavailable".into())]
+        );
+    }
+
+    #[test]
     fn invoice_needs_netsuite_trigger_and_wait_same_system() {
         let r = validate(
             &spec(vec![
@@ -624,7 +665,7 @@ mod tests {
         // A pair of another workflow is not a WF-07 pair.
         let other = PairFacts {
             workflow_key: "wf01_purchase".into(),
-            failed: vec![],
+            ..PairFacts::default()
         };
         assert!(!validate(&spec(vec![trig("odoo")]), Some(&other)).ok);
     }

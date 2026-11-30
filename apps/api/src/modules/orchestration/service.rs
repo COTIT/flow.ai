@@ -68,7 +68,15 @@ pub async fn report(
             .map(|(workflow_key, failed)| PairFacts {
                 workflow_key,
                 failed,
+                stock_pairs: vec![],
             }),
+        None => None,
+    };
+    let facts = match facts {
+        Some(f) => Some(PairFacts {
+            stock_pairs: repo::stock_pairs(&state.db, ws).await?,
+            ..f
+        }),
         None => None,
     };
     Ok(spec::validate(spec, facts.as_ref()))

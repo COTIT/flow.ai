@@ -629,7 +629,7 @@ async fn wf07_unwired_step_hands_off(pool: PgPool) {
         1,
         vec![
             trig(t.pair),
-            json!({"key":"stock","kind":"action","library":"check_stock"}),
+            json!({"key":"buy","kind":"action","library":"request_purchasing"}),
         ],
     )
     .await;
@@ -986,4 +986,121 @@ async fn wf07_netsuite_trigger_skips_known_and_old_orders(pool: PgPool) {
             .filter(|(m, u)| m == "GET" && u.contains("/salesOrder/77"))
             .count();
     assert_eq!(gets, 1, "a known order is not read again");
+}
+
+// ---- check_stock (B4 C4): WF-04's Odoo read over a WF-04 pair's locations. ----
+
+impl T {
+    /// A WF-04 pair on the same connections with one location pair (Odoo 8 + 9 → NetSuite 1).
+    async fn stock_pair(&self) -> Uuid {
+        let pair: Uuid = sqlx::query_scalar(
+            "INSERT INTO integration_pairs (workspace_id, workflow_key, source_connection_id,
+                 target_connection_id, config, created_by, status)
+             VALUES ($1, 'wf04_stock', $2, $3, '{}', $4, 'active') RETURNING id",
+        )
+        .bind(self.ws)
+        .bind(self.cl.source)
+        .bind(self.cl.target)
+        .bind(self.author)
+        .fetch_one(&self.pool)
+        .await
+        .unwrap();
+        sqlx::query(
+            "INSERT INTO stock_location_scopes (workspace_id, pair_id, odoo_location_ids,
+                 netsuite_location_id, label)
+             VALUES ($1, $2, ARRAY['8', '9'], '1', 'Main')",
+        )
+        .bind(self.ws)
+        .bind(pair)
+        .execute(&self.pool)
+        .await
+        .unwrap();
+        pair
+    }
+}
+
+fn stock_step(pair: Uuid) -> Value {
+    json!({"key":"stock","kind":"action","library":"check_stock","params":{"stock_pair_id":pair}})
+}
+
+#[sqlx::test]
+async fn wf07_check_stock_short_in_sql(pool: PgPool) {
+    let t = t(pool).await;
+    let sp = t.stock_pair().await;
+    let short = json!({"key":"buy","kind":"manual_handoff","library":"manual_handoff",
+        "instructions":"Order more.","condition":{"left":"stock.output.short_qty","op":"gt","right":"0"}});
+    t.publish(1, vec![trig(t.pair), stock_step(sp), short])
+        .await;
+    t.order(7, "10", vec![]);
+    {
+        let mut d = t.od.lock().unwrap();
+        // 10.5 + 2 of product 1, 3 of product 2; all in units 1.
+        d.so_lines
+            .insert(7, vec![(1, 1, "10.5"), (1, 1, "2"), (2, 1, "3")]);
+        d.units.extend([(1, 1), (2, 1)]);
+        d.locations.extend([(8, "internal"), (9, "transit")]);
+        // product 1: 4 internal + 100 in transit (not counted); product 2: 5 internal.
+        d.quants.extend([(1, 8, "4"), (1, 9, "100"), (2, 8, "5")]);
+    }
+    t.poll().await;
+    let run = t.only_run().await;
+    t.step(run).await;
+    let out = t.output(run, 1).await;
+    assert_eq!(
+        out["short_qty"], "8.5",
+        "12.5 needed - 4 on hand; product 2 covered"
+    );
+    assert_eq!(out["products"], 2);
+    t.step(run).await;
+    assert_eq!(
+        t.state(run).await,
+        (
+            "waiting_handoff".into(),
+            2,
+            s(&["done", "done", "handed_off"])
+        )
+    );
+}
+
+#[sqlx::test]
+async fn wf07_check_stock_units_differ_hands_off(pool: PgPool) {
+    let t = t(pool).await;
+    let sp = t.stock_pair().await;
+    t.publish(1, vec![trig(t.pair), stock_step(sp)]).await;
+    t.order(7, "10", vec![]);
+    {
+        let mut d = t.od.lock().unwrap();
+        d.so_lines.insert(7, vec![(1, 2, "1")]);
+        d.units.insert(1, 1);
+        d.locations.insert(8, "internal");
+    }
+    t.poll().await;
+    let run = t.only_run().await;
+    t.step(run).await;
+    assert_eq!(t.state(run).await.0, "waiting_handoff");
+    assert!(
+        t.output(run, 1).await["instructions"]
+            .as_str()
+            .unwrap()
+            .contains("units differ")
+    );
+}
+
+#[sqlx::test]
+async fn wf07_check_stock_without_locations_hands_off(pool: PgPool) {
+    let t = t(pool).await;
+    t.publish(1, vec![trig(t.pair), stock_step(Uuid::now_v7())])
+        .await;
+    t.order(7, "10", vec![]);
+    t.poll().await;
+    let run = t.only_run().await;
+    t.step(run).await;
+    assert_eq!(t.state(run).await.0, "waiting_handoff");
+    assert!(
+        t.od.lock()
+            .unwrap()
+            .calls
+            .iter()
+            .all(|c| c.starts_with("sale.order/"))
+    );
 }

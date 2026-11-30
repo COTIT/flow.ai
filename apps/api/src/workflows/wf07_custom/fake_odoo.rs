@@ -29,12 +29,37 @@ pub struct Order {
 #[derive(Default)]
 pub struct Db {
     pub orders: BTreeMap<i64, Order>,
+    /// `sale.order.line` per order: `(product, uom, product_uom_qty)`.
+    pub so_lines: BTreeMap<i64, Vec<(i64, i64, &'static str)>>,
+    /// product → default `uom_id`.
+    pub units: BTreeMap<i64, i64>,
+    /// `stock.location` id → `usage`.
+    pub locations: BTreeMap<i64, &'static str>,
+    /// `stock.quant`: `(product, location, quantity)`.
+    pub quants: Vec<(i64, i64, &'static str)>,
     pub calls: Vec<String>,
     /// One-shot error replies: path, status, body.
     pub errors: VecDeque<(String, u16, Value)>,
 }
 
 pub type Shared = Arc<Mutex<Db>>;
+
+fn ids(domain: &[Value], field: &str) -> Vec<i64> {
+    domain
+        .iter()
+        .find(|d| d[0] == field && d[1] == "in")
+        .and_then(|d| d[2].as_array())
+        .map(|a| a.iter().filter_map(Value::as_i64).collect())
+        .unwrap_or_default()
+}
+
+fn eq(domain: &[Value], field: &str) -> i64 {
+    domain
+        .iter()
+        .find(|d| d[0] == field && d[1] == "=")
+        .and_then(|d| d[2].as_i64())
+        .unwrap()
+}
 
 fn answer(db: &Db, path: &str, body: &Value) -> Value {
     let empty = Vec::new();
@@ -67,6 +92,35 @@ fn answer(db: &Db, path: &str, body: &Value) -> Value {
             )
         }
         "stock.picking.type/search_read" => json!([{"id": 2}]),
+        "sale.order.line/search_read" => {
+            let so = eq(domain, "order_id");
+            json!(db.so_lines.get(&so).map_or(vec![], |ls| ls
+                .iter()
+                .enumerate()
+                .map(|(i, (p, u, q))| json!({"id": so * 10 + i as i64, "product_id": [p, "P"],
+                    "product_uom_id": [u, "U"], "product_uom_qty": serde_json::from_str::<Value>(q).unwrap()}))
+                .collect()))
+        }
+        "product.product/search_read" => json!(ids(domain, "id")
+            .into_iter()
+            .map(|id| json!({"id": id, "uom_id": [db.units.get(&id).copied().unwrap_or(1), "Units"]}))
+            .collect::<Vec<_>>()),
+        "stock.location/search_read" => json!(ids(domain, "id")
+            .into_iter()
+            .filter_map(|id| db.locations.get(&id).map(|u| json!({"id": id, "usage": u, "warehouse_id": [1, "WH"]})))
+            .collect::<Vec<_>>()),
+        "stock.quant/search_read" => {
+            let (locs, prods) = (ids(domain, "location_id"), ids(domain, "product_id"));
+            let offset = body["offset"].as_u64().unwrap_or(0) as usize;
+            json!(db.quants
+                .iter()
+                .enumerate()
+                .filter(|(_, (p, l, _))| locs.contains(l) && prods.contains(p))
+                .skip(offset)
+                .map(|(i, (p, l, q))| json!({"id": i + 1, "product_id": [p, "P"], "location_id": [l, "L"],
+                    "quantity": serde_json::from_str::<Value>(q).unwrap(), "in_date": "2026-11-30 08:00:00"}))
+                .collect::<Vec<_>>())
+        }
         "stock.picking/search_read" => {
             let so = domain
                 .iter()

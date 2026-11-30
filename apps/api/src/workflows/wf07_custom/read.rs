@@ -309,3 +309,115 @@ pub async fn ns_fulfilment(
         open: l.open - l.fulfilled,
     }))
 }
+
+/// What `check_stock` found for one Odoo sale order.
+#[derive(Debug, Clone)]
+pub struct Stock {
+    pub read_run_id: Uuid,
+    /// Σ over products of what the order needs beyond on-hand stock (decimal text, SQL).
+    pub short_qty: String,
+    /// Products whose order unit differs from the stock unit (not compared).
+    pub unit_differs: i64,
+    pub products: i64,
+}
+
+/// `check_stock` (B4 C4): the order's lines (`sale.order.line`: `product_id`, `product_uom_qty`,
+/// `product_uom_id`; R3-F2, L11), then WF-04's own Odoo read (product unit, scope locations,
+/// quants; R2-O5) over the chosen WF-04 pair's locations, all in one read run. Short quantity is
+/// computed in SQL; quants count only at `internal` locations (as WF-04).
+pub async fn odoo_stock_check(
+    db: &PgPool,
+    ws: Uuid,
+    connection: Uuid,
+    c: &odoo::Client,
+    order_id: i64,
+    scopes: Vec<crate::workflows::wf04_stock::repo::Scope>,
+) -> Result<Result<Stock, ProviderError>, AppError> {
+    use crate::workflows::{
+        wf04_stock::{
+            read::odoo_stock,
+            repo::{Item, Setup},
+        },
+        wf05_report::{LIMITS, read::ReadError},
+    };
+    let run = snapshot::start_run(db, ws, connection, super::WORKFLOW_KEY).await?;
+    let lines = match fetch::odoo_pages(
+        c,
+        "sale.order.line",
+        json!([["order_id", "=", order_id], ["display_type", "=", false]]),
+        &["product_id", "product_uom_qty", "product_uom_id"],
+        "id asc",
+        100,
+    )
+    .await
+    {
+        Ok(p) => p.rows,
+        Err(e) => {
+            snapshot::finish(db, ws, run, 1, 0, End::Failed(e.class)).await?;
+            return Ok(Err(e));
+        }
+    };
+    let need: Vec<Value> = lines
+        .iter()
+        .filter_map(|l| {
+            Some(json!({
+                "product": m2o(&l["product_id"])?,
+                "uom": m2o(&l["product_uom_id"]),
+                "qty": dec(&l["product_uom_qty"])?.to_string(),
+            }))
+        })
+        .collect();
+    let items = need
+        .iter()
+        .filter_map(|n| n["product"].as_str())
+        .map(|p| Item {
+            source_id: p.to_owned(),
+            target_id: String::new(),
+        })
+        .collect();
+    let setup = Setup { scopes, items };
+    match odoo_stock(db, ws, run, c, &setup, &LIMITS).await {
+        Ok(t) => {
+            let end = t.partial.map_or(End::Succeeded, End::Partial);
+            snapshot::finish(db, ws, run, t.pages + 1, t.rows, end).await?;
+        }
+        Err(ReadError::Provider(e)) => {
+            snapshot::finish(db, ws, run, 1, 0, End::Failed(e.class)).await?;
+            return Ok(Err(e));
+        }
+        Err(ReadError::Db(e)) => return Err(e.into()),
+    }
+    let s = sqlx::query!(
+        r#"WITH lines AS (
+               SELECT l->>'product' AS product, l->>'uom' AS uom, (l->>'qty')::numeric AS qty
+               FROM jsonb_array_elements($3::jsonb) l),
+           need AS (SELECT product, min(uom) AS uom, count(DISTINCT uom) AS units, sum(qty) AS qty
+                    FROM lines GROUP BY product),
+           unit AS (SELECT item_ref, uom_ref FROM ext_records
+                    WHERE workspace_id = $1 AND read_run_id = $2 AND kind = 'product_policy'),
+           loc AS (SELECT ext_id FROM ext_records
+                   WHERE workspace_id = $1 AND read_run_id = $2 AND kind = 'stock_location'
+                     AND state = 'internal'),
+           have AS (SELECT item_ref, sum(qty) AS qty FROM ext_records
+                    WHERE workspace_id = $1 AND read_run_id = $2 AND kind = 'stock_quant'
+                      AND location_ref IN (SELECT ext_id FROM loc)
+                    GROUP BY item_ref)
+           SELECT coalesce(sum(greatest(n.qty - coalesce(h.qty, 0), 0)), 0)::text AS "short!",
+                  count(*) FILTER (WHERE n.units > 1 OR u.uom_ref IS DISTINCT FROM n.uom) AS "unit_differs!",
+                  count(*) AS "products!"
+           FROM need n
+           LEFT JOIN unit u ON u.item_ref = n.product
+           LEFT JOIN have h ON h.item_ref = n.product"#,
+        ws,
+        run,
+        Value::Array(need),
+    )
+    .fetch_one(db)
+    .await?;
+    Ok(Ok(Stock {
+        read_run_id: run,
+        short_qty: s.short,
+        unit_differs: s.unit_differs,
+        products: s.products,
+    }))
+}

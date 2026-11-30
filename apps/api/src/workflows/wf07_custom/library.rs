@@ -3,10 +3,10 @@
 
 use crate::integrations::capability::{
     CapabilityKey, FULFILLMENT_READ, INVOICE_FROM_SALES_ORDER, SALES_ORDER_LIST_CHANGED,
+    STOCK_ON_HAND_READ,
 };
 
-// shortcut: WF-04 / WF-06 own these consts (§11.4); swap to them in B4 C4 after their merge.
-const STOCK_ON_HAND_READ: CapabilityKey = "stock_on_hand.read";
+// shortcut: WF-06 owns this const (§11.4); swap to it when WF-06 merges.
 const REPLENISH_REQUEST: CapabilityKey = "replenish.request";
 
 /// Step kinds of Spec v1.
@@ -34,7 +34,7 @@ pub struct Entry {
     pub wired: bool,
 }
 
-/// Library v1. `check_stock` / `request_purchasing` are wired after WF-04 / WF-06 merge (B4 C4).
+/// Library v1. `request_purchasing` is wired after WF-06 merges (B4 C4).
 pub const LIBRARY: &[Entry] = &[
     Entry {
         key: "sales_order_created",
@@ -61,7 +61,7 @@ pub const LIBRARY: &[Entry] = &[
         side_effect: false,
         systems: &[("odoo", "L11")],
         outputs: &["short_qty"],
-        wired: false,
+        wired: true,
     },
     Entry {
         key: "request_purchasing",
