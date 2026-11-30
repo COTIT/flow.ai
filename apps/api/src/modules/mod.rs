@@ -49,6 +49,7 @@ pub mod invites;
 pub mod invoice_payments;
 pub mod invoices;
 pub mod lots;
+pub mod matching;
 pub mod messages;
 pub mod orders;
 pub mod payables;

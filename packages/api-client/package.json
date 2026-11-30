@@ -42,6 +42,7 @@
     "./rights": "./src/rights.ts",
     "./storefront-review": "./src/storefront-review.ts",
     "./business-approvals": "./src/business-approvals.ts",
-    "./cross-reports": "./src/cross-reports.ts"
+    "./cross-reports": "./src/cross-reports.ts",
+    "./matching": "./src/matching.ts"
   }
 }

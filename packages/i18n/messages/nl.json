@@ -328,11 +328,19 @@
       "workflow": "Werkstroom",
       "workflows": {
         "wf01_purchase": "Inkoopgoedkeuringen",
-        "wf05_report": "Odoo- en NetSuite-rapporten"
+        "wf05_report": "Odoo- en NetSuite-rapporten",
+        "wf02_match": "Inkoopafstemming"
       },
       "soTemplate": "Extern id van NetSuite-verkooporder",
       "soTemplateMissing": "Geef aan hoe NetSuite-verkooporders de Odoo-order noemen, met '{source_id}' voor het Odoo-ordernummer. Zonder dit kunnen leveringsrapporten niet draaien.",
-      "templateSaved": "Bewaard."
+      "templateSaved": "Bewaard.",
+      "tolerances": "Hoeveelheidstolerantie per valuta",
+      "tolerancesNone": "Geen tolerantie: hoeveelheden moeten exact kloppen.",
+      "toleranceCurrency": "Valuta",
+      "toleranceQtyPct": "Toegestaan %",
+      "toleranceQtyAbs": "Toegestane hoeveelheid",
+      "toleranceAdd": "Valuta toevoegen",
+      "tolerancesSaved": "Toleranties opgeslagen"
     },
     "mappings": {
       "title": "Koppelingen",
@@ -475,6 +483,103 @@
     "error": {
       "notFound": "Dit rapport of deze koppeling is niet gevonden.",
       "forbidden": "U heeft geen toegang tot deze rapporten.",
+      "unknown": "Er ging iets mis. Probeer het opnieuw."
+    }
+  },
+  "matching": {
+    "title": "Inkoopafstemming",
+    "intro": "Bestelde, ontvangen en gefactureerde hoeveelheden per Odoo-inkooporderregel. Alleen lezen: er wordt niets naar Odoo geschreven en geen betaling vrijgegeven.",
+    "listLabel": "Inkooporders",
+    "filter": "Filter op resultaat",
+    "all": "Alle",
+    "loadError": "Afstemming kon niet worden geladen",
+    "retry": "Opnieuw proberen",
+    "empty": "Nog geen inkooporders gecontroleerd",
+    "emptyHint": "Bevestigde Odoo-inkooporders worden elk uur gecontroleerd.",
+    "page": "Pagina {page} van {last}",
+    "previous": "Vorige",
+    "next": "Volgende",
+    "detailLabel": "Inkooporderregels",
+    "pick": "Kies een inkooporder",
+    "pickHint": "De regels tonen besteld, ontvangen en gefactureerd naast elkaar.",
+    "back": "Terug naar de lijst",
+    "unnamedPo": "Inkooporder",
+    "asOf": "Stand {when}",
+    "currency": "Valuta {currency}",
+    "verifiedNote": "Gecontroleerd tegen het gedocumenteerde Odoo-contract; nog niet op een live systeem getest.",
+    "paymentState": "Odoo-betaalstatus",
+    "unverifiable": "Deze order kon niet worden gelezen",
+    "unverifiableHint": "Odoo weigerde of faalde bij het laatste lezen. Controleer de rechten van de koppeling en controleer opnieuw.",
+    "decided": "Beslissing opgeslagen",
+    "rerunQueued": "Controle ingepland. Vernieuw over een minuut.",
+    "decideError": "De beslissing is niet opgeslagen",
+    "rerun": "Opnieuw controleren",
+    "noLines": "Geen regels om te vergelijken",
+    "noLinesHint": "De order is geannuleerd of heeft geen productregels.",
+    "unknownProduct": "Product",
+    "control": "facturen volgen dit",
+    "draftBill": "Inclusief een conceptfactuur.",
+    "amounts": "Excl. btw: besteld {ordered}, gefactureerd {billed}",
+    "sources": "Bronnen",
+    "openCases": "Open zaken: {count}",
+    "reasonLabel": "Reden",
+    "accept": "Afwijking accepteren",
+    "requestCorrection": "Correctie vragen",
+    "column": {
+      "ordered": "Besteld",
+      "received": "Ontvangen",
+      "billed": "Gefactureerd"
+    },
+    "result": {
+      "matched": "Klopt",
+      "within_tolerance": "Binnen tolerantie",
+      "awaiting_receipt": "Wacht op ontvangst",
+      "awaiting_bill": "Wacht op factuur",
+      "mismatch": "Afwijking",
+      "unverifiable": "Niet te controleren",
+      "unknown": "Overig"
+    },
+    "reason": {
+      "over_billed": "Meer gefactureerd dan toegestaan",
+      "over_received": "Meer ontvangen dan besteld",
+      "price_variance": "Prijs wijkt af",
+      "uom_differs": "Eenheden verschillen",
+      "currency_mismatch": "Factuur in andere valuta",
+      "unmapped_product": "Product niet gekoppeld",
+      "stale_snapshot": "Gegevens gewijzigd",
+      "stock_discrepancy": "Voorraad wijkt af",
+      "unknown": "Overig"
+    },
+    "caseStatus": {
+      "open": "Open",
+      "awaiting_correction": "Wacht op correctie",
+      "accepted": "Geaccepteerd",
+      "resolved_verified": "Opgelost en gecontroleerd",
+      "superseded": "Niet meer van toepassing",
+      "unknown": "Overig"
+    },
+    "decision": {
+      "accept": "Geaccepteerd",
+      "request_correction": "Correctie gevraagd",
+      "resolve_verified": "Gecontroleerd opgelost",
+      "supersede": "Gesloten: order gewijzigd",
+      "unknown": "Overig"
+    },
+    "payment": {
+      "not_paid": "Niet betaald",
+      "in_payment": "In betaling",
+      "paid": "Betaald",
+      "partial": "Deels betaald",
+      "reversed": "Teruggedraaid",
+      "blocked": "Geblokkeerd",
+      "invoicing_legacy": "Oud",
+      "unknown": "Overig"
+    },
+    "error": {
+      "stale": "Dit record is in Odoo gewijzigd na deze controle. Controleer opnieuw voordat u beslist.",
+      "decided": "Over deze zaak is al beslist.",
+      "notFound": "Dit item is niet gevonden.",
+      "forbidden": "U hebt geen recht om dit te doen.",
       "unknown": "Er ging iets mis. Probeer het opnieuw."
     }
   }

@@ -2426,6 +2426,44 @@ fn every_cross_reports_operation_is_documented() {
 }
 
 #[test]
+fn every_wf02_matching_operation_is_documented() {
+    assert_documented(&[
+        ("/workflows/matches", "get", "workflows_matches_list", "200"),
+        (
+            "/workflows/matches/{po_ref}",
+            "get",
+            "workflows_matches_get",
+            "200",
+        ),
+        (
+            "/workflows/matches/{po_ref}/rerun",
+            "post",
+            "workflows_matches_rerun",
+            "202",
+        ),
+        ("/review-cases", "get", "review_cases_list", "200"),
+        (
+            "/review-cases/{case}/decide",
+            "post",
+            "review_cases_decide",
+            "200",
+        ),
+        (
+            "/integrations/pairs/{pair}/tolerances",
+            "get",
+            "integrations_tolerances_get",
+            "200",
+        ),
+        (
+            "/integrations/pairs/{pair}/tolerances",
+            "post",
+            "integrations_tolerances_update",
+            "200",
+        ),
+    ]);
+}
+
+#[test]
 fn every_scheduled_reports_operation_is_documented() {
     assert_documented(&[
         ("/scheduled-reports", "get", "scheduled_reports_list", "200"),

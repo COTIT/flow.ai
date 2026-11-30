@@ -62,7 +62,7 @@ impl From<sqlx::Error> for ReadError {
     }
 }
 
-fn unreadable(what: &str) -> ProviderError {
+pub(crate) fn unreadable(what: &str) -> ProviderError {
     ProviderError {
         class: ErrorClass::Unknown,
         detail: format!("A record could not be read ({what})."),
@@ -72,16 +72,16 @@ fn unreadable(what: &str) -> ProviderError {
 }
 
 /// Odoo many2one `[id, name]` → id text; `false` → None.
-fn m2o(v: &Value) -> Option<String> {
+pub(crate) fn m2o(v: &Value) -> Option<String> {
     v.get(0).and_then(Value::as_i64).map(|i| i.to_string())
 }
 
-fn text(v: &Value) -> Option<String> {
+pub(crate) fn text(v: &Value) -> Option<String> {
     v.as_str().filter(|s| !s.is_empty()).map(str::to_owned)
 }
 
 /// Exact decimal from a JSON number (arbitrary_precision keeps the digits) or string.
-fn dec(v: &Value) -> Option<Decimal> {
+pub(crate) fn dec(v: &Value) -> Option<Decimal> {
     match v {
         Value::Number(n) => Decimal::from_str(&n.to_string())
             .or_else(|_| Decimal::from_scientific(&n.to_string()))
@@ -92,7 +92,7 @@ fn dec(v: &Value) -> Option<Decimal> {
 }
 
 /// Odoo datetime text is naive UTC (R2-O7).
-fn odoo_ts(v: &Value) -> Option<DateTime<Utc>> {
+pub(crate) fn odoo_ts(v: &Value) -> Option<DateTime<Utc>> {
     v.as_str()
         .and_then(|s| NaiveDateTime::parse_from_str(s, "%Y-%m-%d %H:%M:%S").ok())
         .map(|t| t.and_utc())
@@ -123,7 +123,7 @@ fn id_text(v: &Value) -> Option<String> {
     ok.then_some(s)
 }
 
-async fn odoo_rows(
+pub(crate) async fn odoo_rows(
     c: &odoo::Client,
     model: &str,
     domain: Value,
@@ -138,7 +138,7 @@ async fn odoo_rows(
 }
 
 /// ISO names of Odoo currency ids (same read WF-01 does, O2).
-async fn currency_names(
+pub(crate) async fn currency_names(
     c: &odoo::Client,
     ids: BTreeSet<i64>,
     lim: &Limits,
@@ -163,7 +163,7 @@ async fn currency_names(
         .collect())
 }
 
-fn iso(names: &[(String, String)], row: &Value) -> Option<String> {
+pub(crate) fn iso(names: &[(String, String)], row: &Value) -> Option<String> {
     let id = m2o(&row["currency_id"])?;
     names.iter().find(|(i, _)| *i == id).map(|(_, n)| n.clone())
 }
@@ -180,6 +180,9 @@ fn odoo_order(
             .ok_or_else(|| unreadable("order id"))?
             .to_string(),
         parent_ext_id: None,
+        item_ref: None,
+        uom_ref: None,
+        qty: None,
         currency_ref: iso(names, row),
         amount: dec(&row["amount_untaxed"]),
         doc_date: None,
@@ -266,6 +269,9 @@ pub async fn odoo_deliveries(
                 .ok_or_else(|| unreadable("delivery id"))?
                 .to_string(),
             parent_ext_id: m2o(&p["sale_id"]),
+            item_ref: None,
+            uom_ref: None,
+            qty: None,
             currency_ref: None,
             amount: None,
             doc_date: None,
@@ -364,6 +370,9 @@ async fn ns_record(
         kind,
         ext_id: id_text(&body["id"]).unwrap_or_else(|| id.to_owned()),
         parent_ext_id: body["createdFrom"].get("id").and_then(id_text),
+        item_ref: None,
+        uom_ref: None,
+        qty: None,
         currency_ref: body["currency"].get("id").and_then(id_text),
         amount: dec(&body["total"]),
         doc_date: ns_date(&body["tranDate"]),

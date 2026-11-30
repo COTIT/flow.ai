@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE review_cases SET status = $3, updated_at = now()\n         WHERE workspace_id = $1 AND id = $2 AND status = 'open' AND read_run_id = $4",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "84acb1ef4936f4c626c5cba5cd8e1bbabe7013b573091e444cd2c1e4b172850b"
+}

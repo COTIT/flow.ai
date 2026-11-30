@@ -1,0 +1,62 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT currency_ref, qty_pct::text AS \"qty_pct!\", qty_abs::text AS \"qty_abs!\",\n                  amount_pct::text AS \"amount_pct!\", amount_abs_minor\n           FROM match_tolerances WHERE workspace_id = $1 AND pair_id = $2 ORDER BY currency_ref",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "currency_ref",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "match_tolerances",
+            "name": "currency_ref"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "qty_pct!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "qty_abs!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "amount_pct!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "amount_abs_minor",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "match_tolerances",
+            "name": "amount_abs_minor"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      null,
+      null,
+      null,
+      false
+    ]
+  },
+  "hash": "8c030f54feda0175148b48d19dcbbbb85a38e6e62a8644ee58f770a9e32438b7"
+}

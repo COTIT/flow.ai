@@ -45,6 +45,8 @@ pub const PURCHASE_ORDER_READ: CapabilityKey = "purchase_order.read";
 pub const INVOICE_LIST: CapabilityKey = "invoice.list";
 pub const DELIVERY_LIST: CapabilityKey = "delivery.list";
 pub const SALES_ORDER_FIND: CapabilityKey = "sales_order.find_by_external_id";
+/// WF-02 (§11.4): Odoo PO, receipt and bill reads. Not probed, same reason as WF-05's keys.
+pub const PURCHASE_MATCH_READ: CapabilityKey = "purchase_match.read";
 /// NetSuite M2M token.
 pub const AUTH_TOKEN: CapabilityKey = "auth.token";
 pub const ODOO_CAPABILITIES: &[CapabilityKey] = &[

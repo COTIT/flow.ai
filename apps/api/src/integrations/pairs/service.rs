@@ -111,6 +111,9 @@ pub async fn create(
     )
     .await;
     let mut config = default_config();
+    if input.workflow_key == "wf02_match" {
+        config.insert("triad_owner".into(), "odoo".into());
+    }
     config.extend(input.config.unwrap_or_default());
     let config = check_config(&config, &mut r);
     r.into_result()?;
@@ -184,7 +187,7 @@ pub async fn activate(state: &AppState, ws: Uuid, id: &str) -> Result<PairRow, A
             });
         }
     }
-    // A report pair (WF-05) only reads: WF-01's Odoo approval controls don't apply.
+    // Report (WF-05) and matching (WF-02) pairs only read: WF-01's Odoo approval controls don't apply.
     if pair.workflow_key == "wf01_purchase" {
         crate::workflows::wf01_purchase::activation::check(
             &connections::service::ctx(state),

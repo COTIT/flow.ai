@@ -1464,5 +1464,26 @@
   },
   "integrations_join_rules_save": {
     "officeOnlyBecause": "Report pairs are set up by an admin on the Office integrations settings screen; integration setup routes are not assistant tools."
+  },
+  "workflows_matches_list": {
+    "officeOnlyBecause": "PO, receipt and bill matching is reviewed and decided on the Office PO matching screen, where the person sees the source records; WF-02 routes are not assistant tools."
+  },
+  "workflows_matches_get": {
+    "officeOnlyBecause": "PO, receipt and bill matching is reviewed and decided on the Office PO matching screen, where the person sees the source records; WF-02 routes are not assistant tools."
+  },
+  "workflows_matches_rerun": {
+    "officeOnlyBecause": "PO, receipt and bill matching is reviewed and decided on the Office PO matching screen, where the person sees the source records; WF-02 routes are not assistant tools."
+  },
+  "review_cases_list": {
+    "officeOnlyBecause": "PO, receipt and bill matching is reviewed and decided on the Office PO matching screen, where the person sees the source records; WF-02 routes are not assistant tools."
+  },
+  "review_cases_decide": {
+    "officeOnlyBecause": "PO, receipt and bill matching is reviewed and decided on the Office PO matching screen, where the person sees the source records; WF-02 routes are not assistant tools."
+  },
+  "integrations_tolerances_get": {
+    "officeOnlyBecause": "PO, receipt and bill matching is reviewed and decided on the Office PO matching screen, where the person sees the source records; WF-02 routes are not assistant tools."
+  },
+  "integrations_tolerances_update": {
+    "officeOnlyBecause": "PO, receipt and bill matching is reviewed and decided on the Office PO matching screen, where the person sees the source records; WF-02 routes are not assistant tools."
   }
 }

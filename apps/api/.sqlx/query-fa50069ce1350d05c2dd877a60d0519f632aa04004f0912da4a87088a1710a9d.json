@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT string_agg(DISTINCT raw->>'payment_state', ', ') FROM ext_records\n         WHERE workspace_id = $1 AND read_run_id = $2 AND kind = 'bill'\n           AND state IS DISTINCT FROM 'cancel'",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "string_agg",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "fa50069ce1350d05c2dd877a60d0519f632aa04004f0912da4a87088a1710a9d"
+}

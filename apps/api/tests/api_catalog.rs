@@ -102,6 +102,10 @@ mod storefront_preview_links;
 mod webhook_endpoints;
 #[path = "api/webhook_events.rs"]
 mod webhook_events;
+#[path = "api/wf02_match.rs"]
+mod wf02_match;
+#[path = "api/wf02_schema.rs"]
+mod wf02_schema;
 #[path = "api/wf03_schema.rs"]
 mod wf03_schema;
 #[path = "api/wf05_schema.rs"]
