@@ -37,6 +37,7 @@ export * from './farm-villages/farm-villages';
 export * from './farm-vouchers/farm-vouchers';
 export * from './files/files';
 export * from './flow-scenes/flow-scenes';
+export * from './group/group';
 export * from './hourly-rates/hourly-rates';
 export * from './imports/imports';
 export * from './integrations/integrations';

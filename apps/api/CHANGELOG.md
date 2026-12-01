@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Wave 2 V1a, WF-09 intercompany balance reconciliation (migration `20261203010000_wf09_ic_recon`, contracts §16, `docs/api/intercompany.md`):
+  - Y1 entity registry `GET/POST /group/entities` (+ `/{entity}/counterparties`): full replace, `scope_ref` rule per provider, 409 `entity_in_use` for an entity with history;
+  - Y4 group runs (`integrations/group_runs.rs`): one live run per question (`params_hash` in SQL), one read run per entity, run status from its sources in SQL, each entity's data age;
+  - `POST/GET /workflows/ic-recon/runs` + job `wf09_run`: reads Odoo `account.move.line`, ERPNext `GL Entry`, NetSuite SuiteQL (columns UNVERIFIED, W2-L2), Zoho open invoices/bills ("documents, not ledger"); Office entities are `not_supported` until a journals port exists; matching, timing, currency differences and net per currency all in SQL, no FX; one review case per difference, closed `resolved_verified` when a later full run no longer shows it; no ERP writes;
+  - review cases: `pair_id` nullable, new `group_run_id`, `entity_id` (one anchor); 422 `entity_not_active`, `counterparty_not_set`. Tested against doc-copied fakes only; gates W2-L1..L3 open.
+
 - Zoho Inventory ZW9, WF-08 dispatch read and options (migration `20261202020000_zoho_wf08`, contracts §12.14, `docs/api/dispatch.md`): single-system `wf08_dispatch` pairs on a Zoho connection; check finds the SO by number (≤ 5 list pages), reads it and the line locations' available stock, plans ship-now/backorder in SQL; blocked `order_not_confirmed`, `no_open_delivery`, new `multi_location`. Ship/split answer `gate_not_passed` until live gate Z-L27; wait works. Office offers Zoho for dispatch pairs. Tested against the doc-copied fake only.
 - Zoho Inventory ZW8, WF-07 read steps (migration `20261202010000_zoho_wf07`, contracts §12.13): single-system `wf07_custom` pairs on a Zoho connection; `sales_order_created` and `wait_fulfillment` take `system = "zoho_inventory"` (GET only, at most every 15 minutes, within the daily budget). Package, shipment and invoice steps are later sub-waves. Tested against the doc-copied fake only.
 - WF-06 proposals carry `source_provider`; the `missing_supplier` text names that system. Zoho: no new proposal while the PO Sayla sent for the rule is still open in Zoho.

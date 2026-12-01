@@ -28,7 +28,7 @@ pub const CASE_STATUSES: [&str; 5] = [
     "resolved_verified",
     "superseded",
 ];
-pub const CASE_KEYS: [&str; 2] = ["wf02_match", "wf04_stock"];
+pub const CASE_KEYS: [&str; 3] = ["wf02_match", "wf04_stock", "wf09_ic_recon"];
 const REASON_MAX: usize = 2000;
 const MAX_TOLERANCES: usize = 50;
 
@@ -137,7 +137,15 @@ pub struct CaseDecision {
 pub struct ReviewCase {
     pub id: Uuid,
     pub workflow_key: String,
-    pub pair_id: Uuid,
+    /// Wave-1 anchor; null for wave-2 cases (contracts §16.6).
+    #[schema(required = true)]
+    pub pair_id: Option<Uuid>,
+    /// Wave-2 anchor: the group run that opened the case; null for wave-1 cases.
+    #[schema(required = true)]
+    pub group_run_id: Option<Uuid>,
+    /// Wave-2: the entity whose books hold the subject; null for wave-1 cases.
+    #[schema(required = true)]
+    pub entity_id: Option<Uuid>,
     pub subject_ref: String,
     pub reason: String,
     pub status: String,
@@ -149,7 +157,8 @@ pub struct ReviewCase {
     pub decisions: Vec<CaseDecision>,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
-    /// What the case is about in words: `P00042 · Honey 500g` (WF-02) or `Main WH · Honey` (WF-04).
+    /// What the case is about in words: `P00042 · Honey 500g` (WF-02), `Main WH · Honey` (WF-04) or
+    /// `HQ Ltd · INV/2026/0042` (WF-09).
     #[schema(required = true)]
     pub title: Option<String>,
 }

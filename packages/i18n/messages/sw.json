@@ -1098,5 +1098,91 @@
       "invoice_exists": "oda tayari ina ankara",
       "unknown": "imefungwa"
     }
+  },
+  "intercompany": {
+    "title": "Salio za ndani ya kundi",
+    "intro": "Hakikisha kampuni mbili za kundi zinakubaliana juu ya kile zinachodaiana. Sayla inasoma leja zote mbili na kuzilinganisha; haibadilishi ERP yoyote.",
+    "hint": "Mistari ya baada ya mwisho wa kipindi inaonekana tu ikilingana na mstari wa upande mwingine (muda). Kiasi kinalinganishwa kwa kila sarafu na hakibadilishwi.",
+    "history": "Ukaguzi wa karibuni",
+    "result": {
+      "matched": "Imelingana",
+      "timing": "Muda",
+      "unmatched": "Haijalingana",
+      "currency_differs": "Sarafu nyingine",
+      "unverifiable": "Haiwezi kuthibitishwa",
+      "unknown": "Nyingine"
+    },
+    "setupLink": "Weka kampuni za kundi",
+    "running": "Inasoma leja zote mbili. Ukurasa huu unajisasisha.",
+    "agree": "Kampuni zote mbili zinakubaliana. Hakuna cha kuangalia.",
+    "differences": "Mistari {n} inahitaji kuangaliwa. Kila mmoja una kesi ya ukaguzi.",
+    "caseOpen": "Kesi ya ukaguzi iko wazi",
+    "wording": "Imekaguliwa dhidi ya API za ERP zilizoandikwa.",
+    "form": {
+      "entity": "Kampuni",
+      "counterparty": "Upande mwingine",
+      "periodEnd": "Mwisho wa kipindi",
+      "check": "Kagua salio",
+      "checking": "Inaanza…"
+    },
+    "net": {
+      "currency": "Sarafu",
+      "difference": "Tofauti"
+    },
+    "status": {
+      "running": "Inasoma",
+      "succeeded": "Imekamilika",
+      "partial": "Imekamilika, data fulani haipo",
+      "failed": "Imeshindwa",
+      "unknown": "Haijulikani"
+    },
+    "age": {
+      "asOf": "data ya {when}",
+      "reading": "inasoma…",
+      "reason": {
+        "entity_paused": "Kampuni imesimamishwa",
+        "connection_inactive": "Muunganisho umezimwa",
+        "not_supported": "Nyaraka, si leja",
+        "row_ceiling": "Mistari mingi, sehemu ya kwanza tu",
+        "page_limit": "Kikomo cha kusoma, sehemu ya kwanza tu",
+        "read_failed": "Haikuweza kusoma",
+        "unknown": "Haipo"
+      }
+    },
+    "empty": {
+      "title": "Ongeza kampuni za kundi kwanza",
+      "body": "Iambie Sayla kampuni gani ya ERP ni kampuni gani ya kisheria, na jinsi kila moja inavyoonekana katika vitabu vya nyingine.",
+      "action": "Weka kampuni za kundi"
+    },
+    "error": {
+      "notFound": "Haikupatikana.",
+      "forbidden": "Huna ruhusa ya hili.",
+      "unknown": "Kuna tatizo. Jaribu tena."
+    },
+    "entities": {
+      "title": "Kampuni za kundi",
+      "pageIntro": "Kila kampuni ya kisheria ya kundi na ERP iliyomo.",
+      "intro": "Ongeza safu moja kwa kila kampuni ya kisheria. Kisha fungua Pande nyingine kueleza jinsi kila kampuni nyingine inavyoonekana katika vitabu vyake.",
+      "connection": "Muunganisho wa ERP",
+      "scope": "Kitambulisho cha kampuni",
+      "name": "Jina la kisheria",
+      "currency": "Sarafu",
+      "pause": "Simamisha",
+      "resume": "Washa",
+      "counterparties": "Pande nyingine",
+      "remove": "Ondoa",
+      "add": "Ongeza kampuni",
+      "save": "Hifadhi",
+      "saved": "Imehifadhiwa.",
+      "noConnections": "Unganisha ERP kwanza",
+      "noConnectionsBody": "Kampuni za kundi ziko katika miunganisho yako ya ERP. Ongeza muunganisho katika mipangilio ya miunganisho.",
+      "inBooks": "Katika vitabu vya {name}",
+      "counterparty": "Kampuni nyingine",
+      "partner": "Kitambulisho cha mshirika katika ERP hii",
+      "receivable": "Akaunti ya wadaiwa",
+      "payable": "Akaunti ya wadai",
+      "addCounterparty": "Ongeza upande mwingine"
+    },
+    "resultLabel": "Matokeo"
   }
 }

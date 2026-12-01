@@ -89,6 +89,7 @@
     "replenishment": "Aanvullen",
     "crossReports": "Odoo vs NetSuite",
     "dispatch": "Orders verzenden",
+    "intercompany": "Intercompany",
     "integrations": "Koppelingen met systemen",
     "salesReturns": "Retouren",
     "supplierBills": "Inkoopfacturen",

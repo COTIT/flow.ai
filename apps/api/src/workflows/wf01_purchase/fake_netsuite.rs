@@ -119,6 +119,8 @@ pub struct State {
     pub read_errors: VecDeque<(u16, Value)>,
     /// WF-04 `inventoryItem` records as `GET …?expandSubResources=true` returns them (R2-N5).
     pub inventory_items: Vec<Value>,
+    /// WF-09 SuiteQL pages (one per POST to the query endpoint), status + body.
+    pub suiteql: VecDeque<(u16, Value)>,
 }
 
 pub type Shared = Arc<Mutex<State>>;
@@ -223,6 +225,11 @@ async fn handle(ns: Shared, base: String, req: Request<Body>) -> Response<Body> 
         body: body.clone(),
         uri: uri.clone(),
     });
+    if method == "POST" && path == "/services/rest/query/v1/suiteql" {
+        let page = ns.lock().unwrap().suiteql.pop_front();
+        let (status, body) = page.unwrap_or((200, json!({"items": [], "hasMore": false})));
+        return reply(status, None, &body);
+    }
     let wf05 = path.starts_with(SO_PATH)
         || path.starts_with(INV_PATH)
         || path.starts_with(ITEM_PATH)

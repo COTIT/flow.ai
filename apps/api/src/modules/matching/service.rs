@@ -188,6 +188,8 @@ fn case(r: CaseRow) -> ReviewCase {
         id: r.id,
         workflow_key: r.workflow_key,
         pair_id: r.pair_id,
+        group_run_id: r.group_run_id,
+        entity_id: r.entity_id,
         subject_ref: r.subject_ref,
         reason: r.reason,
         status: r.status,

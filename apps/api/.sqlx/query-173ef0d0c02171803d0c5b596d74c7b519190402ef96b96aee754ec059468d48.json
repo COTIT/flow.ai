@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH l AS (\n               SELECT s.side, x.id AS record_id, x.ext_id, x.kind, x.currency_ref AS cur, x.amount,\n                      x.doc_date, left(x.raw->>'ref', 200) AS ref,\n                      nullif(upper(regexp_replace(coalesce(x.raw->>'ref', ''), '[^A-Za-z0-9]', '', 'g')), '') AS nref,\n                      CASE WHEN s.side = 'a' THEN x.amount ELSE -x.amount END AS kamt\n               FROM (VALUES ('a', $3::uuid), ('b', $4::uuid)) AS s(side, read_run)\n               JOIN ext_records x ON x.workspace_id = $1 AND x.read_run_id = s.read_run\n                    AND x.kind IN ('gl_line', 'invoice', 'bill')\n                    AND x.amount IS NOT NULL AND x.currency_ref IS NOT NULL AND x.doc_date IS NOT NULL),\n           r1 AS (\n               SELECT l.*, row_number() OVER (PARTITION BY side, cur, kamt, nref ORDER BY doc_date, ext_id) AS rn\n               FROM l WHERE nref IS NOT NULL),\n           m1 AS (\n               SELECT a.record_id AS ra, b.record_id AS rb, a.doc_date AS da, b.doc_date AS db\n               FROM r1 a JOIN r1 b ON a.side = 'a' AND b.side = 'b' AND a.cur = b.cur\n                    AND a.kamt = b.kamt AND a.nref = b.nref AND a.rn = b.rn),\n           rest AS (\n               SELECT l.* FROM l\n               WHERE NOT EXISTS (SELECT 1 FROM m1 WHERE l.record_id IN (m1.ra, m1.rb))),\n           r2 AS (\n               SELECT rest.*, row_number() OVER (PARTITION BY side, cur, kamt ORDER BY doc_date, ext_id) AS rn\n               FROM rest),\n           m2 AS (\n               SELECT a.record_id AS ra, b.record_id AS rb, a.doc_date AS da, b.doc_date AS db\n               FROM r2 a JOIN r2 b ON a.side = 'a' AND b.side = 'b' AND a.cur = b.cur\n                    AND a.kamt = b.kamt AND a.rn = b.rn\n               WHERE abs(a.doc_date - b.doc_date) <= $6::smallint),\n           pairs AS (\n               SELECT p.*, row_number() OVER (ORDER BY least(p.da, p.db), p.ra) AS no,\n                      CASE WHEN (p.da > $5::date) <> (p.db > $5::date) THEN 'timing' ELSE 'matched' END AS res\n               FROM (SELECT * FROM m1 UNION ALL SELECT * FROM m2) p\n               WHERE p.da <= $5::date OR p.db <= $5::date),\n           paired AS (\n               SELECT l.side, l.record_id, l.cur, l.amount, l.ref, l.doc_date, p.res, p.no::integer AS no\n               FROM pairs p JOIN l ON l.record_id IN (p.ra, p.rb)),\n           left_over AS (\n               SELECT l.side, l.record_id, l.cur, l.amount, l.ref, l.doc_date,\n                      CASE WHEN $7::boolean OR l.kind <> 'gl_line' THEN 'unverifiable'\n                           WHEN EXISTS (SELECT 1 FROM l o WHERE o.side <> l.side AND o.nref = l.nref\n                                        AND o.cur <> l.cur) THEN 'currency_differs'\n                           ELSE 'unmatched' END AS res,\n                      NULL::integer AS no\n               FROM l\n               WHERE l.doc_date <= $5::date\n                 AND NOT EXISTS (SELECT 1 FROM m1 WHERE l.record_id IN (m1.ra, m1.rb))\n                 AND NOT EXISTS (SELECT 1 FROM m2 WHERE l.record_id IN (m2.ra, m2.rb)))\n           INSERT INTO ic_recon_lines (workspace_id, run_id, side, record_id, currency_ref, amount, ref,\n               doc_date, result, match_no)\n           SELECT $1::uuid, $2::uuid, side, record_id, cur, amount, ref, doc_date, res, no FROM paired\n           UNION ALL\n           SELECT $1::uuid, $2::uuid, side, record_id, cur, amount, ref, doc_date, res, no FROM left_over\n           ON CONFLICT (run_id, record_id) DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Date",
+        "Int2",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "173ef0d0c02171803d0c5b596d74c7b519190402ef96b96aee754ec059468d48"
+}

@@ -103,6 +103,8 @@ pub const WF07_RECONCILE: &str = "wf07_reconcile";
 pub const WF08_EXECUTE: &str = "wf08_execute";
 /// WF-08: settle an unanswered Odoo call by reading, then finish; dedupe `wf08_reconcile:<exec>`.
 pub const WF08_RECONCILE: &str = "wf08_reconcile";
+/// WF-09: one intercompany group run (`wf09_ic_recon::run`); dedupe on the group run id.
+pub const WF09_RUN: &str = "wf09_run";
 
 /// Every kind this build can run; the claim never takes another.
 pub const KINDS: &[&str] = &[
@@ -143,6 +145,7 @@ pub const KINDS: &[&str] = &[
     WF07_RECONCILE,
     WF08_EXECUTE,
     WF08_RECONCILE,
+    WF09_RUN,
 ];
 
 /// One sweep chunk outside the rail (tests, load tests): see `stock::repo::seed_chunk`.
@@ -331,6 +334,7 @@ pub async fn dispatch(ctx: &Ctx, job: Claimed) -> Result<Step, AppError> {
         WF08_EXECUTE | WF08_RECONCILE => {
             return crate::workflows::wf08_dispatch::execute::run(ctx, &job).await;
         }
+        WF09_RUN => return crate::workflows::wf09_ic_recon::run(ctx, &job).await,
         // The claim only takes `KINDS`, so this means a kind was listed without an arm.
         other => {
             return Err(AppError::Internal(format!(
