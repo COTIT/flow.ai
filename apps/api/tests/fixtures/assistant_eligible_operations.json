@@ -487,6 +487,8 @@
     "webhooks_get",
     "webhooks_list",
     "webhooks_update",
+    "workflows_close_packs_create",
+    "workflows_close_packs_get",
     "workflows_customer_view_runs_create",
     "workflows_customer_view_runs_get",
     "workflows_definitions_create",
@@ -508,6 +510,8 @@
     "workflows_stock_checks_create",
     "workflows_stock_checks_get",
     "workflows_stock_checks_list",
+    "workflows_vendor_dedupe_runs_create",
+    "workflows_vendor_dedupe_runs_get",
     "workspaces_get",
     "workspaces_update"
   ]

@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO group_hash_salts (workspace_id, key_id, sealed) VALUES ($1, $2, $3)\n         ON CONFLICT (workspace_id) DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Bytea"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "5ffdce9befec258f9a3593a835c62185054f9718fe8b96611475ff6f2198c30e"
+}

@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO close_pack_lines (workspace_id, pack_id, entity_id, account_ext_id,\n               group_account_id, currency_ref, debit, credit)\n           SELECT $1, $2, s.entity_id, x.item_ref, m.group_account_id, x.currency_ref,\n                  greatest(sum(x.amount), 0), greatest(-sum(x.amount), 0)\n           FROM group_run_sources s\n           JOIN ext_records x ON x.workspace_id = s.workspace_id AND x.read_run_id = s.read_run_id\n                AND x.kind IN ('gl_line', 'tb_line') AND x.amount IS NOT NULL\n                AND x.currency_ref IS NOT NULL AND char_length(x.item_ref) BETWEEN 1 AND 100\n           LEFT JOIN group_account_maps m ON m.workspace_id = s.workspace_id\n                AND m.entity_id = s.entity_id AND m.account_ext_id = x.item_ref\n           WHERE s.workspace_id = $1 AND s.group_run_id = $3 AND s.status = 'succeeded'\n           GROUP BY s.entity_id, x.item_ref, m.group_account_id, x.currency_ref\n           HAVING sum(x.amount) <> 0\n           ON CONFLICT (pack_id, entity_id, account_ext_id, currency_ref) DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "6565ca5e20376ab5b2b01b3d567c6cb5a5deb0d592a9d820132704775cbe09e4"
+}

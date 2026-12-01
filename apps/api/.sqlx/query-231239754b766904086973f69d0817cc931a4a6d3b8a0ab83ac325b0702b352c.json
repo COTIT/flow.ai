@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO group_account_maps (workspace_id, entity_id, account_ext_id, group_account_id)\n         SELECT $1, $2, k.e, k.g FROM unnest($3::text[], $4::uuid[]) AS k(e, g)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "TextArray",
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "231239754b766904086973f69d0817cc931a4a6d3b8a0ab83ac325b0702b352c"
+}
