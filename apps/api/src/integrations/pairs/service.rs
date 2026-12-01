@@ -127,6 +127,12 @@ pub async fn create(
         (&["office"], &["office"])
     } else if dispatch {
         (&["odoo", "netsuite"], &[])
+    } else if input.workflow_key == "wf01_purchase" {
+        // ERPNext takes either WF-01 side (contracts §13.8); Zoho may be the target (§12.11).
+        (
+            &["odoo", "office", "erpnext"],
+            &["netsuite", "office", "zoho_inventory", "erpnext"],
+        )
     } else if office {
         // Zoho Inventory may be the WF-01 (§12.11) or WF-04 (§12.10) target too.
         (

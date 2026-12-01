@@ -201,7 +201,8 @@
       "netsuite": "NetSuite",
       "unknown": "Other system",
       "zoho_inventory": "Zoho Inventory",
-      "office": "Sayla Office"
+      "office": "Sayla Office",
+      "erpnext": "ERPNext"
     },
     "card": {
       "approval": "Approval",
@@ -324,10 +325,10 @@
       "noConnectionsText": "Add an Odoo and a NetSuite connection to start.",
       "pairs": "Workflows",
       "addPair": "Connect Odoo to NetSuite",
-      "source": "Source connection (Odoo, Zoho or Sayla Office)",
+      "source": "Source connection (Odoo, ERPNext, Zoho or Sayla Office)",
       "target": "NetSuite connection",
       "stockTarget": "Compared connection (NetSuite or Zoho)",
-      "zohoTarget": "Target connection (NetSuite or Zoho)",
+      "zohoTarget": "Target connection (NetSuite, Zoho or ERPNext)",
       "noPairs": "No workflows yet",
       "noPairsText": "Connect an Odoo connection to a NetSuite connection.",
       "activate": "Activate",
@@ -364,6 +365,11 @@
       "toleranceQtyAbs": "Allowed quantity",
       "toleranceAdd": "Add currency",
       "tolerancesSaved": "Tolerances saved",
+      "siteUrl": "ERPNext site address",
+      "apiSecret": "API secret",
+      "company": "Company",
+      "pageSize": "Rows per page",
+      "erpnextHelp": "Create an ERPNext user for Sayla with the roles Purchase User, Stock User, Accounts User and Sales User, then generate its API key and secret. Use the company name exactly as ERPNext shows it.",
       "zohoHelp": "In the Zoho API Console, create a Self Client with read-only Zoho Inventory scopes. Paste its client ID, client secret and refresh token here. Sayla uses at most the daily budget of your organization's Zoho API calls. Secrets are never shown again.",
       "dataCentre": "Zoho data centre",
       "dataCentres": {

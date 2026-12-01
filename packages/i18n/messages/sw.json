@@ -201,7 +201,8 @@
       "netsuite": "NetSuite",
       "unknown": "Mfumo mwingine",
       "zoho_inventory": "Zoho Inventory",
-      "office": "Sayla Office"
+      "office": "Sayla Office",
+      "erpnext": "ERPNext"
     },
     "card": {
       "approval": "Idhini",
@@ -324,10 +325,10 @@
       "noConnectionsText": "Ongeza muunganisho wa Odoo na wa NetSuite kuanza.",
       "pairs": "Mitiririko",
       "addPair": "Unganisha Odoo na NetSuite",
-      "source": "Muunganisho wa chanzo (Odoo, Zoho au Sayla Office)",
+      "source": "Muunganisho wa chanzo (Odoo, ERPNext, Zoho au Sayla Office)",
       "target": "Muunganisho wa NetSuite",
       "stockTarget": "Muunganisho unaolinganishwa (NetSuite au Zoho)",
-      "zohoTarget": "Muunganisho lengwa (NetSuite au Zoho)",
+      "zohoTarget": "Muunganisho lengwa (NetSuite, Zoho au ERPNext)",
       "noPairs": "Bado hakuna mitiririko",
       "noPairsText": "Unganisha muunganisho wa Odoo na muunganisho wa NetSuite.",
       "activate": "Washa",
@@ -364,6 +365,11 @@
       "toleranceQtyAbs": "Kiasi kinachoruhusiwa",
       "toleranceAdd": "Ongeza sarafu",
       "tolerancesSaved": "Uvumilivu umehifadhiwa",
+      "siteUrl": "Anwani ya tovuti ya ERPNext",
+      "apiSecret": "Siri ya API",
+      "company": "Kampuni",
+      "pageSize": "Safu kwa kila ukurasa",
+      "erpnextHelp": "Unda mtumiaji wa ERPNext kwa ajili ya Sayla mwenye majukumu Purchase User, Stock User, Accounts User na Sales User, kisha tengeneza ufunguo na siri yake ya API. Tumia jina la kampuni kama ERPNext inavyolionyesha.",
       "zohoHelp": "Katika Zoho API Console, unda Self Client yenye ruhusa za kusoma tu za Zoho Inventory. Bandika hapa client ID, client secret na refresh token. Sayla hutumia si zaidi ya bajeti ya kila siku ya miito ya Zoho API ya shirika lako. Siri hazionyeshwi tena.",
       "dataCentre": "Kituo cha data cha Zoho",
       "dataCentres": {

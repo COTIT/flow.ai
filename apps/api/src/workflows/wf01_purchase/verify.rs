@@ -283,6 +283,7 @@ mod tests {
                 unit_id: Some("Units".into()),
                 quantity: Decimal::from_str("2").unwrap(),
                 rate: Decimal::from_str(rate).unwrap(),
+                date: None,
             }],
             untaxed: None,
             tax: None,

@@ -65,6 +65,8 @@ pub const INVOICE_FROM_SALES_ORDER: CapabilityKey = "invoice.create_from_sales_o
 pub const AUTH_TOKEN: CapabilityKey = "auth.token";
 /// Zoho org listed for the token, with currency and price precision (contracts §12.3).
 pub const ORGANIZATION_READ: CapabilityKey = "organization.read";
+/// ERPNext logged user, Company and System Settings readable (contracts §13.3).
+pub const SITE_READ: CapabilityKey = "site.read";
 pub const ODOO_CAPABILITIES: &[CapabilityKey] = &[
     PURCHASE_REQUEST_LIST,
     PURCHASE_REQUEST_READ,
@@ -81,6 +83,13 @@ pub const ZOHO_CAPABILITIES: &[CapabilityKey] = &[
     ORGANIZATION_READ,
     PURCHASE_MATCH_READ,
     STOCK_ON_HAND_READ,
+];
+pub const ERPNEXT_CAPABILITIES: &[CapabilityKey] = &[
+    SITE_READ,
+    PURCHASE_MATCH_READ,
+    PURCHASE_REQUEST_LIST,
+    PURCHASE_REQUEST_READ,
+    SOURCE_CONTROLS_READ,
 ];
 /// Sayla Office, in-process (contracts §15.3).
 pub const OFFICE_CAPABILITIES: &[CapabilityKey] = &[
@@ -201,6 +210,8 @@ pub struct NewPoLine {
     pub unit_id: Option<String>,
     pub quantity: Decimal,
     pub rate: Decimal,
+    /// Required-by date `YYYY-MM-DD` (source `date_planned`); ERPNext needs it (EW6).
+    pub date: Option<String>,
 }
 
 /// What the target reports (read-back for verify).
@@ -273,6 +284,7 @@ pub fn keys_of(provider: &str) -> &'static [CapabilityKey] {
     match provider {
         "odoo" => ODOO_CAPABILITIES,
         "zoho_inventory" => ZOHO_CAPABILITIES,
+        "erpnext" => ERPNEXT_CAPABILITIES,
         "office" => OFFICE_CAPABILITIES,
         _ => NETSUITE_CAPABILITIES,
     }
@@ -295,5 +307,10 @@ mod tests {
         );
         assert_eq!(keys_of("netsuite"), NETSUITE_CAPABILITIES);
         assert_eq!(keys_of("odoo"), ODOO_CAPABILITIES);
+    }
+
+    #[test]
+    fn erpnext_keys_of_returns_erpnext_keys_not_netsuite() {
+        assert_eq!(keys_of("erpnext"), ERPNEXT_CAPABILITIES);
     }
 }

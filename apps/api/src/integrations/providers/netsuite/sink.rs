@@ -104,6 +104,7 @@ pub fn normalise(id: &str, v: &Value) -> Result<TargetPo, ProviderError> {
             },
             quantity: decimal(&l["quantity"]).ok_or_else(|| bad("quantity"))?,
             rate: decimal(&l["rate"]).ok_or_else(|| bad("rate"))?,
+            date: None,
         });
     }
     Ok(TargetPo {
@@ -270,6 +271,7 @@ mod tests {
                 unit_id: None,
                 quantity: Decimal::from_str("3.000").unwrap(),
                 rate: Decimal::from_str("0.1234567890123456789").unwrap(),
+                date: None,
             }],
         };
         let s = payload(&po).unwrap().to_string();

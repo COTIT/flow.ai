@@ -56,12 +56,13 @@ const MASK = "********"
 
 // Sayla Office has no config or secret to edit: its connection is made by its own card (§15.7).
 type Provider = Exclude<ConnectionView["provider"], "office">
-const PROVIDERS: Provider[] = ["odoo", "netsuite", "zoho_inventory"]
+const PROVIDERS: Provider[] = ["odoo", "netsuite", "zoho_inventory", "erpnext"]
 // The one secret each provider stores, and its label (contracts §4.5, §12.1).
 const SECRET = {
   odoo: ["api_key", "settings.apiKey"],
   netsuite: ["private_key", "settings.privateKey"],
   zoho_inventory: ["oauth_refresh", "settings.zohoSecret"],
+  erpnext: ["api_secret", "settings.apiSecret"],
 } as const
 // Zoho data centres the API accepts (contracts §12.1) → message key.
 const DATA_CENTRES = [
@@ -539,20 +540,29 @@ function ConnectionDialog({
                     base_url: text(f, "base_url"),
                     database: text(f, "database") || null,
                   }
-                : provider === "zoho_inventory"
+                : provider === "erpnext"
                   ? {
-                      data_centre: text(f, "data_centre"),
-                      organization_id: text(f, "organization_id"),
-                      client_id: text(f, "client_id"),
-                      daily_call_budget: Number(text(f, "daily_call_budget")),
+                      base_url: text(f, "base_url"),
+                      api_key: text(f, "api_key"),
+                      company: text(f, "company"),
+                      page_size: text(f, "page_size")
+                        ? Number(text(f, "page_size"))
+                        : null,
                     }
-                  : {
-                      rest_domain: text(f, "rest_domain"),
-                      environment: text(f, "environment"),
-                      client_id: text(f, "client_id"),
-                      certificate_id: text(f, "certificate_id"),
-                      alg: "ES256",
-                    }
+                  : provider === "zoho_inventory"
+                    ? {
+                        data_centre: text(f, "data_centre"),
+                        organization_id: text(f, "organization_id"),
+                        client_id: text(f, "client_id"),
+                        daily_call_budget: Number(text(f, "daily_call_budget")),
+                      }
+                    : {
+                        rest_domain: text(f, "rest_domain"),
+                        environment: text(f, "environment"),
+                        client_id: text(f, "client_id"),
+                        certificate_id: text(f, "certificate_id"),
+                        alg: "ES256",
+                      }
             const data = {
               ...(connection ? {} : { provider }),
               label: text(f, "label"),
@@ -622,6 +632,62 @@ function ConnectionDialog({
                 errors={errors["config.database"]}
               >
                 <Input name="database" defaultValue={cfg.database ?? ""} />
+              </Field>
+            </>
+          ) : provider === "erpnext" ? (
+            <>
+              <Notice
+                variant="info"
+                live={false}
+                title={t("settings.erpnextHelp")}
+              />
+              <Field
+                id="conn-site-url"
+                label={t("settings.siteUrl")}
+                errors={errors["config.base_url"]}
+              >
+                <Input
+                  name="base_url"
+                  type="url"
+                  defaultValue={String(cfg.base_url ?? "")}
+                  required
+                />
+              </Field>
+              <Field
+                id="conn-api-key"
+                label={t("settings.apiKey")}
+                errors={errors["config.api_key"]}
+              >
+                <Input
+                  name="api_key"
+                  defaultValue={String(cfg.api_key ?? "")}
+                  autoComplete="off"
+                  required
+                />
+              </Field>
+              <Field
+                id="conn-company"
+                label={t("settings.company")}
+                errors={errors["config.company"]}
+              >
+                <Input
+                  name="company"
+                  defaultValue={String(cfg.company ?? "")}
+                  required
+                />
+              </Field>
+              <Field
+                id="conn-page-size"
+                label={t("settings.pageSize")}
+                errors={errors["config.page_size"]}
+              >
+                <Input
+                  name="page_size"
+                  type="number"
+                  min={1}
+                  max={500}
+                  defaultValue={String(cfg.page_size ?? 100)}
+                />
               </Field>
             </>
           ) : provider === "zoho_inventory" ? (
@@ -837,7 +903,12 @@ function PairDialog({
   const dispatch = workflow === "wf08_dispatch"
   const sources = dispatch
     ? [...of("odoo"), ...of("netsuite")]
-    : [...of("odoo"), ...of("zoho_inventory"), ...of("office")]
+    : [
+        ...of("odoo"),
+        ...of("erpnext"),
+        ...of("zoho_inventory"),
+        ...of("office"),
+      ]
   // The chosen source, or the first allowed one when the list changed under it.
   const src = sources.find((c) => c.id === source)?.id ?? sources[0]?.id ?? ""
   const provider = connections.find((c) => c.id === src)?.provider
@@ -851,8 +922,13 @@ function PairDialog({
   const wf = workflows.includes(workflow) ? workflow : workflows[0]
   // WF-01 purchases (contracts §12.11) and stock checks (§12.10) may target Zoho Inventory.
   const zohoTarget = wf === "wf01_purchase" || wf === "wf04_stock"
+  // WF-01 may also target ERPNext (contracts §13.8).
   const targets = zohoTarget
-    ? [...of("netsuite"), ...of("zoho_inventory")]
+    ? [
+        ...of("netsuite"),
+        ...of("zoho_inventory"),
+        ...(wf === "wf01_purchase" ? of("erpnext") : []),
+      ]
     : of("netsuite")
   return (
     <Dialog

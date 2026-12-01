@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+- ERPNext as a WF-01 target, EW6 (no migration, contracts §13.8):
+  - `SinkClient::ErpNext`: find by the customer's unique Custom Field `verzo_correlation_id`; create = refuse before any POST when the PO meta lacks the field or a line has no required-by date, insert the draft, then `run_method=submit` (skipped while a Purchase Order Workflow is active: the draft is left for ERPNext's approval); a duplicate value (417 `UniqueValidationError`) is a conflict, a reply lost after the insert is ambiguous, a refused submit is a conflict naming the draft; a found draft (no workflow) or cancelled PO does not count as made;
+  - `NewPoLine.date` carries the source line's `date_planned` (`YYYY-MM-DD`); NetSuite ignores it;
+  - WF-01 pairs accept an `erpnext` target; live smoke `live_el6b_erpnext_sink_create`.
+
+- ERPNext as a WF-01 source, EW5 (no migration, contracts §13.3/§13.8):
+  - `SourceClient::ErpNext`: draft Purchase Orders (`docstatus = 0`) polled by `modified >= cursor` (`modified asc, name asc`; names are text, so the cursor id stays 0 and equal stamps are re-read), full scan by row offset (`SourceClient::next_after`), read with children embedded (`net_total`, `total_taxes_and_charges`, `grand_total`, lines `qty`/`rate`/`amount`, currency decimals from `smallest_currency_fraction_value`), deleted names reported gone;
+  - source controls = an active Purchase Order Workflow without transition conditions, read from `frappe.desk.form.load.getdoctype` (`Workflow` itself is System Manager only, E-L1);
+  - probe adds `purchase_request.list`, `purchase_request.read`, `source_controls.read`; WF-01 pairs accept an `erpnext` source (other workflows still need Odoo); WF-02's live PO re-check refuses an ERPNext source;
+  - Live-E1 results in `docs/integrations/facts/erpnext.md` (E-L1, E-L2, E-L3, E-L6, E-L7, E-L9, E-L15).
+
+- ERPNext provider, EW1 (migration `20261202000000_erpnext_provider`, contracts §13, `docs/api/integrations.md`):
+  - provider `erpnext`: config `base_url` (public https, Odoo rule), `api_key`, `company`, `page_size` (default 100); one sealed secret `api_secret`; changing `base_url` needs the secret again;
+  - `providers/erpnext`: v1 REST client with `token key:secret` + `Accept: application/json`, percent-encoded DocType/name paths, error map from status + `exc_type` + `_server_messages`, offset paging until a short page with a row ceiling;
+  - probe keys `site.read` (new) and `purchase_match.read`; explicit `erpnext` arms in `keys_of` and `probe::run`;
+  - live smoke tests for gates E-L1, E-L2, E-L3, E-L9, E-L15 (`#[ignore]`, `LIVE_ERPNEXT_*`).
+
+
 - Approval requests carry `target_provider` (the pair's target connection, `netsuite`, `office`, ...), so WF-01 texts name where the order goes without `integration.view` (contracts §5.3).
 
 - Sayla Office native provider, reports wave (contracts §15.10, `docs/api/cross_reports.md`): an Office-only `wf05_report` pair runs `shipped_not_invoiced` on posted shipments no invoice holds (`shipments::port::unbilled`, net in major units in SQL, one row per shipment); the exceptions email names the Office basis.

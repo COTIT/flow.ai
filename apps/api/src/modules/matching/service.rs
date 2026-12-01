@@ -276,6 +276,10 @@ async fn source_now(
             Ok(SourceClient::Odoo(c)) => c,
             // fake provider (debug builds only, e2e stack) holds no POs: the snapshot check decides
             Ok(SourceClient::Fake(_)) => return Ok(seen_at),
+            // WF-02 pairs refuse an ERPNext source until EW3 adds its triad read.
+            Ok(SourceClient::ErpNext(_)) => {
+                return Err(ReadError::Provider(unreadable("ERPNext purchase order")));
+            }
             // WF-02 pairs are Odoo-only until N4.
             Ok(SourceClient::Office(_)) => {
                 return Err(ReadError::Provider(unreadable("connection")));
