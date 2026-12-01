@@ -1,0 +1,152 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT ea.connection_id AS a_connection, ea.scope_ref AS a_scope,\n                  ea.status AS a_status, ea.functional_currency_ref AS a_currency,\n                  eb.connection_id AS b_connection, eb.scope_ref AS b_scope,\n                  eb.status AS b_status, eb.functional_currency_ref AS b_currency,\n                  pa.partner_ext_id AS \"a_partner?\",\n                  array_remove(ARRAY[pa.receivable_account_ref, pa.payable_account_ref], NULL) AS \"a_accounts!\",\n                  pb.partner_ext_id AS \"b_partner?\",\n                  array_remove(ARRAY[pb.receivable_account_ref, pb.payable_account_ref], NULL) AS \"b_accounts!\"\n           FROM group_entities ea\n           JOIN group_entities eb ON eb.workspace_id = ea.workspace_id AND eb.id = $3\n           LEFT JOIN group_entity_counterparties pa ON pa.workspace_id = ea.workspace_id\n                AND pa.entity_id = ea.id AND pa.counterparty_entity_id = eb.id\n           LEFT JOIN group_entity_counterparties pb ON pb.workspace_id = ea.workspace_id\n                AND pb.entity_id = eb.id AND pb.counterparty_entity_id = ea.id\n           WHERE ea.workspace_id = $1 AND ea.id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "a_connection",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "group_entities",
+            "name": "connection_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "a_scope",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "group_entities",
+            "name": "scope_ref"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "a_status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "group_entities",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "a_currency",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "group_entities",
+            "name": "functional_currency_ref"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "b_connection",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "group_entities",
+            "name": "connection_id"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "b_scope",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "group_entities",
+            "name": "scope_ref"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "b_status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "group_entities",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "b_currency",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "group_entities",
+            "name": "functional_currency_ref"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "a_partner?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "group_entity_counterparties",
+            "name": "partner_ext_id"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "a_accounts!",
+        "type_info": "TextArray",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 10,
+        "name": "b_partner?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "group_entity_counterparties",
+            "name": "partner_ext_id"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "b_accounts!",
+        "type_info": "TextArray",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      null,
+      true,
+      null
+    ]
+  },
+  "hash": "1b68d12ef6f20d211a28d34df164bb205aef49e0bae084ac33d601f43f9395f6"
+}

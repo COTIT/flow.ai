@@ -2106,5 +2106,20 @@
     "en": ["workflow", "run", "steps", "timeline", "status"],
     "nl": ["workflow", "run", "stappen", "tijdlijn", "status"],
     "sw": ["mtiririko", "hatua", "hali"]
+  },
+  "group_entities_list": {
+    "en": ["group", "entities", "companies", "subsidiaries", "list"],
+    "nl": ["groep", "entiteiten", "bedrijven", "dochters"],
+    "sw": ["kundi", "kampuni", "orodha"]
+  },
+  "workflows_ic_recon_runs_create": {
+    "en": ["intercompany", "agree", "balances", "reconcile", "due", "owe"],
+    "nl": ["intercompany", "saldi", "eens", "afstemmen", "verschuldigd"],
+    "sw": ["salio", "kundi", "kukubaliana", "wanakubaliana", "kiwanda", "kulinganisha", "deni"]
+  },
+  "workflows_ic_recon_runs_get": {
+    "en": ["intercompany", "result", "differences", "show", "check"],
+    "nl": ["intercompany", "resultaat", "verschillen", "toon"],
+    "sw": ["matokeo", "tofauti", "onyesha", "ukaguzi"]
   }
 }

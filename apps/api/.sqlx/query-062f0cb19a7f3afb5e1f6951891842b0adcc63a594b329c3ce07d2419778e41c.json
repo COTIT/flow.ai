@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO review_cases (workspace_id, workflow_key, group_run_id, entity_id, subject_ref,\n               reason, read_run_id, evidence)\n           SELECT $1, 'wf09_ic_recon', $3, own.e,\n                  'ic:' || own.e || ':' || own.o || ':' || x.ext_id,\n                  'ic_' || CASE l.result WHEN 'unmatched' THEN 'unmatched'\n                                         WHEN 'currency_differs' THEN 'currency_differs'\n                                         ELSE 'unverifiable' END,\n                  x.read_run_id,\n                  jsonb_build_object('record_ids', jsonb_build_array(x.id),\n                      'summary', concat_ws(' ', x.currency_ref, l.amount::text, l.ref, l.doc_date::text),\n                      'period_end', $4::date)\n           FROM ic_recon_lines l\n           JOIN ext_records x ON x.workspace_id = l.workspace_id AND x.id = l.record_id\n           CROSS JOIN LATERAL (SELECT CASE l.side WHEN 'a' THEN $5::uuid ELSE $6::uuid END AS e,\n                                      CASE l.side WHEN 'a' THEN $6::uuid ELSE $5::uuid END AS o) own\n           WHERE l.workspace_id = $1 AND l.run_id = $2\n             AND l.result IN ('unmatched', 'currency_differs', 'unverifiable')\n           ON CONFLICT (workspace_id, workflow_key, subject_ref, reason)\n               WHERE status IN ('open', 'awaiting_correction') DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Date",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "062f0cb19a7f3afb5e1f6951891842b0adcc63a594b329c3ce07d2419778e41c"
+}

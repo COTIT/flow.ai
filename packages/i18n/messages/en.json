@@ -1098,5 +1098,91 @@
       "invoice_exists": "the order already has an invoice",
       "unknown": "closed"
     }
+  },
+  "intercompany": {
+    "title": "Intercompany balances",
+    "intro": "Check that two entities of the group agree on what they owe each other. Sayla reads both ledgers and compares them; it never changes either ERP.",
+    "hint": "Lines dated after the period end appear only when they match a line on the other side (timing). Amounts are compared per currency and never converted.",
+    "history": "Recent checks",
+    "result": {
+      "matched": "Matched",
+      "timing": "Timing",
+      "unmatched": "Unmatched",
+      "currency_differs": "Other currency",
+      "unverifiable": "Cannot verify",
+      "unknown": "Other"
+    },
+    "setupLink": "Set up group entities",
+    "running": "Reading both ledgers. This page updates by itself.",
+    "agree": "Both entities agree. Nothing to look at.",
+    "differences": "{n} lines need a look. Each one has a review case.",
+    "caseOpen": "Review case open",
+    "wording": "Checked against the documented ERP APIs.",
+    "form": {
+      "entity": "Entity",
+      "counterparty": "Counterparty",
+      "periodEnd": "Period end",
+      "check": "Check balances",
+      "checking": "Starting…"
+    },
+    "net": {
+      "currency": "Currency",
+      "difference": "Difference"
+    },
+    "status": {
+      "running": "Reading",
+      "succeeded": "Done",
+      "partial": "Done, some data missing",
+      "failed": "Failed",
+      "unknown": "Unknown"
+    },
+    "age": {
+      "asOf": "data as of {when}",
+      "reading": "reading…",
+      "reason": {
+        "entity_paused": "Entity paused",
+        "connection_inactive": "Connection off",
+        "not_supported": "Documents, not ledger",
+        "row_ceiling": "Too many lines, first part only",
+        "page_limit": "Read limit reached, first part only",
+        "read_failed": "Could not read",
+        "unknown": "Missing"
+      }
+    },
+    "empty": {
+      "title": "Add your group entities first",
+      "body": "Tell Sayla which ERP company is which legal entity, and how each appears in the other's books.",
+      "action": "Set up group entities"
+    },
+    "error": {
+      "notFound": "This was not found.",
+      "forbidden": "You do not have access to this.",
+      "unknown": "Something went wrong. Try again."
+    },
+    "entities": {
+      "title": "Group entities",
+      "pageIntro": "Each legal entity of the group and the ERP it lives in.",
+      "intro": "Add one row per legal entity. Then open Counterparties to say how each other entity appears in its books.",
+      "connection": "ERP connection",
+      "scope": "Company or subsidiary id",
+      "name": "Legal name",
+      "currency": "Currency",
+      "pause": "Pause",
+      "resume": "Turn on",
+      "counterparties": "Counterparties",
+      "remove": "Remove",
+      "add": "Add entity",
+      "save": "Save",
+      "saved": "Saved.",
+      "noConnections": "Connect an ERP first",
+      "noConnectionsBody": "Group entities live in your ERP connections. Add a connection in integration settings.",
+      "inBooks": "In the books of {name}",
+      "counterparty": "Other entity",
+      "partner": "Partner id in this ERP",
+      "receivable": "Receivable account",
+      "payable": "Payable account",
+      "addCounterparty": "Add counterparty"
+    },
+    "resultLabel": "Check result"
   }
 }

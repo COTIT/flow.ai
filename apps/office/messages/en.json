@@ -89,6 +89,7 @@
     "replenishment": "Replenishment",
     "crossReports": "Odoo vs NetSuite",
     "dispatch": "Order dispatch",
+    "intercompany": "Intercompany",
     "integrations": "Integrations",
     "salesReturns": "Returns",
     "supplierBills": "Supplier bills",

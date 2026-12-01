@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE ext_records SET amount = (raw->>'debit')::numeric - (raw->>'credit')::numeric\n         WHERE workspace_id = $1 AND read_run_id = $2 AND amount IS NULL\n           AND raw ? 'debit' AND raw ? 'credit'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7c5c75f3f652c81bf62e4adb44603111a4b7a6ec3c4a2235740978b27c13f91f"
+}

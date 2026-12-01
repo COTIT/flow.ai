@@ -130,6 +130,8 @@ mod wf07_schema;
 mod wf08_dispatch;
 #[path = "api/wf08_schema.rs"]
 mod wf08_schema;
+#[path = "api/wf09_ic_recon.rs"]
+mod wf09_ic_recon;
 #[path = "api/wf09_schema.rs"]
 mod wf09_schema;
 #[path = "api/workflows.rs"]
