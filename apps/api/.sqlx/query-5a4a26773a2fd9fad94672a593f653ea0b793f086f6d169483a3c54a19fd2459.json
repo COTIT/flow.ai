@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT rc.id, rc.workflow_key, rc.pair_id, rc.subject_ref, rc.reason, rc.status,\n                  rc.read_run_id, coalesce(rr.finished_at, rr.started_at) AS \"as_of!\", rc.evidence,\n                  coalesce((SELECT jsonb_agg(jsonb_build_object('decision', d.decision,\n                                'actor_kind', d.actor_kind, 'user_id', d.actor_user_id,\n                                'name', nullif(trim(concat_ws(' ', u.first_name, u.last_name)), ''),\n                                'reason', d.reason, 'created_at', d.created_at) ORDER BY d.created_at)\n                            FROM review_case_decisions d LEFT JOIN users u ON u.id = d.actor_user_id\n                            WHERE d.workspace_id = $1 AND d.case_id = rc.id), '[]') AS \"decisions!\",\n                  rc.created_at, rc.updated_at, t.title, count(*) OVER () AS \"total!\"\n           FROM review_cases rc\n           JOIN ext_read_runs rr ON rr.workspace_id = rc.workspace_id AND rr.id = rc.read_run_id\n           -- names from the snapshot the case cites (WF-02) or the pair's own setup (WF-04)\n           LEFT JOIN LATERAL (\n               SELECT CASE rc.workflow_key\n                   WHEN 'wf02_match' THEN (\n                       SELECT nullif(concat_ws(' · ', po.raw->>'name', pl.raw->'product_id'->>1), '')\n                       FROM ext_records po\n                       LEFT JOIN ext_records pl ON pl.workspace_id = po.workspace_id\n                            AND pl.read_run_id = po.read_run_id AND pl.kind = 'purchase_order_line'\n                            AND rc.subject_ref LIKE '%:purchase.order.line:' || pl.ext_id\n                       WHERE po.workspace_id = rc.workspace_id AND po.read_run_id = rc.read_run_id\n                         AND po.kind = 'purchase_order'\n                       LIMIT 1)\n                   WHEN 'wf04_stock' THEN (\n                       SELECT concat_ws(' · ', sc.label,\n                                        coalesce(m.source_label, 'Odoo product ' || m.source_id))\n                       FROM stock_location_scopes sc\n                       JOIN integration_mappings m ON m.workspace_id = sc.workspace_id\n                            AND m.id = split_part(rc.subject_ref, ':', 3)::uuid\n                       WHERE sc.workspace_id = rc.workspace_id\n                         AND sc.id = split_part(rc.subject_ref, ':', 2)::uuid)\n               END AS title) t ON true\n           WHERE rc.workspace_id = $1 AND ($2::uuid IS NULL OR rc.id = $2)\n             AND ($3::text IS NULL OR rc.workflow_key = $3) AND ($4::text IS NULL OR rc.status = $4)\n           ORDER BY rc.updated_at DESC, rc.id\n           LIMIT $5 OFFSET $6",
+  "query": "SELECT rc.id, rc.workflow_key, rc.pair_id AS \"pair_id!\", rc.subject_ref, rc.reason, rc.status,\n                  rc.read_run_id, coalesce(rr.finished_at, rr.started_at) AS \"as_of!\", rc.evidence,\n                  coalesce((SELECT jsonb_agg(jsonb_build_object('decision', d.decision,\n                                'actor_kind', d.actor_kind, 'user_id', d.actor_user_id,\n                                'name', nullif(trim(concat_ws(' ', u.first_name, u.last_name)), ''),\n                                'reason', d.reason, 'created_at', d.created_at) ORDER BY d.created_at)\n                            FROM review_case_decisions d LEFT JOIN users u ON u.id = d.actor_user_id\n                            WHERE d.workspace_id = $1 AND d.case_id = rc.id), '[]') AS \"decisions!\",\n                  rc.created_at, rc.updated_at, t.title, count(*) OVER () AS \"total!\"\n           FROM review_cases rc\n           JOIN ext_read_runs rr ON rr.workspace_id = rc.workspace_id AND rr.id = rc.read_run_id\n           -- names from the snapshot the case cites (WF-02) or the pair's own setup (WF-04)\n           LEFT JOIN LATERAL (\n               SELECT CASE rc.workflow_key\n                   WHEN 'wf02_match' THEN (\n                       SELECT nullif(concat_ws(' · ', po.raw->>'name', pl.raw->'product_id'->>1), '')\n                       FROM ext_records po\n                       LEFT JOIN ext_records pl ON pl.workspace_id = po.workspace_id\n                            AND pl.read_run_id = po.read_run_id AND pl.kind = 'purchase_order_line'\n                            AND rc.subject_ref LIKE '%:purchase.order.line:' || pl.ext_id\n                       WHERE po.workspace_id = rc.workspace_id AND po.read_run_id = rc.read_run_id\n                         AND po.kind = 'purchase_order'\n                       LIMIT 1)\n                   WHEN 'wf04_stock' THEN (\n                       SELECT concat_ws(' · ', sc.label,\n                                        coalesce(m.source_label, 'Odoo product ' || m.source_id))\n                       FROM stock_location_scopes sc\n                       JOIN integration_mappings m ON m.workspace_id = sc.workspace_id\n                            AND m.id = split_part(rc.subject_ref, ':', 3)::uuid\n                       WHERE sc.workspace_id = rc.workspace_id\n                         AND sc.id = split_part(rc.subject_ref, ':', 2)::uuid)\n               END AS title) t ON true\n           WHERE rc.workspace_id = $1 AND ($2::uuid IS NULL OR rc.id = $2)\n             AND ($3::text IS NULL OR rc.workflow_key = $3) AND ($4::text IS NULL OR rc.status = $4)\n           ORDER BY rc.updated_at DESC, rc.id\n           LIMIT $5 OFFSET $6",
   "describe": {
     "columns": [
       {
@@ -27,7 +27,7 @@
       },
       {
         "ordinal": 2,
-        "name": "pair_id",
+        "name": "pair_id!",
         "type_info": "Uuid",
         "origin": {
           "Table": {
@@ -151,7 +151,7 @@
     "nullable": [
       false,
       false,
-      false,
+      true,
       false,
       false,
       false,
@@ -165,5 +165,5 @@
       null
     ]
   },
-  "hash": "010d9caebedd0368119ec9ad20a6080e5302d90bf3f9c6cd963225472a93ff64"
+  "hash": "5a4a26773a2fd9fad94672a593f653ea0b793f086f6d169483a3c54a19fd2459"
 }
