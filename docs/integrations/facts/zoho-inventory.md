@@ -318,6 +318,101 @@ What this settles and what stays open:
 
 ---
 
+## 18. R5 (wave 2): G5–G11
+
+Read 2026-12-01 with curl (pages and per-module OpenAPI files, grep on both). Module pages `https://www.zoho.com/inventory/api/v1/<module>/`; OpenAPI file `<module>/<module>.yml`, written `YML/<module>`. New modules use hyphenated slugs (taken from the docs' own left-hand navigation): `contacts`, `contact-persons`, `customer-payments`, `currency`, `salesreturns`, `credit-notes`, `vendor-credits`, `purchase-returns`. The unhyphenated guesses (`customerpayments`, `creditnotes`, `vendorcredits`, `purchasereturns`, `currencies`, `vendorpayments`) return HTTP 404. G1–G4 and G12 are not Zoho.
+
+### G5. Contacts: tax id, email, contact type — **PARTIAL** (tax ids are edition-specific)
+
+| Fact | Source |
+|---|---|
+| One `contacts` module for customers and vendors: `POST/GET /contacts`, `GET/PUT/DELETE /contacts/{contact_id}`, `…/active`, `…/inactive`, `…/address`. Scope `ZohoInventory.contacts.*` | [ZI/contacts](https://www.zoho.com/inventory/api/v1/contacts/), YML/contacts |
+| `contact_type`: "Allowed values are `customer` and `vendor`". Create requires only `contact_name` | YML/contacts (`create-a-contact-request`) |
+| Tax-registration fields, each tagged `x-node_available_in` (edition): `gst_no` (in) "15 digit GST identification number of the customer/vendor"; `gst_treatment` (in); `vat_reg_no` (uk, Avalara, mx) "VAT Registration number … between 2 and 12 characters"; `vat_treatment` (uk); `tax_reg_no` (mx) "12 digit Tax Registration number" (Mexico RFC); `tax_treatment` (mx); `tax_regime`, `legal_name` (mx) | YML/contacts |
+| `tax_id` is **not** a registration number: "ID of the tax or tax group that can be collected from the contact" (us, in), typed `boolean` with a numeric example (a doc slip). `is_taxable`, `tax_exemption_id` (us, ca, au) | YML/contacts |
+| **No generic (edition-free) tax-number field** is documented; no US/CA/AU/other-edition registration field | YML/contacts |
+| Create/update accept `gst_no`, `vat_reg_no`, `tax_reg_no`; `get-contact-response` lists `gst_no` but **not** `vat_reg_no`/`tax_reg_no` | YML/contacts |
+| Email: list rows (`list-contacts-response`) carry `email`; GET one carries it only inside `contact_persons[]` (`first_name`, `email`, `is_primary_contact`, …). Contact persons also have their own module `/contacts/contactpersons…` | YML/contacts; [ZI/contact-persons](https://www.zoho.com/inventory/api/v1/contact-persons/) |
+| List filters: `contact_name`, `company_name`, `email`, `phone`, `search_text`, `filter_by` (`Status.All/Active/Inactive/Duplicate/Crm`), `sort_column` (`…, created_time, last_modified_time`). **No `contact_type` filter and no tax-number filter** | YML/contacts |
+
+- **UNVERIFIED:** whether GET one returns `vat_reg_no`/`tax_reg_no` on UK/MX orgs; which field holds a tax number on a US/global edition (none documented); whether list `email` is the primary contact person's. Gate: fold into **W2-L8** (read the vendor of the created bill) and **W2-L11** (read the customer of the created SO); no W2 gate is dedicated to G5.
+
+### G6. Bills: vendor invoice number — **DOC CONFLICT / UNVERIFIED** (which field Verzo should use)
+
+| Fact | Source |
+|---|---|
+| Create requires `vendor_id`, `bill_number`, `date`, `due_date`, `line_items` (also §8) | YML/bills (`create-a-bill-request`), [ZI/bills](https://www.zoho.com/inventory/api/v1/bills/) |
+| `bill_number`: "Bill number of Purchase Order." example `BL-00002` | YML/bills |
+| `reference_number`: "Reference number for the Bill." example `PO-00003` (optional on create) | YML/bills |
+| Both appear on create, update, GET one and list rows | YML/bills |
+| No `ignore_auto_number_generation` on bills (unlike PO/SO); `bill_number` is caller-supplied and required | YML/bills (0 matches) |
+| `GET /bills` query: `page`, `per_page` only — **no filter by `bill_number` or `reference_number`** | YML/bills |
+| No duplicate check, uniqueness rule or "duplicate" error is documented (0 matches for "duplicate" on page and YML) | ZI/bills, YML/bills |
+
+- Neither description says "vendor's invoice number". The plan's assumption "Zoho `reference_number`" is **not** supported by the doc; `bill_number` is the required, caller-set document number and the likelier home for the vendor's invoice number. **UNVERIFIED (W2-L8):** which field the UI labels "Bill#"/vendor invoice; whether a repeated `bill_number` for the same vendor is refused, warned or accepted; how to find a bill by number (list has no filter, so a full list scan of `bill_number`/`reference_number` is the only documented lookup).
+
+### G7. Items create — **VERIFIED** (one DOC CONFLICT on item masters)
+
+| Fact | Source |
+|---|---|
+| `POST /items`: only `name` is "(Required)"; schema `required: [name]` | [ZI/items](https://www.zoho.com/inventory/api/v1/items/), YML/items (`create-an-item-request`) |
+| Optional: `rate` ("Sales price"), `purchase_rate`, `unit` (string), `unit_id`, `item_type` (`inventory, sales, purchases, sales_and_purchases`; `inventory` if in a group), `product_type` (`goods` or `service`), `sku`, `upc`, `ean`, `isbn`, `part_number`, `track_inventory`, `can_be_sold`, `can_be_purchased`, `is_taxable`, `tax_id`, `purchase_account_id`, `inventory_account_id`, `reorder_level`, `locations`, `vendor_id`, `hsn_or_sac`, `custom_fields` | YML/items |
+| `sku`: "This is unique for every item in the Inventory." | ZI/items, YML/items |
+| Find-existing: `GET /items` accepts `sku` ("Filter by exact SKU"), `sku_startswith/_contains`, `name`, `name_startswith/_contains`, `search_text`, `item_ids` | YML/items |
+| **DOC CONFLICT:** newer `POST /itemmasters` — page marks `item_master_name`, `unit`, `variant_name`, `rate` "(Required)"; YML `required: [item_master_name, unit]` | ZI/items, YML/items (`create-an-item-master-request`) |
+
+- **UNVERIFIED (W2-L10):** error code/body for a duplicate `sku` (uniqueness is stated, enforcement shape is not); defaults when `item_type`/`product_type`/`unit` are omitted; whether `track_inventory` needs `inventory_account_id`; whether `name` must be unique.
+
+### G8. Sales orders create — **PARTIAL** (same number rule conflict as PO §6a)
+
+| Fact | Source |
+|---|---|
+| `POST /salesorders` required: `customer_id`, `salesorder_number`, `line_items` (page "(Required)" and YML `required`) | [ZI/salesorders](https://www.zoho.com/inventory/api/v1/salesorders/), YML/salesorders |
+| Query `ignore_auto_number_generation`: "Ignore auto sales order number generation … This mandates the sales order number." | YML/salesorders |
+| `salesorder_number`: "This is unique for each sales order." `reference_number`: "Reference number of the Sales Order" (optional) | YML/salesorders |
+| Line items: no sub-field is marked required; documented `item_id`, `name`, `description`, `rate`, `quantity`, `unit`, `tax_id`, `item_total`, … | ZI/salesorders |
+| Other create fields: `date`, `shipment_date`, `location_id`, `exchange_rate`, `pricebook_id`, `salesperson_id`, `is_inclusive_tax`, `discount`, `shipping_charge`, `adjustment`, `custom_fields`, `billing_address_id`, `shipping_address_id`, India GST fields | YML/salesorders |
+| `GET /salesorders` query: `page`, `per_page`, `salesorder_ids` only — **no filter by `reference_number` or number** (also §11) | YML/salesorders |
+
+- **DOC CONFLICT:** `salesorder_number` is "Required", yet `ignore_auto_number_generation` implies auto-numbering when omitted. **UNVERIFIED (W2-L11):** create without `salesorder_number`; duplicate-number reply; whether `reference_number` is unique (not documented); correlation lookup (only a list scan or a remembered `salesorder_id`).
+
+### G9. Unapplied payment amount — **PARTIAL** (customer side only; no vendor payments module)
+
+| Fact | Source |
+|---|---|
+| Customer payments exist: `POST/GET /customerpayments`, `GET/PUT/DELETE /customerpayments/{payment_id}`, `PUT /customerpayment/{id}/customfields`. Scope `ZohoInventory.customerpayments.*` | [ZI/customer-payments](https://www.zoho.com/inventory/api/v1/customer-payments/), YML/customer-payments |
+| `unused_amount`: "Amount which is not used for invoice payment yet." `type: number, format: double`; in list rows, GET one, create and update responses | YML/customer-payments |
+| Create requires `customer_id`, `payment_mode`, `amount`, `invoices` (`invoice_id`, `amount_applied`); also `bank_charges`, `exchange_rate`, `reference_number` | YML/customer-payments |
+| List filters: `customer_name`, `reference_number`, `date`, `amount`, `notes`, `payment_mode`, `filter_by` (`PaymentMode.*`), `sort_column`, `search_text` | YML/customer-payments |
+| **No vendor payments module** in the Inventory API: not in the docs navigation, `vendorpayments`/`vendor-payments` 404, no `vendorpayment` string in any downloaded page. Bills carry a read-only `payments[]` ("Payment details for the Bill": `payment_id`, `bill_payment_id`, `payment_mode`, `payment_number`, `date`, …) | YML/bills |
+| Unapplied credits: credit note `balance` "The unapplied credits."; vendor credit `balance` "Balance in the Vendor Credit" | YML/credit-notes, YML/vendor-credits |
+
+- **UNVERIFIED:** vendor-side unapplied payments (not in the Inventory API; may need the Zoho Books API on the shared org, §16, out of this pack); whether `unused_amount` is in payment or base currency. No W2 gate covers G9; proposed: add a payment read to **W2-L13** (credits/refunds) or a new gate.
+
+### G10. Currencies and exchange rates — **PARTIAL**
+
+| Fact | Source |
+|---|---|
+| `POST/GET /settings/currencies`, `GET/PUT/DELETE /settings/currencies/{currency_id}`. Scope `ZohoInventory.settings.*`. List filter `filter_by=Currencies.ExcludeBaseCurrency` | [ZI/currency](https://www.zoho.com/inventory/api/v1/currency/), YML/currency |
+| Fields: `currency_id`, `currency_code`, `currency_name`, `currency_symbol`, `price_precision`, `currency_format`, `is_base_currency`; list rows also `exchange_rate` ("Foreign Exchange rate for the currency.", example `0`) and `effective_date` | YML/currency |
+| **No exchange-rate endpoint** (`…/exchangerates`) is documented: the currency YML has only the two paths above, and "exchangerate" has 0 matches on the page | YML/currency, ZI/currency |
+| Document orientation: bills and SOs `exchange_rate` "Exchange rate of the currency, with respect to the base currency."; `bcy_rate` "Item rate in the organization's base currency." Customer payment `exchange_rate`: "The payment amount would be the multiplicative product of the original amount and the exchange rate." | YML/bills, YML/salesorders, YML/customer-payments |
+
+- The payments wording implies base = foreign × `exchange_rate` (base units per one foreign unit); the bill/SO wording does not state a direction. **UNVERIFIED:** orientation on bills/SOs (check `bcy_rate = rate × exchange_rate` on a foreign-currency document); rate history (only the current rate is exposed). No W2 gate covers G10; proposed: create the **W2-L8** bill in a foreign currency and read `exchange_rate`/`bcy_rate`.
+
+### G11. Returns and credits — **PARTIAL**
+
+| Object | Facts | Source |
+|---|---|---|
+| Sales returns | `POST/GET /salesreturns`, `GET/PUT/DELETE /salesreturns/{salesreturn_id}`, `POST/GET /salesreturnreceives…`. Create: "Sales return can be created for all the shipped units of the items in a sales order"; query `salesorder_id` (YML `required: false`); body `salesreturn_number` (RMA), `date`, `reason`, `location_id`, `custom_fields`, `line_items` (**Required**: `item_id`, `salesorder_item_id`, `quantity`, `non_receive_quantity`, `location_id`). Response: `salesreturn_status` (example `approved`), `receive_status` (`received`), `refund_status` (`refunded`), `creditnotes[]` (`creditnote_id`, `creditnote_number`, `status`). Scope `salesreturns.*` | [ZI/salesreturns](https://www.zoho.com/inventory/api/v1/salesreturns/), YML/salesreturns |
+| Credit notes | `/creditnotes` CRUD, `void`, `status/draft`, `converttoopen`, `submit/approve/reject`, `…/invoices` (apply to invoices), `…/refunds`. Create requires `customer_id`, `date`, `creditnote_number`, `line_items`; query `invoice_id`, `ignore_auto_number_generation`. From a sales return, lines need `invoice_id`, `invoice_item_id`, `is_item_shipped`, `is_returned_to_stock`, `salesreturn_item_id` (doc text). `balance` = unapplied credits. Scope `creditnotes.*` | [ZI/credit-notes](https://www.zoho.com/inventory/api/v1/credit-notes/), YML/credit-notes |
+| Purchase returns | `/purchasereturns` CRUD, `status/open|void|fulfilled|unfulfilled`, bulk `status/closed|reopen`. "Can be created standalone or from a purchase order". Create requires `date`, `vendor_id`, `line_items` (line `quantity` required; `po_item_id` "Unique ID of the corresponding purchase order line item"); `purchasereturn_number`, `reference_number` (max 100), `reason`; query `ignore_auto_number_generation`. List `filter_by` `Status.All|Draft|Confirmed|Void|Closed` | [ZI/purchase-returns](https://www.zoho.com/inventory/api/v1/purchase-returns/), YML/purchase-returns |
+| Vendor credits | `/vendorcredits` CRUD, `status/open|void`, `submit/approve`, `…/bills` (apply to bills), `…/refunds`. Create requires `vendor_id`; query `bill_id` ("Bill Associated with the Vendor Credit"), `ignore_auto_number_generation`; body `vendor_credit_number`, `reference_number`, `date`, `exchange_rate`, `line_items`. `balance` field. **Scope is `ZohoInventory.debitnotes.*`**, not `vendorcredits` | [ZI/vendor-credits](https://www.zoho.com/inventory/api/v1/vendor-credits/), YML/vendor-credits |
+
+- **UNVERIFIED (W2-L13):** sales return without `salesorder_id` (YML says optional; the description says "in a sales order"); full status sets; whether creating a sales return auto-creates a credit note; that `po_item_id` links a purchase return to the PO and caps quantity; whether a vendor credit made with `bill_id` auto-applies to the bill; that the `debitnotes` scope spelling is accepted.
+
+---
+
 ## UNVERIFIED (Zoho) — live gates
 
 A gate passes only when its `#[ignore]` test in `apps/api/src/integrations/live.rs` runs green against the test org and the observed blocks are copied into this pack (same rule as L1..L16).
@@ -341,3 +436,7 @@ A gate passes only when its `#[ignore]` test in `apps/api/src/integrations/live.
 | **Z-L15** | Webhook signing, retries, timeouts (Premium) | none yet | webhooks (out of scope) |
 | **Z-L17** | `GET /itemdetails`: largest `item_ids` count per call; reply for an unknown or deleted id (left out, or an error) | `live_zl17_zoho_itemdetails_batch` | Zoho WF-04 batch size (25 until then) |
 | **Z-L16** | `/inventory/v1` vs `/v3` for the modules used; org `time_zone` value set; JP/CN/SA accounts hosts | `live_zl16_zoho_paths_and_zones` | DC list, report time zone |
+| **W2-L8 (Zoho)** | R5 G6/G10/G5: create a bill with `bill_number` + `reference_number` and a foreign `currency_id`; repeat the same `bill_number` for the same vendor (refused or accepted); find it by list scan; read `exchange_rate`/`bcy_rate` orientation; read the vendor's tax-number and email fields | plan gate W2-L8 | WF-13 Zoho target |
+| **W2-L10 (Zoho)** | R5 G7: `POST /items` with `name` only (defaults for `item_type`, `product_type`, `unit`); duplicate `sku` reply; `GET /items?sku=` finds it | plan gate W2-L10 | WF-15 Zoho side |
+| **W2-L11 (Zoho)** | R5 G8/G5: SO create without `salesorder_number` vs `ignore_auto_number_generation=true`; duplicate number reply; `reference_number` uniqueness; correlation by list scan; read the customer's tax-number/email fields | plan gate W2-L11 | WF-16 Zoho side |
+| **W2-L13 (Zoho)** | R5 G11/G9: sales return with/without `salesorder_id`; status sets; credit note from sales return; purchase return with `po_item_id`; vendor credit with `bill_id` and `debitnotes` scope; customer payment `unused_amount` currency (proposed addition; no W2 gate covers G9) | plan gate W2-L13 | WF-22 Zoho side |
