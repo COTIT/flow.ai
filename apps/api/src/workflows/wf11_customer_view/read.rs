@@ -9,7 +9,7 @@ use crate::{
     workflows::wf05_report::read::{dec, id_text, m2o, ns_date, odoo_ts, text, unreadable},
 };
 
-fn blank(kind: &'static str, ext_id: String) -> NewRecord {
+pub(crate) fn blank(kind: &'static str, ext_id: String) -> NewRecord {
     NewRecord {
         kind,
         ext_id,

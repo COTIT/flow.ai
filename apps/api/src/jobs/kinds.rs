@@ -103,6 +103,8 @@ pub const WF07_RECONCILE: &str = "wf07_reconcile";
 pub const WF08_EXECUTE: &str = "wf08_execute";
 /// WF-08: settle an unanswered Odoo call by reading, then finish; dedupe `wf08_reconcile:<exec>`.
 pub const WF08_RECONCILE: &str = "wf08_reconcile";
+/// Y2 party scan (contracts §16.12): system fan-out daily 02:00 UTC, workspace job per group.
+pub const GROUP_PARTY_SCAN: &str = "group_party_scan";
 
 /// Every kind this build can run; the claim never takes another.
 pub const KINDS: &[&str] = &[
@@ -143,13 +145,14 @@ pub const KINDS: &[&str] = &[
     WF07_RECONCILE,
     WF08_EXECUTE,
     WF08_RECONCILE,
+    GROUP_PARTY_SCAN,
 ];
 
 /// One sweep chunk outside the rail (tests, load tests): see `stock::repo::seed_chunk`.
 pub use crate::modules::stock::repo::seed_chunk;
 
 /// Recurring jobs.
-pub static SCHEDULES: [Schedule; 17] = [
+pub static SCHEDULES: [Schedule; 18] = [
     Schedule {
         name: WF01_TICK,
         kind: WF01_TICK,
@@ -234,6 +237,11 @@ pub static SCHEDULES: [Schedule; 17] = [
         name: WF07_TICK,
         kind: WF07_TICK,
         every: Every::Minutes(1),
+    },
+    Schedule {
+        name: GROUP_PARTY_SCAN,
+        kind: GROUP_PARTY_SCAN,
+        every: Every::DailyAt { hour: 2, minute: 0 },
     },
 ];
 
@@ -327,6 +335,9 @@ pub async fn dispatch(ctx: &Ctx, job: Claimed) -> Result<Step, AppError> {
         WF07_EXECUTE => return crate::workflows::wf07_custom::execute::run(ctx, &job).await,
         WF07_RECONCILE => {
             return crate::workflows::wf07_custom::execute::run_reconcile(ctx, &job).await;
+        }
+        GROUP_PARTY_SCAN => {
+            return crate::workflows::wf11_customer_view::party_scan(ctx, &job).await;
         }
         WF08_EXECUTE | WF08_RECONCILE => {
             return crate::workflows::wf08_dispatch::execute::run(ctx, &job).await;
