@@ -345,6 +345,7 @@ function FieldEditor({
             type="submit"
             className="min-h-11"
             disabled={busy || field?.status === "archived"}
+            focusableWhenDisabled
           >
             {t("save")}
           </Button>
@@ -538,6 +539,7 @@ function ProductValues({
           className="min-h-11"
           variant="outline"
           disabled={page === 1 || query.isFetching}
+          focusableWhenDisabled
           onClick={() => setPage(page - 1)}
         >
           {t("previous")}
@@ -545,6 +547,7 @@ function ProductValues({
         <Button
           className="min-h-11"
           variant="outline"
+          focusableWhenDisabled
           disabled={
             !query.data || page >= query.data.meta.last_page || query.isFetching
           }
@@ -654,6 +657,7 @@ function ProductValueEditor({
       <Button
         className="min-h-11 self-start"
         type="submit"
+        focusableWhenDisabled
         disabled={
           save.isPending ||
           !Object.keys(changes).length ||

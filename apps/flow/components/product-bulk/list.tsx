@@ -188,6 +188,7 @@ function List({
         <Button
           type="submit"
           className="min-h-11 self-start"
+          focusableWhenDisabled
           disabled={
             !owner.ready ||
             create.isPending ||
@@ -253,6 +254,7 @@ function List({
           className="min-h-11"
           variant="outline"
           disabled={cursors.length === 1 || owner.query.isFetching}
+          focusableWhenDisabled
           onClick={() => setCursors(cursors.slice(0, -1))}
         >
           {t("previous")}
@@ -261,6 +263,7 @@ function List({
           className="min-h-11"
           variant="outline"
           disabled={owner.query.data?.next == null || owner.query.isFetching}
+          focusableWhenDisabled
           onClick={() => {
             if (owner.query.data?.next != null)
               setCursors([...cursors, String(owner.query.data.next)])
@@ -334,6 +337,8 @@ function SpendSettings({
         <Button
           type="submit"
           disabled={save.isPending || !settings.data}
+          focusableWhenDisabled
+          aria-busy={save.isPending}
           className="min-h-11"
         >
           {t("save")}

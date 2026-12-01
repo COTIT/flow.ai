@@ -104,6 +104,7 @@ export function RawCells({
                   className="min-h-11"
                   variant="outline"
                   disabled={cursors.length === 1 || query.isFetching}
+                  focusableWhenDisabled
                   onClick={() => setCursors(cursors.slice(0, -1))}
                 >
                   {t("previous")}
@@ -112,6 +113,7 @@ export function RawCells({
                   className="min-h-11"
                   variant="outline"
                   disabled={query.data?.next == null || query.isFetching}
+                  focusableWhenDisabled
                   onClick={() => {
                     if (query.data?.next != null)
                       setCursors([...cursors, query.data.next])

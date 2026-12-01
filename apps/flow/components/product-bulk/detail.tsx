@@ -216,6 +216,7 @@ function Detail({ id, owner }: { id: string; owner: Owner }) {
                 <Button
                   className="min-h-11 self-start"
                   type="submit"
+                  focusableWhenDisabled
                   disabled={
                     busy ||
                     !files.length ||
@@ -253,6 +254,7 @@ function Detail({ id, owner }: { id: string; owner: Owner }) {
                   type="submit"
                   className="min-h-11 self-start"
                   disabled={busy || !text.trim()}
+                  focusableWhenDisabled
                 >
                   {t("prepareText")}
                 </Button>
@@ -338,6 +340,7 @@ function Detail({ id, owner }: { id: string; owner: Owner }) {
               <Button
                 className="min-h-11"
                 variant="outline"
+                focusableWhenDisabled
                 disabled={busy}
                 onClick={() =>
                   action.mutate({
@@ -353,6 +356,8 @@ function Detail({ id, owner }: { id: string; owner: Owner }) {
               className="min-h-11"
               variant="outline"
               disabled={report.isPending}
+              focusableWhenDisabled
+              aria-busy={report.isPending}
               onClick={() => report.mutate()}
             >
               {t(report.isPending ? "downloading" : "report")}
@@ -372,6 +377,7 @@ function Detail({ id, owner }: { id: string; owner: Owner }) {
               <Button
                 className="min-h-11"
                 variant="outline"
+                focusableWhenDisabled
                 disabled={busy}
                 onClick={() => action.mutate({ suffix: "/remainder" })}
               >
@@ -450,6 +456,7 @@ function Approval({
         <Button
           className="min-h-11 self-start"
           variant="outline"
+          focusableWhenDisabled
           disabled={
             busy ||
             !run.permissions.approve ||
@@ -713,6 +720,7 @@ export function SourceMapping({
               type="button"
               variant="outline"
               className="min-h-11"
+              focusableWhenDisabled
               disabled={columnPage === 0}
               onClick={() => setColumnPage(columnPage - 1)}
             >
@@ -722,6 +730,7 @@ export function SourceMapping({
               type="button"
               variant="outline"
               className="min-h-11"
+              focusableWhenDisabled
               disabled={
                 (columnPage + 1) * 50 >= (source.columns[sheet]?.length ?? 0)
               }
@@ -763,6 +772,7 @@ export function SourceMapping({
         <Button
           className="min-h-11 self-start"
           type="submit"
+          focusableWhenDisabled
           disabled={
             disabled ||
             !Object.values(columns).some(Boolean) ||
@@ -795,6 +805,7 @@ export function SourceMapping({
           className="min-h-11"
           variant="outline"
           type="submit"
+          focusableWhenDisabled
           disabled={
             disabled ||
             save.isPending ||
