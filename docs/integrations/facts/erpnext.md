@@ -268,6 +268,137 @@ Format: `field: Type options` (JSON line). `ro` = read-only, `nocopy` = not copi
 
 ---
 
+## R5 (wave 2): G3, G5–G11
+
+Retrieved 2026-12-01, same pin (v16.61.0), raw files from `raw.githubusercontent.com/frappe/{frappe,erpnext}/v16.61.0`. Docs/source only; no site used. Gaps and gates from [WAVE2-PLAN.md](../WAVE2-PLAN.md) §5. Field lines are the `"fieldname"` line in the DocType `.json`; `reqd`/`ro`/`default`/`fetch_from` read from the same entry.
+
+### G3. GL Entry + Trial Balance report call — **VERIFIED** (code), live call **W2-L3**
+
+**GL Entry** — `E/erpnext/accounts/doctype/gl_entry/gl_entry.json` (not submittable, `autoname: ACC-GLE-.YYYY.-.#####`, `in_create: 1` L381; no field has `reqd: 1`):
+
+| Field | Type / options | Line |
+|---|---|---|
+| `posting_date` | Date | L59 |
+| `transaction_date` | Date | L69 |
+| `account` | Link Account | L77 |
+| `party_type` / `party` | Link DocType / Dynamic Link `party_type` | L89 / L96 |
+| `cost_center` | Link Cost Center | L104 |
+| `debit` / `credit` | Currency `Company:company:default_currency` (company currency) | L115 / L123 |
+| `account_currency` | Link Currency | L131 |
+| `debit_in_account_currency` / `credit_in_account_currency` | Currency `account_currency` | L137 / L143 |
+| `against` | Text | L149 |
+| `against_voucher_type` / `against_voucher` | Link DocType / Dynamic Link | L157 / L165 |
+| `voucher_type` / `voucher_no` | Link DocType / Dynamic Link `voucher_type` | L175 / L184 |
+| `voucher_detail_no` | Data, ro | L195 |
+| `remarks` | Text | L208 |
+| `is_opening` / `is_advance` | Select `No`/`Yes` | L217 / L226 |
+| `fiscal_year` | Link Fiscal Year | L234 |
+| `company` | Link Company | L243 |
+| `finance_book` | Link Finance Book | L253 |
+| `is_cancelled` | Check, default 0 | L273 |
+| `transaction_currency` | Link Currency | L278 |
+| `debit_in_transaction_currency` / `credit_in_transaction_currency` | Currency `transaction_currency` | L290 / L296 |
+
+- Permissions: `read` + `report` for roles Accounts User, Accounts Manager, Auditor (gl_entry.json:389-410).
+
+**`frappe.desk.query_report.run`** (F/frappe/desk/query_report.py):
+
+| Fact | Source |
+|---|---|
+| `@frappe.whitelist()` + `@frappe.read_only()`; no `methods=` restriction | :258-260 |
+| Args: `report_name: str`, `filters: str \| dict \| None` (JSON string accepted), `user` (ignored, "backward compatibility"), `ignore_prepared_report=False`, `custom_columns`, `is_tree=False`, `parent_field`, `are_default_filters=True`, `js_filters` | :260-270 |
+| Checks: `validate_filters_permissions` (def :1225); Report `is_permitted()` else `PermissionError`; `has_permission(ref_doctype, "report")`; disabled report throws | :297-303, 30-64 |
+| Script Report → `report.execute_script_report(filters)`; result tuple `columns, result, message, chart, report_summary, skip_total_row` | :104-116, 137 |
+| Rows normalised to list of dicts; return keys **`result`, `columns`, `message`, `chart`, `report_summary`, `skip_total_row`, `status`, `execution_time`** (+ `snapshot_report`, `snapshot_at` for snapshot reports); `_run` adds `add_total_row` (+ `custom_filters`) | :139-143, 173-195, 336-341 |
+| Prepared reports (`report.prepared_report` and not `ignore_prepared_report`) return `{"prepared_report": True, "doc": …}` + stored data instead | :310-328, 411-452 |
+
+**Trial Balance** (`E/erpnext/accounts/report/trial_balance/`):
+
+| Fact | Source |
+|---|---|
+| `report_type: Script Report`, `ref_doctype: GL Entry`, `prepared_report: 0`, `add_total_row: 0`, `snapshot_report: 0`; roles Accounts User, Accounts Manager, Auditor | trial_balance.json:2, 25-28, 31-37, 40 |
+| Filters (JS): `company` reqd L7/L12, `fiscal_year` reqd L15/L20, `from_date` L36, `to_date` L42, `cost_center` L48, `project` L59, `finance_book` L70, `presentation_currency` L76, `with_period_closing_entry_for_opening` (default 1) L82, `with_period_closing_entry_for_current_period` (default 1) L88, `show_zero_values` L94, `show_unclosed_fy_pl_balances` L99, `include_default_book_entries` (default 1) L104, `show_net_values` (default 1) L110, `show_group_accounts` (default 1) L116 | trial_balance.js |
+| Server: `fiscal_year` missing → throw "Fiscal Year {0} is required"; unknown → "does not exist"; `from_date`/`to_date` default to the FY bounds; dates outside the FY are **clamped with a msgprint**, not refused | trial_balance.py:68-107 |
+| Server: `company` checked by `validate_company_permission` (returns early when empty; refuses with `PermissionError` if not permitted) | trial_balance.py:43-65 |
+| Columns: `account` (Link Account), `acc_name`, `acc_number`, `currency`, `opening_debit`, `opening_credit`, `debit`, `credit`, `closing_debit`, `closing_credit` (Currency, `options: currency`) | trial_balance.py:520-593 |
+| Each row also carries `parent_account`, `indent`, `from_date`, `to_date`, `is_group_account`, `account_name` (`"<number> - <name>"`), `has_value`; values in **company currency**; data ends with `{}` then a total row whose `account` is `"'Total'"` | trial_balance.py:33-40, 474-517, 436-464 |
+| DuckDB/snapshot path filters `is_cancelled = 0` | trial_balance.py:321, 729, 803 |
+
+- `/api/method` response envelope around the dict, numbers' wire form, the default (non-DuckDB) path's cancelled-entry filter, and whether a bot with Accounts User can run it: **UNVERIFIED (W2-L3)**.
+
+### G5. Tax id and email on Customer / Supplier — **VERIFIED**
+
+| DocType | `tax_id` | `email_id` | `mobile_no` | Primary contact | Source |
+|---|---|---|---|---|---|
+| Customer | Data L249 | **Read Only**, `fetch_from: customer_primary_contact.email_id` L381 | Read Only, fetched L371 | `customer_primary_contact` Link Contact L363 | E/erpnext/selling/doctype/customer/customer.json |
+| Supplier | Data L158 | **Read Only**, `fetch_from: supplier_primary_contact.email_id` L444 | Read Only, fetched L435 | `supplier_primary_contact` Link Contact L427 | E/erpnext/buying/doctype/supplier/supplier.json |
+
+- So email is **not writable on Customer/Supplier**; it comes from the linked `Contact`. Writing email = create/link a Contact: field names on `Contact` not read in R5 → **UNVERIFIED (W2-L10)**.
+- Required on create: Customer `customer_name` L149, `customer_type` (default Company) L176; Supplier `supplier_name` L126, `supplier_type` (default Company) L230. `customer_group` (L224), `territory` (L237), `supplier_group` (L217) are **not** `reqd` in the json.
+
+### G6. Purchase Invoice supplier bill no. and duplicate check — **VERIFIED** (code), use **W2-L7**
+
+| Fact | Source |
+|---|---|
+| `bill_no` Data L397, `bill_date` Date L414 (neither reqd); reqd: `naming_series` L217, `supplier` L229, `posting_date` (default Today) L315, `items` L634, `credit_to` L1239 | E/erpnext/accounts/doctype/purchase_invoice/purchase_invoice.json |
+| `validate_supplier_invoice()`: when `bill_no` set **and** Accounts Settings `check_supplier_invoice_uniqueness` = 1, finds another PI with same `bill_no` + `supplier`, `docstatus < 2`, `posting_date` in the same fiscal year → throws "Supplier Invoice No exists in Purchase Invoice {0}" | E/…/purchase_invoice.py:2108-2135, called at :294 |
+| `check_supplier_invoice_uniqueness` Check, **default 0** ("Check Supplier invoice number uniqueness") | E/erpnext/accounts/doctype/accounts_settings/accounts_settings.json:142 |
+| `remarks` defaults to "Against Supplier Invoice {bill_no}" | E/…/purchase_invoice.py:497-498 |
+
+- Off by default, scoped per supplier + fiscal year, and it is `frappe.throw` (class of the error not stated) → behaviour on a draft insert and error status **UNVERIFIED (W2-L7)**. At-most-once still relies on the §6 unique Custom Field.
+
+### G7. Item create — **VERIFIED**, find-existing **W2-L10**
+
+| Fact | Source |
+|---|---|
+| `autoname: field:item_code` → `name` = `item_code` (unless default `item_naming_by` = "Naming Series") | item.json; E/erpnext/stock/doctype/item/item.py:171-180 |
+| reqd: **`item_code`** Data, **unique** L160; **`item_group`** Link Item Group L196; **`stock_uom`** Link UOM L209 | E/erpnext/stock/doctype/item/item.json |
+| `item_name` L186 not reqd; empty → set to `item_code` | item.json; item.py:231-233 |
+| `is_stock_item` default 1 L245; `naming_series` (`STO-ITEM-.YYYY.-`) not reqd L152 | item.json |
+
+### G8. Sales Order create — **VERIFIED**, create + lookup **W2-L11**
+
+| Fact | Source |
+|---|---|
+| reqd: `naming_series` L205, `customer` L220, `order_type` (default Sales) L246, `company` L282, `transaction_date` (default Today) L298, `currency` L496, `conversion_rate` L511, `selling_price_list` L531, `price_list_currency` (ro) L544, `plc_conversion_rate` L556, `items` L611 | E/erpnext/selling/doctype/sales_order/sales_order.json |
+| `delivery_date` L314 **not** reqd in json, but `validate_delivery_date` throws "Please enter Delivery Date" for `order_type == "Sales"` without `skip_delivery_note` when no header or line date; header = max line date; lines without a date get the header's; date before `transaction_date` refused | sales_order.json; E/…/sales_order.py:446-466 |
+| `po_no` Data L325 (customer's PO), `po_date` Date L338; not unique, not reqd | sales_order.json |
+
+- Which reqd currency/price-list fields ERPNext fills itself on an API insert, and `po_no` as lookup filter: **UNVERIFIED (W2-L11)**. `po_no` has no uniqueness → dedupe needs the §6 Custom Field.
+
+### G9. Payment Entry unallocated / difference — **VERIFIED**
+
+| Fact | Source |
+|---|---|
+| `unallocated_amount` Currency L376 (not ro); `difference_amount` Currency company currency, ro L384; `total_allocated_amount` ro L356; `base_total_allocated_amount` ro L363; `paid_amount` reqd L282; `received_amount` reqd L311; `payment_type: Receive\|Pay\|Internal Transfer` reqd L124 | E/erpnext/accounts/doctype/payment_entry/payment_entry.json |
+| `set_unallocated_amount`: `max(base_unallocated, 0) / exchange_rate`, precision of **party account currency**; base = (Receive) `base_paid_amount + deductions − base_total_allocated_amount` or (Pay) `base_received_amount − deductions − base_total_allocated_amount`, minus included taxes; 0 without party or for Internal Transfer | E/…/payment_entry.py:1302-1321 |
+| `set_difference_amount`: company-currency gap between paid/received and allocated+unallocated, less deductions, plus rounding | E/…/payment_entry.py:1385-1407 |
+| Both recomputed together (`set_unallocated_amount()` :1182, `set_difference_amount()` :1184) | payment_entry.py |
+
+### G10. Currency Exchange — **VERIFIED**
+
+| Fact | Source |
+|---|---|
+| reqd `date` L23, `from_currency` L55, `to_currency` L87, `exchange_rate` Float L119; `for_buying` default 1 L182, `for_selling` default 1 L214; no `unique` field | E/erpnext/setup/doctype/currency_exchange/currency_exchange.json |
+| **Orientation: 1 `from_currency` = `exchange_rate` `to_currency`** (form label "(1 %(from_currency)s = [?] %(to_currency)s)") | E/…/currency_exchange/currency_exchange.js:29 |
+| `name` = `<yyyy-MM-dd>-<from>-<to>[-Selling-Buying\|-Selling\|-Buying]`; `exchange_rate > 0`; from ≠ to; at least one of buying/selling | E/…/currency_exchange.py:29-56 |
+| Not company-scoped (no `company` field). Lookup `erpnext.setup.utils.get_exchange_rate(from_currency, to_currency, transaction_date, args)` whitelisted: latest record with `date <= transaction_date` (and newer than `stale_days` unless `allow_stale`), side-specific wins; else **1 / reverse record**; else external provider unless Currency Exchange Settings `disabled` | E/erpnext/setup/utils.py:66-97, 100-136 |
+
+### G11. Returns — **VERIFIED** (code), use **W2-L13**
+
+| DocType | `is_return` | `return_against` | Billed-amount flag | Whitelisted mapper |
+|---|---|---|---|---|
+| Sales Invoice | Check L344 | Link Sales Invoice L449 | `update_billed_amount_in_sales_order` L463; `update_outstanding_for_self` (default 1) L2136 | `erpnext.accounts.doctype.sales_invoice.sales_invoice.make_sales_return(source_name, target_doc)` :2953-2954 |
+| Purchase Invoice | Check L278 | Link Purchase Invoice, ro L425 | `update_billed_amount_in_purchase_order` L437; `update_outstanding_for_self` (default 1) L1592 | `erpnext.accounts.doctype.purchase_invoice.purchase_invoice.make_debit_note(source_name, target_doc)` :2330-2331 |
+| Delivery Note | Check, ro L283 | Link Delivery Note, ro L299 | — | `erpnext.stock.doctype.delivery_note.delivery_note.make_sales_return(source_name, target_doc)` :1367-1368 |
+| Purchase Receipt | Check, ro L279 | Link Purchase Receipt, ro L288 | — | `erpnext.stock.doctype.purchase_receipt.purchase_receipt.make_purchase_return(source_name, target_doc)` :1813-1814; also `make_purchase_return_against_rejected_warehouse(source_name)` :1806-1807 |
+
+- Each mapper calls `erpnext.controllers.sales_and_purchase_return.make_return_doc(doctype, source_name, target_doc, return_against_rejected_qty=False)` (E/erpnext/controllers/sales_and_purchase_return.py:738), which is **not whitelisted** (no decorator at :737). It sets `is_return = 1`, `return_against = source.name` (:758, :761) via `get_mapped_doc` (:1045) and returns the unsaved doc (:1084).
+- There is no `make_credit_note` / separate credit-note DocType: a credit note is a Sales Invoice return, a debit note a Purchase Invoice return.
+- Return quantities' sign, insert + submit of the mapped doc, and stock/outstanding effects: **UNVERIFIED (W2-L13)**.
+
+---
+
 ## Live run Live-E1 (2026-11-30, local sandbox)
 
 Sandbox: `frappe_docker` `pwd.yml` at `9d73378`, image `frappe/erpnext:v16.61.0`, MariaDB 11.8, published on `127.0.0.1:18080`, seeded only through the REST API (setup wizard `frappe.desk.page.setup_wizard.setup_wizard.setup_complete`, country Germany, currency EUR, time zone Europe/Berlin, company "Verzo Test GmbH"). API user `verzo-bot@example.test` with roles Purchase User, Purchase Manager, Stock User, Accounts User, Sales User, keys from `frappe.core.doctype.user.user.generate_keys`. Tests: `apps/api/src/integrations/live.rs` `live_el*`, run with `LIVE_ERPNEXT_*` from a local env file; outputs redacted. Torn down after the run (PLAN-ERPNEXT §12).
@@ -311,3 +442,8 @@ A gate passes only when its `#[ignore]` test in `apps/api/src/integrations/live.
 | **E-L14** | `make_sales_invoice(source_name=SO)` returns an unsaved doc; insert + submit of that doc; same for `make_purchase_order` from an MR | `live_el14_erpnext_mappers` | EW8 action step |
 | **E-L15** | Largest page that answers within the 30 s client timeout for 10k POs; `limit_page_length=0` refused or honoured by a non-admin | `live_el15_erpnext_page_size` | page sizing |
 | **E-L16** | Same calls on v15 (`version-15` image) — only if a customer runs v15 | `live_el16_erpnext_v15_compat` | v15 support claim |
+| **W2-L3** (R5 G3) | `GET/POST /api/method/frappe.desk.query_report.run` with `report_name=Trial Balance`, `filters={company, fiscal_year, from_date, to_date}` as the API user: envelope key, row/number wire form, total row `"'Total'"`, Accounts User enough; GL Entry list (`posting_date, account, party_type, party, debit, credit, *_in_account_currency, voucher_type, voucher_no, is_cancelled`) sums equal TB `debit`/`credit`; cancelled entries excluded on the default path | wave 2 live test | WF-09, WF-12 ERPN side |
+| **W2-L7** (R5 G6) | Draft Purchase Invoice insert with `bill_no`/`bill_date` + `verzo_correlation_id`; duplicate `bill_no` with `check_supplier_invoice_uniqueness` 0 vs 1 (error class/status) | wave 2 live test | WF-13 ERPN target |
+| **W2-L10** (R5 G5, G7) | Item insert with only `item_code`, `item_group`, `stock_uom`; find by `item_code`; Customer/Supplier `tax_id` write; email via linked `Contact` (field names on Contact) | wave 2 live test | WF-15 |
+| **W2-L11** (R5 G8) | Sales Order draft insert with `customer`, `company`, `transaction_date`, `delivery_date`, `items` (which reqd currency/price-list fields are auto-filled); list filter by `po_no` | wave 2 live test | WF-16 |
+| **W2-L13** (R5 G11) | `make_sales_return` / `make_debit_note` / DN `make_sales_return` / PR `make_purchase_return` return unsaved docs with `is_return=1`, `return_against`; quantity sign; insert + submit; outstanding effect | wave 2 live test | WF-22 |
