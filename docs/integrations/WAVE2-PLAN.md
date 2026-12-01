@@ -1,6 +1,6 @@
 # Sayla wave 2: workflows for groups that run several ERPs at once (plan rev 0)
 
-Status: **RESEARCH + PLAN ONLY, waiting for parent and user approval.** No product code. Wave 2 starts only after wave 1 (WF-01..WF-08, Zoho, ERPNext, Office-native, Flow voice) ships. Written 2026-11-30 on branch `claude/wave2-research-9652f1`.
+Status: **APPROVED by the user 2026-12-01 on the recommended defaults (D-W01..D-W20).** Wave 1 shipped 2026-12-01 (main 49b668a10). Written 2026-11-30 on branch `claude/wave2-research-9652f1`.
 
 **Inputs**
 - Evidence: [research/wave2-sources.md](research/wave2-sources.md) — 91 sourced rows (`F-xx` finance, `M-xx` master data, `O-xx` operations) and an official API-surface check (`A-Q1..A-Q10`).
