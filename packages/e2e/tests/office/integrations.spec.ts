@@ -475,3 +475,62 @@ test("a Sayla Office-only workflow names one connection and sends no target", as
   await expectNoRawValues(page, { allow: ["********"] })
   await expectFits(page)
 })
+
+test("the Sayla Office card connects this workspace in one click", async ({
+  page,
+  api,
+}) => {
+  integrationsApi(api)
+  await page.goto("/settings/integrations")
+  const card = page.getByRole("region", {
+    name: "Sayla Office (this workspace)",
+  })
+  await card
+    .getByRole("button", { name: "Use Sayla Office in workflows" })
+    .click()
+  await expect
+    .poll(
+      () =>
+        api.callsTo("POST", "/workspace/:ws/integrations/connections/:id/test")
+          .length
+    )
+    .toBe(1)
+  expect(
+    api.callsTo("POST", "/workspace/:ws/integrations/connections")[0]!.body
+  ).toEqual({ provider: "office", label: "Sayla Office", config: {} })
+  expect(
+    api.callsTo("POST", "/workspace/:ws/integrations/connections/:id/test")[0]!
+      .path
+  ).toMatch(/\/connections\/c2\/test$/)
+  await expect(
+    card.getByText(/Sayla Office is ready for workflows/)
+  ).toBeVisible()
+  await expect(
+    card.getByRole("button", { name: "Use Sayla Office in workflows" })
+  ).toHaveCount(0)
+  await expectNoRawValues(page, { allow: ["********"] })
+  await expectFits(page)
+})
+
+test("with its connection made, the Sayla Office card offers no button", async ({
+  page,
+  api,
+}) => {
+  integrationsApi(api).on(
+    "GET",
+    "/workspace/:ws/integrations/connections",
+    () => ({
+      data: [c1, c9],
+      meta: { ...meta1, from: 1, to: 2, total: 2 },
+    })
+  )
+  await page.goto("/settings/integrations")
+  const card = page.getByRole("region", {
+    name: "Sayla Office (this workspace)",
+  })
+  await expect(
+    card.getByText(/Sayla Office is ready for workflows/)
+  ).toBeVisible()
+  await expect(card.getByRole("button")).toHaveCount(0)
+  await expectFits(page)
+})

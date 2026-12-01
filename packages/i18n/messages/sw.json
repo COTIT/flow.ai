@@ -379,7 +379,14 @@
       "zohoSecret": "Client secret na refresh token",
       "singleSystem": "Zoho Inventory ina oda, mapokezi na ankara, kwa hiyo mtiririko huu hauhitaji mfumo wa pili.",
       "officeReports": "Ripoti ya Sayla Office iliyosafirishwa bila ankara",
-      "officeAlone": "Sayla Office inasoma rekodi zake yenyewe, kwa hiyo mtiririko huu hauhitaji mfumo wa pili."
+      "officeAlone": "Sayla Office inasoma rekodi zake yenyewe, kwa hiyo mtiririko huu hauhitaji mfumo wa pili.",
+      "office": {
+        "title": "Sayla Office (eneo hili la kazi)",
+        "text": "Tumia rekodi za Sayla Office za eneo hili la kazi kama chanzo cha mtiririko, bila kuunganisha mfumo mwingine.",
+        "use": "Tumia Sayla Office katika mitiririko",
+        "ready": "Sayla Office iko tayari kwa mitiririko. Ichague kama chanzo unapoongeza mmoja.",
+        "done": "Sayla Office iko tayari kwa mitiririko."
+      }
     },
     "mappings": {
       "title": "Ulinganisho",

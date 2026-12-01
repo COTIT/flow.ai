@@ -379,7 +379,14 @@
       "zohoSecret": "Client secret en refresh token",
       "singleSystem": "Zoho Inventory bevat de order, ontvangsten en facturen, dus deze workflow heeft geen tweede systeem nodig.",
       "officeReports": "Sayla Office-rapport verzonden niet gefactureerd",
-      "officeAlone": "Sayla Office leest zijn eigen gegevens, dus deze workflow heeft geen tweede systeem nodig."
+      "officeAlone": "Sayla Office leest zijn eigen gegevens, dus deze workflow heeft geen tweede systeem nodig.",
+      "office": {
+        "title": "Sayla Office (deze werkruimte)",
+        "text": "Gebruik de eigen Sayla Office-gegevens van deze werkruimte als bron voor workflows, zonder ander systeem te koppelen.",
+        "use": "Sayla Office gebruiken in workflows",
+        "ready": "Sayla Office is klaar voor workflows. Kies het als bron wanneer je er een toevoegt.",
+        "done": "Sayla Office is klaar voor workflows."
+      }
     },
     "mappings": {
       "title": "Koppelingen",

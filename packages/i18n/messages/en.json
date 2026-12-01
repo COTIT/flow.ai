@@ -379,7 +379,14 @@
       "zohoSecret": "Client secret and refresh token",
       "singleSystem": "Zoho Inventory holds the order, receipts and bills, so this workflow needs no second system.",
       "officeReports": "Sayla Office shipped-not-invoiced report",
-      "officeAlone": "Sayla Office reads its own records, so this workflow needs no second system."
+      "officeAlone": "Sayla Office reads its own records, so this workflow needs no second system.",
+      "office": {
+        "title": "Sayla Office (this workspace)",
+        "text": "Use this workspace's own Sayla Office records as a workflow source, with no other system to connect.",
+        "use": "Use Sayla Office in workflows",
+        "ready": "Sayla Office is ready for workflows. Pick it as the source when you add one.",
+        "done": "Sayla Office is ready for workflows."
+      }
     },
     "mappings": {
       "title": "Mappings",

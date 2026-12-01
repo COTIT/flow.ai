@@ -89,6 +89,8 @@ export default function IntegrationsPage() {
     write.mutate(call, { onSuccess: () => done.show(t(message)) })
   }
   const byId = new Map((connections.data?.data ?? []).map((c) => [c.id, c]))
+  // One per workspace, whatever its status (the API refuses a second).
+  const office = connections.data?.data.some((c) => c.provider === "office")
 
   return (
     <>
@@ -107,6 +109,48 @@ export default function IntegrationsPage() {
       {write.error ? (
         <Notice variant="error" title={errorText(t, write.error)} />
       ) : null}
+
+      <section
+        aria-labelledby="sayla-office"
+        className="flex flex-col gap-2 rounded-lg border p-4"
+      >
+        <h2 id="sayla-office" className="text-lg font-medium">
+          {t("settings.office.title")}
+        </h2>
+        {connections.isSuccess ? (
+          office ? (
+            <p className="text-sm">{t("settings.office.ready")}</p>
+          ) : (
+            <>
+              <p className="text-sm text-muted-foreground">
+                {t("settings.office.text")}
+              </p>
+              {manage ? (
+                <Button
+                  className="self-start max-md:min-h-11"
+                  disabled={write.isPending}
+                  onClick={() =>
+                    run(async (ws) => {
+                      // Created as draft; the probe makes it active (§15.7).
+                      const made = await integrationsConnectionsCreate(ws, {
+                        provider: "office",
+                        label: "Sayla Office",
+                        config: {},
+                      })
+                      await integrationsConnectionsTest(
+                        ws,
+                        made.data.connection_id
+                      )
+                    }, "settings.office.done")
+                  }
+                >
+                  {t("settings.office.use")}
+                </Button>
+              ) : null}
+            </>
+          )
+        ) : null}
+      </section>
 
       <h2 className="text-lg font-medium">{t("settings.connections")}</h2>
       <ListCard>
