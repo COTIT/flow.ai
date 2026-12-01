@@ -777,11 +777,11 @@ function PairDialog({
   const workflow = (workflows as readonly string[]).includes(picked)
     ? picked
     : workflows[0]
-  // Stock checks compare Odoo with NetSuite or Zoho Inventory (contracts §12.10).
-  const targets =
-    workflow === "wf04_stock"
-      ? [...of("netsuite"), ...of("zoho_inventory")]
-      : of("netsuite")
+  // WF-01 purchases (contracts §12.11) and stock checks (§12.10) may target Zoho Inventory.
+  const zohoTarget = workflow === "wf01_purchase" || workflow === "wf04_stock"
+  const targets = zohoTarget
+    ? [...of("netsuite"), ...of("zoho_inventory")]
+    : of("netsuite")
   return (
     <Dialog
       open={open}
@@ -854,7 +854,14 @@ function PairDialog({
               className={selectClass}
               required
               value={source}
-              onChange={(e) => setSource(e.target.value)}
+              onChange={(e) => {
+                const id = e.target.value
+                setSource(id)
+                const zoho =
+                  connections.find((c) => c.id === id)?.provider ===
+                  "zoho_inventory"
+                setWorkflow(zoho ? ZOHO_WORKFLOWS[0] : WORKFLOWS[0])
+              }}
             >
               {sources.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -873,7 +880,9 @@ function PairDialog({
               label={t(
                 workflow === "wf04_stock"
                   ? "settings.stockTarget"
-                  : "settings.target"
+                  : zohoTarget
+                    ? "settings.zohoTarget"
+                    : "settings.target"
               )}
               errors={errors.target_connection_id}
             >

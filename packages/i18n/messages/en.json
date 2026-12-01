@@ -317,6 +317,7 @@
       "source": "Source connection (Odoo or Zoho)",
       "target": "NetSuite connection",
       "stockTarget": "Compared connection (NetSuite or Zoho)",
+      "zohoTarget": "Target connection (NetSuite or Zoho)",
       "noPairs": "No workflows yet",
       "noPairsText": "Connect an Odoo connection to a NetSuite connection.",
       "activate": "Activate",

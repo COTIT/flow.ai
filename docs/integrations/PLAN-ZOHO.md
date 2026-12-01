@@ -257,7 +257,7 @@ Heavy jobs (cargo, next build, Playwright) go through `~/.genesy/heavy.sh` with 
 
 ## 14. Addendum (2026-11-30, user instruction): remaining workflows from the public docs
 
-**Rule from the user (2026-11-30):** Zoho work does not wait for a Zoho account or sandbox. Every wave below is built from the public API pages against the doc-copied fake (`providers/zoho/fake.rs`), with every unstated behaviour a live gate (Z-L*). No "integrated with Zoho" claim until its gates pass. Migrations start at `20261201000000` (the ERPNext child owns `20261130190000`–`20261130220000`). **Status: proposed, waiting for parent approval.**
+**Rule from the user (2026-11-30):** Zoho work does not wait for a Zoho account or sandbox. Every wave below is built from the public API pages against the doc-copied fake (`providers/zoho/fake.rs`), with every unstated behaviour a live gate (Z-L*). No "integrated with Zoho" claim until its gates pass. Migrations start at `20261201000000` (the ERPNext child owns `20261130190000`–`20261130220000`). **Status: approved 2026-11-30 (defaults D-Z11..D-Z19; D-Z20 = target = source). ZW5, ZW7 built; ZW6, ZW8, ZW9 wait for WF-06/07/08 to merge.**
 
 Facts cited as `F§n` = `facts/zoho-inventory.md` section n; `ZI/<module>` = `https://www.zoho.com/inventory/api/v1/<module>/` (pages downloaded 2026-11-30 to `~/.verzo/research/zoho/`).
 
@@ -357,9 +357,9 @@ Sibling plan: `PLAN-WF08-DISPATCH.md` (branch `claude/dispatch-wf-b2f261`, Odoo 
 
 | Wave | Scope | Depends on | Migration |
 |---|---|---|---|
-| ZW5 | WF-04 Zoho stock | WF-04 merged | none expected |
+| ZW5 | WF-04 Zoho stock — **built** (contracts §12.10) | WF-04 merged | none |
 | ZW6 | WF-06 Zoho proposals + draft PO write | ZW5, WF-06 merged | `20261201000000_zoho_wf06` if needed |
-| ZW7 | WF-01 Zoho target (`SinkClient::Zoho`) | ZW1 | `20261201010000_zoho_wf01` if needed |
+| ZW7 | WF-01 Zoho target (`SinkClient::Zoho`) — **built** (contracts §12.11) | ZW1 | none (providers checked in Rust) |
 | ZW8 | WF-07 Zoho read steps, then write steps one per sub-wave | ZW4, WF-07 merged | `20261201020000_zoho_wf07` if needed |
 | ZW9 | WF-08 Zoho dispatch: read + options, then the picklist write | ZW5, WF-08 merged, D-Z20 decided | `20261201110000_zoho_wf08` if needed |
 

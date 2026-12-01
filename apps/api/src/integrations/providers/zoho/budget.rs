@@ -20,6 +20,24 @@ pub fn exhausted() -> ProviderError {
     }
 }
 
+/// The connection's `daily_call_budget` (default when unset).
+pub async fn daily(
+    db: impl PgExecutor<'_>,
+    ws: Uuid,
+    connection_id: Uuid,
+) -> Result<i64, sqlx::Error> {
+    Ok(sqlx::query_scalar!(
+        r#"SELECT (config->>'daily_call_budget')::bigint AS "b" FROM integration_connections
+           WHERE workspace_id = $1 AND id = $2"#,
+        ws,
+        connection_id,
+    )
+    .fetch_optional(db)
+    .await?
+    .flatten()
+    .unwrap_or(DEFAULT_DAILY))
+}
+
 /// Whether `run_cap` more calls fit `daily_budget` for this connection today (UTC).
 pub async fn allows(
     db: impl PgExecutor<'_>,

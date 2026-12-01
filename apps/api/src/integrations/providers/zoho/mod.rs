@@ -1,5 +1,5 @@
-//! Zoho Inventory adapter (read-only): data-centre hosts, Self Client refresh-token auth,
-//! `/inventory/v1` GET with `organization_id`, paging, probe. Facts: `docs/integrations/facts/
+//! Zoho Inventory adapter: data-centre hosts, Self Client refresh-token auth, `/inventory/v1`
+//! GET with `organization_id`, paging, probe; one write, the WF-01 PO create (`sink`). Facts: `docs/integrations/facts/
 //! zoho-inventory.md`; names frozen in contracts §12.
 
 use std::{sync::Arc, time::Duration};
@@ -28,6 +28,7 @@ pub mod errors;
 pub mod fake;
 pub mod num;
 pub mod probe;
+pub mod sink;
 #[cfg(test)]
 mod tests;
 

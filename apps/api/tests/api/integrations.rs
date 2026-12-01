@@ -1260,13 +1260,20 @@ async fn zoho_pair_of_other_workspace_is_refused(pool: PgPool) {
     assert!(b["errors"]["source_connection_id"].is_array(), "{b}");
 }
 
-// ZW5 (contracts §12.10): WF-04 compares Odoo with a Zoho Inventory target; other two-system
-// workflows keep NetSuite; another workspace's Zoho connection is refused.
+// ZW5 (contracts §12.10) / ZW7 (§12.11): WF-04 and WF-01 take a Zoho Inventory target; other
+// two-system workflows keep NetSuite; another workspace's Zoho connection is refused.
 #[sqlx::test]
 async fn wf04_pair_takes_zoho_target_only_for_stock(pool: PgPool) {
     let w = world(pool).await;
     let o = w.odoo("O").await;
     let z = w.zoho("Z").await;
+    let (s, b) = w
+        .post(
+            "/pairs",
+            json!({"workflow_key": "wf01_purchase", "source_connection_id": o, "target_connection_id": z}),
+        )
+        .await;
+    assert_eq!(s, StatusCode::CREATED, "{b}");
     let (s, b) = w
         .post(
             "/pairs",

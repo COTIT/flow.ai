@@ -317,6 +317,7 @@
       "source": "Muunganisho wa chanzo (Odoo au Zoho)",
       "target": "Muunganisho wa NetSuite",
       "stockTarget": "Muunganisho unaolinganishwa (NetSuite au Zoho)",
+      "zohoTarget": "Muunganisho lengwa (NetSuite au Zoho)",
       "noPairs": "Bado hakuna mitiririko",
       "noPairsText": "Unganisha muunganisho wa Odoo na muunganisho wa NetSuite.",
       "activate": "Washa",
