@@ -813,11 +813,17 @@
       "unknown": "Overig"
     },
     "reason": {
-      "missing_supplier": "Het product heeft geen leveranciersprijs in Odoo.",
+      "missing_supplier": "Het product heeft geen leverancier of inkoopprijs in {source}.",
       "rfq_linked_to_netsuite_po": "Een Odoo-offerteaanvraag voor dit product is al een NetSuite-inkooporder geworden. Annuleer die eerst in Odoo.",
       "netsuite_on_order_unacknowledged": "NetSuite toont voorraad in bestelling voor dit product.",
       "unmapped": "Het product is niet aan NetSuite gekoppeld.",
       "unknown": "Andere reden"
+    },
+    "source": {
+      "odoo": "Odoo",
+      "office": "Sayla Office",
+      "zoho_inventory": "Zoho Inventory",
+      "unknown": "het bronsysteem"
     }
   },
   "dispatch": {

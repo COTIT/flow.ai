@@ -347,6 +347,32 @@ async fn zoho_wf06_no_preferred_vendor_is_blocked(pool: PgPool) {
 }
 
 #[sqlx::test]
+async fn zoho_wf06_open_po_sent_by_sayla_is_not_proposed_again(pool: PgPool) {
+    let w = world(pool, "zw6l").await;
+    w.item(ITEM, vec![rule(RULE, ITEM, json!({}))], json!("8"));
+    w.scan().await;
+    let e = w.approve(w.one().await.id).await;
+    w.exec(e).await;
+    let po = format!("purchaseorders/{}", 4815000000044972u64 + 1);
+    // the PO is still a draft in Zoho and the stock unchanged: no second proposal
+    w.scan().await;
+    assert_eq!(w.one().await.status, "done");
+    assert!(
+        fake::api_calls(&w.z)
+            .iter()
+            .any(|s| s.method == "GET" && s.path == format!("/inventory/v1/{po}")),
+        "the open check reads the PO Sayla sent"
+    );
+    // once Zoho shows it received, a still-low stock is proposed again
+    w.z.lock().unwrap().records.get_mut(&po).unwrap()["purchase_order"]["status"] =
+        json!("Received");
+    w.scan().await;
+    let v = w.props().await;
+    assert_eq!(v.len(), 2, "{v:?}");
+    assert_eq!(v[1].status, "draft");
+}
+
+#[sqlx::test]
 async fn zoho_wf06_need_gone_supersedes(pool: PgPool) {
     let w = world(pool, "zw6e").await;
     w.item(ITEM, vec![rule(RULE, ITEM, json!({}))], json!("8"));

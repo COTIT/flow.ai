@@ -390,11 +390,11 @@ pub async fn scan_pair(
         Err(e) => Err(e.clone()),
     };
     let run = snapshot::start_run(db, ws, conn, WORKFLOW_KEY).await?;
-    let res = match c {
+    let res = match &c {
         Ok(c) => read(db, ws, run, c, None).await,
-        Err(e) => Err(ReadError::Provider(e)),
+        Err(e) => Err(ReadError::Provider(e.clone())),
     };
-    let tally = match res {
+    let mut tally = match res {
         Ok(t) => t,
         Err(ReadError::Db(e)) => {
             snapshot::finish(db, ws, run, 0, 0, End::Failed(ErrorClass::Unknown)).await?;
@@ -408,9 +408,14 @@ pub async fn scan_pair(
             return Ok(Step::Done);
         }
     };
+    let mut found = needs(db, ws, run, None).await?;
+    if let Ok(c) = &c {
+        let (open, calls) = open_orders(db, ws, pair.id, conn, c, &found).await?;
+        tally.pages += calls;
+        found.retain(|n| !open.contains(&n.config));
+    }
     let end = tally.partial.map_or(End::Succeeded, End::Partial);
     snapshot::finish(db, ws, run, tally.pages, tally.rows, end).await?;
-    let found = needs(db, ws, run, None).await?;
     let mut tx = db.begin().await?;
     propose(&mut tx, ws, pair.id, conn, run, &found).await?;
     if tally.partial.is_none() {
@@ -422,6 +427,56 @@ pub async fn scan_pair(
     }
     tx.commit().await?;
     Ok(Step::Done)
+}
+
+/// Rules of `needs` whose newest PO sent by Sayla Zoho still shows open (`GET
+/// /purchaseorders/{id}`): no new proposal until it is received, closed, cancelled or billed.
+/// A failed read counts as open (never order twice on doubt). Returns (rule ids, calls made).
+// shortcut: the open/closed split of Zoho PO statuses is Z-L6; `partially_billed` stays open.
+async fn open_orders(
+    db: &PgPool,
+    ws: Uuid,
+    pair: Uuid,
+    conn: Uuid,
+    c: &zi::Client,
+    needs: &[Need],
+) -> Result<(Vec<String>, i32), AppError> {
+    let refs: Vec<String> = needs
+        .iter()
+        .map(|n| format!("zoho_inventory:{conn}:replenishment:{}", n.config))
+        .collect();
+    let sent = sqlx::query!(
+        r#"SELECT DISTINCT ON (orderpoint_ref) orderpoint_ref, result_rfq_ref AS "po!"
+           FROM replenish_proposals
+           WHERE workspace_id = $1 AND pair_id = $2 AND orderpoint_ref = ANY($3)
+             AND status = 'done' AND result_rfq_ref IS NOT NULL
+           ORDER BY orderpoint_ref, updated_at DESC"#,
+        ws,
+        pair,
+        &refs,
+    )
+    .fetch_all(db)
+    .await?;
+    let mut open = Vec::new();
+    for s in &sent {
+        let status = c
+            .get_json(&format!("/purchaseorders/{}", tail(&s.po)), &[])
+            .await
+            .map(|v| {
+                v["purchase_order"]["status"]
+                    .as_str()
+                    .unwrap_or_default()
+                    .to_ascii_lowercase()
+            });
+        let finished = matches!(
+            status.as_deref(),
+            Ok("received" | "closed" | "cancelled" | "billed")
+        );
+        if !finished {
+            open.push(tail(&s.orderpoint_ref).to_owned());
+        }
+    }
+    Ok((open, i32::try_from(sent.len()).unwrap_or(i32::MAX)))
 }
 
 /// The approved figures, as stored on the proposal.

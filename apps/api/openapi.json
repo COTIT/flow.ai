@@ -35518,7 +35518,7 @@
         "type": "object"
       },
       "ReplenishProposal": {
-        "description": "One replenishment proposal for an Odoo reorder rule.",
+        "description": "One replenishment proposal for a reorder rule (Odoo, Sayla Office or Zoho Inventory).",
         "properties": {
           "acknowledged_reason": {
             "description": "Reason given when the on-order hint was acknowledged.",
@@ -35610,6 +35610,11 @@
               "null"
             ]
           },
+          "source_provider": {
+            "description": "Provider of the pair's source connection (`odoo`, `office`, `zoho_inventory`): the system\nthe reorder rule lives in, for the screen's wording.",
+            "example": "odoo",
+            "type": "string"
+          },
           "status": {
             "type": "string"
           },
@@ -35640,6 +35645,7 @@
           "pair_id",
           "status",
           "blocked_reasons",
+          "source_provider",
           "product_label",
           "location_label",
           "supplier_label",

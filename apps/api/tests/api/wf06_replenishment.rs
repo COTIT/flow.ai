@@ -122,6 +122,8 @@ async fn wf06_list_shows_calculation_and_estimate(pool: PgPool) {
         .await;
     assert_eq!(st, StatusCode::OK);
     let row = &body["data"][0];
+    // the screen names the system the rule lives in
+    assert_eq!(row["source_provider"], "odoo");
     assert_eq!(row["id"], s.draft.as_str());
     assert_eq!(row["qty"], "3");
     assert_eq!(row["unit_price"], "1.335");

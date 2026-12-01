@@ -21,6 +21,7 @@ const draft = {
   pair_id: "p6",
   status: "draft",
   blocked_reasons: [] as string[],
+  source_provider: "odoo",
   product_label: "Verzo Maize 50kg",
   location_label: "WH/Stock",
   supplier_label: "Verzo Vendor One" as string | null,
@@ -251,6 +252,27 @@ test.describe("changed proposal", () => {
     ).toBeVisible()
     await expectNoRawValues(page)
   })
+})
+
+test("a Zoho rule without a vendor names Zoho, not Odoo", async ({
+  page,
+  api,
+}) => {
+  replenishApi(api, [
+    {
+      ...draft,
+      status: "blocked",
+      blocked_reasons: ["missing_supplier"],
+      source_provider: "zoho_inventory",
+    },
+  ])
+  await page.goto("/integrations/replenishment")
+  await expect(
+    page.getByText(
+      "The product has no vendor or purchase price in Zoho Inventory."
+    )
+  ).toBeVisible()
+  await expectFits(page)
 })
 
 test("no proposals shows the calm empty state", async ({ page, api }) => {

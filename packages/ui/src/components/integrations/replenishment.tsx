@@ -39,9 +39,14 @@ export const STATUSES: ProposalStatus[] = [
 ]
 
 /** A code as text from `replenishment.<group>.<code>`; unknown codes read as `unknown`. */
-function word(t: Translate, group: string, code: string) {
+function word(
+  t: Translate,
+  group: string,
+  code: string,
+  values?: Record<string, string>
+) {
   const key = `${group}.${code}`
-  return t.has && !t.has(key) ? t(`${group}.unknown`) : t(key)
+  return t.has && !t.has(key) ? t(`${group}.unknown`, values) : t(key, values)
 }
 
 /** API failure as a sentence; raw codes never reach the screen. */
@@ -71,7 +76,7 @@ function tone(
 const trim = (q: string | null) =>
   q == null ? "–" : q.includes(".") ? q.replace(/\.?0+$/, "") : q
 
-/** One proposal: Odoo's own numbers, the vendor estimate, blocks, and the next step. */
+/** One proposal: the source system's numbers, the vendor estimate, blocks, and the next step. */
 function ProposalCard({
   p,
   t,
@@ -180,7 +185,11 @@ function ProposalCard({
         <Notice variant="warning" live={false} title={t("blockedTitle")}>
           <ul className="flex flex-col gap-1">
             {p.blocked_reasons.map((r) => (
-              <li key={r}>{word(t, "reason", r)}</li>
+              <li key={r}>
+                {word(t, "reason", r, {
+                  source: word(t, "source", p.source_provider),
+                })}
+              </li>
             ))}
           </ul>
         </Notice>
