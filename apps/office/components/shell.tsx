@@ -39,6 +39,7 @@ import {
   ListChecks,
   Boxes,
   PackagePlus,
+  Workflow,
   Scale,
   Undo2,
 } from "lucide-react"
@@ -190,6 +191,12 @@ const items: Item[] = [
     match: "/integrations/dispatch",
     label: "nav.dispatch",
     icon: Truck,
+  },
+  {
+    href: "/integrations/workflows",
+    match: "/integrations/workflows",
+    label: "nav.workflows",
+    icon: Workflow,
   },
   {
     href: "/reports/cross",

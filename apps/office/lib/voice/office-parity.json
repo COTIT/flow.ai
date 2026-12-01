@@ -1584,5 +1584,40 @@
   },
   "workflows_dispatch_list": {
     "officeOnlyBecause": "Dispatch plans are listed on the Office dispatch screen; the assistant checks one order and reads one plan at a time."
+  },
+  "workflows_definitions_list": {
+    "officeOnlyBecause": "Workflows are drafted with Sayla but checked, published, tested, resumed and cancelled by a person on the Office workflows screen; WF-07 admin routes are not assistant tools."
+  },
+  "workflows_definitions_get": {
+    "officeOnlyBecause": "Workflows are drafted with Sayla but checked, published, tested, resumed and cancelled by a person on the Office workflows screen; WF-07 admin routes are not assistant tools."
+  },
+  "workflows_definitions_test": {
+    "officeOnlyBecause": "Workflows are drafted with Sayla but checked, published, tested, resumed and cancelled by a person on the Office workflows screen; WF-07 admin routes are not assistant tools."
+  },
+  "workflows_definitions_publish": {
+    "officeOnlyBecause": "Workflows are drafted with Sayla but checked, published, tested, resumed and cancelled by a person on the Office workflows screen; WF-07 admin routes are not assistant tools."
+  },
+  "workflows_definitions_retire": {
+    "officeOnlyBecause": "Workflows are drafted with Sayla but checked, published, tested, resumed and cancelled by a person on the Office workflows screen; WF-07 admin routes are not assistant tools."
+  },
+  "workflows_runs_list": {
+    "ask": {
+      "en": ["which workflow runs are waiting"],
+      "nl": ["welke workflow runs wachten"],
+      "sw": ["mitiririko ipi inasubiri"]
+    }
+  },
+  "workflows_runs_get": {
+    "ask": {
+      "en": ["show the steps of this workflow run"],
+      "nl": ["toon de stappen van deze workflow run"],
+      "sw": ["onyesha hatua za mtiririko huu"]
+    }
+  },
+  "workflows_runs_resume": {
+    "officeOnlyBecause": "Workflows are drafted with Sayla but checked, published, tested, resumed and cancelled by a person on the Office workflows screen; WF-07 admin routes are not assistant tools."
+  },
+  "workflows_runs_cancel": {
+    "officeOnlyBecause": "Workflows are drafted with Sayla but checked, published, tested, resumed and cancelled by a person on the Office workflows screen; WF-07 admin routes are not assistant tools."
   }
 }

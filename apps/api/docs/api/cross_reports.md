@@ -10,12 +10,15 @@ All routes need `Authorization: Bearer <token>`, an active membership of `{works
 |---|---|---|---|
 | `fulfilled_without_invoice` | done outgoing `stock.picking` (`date_done`) | invoices whose `createdFrom` is the NetSuite sales order whose `externalId` is the pair's `so_external_id_template` applied to the Odoo `sale_id` | `date_done` from local midnight of `date_from` to local midnight after `date_to`, workspace `general.timezone` (UTC when unset); bounds computed in SQL |
 | `rfq_vs_po` | `purchase.order` in WF-01 eligible states | the NetSuite purchase order WF-01 linked (`external_links`, `linked`) | Odoo `write_date` in the window: "changed in window", not "ordered" |
+| `shipped_not_invoiced` (Zoho Inventory single-system pair only) | Zoho sales order lines (`GET /salesorders/{id}`) with `quantity_shipped > quantity_invoiced`; orders `void`/`draft` left out | none: every row is `unmatched`; amount = (shipped − invoiced) × `rate` rounded to the order's `price_precision` in SQL, before discounts and tax | SO `date` (a plain date) from `date_from` to `date_to`; reads stop at the daily call budget or 100 Zoho calls per run (`partial`, `page_limit`) |
 
 Match states: no candidate → `unmatched`; more than one NetSuite sales order (or linked PO) → `ambiguous` (all candidates listed, none picked); one sales order with at least one invoice → `matched` (the row cites the invoices). The row amount is Odoo `amount_untaxed` in the Odoo currency name.
 
 NetSuite invoices are listed with `tranDate ON_OR_AFTER` the earliest matched sales order's `tranDate` (`m/d/yyyy`), `limit` 1000, `offset` a multiple of it, until `hasMore` is false. NetSuite `Date` fields are stored as plain dates, never shifted.
 
 A read stops at 100,000 rows: the run is `partial` with `partial_reason` `row_ceiling` (NetSuite documents this ceiling; for Odoo it is our own cap).
+
+A template that does not read the pair's systems answers 422 on `template_key` ("This report does not fit the systems of the selected pair."); `shipped_not_invoiced` needs a Zoho Inventory pair, the others an Odoo + NetSuite pair.
 
 Setup: create the pair with `POST …/integrations/pairs` and `workflow_key: "wf05_report"`, activate it, then save its `so_external_id_template` with `POST …/integrations/pairs/{pair}/join-rules/so_external_id_template` (`docs/api/integrations.md`). Office: Settings → Integrations.
 

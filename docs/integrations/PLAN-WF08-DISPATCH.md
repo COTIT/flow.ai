@@ -47,7 +47,7 @@ wf08_execute: claim → precheck (re-read, compare in SQL) → steps reserve →
 
 ---
 
-## 2. Migration `apps/api/migrations/20261201100000_wf08_dispatch.{up,down}.sql`
+## 2. Migration `apps/api/migrations/20261201230000_wf08_dispatch.{up,down}.sql`
 
 - `workflow_key` += `wf08_dispatch` on `integration_pairs`, `approval_policies`, `approval_requests`, `workflow_executions`; `exchange_expectations.workflow_key` += `wf08_dispatch`. Lists written cumulatively with the siblings' values (`wf04_stock`, `wf06_replenish`, `wf07_custom`) so merge order 130000 → 150000 → 160000 → this works; down restores the post-WF-07 lists. Parent adjusts if a sibling lands differently.
 - **Q2** `integration_pairs.target_connection_id` nullable, `CHECK (target_connection_id IS NOT NULL OR workflow_key IN ('wf08_dispatch'))` (ZW3 plans the same for `wf02_match`/`wf05_report`; whoever merges second widens the list).

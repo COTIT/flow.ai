@@ -1,0 +1,53 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r.status, r.current_step, s.step_key AS \"step_key?\"\n           FROM workflow_runs r\n           LEFT JOIN workflow_run_steps s ON s.workspace_id = r.workspace_id AND s.run_id = r.id\n            AND s.step_no = r.current_step\n           WHERE r.workspace_id = $1 AND r.id = $2 FOR UPDATE OF r",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workflow_runs",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "current_step",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "workflow_runs",
+            "name": "current_step"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "step_key?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workflow_run_steps",
+            "name": "step_key"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "7996dac25bb37cc89ee91ac0cd80d57afb0b7e3d42da8e0003c51cab91812105"
+}

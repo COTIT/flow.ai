@@ -68,8 +68,8 @@ pub fn check_config(config: &Map<String, Value>, r: &mut Rules) -> Value {
             // D-21: which system holds PO, receipts and bills (WF-02).
             r.check(
                 &field,
-                matches!(value.as_str(), Some("odoo" | "netsuite")),
-                "The triad owner must be odoo or netsuite.",
+                matches!(value.as_str(), Some("odoo" | "netsuite" | "zoho_inventory")),
+                "The triad owner must be odoo, netsuite or zoho_inventory.",
             );
             out.insert(key.clone(), value.clone());
         } else {
@@ -141,7 +141,7 @@ pub struct PairInput {
 /// Shape-checked pair input.
 pub struct Input {
     /// `wf01_purchase` (default), `wf05_report`, `wf02_match`, `wf04_stock`, `wf06_replenish` or
-    /// `wf08_dispatch`; used on create only.
+    /// `wf07_custom` or `wf08_dispatch`; used on create only.
     pub workflow_key: String,
     pub source: Option<String>,
     pub target: Option<String>,
@@ -162,6 +162,7 @@ impl Validate for PairInput {
                         | "wf02_match"
                         | "wf04_stock"
                         | "wf06_replenish"
+                        | "wf07_custom"
                         | "wf08_dispatch"
                 ),
                 "The selected workflow key is invalid.",

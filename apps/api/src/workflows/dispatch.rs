@@ -1,5 +1,5 @@
 //! Enqueue the execute job for an execution (contracts §4.6, §6); WF-01 arm by C4b, WF-06 arm
-//! by B3 (its proposal moves to `executing` in the same transaction).
+//! by B3 (its proposal moves to `executing` in the same transaction), WF-07 arm by B4.
 
 use sqlx::PgConnection;
 use uuid::Uuid;
@@ -28,6 +28,26 @@ pub async fn enqueue_execution(
             .fetch_one(&mut *tx)
             .await?;
             jobs::enqueue(tx, &execute::job(ws, execution_id)).await?;
+            Ok(())
+        }
+        // An approve's execution waits until its run reaches the write step (the engine attaches
+        // and enqueues it); an attached one (retry, allow_retry) gets its job here.
+        "wf07_custom" => {
+            let attached = sqlx::query_scalar!(
+                r#"SELECT EXISTS (SELECT 1 FROM workflow_run_steps
+                                  WHERE workspace_id = $1 AND execution_id = $2) AS "x!""#,
+                ws,
+                execution_id
+            )
+            .fetch_one(&mut *tx)
+            .await?;
+            if attached {
+                jobs::enqueue(
+                    tx,
+                    &crate::workflows::wf07_custom::execute::execute_job(ws, execution_id),
+                )
+                .await?;
+            }
             Ok(())
         }
         "wf06_replenish" => {

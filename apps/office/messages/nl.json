@@ -94,7 +94,8 @@
     "supplierBills": "Inkoopfacturen",
     "supplierPayments": "Leveranciersbetalingen",
     "purchaseReturns": "Inkoopretouren",
-    "stockChecks": "Voorraadcontrole"
+    "stockChecks": "Voorraadcontrole",
+    "workflows": "Orderworkflows"
   },
   "pager": {
     "summary": "{from}–{to} van {total}",

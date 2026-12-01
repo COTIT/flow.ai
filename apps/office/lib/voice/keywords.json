@@ -2073,72 +2073,38 @@
     "sw": ["stoo", "tofauti", "ukaguzi", "odoo", "netsuite", "mistari"]
   },
   "workflows_dispatch_check": {
-    "en": [
-      "ship",
-      "today",
-      "dispatch",
-      "order",
-      "can",
-      "available",
-      "stock"
-    ],
-    "nl": [
-      "verzonden",
-      "verzenden",
-      "vandaag",
-      "order",
-      "kan",
-      "voorraad"
-    ],
-    "sw": [
-      "kusafirishwa",
-      "inaweza",
-      "leo",
-      "oda",
-      "hisa"
-    ]
+    "en": ["ship", "today", "dispatch", "order", "can", "available", "stock"],
+    "nl": ["verzonden", "verzenden", "vandaag", "order", "kan", "voorraad"],
+    "sw": ["kusafirishwa", "inaweza", "leo", "oda", "hisa"]
   },
   "workflows_dispatch_get": {
-    "en": [
-      "dispatch",
-      "plan",
-      "show",
-      "order"
-    ],
-    "nl": [
-      "verzendplan",
-      "toon",
-      "order"
-    ],
-    "sw": [
-      "mpango",
-      "kusafirisha",
-      "onyesha",
-      "oda"
-    ]
+    "en": ["dispatch", "plan", "show", "order"],
+    "nl": ["verzendplan", "toon", "order"],
+    "sw": ["mpango", "kusafirisha", "onyesha", "oda"]
   },
   "workflows_dispatch_submit": {
-    "en": [
-      "ship",
-      "now",
-      "backorder",
-      "rest",
-      "split",
-      "dispatch"
-    ],
-    "nl": [
-      "verstuur",
-      "nu",
-      "nalevering",
-      "rest",
-      "splits"
-    ],
-    "sw": [
-      "safirisha",
-      "sasa",
-      "zilizobaki",
-      "baadaye",
-      "gawanya"
-    ]
+    "en": ["ship", "now", "backorder", "rest", "split", "dispatch"],
+    "nl": ["verstuur", "nu", "nalevering", "rest", "splits"],
+    "sw": ["safirisha", "sasa", "zilizobaki", "baadaye", "gawanya"]
+  },
+  "workflows_definitions_validate": {
+    "en": ["workflow", "check", "validate", "steps", "wholesale"],
+    "nl": ["workflow", "controleer", "stappen", "groothandel"],
+    "sw": ["mtiririko", "kagua", "hatua", "jumla"]
+  },
+  "workflows_definitions_create": {
+    "en": ["workflow", "draft", "create", "steps", "wholesale", "process"],
+    "nl": ["workflow", "concept", "maak", "stappen", "groothandel", "proces"],
+    "sw": ["mtiririko", "rasimu", "andaa", "hatua", "jumla"]
+  },
+  "workflows_runs_list": {
+    "en": ["workflow", "runs", "waiting", "running", "paused"],
+    "nl": ["workflow", "runs", "wachten", "lopend"],
+    "sw": ["mtiririko", "inasubiri", "inaendelea"]
+  },
+  "workflows_runs_get": {
+    "en": ["workflow", "run", "steps", "timeline", "status"],
+    "nl": ["workflow", "run", "stappen", "tijdlijn", "status"],
+    "sw": ["mtiririko", "hatua", "hali"]
   }
 }

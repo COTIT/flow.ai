@@ -199,7 +199,8 @@
     "provider": {
       "odoo": "Odoo",
       "netsuite": "NetSuite",
-      "unknown": "Ander systeem"
+      "unknown": "Ander systeem",
+      "zoho_inventory": "Zoho Inventory"
     },
     "card": {
       "approval": "Goedkeuring",
@@ -322,7 +323,7 @@
       "noConnectionsText": "Voeg een Odoo- en een NetSuite-verbinding toe om te beginnen.",
       "pairs": "Workflows",
       "addPair": "Odoo met NetSuite verbinden",
-      "source": "Odoo-verbinding",
+      "source": "Bronkoppeling (Odoo of Zoho)",
       "target": "NetSuite-verbinding",
       "noPairs": "Nog geen workflows",
       "noPairsText": "Verbind een Odoo-verbinding met een NetSuite-verbinding.",
@@ -341,6 +342,7 @@
       "production": "Productie",
       "sandbox": "Sandbox (test)",
       "workflow": "Werkstroom",
+      "zohoReports": "Zoho-rapport verzonden niet gefactureerd",
       "workflows": {
         "wf01_purchase": "Inkoopgoedkeuringen",
         "wf05_report": "Odoo- en NetSuite-rapporten",
@@ -357,7 +359,23 @@
       "toleranceQtyPct": "Toegestaan %",
       "toleranceQtyAbs": "Toegestane hoeveelheid",
       "toleranceAdd": "Valuta toevoegen",
-      "tolerancesSaved": "Toleranties opgeslagen"
+      "tolerancesSaved": "Toleranties opgeslagen",
+      "zohoHelp": "Maak in de Zoho API Console een Self Client met alleen-lezen Zoho Inventory-scopes. Plak hier de client-ID, het client secret en het refresh token. Sayla gebruikt hoogstens het dagbudget van de Zoho API-aanroepen van je organisatie. Geheimen worden nooit meer getoond.",
+      "dataCentre": "Zoho-datacenter",
+      "dataCentres": {
+        "us": "Verenigde Staten (.com)",
+        "eu": "Europa (.eu)",
+        "in": "India (.in)",
+        "au": "Australië (.com.au)",
+        "ca": "Canada (.ca)"
+      },
+      "organizationId": "Zoho-organisatie-ID",
+      "zohoClientId": "Self Client-ID",
+      "dailyBudget": "Dagbudget API-aanroepen",
+      "clientSecret": "Client secret",
+      "refreshToken": "Refresh token",
+      "zohoSecret": "Client secret en refresh token",
+      "singleSystem": "Zoho Inventory bevat de order, ontvangsten en facturen, dus deze workflow heeft geen tweede systeem nodig."
     },
     "mappings": {
       "title": "Koppelingen",
@@ -446,6 +464,10 @@
     "saveForEmail": "Bewaren voor e-mail",
     "saved": "Bewaard. Voeg de e-mail Odoo- en NetSuite-uitzonderingen toe bij geplande rapporten om hem te krijgen.",
     "changedInWindow": "Toont Odoo-offerteaanvragen die in deze dagen zijn gewijzigd, niet besteld.",
+    "shippedHint": "Toont Zoho-verkooporderregels uit deze dagen die verzonden zijn maar nog niet volledig gefactureerd.",
+    "zohoAmounts": "Bedragen zijn verzonden min gefactureerde hoeveelheid maal de Zoho-prijs, vóór korting en btw.",
+    "zohoContractOnly": "Gecontroleerd tegen de gedocumenteerde Zoho Inventory-interface, nog niet tegen uw live systeem.",
+    "notInvoiced": "Nog niet gefactureerd in Zoho.",
     "runError": "Het rapport kon niet starten",
     "loadError": "Dit kon niet geladen worden",
     "retry": "Opnieuw proberen",
@@ -481,6 +503,7 @@
     "templates": {
       "fulfilled_without_invoice": "Leveringen zonder NetSuite-factuur",
       "rfq_vs_po": "Odoo-offerteaanvragen vs NetSuite-inkooporders",
+      "shipped_not_invoiced": "Zoho-regels verzonden maar niet gefactureerd",
       "unknown": "Rapport"
     },
     "category": {
@@ -602,13 +625,13 @@
   },
   "stockChecks": {
     "title": "Voorraadcontrole",
-    "intro": "Voorraad op hand per gekoppeld product en locatiepaar, Odoo naast NetSuite. Alleen lezen: in geen van beide systemen wordt iets aangepast.",
+    "intro": "Voorraad op hand per gekoppeld product en locatiepaar, het ene systeem naast het andere. Alleen lezen: in geen van beide systemen wordt iets aangepast.",
     "loadError": "Voorraadcontroles konden niet worden geladen",
     "retry": "Opnieuw proberen",
     "pair": "Koppeling",
     "noPair": "Nog geen voorraadkoppeling",
     "noPairHint": "Voeg onder Instellingen, Integraties een koppeling toe met de workflow \"Voorraadcontrole\" en koppel daarna producten en eenheden.",
-    "verifiedNote": "Gecontroleerd tegen de gedocumenteerde Odoo- en NetSuite-contracten; nog niet op een live systeem getest.",
+    "verifiedNote": "Gecontroleerd tegen de gedocumenteerde {source}- en {target}-contracten; nog niet op een live systeem getest.",
     "netsuiteNote": "NetSuite-voorraadcijfers zijn nog niet live getest: welke eenheid NetSuite per locatie gebruikt, staat nog open.",
     "actionError": "Dat is niet gelukt",
     "done": {
@@ -617,12 +640,12 @@
       "decided": "Besluit opgeslagen"
     },
     "scopesTitle": "Locatieparen",
-    "scopesIntro": "Welke Odoo-locaties samen de voorraad van één NetSuite-locatie vormen. Alleen precies deze Odoo-locaties tellen mee, niet hun sublocaties.",
+    "scopesIntro": "Welke {source}-locaties samen de voorraad van één {target}-locatie vormen. Alleen precies deze {source}-locaties tellen mee, niet hun sublocaties.",
     "scopesEmpty": "Nog geen locatieparen",
     "scopesEmptyHint": "Voeg er een toe om voorraad te vergelijken.",
     "scopeLabel": "Naam",
-    "scopeOdoo": "Odoo-locatie-ids (komma gescheiden)",
-    "scopeNetsuite": "NetSuite-locatie-id",
+    "scopeOdoo": "{source}-locatie-ids (komma gescheiden)",
+    "scopeNetsuite": "{target}-locatie-id",
     "scopeExpected": "Deze horen gelijk te zijn (melden bij verschil)",
     "scopeRemove": "Locatiepaar verwijderen",
     "scopeAdd": "Locatiepaar toevoegen",
@@ -645,8 +668,8 @@
     "accept": "Verklaard",
     "requestCorrection": "Correctie vragen",
     "column": {
-      "odoo": "Odoo op hand",
-      "netsuite": "NetSuite op hand",
+      "odoo": "{source} op hand",
+      "netsuite": "{target} op hand",
       "diff": "Verschil"
     },
     "result": {
@@ -661,11 +684,11 @@
     "hint": {
       "within_threshold": "Het verschil valt binnen de toegestane drempel.",
       "stale": "Eén kant is te lang geleden gelezen en is daarom niet vergeleken.",
-      "unit_unmapped": "De Odoo-eenheid van het product is niet gekoppeld en is daarom niet vergeleken.",
+      "unit_unmapped": "De {source}-eenheid van het product is niet gekoppeld en is daarom niet vergeleken.",
       "not_expected_equal": "Dit locatiepaar is niet als gelijk gemarkeerd, dus er wordt geen zaak geopend."
     },
     "lineReason": {
-      "item_not_found": "NetSuite-artikel niet gevonden",
+      "item_not_found": "{target}-artikel niet gevonden",
       "permission_denied": "Geen toegang",
       "unknown": "Overig"
     },
@@ -705,6 +728,13 @@
       "resolved_verified": "Opgelost en gecontroleerd",
       "superseded": "Niet meer van toepassing",
       "unknown": "Overig"
+    },
+    "provider": {
+      "odoo": "Odoo",
+      "netsuite": "NetSuite",
+      "zoho_inventory": "Zoho Inventory",
+      "erpnext": "ERPNext",
+      "office": "Sayla Office"
     }
   },
   "replenishment": {
@@ -880,6 +910,154 @@
       "notFound": "Dit item is niet gevonden.",
       "forbidden": "Je hebt geen recht om dit te doen.",
       "unknown": "Er ging iets mis. Probeer opnieuw."
+    }
+  },
+  "workflows07": {
+    "title": "Orderworkflows",
+    "intro": "Stappen die voor elke nieuwe verkooporder lopen: goedkeuringen, leveringscontroles en overdrachten. Een andere persoon publiceert elke versie.",
+    "listLabel": "Workflows",
+    "loadError": "Kon dit niet laden",
+    "retry": "Opnieuw proberen",
+    "empty": "Nog geen workflows",
+    "emptyHint": "Vraag Sayla er een op te stellen, bijvoorbeeld \"maak een concept workflow voor groothandelsorders\".",
+    "page": "Pagina {page} van {last}",
+    "previous": "Vorige",
+    "next": "Volgende",
+    "detailLabel": "Workflow",
+    "pick": "Kies een workflow",
+    "pickHint": "De stappen, controles en runs verschijnen hier.",
+    "back": "Terug",
+    "author": "Geschreven door {name}",
+    "publisher": "gepubliceerd door {name}",
+    "verifiedNote": "Alleen gecontroleerd tegen het gedocumenteerde Odoo- en NetSuite-contract; nog niet op een live systeem.",
+    "versionPick": "Versie",
+    "versionN": "Versie {n}",
+    "versions": "Versies: {count}",
+    "valid": "Geen problemen gevonden",
+    "invalid": "Deze versie heeft problemen",
+    "publishedDone": "Gepubliceerd. Nieuwe orders gebruiken nu deze versie.",
+    "retiredDone": "Buiten gebruik. Er starten geen nieuwe runs; lopende runs maken af.",
+    "actionError": "Dat lukte niet",
+    "publish": "Publiceren",
+    "test": "Testrun",
+    "retire": "Buiten gebruik",
+    "fourEyesHint": "Iemand anders dan de schrijver publiceert een versie.",
+    "testDone": "Testrun klaar",
+    "testWrites": "Wijzigingen in Odoo of NetSuite: {count}",
+    "runsLabel": "Runs",
+    "noRuns": "Nog geen runs",
+    "noRunsHint": "Een run start als er na publiceren een nieuwe verkooporder komt.",
+    "resumed": "Afgerond. De run gaat binnen een minuut verder.",
+    "cancelled": "Run gestopt. Wat al in Odoo of NetSuite gedaan is, is niet teruggedraaid.",
+    "changesData": "Wijzigt gegevens",
+    "gatePassed": "Live gecontroleerd",
+    "gateOpen": "Alleen gedocumenteerd contract",
+    "onlyIf": "Alleen als {left} {op} {right}",
+    "order": "Order {name}: {amount} {currency}",
+    "deliveries": "Leveringen klaar: {count}",
+    "due": "Deadline {when}",
+    "updated": "Bijgewerkt {when}",
+    "reasonLabel": "Reden",
+    "confirmDelivered": "Levering bevestigen",
+    "markDone": "Afronden",
+    "cancelRun": "Run stoppen",
+    "cancelHint": "Stoppen houdt de volgende stappen tegen. Facturen of orders die al gemaakt zijn blijven bestaan.",
+    "approvalBlocked": "Nog niemand anders kan goedkeuren",
+    "approvalBlockedHint": "Geef een andere persoon het goedkeuringsrecht voor integraties. De publicist keurt de eigen workflow niet goed.",
+    "approvalOther": "Een andere persoon keurt deze stap goed.",
+    "approvalSaved": "Besluit opgeslagen. De run gaat binnen een minuut verder.",
+    "commentLabel": "Opmerking (nodig om af te wijzen)",
+    "approve": "Goedkeuren",
+    "reject": "Afwijzen",
+    "decideError": "Het besluit is niet opgeslagen",
+    "flowTitle": "Wachtende workflowstappen",
+    "flowIntro": "Goedkeuringen en overdrachten uit orderworkflows.",
+    "flowEmpty": "Er wacht niets",
+    "flowEmptyHint": "Workflowstappen die een persoon nodig hebben verschijnen hier.",
+    "library": {
+      "sales_order_created": "Nieuwe verkooporder",
+      "approval": "Goedkeuring",
+      "check_stock": "Voorraad controleren",
+      "request_purchasing": "Inkoop laten bestellen",
+      "wait_fulfillment": "Wachten op levering",
+      "invoice_after_fulfillment": "Factureren in NetSuite",
+      "manual_handoff": "Overdragen aan een persoon",
+      "condition": "Voorwaarde controleren",
+      "unknown": "Stap"
+    },
+    "system": {
+      "odoo": "Odoo",
+      "netsuite": "NetSuite",
+      "flow": "Flow",
+      "unknown": "Anders"
+    },
+    "op": {
+      "eq": "is",
+      "ne": "is niet",
+      "gt": "is meer dan",
+      "gte": "is minstens",
+      "lt": "is minder dan",
+      "lte": "is hoogstens",
+      "exists": "is bekend",
+      "unknown": "vergeleken met"
+    },
+    "stepStatus": {
+      "pending": "Niet gestart",
+      "running": "Bezig",
+      "waiting": "Wacht",
+      "done": "Klaar",
+      "failed": "Mislukt",
+      "skipped": "Overgeslagen",
+      "handed_off": "Bij een persoon",
+      "unknown": "Onbekend"
+    },
+    "execution": {
+      "queued": "In de rij",
+      "running": "Bezig met versturen",
+      "blocked": "Geblokkeerd",
+      "awaiting_reconciliation": "NetSuite wordt gecontroleerd",
+      "cancelled": "Niet verstuurd",
+      "succeeded": "Gemaakt en gecontroleerd",
+      "succeeded_with_variance": "Gemaakt met verschillen",
+      "resolved_manual": "Handmatig afgehandeld",
+      "failed": "Geweigerd",
+      "unknown": "Onbekend"
+    },
+    "status": {
+      "draft": "Concept",
+      "published": "Gepubliceerd",
+      "retired": "Buiten gebruik",
+      "unknown": "Onbekend"
+    },
+    "runStatus": {
+      "running": "Bezig",
+      "waiting_approval": "Wacht op goedkeuring",
+      "waiting_data": "Wacht op levering",
+      "waiting_handoff": "Bij een persoon",
+      "failed": "Mislukt",
+      "succeeded": "Klaar",
+      "cancelled": "Gestopt",
+      "unknown": "Onbekend"
+    },
+    "error": {
+      "four_eyes_required": "Je schreef deze versie, dus iemand anders moet hem publiceren.",
+      "version_already_published": "Deze versie is al gepubliceerd.",
+      "definition_invalid": "Deze workflow heeft problemen. Los ze op voor je publiceert.",
+      "gate_not_passed": "Een stap die gegevens wijzigt is nog niet op een live systeem gecontroleerd, dus deze versie kan niet gepubliceerd worden.",
+      "run_state_changed": "Deze run is intussen veranderd. Laad opnieuw en probeer het nog eens.",
+      "notFound": "Niet gevonden. Misschien is het verwijderd.",
+      "forbidden": "Je hebt geen recht om dit te doen.",
+      "unknown": "Er ging iets mis. Probeer het opnieuw."
+    },
+    "runOrder": "Verkooporder {id}",
+    "replenishmentQueued": "Aanvulcontrole ingepland. Keur de inkoopvoorstellen goed op het scherm Aanvullen.",
+    "executionReason": {
+      "no_write_step": "na deze goedkeuring wijzigt niets gegevens",
+      "sent_to_replenishment": "inkoop wordt gevraagd via Aanvullen, met een eigen goedkeuring",
+      "step_skipped": "de stap is overgeslagen",
+      "run_cancelled": "de run is gestopt",
+      "invoice_exists": "de order heeft al een factuur",
+      "unknown": "gesloten"
     }
   }
 }

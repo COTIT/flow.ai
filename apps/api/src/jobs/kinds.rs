@@ -93,6 +93,12 @@ pub const WF06_SCAN: &str = "wf06_scan";
 pub const WF06_EXECUTE: &str = "wf06_execute";
 /// WF-06: read-only reconcile of an ambiguous replenish; dedupe `wf06_reconcile:<execution>`.
 pub const WF06_RECONCILE: &str = "wf06_reconcile";
+/// WF-07: system job each minute; polls triggers, moves each live run one step (`wf07_custom`).
+pub const WF07_TICK: &str = "wf07_tick";
+/// WF-07: one invoice-step execution (`wf07_custom::execute`); dedupe = execution id.
+pub const WF07_EXECUTE: &str = "wf07_execute";
+/// WF-07: settle an unclear invoice transform (`wf07_custom::execute::reconcile`).
+pub const WF07_RECONCILE: &str = "wf07_reconcile";
 /// WF-08: one approved dispatch plan (`wf08_dispatch::execute`); dedupe on the execution id.
 pub const WF08_EXECUTE: &str = "wf08_execute";
 /// WF-08: settle an unanswered Odoo call by reading, then finish; dedupe `wf08_reconcile:<exec>`.
@@ -132,6 +138,9 @@ pub const KINDS: &[&str] = &[
     WF06_SCAN,
     WF06_EXECUTE,
     WF06_RECONCILE,
+    WF07_TICK,
+    WF07_EXECUTE,
+    WF07_RECONCILE,
     WF08_EXECUTE,
     WF08_RECONCILE,
 ];
@@ -140,7 +149,7 @@ pub const KINDS: &[&str] = &[
 pub use crate::modules::stock::repo::seed_chunk;
 
 /// Recurring jobs.
-pub static SCHEDULES: [Schedule; 16] = [
+pub static SCHEDULES: [Schedule; 17] = [
     Schedule {
         name: WF01_TICK,
         kind: WF01_TICK,
@@ -220,6 +229,11 @@ pub static SCHEDULES: [Schedule; 16] = [
         name: WF06_SCAN,
         kind: WF06_SCAN,
         every: Every::Minutes(60),
+    },
+    Schedule {
+        name: WF07_TICK,
+        kind: WF07_TICK,
+        every: Every::Minutes(1),
     },
 ];
 
@@ -308,6 +322,11 @@ pub async fn dispatch(ctx: &Ctx, job: Claimed) -> Result<Step, AppError> {
         WF06_EXECUTE => return crate::workflows::wf06_replenish::execute::run(ctx, &job).await,
         WF06_RECONCILE => {
             return crate::workflows::wf06_replenish::execute::run_reconcile(ctx, &job).await;
+        }
+        WF07_TICK => return crate::workflows::wf07_custom::tick(ctx).await,
+        WF07_EXECUTE => return crate::workflows::wf07_custom::execute::run(ctx, &job).await,
+        WF07_RECONCILE => {
+            return crate::workflows::wf07_custom::execute::run_reconcile(ctx, &job).await;
         }
         WF08_EXECUTE | WF08_RECONCILE => {
             return crate::workflows::wf08_dispatch::execute::run(ctx, &job).await;
