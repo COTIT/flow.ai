@@ -19,6 +19,7 @@ pub mod wf06_replenish;
 pub mod wf07_custom;
 pub mod wf08_dispatch;
 pub mod wf09_ic_recon;
+pub mod wf11_customer_view;
 
 #[cfg(test)]
 pub(crate) mod testkit;

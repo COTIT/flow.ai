@@ -1,0 +1,70 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT s.entity_id, r.currency_ref, r.kind AS \"kind!\", sum(r.amount)::text AS amount,\n                  count(*) AS \"count!\"\n           FROM group_run_sources s\n           JOIN ext_records r ON r.workspace_id = s.workspace_id AND r.read_run_id = s.read_run_id\n           WHERE s.workspace_id = $1 AND s.group_run_id = $2\n             AND r.kind IN ('sales_order', 'delivery', 'invoice')\n             AND r.doc_date BETWEEN $4 AND $5\n             AND EXISTS (SELECT 1 FROM group_party_links l WHERE l.workspace_id = $1\n                         AND l.party_id = $3 AND l.entity_id = s.entity_id\n                         AND l.status = 'confirmed' AND l.ext_id = r.parent_ext_id)\n           GROUP BY s.entity_id, r.currency_ref, r.kind\n           ORDER BY s.entity_id, r.kind, r.currency_ref",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "entity_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "group_run_sources",
+            "name": "entity_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "currency_ref",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ext_records",
+            "name": "currency_ref"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "kind!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ext_records",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "amount",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "count!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Date",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "ddb9b4654389d70af0aa74f09ed6451e2c8372f510b71f1783bbf5a2e53007c6"
+}

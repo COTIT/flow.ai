@@ -1652,5 +1652,39 @@
   },
   "workflows_ic_recon_runs_list": {
     "officeOnlyBecause": "Intercompany check history is listed on the Office screen; the assistant starts one check and reads one run at a time."
+  },
+  "group_parties_search": {
+    "ask": {
+      "en": ["which records belong to Duka Bora in each company"],
+      "nl": ["welke records horen bij Duka Bora in elk bedrijf"],
+      "sw": ["rekodi zipi ni za Duka Bora katika kila kampuni"]
+    }
+  },
+  "group_party_links_decide": {
+    "ask": {
+      "en": ["yes, Duka Bora in NetSuite is the same customer"],
+      "nl": ["ja, Duka Bora in NetSuite is dezelfde klant"],
+      "sw": ["ndiyo, Duka Bora katika NetSuite ni mteja yule yule"]
+    }
+  },
+  "workflows_customer_view_runs_create": {
+    "ask": {
+      "en": ["what did we ship and bill to Duka Bora this month"],
+      "nl": ["wat hebben we deze maand aan Duka Bora geleverd en gefactureerd"],
+      "sw": ["tulimpelekea na kumtoza Duka Bora nini mwezi huu"]
+    }
+  },
+  "workflows_customer_view_runs_get": {
+    "ask": {
+      "en": ["show the Duka Bora customer view"],
+      "nl": ["toon het klantoverzicht van Duka Bora"],
+      "sw": ["onyesha muhtasari wa mteja Duka Bora"]
+    }
+  },
+  "group_parties_scan": {
+    "officeOnlyBecause": "The customer scan runs every night; the Office screen has a button to run it now."
+  },
+  "workflows_customer_view_runs_list": {
+    "officeOnlyBecause": "Customer view history is listed on the Office screen; the assistant starts one view and reads one run at a time."
   }
 }

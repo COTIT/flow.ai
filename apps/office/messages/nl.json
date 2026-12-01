@@ -90,6 +90,7 @@
     "crossReports": "Odoo vs NetSuite",
     "dispatch": "Orders verzenden",
     "intercompany": "Intercompany",
+    "groupCustomers": "Groepsklanten",
     "integrations": "Koppelingen met systemen",
     "salesReturns": "Retouren",
     "supplierBills": "Inkoopfacturen",

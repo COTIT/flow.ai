@@ -90,6 +90,7 @@
     "crossReports": "Odoo dhidi ya NetSuite",
     "dispatch": "Kusafirisha oda",
     "intercompany": "Ndani ya kundi",
+    "groupCustomers": "Wateja wa kundi",
     "integrations": "Miunganisho ya mifumo",
     "salesReturns": "Marejesho",
     "supplierBills": "Ankara za wasambazaji",

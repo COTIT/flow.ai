@@ -26,11 +26,21 @@ import type {
 
 import type {
   CounterpartiesInput,
+  DecideInput,
   EntitiesInput,
+  EnvelopeLinkCreated,
+  EnvelopeParty,
+  EnvelopePartyCreated,
   EnvelopeVecCounterparty,
   EnvelopeVecEntity,
+  GroupPartiesSearchParams,
+  LinkInput,
   MessageBody,
-  UnprocessableBody
+  PaginatedParty,
+  PartyInput,
+  ScanInput,
+  UnprocessableBody,
+  ValidationErrorBody
 } from '../model';
 
 import { apiRequest } from '../../mutator';
@@ -383,4 +393,381 @@ export const useGroupCounterpartiesUpdate = <TError = ErrorType<MessageBody | Un
         TContext
       > => {
       return useMutation(getGroupCounterpartiesUpdateMutationOptions(options), queryClient);
+    }
+    /**
+ * Each party lists its ERP records per entity: suggested (from equal tax id or e-mail domain and name), confirmed by a person, or rejected.
+ * @summary Find group customers, vendors, items or people
+ */
+export const groupPartiesSearch = (
+    workspace: string,
+    params?: GroupPartiesSearchParams,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<PaginatedParty>(
+      {url: `/workspace/${workspace}/group/parties`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+
+
+
+
+export const getGroupPartiesSearchQueryKey = (workspace: string,
+    params?: GroupPartiesSearchParams,) => {
+    return [
+    `/workspace/${workspace}/group/parties`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getGroupPartiesSearchQueryOptions = <TData = Awaited<ReturnType<typeof groupPartiesSearch>>, TError = ErrorType<MessageBody | ValidationErrorBody>>(workspace: string,
+    params?: GroupPartiesSearchParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof groupPartiesSearch>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGroupPartiesSearchQueryKey(workspace,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof groupPartiesSearch>>> = ({ signal }) => groupPartiesSearch(workspace,params, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspace !== null && workspace !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof groupPartiesSearch>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GroupPartiesSearchQueryResult = NonNullable<Awaited<ReturnType<typeof groupPartiesSearch>>>
+export type GroupPartiesSearchQueryError = ErrorType<MessageBody | ValidationErrorBody>
+
+
+export function useGroupPartiesSearch<TData = Awaited<ReturnType<typeof groupPartiesSearch>>, TError = ErrorType<MessageBody | ValidationErrorBody>>(
+ workspace: string,
+    params: undefined |  GroupPartiesSearchParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof groupPartiesSearch>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof groupPartiesSearch>>,
+          TError,
+          Awaited<ReturnType<typeof groupPartiesSearch>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGroupPartiesSearch<TData = Awaited<ReturnType<typeof groupPartiesSearch>>, TError = ErrorType<MessageBody | ValidationErrorBody>>(
+ workspace: string,
+    params?: GroupPartiesSearchParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof groupPartiesSearch>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof groupPartiesSearch>>,
+          TError,
+          Awaited<ReturnType<typeof groupPartiesSearch>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGroupPartiesSearch<TData = Awaited<ReturnType<typeof groupPartiesSearch>>, TError = ErrorType<MessageBody | ValidationErrorBody>>(
+ workspace: string,
+    params?: GroupPartiesSearchParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof groupPartiesSearch>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Find group customers, vendors, items or people
+ */
+
+export function useGroupPartiesSearch<TData = Awaited<ReturnType<typeof groupPartiesSearch>>, TError = ErrorType<MessageBody | ValidationErrorBody>>(
+ workspace: string,
+    params?: GroupPartiesSearchParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof groupPartiesSearch>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGroupPartiesSearchQueryOptions(workspace,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * @summary Create a group party with confirmed links
+ */
+export const groupPartiesCreate = (
+    workspace: string,
+    partyInput: BodyType<PartyInput>,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopePartyCreated>(
+      {url: `/workspace/${workspace}/group/parties`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: partyInput, signal
+    },
+      options);
+    }
+
+
+
+
+export const getGroupPartiesCreateMutationKey = () => ['groupPartiesCreate'] as const;
+
+export const getGroupPartiesCreateMutationOptions = <TError = ErrorType<MessageBody | ValidationErrorBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof groupPartiesCreate>>, TError,GroupPartiesCreateMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof groupPartiesCreate>>, TError,GroupPartiesCreateMutationVariables, TContext> => {
+
+const mutationKey = getGroupPartiesCreateMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof groupPartiesCreate>>, GroupPartiesCreateMutationVariables> = (props) => {
+          const {workspace,data} = props ?? {};
+
+          return  groupPartiesCreate(workspace,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GroupPartiesCreateMutationResult = NonNullable<Awaited<ReturnType<typeof groupPartiesCreate>>>
+    export type GroupPartiesCreateMutationBody = BodyType<PartyInput>
+    export type GroupPartiesCreateMutationError = ErrorType<MessageBody | ValidationErrorBody>
+    export type GroupPartiesCreateMutationVariables = {workspace: string;data: BodyType<PartyInput>}
+
+    /**
+ * @summary Create a group party with confirmed links
+ */
+export const useGroupPartiesCreate = <TError = ErrorType<MessageBody | ValidationErrorBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof groupPartiesCreate>>, TError,GroupPartiesCreateMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof groupPartiesCreate>>,
+        TError,
+        GroupPartiesCreateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getGroupPartiesCreateMutationOptions(options), queryClient);
+    }
+    /**
+ * @summary Read customer masters and suggest links now
+ */
+export const groupPartiesScan = (
+    workspace: string,
+    scanInput: BodyType<ScanInput>,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<MessageBody>(
+      {url: `/workspace/${workspace}/group/parties/scan`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: scanInput, signal
+    },
+      options);
+    }
+
+
+
+
+export const getGroupPartiesScanMutationKey = () => ['groupPartiesScan'] as const;
+
+export const getGroupPartiesScanMutationOptions = <TError = ErrorType<MessageBody | ValidationErrorBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof groupPartiesScan>>, TError,GroupPartiesScanMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof groupPartiesScan>>, TError,GroupPartiesScanMutationVariables, TContext> => {
+
+const mutationKey = getGroupPartiesScanMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof groupPartiesScan>>, GroupPartiesScanMutationVariables> = (props) => {
+          const {workspace,data} = props ?? {};
+
+          return  groupPartiesScan(workspace,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GroupPartiesScanMutationResult = NonNullable<Awaited<ReturnType<typeof groupPartiesScan>>>
+    export type GroupPartiesScanMutationBody = BodyType<ScanInput>
+    export type GroupPartiesScanMutationError = ErrorType<MessageBody | ValidationErrorBody>
+    export type GroupPartiesScanMutationVariables = {workspace: string;data: BodyType<ScanInput>}
+
+    /**
+ * @summary Read customer masters and suggest links now
+ */
+export const useGroupPartiesScan = <TError = ErrorType<MessageBody | ValidationErrorBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof groupPartiesScan>>, TError,GroupPartiesScanMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof groupPartiesScan>>,
+        TError,
+        GroupPartiesScanMutationVariables,
+        TContext
+      > => {
+      return useMutation(getGroupPartiesScanMutationOptions(options), queryClient);
+    }
+    /**
+ * @summary Link an ERP record to a party (confirmed)
+ */
+export const groupPartyLinksCreate = (
+    workspace: string,
+    party: string,
+    linkInput: BodyType<LinkInput>,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeLinkCreated>(
+      {url: `/workspace/${workspace}/group/parties/${party}/links`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: linkInput, signal
+    },
+      options);
+    }
+
+
+
+
+export const getGroupPartyLinksCreateMutationKey = () => ['groupPartyLinksCreate'] as const;
+
+export const getGroupPartyLinksCreateMutationOptions = <TError = ErrorType<MessageBody | ValidationErrorBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof groupPartyLinksCreate>>, TError,GroupPartyLinksCreateMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof groupPartyLinksCreate>>, TError,GroupPartyLinksCreateMutationVariables, TContext> => {
+
+const mutationKey = getGroupPartyLinksCreateMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof groupPartyLinksCreate>>, GroupPartyLinksCreateMutationVariables> = (props) => {
+          const {workspace,party,data} = props ?? {};
+
+          return  groupPartyLinksCreate(workspace,party,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GroupPartyLinksCreateMutationResult = NonNullable<Awaited<ReturnType<typeof groupPartyLinksCreate>>>
+    export type GroupPartyLinksCreateMutationBody = BodyType<LinkInput>
+    export type GroupPartyLinksCreateMutationError = ErrorType<MessageBody | ValidationErrorBody>
+    export type GroupPartyLinksCreateMutationVariables = {workspace: string;party: string;data: BodyType<LinkInput>}
+
+    /**
+ * @summary Link an ERP record to a party (confirmed)
+ */
+export const useGroupPartyLinksCreate = <TError = ErrorType<MessageBody | ValidationErrorBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof groupPartyLinksCreate>>, TError,GroupPartyLinksCreateMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof groupPartyLinksCreate>>,
+        TError,
+        GroupPartyLinksCreateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getGroupPartyLinksCreateMutationOptions(options), queryClient);
+    }
+    /**
+ * `ext_id` must repeat the link's record id. Rejecting a confirmed link unlinks it.
+ * @summary Confirm or reject a suggested link
+ */
+export const groupPartyLinksDecide = (
+    workspace: string,
+    party: string,
+    link: string,
+    decideInput: BodyType<DecideInput>,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeParty>(
+      {url: `/workspace/${workspace}/group/parties/${party}/links/${link}/decide`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: decideInput, signal
+    },
+      options);
+    }
+
+
+
+
+export const getGroupPartyLinksDecideMutationKey = () => ['groupPartyLinksDecide'] as const;
+
+export const getGroupPartyLinksDecideMutationOptions = <TError = ErrorType<MessageBody | ValidationErrorBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof groupPartyLinksDecide>>, TError,GroupPartyLinksDecideMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof groupPartyLinksDecide>>, TError,GroupPartyLinksDecideMutationVariables, TContext> => {
+
+const mutationKey = getGroupPartyLinksDecideMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof groupPartyLinksDecide>>, GroupPartyLinksDecideMutationVariables> = (props) => {
+          const {workspace,party,link,data} = props ?? {};
+
+          return  groupPartyLinksDecide(workspace,party,link,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GroupPartyLinksDecideMutationResult = NonNullable<Awaited<ReturnType<typeof groupPartyLinksDecide>>>
+    export type GroupPartyLinksDecideMutationBody = BodyType<DecideInput>
+    export type GroupPartyLinksDecideMutationError = ErrorType<MessageBody | ValidationErrorBody>
+    export type GroupPartyLinksDecideMutationVariables = {workspace: string;party: string;link: string;data: BodyType<DecideInput>}
+
+    /**
+ * @summary Confirm or reject a suggested link
+ */
+export const useGroupPartyLinksDecide = <TError = ErrorType<MessageBody | ValidationErrorBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof groupPartyLinksDecide>>, TError,GroupPartyLinksDecideMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof groupPartyLinksDecide>>,
+        TError,
+        GroupPartyLinksDecideMutationVariables,
+        TContext
+      > => {
+      return useMutation(getGroupPartyLinksDecideMutationOptions(options), queryClient);
     }

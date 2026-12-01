@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Wave 2 V1b, WF-11 customer view across every ERP (migration `20261203020000_wf11_customer_view`, contracts §16, `docs/api/customer-view.md`):
+  - Y2 group parties `GET/POST /group/parties`, `POST /group/parties/{party}/links`, `POST …/links/{link}/decide` (`Idempotency-Key`; 409 `party_link_taken`, `party_link_already_decided`), `POST /group/parties/scan`; one confirmed party per ERP record;
+  - suggestions only from SQL equality on normalised keys (tax id, then e-mail domain + name), never confirmed automatically; job `group_party_scan` daily 02:00 UTC reads customer masters (Odoo, NetSuite, Zoho within the call budget, ERPNext, Office relations) into `partner` records;
+  - `POST/GET /workflows/customer-view/runs` + job `wf11_run`: one read run per entity holding a confirmed record; totals per entity, currency and kind and the timeline are SQL at read time over links confirmed now; no FX, no ERP writes. Tax-id fields for NetSuite and Zoho follow the documented fields only (G5 UNVERIFIED parts; gates W2-L8, W2-L11 open).
+
 - Wave 2 V1a, WF-09 intercompany balance reconciliation (migration `20261203010000_wf09_ic_recon`, contracts §16, `docs/api/intercompany.md`):
   - Y1 entity registry `GET/POST /group/entities` (+ `/{entity}/counterparties`): full replace, `scope_ref` rule per provider, 409 `entity_in_use` for an entity with history;
   - Y4 group runs (`integrations/group_runs.rs`): one live run per question (`params_hash` in SQL), one read run per entity, run status from its sources in SQL, each entity's data age;

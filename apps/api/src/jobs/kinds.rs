@@ -105,6 +105,10 @@ pub const WF08_EXECUTE: &str = "wf08_execute";
 pub const WF08_RECONCILE: &str = "wf08_reconcile";
 /// WF-09: one intercompany group run (`wf09_ic_recon::run`); dedupe on the group run id.
 pub const WF09_RUN: &str = "wf09_run";
+/// Y2 party scan (contracts §16.12): system fan-out daily 02:00 UTC, workspace job per group.
+pub const GROUP_PARTY_SCAN: &str = "group_party_scan";
+/// WF-11: one customer-view group run; dedupe on the group run id, no concurrency key (voice).
+pub const WF11_RUN: &str = "wf11_run";
 
 /// Every kind this build can run; the claim never takes another.
 pub const KINDS: &[&str] = &[
@@ -146,13 +150,15 @@ pub const KINDS: &[&str] = &[
     WF08_EXECUTE,
     WF08_RECONCILE,
     WF09_RUN,
+    GROUP_PARTY_SCAN,
+    WF11_RUN,
 ];
 
 /// One sweep chunk outside the rail (tests, load tests): see `stock::repo::seed_chunk`.
 pub use crate::modules::stock::repo::seed_chunk;
 
 /// Recurring jobs.
-pub static SCHEDULES: [Schedule; 17] = [
+pub static SCHEDULES: [Schedule; 18] = [
     Schedule {
         name: WF01_TICK,
         kind: WF01_TICK,
@@ -237,6 +243,11 @@ pub static SCHEDULES: [Schedule; 17] = [
         name: WF07_TICK,
         kind: WF07_TICK,
         every: Every::Minutes(1),
+    },
+    Schedule {
+        name: GROUP_PARTY_SCAN,
+        kind: GROUP_PARTY_SCAN,
+        every: Every::DailyAt { hour: 2, minute: 0 },
     },
 ];
 
@@ -330,6 +341,10 @@ pub async fn dispatch(ctx: &Ctx, job: Claimed) -> Result<Step, AppError> {
         WF07_EXECUTE => return crate::workflows::wf07_custom::execute::run(ctx, &job).await,
         WF07_RECONCILE => {
             return crate::workflows::wf07_custom::execute::run_reconcile(ctx, &job).await;
+        }
+        WF11_RUN => return crate::workflows::wf11_customer_view::run::execute(ctx, &job).await,
+        GROUP_PARTY_SCAN => {
+            return crate::workflows::wf11_customer_view::party_scan(ctx, &job).await;
         }
         WF08_EXECUTE | WF08_RECONCILE => {
             return crate::workflows::wf08_dispatch::execute::run(ctx, &job).await;

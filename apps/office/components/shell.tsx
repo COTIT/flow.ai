@@ -194,6 +194,12 @@ const items: Item[] = [
     icon: Truck,
   },
   {
+    href: "/customers/group",
+    match: "/customers/group",
+    label: "nav.groupCustomers",
+    icon: Users,
+  },
+  {
     href: "/integrations/intercompany",
     match: "/integrations/intercompany",
     label: "nav.intercompany",

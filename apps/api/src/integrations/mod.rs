@@ -17,6 +17,7 @@ pub mod links;
 mod live;
 pub mod mappings;
 pub mod pairs;
+pub mod parties;
 pub mod probe;
 pub mod providers;
 pub mod snapshot;
@@ -60,4 +61,5 @@ pub fn routes() -> utoipa_axum::router::OpenApiRouter<crate::AppState> {
         .merge(pairs::routes::private())
         .merge(mappings::routes::private())
         .merge(entities::routes::private())
+        .merge(parties::routes::private())
 }

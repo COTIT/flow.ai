@@ -1,0 +1,168 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT p.id, p.kind, p.label, l.id AS \"link_id?\", l.entity_id AS \"entity_id?\",\n                  e.legal_name AS \"entity_label?\", l.ext_id AS \"ext_id?\",\n                  l.match_basis AS \"match_basis?\", l.status AS \"status?\",\n                  l.decided_by, l.decided_at,\n                  NULLIF(trim(concat_ws(' ', u.first_name, u.last_name)), '') AS decider_name,\n                  u.email AS \"decider_email?\"\n           FROM unnest($2::uuid[]) WITH ORDINALITY AS want (id, n)\n           JOIN group_parties p ON p.workspace_id = $1 AND p.id = want.id\n           LEFT JOIN group_party_links l ON l.workspace_id = $1 AND l.party_id = p.id\n           LEFT JOIN group_entities e ON e.workspace_id = $1 AND e.id = l.entity_id\n           LEFT JOIN users u ON u.id = l.decided_by\n           ORDER BY want.n, e.legal_name, l.ext_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "group_parties",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "kind",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "group_parties",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "label",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "group_parties",
+            "name": "label"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "link_id?",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "group_party_links",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "entity_id?",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "group_party_links",
+            "name": "entity_id"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "entity_label?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "group_entities",
+            "name": "legal_name"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "ext_id?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "group_party_links",
+            "name": "ext_id"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "match_basis?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "group_party_links",
+            "name": "match_basis"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "status?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "group_party_links",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "decided_by",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "group_party_links",
+            "name": "decided_by"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "decided_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "group_party_links",
+            "name": "decided_at"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "decider_name",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 12,
+        "name": "decider_email?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "email"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      null,
+      true
+    ]
+  },
+  "hash": "11d73731ffd8e240b44a9092efa083ecacbc781438d12eff2710c6b08ebcfa05"
+}

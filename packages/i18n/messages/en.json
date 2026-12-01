@@ -1184,5 +1184,95 @@
       "addCounterparty": "Add counterparty"
     },
     "resultLabel": "Check result"
+  },
+  "customerView": {
+    "title": "Group customer",
+    "intro": "Orders, deliveries and invoices of one customer in every ERP of the group. Sayla reads; it never changes any ERP.",
+    "history": "Recent views",
+    "resultLabel": "Customer view",
+    "timeline": "Documents",
+    "running": "Reading each ERP. This page updates by itself.",
+    "nothing": "No orders, deliveries or invoices in these dates.",
+    "needConfirmed": "Confirm at least one record below to see this customer's documents.",
+    "wording": "Checked against the documented ERP APIs.",
+    "form": {
+      "from": "From",
+      "to": "To",
+      "show": "Show documents",
+      "showing": "Starting…"
+    },
+    "links": {
+      "title": "Records in each ERP",
+      "none": "No records linked yet.",
+      "confirm": "Same customer",
+      "reject": "Not the same",
+      "reason": "Why not the same?",
+      "rejectConfirm": "Save"
+    },
+    "basis": {
+      "manual": "Linked by hand",
+      "tax_id": "Same tax id",
+      "email": "Same e-mail domain and name",
+      "code": "Same code",
+      "bank_hash": "Same bank account",
+      "unknown": "Other"
+    },
+    "linkStatus": {
+      "suggested": "To confirm",
+      "confirmed": "Confirmed",
+      "rejected": "Not the same",
+      "unknown": "Other"
+    },
+    "kind": {
+      "sales_order": "Order",
+      "delivery": "Delivery",
+      "invoice": "Invoice",
+      "unknown": "Document"
+    },
+    "totals": {
+      "entity": "Entity",
+      "kind": "Document",
+      "count": "Count",
+      "amount": "Total"
+    },
+    "status": {
+      "running": "Reading",
+      "succeeded": "Done",
+      "partial": "Done, some data missing",
+      "failed": "Failed",
+      "unknown": "Unknown"
+    },
+    "age": {
+      "asOf": "data as of {when}",
+      "reading": "reading…",
+      "reason": {
+        "entity_paused": "Entity paused",
+        "connection_inactive": "Connection off",
+        "not_supported": "Not available",
+        "row_ceiling": "Too many lines, first part only",
+        "page_limit": "Read limit reached, first part only",
+        "read_failed": "Could not read",
+        "unknown": "Missing"
+      }
+    },
+    "error": {
+      "notFound": "This was not found.",
+      "forbidden": "You do not have access to this.",
+      "unknown": "Something went wrong. Try again."
+    },
+    "list": {
+      "title": "Group customers",
+      "intro": "One customer, its records in every ERP of the group. Sayla suggests records with the same tax id or e-mail domain and name; a person confirms.",
+      "search": "Find a customer",
+      "scan": "Find matches now",
+      "scanning": "Starting…",
+      "scanQueued": "Sayla is reading customer lists. New suggestions appear here in a few minutes.",
+      "entities": "in {n} entities",
+      "toConfirm": "{n} to confirm",
+      "empty": {
+        "title": "No group customers yet",
+        "body": "Sayla looks for the same customer in your ERPs every night. Add your group entities first if you have not."
+      }
+    }
   }
 }

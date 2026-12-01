@@ -202,7 +202,8 @@ async fn handle(z: Shared, base: String, req: Request<Body>) -> Response<Body> {
             200,
             &json!({"code": 0, "message": "success", "organizations": [org_row()]}),
         ),
-        "purchaseorders" | "bills" | "purchasereceives" | "salesorders" | "items" => {
+        "purchaseorders" | "bills" | "purchasereceives" | "salesorders" | "items" | "contacts"
+        | "invoices" | "packages" => {
             let page: usize = q.get("page").and_then(|p| p.parse().ok()).unwrap_or(1);
             let per: usize = q
                 .get("per_page")
