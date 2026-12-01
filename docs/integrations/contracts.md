@@ -662,6 +662,7 @@ JSON:
   "execution": ExecutionSummary | null,                 // separate from approval status (PLAN test 23)
   "open_incidents": [ { "id", "kind" } ],
   "snapshot": Snapshot,                                 // detail only
+  "target_provider": "netsuite|office|null",            // the pair's target connection (§15.5), so texts name it
   "created_at", "updated_at" }
 ```
 
@@ -1976,7 +1977,17 @@ Settings → Integrations: "Sayla Office (this workspace)" card; one button "Use
 
 | Item | Frozen value |
 |---|---|
-| Pairs | `wf06_replenish` with an `office` source has target = source (Office alone); 422 on `target_connection_id` for any other target: "A Sayla Office replenishment pair has no other target connection." |
+| Pairs | `wf06_replenish` with an `office` source has target = source (Office alone); 422 on `target_connection_id` for any other target: "A Sayla Office-only pair has no other target connection." |
 | Port | `stock::port::replenish_needs(conn, ws, only)`: per product × warehouse, `available = Σ(stock_lvl − reserved)`, `minimum`/`maximum` = Σ row levels; a need when `available < minimum` and `qty = maximum − available − on_order > 0`; `on_order` = Σ(base − received − closed) over draft and confirmed PO lines (line warehouse, else the order's default). Supplier, base-unit price `round(unit_price / ratio, 8)` and currency from the product's last confirmed order (D-N5); `est_cost = round(qty × price, currency decimals)`. All in SQL |
 | Proposals | `orderpoint_ref = office:<conn>:stock:<product>:<warehouse>`; `product_ref`, `location_ref`, `supplier_ref` = `office:<conn>:{product,warehouse,relation}:<id>`; `uom_ref = office:<conn>:uom:base`; `currency_ref` = currency code. No supplier → `blocked` (`missing_supplier`). A need gone on the next scan → `superseded` |
 | Execute | One transaction: pre-check (same qty, supplier and price, else `cancelled` `source_changed`), `purchasing::port::create_draft_in` as the approver (`purchaseorder.create` re-checked; missing → `blocked` `approver_revoked`), `external_ref` = proposal id, execution `succeeded` with `target_ref = office:<conn>:purchase_order:<id>`, proposal `done`. No attempt, expectation or reconcile; a refused draft → `failed` (`validation_rejected`) |
+
+### 15.10 WF-05 `shipped_not_invoiced` with Office (reports wave)
+
+| Item | Frozen value |
+|---|---|
+| Pairs | `wf05_report` with an `office` source has target = source (Office alone, same rule and 422 as §15.9). No migration: `wf05_report` is already in the ZW3 distinct list |
+| Template fit | `shipped_not_invoiced` fits a `zoho_inventory` or `office` source; the other templates fit neither (422 `template_key`) |
+| Port | `shipments::port::unbilled(conn, ws, (from, to))`: shipment recognitions (`sales_recognitions.source_kind = 'shipment'`) with `accounting_date` in `from..=to` and no `invoice_recognition_links` row (a draft invoice already holds it); `net` (after discount, before tax) in major units `round(net / 10^decimals, decimals)` in SQL; label = order number (the row shows the accounting date) |
+| Snapshot | `ext_records.kind = 'delivery'` (same kind as Zoho shipments), `ext_id` = shipment id, `amount` = net, `currency_ref` = currency code, `doc_date` = accounting date |
+| Rows | One `unmatched` row per record, amount copied in SQL; totals per currency as for every run. "By shipment", not by line (Office has no per-line invoiced quantity). Exceptions email basis: "Sayla Office net per shipment, before tax" |

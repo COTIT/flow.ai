@@ -65,6 +65,32 @@ test("approves a request: fingerprint and Idempotency-Key sent, order queued apa
   await expectNoRawValues(page)
 })
 
+test("a request bound for Sayla Office names it, never NetSuite", async ({
+  page,
+  api,
+}) => {
+  const office = { ...r1, target_provider: "office" }
+  approvalsApi(api, [office])
+  await page.goto("/approvals/purchases")
+  await page.getByRole("button", { name: /Odoo order 17/ }).click()
+  const card = page.getByTestId("purchase-approval-card")
+  await expect(
+    card.getByText("No Sayla Office order yet. It starts after approval.")
+  ).toBeVisible()
+  await card.getByRole("button", { name: "Approve" }).click()
+  await expect(
+    page.getByText("Approved. The Sayla Office order is queued.")
+  ).toBeVisible()
+  await expect(
+    card.getByTestId("execution-status").getByText("Sayla Office order")
+  ).toBeVisible()
+  await expect(card.getByTestId("execution-status")).not.toContainText(
+    "NetSuite"
+  )
+  await expectNoRawValues(page)
+  await expectFits(page)
+})
+
 test.describe("stale approve", () => {
   test.use({ allow: { responses: [{ url: R1, status: 409 }] } })
 
@@ -137,6 +163,36 @@ test("a blocked request names each missing match and links to the mappings", asy
   await expect(
     card.getByRole("link", { name: "Fix in mappings" }).first()
   ).toHaveAttribute("href", "/settings/integrations/p1/mappings?entity=vendor")
+  await expectNoRawValues(page)
+  await expectFits(page)
+})
+
+test("reasons on a Sayla Office request name Sayla Office, never NetSuite", async ({
+  page,
+  api,
+}) => {
+  const blocked = {
+    ...r2,
+    target_provider: "office",
+    blocked_reasons: [
+      ...r2.blocked_reasons,
+      { code: "rate_precision", entity: null, source_id: null },
+    ],
+  }
+  const checking = { ...r5, target_provider: "office" }
+  approvalsApi(api, [blocked, checking])
+  await page.goto("/approvals/purchases")
+  await page.getByRole("button", { name: "All", exact: true }).click()
+  await expect(page.getByText("Checking Sayla Office")).toBeVisible()
+  await page.getByRole("button", { name: /Odoo order 18/ }).click()
+  const card = page.getByTestId("purchase-approval-card")
+  await expect(
+    card.getByText("Vendor 43 has no Sayla Office match")
+  ).toBeVisible()
+  await expect(
+    card.getByText("A price has more decimals than Sayla Office takes")
+  ).toBeVisible()
+  await expect(card).not.toContainText("NetSuite")
   await expectNoRawValues(page)
   await expectFits(page)
 })

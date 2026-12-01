@@ -41,6 +41,11 @@ export interface ApprovalRequestResource {
   snapshot?: ApprovalRequestResourceSnapshot;
   status: string;
   subject_ref: string;
+  /**
+     * Provider of the pair's target connection (`netsuite`, `office`, ...): where the order goes.
+     * @nullable
+     */
+  target_provider?: string | null;
   updated_at: string;
   workflow_key: string;
 }

@@ -90,7 +90,7 @@ async fn side(
 const ZOHO_WORKFLOWS: &[&str] = &["wf02_match", "wf05_report"];
 
 /// Workflows an Office-only pair may run (target = source, contracts §15.9).
-const OFFICE_ALONE: &[&str] = &["wf06_replenish"];
+const OFFICE_ALONE: &[&str] = &["wf05_report", "wf06_replenish"];
 
 /// Provider of the workspace connection `source` names, if any.
 async fn source_provider(state: &AppState, ws: Uuid, source: Option<&str>) -> Option<String> {
@@ -175,7 +175,7 @@ pub async fn create(
         r.check(
             "target_connection_id",
             !other,
-            "A Sayla Office replenishment pair has no other target connection.",
+            "A Sayla Office-only pair has no other target connection.",
         );
         source
     } else if dispatch {

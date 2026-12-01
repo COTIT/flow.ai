@@ -59,7 +59,7 @@
       "queued": "Kwenye foleni",
       "running": "Oda inaundwa",
       "blocked": "Imesimama",
-      "awaiting_reconciliation": "NetSuite inakaguliwa",
+      "awaiting_reconciliation": "{system} inakaguliwa",
       "cancelled": "Imeghairiwa",
       "succeeded": "Oda imeundwa",
       "succeeded_with_variance": "Imeundwa, kodi inatofautiana",
@@ -70,19 +70,19 @@
     "phase": {
       "prechecking": "Ukaguzi kabla ya kutuma",
       "write_intent": "Tayari kutuma",
-      "write_sent": "Imetumwa NetSuite",
+      "write_sent": "Imetumwa {system}",
       "verifying": "Matokeo yanakaguliwa",
       "done": "Imekamilika",
       "unknown": "Hatua isiyojulikana"
     },
     "blocked": {
-      "unmapped": "Kitu hakina kinacholingana NetSuite",
-      "unmappedEntity": "{entity} {id} hakina kinacholingana NetSuite",
+      "unmapped": "Kitu hakina kinacholingana {system}",
+      "unmappedEntity": "{entity} {id} hakina kinacholingana {system}",
       "no_policy": "Hakuna kanuni ya idhini kwa sarafu hii",
       "no_requester": "Mwombaji hajaunganishwa na mwanachama wa Flow",
       "no_eligible_approver": "Hakuna anayeruhusiwa kuidhinisha kiasi hiki",
       "amount_not_exact": "Kiasi hakiwezi kunakiliwa sawasawa",
-      "rate_precision": "Bei ina desimali zaidi ya NetSuite inavyokubali",
+      "rate_precision": "Bei ina desimali zaidi ya {system} inavyokubali",
       "untotalled_lines": "Baadhi ya mistari haina jumla",
       "downpayment_line": "Ombi hili la bei lina mstari wa malipo ya awali, ambao WF-01 haiutumii",
       "connection_inactive": "Muunganisho mmoja hauko hai",
@@ -96,15 +96,15 @@
       "unknown": "Oda ya Odoo haitumiki tena"
     },
     "executionReason": {
-      "connection_unauthorized": "NetSuite imekataa kuingia",
-      "connection_expired": "Ufunguo wa NetSuite umeisha muda",
+      "connection_unauthorized": "{system} imekataa kuingia",
+      "connection_expired": "Ufunguo wa {system} umeisha muda",
       "connection_inactive": "Muunganisho mmoja hauko hai",
-      "permission_denied": "NetSuite imekataa kitendo",
-      "validation_rejected": "NetSuite imekataa taarifa za oda",
+      "permission_denied": "{system} imekataa kitendo",
+      "validation_rejected": "{system} imekataa taarifa za oda",
       "mapping_stale": "Ulinganisho umepitwa na wakati",
       "mapping_changed": "Ulinganisho ulibadilika baada ya idhini",
       "approver_revoked": "Mwidhinishaji amepoteza haki ya kuidhinisha",
-      "rate_precision": "Bei ina desimali zaidi ya NetSuite inavyokubali",
+      "rate_precision": "Bei ina desimali zaidi ya {system} inavyokubali",
       "untotalled_lines": "Baadhi ya mistari haina jumla",
       "downpayment_line": "Ombi hili la bei lina mstari wa malipo ya awali, ambao WF-01 haiutumii",
       "pair_paused": "Mtiririko umesitishwa",
@@ -200,8 +200,9 @@
       "odoo": "Odoo",
       "netsuite": "NetSuite",
       "unknown": "Mfumo mwingine",
-      "erpnext": "ERPNext",
-      "zoho_inventory": "Zoho Inventory"
+      "zoho_inventory": "Zoho Inventory",
+      "office": "Sayla Office",
+      "erpnext": "ERPNext"
     },
     "card": {
       "approval": "Idhini",
@@ -222,7 +223,7 @@
       "untaxed": "Bila kodi",
       "tax": "Kodi",
       "total": "Jumla",
-      "taxNote": "Makadirio ya Odoo; NetSuite inakokotoa kodi",
+      "taxNote": "Makadirio ya Odoo; {system} inakokotoa kodi",
       "lines": "Mistari",
       "product": "Bidhaa",
       "quantity": "Idadi",
@@ -256,16 +257,16 @@
       "replenishNote": "Kanuni ya kuagiza ya Odoo: chini {min}, juu {max}, utabiri {forecast}. Gharama ni makadirio; baada ya idhini Odoo huandaa ombi la bei na idhini ya ununuzi hufuata kama kawaida."
     },
     "execution": {
-      "title": "Oda ya NetSuite",
-      "none": "Bado hakuna oda ya NetSuite. Inaanza baada ya idhini.",
-      "verified": "Imethibitishwa NetSuite",
-      "notVerified": "Haijathibitishwa NetSuite",
+      "title": "Oda ya {system}",
+      "none": "Bado hakuna oda ya {system}. Inaanza baada ya idhini.",
+      "verified": "Imethibitishwa {system}",
+      "notVerified": "Haijathibitishwa {system}",
       "step": "Hatua: {phase}",
-      "target": "Oda ya NetSuite {ref}",
+      "target": "Oda ya {system} {ref}",
       "actions": "Hatua inayofuata",
       "reason": "Sababu",
       "reasonHint": "Andika ulichokagua, kwa kumbukumbu.",
-      "targetId": "Namba ya oda ya NetSuite",
+      "targetId": "Namba ya oda ya {system}",
       "run": "Thibitisha",
       "cancel": "Ghairi",
       "noRight": "Huwezi kufanya kitu na oda hii."
@@ -285,7 +286,7 @@
       "retry": "Jaribu tena"
     },
     "done": {
-      "approved": "Imeidhinishwa. Oda ya NetSuite iko kwenye foleni.",
+      "approved": "Imeidhinishwa. Oda ya {system} iko kwenye foleni.",
       "approvedReplenish": "Imeidhinishwa. Odoo itaandaa ombi la bei.",
       "approvedDispatch": "Imeidhinishwa. Sayla itaandaa oda kwenye Odoo.",
       "rejected": "Imekataliwa.",
@@ -324,7 +325,7 @@
       "noConnectionsText": "Ongeza muunganisho wa Odoo na wa NetSuite kuanza.",
       "pairs": "Mitiririko",
       "addPair": "Unganisha Odoo na NetSuite",
-      "source": "Muunganisho wa chanzo (Odoo, ERPNext au Zoho)",
+      "source": "Muunganisho wa chanzo (Odoo, ERPNext, Zoho au Sayla Office)",
       "target": "Muunganisho wa NetSuite",
       "stockTarget": "Muunganisho unaolinganishwa (NetSuite au Zoho)",
       "zohoTarget": "Muunganisho lengwa (NetSuite, Zoho au ERPNext)",
@@ -351,7 +352,8 @@
         "wf05_report": "Ripoti za Odoo na NetSuite",
         "wf02_match": "Ulinganisho wa oda",
         "wf04_stock": "Ukaguzi wa stoku (Odoo dhidi ya NetSuite)",
-        "wf08_dispatch": "Kusafirisha oda"
+        "wf08_dispatch": "Kusafirisha oda",
+        "wf06_replenish": "Kujaza stoku"
       },
       "soTemplate": "Kitambulisho cha nje cha oda ya mauzo ya NetSuite",
       "soTemplateMissing": "Weka jinsi oda za mauzo za NetSuite zinavyotaja oda ya Odoo, ukitumia '{source_id}' kwa namba ya oda ya Odoo. Bila hii, ripoti za uwasilishaji haziwezi kufanya kazi.",
@@ -383,7 +385,17 @@
       "clientSecret": "Client secret",
       "refreshToken": "Refresh token",
       "zohoSecret": "Client secret na refresh token",
-      "singleSystem": "Zoho Inventory ina oda, mapokezi na ankara, kwa hiyo mtiririko huu hauhitaji mfumo wa pili."
+      "singleSystem": "Zoho Inventory ina oda, mapokezi na ankara, kwa hiyo mtiririko huu hauhitaji mfumo wa pili.",
+      "officeReports": "Ripoti ya Sayla Office iliyosafirishwa bila ankara",
+      "officeAlone": "Sayla Office inasoma rekodi zake yenyewe, kwa hiyo mtiririko huu hauhitaji mfumo wa pili.",
+      "office": {
+        "title": "Sayla Office (eneo hili la kazi)",
+        "text": "Tumia rekodi za Sayla Office za eneo hili la kazi kama chanzo cha mtiririko, bila kuunganisha mfumo mwingine.",
+        "use": "Tumia Sayla Office katika mitiririko",
+        "ready": "Sayla Office iko tayari kwa mitiririko. Ichague kama chanzo unapoongeza mmoja.",
+        "done": "Sayla Office iko tayari kwa mitiririko.",
+        "disconnected": "Sayla Office imetenganishwa, kwa hiyo mitiririko haiwezi kuitumia."
+      }
     },
     "mappings": {
       "title": "Ulinganisho",
@@ -532,6 +544,12 @@
       "notFound": "Ripoti hii au muunganisho huu haukupatikana.",
       "forbidden": "Huna ruhusa kwa ripoti hizi.",
       "unknown": "Kuna hitilafu. Jaribu tena."
+    },
+    "office": {
+      "shippedTitle": "Usafirishaji wa Sayla Office bila ankara",
+      "shippedHint": "Inaonyesha usafirishaji uliochapishwa wa Sayla Office wenye tarehe ya uhasibu katika siku hizi ambao bado haupo kwenye ankara yoyote, mstari mmoja kwa kila usafirishaji.",
+      "amounts": "Kiasi ni thamani halisi ya kila usafirishaji katika Sayla Office, baada ya punguzo na kabla ya kodi.",
+      "notInvoiced": "Usafirishaji huu bado haupo kwenye ankara yoyote."
     }
   },
   "matching": {
@@ -753,9 +771,9 @@
     "intro": "Kanuni za kuagiza za Odoo zinazohitaji hisa. Sayla inapendekeza kiasi cha Odoo yenyewe; baada ya idhini Odoo huandaa ombi la bei. Hakuna kinachoagizwa bila idhini.",
     "verifiedNote": "Imehakikiwa dhidi ya mkataba wa Odoo ulioandikwa na mfumo mmoja wa majaribio; bado haijakaguliwa kwenye mfumo wako hai.",
     "netsuiteNote": "Hisa iliyoagizwa NetSuite inasomwa kama dokezo kwa maeneo yote pamoja; bado haijakaguliwa moja kwa moja.",
-    "scanLabel": "Soma Odoo",
-    "scan": "Kagua Odoo sasa",
-    "scanPair": "Kagua Odoo sasa (jozi {pair})",
+    "scanLabel": "Kagua stoku iliyopungua",
+    "scan": "Kagua {system} sasa",
+    "scanPair": "Kagua {system} sasa (jozi {pair})",
     "noPair": "Hakuna jozi hai ya kujaza. Weka moja chini ya Mipangilio, Miunganisho.",
     "filter": "Chuja kwa hali",
     "all": "Zote",
@@ -823,7 +841,9 @@
       "netsuite_on_order_unacknowledged": "NetSuite inaonyesha hisa iliyoagizwa kwa bidhaa hii.",
       "unmapped": "Bidhaa haijaunganishwa na NetSuite.",
       "unknown": "Sababu nyingine"
-    }
+    },
+    "officeMissingSupplier": "Bado hakuna oda ya ununuzi iliyothibitishwa katika Sayla Office inayotaja msambazaji wa bidhaa hii. Thibitisha moja inayomtaja, na Sayla itaipendekeza kwenye ukaguzi unaofuata.",
+    "newPurchase": "Oda mpya ya ununuzi"
   },
   "dispatch": {
     "title": "Kusafirisha oda",

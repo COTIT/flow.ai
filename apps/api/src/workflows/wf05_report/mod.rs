@@ -1,8 +1,10 @@
 //! WF-05 cross-ERP reports (contracts §11.9, PLAN-WF02-07 §6): one `wf05_report_run` job reads
 //! Odoo, then NetSuite, into the snapshot and joins them in one SQL statement. Read-only on both
 //! sides. Odoo amounts are operational; NetSuite holds the final accounting values (D-52).
-//! `shipped_not_invoiced` reads one Zoho Inventory connection (single-system pair, §12.9).
+//! `shipped_not_invoiced` reads one Zoho Inventory connection (single-system pair, §12.9) or the
+//! workspace's own Sayla Office (Office-only pair, §15.10).
 
+pub mod office;
 pub mod read;
 pub mod repo;
 #[cfg(test)]
@@ -84,6 +86,9 @@ pub async fn run(ctx: &Ctx, job: &Claimed) -> Result<Step, AppError> {
 async fn read_and_join(ctx: &Ctx, ws: Uuid, r: &RunRow, job: &Claimed) -> Result<Step, AppError> {
     let cc = conn_ctx(ctx)?;
     let src = connections::load(&ctx.db, ws, r.source_connection_id).await?;
+    if r.template_key == SHIPPED && src.provider == "office" {
+        return office::execute(&ctx.db, ws, r, (job.attempts, job.max_attempts)).await;
+    }
     if r.template_key == SHIPPED {
         // fake provider (debug builds, e2e stack) holds no Zoho orders
         let c = if matches!(cc.mode, Mode::Fake(_)) || src.provider != "zoho_inventory" {

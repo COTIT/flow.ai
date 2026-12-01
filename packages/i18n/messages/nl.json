@@ -59,7 +59,7 @@
       "queued": "In de wachtrij",
       "running": "Order wordt gemaakt",
       "blocked": "Gestopt",
-      "awaiting_reconciliation": "NetSuite wordt gecontroleerd",
+      "awaiting_reconciliation": "{system} wordt gecontroleerd",
       "cancelled": "Geannuleerd",
       "succeeded": "Order gemaakt",
       "succeeded_with_variance": "Gemaakt, btw wijkt af",
@@ -70,19 +70,19 @@
     "phase": {
       "prechecking": "Controle voor verzenden",
       "write_intent": "Klaar om te verzenden",
-      "write_sent": "Naar NetSuite gestuurd",
+      "write_sent": "Naar {system} gestuurd",
       "verifying": "Resultaat wordt gecontroleerd",
       "done": "Klaar",
       "unknown": "Onbekende stap"
     },
     "blocked": {
-      "unmapped": "Iets heeft geen NetSuite-koppeling",
-      "unmappedEntity": "{entity} {id} heeft geen NetSuite-koppeling",
+      "unmapped": "Iets heeft geen {system}-koppeling",
+      "unmappedEntity": "{entity} {id} heeft geen {system}-koppeling",
       "no_policy": "Geen goedkeuringsregel voor deze valuta",
       "no_requester": "De aanvrager is niet gekoppeld aan een Flow-lid",
       "no_eligible_approver": "Niemand mag dit bedrag goedkeuren",
       "amount_not_exact": "Het bedrag kan niet exact worden overgenomen",
-      "rate_precision": "Een prijs heeft meer decimalen dan NetSuite accepteert",
+      "rate_precision": "Een prijs heeft meer decimalen dan {system} accepteert",
       "untotalled_lines": "Sommige regels hebben geen totaal",
       "downpayment_line": "Deze offerteaanvraag heeft een aanbetalingsregel, die WF-01 niet ondersteunt",
       "connection_inactive": "Een verbinding is niet actief",
@@ -96,15 +96,15 @@
       "unknown": "De Odoo-order is niet meer van toepassing"
     },
     "executionReason": {
-      "connection_unauthorized": "NetSuite weigerde de login",
-      "connection_expired": "De NetSuite-sleutel is verlopen",
+      "connection_unauthorized": "{system} weigerde de login",
+      "connection_expired": "De {system}-sleutel is verlopen",
       "connection_inactive": "Een verbinding is niet actief",
-      "permission_denied": "NetSuite weigerde de actie",
-      "validation_rejected": "NetSuite weigerde de ordergegevens",
+      "permission_denied": "{system} weigerde de actie",
+      "validation_rejected": "{system} weigerde de ordergegevens",
       "mapping_stale": "Een koppeling is verouderd",
       "mapping_changed": "Een koppeling is na goedkeuring gewijzigd",
       "approver_revoked": "De goedkeurder mag niet meer goedkeuren",
-      "rate_precision": "Een prijs heeft meer decimalen dan NetSuite accepteert",
+      "rate_precision": "Een prijs heeft meer decimalen dan {system} accepteert",
       "untotalled_lines": "Sommige regels hebben geen totaal",
       "downpayment_line": "Deze offerteaanvraag heeft een aanbetalingsregel, die WF-01 niet ondersteunt",
       "pair_paused": "De workflow is gepauzeerd",
@@ -200,8 +200,9 @@
       "odoo": "Odoo",
       "netsuite": "NetSuite",
       "unknown": "Ander systeem",
-      "erpnext": "ERPNext",
-      "zoho_inventory": "Zoho Inventory"
+      "zoho_inventory": "Zoho Inventory",
+      "office": "Sayla Office",
+      "erpnext": "ERPNext"
     },
     "card": {
       "approval": "Goedkeuring",
@@ -222,7 +223,7 @@
       "untaxed": "Excl. btw",
       "tax": "Btw",
       "total": "Totaal",
-      "taxNote": "Schatting van Odoo; NetSuite berekent de btw",
+      "taxNote": "Schatting van Odoo; {system} berekent de btw",
       "lines": "Regels",
       "product": "Product",
       "quantity": "Aantal",
@@ -256,16 +257,16 @@
       "replenishNote": "Odoo-bestelregel: min {min}, max {max}, prognose {forecast}. De kosten zijn een schatting; na goedkeuring maakt Odoo de offerteaanvraag en volgt de inkoopgoedkeuring zoals gewoonlijk."
     },
     "execution": {
-      "title": "NetSuite-order",
-      "none": "Nog geen NetSuite-order. Die start na goedkeuring.",
-      "verified": "Gecontroleerd in NetSuite",
-      "notVerified": "Niet gecontroleerd in NetSuite",
+      "title": "{system}-order",
+      "none": "Nog geen {system}-order. Die start na goedkeuring.",
+      "verified": "Gecontroleerd in {system}",
+      "notVerified": "Niet gecontroleerd in {system}",
       "step": "Stap: {phase}",
-      "target": "NetSuite-order {ref}",
+      "target": "{system}-order {ref}",
       "actions": "Wat nu",
       "reason": "Reden",
       "reasonHint": "Schrijf op wat je hebt gecontroleerd.",
-      "targetId": "NetSuite-ordernummer",
+      "targetId": "{system}-ordernummer",
       "run": "Bevestigen",
       "cancel": "Annuleren",
       "noRight": "Je kunt niets doen met deze order."
@@ -285,7 +286,7 @@
       "retry": "Opnieuw proberen"
     },
     "done": {
-      "approved": "Goedgekeurd. De NetSuite-order staat in de wachtrij.",
+      "approved": "Goedgekeurd. De {system}-order staat in de wachtrij.",
       "approvedReplenish": "Goedgekeurd. Odoo maakt de offerteaanvraag.",
       "approvedDispatch": "Goedgekeurd. Sayla zet de order klaar in Odoo.",
       "rejected": "Afgewezen.",
@@ -324,7 +325,7 @@
       "noConnectionsText": "Voeg een Odoo- en een NetSuite-verbinding toe om te beginnen.",
       "pairs": "Workflows",
       "addPair": "Odoo met NetSuite verbinden",
-      "source": "Bronkoppeling (Odoo, ERPNext of Zoho)",
+      "source": "Bronkoppeling (Odoo, ERPNext, Zoho of Sayla Office)",
       "target": "NetSuite-verbinding",
       "stockTarget": "Vergeleken koppeling (NetSuite of Zoho)",
       "zohoTarget": "Doelkoppeling (NetSuite, Zoho of ERPNext)",
@@ -351,7 +352,8 @@
         "wf05_report": "Odoo- en NetSuite-rapporten",
         "wf02_match": "Inkoopafstemming",
         "wf04_stock": "Voorraadcontrole (Odoo vs NetSuite)",
-        "wf08_dispatch": "Orders verzenden"
+        "wf08_dispatch": "Orders verzenden",
+        "wf06_replenish": "Aanvullen"
       },
       "soTemplate": "Extern id van NetSuite-verkooporder",
       "soTemplateMissing": "Geef aan hoe NetSuite-verkooporders de Odoo-order noemen, met '{source_id}' voor het Odoo-ordernummer. Zonder dit kunnen leveringsrapporten niet draaien.",
@@ -383,7 +385,17 @@
       "clientSecret": "Client secret",
       "refreshToken": "Refresh token",
       "zohoSecret": "Client secret en refresh token",
-      "singleSystem": "Zoho Inventory bevat de order, ontvangsten en facturen, dus deze workflow heeft geen tweede systeem nodig."
+      "singleSystem": "Zoho Inventory bevat de order, ontvangsten en facturen, dus deze workflow heeft geen tweede systeem nodig.",
+      "officeReports": "Sayla Office-rapport verzonden niet gefactureerd",
+      "officeAlone": "Sayla Office leest zijn eigen gegevens, dus deze workflow heeft geen tweede systeem nodig.",
+      "office": {
+        "title": "Sayla Office (deze werkruimte)",
+        "text": "Gebruik de eigen Sayla Office-gegevens van deze werkruimte als bron voor workflows, zonder ander systeem te koppelen.",
+        "use": "Sayla Office gebruiken in workflows",
+        "ready": "Sayla Office is klaar voor workflows. Kies het als bron wanneer je er een toevoegt.",
+        "done": "Sayla Office is klaar voor workflows.",
+        "disconnected": "Sayla Office is losgekoppeld, dus workflows kunnen het niet gebruiken."
+      }
     },
     "mappings": {
       "title": "Koppelingen",
@@ -532,6 +544,12 @@
       "notFound": "Dit rapport of deze koppeling is niet gevonden.",
       "forbidden": "U heeft geen toegang tot deze rapporten.",
       "unknown": "Er ging iets mis. Probeer het opnieuw."
+    },
+    "office": {
+      "shippedTitle": "Sayla Office-zendingen niet gefactureerd",
+      "shippedHint": "Toont geboekte Sayla Office-zendingen met een boekdatum in deze dagen die nog op geen factuur staan, één regel per zending.",
+      "amounts": "Bedragen zijn het netto van elke zending in Sayla Office, na korting en vóór btw.",
+      "notInvoiced": "Deze zending staat nog op geen factuur."
     }
   },
   "matching": {
@@ -753,9 +771,9 @@
     "intro": "Odoo-bestelregels die voorraad nodig hebben. Sayla stelt de hoeveelheid van Odoo zelf voor; na goedkeuring maakt Odoo de offerteaanvraag. Zonder goedkeuring wordt niets besteld.",
     "verifiedNote": "Gecontroleerd tegen het gedocumenteerde Odoo-contract en één testsysteem; nog niet op uw live systeem.",
     "netsuiteNote": "Voorraad in bestelling in NetSuite wordt als hint voor alle locaties samen gelezen; nog niet live gecontroleerd.",
-    "scanLabel": "Odoo lezen",
-    "scan": "Odoo nu controleren",
-    "scanPair": "Odoo nu controleren (koppeling {pair})",
+    "scanLabel": "Controleren op lage voorraad",
+    "scan": "{system} nu controleren",
+    "scanPair": "{system} nu controleren (koppeling {pair})",
     "noPair": "Geen actieve aanvulkoppeling. Stel er een in onder Instellingen, Integraties.",
     "filter": "Filter op status",
     "all": "Alle",
@@ -823,7 +841,9 @@
       "netsuite_on_order_unacknowledged": "NetSuite toont voorraad in bestelling voor dit product.",
       "unmapped": "Het product is niet aan NetSuite gekoppeld.",
       "unknown": "Andere reden"
-    }
+    },
+    "officeMissingSupplier": "Nog geen bevestigde inkooporder in Sayla Office noemt een leverancier voor dit product. Bevestig er een die dat doet, dan stelt Sayla het bij de volgende controle voor.",
+    "newPurchase": "Nieuwe inkooporder"
   },
   "dispatch": {
     "title": "Orders verzenden",

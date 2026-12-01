@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT d.id, d.template_key, d.pair_id,\n                  (d.params->>'date_from')::date AS \"date_from!\",\n                  (d.params->>'date_to')::date AS \"date_to!\"\n           FROM report_definitions d\n           JOIN integration_pairs p ON p.workspace_id = d.workspace_id AND p.id = d.pair_id\n           WHERE d.workspace_id = $1 AND d.created_by = $2 AND d.saved\n             AND p.workflow_key = $3 AND p.status = 'active'\n           ORDER BY d.created_at, d.id",
+  "query": "SELECT d.id, d.template_key, d.pair_id,\n                  (d.params->>'date_from')::date AS \"date_from!\",\n                  (d.params->>'date_to')::date AS \"date_to!\", c.provider\n           FROM report_definitions d\n           JOIN integration_pairs p ON p.workspace_id = d.workspace_id AND p.id = d.pair_id\n           JOIN integration_connections c ON c.workspace_id = p.workspace_id\n                AND c.id = p.source_connection_id\n           WHERE d.workspace_id = $1 AND d.created_by = $2 AND d.saved\n             AND p.workflow_key = $3 AND p.status = 'active'\n           ORDER BY d.created_at, d.id",
   "describe": {
     "columns": [
       {
@@ -47,6 +47,17 @@
         "name": "date_to!",
         "type_info": "Date",
         "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "provider",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "integration_connections",
+            "name": "provider"
+          }
+        }
       }
     ],
     "parameters": {
@@ -61,8 +72,9 @@
       false,
       false,
       null,
-      null
+      null,
+      false
     ]
   },
-  "hash": "76b575aecb56ff32243a97b2d8b69181664b5e3ea6e3b97dda34688e5a2b3915"
+  "hash": "4e49f6c90c5da3e2fc1bfc75a8fea0f92948844638cd534f8dbe9b8483572da1"
 }

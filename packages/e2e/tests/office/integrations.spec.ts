@@ -1,6 +1,8 @@
 import { expectNoRawValues } from "../../src/test"
 import {
+  c1,
   c3,
+  c9,
   errors,
   integrationsApi,
   meta1,
@@ -27,6 +29,33 @@ test("connections show a mask, never a secret, and the probe in words", async ({
     2
   )
   await expect(page.getByText("Odoo's approval settings changed")).toBeVisible()
+  await expectNoRawValues(page, { allow: ["********"] })
+  await expectFits(page)
+})
+
+test("a Sayla Office connection is named, with no secret line and no edit", async ({
+  page,
+  api,
+}) => {
+  integrationsApi(api).on(
+    "GET",
+    "/workspace/:ws/integrations/connections",
+    () => ({
+      data: [c1, c3, c9],
+      meta: { ...meta1, from: 1, to: 3, total: 3 },
+    })
+  )
+  await page.goto("/settings/integrations")
+  const office = page.getByRole("listitem").filter({ hasText: "Sayla Office" })
+  await expect(office.getByText("Sayla Office", { exact: true })).toHaveCount(2)
+  await expect(page.getByText("Other system")).toHaveCount(0)
+  await expect(office.getByText(/Secret|API key/)).toHaveCount(0)
+  await expect(
+    office.getByRole("button", { name: "Edit: Sayla Office" })
+  ).toHaveCount(0)
+  await expect(
+    office.getByRole("button", { name: "Test: Sayla Office" })
+  ).toBeVisible()
   await expectNoRawValues(page, { allow: ["********"] })
   await expectFits(page)
 })
@@ -291,7 +320,7 @@ test.describe("ERPNext connection (EW1/EW2)", () => {
     await expect(
       page
         .getByRole("dialog")
-        .getByLabel("Source connection (Odoo, ERPNext or Zoho)")
+        .getByLabel("Source connection (Odoo, ERPNext, Zoho or Sayla Office)")
         .locator("option", { hasText: "ERPNext main" })
     ).toHaveCount(1)
     await expect(
@@ -507,7 +536,7 @@ test("a Zoho matching workflow names one connection and sends no target", async 
   await page.getByRole("button", { name: "Connect Odoo to NetSuite" }).click()
   const dialog = page.getByRole("dialog")
   await dialog
-    .getByLabel("Source connection (Odoo, ERPNext or Zoho)")
+    .getByLabel("Source connection (Odoo, ERPNext, Zoho or Sayla Office)")
     .selectOption({ label: "Zoho test" })
   await expect(
     dialog.getByLabel("Target connection (NetSuite, Zoho or ERPNext)")
@@ -526,6 +555,104 @@ test("a Zoho matching workflow names one connection and sends no target", async 
   expect(
     api.callsTo("POST", "/workspace/:ws/integrations/pairs")[0]!.body
   ).toEqual({ workflow_key: "wf02_match", source_connection_id: "c2" })
+  await expectFits(page)
+})
+
+test("a Sayla Office-only workflow names one connection and sends no target", async ({
+  page,
+  api,
+}) => {
+  integrationsApi(api)
+    .on("GET", "/workspace/:ws/integrations/connections", () => ({
+      data: [c1, c3, c9],
+      meta: { ...meta1, from: 1, to: 3, total: 3 },
+    }))
+    .on("POST", "/workspace/:ws/integrations/pairs", () => ({
+      status: 201,
+      body: { data: { pair_id: "p9" } },
+    }))
+  await page.goto("/settings/integrations")
+  await page.getByRole("button", { name: "Connect Odoo to NetSuite" }).click()
+  const dialog = page.getByRole("dialog")
+  await dialog
+    .getByLabel(/Source connection/)
+    .selectOption({ label: "Sayla Office" })
+  await expect(dialog.getByLabel("NetSuite connection")).toHaveCount(0)
+  await expect(
+    dialog.getByText(/Sayla Office reads its own records/)
+  ).toBeVisible()
+  await expect(dialog.getByLabel("Workflow").locator("option")).toHaveText([
+    "Sayla Office shipped-not-invoiced report",
+    "Replenishment",
+  ])
+  await dialog.getByLabel("Workflow").selectOption({ label: "Replenishment" })
+  await dialog.getByRole("button", { name: "Save" }).click()
+  await expect
+    .poll(() => api.callsTo("POST", "/workspace/:ws/integrations/pairs").length)
+    .toBe(1)
+  expect(
+    api.callsTo("POST", "/workspace/:ws/integrations/pairs")[0]!.body
+  ).toEqual({ workflow_key: "wf06_replenish", source_connection_id: "c9" })
+  await expectNoRawValues(page, { allow: ["********"] })
+  await expectFits(page)
+})
+
+test("the Sayla Office card connects this workspace in one click", async ({
+  page,
+  api,
+}) => {
+  integrationsApi(api)
+  await page.goto("/settings/integrations")
+  const card = page.getByRole("region", {
+    name: "Sayla Office (this workspace)",
+  })
+  await card
+    .getByRole("button", { name: "Use Sayla Office in workflows" })
+    .click()
+  await expect
+    .poll(
+      () =>
+        api.callsTo("POST", "/workspace/:ws/integrations/connections/:id/test")
+          .length
+    )
+    .toBe(1)
+  expect(
+    api.callsTo("POST", "/workspace/:ws/integrations/connections")[0]!.body
+  ).toEqual({ provider: "office", label: "Sayla Office", config: {} })
+  expect(
+    api.callsTo("POST", "/workspace/:ws/integrations/connections/:id/test")[0]!
+      .path
+  ).toMatch(/\/connections\/c2\/test$/)
+  await expect(
+    card.getByText(/Sayla Office is ready for workflows/)
+  ).toBeVisible()
+  await expect(
+    card.getByRole("button", { name: "Use Sayla Office in workflows" })
+  ).toHaveCount(0)
+  await expectNoRawValues(page, { allow: ["********"] })
+  await expectFits(page)
+})
+
+test("with its connection made, the Sayla Office card offers no button", async ({
+  page,
+  api,
+}) => {
+  integrationsApi(api).on(
+    "GET",
+    "/workspace/:ws/integrations/connections",
+    () => ({
+      data: [c1, c9],
+      meta: { ...meta1, from: 1, to: 2, total: 2 },
+    })
+  )
+  await page.goto("/settings/integrations")
+  const card = page.getByRole("region", {
+    name: "Sayla Office (this workspace)",
+  })
+  await expect(
+    card.getByText(/Sayla Office is ready for workflows/)
+  ).toBeVisible()
+  await expect(card.getByRole("button")).toHaveCount(0)
   await expectFits(page)
 })
 
@@ -572,5 +699,29 @@ test("WF-01 and stock checks may target a Zoho connection; reports may not", asy
     workflow_key: "wf01_purchase",
     target_connection_id: "c2",
   })
+  await expectFits(page)
+})
+
+test("a disconnected Sayla Office connection is shown as such on its card", async ({
+  page,
+  api,
+}) => {
+  integrationsApi(api).on(
+    "GET",
+    "/workspace/:ws/integrations/connections",
+    () => ({
+      data: [c1, { ...c9, status: "disconnected" }],
+      meta: { ...meta1, from: 1, to: 2, total: 2 },
+    })
+  )
+  await page.goto("/settings/integrations")
+  const card = page.getByRole("region", {
+    name: "Sayla Office (this workspace)",
+  })
+  await expect(
+    card.getByText(/Sayla Office is disconnected, so workflows cannot use it/)
+  ).toBeVisible()
+  await expect(card.getByText(/ready for workflows/)).toHaveCount(0)
+  await expect(card.getByRole("button")).toHaveCount(0)
   await expectFits(page)
 })

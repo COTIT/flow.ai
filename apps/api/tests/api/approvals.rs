@@ -575,3 +575,27 @@ async fn policies_crud(pool: PgPool) {
     .await;
     assert_eq!(s, StatusCode::NOT_FOUND);
 }
+
+#[sqlx::test]
+async fn request_names_its_target_system_even_without_integration_rights(pool: PgPool) {
+    let w = world(pool).await;
+    let id = w
+        .request("rita@example.com", "pending", "integration.approve")
+        .await;
+    // Rita can't list connections, yet her request says where the order goes.
+    let (s, b) = w.get(&w.rita, &format!("requests/{id}")).await;
+    assert_eq!(s, StatusCode::OK, "{b}");
+    assert_eq!(b["data"]["target_provider"], "netsuite");
+    sqlx::query(
+        "WITH o AS (INSERT INTO integration_connections (workspace_id, provider, label, config, created_by)
+                    SELECT workspace_id, 'office', 'Sayla Office', '{}', created_by
+                    FROM integration_pairs WHERE id = $1::uuid RETURNING id)
+         UPDATE integration_pairs SET target_connection_id = o.id FROM o WHERE integration_pairs.id = $1::uuid",
+    )
+    .bind(&w.pair)
+    .execute(&w.pool)
+    .await
+    .unwrap();
+    let (_, b) = w.get(&w.rita, "requests?scope=all").await;
+    assert_eq!(b["data"][0]["target_provider"], "office", "{b}");
+}
