@@ -65,6 +65,8 @@ export function buildCatalog(spec, policies) {
     "workflows_customer_view_runs_create",
     // WF-12 (contracts §16.14): reads every entity's ledger and stores a Sayla pack; no ERP write.
     "workflows_close_packs_create",
+    // WF-14 (contracts §16.14): reads vendors, bank hashes and bills in every entity, stores a Sayla run.
+    "workflows_vendor_dedupe_runs_create",
   ])
   const security = (requirements) =>
     (requirements ?? [])

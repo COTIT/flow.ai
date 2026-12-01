@@ -2160,6 +2160,24 @@
     "nl": ["klantoverzicht", "toon", "resultaat"],
     "sw": ["muhtasari", "onyesha", "mteja", "matokeo"]
   },
+  "workflows_vendor_dedupe_runs_create": {
+    "en": ["duplicate", "supplier", "vendor", "bills", "twice", "week", "paid"],
+    "nl": ["dubbele", "leverancier", "facturen", "tweemaal", "week"],
+    "sw": [
+      "zilizorudiwa",
+      "msambazaji",
+      "wasambazaji",
+      "ankara",
+      "mara",
+      "mbili",
+      "wiki"
+    ]
+  },
+  "workflows_vendor_dedupe_runs_get": {
+    "en": ["duplicate", "bills", "result", "show", "check", "vendors"],
+    "nl": ["dubbele", "facturen", "resultaat", "toon", "leveranciers"],
+    "sw": ["matokeo", "ankara", "onyesha", "ukaguzi", "wasambazaji"]
+  },
   "workflows_close_packs_create": {
     "en": [
       "group",

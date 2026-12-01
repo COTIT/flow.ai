@@ -1275,6 +1275,75 @@
       }
     }
   },
+  "vendorDedupe": {
+    "title": "Groepsleveranciers",
+    "intro": "Eén leverancier in elk ERP van de groep, en inkoopfacturen die in twee entiteiten geboekt zijn. Sayla leest; het verandert nooit een ERP en blokkeert nooit een betaling.",
+    "hint": "Sayla leest leveranciers, hun bankgegevens en facturen in elke entiteit. Banknummers bewaren we alleen als de laatste 4 tekens. Een factuur verschijnt hier als een bevestigde leverancier hetzelfde factuurnummer, dezelfde valuta en hetzelfde bedrag heeft in een andere entiteit.",
+    "check": "Leveranciers en facturen controleren",
+    "checking": "Starten…",
+    "history": "Recente controles",
+    "resultLabel": "Resultaat",
+    "running": "Elk ERP wordt gelezen. Deze pagina ververst vanzelf.",
+    "clean": "Geen inkoopfactuur is dubbel geboekt over entiteiten.",
+    "duplicates": "{n} mogelijke dubbele facturen. Elk heeft een controledossier.",
+    "noBlock": "Vraag de entiteit die het laatst boekte om de tweede betaling te stoppen. Sayla blokkeert niets.",
+    "toConfirm": "{n} leveranciersrecords om hieronder te bevestigen. Alleen bevestigde leveranciers worden op dubbele facturen gecontroleerd.",
+    "candidates": "Mogelijke dubbele facturen",
+    "caseOpen": "Controledossier open",
+    "wording": "Gecontroleerd tegen de gedocumenteerde ERP-API's.",
+    "empty": {
+      "title": "Nog geen controle",
+      "body": "Start een controle om leveranciers en facturen in elke entiteit van de groep te lezen."
+    },
+    "links": {
+      "title": "Leveranciers om te bevestigen",
+      "intro": "Sayla stelt records voor met hetzelfde btw-nummer of dezelfde bankrekening. Een persoon bevestigt.",
+      "none": "Niets te bevestigen.",
+      "confirm": "Zelfde leverancier",
+      "reject": "Niet dezelfde",
+      "reason": "Waarom niet dezelfde?",
+      "rejectConfirm": "Opslaan"
+    },
+    "basis": {
+      "manual": "Met de hand gekoppeld",
+      "tax_id": "Zelfde btw-nummer",
+      "bank_hash": "Zelfde bankrekening",
+      "email": "Zelfde e-maildomein en naam",
+      "code": "Zelfde code",
+      "unknown": "Anders"
+    },
+    "linkStatus": {
+      "suggested": "Te bevestigen",
+      "confirmed": "Bevestigd",
+      "rejected": "Niet dezelfde",
+      "unknown": "Anders"
+    },
+    "status": {
+      "running": "Bezig met lezen",
+      "succeeded": "Klaar",
+      "partial": "Klaar, enkele gegevens ontbreken",
+      "failed": "Mislukt",
+      "unknown": "Onbekend"
+    },
+    "age": {
+      "asOf": "gegevens van {when}",
+      "reading": "lezen…",
+      "reason": {
+        "entity_paused": "Entiteit gepauzeerd",
+        "connection_inactive": "Koppeling uit",
+        "not_supported": "Niet beschikbaar",
+        "row_ceiling": "Te veel regels, alleen het eerste deel",
+        "page_limit": "Leeslimiet bereikt, alleen het eerste deel",
+        "read_failed": "Kon niet lezen",
+        "unknown": "Ontbreekt"
+      }
+    },
+    "error": {
+      "notFound": "Niet gevonden.",
+      "forbidden": "Je hebt hier geen toegang toe.",
+      "unknown": "Er ging iets mis. Probeer het opnieuw."
+    }
+  },
   "groupClose": {
     "title": "Groepsafsluiting",
     "intro": "Is het maandpakket klaar? Sayla leest het grootboek van elke entiteit tot het einde van de periode, telt elke rekening op en zet die op uw groepsrekeningschema. Sayla verandert nooit iets in een ERP.",

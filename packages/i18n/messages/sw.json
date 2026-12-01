@@ -1275,6 +1275,75 @@
       }
     }
   },
+  "vendorDedupe": {
+    "title": "Wasambazaji wa kundi",
+    "intro": "Msambazaji mmoja katika kila ERP ya kundi, na ankara za msambazaji zilizoingizwa katika kampuni mbili. Sayla husoma tu; haibadilishi ERP yoyote na haizuii malipo.",
+    "hint": "Sayla husoma wasambazaji, taarifa zao za benki na ankara katika kila kampuni. Namba za benki huhifadhiwa kama herufi 4 za mwisho tu. Ankara huonekana hapa msambazaji aliyethibitishwa akiwa na namba ile ile ya ankara, sarafu na kiasi katika kampuni nyingine.",
+    "check": "Kagua wasambazaji na ankara",
+    "checking": "Inaanza…",
+    "history": "Ukaguzi wa karibuni",
+    "resultLabel": "Matokeo ya ukaguzi",
+    "running": "Inasoma kila ERP. Ukurasa huu utajisasisha.",
+    "clean": "Hakuna ankara ya msambazaji iliyoingizwa mara mbili kati ya kampuni.",
+    "duplicates": "Ankara {n} huenda zimerudiwa. Kila moja ina kesi ya ukaguzi.",
+    "noBlock": "Iombe kampuni iliyoiingiza mwisho isimamishe malipo ya pili. Sayla haizuii chochote.",
+    "toConfirm": "Rekodi {n} za wasambazaji za kuthibitisha hapa chini. Ni wasambazaji waliothibitishwa tu hukaguliwa.",
+    "candidates": "Ankara zinazoweza kuwa zimerudiwa",
+    "caseOpen": "Kesi ya ukaguzi iko wazi",
+    "wording": "Imekaguliwa dhidi ya API za ERP zilizoandikwa.",
+    "empty": {
+      "title": "Bado hakuna ukaguzi",
+      "body": "Anza ukaguzi kusoma wasambazaji na ankara katika kila kampuni ya kundi."
+    },
+    "links": {
+      "title": "Wasambazaji wa kuthibitisha",
+      "intro": "Sayla hupendekeza rekodi zenye namba ile ile ya kodi au akaunti ile ile ya benki. Mtu huthibitisha.",
+      "none": "Hakuna cha kuthibitisha.",
+      "confirm": "Msambazaji yule yule",
+      "reject": "Si yule yule",
+      "reason": "Kwa nini si yule yule?",
+      "rejectConfirm": "Hifadhi"
+    },
+    "basis": {
+      "manual": "Imeunganishwa kwa mkono",
+      "tax_id": "Namba ile ile ya kodi",
+      "bank_hash": "Akaunti ile ile ya benki",
+      "email": "Kikoa na jina vile vile",
+      "code": "Msimbo ule ule",
+      "unknown": "Nyingine"
+    },
+    "linkStatus": {
+      "suggested": "Ya kuthibitisha",
+      "confirmed": "Imethibitishwa",
+      "rejected": "Si yule yule",
+      "unknown": "Nyingine"
+    },
+    "status": {
+      "running": "Inasoma",
+      "succeeded": "Imekamilika",
+      "partial": "Imekamilika, data fulani haipo",
+      "failed": "Imeshindwa",
+      "unknown": "Haijulikani"
+    },
+    "age": {
+      "asOf": "data ya {when}",
+      "reading": "inasoma…",
+      "reason": {
+        "entity_paused": "Kampuni imesitishwa",
+        "connection_inactive": "Muunganisho umezimwa",
+        "not_supported": "Haipatikani",
+        "row_ceiling": "Mistari mingi mno, sehemu ya kwanza tu",
+        "page_limit": "Kikomo cha kusoma kimefikiwa, sehemu ya kwanza tu",
+        "read_failed": "Imeshindwa kusoma",
+        "unknown": "Haipo"
+      }
+    },
+    "error": {
+      "notFound": "Haikupatikana.",
+      "forbidden": "Huna ruhusa ya kuona hiki.",
+      "unknown": "Kuna hitilafu. Jaribu tena."
+    }
+  },
   "groupClose": {
     "title": "Kufunga kundi",
     "intro": "Je, kifurushi cha mwisho wa mwezi kiko tayari? Sayla inasoma leja ya kila kampuni hadi mwisho wa kipindi, inajumlisha kila akaunti na kuiweka kwenye chati ya kundi lako. Haibadilishi ERP yoyote.",

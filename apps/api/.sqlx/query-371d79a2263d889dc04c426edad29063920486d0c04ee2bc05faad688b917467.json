@@ -1,0 +1,53 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT s.entity_id, e.connection_id, e.scope_ref\n         FROM group_run_sources s\n         JOIN group_entities e ON e.workspace_id = s.workspace_id AND e.id = s.entity_id\n         WHERE s.workspace_id = $1 AND s.group_run_id = $2 AND s.status = 'running'\n         ORDER BY e.legal_name, e.id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "entity_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "group_run_sources",
+            "name": "entity_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "connection_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "group_entities",
+            "name": "connection_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "scope_ref",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "group_entities",
+            "name": "scope_ref"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "371d79a2263d889dc04c426edad29063920486d0c04ee2bc05faad688b917467"
+}

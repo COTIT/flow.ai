@@ -1687,6 +1687,23 @@
   "workflows_customer_view_runs_list": {
     "officeOnlyBecause": "Customer view history is listed on the Office screen; the assistant starts one view and reads one run at a time."
   },
+  "workflows_vendor_dedupe_runs_create": {
+    "ask": {
+      "en": ["any duplicate supplier bills this week"],
+      "nl": ["zijn er deze week dubbele leveranciersfacturen"],
+      "sw": ["kuna ankara za msambazaji zilizorudiwa wiki hii"]
+    }
+  },
+  "workflows_vendor_dedupe_runs_get": {
+    "ask": {
+      "en": ["show the duplicate bill check result"],
+      "nl": ["toon het resultaat van de controle op dubbele facturen"],
+      "sw": ["onyesha matokeo ya ukaguzi wa ankara zilizorudiwa"]
+    }
+  },
+  "workflows_vendor_dedupe_runs_list": {
+    "officeOnlyBecause": "Group vendor check history is listed on the Office screen; the assistant starts one check and reads one run at a time."
+  },
   "workflows_close_packs_create": {
     "ask": {
       "en": ["is the October group pack ready"],

@@ -230,6 +230,7 @@ pub(crate) fn private() -> OpenApiRouter<AppState> {
         .merge(crate::modules::dispatch::routes::private())
         .merge(crate::workflows::wf09_ic_recon::routes::private())
         .merge(crate::workflows::wf12_close_pack::routes::private())
+        .merge(crate::workflows::wf14_vendor_dedupe::routes::private())
         .merge(crate::modules::matching::routes::private())
         .merge(crate::modules::stock_checks::routes::private())
         .merge(crate::modules::replenishment::routes::private())

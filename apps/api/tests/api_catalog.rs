@@ -144,5 +144,9 @@ mod wf11_schema;
 mod wf12_close_pack;
 #[path = "api/wf12_schema.rs"]
 mod wf12_schema;
+#[path = "api/wf14_schema.rs"]
+mod wf14_schema;
+#[path = "api/wf14_vendor_dedupe.rs"]
+mod wf14_vendor_dedupe;
 #[path = "api/workflows.rs"]
 mod workflows;

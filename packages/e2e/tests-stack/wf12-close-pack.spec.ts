@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises"
 import type { APIRequestContext } from "@playwright/test"
 
 import {
+  addGroupEntities,
   apiAs,
   cred,
   expect,
@@ -71,38 +72,20 @@ async function entities(api: Api, tag: string) {
     },
     { api_secret: `secret-${tag}` }
   )
-  const keep = (await api.get<Entity[]>(api.ws("/group/entities"))).map(
-    ({
-      connection_id,
-      scope_ref,
-      legal_name,
-      functional_currency_ref,
-      status,
-    }) => ({
-      connection_id,
-      scope_ref,
-      legal_name,
-      functional_currency_ref,
-      status,
-    })
-  )
-  await api.post(api.ws("/group/entities"), {
-    entities: [
-      ...keep,
-      {
-        connection_id: odoo,
-        scope_ref: "1",
-        legal_name: `HQ ${tag}`,
-        functional_currency_ref: "USD",
-      },
-      {
-        connection_id: erp,
-        scope_ref: `Mfg ${tag}`,
-        legal_name: `Mfg ${tag}`,
-        functional_currency_ref: "KES",
-      },
-    ],
-  })
+  await addGroupEntities(api, [
+    {
+      connection_id: odoo,
+      scope_ref: "1",
+      legal_name: `HQ ${tag}`,
+      functional_currency_ref: "USD",
+    },
+    {
+      connection_id: erp,
+      scope_ref: `Mfg ${tag}`,
+      legal_name: `Mfg ${tag}`,
+      functional_currency_ref: "KES",
+    },
+  ])
   const all = await api.get<Entity[]>(api.ws("/group/entities"))
   const id = (n: string) => all.find((e) => e.legal_name === n)!.id
   return { hq: id(`HQ ${tag}`), mfg: id(`Mfg ${tag}`) }

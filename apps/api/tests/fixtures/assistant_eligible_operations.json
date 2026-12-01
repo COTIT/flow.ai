@@ -510,6 +510,8 @@
     "workflows_stock_checks_create",
     "workflows_stock_checks_get",
     "workflows_stock_checks_list",
+    "workflows_vendor_dedupe_runs_create",
+    "workflows_vendor_dedupe_runs_get",
     "workspaces_get",
     "workspaces_update"
   ]

@@ -129,6 +129,7 @@
     "workflows_ic_recon_runs_create",
     "group_parties_search",
     "workflows_customer_view_runs_create",
+    "workflows_vendor_dedupe_runs_create",
     "workflows_close_packs_create"
   ]
 }
