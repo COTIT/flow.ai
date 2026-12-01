@@ -66,10 +66,11 @@ async fn handle(
             if let Some(s) = db.fail.take() {
                 return (StatusCode::from_u16(s).unwrap(), "{}".into());
             }
-            let accounts: Vec<i64> = cond(&domain, "account_id")
+            // Partner and accounts filter only when asked (WF-12 reads a whole company).
+            let accounts: Option<Vec<i64>> = cond(&domain, "account_id")
                 .and_then(Value::as_array)
-                .map(|a| a.iter().filter_map(Value::as_i64).collect())
-                .unwrap_or_default();
+                .map(|a| a.iter().filter_map(Value::as_i64).collect());
+            let partner = cond(&domain, "partner_id").map(|p| p.as_i64());
             let until = cond(&domain, "date")
                 .and_then(Value::as_str)
                 .unwrap_or("9999");
@@ -77,8 +78,8 @@ async fn handle(
                 .iter()
                 .filter(|l| {
                     Some(l.company) == cond(&domain, "company_id").and_then(Value::as_i64)
-                        && Some(l.partner) == cond(&domain, "partner_id").and_then(Value::as_i64)
-                        && accounts.contains(&l.account)
+                        && partner.is_none_or(|p| p == Some(l.partner))
+                        && accounts.as_ref().is_none_or(|a| a.contains(&l.account))
                         && l.state == "posted"
                         && l.date <= until
                 })

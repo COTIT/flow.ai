@@ -134,7 +134,7 @@ pub async fn run(ctx: &Ctx, job: &Claimed) -> Result<Step, AppError> {
 }
 
 /// An owned client for one connection.
-enum Client {
+pub(crate) enum Client {
     Odoo(odoo::Client),
     NetSuite(netsuite::Client),
     ErpNext(erpnext::Client),
@@ -145,7 +145,7 @@ enum Client {
 }
 
 impl Client {
-    fn build(cc: &ConnCtx, row: &connections::repo::ConnectionRow) -> Self {
+    pub(crate) fn build(cc: &ConnCtx, row: &connections::repo::ConnectionRow) -> Self {
         if matches!(cc.mode, Mode::Fake(_)) {
             return match row.provider.as_str() {
                 "odoo" | "erpnext" => Self::Fake(row.provider.clone()),
@@ -170,7 +170,7 @@ impl Client {
         res.unwrap_or_else(Self::Broken)
     }
 
-    fn reader(&self) -> Reader<'_> {
+    pub(crate) fn reader(&self) -> Reader<'_> {
         match self {
             Self::Odoo(c) => Reader::Odoo(c),
             Self::NetSuite(c) => Reader::NetSuite(c),

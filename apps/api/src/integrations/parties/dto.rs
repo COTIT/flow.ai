@@ -195,9 +195,9 @@ impl Validate for ScanInput {
 
     fn validate(self, r: &mut Rules) -> Option<String> {
         let k = kind(r, self.kind);
-        // shortcut: only the customer arm exists (V1b); V2c/V3b/V3d add vendor, item, person.
-        if KINDS.contains(&k.as_str()) && k != "customer" {
-            r.add("kind", "Only customers can be scanned for now.");
+        // shortcut: customer (V1b) and vendor (V2c) arms exist; V3b/V3d add item, person.
+        if KINDS.contains(&k.as_str()) && !matches!(k.as_str(), "customer" | "vendor") {
+            r.add("kind", "Only customers and vendors can be scanned for now.");
         }
         Some(k)
     }

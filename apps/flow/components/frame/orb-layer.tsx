@@ -106,7 +106,11 @@ export function OrbLayer() {
       element.style.visibility = "visible"
     }
     place()
-    placeNow.current = place
+    // Focus lands on the orb where it is, not mid-glide from a slot out of view.
+    placeNow.current = () => {
+      moving = false
+      place()
+    }
     const later = () => {
       if (dead) return
       cancelAnimationFrame(frame)
@@ -171,11 +175,16 @@ export function OrbLayer() {
           const view = slot
             ?.closest("[data-flow-scroll]")
             ?.getBoundingClientRect()
-          if (!slot || !at || !view) return
-          if (at.top < view.top || at.bottom > view.bottom) {
+          if (
+            slot &&
+            at &&
+            view &&
+            (at.top < view.top || at.bottom > view.bottom)
+          )
             slot.scrollIntoView({ block: "nearest" })
-            placeNow.current()
-          }
+          // Ends a glide still under way, wherever the slot is (a scene's sits in its header,
+          // outside the scroller): seed 1970105581 focused the orb mid-flight from home, off screen.
+          placeNow.current()
         }}
         onClick={() => {
           if (picture) return

@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH gone AS (\n               UPDATE review_cases rc SET status = 'resolved_verified', updated_at = now()\n               WHERE rc.workspace_id = $1 AND rc.workflow_key = 'wf14_vendor_dedupe'\n                 AND rc.status IN ('open', 'awaiting_correction')\n                 AND NOT EXISTS (\n                     SELECT 1 FROM dup_bill_candidates c\n                     WHERE c.workspace_id = $1 AND c.group_run_id = $2\n                       AND rc.subject_ref = 'dupbill:' || c.vendor_party_id || ':' || c.normalized_ref\n                                            || ':' || c.currency_ref)\n               RETURNING rc.id)\n           INSERT INTO review_case_decisions (workspace_id, case_id, decision, actor_kind)\n           SELECT $1, id, 'resolve_verified', 'system' FROM gone",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f3b1b73b36b9ffcd2120f83d7efd7d1313abc3b694bcf73c47112e20120fedd4"
+}

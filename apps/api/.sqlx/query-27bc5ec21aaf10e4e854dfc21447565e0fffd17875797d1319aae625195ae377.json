@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO close_packs (workspace_id, group_run_id, period_end) VALUES ($1, $2, $3)\n         ON CONFLICT (group_run_id) DO UPDATE SET updated_at = close_packs.updated_at\n         RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "close_packs",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "27bc5ec21aaf10e4e854dfc21447565e0fffd17875797d1319aae625195ae377"
+}
