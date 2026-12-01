@@ -27,7 +27,7 @@ use crate::{
 pub const ZOHO_CALLS: usize = 20;
 
 /// A connection's ERP as WF-11 reads it.
-pub enum Erp {
+pub enum Source {
     Odoo(odoo::Client),
     NetSuite(netsuite::Client),
     Zoho(zoho::Client, i64),
@@ -49,11 +49,11 @@ pub async fn client(
     ctx: &Ctx,
     ws: Uuid,
     connection: Uuid,
-) -> Result<Result<Erp, ProviderError>, AppError> {
+) -> Result<Result<Source, ProviderError>, AppError> {
     let row = connections::load(&ctx.db, ws, connection).await?;
     let cc = conn_ctx(ctx)?;
     if row.provider == "office" {
-        return Ok(Ok(Erp::Office(ctx.db.clone())));
+        return Ok(Ok(Source::Office(ctx.db.clone())));
     }
     if matches!(cc.mode, Mode::Fake(_)) {
         return Ok(Err(unsupported()));
@@ -63,16 +63,16 @@ pub async fn client(
             let budget = row.config["daily_call_budget"]
                 .as_i64()
                 .unwrap_or(zoho::budget::DEFAULT_DAILY);
-            zoho::Client::for_connection(&cc, &row).map(|c| Erp::Zoho(c, budget))
+            zoho::Client::for_connection(&cc, &row).map(|c| Source::Zoho(c, budget))
         }
         "netsuite" => match SinkClient::for_connection(&cc, &row) {
-            Ok(SinkClient::NetSuite(c)) => Ok(Erp::NetSuite(c)),
+            Ok(SinkClient::NetSuite(c)) => Ok(Source::NetSuite(c)),
             Ok(_) => Err(unsupported()),
             Err(e) => Err(e),
         },
         _ => match SourceClient::for_connection(&cc, &row) {
-            Ok(SourceClient::Odoo(c)) => Ok(Erp::Odoo(c)),
-            Ok(SourceClient::ErpNext(c)) => Ok(Erp::ErpNext(c)),
+            Ok(SourceClient::Odoo(c)) => Ok(Source::Odoo(c)),
+            Ok(SourceClient::ErpNext(c)) => Ok(Source::ErpNext(c)),
             Ok(_) => Err(unsupported()),
             Err(e) => Err(e),
         },
@@ -103,17 +103,17 @@ pub async fn partners(
     db: &PgPool,
     ws: Uuid,
     conn: Uuid,
-    erp: &Erp,
+    erp: &Source,
 ) -> Result<Result<Fetched, ProviderError>, AppError> {
     Ok(match erp {
-        Erp::Odoo(c) => fetch::odoo_partners(c, &LIMITS).await,
-        Erp::NetSuite(c) => fetch::netsuite_partners(c, &LIMITS).await,
-        Erp::ErpNext(c) => fetch::erpnext_partners(c, &LIMITS).await,
-        Erp::Zoho(c, budget) => match zoho_calls(db, ws, conn, *budget).await? {
+        Source::Odoo(c) => fetch::odoo_partners(c, &LIMITS).await,
+        Source::NetSuite(c) => fetch::netsuite_partners(c, &LIMITS).await,
+        Source::ErpNext(c) => fetch::erpnext_partners(c, &LIMITS).await,
+        Source::Zoho(c, budget) => match zoho_calls(db, ws, conn, *budget).await? {
             Some(n) => fetch::zoho_partners(c, n).await,
             None => Err(zoho::budget::exhausted()),
         },
-        Erp::Office(pool) => {
+        Source::Office(pool) => {
             let mut c = pool.acquire().await?;
             match port::customers(&mut c, ws).await {
                 Ok(rows) => {
@@ -156,20 +156,20 @@ pub async fn documents(
     db: &PgPool,
     ws: Uuid,
     conn: Uuid,
-    erp: &Erp,
+    erp: &Source,
     scope: &str,
     customers: &[String],
     window: (NaiveDate, NaiveDate),
 ) -> Result<Result<Fetched, ProviderError>, AppError> {
     Ok(match erp {
-        Erp::Odoo(c) => fetch::odoo_docs(c, scope, customers, window, &LIMITS).await,
-        Erp::NetSuite(c) => fetch::netsuite_docs(c, scope, customers, window, &LIMITS).await,
-        Erp::ErpNext(c) => fetch::erpnext_docs(c, scope, customers, window, &LIMITS).await,
-        Erp::Zoho(c, budget) => match zoho_calls(db, ws, conn, *budget).await? {
+        Source::Odoo(c) => fetch::odoo_docs(c, scope, customers, window, &LIMITS).await,
+        Source::NetSuite(c) => fetch::netsuite_docs(c, scope, customers, window, &LIMITS).await,
+        Source::ErpNext(c) => fetch::erpnext_docs(c, scope, customers, window, &LIMITS).await,
+        Source::Zoho(c, budget) => match zoho_calls(db, ws, conn, *budget).await? {
             Some(n) => fetch::zoho_docs(c, customers, window, n).await,
             None => Err(zoho::budget::exhausted()),
         },
-        Erp::Office(pool) => {
+        Source::Office(pool) => {
             let ids: Vec<Uuid> = customers.iter().filter_map(|s| s.parse().ok()).collect();
             let mut c = pool.acquire().await?;
             match port::documents(&mut c, ws, &ids, window).await {

@@ -12,16 +12,16 @@ use verzo_360_api::integrations::parties::scan;
 
 use crate::common::{app, member_with, send, send_raw, signup};
 
-struct W {
-    app: Router,
-    pool: PgPool,
-    ws: String,
-    owner: String,
-    viewer: String,
-    rita: String,
+pub struct W {
+    pub app: Router,
+    pub pool: PgPool,
+    pub ws: String,
+    pub owner: String,
+    pub viewer: String,
+    pub rita: String,
     /// Odoo entity, NetSuite entity.
-    a: Uuid,
-    b: Uuid,
+    pub a: Uuid,
+    pub b: Uuid,
 }
 
 impl W {
@@ -38,8 +38,8 @@ async fn conn_entity(
     scope: &str,
 ) -> (Uuid, Uuid) {
     let conn: Uuid = sqlx::query_scalar(
-        "INSERT INTO integration_connections (workspace_id, provider, label, config, created_by)
-         VALUES ($1, $2, $2, '{}', $3) RETURNING id",
+        "INSERT INTO integration_connections (workspace_id, provider, label, config, status, created_by)
+         VALUES ($1, $2, $2, '{}', 'active', $3) RETURNING id",
     )
     .bind(ws)
     .bind(provider)
@@ -95,7 +95,7 @@ async fn partners(
     }
 }
 
-async fn world(pool: PgPool) -> W {
+pub async fn world(pool: PgPool) -> W {
     let app = app(pool.clone());
     let (owner, ws) = signup(&app, "ada@example.com", "acme").await;
     let viewer = member_with(&app, &pool, &ws, "vi@example.com", &["integration.view"]).await;
@@ -152,14 +152,14 @@ async fn world(pool: PgPool) -> W {
     }
 }
 
-async fn suggest(w: &W) -> u64 {
+pub async fn suggest(w: &W) -> u64 {
     let mut c = w.pool.acquire().await.unwrap();
     scan::suggest_customers(&mut c, Uuid::parse_str(&w.ws).unwrap())
         .await
         .unwrap()
 }
 
-async fn customers(w: &W, who: &str) -> Vec<Value> {
+pub async fn customers(w: &W, who: &str) -> Vec<Value> {
     let (s, body) = send(
         &w.app,
         Method::GET,

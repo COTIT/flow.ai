@@ -132,6 +132,8 @@ mod wf08_dispatch;
 mod wf08_schema;
 #[path = "api/wf09_schema.rs"]
 mod wf09_schema;
+#[path = "api/wf11_customer_view.rs"]
+mod wf11_customer_view;
 #[path = "api/wf11_parties.rs"]
 mod wf11_parties;
 #[path = "api/wf11_schema.rs"]

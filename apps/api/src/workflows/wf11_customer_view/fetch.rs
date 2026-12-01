@@ -25,9 +25,6 @@ use crate::{
     },
 };
 
-/// The documents a customer view shows (contracts §16.11 `CustomerView.totals[].kind`).
-pub const DOC_KINDS: [&str; 3] = ["sales_order", "delivery", "invoice"];
-
 /// Records read plus the read's tally.
 #[derive(Debug, Default)]
 pub struct Fetched {

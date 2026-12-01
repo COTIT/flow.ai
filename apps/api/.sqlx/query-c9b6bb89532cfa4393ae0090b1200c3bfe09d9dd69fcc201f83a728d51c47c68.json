@@ -1,0 +1,126 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT s.entity_id, r.kind AS \"kind!\", r.id AS record_id, r.ext_id,\n                  coalesce(r.raw->>'name', r.ext_id) AS \"label!\", r.doc_date, r.state,\n                  r.currency_ref, r.amount::text AS amount, NULL::text AS link\n           FROM group_run_sources s\n           JOIN ext_records r ON r.workspace_id = s.workspace_id AND r.read_run_id = s.read_run_id\n           WHERE s.workspace_id = $1 AND s.group_run_id = $2\n             AND r.kind IN ('sales_order', 'delivery', 'invoice')\n             AND r.doc_date BETWEEN $4 AND $5\n             AND EXISTS (SELECT 1 FROM group_party_links l WHERE l.workspace_id = $1\n                         AND l.party_id = $3 AND l.entity_id = s.entity_id\n                         AND l.status = 'confirmed' AND l.ext_id = r.parent_ext_id)\n           ORDER BY r.doc_date DESC NULLS LAST, r.kind, r.ext_id\n           LIMIT $6",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "entity_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "group_run_sources",
+            "name": "entity_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "kind!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ext_records",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "record_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "ext_records",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "ext_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ext_records",
+            "name": "ext_id"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "label!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "doc_date",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "ext_records",
+            "name": "doc_date"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "state",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ext_records",
+            "name": "state"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "currency_ref",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ext_records",
+            "name": "currency_ref"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "amount",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 9,
+        "name": "link",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Date",
+        "Date",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      null,
+      true,
+      true,
+      true,
+      null,
+      null
+    ]
+  },
+  "hash": "c9b6bb89532cfa4393ae0090b1200c3bfe09d9dd69fcc201f83a728d51c47c68"
+}

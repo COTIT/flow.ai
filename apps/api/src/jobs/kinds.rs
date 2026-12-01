@@ -105,6 +105,8 @@ pub const WF08_EXECUTE: &str = "wf08_execute";
 pub const WF08_RECONCILE: &str = "wf08_reconcile";
 /// Y2 party scan (contracts §16.12): system fan-out daily 02:00 UTC, workspace job per group.
 pub const GROUP_PARTY_SCAN: &str = "group_party_scan";
+/// WF-11: one customer-view group run; dedupe on the group run id, no concurrency key (voice).
+pub const WF11_RUN: &str = "wf11_run";
 
 /// Every kind this build can run; the claim never takes another.
 pub const KINDS: &[&str] = &[
@@ -146,6 +148,7 @@ pub const KINDS: &[&str] = &[
     WF08_EXECUTE,
     WF08_RECONCILE,
     GROUP_PARTY_SCAN,
+    WF11_RUN,
 ];
 
 /// One sweep chunk outside the rail (tests, load tests): see `stock::repo::seed_chunk`.
@@ -336,6 +339,7 @@ pub async fn dispatch(ctx: &Ctx, job: Claimed) -> Result<Step, AppError> {
         WF07_RECONCILE => {
             return crate::workflows::wf07_custom::execute::run_reconcile(ctx, &job).await;
         }
+        WF11_RUN => return crate::workflows::wf11_customer_view::run::execute(ctx, &job).await,
         GROUP_PARTY_SCAN => {
             return crate::workflows::wf11_customer_view::party_scan(ctx, &job).await;
         }

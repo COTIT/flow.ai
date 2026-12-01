@@ -1,8 +1,12 @@
 //! WF-11 customer view across every ERP (contracts §16, plan §4.3): the nightly party scan
 //! (customer masters → Y2 suggestions) and per-party document runs. Read-only on every ERP.
 
+pub mod dto;
 pub mod fetch;
+pub mod handlers;
 pub mod read;
+pub mod repo;
+pub mod run;
 pub mod sources;
 #[cfg(test)]
 mod tests;
@@ -79,7 +83,7 @@ pub async fn read_partners(
     db: &PgPool,
     ws: Uuid,
     conn: Uuid,
-    erp: Result<&sources::Erp, &crate::integrations::capability::ProviderError>,
+    erp: Result<&sources::Source, &crate::integrations::capability::ProviderError>,
 ) -> Result<(), AppError> {
     let run = snapshot::start_run(db, ws, conn, WORKFLOW_KEY).await?;
     let got = match erp {
