@@ -33,6 +33,8 @@ pub enum Source {
     Zoho(zoho::Client, i64),
     ErpNext(erpnext::Client),
     Office(PgPool),
+    /// The fake provider (debug builds, e2e stack): fixed rows per provider (`fake_rows`).
+    Fake(String),
 }
 
 fn unsupported() -> ProviderError {
@@ -56,7 +58,10 @@ pub async fn client(
         return Ok(Ok(Source::Office(ctx.db.clone())));
     }
     if matches!(cc.mode, Mode::Fake(_)) {
-        return Ok(Err(unsupported()));
+        return Ok(match row.provider.as_str() {
+            "odoo" | "erpnext" => Ok(Source::Fake(row.provider.clone())),
+            _ => Err(unsupported()),
+        });
     }
     Ok(match row.provider.as_str() {
         "zoho_inventory" => {
@@ -113,6 +118,7 @@ pub async fn partners(
             Some(n) => fetch::zoho_partners(c, n).await,
             None => Err(zoho::budget::exhausted()),
         },
+        Source::Fake(p) => Ok(super::fake_rows::partners(p)),
         Source::Office(pool) => {
             let mut c = pool.acquire().await?;
             match port::customers(&mut c, ws).await {
@@ -169,6 +175,7 @@ pub async fn documents(
             Some(n) => fetch::zoho_docs(c, customers, window, n).await,
             None => Err(zoho::budget::exhausted()),
         },
+        Source::Fake(p) => Ok(super::fake_rows::docs(p, customers, window)),
         Source::Office(pool) => {
             let ids: Vec<Uuid> = customers.iter().filter_map(|s| s.parse().ok()).collect();
             let mut c = pool.acquire().await?;

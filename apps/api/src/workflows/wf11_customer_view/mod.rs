@@ -2,6 +2,7 @@
 //! (customer masters → Y2 suggestions) and per-party document runs. Read-only on every ERP.
 
 pub mod dto;
+pub mod fake_rows;
 pub mod fetch;
 pub mod handlers;
 pub mod read;
