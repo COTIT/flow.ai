@@ -51,7 +51,9 @@ export type MatchDetailView = MatchSummaryView & {
 export type ReviewCaseView = {
   id: string
   workflow_key: string
-  pair_id: string
+  pair_id: string | null
+  group_run_id: string | null
+  entity_id: string | null
   subject_ref: string
   reason: string
   status: string

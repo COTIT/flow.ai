@@ -103,6 +103,8 @@ pub const WF07_RECONCILE: &str = "wf07_reconcile";
 pub const WF08_EXECUTE: &str = "wf08_execute";
 /// WF-08: settle an unanswered Odoo call by reading, then finish; dedupe `wf08_reconcile:<exec>`.
 pub const WF08_RECONCILE: &str = "wf08_reconcile";
+/// WF-09: one intercompany group run (`wf09_ic_recon::run`); dedupe on the group run id.
+pub const WF09_RUN: &str = "wf09_run";
 /// Y2 party scan (contracts §16.12): system fan-out daily 02:00 UTC, workspace job per group.
 pub const GROUP_PARTY_SCAN: &str = "group_party_scan";
 /// WF-11: one customer-view group run; dedupe on the group run id, no concurrency key (voice).
@@ -147,6 +149,7 @@ pub const KINDS: &[&str] = &[
     WF07_RECONCILE,
     WF08_EXECUTE,
     WF08_RECONCILE,
+    WF09_RUN,
     GROUP_PARTY_SCAN,
     WF11_RUN,
 ];
@@ -346,6 +349,7 @@ pub async fn dispatch(ctx: &Ctx, job: Claimed) -> Result<Step, AppError> {
         WF08_EXECUTE | WF08_RECONCILE => {
             return crate::workflows::wf08_dispatch::execute::run(ctx, &job).await;
         }
+        WF09_RUN => return crate::workflows::wf09_ic_recon::run(ctx, &job).await,
         // The claim only takes `KINDS`, so this means a kind was listed without an arm.
         other => {
             return Err(AppError::Internal(format!(

@@ -1,0 +1,50 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT l.currency_ref,\n                  coalesce(sum(l.amount) FILTER (WHERE l.side = 'a'), 0)::text AS \"side_a!\",\n                  coalesce(sum(l.amount) FILTER (WHERE l.side = 'b'), 0)::text AS \"side_b!\",\n                  coalesce(sum(l.amount), 0)::text AS \"difference!\"\n           FROM ic_recon_lines l\n           JOIN ic_recon_runs r ON r.workspace_id = l.workspace_id AND r.id = l.run_id\n           WHERE l.workspace_id = $1 AND l.run_id = $2 AND l.doc_date <= r.period_end\n           GROUP BY l.currency_ref ORDER BY l.currency_ref",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "currency_ref",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ic_recon_lines",
+            "name": "currency_ref"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "side_a!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "side_b!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "difference!",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "2f13761f30854e2d58ce3d2dc34e7f8a308d13c901533dc3ac7fcd3bc3556228"
+}

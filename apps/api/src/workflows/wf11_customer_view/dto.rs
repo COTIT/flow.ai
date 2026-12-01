@@ -74,7 +74,7 @@ impl Validate for RunInput {
 }
 
 #[derive(Serialize, ToSchema)]
-#[schema(as = CustomerViewRunCreated)]
+#[schema(as = CustomerViewRunCreated, description = "The customer-view run answering this question.")]
 pub struct RunCreated {
     pub group_run_id: Uuid,
 }

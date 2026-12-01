@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO ic_recon_runs (workspace_id, group_run_id, entity_id, counterparty_entity_id,\n             period_end) VALUES ($1, $2, $3, $4, $5)\n         ON CONFLICT (group_run_id) DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Date"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ef21f9d08a3efd5cc8545c422c0ab734dcebebb8b6655cf3658234b1b87c3607"
+}
