@@ -324,7 +324,7 @@
       "noConnectionsText": "Ongeza muunganisho wa Odoo na wa NetSuite kuanza.",
       "pairs": "Mitiririko",
       "addPair": "Unganisha Odoo na NetSuite",
-      "source": "Muunganisho wa chanzo (Odoo au Zoho)",
+      "source": "Muunganisho wa chanzo (Odoo, Zoho au Sayla Office)",
       "target": "Muunganisho wa NetSuite",
       "noPairs": "Bado hakuna mitiririko",
       "noPairsText": "Unganisha muunganisho wa Odoo na muunganisho wa NetSuite.",
@@ -349,7 +349,8 @@
         "wf05_report": "Ripoti za Odoo na NetSuite",
         "wf02_match": "Ulinganisho wa oda",
         "wf04_stock": "Ukaguzi wa stoku (Odoo dhidi ya NetSuite)",
-        "wf08_dispatch": "Kusafirisha oda"
+        "wf08_dispatch": "Kusafirisha oda",
+        "wf06_replenish": "Kujaza stoku"
       },
       "soTemplate": "Kitambulisho cha nje cha oda ya mauzo ya NetSuite",
       "soTemplateMissing": "Weka jinsi oda za mauzo za NetSuite zinavyotaja oda ya Odoo, ukitumia '{source_id}' kwa namba ya oda ya Odoo. Bila hii, ripoti za uwasilishaji haziwezi kufanya kazi.",
@@ -376,7 +377,9 @@
       "clientSecret": "Client secret",
       "refreshToken": "Refresh token",
       "zohoSecret": "Client secret na refresh token",
-      "singleSystem": "Zoho Inventory ina oda, mapokezi na ankara, kwa hiyo mtiririko huu hauhitaji mfumo wa pili."
+      "singleSystem": "Zoho Inventory ina oda, mapokezi na ankara, kwa hiyo mtiririko huu hauhitaji mfumo wa pili.",
+      "officeReports": "Ripoti ya Sayla Office iliyosafirishwa bila ankara",
+      "officeAlone": "Sayla Office inasoma rekodi zake yenyewe, kwa hiyo mtiririko huu hauhitaji mfumo wa pili."
     },
     "mappings": {
       "title": "Ulinganisho",

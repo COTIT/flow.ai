@@ -417,7 +417,7 @@ test("a Zoho matching workflow names one connection and sends no target", async 
   await page.getByRole("button", { name: "Connect Odoo to NetSuite" }).click()
   const dialog = page.getByRole("dialog")
   await dialog
-    .getByLabel("Source connection (Odoo or Zoho)")
+    .getByLabel("Source connection (Odoo, Zoho or Sayla Office)")
     .selectOption({ label: "Zoho test" })
   await expect(dialog.getByLabel("NetSuite connection")).toHaveCount(0)
   await expect(
@@ -434,5 +434,44 @@ test("a Zoho matching workflow names one connection and sends no target", async 
   expect(
     api.callsTo("POST", "/workspace/:ws/integrations/pairs")[0]!.body
   ).toEqual({ workflow_key: "wf02_match", source_connection_id: "c2" })
+  await expectFits(page)
+})
+
+test("a Sayla Office-only workflow names one connection and sends no target", async ({
+  page,
+  api,
+}) => {
+  integrationsApi(api)
+    .on("GET", "/workspace/:ws/integrations/connections", () => ({
+      data: [c1, c3, c9],
+      meta: { ...meta1, from: 1, to: 3, total: 3 },
+    }))
+    .on("POST", "/workspace/:ws/integrations/pairs", () => ({
+      status: 201,
+      body: { data: { pair_id: "p9" } },
+    }))
+  await page.goto("/settings/integrations")
+  await page.getByRole("button", { name: "Connect Odoo to NetSuite" }).click()
+  const dialog = page.getByRole("dialog")
+  await dialog
+    .getByLabel(/Source connection/)
+    .selectOption({ label: "Sayla Office" })
+  await expect(dialog.getByLabel("NetSuite connection")).toHaveCount(0)
+  await expect(
+    dialog.getByText(/Sayla Office reads its own records/)
+  ).toBeVisible()
+  await expect(dialog.getByLabel("Workflow").locator("option")).toHaveText([
+    "Sayla Office shipped-not-invoiced report",
+    "Replenishment",
+  ])
+  await dialog.getByLabel("Workflow").selectOption({ label: "Replenishment" })
+  await dialog.getByRole("button", { name: "Save" }).click()
+  await expect
+    .poll(() => api.callsTo("POST", "/workspace/:ws/integrations/pairs").length)
+    .toBe(1)
+  expect(
+    api.callsTo("POST", "/workspace/:ws/integrations/pairs")[0]!.body
+  ).toEqual({ workflow_key: "wf06_replenish", source_connection_id: "c9" })
+  await expectNoRawValues(page, { allow: ["********"] })
   await expectFits(page)
 })

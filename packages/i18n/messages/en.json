@@ -324,7 +324,7 @@
       "noConnectionsText": "Add an Odoo and a NetSuite connection to start.",
       "pairs": "Workflows",
       "addPair": "Connect Odoo to NetSuite",
-      "source": "Source connection (Odoo or Zoho)",
+      "source": "Source connection (Odoo, Zoho or Sayla Office)",
       "target": "NetSuite connection",
       "noPairs": "No workflows yet",
       "noPairsText": "Connect an Odoo connection to a NetSuite connection.",
@@ -349,7 +349,8 @@
         "wf05_report": "Odoo vs NetSuite reports",
         "wf02_match": "PO matching",
         "wf04_stock": "Inventory check (Odoo vs NetSuite)",
-        "wf08_dispatch": "Order dispatch"
+        "wf08_dispatch": "Order dispatch",
+        "wf06_replenish": "Replenishment"
       },
       "soTemplate": "NetSuite sales order external id",
       "soTemplateMissing": "Set how NetSuite sales orders name the Odoo order, with '{source_id}' for the Odoo order number. Without it, delivery reports cannot run.",
@@ -376,7 +377,9 @@
       "clientSecret": "Client secret",
       "refreshToken": "Refresh token",
       "zohoSecret": "Client secret and refresh token",
-      "singleSystem": "Zoho Inventory holds the order, receipts and bills, so this workflow needs no second system."
+      "singleSystem": "Zoho Inventory holds the order, receipts and bills, so this workflow needs no second system.",
+      "officeReports": "Sayla Office shipped-not-invoiced report",
+      "officeAlone": "Sayla Office reads its own records, so this workflow needs no second system."
     },
     "mappings": {
       "title": "Mappings",

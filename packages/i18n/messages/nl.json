@@ -324,7 +324,7 @@
       "noConnectionsText": "Voeg een Odoo- en een NetSuite-verbinding toe om te beginnen.",
       "pairs": "Workflows",
       "addPair": "Odoo met NetSuite verbinden",
-      "source": "Bronkoppeling (Odoo of Zoho)",
+      "source": "Bronkoppeling (Odoo, Zoho of Sayla Office)",
       "target": "NetSuite-verbinding",
       "noPairs": "Nog geen workflows",
       "noPairsText": "Verbind een Odoo-verbinding met een NetSuite-verbinding.",
@@ -349,7 +349,8 @@
         "wf05_report": "Odoo- en NetSuite-rapporten",
         "wf02_match": "Inkoopafstemming",
         "wf04_stock": "Voorraadcontrole (Odoo vs NetSuite)",
-        "wf08_dispatch": "Orders verzenden"
+        "wf08_dispatch": "Orders verzenden",
+        "wf06_replenish": "Aanvullen"
       },
       "soTemplate": "Extern id van NetSuite-verkooporder",
       "soTemplateMissing": "Geef aan hoe NetSuite-verkooporders de Odoo-order noemen, met '{source_id}' voor het Odoo-ordernummer. Zonder dit kunnen leveringsrapporten niet draaien.",
@@ -376,7 +377,9 @@
       "clientSecret": "Client secret",
       "refreshToken": "Refresh token",
       "zohoSecret": "Client secret en refresh token",
-      "singleSystem": "Zoho Inventory bevat de order, ontvangsten en facturen, dus deze workflow heeft geen tweede systeem nodig."
+      "singleSystem": "Zoho Inventory bevat de order, ontvangsten en facturen, dus deze workflow heeft geen tweede systeem nodig.",
+      "officeReports": "Sayla Office-rapport verzonden niet gefactureerd",
+      "officeAlone": "Sayla Office leest zijn eigen gegevens, dus deze workflow heeft geen tweede systeem nodig."
     },
     "mappings": {
       "title": "Koppelingen",

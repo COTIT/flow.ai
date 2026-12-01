@@ -242,7 +242,12 @@ export default function IntegrationsPage() {
                     <span className="font-medium">{name}</span>
                     <span className="text-sm text-muted-foreground">
                       {single && p.workflow_key === "wf05_report"
-                        ? t("settings.zohoReports")
+                        ? t(
+                            byId.get(p.source_connection_id)?.provider ===
+                              "office"
+                              ? "settings.officeReports"
+                              : "settings.zohoReports"
+                          )
                         : t.has(`settings.workflows.${p.workflow_key}`)
                           ? t(`settings.workflows.${p.workflow_key}`)
                           : t("settings.pairs")}
@@ -757,11 +762,13 @@ const WORKFLOWS: readonly string[] = [
 ]
 // A Zoho Inventory workflow reads one system only: no target connection (contracts §12.8).
 const ZOHO_WORKFLOWS: readonly string[] = ["wf02_match", "wf05_report"]
+// Sayla Office alone: reports and replenishment on its own records (contracts §15.9, §15.10).
+const OFFICE_WORKFLOWS: readonly string[] = ["wf05_report", "wf06_replenish"]
 
 /**
  * Connect an Odoo connection to a NetSuite connection (WF-01 purchases or WF-05 reports), pick one
- * Zoho Inventory connection for a single-system workflow, or one Odoo or NetSuite connection for
- * order dispatch (no target, contracts §14).
+ * Zoho Inventory or Sayla Office connection for a single-system workflow, or one Odoo or NetSuite
+ * connection for order dispatch (no target, contracts §14).
  */
 function PairDialog({
   connections,
@@ -780,12 +787,17 @@ function PairDialog({
   const dispatch = workflow === "wf08_dispatch"
   const sources = dispatch
     ? [...of("odoo"), ...of("netsuite")]
-    : [...of("odoo"), ...of("zoho_inventory")]
+    : [...of("odoo"), ...of("zoho_inventory"), ...of("office")]
   // The chosen source, or the first allowed one when the list changed under it.
   const src = sources.find((c) => c.id === source)?.id ?? sources[0]?.id ?? ""
-  const zoho =
-    connections.find((c) => c.id === src)?.provider === "zoho_inventory"
-  const workflows = zoho ? ZOHO_WORKFLOWS : WORKFLOWS
+  const provider = connections.find((c) => c.id === src)?.provider
+  const zoho = provider === "zoho_inventory"
+  const office = provider === "office"
+  const workflows = zoho
+    ? ZOHO_WORKFLOWS
+    : office
+      ? OFFICE_WORKFLOWS
+      : WORKFLOWS
   const wf = workflows.includes(workflow) ? workflow : workflows[0]
   return (
     <Dialog
@@ -815,7 +827,7 @@ function PairDialog({
                 integrationsPairsCreate(ws, {
                   workflow_key: wf,
                   source_connection_id: src,
-                  ...(zoho || dispatch
+                  ...(zoho || office || dispatch
                     ? {}
                     : { target_connection_id: String(f.get("target")) }),
                 }),
@@ -844,7 +856,9 @@ function PairDialog({
                 <option key={w} value={w}>
                   {zoho && w === "wf05_report"
                     ? t("settings.zohoReports")
-                    : t(`settings.workflows.${w}`)}
+                    : office && w === "wf05_report"
+                      ? t("settings.officeReports")
+                      : t(`settings.workflows.${w}`)}
                 </option>
               ))}
             </select>
@@ -868,9 +882,9 @@ function PairDialog({
               ))}
             </select>
           </Field>
-          {zoho ? (
+          {zoho || office ? (
             <p className="text-sm text-muted-foreground">
-              {t("settings.singleSystem")}
+              {t(office ? "settings.officeAlone" : "settings.singleSystem")}
             </p>
           ) : dispatch ? null : (
             <Field
