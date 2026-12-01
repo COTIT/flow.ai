@@ -14,6 +14,11 @@ vi.mock("./tracing", () => ({
     return action()
   },
 }))
+// Each test re-imports after resetModules; the real saver and tool catalog cost seconds under load.
+vi.mock("@langchain/langgraph-checkpoint-postgres", () => ({
+  PostgresSaver: class {},
+}))
+vi.mock("./catalog", () => ({}))
 vi.mock("pg", () => ({
   default: {
     Pool: class {
@@ -59,10 +64,18 @@ it("leaves pool capacity for checkpoint writes while two graph locks are held", 
   const gate = new Promise<void>((resolve) => {
     finish = resolve
   })
-  const action = vi.fn(() => gate)
+  // Resolves when both locks are held: no polling deadline to miss on a busy machine.
+  let bothHeld = () => {}
+  const held = new Promise<void>((resolve) => {
+    bothHeld = resolve
+  })
+  const action = vi.fn(() => {
+    if (action.mock.calls.length === 2) bothHeld()
+    return gate
+  })
   const first = withVoiceThread("one", action)
   const second = withVoiceThread("two", action)
-  await vi.waitFor(() => expect(action).toHaveBeenCalledTimes(2))
+  await held
   await expect(withVoiceThread("three", action)).rejects.toMatchObject({
     status: 429,
   })
