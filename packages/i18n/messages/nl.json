@@ -1274,5 +1274,102 @@
         "body": "Sayla zoekt elke nacht naar dezelfde klant in je ERP's. Voeg eerst je groepsentiteiten toe als je dat nog niet deed."
       }
     }
+  },
+  "groupClose": {
+    "title": "Groepsafsluiting",
+    "intro": "Is het maandpakket klaar? Sayla leest het grootboek van elke entiteit tot het einde van de periode, telt elke rekening op en zet die op uw groepsrekeningschema. Sayla verandert nooit iets in een ERP.",
+    "label": "Managementpakket; geen gecontroleerde consolidatie. Bedragen blijven in de valuta van elke entiteit en worden nooit omgerekend.",
+    "packTitle": "Groepspakket · {date}",
+    "resultLabel": "Groepspakket",
+    "entitiesLabel": "Entiteiten",
+    "running": "Het grootboek van elke entiteit wordt gelezen. Deze pagina werkt zichzelf bij.",
+    "ready": "Het pakket is klaar: elke entiteit is binnen, in balans en gekoppeld.",
+    "stale": "Een grootboek is veranderd nadat dit pakket is gelezen. Stel het opnieuw op.",
+    "notReady": "Nog niet klaar: {n} entiteiten vragen aandacht.",
+    "openCases": "Voor deze periode staan nog {n} intercompany-verschillen open.",
+    "openCasesLink": "Intercompany openen",
+    "unmapped": "Nog niet gekoppeld",
+    "wording": "Gecontroleerd tegen de gedocumenteerde ERP-API's.",
+    "form": {
+      "periodEnd": "Einde periode",
+      "prepare": "Pakket opstellen",
+      "preparing": "Bezig met starten…"
+    },
+    "status": {
+      "collecting": "Niet klaar",
+      "ready": "Klaar",
+      "stale": "Verouderd",
+      "unknown": "Onbekend"
+    },
+    "entity": {
+      "fetched": "Binnen",
+      "missing": "Ontbreekt",
+      "unbalanced": "Niet in balans",
+      "unmapped": "Rekeningen te koppelen",
+      "unknown": "Onbekend"
+    },
+    "totals": {
+      "title": "Proefbalans van de groep",
+      "account": "Groepsrekening",
+      "currency": "Valuta",
+      "debit": "Debet",
+      "credit": "Credit",
+      "csv": "CSV downloaden",
+      "hint": "Per groepsrekening en valuta. Een entiteit die niet in balans is, staat hierboven en telt hier niet mee."
+    },
+    "eliminations": {
+      "title": "Te elimineren intercompany",
+      "none": "Geen overeenkomende intercompany-saldi voor deze periode. Voer eerst een intercompany-controle uit.",
+      "hint": "Een lijst uit de intercompany-controle (alleen overeenkomende saldi). Sayla boekt niets."
+    },
+    "map": {
+      "intro": "Deze rekeningen hebben een saldo maar nog geen groepsrekening:",
+      "choose": "Kies een groepsrekening",
+      "noChart": "Voeg eerst hieronder uw groepsrekeningschema toe.",
+      "save": "Koppeling opslaan",
+      "saved": "Opgeslagen. Stel het pakket opnieuw op om dit te gebruiken."
+    },
+    "chart": {
+      "title": "Groepsrekeningschema ({n} rekeningen)",
+      "intro": "De rekeningen waarop de groep rapporteert. De rekeningen van elke entiteit vallen onder een van deze.",
+      "code": "Code",
+      "name": "Naam",
+      "class": "Soort",
+      "remove": "Verwijderen",
+      "add": "Rekening toevoegen",
+      "save": "Schema opslaan",
+      "saved": "Opgeslagen."
+    },
+    "class": {
+      "asset": "Activa",
+      "liability": "Schulden",
+      "equity": "Eigen vermogen",
+      "income": "Opbrengsten",
+      "expense": "Kosten",
+      "unknown": "Overig"
+    },
+    "age": {
+      "asOf": "gegevens van {when}",
+      "reading": "bezig met lezen…",
+      "reason": {
+        "entity_paused": "Entiteit gepauzeerd",
+        "connection_inactive": "Koppeling uit",
+        "not_supported": "Geen grootboek in dit ERP",
+        "row_ceiling": "Te veel regels, niet volledig gelezen",
+        "page_limit": "Leeslimiet bereikt, niet volledig gelezen",
+        "read_failed": "Kon niet lezen",
+        "unknown": "Ontbreekt"
+      }
+    },
+    "empty": {
+      "title": "Voeg eerst uw groepsentiteiten toe",
+      "body": "Vertel Sayla welk ERP-bedrijf welke juridische entiteit van de groep is.",
+      "action": "Groepsentiteiten instellen"
+    },
+    "error": {
+      "notFound": "Dit is niet gevonden.",
+      "forbidden": "U hebt hier geen toegang toe.",
+      "unknown": "Er ging iets mis. Probeer het opnieuw."
+    }
   }
 }

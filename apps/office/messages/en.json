@@ -90,6 +90,7 @@
     "crossReports": "Odoo vs NetSuite",
     "dispatch": "Order dispatch",
     "intercompany": "Intercompany",
+    "groupClose": "Group close",
     "groupCustomers": "Group customers",
     "integrations": "Integrations",
     "salesReturns": "Returns",

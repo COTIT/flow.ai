@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Wave 2 V2b, WF-12 group close pack (migration `20261204020000_wf12_close_pack`, contracts §16, `docs/api/close-pack.md`):
+  - Y5 group chart `GET/POST /group/accounts` and per-entity `GET/POST /group/entities/{entity}/account-map` (full replace; 409 `entity_in_use` for a mapped or packed account);
+  - `POST/GET /workflows/close-packs` (+ `/{close_pack}/csv`) and job `wf12_run`: one read run per active entity (Odoo `account.move.line`, ERPNext `GL Entry`, NetSuite SuiteQL with UNVERIFIED columns, Office trial-balance port; Zoho `not_supported`); closing balances, balance check, mapping check, group totals per account and currency, staleness and eliminations from WF-09 matched lines all in SQL; no FX, no cases, no ERP writes. Tested against doc-copied fakes only; gates W2-L1..L3 open.
+
 - Wave 2 V1b, WF-11 customer view across every ERP (migration `20261203020000_wf11_customer_view`, contracts §16, `docs/api/customer-view.md`):
   - Y2 group parties `GET/POST /group/parties`, `POST /group/parties/{party}/links`, `POST …/links/{link}/decide` (`Idempotency-Key`; 409 `party_link_taken`, `party_link_already_decided`), `POST /group/parties/scan`; one confirmed party per ERP record;
   - suggestions only from SQL equality on normalised keys (tax id, then e-mail domain + name), never confirmed automatically; job `group_party_scan` daily 02:00 UTC reads customer masters (Odoo, NetSuite, Zoho within the call budget, ERPNext, Office relations) into `partner` records;

@@ -1686,5 +1686,34 @@
   },
   "workflows_customer_view_runs_list": {
     "officeOnlyBecause": "Customer view history is listed on the Office screen; the assistant starts one view and reads one run at a time."
+  },
+  "workflows_close_packs_create": {
+    "ask": {
+      "en": ["is the October group pack ready"],
+      "nl": ["is het groepspakket van oktober klaar"],
+      "sw": ["je kifurushi cha kundi cha Oktoba kiko tayari"]
+    }
+  },
+  "workflows_close_packs_get": {
+    "ask": {
+      "en": ["show the group close pack"],
+      "nl": ["toon het groepspakket"],
+      "sw": ["onyesha kifurushi cha kufunga kundi"]
+    }
+  },
+  "workflows_close_packs_csv": {
+    "officeOnlyBecause": "The pack's CSV is a file download on the Office group close screen; the assistant reads the pack itself."
+  },
+  "group_accounts_get": {
+    "officeOnlyBecause": "The group chart is read on the Office group close screen next to the form that edits it."
+  },
+  "group_accounts_update": {
+    "officeOnlyBecause": "The group chart is set up by group finance on the Office group close screen."
+  },
+  "group_account_map_get": {
+    "officeOnlyBecause": "Account mappings are read on the Office group close screen next to each unmapped account."
+  },
+  "group_account_map_update": {
+    "officeOnlyBecause": "Account mappings are chosen by a person on the Office group close screen; Sayla never guesses a mapping."
   }
 }
