@@ -530,6 +530,24 @@ function integrationView(operationId: string, data: unknown): ResultView | undef
     })
     return one([{ key: "stock_checks", counts: countsOf(data.counts), items: items.slice(0, ROWS) }])
   }
+  if (operationId === "workflows_customer_view_runs_get") {
+    // WF-11: one customer's documents in every entity; amounts as the API sent them (SQL).
+    if (!obj(data) || !obj(data.party)) return
+    const party = id(data.party.id)
+    const names = new Map((rows(data.sources) ?? []).map((s) => [text(s.entity_id), text(s.entity_label)]))
+    const items = (rows(data.timeline) ?? []).flatMap((l) => {
+      const doc = text(l.label), entity = names.get(text(l.entity_id))
+      if (!doc) return []
+      const amount = text(l.amount)
+      return [item({
+        label: entity ? `${entity} · ${doc}` : doc,
+        detail: amount ? [amount, text(l.currency_ref)].filter(Boolean).join(" ") : null,
+        at: text(l.doc_date),
+        href: party ? `/customers/group/${party}` : null,
+      })]
+    })
+    return one([{ key: "customer_view", counts: {}, items: items.slice(0, ROWS) }])
+  }
   if (operationId === "reports_cross_runs_get") {
     if (!obj(data) || !obj(data.counts)) return
     const run = id(data.id)

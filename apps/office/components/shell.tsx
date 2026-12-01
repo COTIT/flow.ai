@@ -27,6 +27,7 @@ import {
   Search,
   ShoppingBag,
   Truck,
+  ArrowLeftRight,
   UserPlus,
   Users,
   Zap,
@@ -191,6 +192,18 @@ const items: Item[] = [
     match: "/integrations/dispatch",
     label: "nav.dispatch",
     icon: Truck,
+  },
+  {
+    href: "/customers/group",
+    match: "/customers/group",
+    label: "nav.groupCustomers",
+    icon: Users,
+  },
+  {
+    href: "/integrations/intercompany",
+    match: "/integrations/intercompany",
+    label: "nav.intercompany",
+    icon: ArrowLeftRight,
   },
   {
     href: "/integrations/workflows",

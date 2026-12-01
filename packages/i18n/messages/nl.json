@@ -1098,5 +1098,181 @@
       "invoice_exists": "de order heeft al een factuur",
       "unknown": "gesloten"
     }
+  },
+  "intercompany": {
+    "title": "Intercompany-saldi",
+    "intro": "Controleer of twee entiteiten van de groep het eens zijn over wat ze elkaar verschuldigd zijn. Sayla leest beide grootboeken en vergelijkt ze; het wijzigt geen van beide ERP's.",
+    "hint": "Regels na het einde van de periode verschijnen alleen als ze aansluiten bij een regel aan de andere kant (timing). Bedragen worden per valuta vergeleken en nooit omgerekend.",
+    "history": "Recente controles",
+    "result": {
+      "matched": "Aangesloten",
+      "timing": "Timing",
+      "unmatched": "Niet aangesloten",
+      "currency_differs": "Andere valuta",
+      "unverifiable": "Niet te controleren",
+      "unknown": "Overig"
+    },
+    "setupLink": "Groepsentiteiten instellen",
+    "running": "Beide grootboeken worden gelezen. Deze pagina werkt zichzelf bij.",
+    "agree": "Beide entiteiten zijn het eens. Niets te bekijken.",
+    "differences": "{n} regels vragen aandacht. Elk heeft een controlezaak.",
+    "caseOpen": "Controlezaak open",
+    "wording": "Gecontroleerd tegen de gedocumenteerde ERP-API's.",
+    "form": {
+      "entity": "Entiteit",
+      "counterparty": "Tegenpartij",
+      "periodEnd": "Einde periode",
+      "check": "Saldi controleren",
+      "checking": "Bezig…"
+    },
+    "net": {
+      "currency": "Valuta",
+      "difference": "Verschil"
+    },
+    "status": {
+      "running": "Bezig met lezen",
+      "succeeded": "Klaar",
+      "partial": "Klaar, deels zonder gegevens",
+      "failed": "Mislukt",
+      "unknown": "Onbekend"
+    },
+    "age": {
+      "asOf": "gegevens van {when}",
+      "reading": "bezig met lezen…",
+      "reason": {
+        "entity_paused": "Entiteit gepauzeerd",
+        "connection_inactive": "Koppeling uit",
+        "not_supported": "Documenten, geen grootboek",
+        "row_ceiling": "Te veel regels, alleen eerste deel",
+        "page_limit": "Leeslimiet bereikt, alleen eerste deel",
+        "read_failed": "Kon niet lezen",
+        "unknown": "Ontbreekt"
+      }
+    },
+    "empty": {
+      "title": "Voeg eerst je groepsentiteiten toe",
+      "body": "Vertel Sayla welk ERP-bedrijf welke juridische entiteit is, en hoe elk in de boeken van de ander staat.",
+      "action": "Groepsentiteiten instellen"
+    },
+    "error": {
+      "notFound": "Niet gevonden.",
+      "forbidden": "Je hebt hier geen toegang toe.",
+      "unknown": "Er ging iets mis. Probeer het opnieuw."
+    },
+    "entities": {
+      "title": "Groepsentiteiten",
+      "pageIntro": "Elke juridische entiteit van de groep en het ERP waarin ze staat.",
+      "intro": "Voeg per juridische entiteit een regel toe. Open daarna Tegenpartijen om aan te geven hoe elke andere entiteit in de boeken staat.",
+      "connection": "ERP-koppeling",
+      "scope": "Bedrijfs- of dochter-id",
+      "name": "Juridische naam",
+      "currency": "Valuta",
+      "pause": "Pauzeren",
+      "resume": "Aanzetten",
+      "counterparties": "Tegenpartijen",
+      "remove": "Verwijderen",
+      "add": "Entiteit toevoegen",
+      "save": "Opslaan",
+      "saved": "Opgeslagen.",
+      "noConnections": "Koppel eerst een ERP",
+      "noConnectionsBody": "Groepsentiteiten staan in je ERP-koppelingen. Voeg een koppeling toe in de integratie-instellingen.",
+      "inBooks": "In de boeken van {name}",
+      "counterparty": "Andere entiteit",
+      "partner": "Relatie-id in dit ERP",
+      "receivable": "Debiteurenrekening",
+      "payable": "Crediteurenrekening",
+      "addCounterparty": "Tegenpartij toevoegen"
+    },
+    "resultLabel": "Resultaat"
+  },
+  "customerView": {
+    "title": "Groepsklant",
+    "intro": "Orders, leveringen en facturen van één klant in elk ERP van de groep. Sayla leest alleen; het verandert geen ERP.",
+    "history": "Recente overzichten",
+    "resultLabel": "Klantoverzicht",
+    "timeline": "Documenten",
+    "running": "Elk ERP wordt gelezen. Deze pagina werkt zichzelf bij.",
+    "nothing": "Geen orders, leveringen of facturen in deze periode.",
+    "needConfirmed": "Bevestig hieronder minstens één record om de documenten van deze klant te zien.",
+    "wording": "Gecontroleerd tegen de gedocumenteerde ERP-API's.",
+    "form": {
+      "from": "Van",
+      "to": "Tot",
+      "show": "Toon documenten",
+      "showing": "Bezig…"
+    },
+    "links": {
+      "title": "Records in elk ERP",
+      "none": "Nog geen records gekoppeld.",
+      "confirm": "Zelfde klant",
+      "reject": "Niet dezelfde",
+      "reason": "Waarom niet dezelfde?",
+      "rejectConfirm": "Opslaan"
+    },
+    "basis": {
+      "manual": "Met de hand gekoppeld",
+      "tax_id": "Zelfde btw-nummer",
+      "email": "Zelfde e-maildomein en naam",
+      "code": "Zelfde code",
+      "bank_hash": "Zelfde bankrekening",
+      "unknown": "Anders"
+    },
+    "linkStatus": {
+      "suggested": "Te bevestigen",
+      "confirmed": "Bevestigd",
+      "rejected": "Niet dezelfde",
+      "unknown": "Anders"
+    },
+    "kind": {
+      "sales_order": "Order",
+      "delivery": "Levering",
+      "invoice": "Factuur",
+      "unknown": "Document"
+    },
+    "totals": {
+      "entity": "Entiteit",
+      "kind": "Document",
+      "count": "Aantal",
+      "amount": "Totaal"
+    },
+    "status": {
+      "running": "Bezig met lezen",
+      "succeeded": "Klaar",
+      "partial": "Klaar, deels zonder gegevens",
+      "failed": "Mislukt",
+      "unknown": "Onbekend"
+    },
+    "age": {
+      "asOf": "gegevens van {when}",
+      "reading": "lezen…",
+      "reason": {
+        "entity_paused": "Entiteit gepauzeerd",
+        "connection_inactive": "Koppeling uit",
+        "not_supported": "Niet beschikbaar",
+        "row_ceiling": "Te veel regels, alleen het eerste deel",
+        "page_limit": "Leeslimiet bereikt, alleen het eerste deel",
+        "read_failed": "Kon niet lezen",
+        "unknown": "Ontbreekt"
+      }
+    },
+    "error": {
+      "notFound": "Niet gevonden.",
+      "forbidden": "Je hebt hier geen toegang toe.",
+      "unknown": "Er ging iets mis. Probeer opnieuw."
+    },
+    "list": {
+      "title": "Groepsklanten",
+      "intro": "Eén klant, met zijn records in elk ERP van de groep. Sayla stelt records voor met hetzelfde btw-nummer of e-maildomein en naam; een mens bevestigt.",
+      "search": "Zoek een klant",
+      "scan": "Zoek nu overeenkomsten",
+      "scanning": "Bezig…",
+      "scanQueued": "Sayla leest de klantenlijsten. Nieuwe voorstellen verschijnen hier binnen een paar minuten.",
+      "entities": "in {n} entiteiten",
+      "toConfirm": "{n} te bevestigen",
+      "empty": {
+        "title": "Nog geen groepsklanten",
+        "body": "Sayla zoekt elke nacht naar dezelfde klant in je ERP's. Voeg eerst je groepsentiteiten toe als je dat nog niet deed."
+      }
+    }
   }
 }

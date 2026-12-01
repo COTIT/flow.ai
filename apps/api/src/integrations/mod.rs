@@ -9,12 +9,15 @@ use crate::outbound::Outbound;
 pub mod capability;
 pub mod connections;
 pub mod cursors;
+pub mod entities;
 pub mod fetch;
+pub mod group_runs;
 pub mod links;
 #[cfg(test)]
 mod live;
 pub mod mappings;
 pub mod pairs;
+pub mod parties;
 pub mod probe;
 pub mod providers;
 pub mod snapshot;
@@ -57,4 +60,6 @@ pub fn routes() -> utoipa_axum::router::OpenApiRouter<crate::AppState> {
     connections::routes::private()
         .merge(pairs::routes::private())
         .merge(mappings::routes::private())
+        .merge(entities::routes::private())
+        .merge(parties::routes::private())
 }

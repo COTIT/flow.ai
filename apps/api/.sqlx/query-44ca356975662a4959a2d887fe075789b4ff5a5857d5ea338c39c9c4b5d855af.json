@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO group_entity_counterparties (workspace_id, entity_id, counterparty_entity_id,\n             partner_ext_id, receivable_account_ref, payable_account_ref, created_by, updated_by)\n         SELECT $1, $2, k.c, k.p, k.r, k.y, $7, $7\n         FROM unnest($3::uuid[], $4::text[], $5::text[], $6::text[]) AS k(c, p, r, y)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "UuidArray",
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "44ca356975662a4959a2d887fe075789b4ff5a5857d5ea338c39c9c4b5d855af"
+}

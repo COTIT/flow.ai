@@ -1,0 +1,137 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT l.side, l.record_id, x.ext_id,\n                  coalesce(x.raw->>'label', x.raw->>'move_name', x.parent_ext_id) AS label,\n                  l.doc_date, l.currency_ref, l.amount::text AS \"amount!\", l.ref AS \"ref\", l.result, l.match_no,\n                  (SELECT rc.id FROM review_cases rc\n                   WHERE rc.workspace_id = l.workspace_id AND rc.workflow_key = 'wf09_ic_recon'\n                     AND rc.subject_ref = 'ic:' || CASE l.side WHEN 'a' THEN $3::uuid ELSE $4::uuid END\n                         || ':' || CASE l.side WHEN 'a' THEN $4::uuid ELSE $3::uuid END || ':' || x.ext_id\n                   ORDER BY rc.created_at DESC LIMIT 1) AS case_id\n           FROM ic_recon_lines l\n           JOIN ext_records x ON x.workspace_id = l.workspace_id AND x.id = l.record_id\n           WHERE l.workspace_id = $1 AND l.run_id = $2 AND ($5::text IS NULL OR l.result = $5)\n           ORDER BY CASE WHEN l.result IN ('matched', 'timing') THEN 1 ELSE 0 END, l.match_no,\n                    l.doc_date, l.side, x.ext_id\n           LIMIT 1000",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "side",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ic_recon_lines",
+            "name": "side"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "record_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "ic_recon_lines",
+            "name": "record_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "ext_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ext_records",
+            "name": "ext_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "label",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "doc_date",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "ic_recon_lines",
+            "name": "doc_date"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "currency_ref",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ic_recon_lines",
+            "name": "currency_ref"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "amount!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "ref",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ic_recon_lines",
+            "name": "ref"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "result",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ic_recon_lines",
+            "name": "result"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "match_no",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "ic_recon_lines",
+            "name": "match_no"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "case_id",
+        "type_info": "Uuid",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      null,
+      true,
+      false,
+      null,
+      true,
+      false,
+      true,
+      null
+    ]
+  },
+  "hash": "937407c54e4e08bf40624ef20cabae023f153ea9cd95fc7b3122b89c5415e3f8"
+}

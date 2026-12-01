@@ -59,6 +59,10 @@ export function buildCatalog(spec, policies) {
     "workflows_definitions_validate",
     // WF-08 (contracts §14.6): reads the order and stock and stores a plan; nothing changes in the ERP.
     "workflows_dispatch_check",
+    // WF-09 (contracts §16.14): reads both entities' ledgers and stores a Sayla run; no ERP write.
+    "workflows_ic_recon_runs_create",
+    // WF-11 (contracts §16.14): reads one customer's documents in every entity, stores a Sayla run.
+    "workflows_customer_view_runs_create",
   ])
   const security = (requirements) =>
     (requirements ?? [])

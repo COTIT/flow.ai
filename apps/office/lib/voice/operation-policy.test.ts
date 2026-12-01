@@ -635,14 +635,14 @@ describe("reviewed operation coverage", () => {
       )
     )
     expect(operationManifest.map((op) => op.id).sort()).toEqual(ids.sort())
-    expect(operationManifest).toHaveLength(797)
-    expect(tools).toHaveLength(476)
+    expect(operationManifest).toHaveLength(812)
+    expect(tools).toHaveLength(483)
     expect(
       operationManifest.filter((op) => op.disposition === "secure_ui")
     ).toHaveLength(15)
     expect(
       operationManifest.filter((op) => op.disposition === "internal")
-    ).toHaveLength(251)
+    ).toHaveLength(259)
     expect(new Set(operationManifest.map((op) => op.id)).size).toBe(ids.length)
     expect(
       operationManifest.every((op) => op.authorization.authority.length > 0)
@@ -765,12 +765,18 @@ describe("reviewed operation coverage", () => {
       "workflows_dispatch_check",
       "workflows_dispatch_get",
       "workflows_dispatch_submit",
+      // WF-09 (contracts §16.14): reads both entities' ledgers, stores a Sayla run.
+      "workflows_ic_recon_runs_create",
+      "workflows_ic_recon_runs_get",
+      // WF-11 (contracts §16.14): reads one customer's documents in every entity, stores a Sayla run.
+      "workflows_customer_view_runs_create",
+      "workflows_customer_view_runs_get",
     ])
     const rest = erp().filter(
       (op) => !(op.id in erpReads) && !flowVoice.has(op.id)
     )
-    expect(erp()).toHaveLength(223)
-    expect(rest).toHaveLength(173)
+    expect(erp()).toHaveLength(229)
+    expect(rest).toHaveLength(175)
     for (const op of rest) {
       expect(op.disposition, op.id).toBe("internal")
       expect(

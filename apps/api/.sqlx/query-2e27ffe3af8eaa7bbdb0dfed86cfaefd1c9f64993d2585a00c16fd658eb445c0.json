@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO group_run_sources (workspace_id, group_run_id, entity_id, status, reason)\n         VALUES ($1, $2, $3, CASE WHEN $4::text IS NULL THEN 'running' ELSE 'skipped' END, $4)\n         ON CONFLICT (group_run_id, entity_id) DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "2e27ffe3af8eaa7bbdb0dfed86cfaefd1c9f64993d2585a00c16fd658eb445c0"
+}

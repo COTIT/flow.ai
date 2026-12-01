@@ -1,0 +1,42 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT ext_id, status FROM group_party_links\n         WHERE workspace_id = $1 AND party_id = $2 AND id = $3 FOR UPDATE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "ext_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "group_party_links",
+            "name": "ext_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "group_party_links",
+            "name": "status"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "206f303d9e3822f650b2bbf2f6e7e5f5b0dec5ff70bfd8d358d91ba0856bcc91"
+}

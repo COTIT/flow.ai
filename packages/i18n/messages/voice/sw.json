@@ -569,6 +569,7 @@
         "matches": "Oda za ununuzi zilizokaguliwa",
         "incidents": "Matatizo ya usawazishaji",
         "stock_checks": "Ukaguzi wa stoo Odoo na NetSuite",
+        "customer_view": "Tulichopeleka na kutoza",
         "cross_report": "Ripoti ya Odoo na NetSuite"
       },
       "counts": {

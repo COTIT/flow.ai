@@ -1,0 +1,34 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH h AS (SELECT encode(sha256(convert_to($2 || $4::jsonb::text, 'UTF8')), 'hex') AS hash),\n                ins AS (INSERT INTO group_runs (workspace_id, workflow_key, as_of, params, params_hash,\n                            requested_by)\n                        SELECT $1, $2, $3, $4, h.hash, $5 FROM h\n                        ON CONFLICT (workspace_id, workflow_key, params_hash) WHERE status = 'running'\n                        DO NOTHING RETURNING id)\n           SELECT id AS \"id!\", true AS \"new!\" FROM ins\n           UNION ALL\n           SELECT g.id, false FROM group_runs g, h\n           WHERE g.workspace_id = $1 AND g.workflow_key = $2 AND g.params_hash = h.hash\n             AND g.status = 'running' AND NOT EXISTS (SELECT 1 FROM ins)\n           LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Uuid",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "new!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Date",
+        "Jsonb",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "91e20a6688276a37ff1bef8fa5dc04fa67254e4265e61b1b3ee78a9aed9a78af"
+}

@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE group_run_sources s SET status = $5, reason = $6, read_run_id = $4,\n             fetched_at = (SELECT coalesce(r.finished_at, now()) FROM ext_read_runs r\n                           WHERE r.workspace_id = $1 AND r.id = $4)\n         WHERE s.workspace_id = $1 AND s.group_run_id = $2 AND s.entity_id = $3\n           AND s.status = 'running'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "47689256f26e585991603b680ca7214a839b3c79f6fa05acb86327c0f0748f83"
+}

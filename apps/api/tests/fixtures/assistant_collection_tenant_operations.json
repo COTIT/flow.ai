@@ -124,6 +124,10 @@
     "workflows_definitions_create",
     "workflows_definitions_validate",
     "workflows_runs_list",
-    "workflows_dispatch_check"
+    "workflows_dispatch_check",
+    "group_entities_list",
+    "workflows_ic_recon_runs_create",
+    "group_parties_search",
+    "workflows_customer_view_runs_create"
   ]
 }

@@ -1,0 +1,75 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT 'sales_order' AS \"kind!\", o.id AS \"id!\", o.relation_id AS \"relation_id!\",\n                  o.number AS \"label!\", (o.created_at AT TIME ZONE 'UTC')::date AS \"doc_date!\",\n                  o.status AS \"state!\", upper(c.asset_type) AS \"currency_code!\",\n                  round(o.total::numeric / power(10::numeric, c.decimals), c.decimals) AS \"amount!\"\n           FROM orders o JOIN currencies c ON c.workspace_id = o.workspace_id AND c.id = o.currency_id\n           WHERE o.workspace_id = $1 AND o.relation_id = ANY($2) AND o.status <> 'draft'\n             AND (o.created_at AT TIME ZONE 'UTC')::date BETWEEN $3 AND $4\n           UNION ALL\n           SELECT 'delivery', r.shipment_id, r.relation_id, o.number, r.accounting_date, 'posted',\n                  upper(c.asset_type),\n                  round(r.net::numeric / power(10::numeric, c.decimals), c.decimals)\n           FROM sales_recognitions r\n           JOIN orders o ON o.workspace_id = r.workspace_id AND o.id = r.order_id\n           JOIN currencies c ON c.workspace_id = r.workspace_id AND c.id = r.currency_id\n           WHERE r.workspace_id = $1 AND r.source_kind = 'shipment' AND r.shipment_id IS NOT NULL\n             AND r.relation_id = ANY($2) AND r.accounting_date BETWEEN $3 AND $4\n           UNION ALL\n           SELECT 'invoice', i.id, i.relation_id, coalesce(i.reference, i.id::text),\n                  (coalesce(i.send_date, i.created_at) AT TIME ZONE 'UTC')::date, i.status,\n                  upper(c.asset_type),\n                  round(i.total::numeric / power(10::numeric, c.decimals), c.decimals)\n           FROM invoices i JOIN currencies c ON c.workspace_id = i.workspace_id AND c.id = i.currency_id\n           WHERE i.workspace_id = $1 AND i.relation_id = ANY($2) AND i.deleted_at IS NULL\n             AND i.status NOT IN ('draft', 'cancelled')\n             AND (coalesce(i.send_date, i.created_at) AT TIME ZONE 'UTC')::date BETWEEN $3 AND $4\n           ORDER BY 5, 2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "kind!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "id!",
+        "type_info": "Uuid",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "relation_id!",
+        "type_info": "Uuid",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "label!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "doc_date!",
+        "type_info": "Date",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "state!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "currency_code!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "amount!",
+        "type_info": "Numeric",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "UuidArray",
+        "Date",
+        "Date"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "92bef3b963491a0de98054e6bd9b6ebda20249de97404aaba04d3f7e858532f2"
+}

@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE group_party_links SET status = $3, decided_by = $4, decided_at = now(), reason = $5,\n             updated_at = now()\n         WHERE workspace_id = $1 AND id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "748a7e0120388a7cd70606752576c8960b5757382712317c29a0d0e57ec78dc8"
+}

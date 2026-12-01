@@ -42,6 +42,8 @@ mod files;
 mod flow_conversations;
 #[path = "api/flow_scenes.rs"]
 mod flow_scenes;
+#[path = "api/group_entities.rs"]
+mod group_entities;
 #[path = "api/imports.rs"]
 mod imports;
 #[path = "api/integrations.rs"]
@@ -128,5 +130,15 @@ mod wf07_schema;
 mod wf08_dispatch;
 #[path = "api/wf08_schema.rs"]
 mod wf08_schema;
+#[path = "api/wf09_ic_recon.rs"]
+mod wf09_ic_recon;
+#[path = "api/wf09_schema.rs"]
+mod wf09_schema;
+#[path = "api/wf11_customer_view.rs"]
+mod wf11_customer_view;
+#[path = "api/wf11_parties.rs"]
+mod wf11_parties;
+#[path = "api/wf11_schema.rs"]
+mod wf11_schema;
 #[path = "api/workflows.rs"]
 mod workflows;

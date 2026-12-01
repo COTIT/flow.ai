@@ -305,6 +305,221 @@ Sources: [NS/chapter_1545142407](https://docs.oracle.com/en/cloud/saas/netsuite/
 
 ---
 
+## R5 (wave 2): G2, G5–G12
+
+Retrieved 2026-12-01. Same method as above: Help Center pages (`NS/<page>`) plus RAB **2026.1** (`.../record/v1/2026.1/index.html`; chunks `data00.part`…`data27.part` downloaded again and parsed for `#definition-<record>` and `#operation--<record>-*`; 2026.2 still returns HTTP 405). RAB descriptions are quoted where they exist. RAB still marks **no** field as required. The R2 pack ([netsuite-rest-ops.md](netsuite-rest-ops.md)) already covers `vendorBill`, `salesOrder`, `invoice`, SuiteQL paging and dates (R2-N2, R2-N7, R2-N8) and permissions (R2-N11). This section only adds to them. No NetSuite account was used.
+
+### G2. SuiteQL GL tables and columns — **PARTIAL**
+
+**Where column names live**
+- The SuiteQL column list is in the in-account **Records Catalog** only. It "displays information such as the cardinality, field level help, and the feature and permission requirements for each record type" and "relies on NetSuite role-based permissions" ([NS/subsect_160397886310](https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/subsect_160397886310.html)). **VERIFIED.**
+- The public Analytics Browser is gone: "As of NetSuite 2021.2, the Analytics Browser is no longer available … you can use the Records Catalog" ([NS/article_163758909154](https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/article_163758909154.html)). **VERIFIED.** No public Oracle page lists every column of `TransactionAccountingLine`.
+- `query.Type` lists `account`, `accountingbook`, `accountingperiod`, `currency`, `currencyrate`, `subsidiary` and `transaction`. It has **no** `TRANSACTION_LINE` or `TRANSACTION_ACCOUNTING_LINE` entry ([NS/section_1510878994](https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/section_1510878994.html)). **VERIFIED.**
+
+**Columns shown in official SuiteQL text.** Sources: one RESTlet example ([NS/section_158039627694](https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/section_158039627694.html)) and [NS/article_0828101731](https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/article_0828101731.html). **VERIFIED** as names used in a working Oracle sample. Types are not stated.
+
+| Table | Columns seen in Oracle SuiteQL | Join shown |
+|---|---|---|
+| `TransactionAccountingLine` | `account`, `transaction`, `transactionline` | `transactionLine.transaction = TransactionAccountingLine.transaction AND transactionLine.id = TransactionAccountingLine.transactionline`; `TransactionAccountingLine.account = account.id` |
+| `transactionLine` | `transaction`, `id`, `item`, `itemtype`, `quantity`, `quantitycommitted`, `quantityshiprecv`, `netamount`, `mainline`, `taxline`, `isclosed` | `transaction.id = transactionLine.transaction` |
+| `transaction` | `id`, `tranid`, `trandate`, `postingperiod`, `status`, `entity`, `type` (value `'SALESORD'`, status `'SALESORD:B'`) | — |
+| `account` | `id`, `accttype` (value `'INCOME'`) | — |
+
+- `transactionLine` and `transactionAccountingLine` "are generic, containing a set of fields common for all transactions" ([NS/article_0828101731](https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/article_0828101731.html)). **VERIFIED.**
+- **Not in any public Oracle page found:**
+  - `TransactionAccountingLine`: `debit`, `credit`, `amount`, `netamount`, `posting`, `accountingbook`.
+  - `transactionLine`: `subsidiary`, `entity`, `foreignamount`.
+  - `transaction`: `currency`, `exchangerate`.
+  - The `accountingperiod` and `subsidiary` column names.
+  - All of these are **UNVERIFIED → W2-L2.**
+
+**Base vs transaction currency.** Stated for the analytics data source that SuiteQL reads ([NS/section_1548805090](https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/section_1548805090.html), [NS/section_1544129169](https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/section_1544129169.html)). **VERIFIED.**
+- "The transaction accounting line record type stores monetary values in the base currency of the subsidiary assigned to the transaction." Its amounts "can only be consolidated".
+- "The transaction and transaction line record types store monetary values in the currency of the transaction and can only be converted."
+- **Join path:** "you must use the join path Transaction> Transaction Line> Transaction Accounting Line". This avoids extra duplicate rows.
+- **Multi-Book:** "each transaction accounting line stores data for each accounting book". Filter on the accounting book field to keep one book. The SuiteQL column name of that field is **UNVERIFIED (W2-L2)**.
+- **`BUILTIN.CONSOLIDATE`:** `BUILTIN.CONSOLIDATE(field, 'LEDGER'|'INCOME', rateType, subsidiaryRateType, targetSubsidiary, period, book)` converts an amount to a target subsidiary's currency inside SuiteQL ([NS/article_1029114527](https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/article_1029114527.html)). **VERIFIED.** Using it would put a currency conversion inside NetSuite rather than in our SQL. This is noted for the plan, not recommended.
+
+**Record API equivalents (RAB 2026.1).** Useful for lookups, not for GL lines:
+- **`accountingPeriod`:** `periodName`, `startDate`, `endDate` (both "This is a required field."), `isPosting`, `isAdjust`, `isQuarter`, `isYear`, `closed`, `closedOnDate`, `allLocked`, `apLocked`, `arLocked`, `parent`. Full CRUD operations exist.
+- **`account`:** `acctNumber` ("The maximum number of characters is 60"), `acctName`, `acctType` (object), `currency`, `subsidiary` (`subsidiaryCollection`), `parent`, `isInactive`, `generalRate`, `cashFlowRate`.
+- **`subsidiary`:** `name`, `currency`, `parent`, `country`, `isElimination`. `currency` has no RAB description, so that it is the subsidiary's base currency is **UNVERIFIED**.
+- **Transactions** carry `postingPeriod` (an `accountingPeriod` reference) and `primaryBookBaseCurrency` (`currency`), for example on `vendorBill`.
+
+**Permissions**
+- A role needs the Records Catalog permission to see the tables in-account, plus the base REST permissions (R2-N11). **VERIFIED** (existing packs).
+- Which role permission lets SuiteQL read `TransactionAccountingLine` is **UNVERIFIED → W2-L2.** The Catalog shows "feature and permission requirements" for each type, but only inside an account.
+
+### G5. Tax ID and email on `customer` and `vendor` — **VERIFIED** (names); meaning PARTIAL
+
+RAB 2026.1, `definition-customer` and `definition-vendor`:
+
+| Field | `customer` | `vendor` | RAB text |
+|---|---|---|---|
+| `email` | string, " Email" | string, "Vendor Email" | customer: "Enter your customer's email address" |
+| `altEmail` | string | string | — |
+| `vatRegNumber` | string, "VAT Registration No." | string, "VAT Registration No." | "Enter this customer's tax registration number." / "Enter this vendor's VAT tax registration number." |
+| `defaultTaxReg` | string, "Default Tax Reg. Number" | same | "Select the default tax registration number for this entity." |
+| `taxRegistration` | `customer-taxRegistrationCollection` | `vendor-taxRegistrationCollection` | sublist |
+| `taxIdNum` | **absent** | string, "Tax ID" | "Enter your vendor's tax ID number (SSN for an individual). This is necessary if you are required to issue a 1099 form." |
+| `externalId` | string | string | "Returns the … external ID, if one is assigned." |
+| `companyName`, `entityId`, `isPerson`, `subsidiary`, `currency` | present | present | — |
+
+- **Tax registration line** (`*-taxRegistrationElement`): `taxRegistrationNumber` ("Tax Reg. Number"), `nexusCountry` (object, ISO country `id` enum), `nexus`, `nexusState`, `address`, `id`.
+- **Customer help page:** `taxregistration` is one of the customer's subrecords. The create sample is `{"companyName": …, "email": …}` ([NS/article_161581923822](https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/article_161581923822.html)).
+- **Vendor help page:** "All elements on this record are accessible through REST web services". The create sample uses `legalName` ([NS/article_164337045826](https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/article_164337045826.html)).
+- **Open question:** the customer page says "REST web services do not support legacy tax features". Which of `vatRegNumber`, `defaultTaxReg` or `taxRegistration` holds the tax id under SuiteTax vs legacy tax is **UNVERIFIED**. Settle it by reading all three on a real customer in **W2-L11** and a real vendor in **W2-L6**.
+
+### G6. Vendor invoice number on `vendorBill` — **VERIFIED**
+
+- **`vendorBill.tranId`:** string, "Reference No.": "Enter additional information to identify this transaction, such as the vendor's invoice number … You can enter 45 Latin alphanumeric characters maximum … special characters … may support fewer than 45 characters" (RAB). R2-N2 already has the field; the 45-character limit is new.
+- **`vendorBill.transactionNumber`:** string, the NetSuite-generated number (RAB). It is not the vendor's number.
+- **`vendorBill.externalId`:** string (RAB). The POST, `eid:` and upsert rules are in N2 and N3 above.
+- **`vendorCredit.tranId`:** same meaning ("such as the vendor's invoice or credit number", 45 characters). **VERIFIED.**
+- Whether NetSuite enforces a unique `tranId` per vendor, and what a POST with a duplicate `externalId` returns, is **UNVERIFIED → W2-L6.**
+
+### G7. `inventoryItem` create fields — **PARTIAL**
+
+- **Help page** ([NS/article_161522936052](https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/article_161522936052.html)), **VERIFIED**:
+  - Record ID `inventoryItem`; "There are no prerequisites for using this record in REST".
+  - Quantity Pricing and Translations are not available over REST, and legacy tax is not supported.
+  - The page has **no create sample**: only GET, a PATCH of `itemId`/`upcCode`, and a price PATCH.
+- **RAB 2026.1** body fields relevant to create:
+
+| Field | RAB type / text |
+|---|---|
+| `itemId` | string, "Item Name/Number", "up to 250 characters" |
+| `displayName` | string, "Display Name/Code", up to 250 |
+| `upcCode` | string, "UPC Code", max 999 |
+| `vendorName` | string, "Vendor Name/Code", up to 60 |
+| `subsidiary` | `subsidiaryCollection`; `includeChildren` boolean |
+| `taxSchedule` | `taxSchedule` reference |
+| `unitsType` | `unitsType` reference |
+| `costingMethod`, `itemType` | object |
+| `cost` | double, "Purchase Price" |
+| `purchaseDescription` / `salesDescription` | string, max 999 |
+| `assetAccount`, `cogsAccount`, `incomeAccount`, `gainLossAccount` | `account` references |
+| `intercoIncomeAccount`, `intercoCogsAccount`, `interCoDefRevAccount` | `account` references |
+| `location`, `preferredLocation` | `location` |
+| `isInactive` | boolean |
+| `externalId` | string |
+
+- **Required fields are not documented.** RAB marks none and the help page names none. **UNVERIFIED → W2-L10.** The gate must capture the error body for a minimal `{itemId}` POST.
+
+### G8. `salesOrder` fields — **VERIFIED** (names); required set UNVERIFIED
+
+RAB 2026.1, adding to R2-N7:
+
+| Field | RAB type / text |
+|---|---|
+| `entity` | reference, "one of: [ customer, partner, vendor, nsResource, employee, contact ]" |
+| `item` | `salesOrder-itemCollection` |
+| `otherRefNum` | string, "PO/Check Number", "If your customer is issuing a purchase order, enter the PO number here." |
+| `externalId` | string |
+| `tranId` | string, "Order #", max 45 characters |
+| `orderStatus` | object, `id` enum `A, B` (R2-N7); meanings not given |
+| `status` | object (enum in R2-N7) |
+| `memo`, `subsidiary`, `currency`, `exchangeRate`, `location`, `tranDate`, `shipDate` | as named |
+| `subtotal`, `discountTotal`, `taxTotal`, `total` | double |
+| `intercoTransaction`, `intercoStatus` | see G12 |
+
+- **Line (`salesOrder-itemElement`):** `item` (reference; the list includes `inventoryItem`), `quantity` (float), `rate` (double), `amount` (double), `price` (`priceLevel`), `units` (string), `location`, `inventorylocation`, `taxCode`, `taxAmount`, `line` (int64).
+- **Help page** ([NS/section_159665260887](https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/section_159665260887.html)):
+  - Record ID `salesorder`; legacy tax is not supported.
+  - ItemGroup member quantities can only be changed by PATCH.
+  - The samples are GET and PATCH only. There is **no create sample**.
+- **UNVERIFIED → W2-L11:** the required create fields, and what `orderStatus` `A` and `B` mean. Oracle gives no meanings.
+
+### G9. Unapplied amount on payments — **PARTIAL**
+
+| Record | Field | RAB type / text |
+|---|---|---|
+| `customerPayment` | `payment` | double, "Payment Amount" |
+| | `applied` | double, "NetSuite keeps track of the total applied payments here." |
+| | `unapplied` | double, "NetSuite shows the difference between amounts available to apply to payments and payments you have actually applied." |
+| | `total` | double, "To Apply": "the payment amount from above plus any credits you have chosen to apply" |
+| | `autoApply` | boolean; "If you clear this box, the payment amount defaults to unapplied" |
+| | `pending`, `balance` | double |
+| `customerPayment-applyElement` | `apply` (boolean), `amount` ("Payment"), `due` ("Amt. Due"), `total` ("Orig. Amt."), `doc`, `type`, `refNum`, `applyDate`, `currency` (string) | — |
+| `vendorPayment` | `total` | double, "Amount" |
+| | `unapplied` | double, "Unapplied" (no description) |
+| | `applied` | **absent** from RAB |
+| `vendorPayment-applyElement` | `apply`, `amount`, `due`, `total`, `doc`, `type`, `applyDate` | — |
+| `creditMemo` / `vendorCredit` | `applied`, `unapplied` (double); also `creditMemo.amountRemaining` | — |
+
+- **Help page** ([NS/article_0224093711](https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/article_0224093711.html)), **VERIFIED**: the create sample posts `payment: 250` with one `apply` line of `amount: 200`, and a PATCH changes the applied amount. The sample does not show the resulting `unapplied`.
+- **UNVERIFIED:** that `unapplied` equals `payment` minus the applied amount in transaction currency, and its SuiteQL column name.
+- **No gate covers this today.** The closest is **W2-L13** (return and credit documents); suggest adding a payment read to it.
+
+### G10. `currencyRate` — **VERIFIED** (record, fields, orientation)
+
+- **REST support:** the "Currency Rate" row is checked for REST ([NS/article_3100712104](https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/article_3100712104.html)). The SuiteQL table is `currencyrate` (`query.Type` `CURRENCY_RATE`, R2-N8). **VERIFIED.**
+- **RAB operations:** **VERIFIED.**
+  - `GET /currencyRate`: list, with `q`, `limit`, `offset`.
+  - `POST /currencyRate`.
+  - `GET /currencyRate/{id}`.
+  - `PUT /currencyRate/{id}`: upsert by external ID.
+  - `PUT /currencyRate`: collection.
+  - There are **no PATCH or DELETE** anchors.
+- **RAB fields:** `baseCurrency` (currency), `transactionCurrency` (currency), `exchangeRate` (double), `effectiveDate` (date), `currencyRateType` (nsResource), `fxSourceMethod` (string, "Method"), `externalId`, `lastModifiedDate` (date-time), `id`.
+- **Rate direction**, **VERIFIED**:
+  - RAB `exchangeRate` text: "The exchange rate is equal to the base currency amount divided by the foreign currency amount." Example: base CAD, foreign USD, 1.02 CAD per 1.00 USD gives a rate of 1.02.
+  - The help page agrees: rates are "expressed in terms of base currency units per foreign currency (source) unit" ([NS/section_N1401566](https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/section_N1401566.html)).
+  - With OneWorld, rates are set per base currency, and "Exchange rates for a base currency apply to all subsidiaries that use the same base currency" (same page).
+- **UNVERIFIED → W2-L2** (add a `currencyrate` read):
+  - The RAB text speaks of "the base currency of the root parent subsidiary", while the help page keeps rates per base currency. Which one `baseCurrency` follows on an account with several base currencies.
+  - The SuiteQL `currencyrate` column names.
+
+### G11. Return and credit documents — **VERIFIED** (records, transforms); create rules PARTIAL
+
+| Record | REST record ID (help) | Notes (help) |
+|---|---|---|
+| Return authorization | `returnAuthorization` | "Taxable, Tax, Tax %" are not exposed; create sample with `entity`, `item.items[{item, quantity, rate}]` ([NS/article_0718011926](https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/article_0718011926.html)) |
+| Credit memo | `creditmemo` | subrecords include `apply`, `item`, `accountingbookdetail`, `taxdetails`; create sample `{entity, item.items[{amount, item}], subsidiary, location}` ([NS/article_164460021767](https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/article_164460021767.html)) |
+| Vendor return authorization | `vendorReturnAuthorization` | needs the "Vendor Return Authorization feature"; create sample `{entity, item.items[{item, quantity}]}` ([NS/article_0104090350](https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/article_0104090350.html)) |
+| Vendor credit | `vendorcredit` | create sample `POST /vendorCredit` with `entity` and `item.items[{item, rate, location}]` ([NS/section_0809015408](https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/section_0809015408.html)) |
+
+**Transforms in RAB 2026.1** (anchors `operation--<from>--id---transform-<to>-post`):
+
+| From | `!transform/` to |
+|---|---|
+| `salesOrder` | `returnAuthorization` (also `itemFulfillment`, `invoice`, `cashSale`, `fulfillmentRequest`) |
+| `invoice` | `returnAuthorization`, `creditMemo`, `customerPayment` |
+| `returnAuthorization` | `creditMemo`, `itemReceipt`, `cashRefund` |
+| `creditMemo` | `customerRefund` |
+| `customerPayment` | `customerRefund` |
+| `purchaseOrder` | `vendorReturnAuthorization` (also `itemReceipt`, `vendorBill`) |
+| `vendorBill` | `vendorReturnAuthorization`, `vendorCredit`, `vendorPayment` |
+| `vendorReturnAuthorization` | `itemFulfillment`, `vendorCredit` |
+| `vendorCredit` | none |
+
+- **Shared fields:** all four records carry `createdFrom` (nsResource), `entity`, `externalId`, `tranId` and `status`. Return authorizations and vendor return authorizations also carry `orderStatus`.
+- **`vendorReturnAuthorization.tranId`:** "Reference No.": "Typically, this is a number provided by the vendor once the return is approved."
+- **UNVERIFIED → W2-L13:** the request body each transform needs, and the approval state a new return authorization or vendor return authorization starts in.
+
+### G12. "Paired Intercompany Transaction" in REST — **PARTIAL** (fields exist; link to the UI label not stated)
+
+- **RAB 2026.1 has two body fields**, with **no description text**:
+  - `intercoTransaction`: `nsResource` reference.
+  - `intercoStatus`: object, `id` enum `1, 2, 3` (meanings not given).
+- **Where they appear:** both are on exactly these records: `salesOrder`, `purchaseOrder`, `invoice`, `vendorBill`, `creditMemo`, `vendorCredit`, `returnAuthorization`, `vendorReturnAuthorization`. **VERIFIED** (a grep of all 28 chunks for `interco`).
+- **Other `interco*` fields are not pairing fields:**
+  - Items: `intercoIncomeAccount`, `intercoCogsAccount`, `interCoDefRevAccount`, and `intercoExpenseAccount` on resale items.
+  - `subsidiary`: `intercoAccount`.
+- **What the UI help pages say**, **VERIFIED**:
+  - Pairing invoices and bills ([NS/article_158989895273](https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/article_158989895273.html)):
+    - Invoices and bills can be linked "through the Paired Intercompany Transaction field".
+    - "When you save the pairing, NetSuite updates the respective paired record."
+    - The field "is not intended to be used in the purchase order to sales order workflow".
+    - The pick list shows only transactions with a matching "subsidiary, entity, currency, and document status".
+  - A generated intercompany sales order shows "the intercompany status and the purchase order with which it is paired" ([NS/section_159249207006](https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/section_159249207006.html)).
+  - Datasets expose a "Paired Intercompany Transaction" field on Transaction ([NS/article_159257592901](https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/article_159257592901.html)).
+- **No Oracle page says `intercoTransaction` is the "Paired Intercompany Transaction" field.** The name and the list of records match the help pages, but the link is an inference.
+- **UNVERIFIED → W2-L4:** whether `intercoTransaction` can be written over REST, whether a REST write updates the other document, what `intercoStatus` `1`, `2` and `3` mean, and the SuiteQL column name. Suggested addition to W2-L4: read and PATCH `intercoTransaction` on a stand-alone intercompany invoice and bill pair.
+- **This corrects A-Q3's "UI only":** RAB has a REST field, but its behaviour is not documented.
+
+---
+
 ## UNVERIFIED (NetSuite)
 
 1. **N1:** whether the PO `item` sublist is writable over REST. The Records Guide lists "items" as not accessible, while its own sample and the RAB use it. **Blocks the C3b create payload until L3.**
@@ -328,3 +543,12 @@ Sources: [NS/chapter_1545142407](https://docs.oracle.com/en/cloud/saas/netsuite/
 19. **Host:** how a sandbox account ID (`<id>_SB1`) maps into the `suitetalk.api.netsuite.com` hostname.
 20. **PATCH:** whether the PO `item` sublist is keyed, and on which field.
 21. **Version:** RAB 2026.2 was not reachable (HTTP 405), so this pack reflects RAB 2026.1.
+22. **G2:** SuiteQL column names for debit, credit, amount, posting flag and accounting book on `TransactionAccountingLine`; subsidiary, entity and foreign amount on `transactionLine`; currency and exchange rate on `transaction`; `accountingperiod` and `subsidiary` columns; and the role permission needed to read them (W2-L2).
+23. **G5:** which of `vatRegNumber`, `defaultTaxReg` and the `taxRegistration` sublist holds the tax id under SuiteTax vs legacy tax (W2-L6 vendor, W2-L11 customer).
+24. **G6:** whether `vendorBill.tranId` is unique per vendor; what a duplicate-`externalId` POST returns (W2-L6).
+25. **G7:** required fields for `inventoryItem` create (RAB and help state none) (W2-L10).
+26. **G8:** required fields for `salesOrder` create and the meaning of `orderStatus` `A`/`B` (W2-L11).
+27. **G9:** how `unapplied` is computed on `customerPayment`/`vendorPayment` and its SuiteQL column (no gate yet; propose adding to W2-L13).
+28. **G10:** whether `currencyRate.baseCurrency` follows the root parent (RAB text) or each base currency (help page) on multi-base OneWorld; SuiteQL `currencyrate` columns (W2-L2).
+29. **G11:** request bodies for the return/credit transforms and the approval state of new RA/VRA (W2-L13).
+30. **G12:** that RAB `intercoTransaction` is the UI "Paired Intercompany Transaction" field; its writability, counterpart update, `intercoStatus` `1/2/3` meanings, SuiteQL column (W2-L4).

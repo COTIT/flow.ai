@@ -1619,5 +1619,72 @@
   },
   "workflows_runs_cancel": {
     "officeOnlyBecause": "Workflows are drafted with Sayla but checked, published, tested, resumed and cancelled by a person on the Office workflows screen; WF-07 admin routes are not assistant tools."
+  },
+  "group_entities_list": {
+    "ask": {
+      "en": ["which companies are in our group"],
+      "nl": ["welke bedrijven horen bij onze groep"],
+      "sw": ["kampuni zipi ziko katika kundi letu"]
+    }
+  },
+  "workflows_ic_recon_runs_create": {
+    "ask": {
+      "en": ["do HQ and manufacturing agree on their balances for October"],
+      "nl": ["zijn HQ en productie het eens over hun saldi voor oktober"],
+      "sw": ["je HQ na kiwanda wanakubaliana juu ya salio za Oktoba"]
+    }
+  },
+  "workflows_ic_recon_runs_get": {
+    "ask": {
+      "en": ["show the intercompany check result"],
+      "nl": ["toon het resultaat van de intercompany-controle"],
+      "sw": ["onyesha matokeo ya ukaguzi wa salio za kundi"]
+    }
+  },
+  "group_entities_update": {
+    "officeOnlyBecause": "Group entities are set up once on the Office settings screen; the assistant only lists them."
+  },
+  "group_counterparties_get": {
+    "officeOnlyBecause": "Intercompany partner setup is read on the Office settings screen next to the form that edits it."
+  },
+  "group_counterparties_update": {
+    "officeOnlyBecause": "Intercompany partner setup is saved on the Office settings screen; Sayla never guesses an intercompany partner."
+  },
+  "workflows_ic_recon_runs_list": {
+    "officeOnlyBecause": "Intercompany check history is listed on the Office screen; the assistant starts one check and reads one run at a time."
+  },
+  "group_parties_search": {
+    "ask": {
+      "en": ["which records belong to Duka Bora in each company"],
+      "nl": ["welke records horen bij Duka Bora in elk bedrijf"],
+      "sw": ["rekodi zipi ni za Duka Bora katika kila kampuni"]
+    }
+  },
+  "group_party_links_decide": {
+    "ask": {
+      "en": ["yes, Duka Bora in NetSuite is the same customer"],
+      "nl": ["ja, Duka Bora in NetSuite is dezelfde klant"],
+      "sw": ["ndiyo, Duka Bora katika NetSuite ni mteja yule yule"]
+    }
+  },
+  "workflows_customer_view_runs_create": {
+    "ask": {
+      "en": ["what did we ship and bill to Duka Bora this month"],
+      "nl": ["wat hebben we deze maand aan Duka Bora geleverd en gefactureerd"],
+      "sw": ["tulimpelekea na kumtoza Duka Bora nini mwezi huu"]
+    }
+  },
+  "workflows_customer_view_runs_get": {
+    "ask": {
+      "en": ["show the Duka Bora customer view"],
+      "nl": ["toon het klantoverzicht van Duka Bora"],
+      "sw": ["onyesha muhtasari wa mteja Duka Bora"]
+    }
+  },
+  "group_parties_scan": {
+    "officeOnlyBecause": "The customer scan runs every night; the Office screen has a button to run it now."
+  },
+  "workflows_customer_view_runs_list": {
+    "officeOnlyBecause": "Customer view history is listed on the Office screen; the assistant starts one view and reads one run at a time."
   }
 }

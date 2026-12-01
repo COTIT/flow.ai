@@ -27103,5 +27103,484 @@
       "mode": "reconcile_only"
     },
     "confirmationFields": []
+  },
+  "group_entities_list": {
+    "method": "GET",
+    "path": "/workspace/{workspace}/group/entities",
+    "disposition": "execute",
+    "reason": "Wave-2 group registry read: lists the group's legal entities and their ERPs; backend rechecks integration.view",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": ["integration.view"],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [],
+      "authority": [
+        "apps/api/src/integrations/entities/handlers.rs#list",
+        "apps/api/src/integrations/entities/service.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "group_entities_update": {
+    "method": "POST",
+    "path": "/workspace/{workspace}/group/entities",
+    "disposition": "internal",
+    "reason": "Internal: group entity registry is set up on the Office settings screen",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": ["integration.manage"],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [
+        "Internal: group registry setup is not an assistant tool; native Office use only"
+      ],
+      "authority": [
+        "apps/api/src/integrations/entities/handlers.rs#update",
+        "apps/api/src/integrations/entities/service.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "high",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "group_counterparties_get": {
+    "method": "GET",
+    "path": "/workspace/{workspace}/group/entities/{entity}/counterparties",
+    "disposition": "internal",
+    "reason": "Internal: intercompany partner setup is read on the Office settings screen",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": ["integration.view"],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [
+        "Internal: group registry setup is not an assistant tool; native Office use only"
+      ],
+      "authority": [
+        "apps/api/src/integrations/entities/handlers.rs#counterparties",
+        "apps/api/src/integrations/entities/service.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "group_counterparties_update": {
+    "method": "POST",
+    "path": "/workspace/{workspace}/group/entities/{entity}/counterparties",
+    "disposition": "internal",
+    "reason": "Internal: intercompany partner setup is saved on the Office settings screen",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": ["integration.manage"],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [
+        "Internal: group registry setup is not an assistant tool; native Office use only"
+      ],
+      "authority": [
+        "apps/api/src/integrations/entities/handlers.rs#update_counterparties",
+        "apps/api/src/integrations/entities/service.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "high",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "workflows_ic_recon_runs_create": {
+    "method": "POST",
+    "path": "/workspace/{workspace}/workflows/ic-recon/runs",
+    "disposition": "execute",
+    "reason": "WF-09 intercompany reconciliation: reads both entities' ERP ledgers and matches them; quantities and amounts come from the API (computed in SQL), never from the assistant; backend rechecks integration.view; saves a Sayla run, writes nothing to any ERP",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": ["integration.view"],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [],
+      "authority": [
+        "apps/api/src/workflows/wf09_ic_recon/handlers.rs#create",
+        "apps/api/src/workflows/wf09_ic_recon/service.rs",
+        "apps/api/src/workflows/wf09_ic_recon/mod.rs",
+        "apps/api/src/workflows/wf09_ic_recon/read.rs",
+        "apps/api/src/workflows/wf09_ic_recon/repo.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "workflows_ic_recon_runs_get": {
+    "method": "GET",
+    "path": "/workspace/{workspace}/workflows/ic-recon/runs/{group_run}",
+    "disposition": "execute",
+    "reason": "WF-09 intercompany reconciliation: reads one run with each entity's data age, net per currency and differences; quantities and amounts come from the API (computed in SQL), never from the assistant; backend rechecks integration.view",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": ["integration.view"],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [],
+      "authority": [
+        "apps/api/src/workflows/wf09_ic_recon/handlers.rs#get",
+        "apps/api/src/workflows/wf09_ic_recon/service.rs",
+        "apps/api/src/workflows/wf09_ic_recon/repo.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "workflows_ic_recon_runs_list": {
+    "method": "GET",
+    "path": "/workspace/{workspace}/workflows/ic-recon/runs",
+    "disposition": "internal",
+    "reason": "Internal: WF-09 run history is read on the Office intercompany screen; the assistant reads one run by id",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": ["integration.view"],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [
+        "Internal: WF-09 run list is not an assistant tool; native Office use only"
+      ],
+      "authority": [
+        "apps/api/src/workflows/wf09_ic_recon/handlers.rs#list",
+        "apps/api/src/workflows/wf09_ic_recon/service.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "group_parties_search": {
+    "method": "GET",
+    "path": "/workspace/{workspace}/group/parties",
+    "disposition": "execute",
+    "reason": "WF-11 customer view: find a group customer and its ERP records per entity (suggested, confirmed, rejected); read-only; backend rechecks integration.view",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": ["integration.view"],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [],
+      "authority": [
+        "apps/api/src/integrations/parties/handlers.rs#search",
+        "apps/api/src/integrations/parties/service.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "group_party_links_decide": {
+    "method": "POST",
+    "path": "/workspace/{workspace}/group/parties/{party}/links/{link}/decide",
+    "disposition": "execute",
+    "reason": "WF-11 customer view: a person confirms or rejects one suggested link between a group customer and an ERP record; Sayla only, writes nothing to the ERP; the body repeats the record id; a review card first",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": ["integration.reconcile"],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [
+        "integration.reconcile; 409 party_link_taken when the record is confirmed elsewhere; 409 when already decided; reason required to reject"
+      ],
+      "authority": [
+        "apps/api/src/integrations/parties/handlers.rs#decide",
+        "apps/api/src/integrations/parties/service.rs"
+      ]
+    },
+    "effects": ["record"],
+    "risk": "write",
+    "handoff": null,
+    "reconciliation": ["group_parties_search"],
+    "retry": {
+      "mode": "idempotency_key"
+    },
+    "confirmationFields": ["decision", "ext_id"]
+  },
+  "workflows_customer_view_runs_create": {
+    "method": "POST",
+    "path": "/workspace/{workspace}/workflows/customer-view/runs",
+    "disposition": "execute",
+    "reason": "WF-11 customer view: what we shipped and billed to one group customer across every ERP; reads orders, deliveries and invoices (read-only, saves only a Sayla run row); quantities and amounts come from the API (computed in SQL), never from the assistant",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": ["integration.view"],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [],
+      "authority": [
+        "apps/api/src/workflows/wf11_customer_view/handlers.rs#create",
+        "apps/api/src/workflows/wf11_customer_view/run.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "workflows_customer_view_runs_get": {
+    "method": "GET",
+    "path": "/workspace/{workspace}/workflows/customer-view/runs/{group_run}",
+    "disposition": "execute",
+    "reason": "WF-11 customer view answer: totals per entity and currency and a timeline, each entity with its data age; quantities and amounts come from the API (computed in SQL), never from the assistant",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": ["integration.view"],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [],
+      "authority": [
+        "apps/api/src/workflows/wf11_customer_view/handlers.rs#get",
+        "apps/api/src/workflows/wf11_customer_view/run.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "workflows_customer_view_runs_list": {
+    "method": "GET",
+    "path": "/workspace/{workspace}/workflows/customer-view/runs",
+    "disposition": "internal",
+    "reason": "WF-11 group customer route: native Office use only; not an assistant tool.",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": ["integration.view"],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": ["Internal: Office history panel"],
+      "authority": [
+        "apps/api/src/workflows/wf11_customer_view/handlers.rs#list",
+        "apps/api/src/workflows/wf11_customer_view/run.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "group_parties_create": {
+    "method": "POST",
+    "path": "/workspace/{workspace}/group/parties",
+    "disposition": "internal",
+    "reason": "WF-11 group customer route: native Office use only; not an assistant tool.",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": ["integration.reconcile"],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": ["Internal: manual parties are made on the Office screen"],
+      "authority": [
+        "apps/api/src/integrations/parties/handlers.rs#create",
+        "apps/api/src/integrations/parties/service.rs"
+      ]
+    },
+    "effects": ["record"],
+    "risk": "write",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "group_party_links_create": {
+    "method": "POST",
+    "path": "/workspace/{workspace}/group/parties/{party}/links",
+    "disposition": "internal",
+    "reason": "WF-11 group customer route: native Office use only; not an assistant tool.",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": ["integration.reconcile"],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": ["Internal: manual links are made on the Office screen"],
+      "authority": [
+        "apps/api/src/integrations/parties/handlers.rs#add_link",
+        "apps/api/src/integrations/parties/service.rs"
+      ]
+    },
+    "effects": ["record"],
+    "risk": "write",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "group_parties_scan": {
+    "method": "POST",
+    "path": "/workspace/{workspace}/group/parties/scan",
+    "disposition": "internal",
+    "reason": "WF-11 group customer route: native Office use only; not an assistant tool.",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": ["integration.reconcile"],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": ["Internal: nightly job; Office button only"],
+      "authority": [
+        "apps/api/src/integrations/parties/handlers.rs#scan",
+        "apps/api/src/workflows/wf11_customer_view/mod.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
   }
 }
