@@ -1092,7 +1092,12 @@ async fn zoho_probe_in_fake_mode_lists_zoho_keys(pool: PgPool) {
         .collect();
     assert_eq!(
         keys,
-        ["auth.token", "organization.read", "purchase_match.read"]
+        [
+            "auth.token",
+            "organization.read",
+            "purchase_match.read",
+            "stock_on_hand.read"
+        ]
     );
     assert_eq!(b["data"]["status"], "active");
 }
@@ -1118,7 +1123,7 @@ async fn zoho_live_probe_without_secret_is_auth_without_network(pool: PgPool) {
     .await;
     assert_eq!(s, StatusCode::OK, "{b}");
     let checks = b["data"]["last_probe"].as_array().unwrap();
-    assert_eq!(checks.len(), 3, "{b}");
+    assert_eq!(checks.len(), 4, "{b}");
     assert!(
         checks
             .iter()
@@ -1503,6 +1508,69 @@ async fn zoho_pair_of_other_workspace_is_refused(pool: PgPool) {
     .await;
     assert_eq!(s, StatusCode::UNPROCESSABLE_ENTITY, "{b}");
     assert!(b["errors"]["source_connection_id"].is_array(), "{b}");
+}
+
+// ZW5 (contracts §12.10) / ZW7 (§12.11): WF-04 and WF-01 take a Zoho Inventory target; other
+// two-system workflows keep NetSuite; another workspace's Zoho connection is refused.
+#[sqlx::test]
+async fn wf04_pair_takes_zoho_target_only_for_stock(pool: PgPool) {
+    let w = world(pool).await;
+    let o = w.odoo("O").await;
+    let z = w.zoho("Z").await;
+    let (s, b) = w
+        .post(
+            "/pairs",
+            json!({"workflow_key": "wf01_purchase", "source_connection_id": o, "target_connection_id": z}),
+        )
+        .await;
+    assert_eq!(s, StatusCode::CREATED, "{b}");
+    let (s, b) = w
+        .post(
+            "/pairs",
+            json!({"workflow_key": "wf04_stock", "source_connection_id": o, "target_connection_id": z}),
+        )
+        .await;
+    assert_eq!(s, StatusCode::CREATED, "{b}");
+    let pair = b["data"]["pair_id"].as_str().unwrap().to_owned();
+    let (_, b) = w.get(&format!("/pairs/{pair}")).await;
+    assert_eq!(b["data"]["target_connection_id"], z.as_str());
+    let (s, b) = w
+        .post(
+            "/pairs",
+            json!({"workflow_key": "wf05_report", "source_connection_id": o, "target_connection_id": z}),
+        )
+        .await;
+    assert_eq!(s, StatusCode::UNPROCESSABLE_ENTITY, "{b}");
+    assert_eq!(
+        b["errors"]["target_connection_id"][0],
+        "The selected target connection id is invalid."
+    );
+    let (bob, bob_ws) = signup(&w.app, "bob@example.com", "bobco").await;
+    let bob_odoo = send(
+        &w.app,
+        Method::POST,
+        &format!("/v1/workspace/{bob_ws}/integrations/connections"),
+        Some(odoo("BO")),
+        Some(&bob),
+    )
+    .await
+    .1["data"]["connection_id"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let (s, b) = send(
+        &w.app,
+        Method::POST,
+        &format!("/v1/workspace/{bob_ws}/integrations/pairs"),
+        Some(
+            json!({"workflow_key": "wf04_stock", "source_connection_id": bob_odoo,
+                    "target_connection_id": z}),
+        ),
+        Some(&bob),
+    )
+    .await;
+    assert_eq!(s, StatusCode::UNPROCESSABLE_ENTITY, "{b}");
+    assert!(b["errors"]["target_connection_id"].is_array(), "{b}");
 }
 
 // N2/N3 (contracts §15.5, §15.8): Sayla Office takes either WF-01 or WF-04 side; never both,

@@ -315,7 +315,7 @@ async fn wf04_checks_list_and_get(pool: PgPool) {
     assert_eq!(
         row["counts"],
         json!({"equal": 0, "within_threshold": 0, "discrepancy": 1, "stale": 0,
-               "unit_unmapped": 0, "not_expected_equal": 0})
+               "unit_unmapped": 0, "not_expected_equal": 0, "qty_unknown": 0})
     );
     assert!(row.get("lines").is_none(), "list has no lines");
     assert_eq!(body["meta"]["total"], 1);

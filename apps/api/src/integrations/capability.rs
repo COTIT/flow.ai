@@ -78,8 +78,12 @@ pub const NETSUITE_CAPABILITIES: &[CapabilityKey] = &[
     PURCHASE_ORDER_CREATE,
     PURCHASE_ORDER_READ,
 ];
-pub const ZOHO_CAPABILITIES: &[CapabilityKey] =
-    &[AUTH_TOKEN, ORGANIZATION_READ, PURCHASE_MATCH_READ];
+pub const ZOHO_CAPABILITIES: &[CapabilityKey] = &[
+    AUTH_TOKEN,
+    ORGANIZATION_READ,
+    PURCHASE_MATCH_READ,
+    STOCK_ON_HAND_READ,
+];
 pub const ERPNEXT_CAPABILITIES: &[CapabilityKey] = &[
     SITE_READ,
     PURCHASE_MATCH_READ,
@@ -294,7 +298,12 @@ mod tests {
     fn zoho_keys_of_returns_zoho_keys_not_netsuite() {
         assert_eq!(
             keys_of("zoho_inventory"),
-            ["auth.token", "organization.read", "purchase_match.read"]
+            [
+                "auth.token",
+                "organization.read",
+                "purchase_match.read",
+                "stock_on_hand.read"
+            ]
         );
         assert_eq!(keys_of("netsuite"), NETSUITE_CAPABILITIES);
         assert_eq!(keys_of("odoo"), ODOO_CAPABILITIES);

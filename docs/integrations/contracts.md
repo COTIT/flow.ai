@@ -1661,7 +1661,7 @@ Plan: [PLAN-ZOHO.md](PLAN-ZOHO.md) (approved, D-Z1..D-Z10 defaults). Facts: [fac
 | `SALES_ORDER_LIST` (new) | `sales_order.list` | Zoho | ZW4 |
 | `STOCK_ON_HAND_READ` (exists, §11.4) | `stock_on_hand.read` | + Zoho | ZW5 |
 
-`ZOHO_CAPABILITIES` (ZW1) = `[AUTH_TOKEN, ORGANIZATION_READ, PURCHASE_MATCH_READ]`. `keys_of("zoho_inventory")` returns it explicitly. Probe calls: refresh grant; `GET /organizations` (row with our `organization_id`, `currency_code` and `price_precision` present; `plan_name` copied into the passing check's `detail` as `Zoho plan: <plan_name>` when present); `GET /purchaseorders`, `GET /bills`, `GET /purchasereceives` with `per_page=1`. A probe never writes.
+`ZOHO_CAPABILITIES` (ZW1) = `[AUTH_TOKEN, ORGANIZATION_READ, PURCHASE_MATCH_READ]`; ZW5 appends `STOCK_ON_HAND_READ` (probe: `GET /items?per_page=1`). `keys_of("zoho_inventory")` returns it explicitly. Probe calls: refresh grant; `GET /organizations` (row with our `organization_id`, `currency_code` and `price_precision` present; `plan_name` copied into the passing check's `detail` as `Zoho plan: <plan_name>` when present); `GET /purchaseorders`, `GET /bills`, `GET /purchasereceives` with `per_page=1`. A probe never writes.
 
 ### 12.4 Rust module paths (ZW1)
 
@@ -1878,6 +1878,33 @@ NetSuite (D9, doc-copied fake only): `order_ref = netsuite:<conn>:salesOrder:<id
 `workflows_dispatch_check` (execute, read, no effects: it saves only a Sayla plan row, like WF-05 runs), `workflows_dispatch_get` (execute, read), `workflows_dispatch_submit` (execute, write, `confirmationFields: ["option"]`). `workflows_dispatch_list` internal. Approve/reject stay internal (approvals routes; the Office dispatch screen offers them to a person who can decide).
 
 ---
+
+### 12.10 ZW5: WF-04 stock with a Zoho Inventory target (D-Z11)
+
+| Item | Frozen value |
+|---|---|
+| Pair | two-system `wf04_stock` pair: source Odoo, target NetSuite **or** `zoho_inventory` (WF-01 may also take a Zoho target, §12.11; other two-system workflows keep a NetSuite target; 422 `target_connection_id` "The selected target connection id is invalid.") |
+| Mapping / scope | product mapping `target_id` = Zoho `item_id` (digits; others read as item not found); `stock_location_scopes.netsuite_location_id` holds the Zoho `location_id` (column name kept) |
+| Read | budget check (`run_cap` = calls needed, ≤ 100); `GET /itemdetails?item_ids=<id,…>` in batches of 25 (limit UNVERIFIED, Z-L17); ids not in the reply read as item not found. GET only |
+| Records (X1) | `inventory_location` per returned item × scope location: `ext_id` `<item_id>:<location_id>`, `item_ref`, `location_ref`, `qty` = exact `location_stock_on_hand` (string or number); `""` or no row for the location → `qty` NULL, `state` `unknown` |
+| Result | new `stock_check_lines.result` `qty_unknown` (after `discrepancy` + `item_not_found`, before `equal`): target quantity NULL, no case. `counts` gains `qty_unknown` |
+| Migration `20261201235000_zoho_wf04` | `stock_check_lines.result` CHECK += `qty_unknown`. Down deletes those lines first |
+| Case text | "The mapped Zoho item was not found." / "On hand: Odoo <q>, Zoho <q>." (NetSuite pairs unchanged) |
+| Job | `wf04_stock_check` unchanged; concurrency key stays `netsuite:<target connection>` |
+| Fake mode | the check fails with `validation` ("Stock checks need a live Zoho Inventory connection.") |
+| Office | pair dialog offers Zoho targets for "Inventory check" (label "Compared connection (NetSuite or Zoho)"); the stock screen names Zoho (`stockChecks.zoho.*`) |
+
+### 12.11 ZW7: Zoho Inventory as WF-01 target (`SinkClient::Zoho`)
+
+| Item | Frozen value |
+|---|---|
+| Pair | `wf01_purchase` pair Odoo source → `zoho_inventory` target (two systems). `POST …/integrations/pairs` accepts a Zoho target for `wf01_purchase` and `wf04_stock` only |
+| Mappings | as WF-01; `company` maps to the Zoho `organization_id` of the target connection (Zoho has no subsidiary); a NewPo whose company maps elsewhere is `Rejected` (`validation`) before any call. `currency` maps to the Zoho `currency_id` the PO reads back with (Zoho takes the vendor's currency; no currency argument on create) |
+| Create | `POST /purchaseorders?ignore_auto_number_generation=true`, body `purchaseorder_number` = correlation id (`vz-<32hex>`), `vendor_id`, `location_id?`, `line_items[{item_id, quantity, purchase_rate, unit?}]` (exact number tokens). 201 `code: 0` + `purchase_order.purchaseorder_id` → `Created`; 4xx → `Rejected` (429 `transient`); 5xx, timeout after connect, 2xx without a readable id → `Ambiguous`; connect failure → `Rejected`. A 401 refreshes the token and resends once (Zoho refused before handling it) |
+| Read-back | `GET /purchaseorders/{id}` → `TargetPo`: `external_id` = `purchaseorder_number`, `vendor_id`, `subsidiary_id` = the organization, `currency_id`, lines (`item_id`, `quantity`, `purchase_rate` else `rate`, `unit`), `untaxed` = `sub_total`, `tax` = `tax_total` |
+| Find by external id | list scan `GET /purchaseorders` (≤ 100 pages) for `purchaseorder_number == eid`; miss after the whole list = None; a capped scan = `unknown` (absence not proven); >1 hit = `conflict` |
+| Refs | `target_ref` = `zoho_inventory:<connection>:purchaseorder:<purchaseorder_id>`; link `target_type` stays `purchaseOrder` |
+| Gates | Z-L14 (duplicate number, number filter), Z-L19 (required fields/tax defaults on a real org), Z-L20 (create reply 201 body, `purchase_rate` vs `rate` on read), write scope `purchaseorders.CREATE` |
 
 ## 15. Sayla Office native provider frozen names (N-CW0, 2026-11-30)
 

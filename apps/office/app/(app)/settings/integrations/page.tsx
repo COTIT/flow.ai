@@ -489,19 +489,19 @@ function ConnectionDialog({
                         : null,
                     }
                   : provider === "zoho_inventory"
-                  ? {
-                      data_centre: text(f, "data_centre"),
-                      organization_id: text(f, "organization_id"),
-                      client_id: text(f, "client_id"),
-                      daily_call_budget: Number(text(f, "daily_call_budget")),
-                    }
-                  : {
-                      rest_domain: text(f, "rest_domain"),
-                      environment: text(f, "environment"),
-                      client_id: text(f, "client_id"),
-                      certificate_id: text(f, "certificate_id"),
-                      alg: "ES256",
-                    }
+                    ? {
+                        data_centre: text(f, "data_centre"),
+                        organization_id: text(f, "organization_id"),
+                        client_id: text(f, "client_id"),
+                        daily_call_budget: Number(text(f, "daily_call_budget")),
+                      }
+                    : {
+                        rest_domain: text(f, "rest_domain"),
+                        environment: text(f, "environment"),
+                        client_id: text(f, "client_id"),
+                        certificate_id: text(f, "certificate_id"),
+                        alg: "ES256",
+                      }
             const data = {
               ...(connection ? {} : { provider }),
               label: text(f, "label"),
@@ -847,6 +847,16 @@ function PairDialog({
     connections.find((c) => c.id === src)?.provider === "zoho_inventory"
   const workflows = zoho ? ZOHO_WORKFLOWS : WORKFLOWS
   const wf = workflows.includes(workflow) ? workflow : workflows[0]
+  // WF-01 purchases (contracts §12.11) and stock checks (§12.10) may target Zoho Inventory.
+  const zohoTarget = wf === "wf01_purchase" || wf === "wf04_stock"
+  // WF-01 may also target ERPNext (contracts §13.8).
+  const targets = zohoTarget
+    ? [
+        ...of("netsuite"),
+        ...of("zoho_inventory"),
+        ...(wf === "wf01_purchase" ? of("erpnext") : []),
+      ]
+    : of("netsuite")
   return (
     <Dialog
       open={open}
@@ -935,11 +945,22 @@ function PairDialog({
           ) : dispatch ? null : (
             <Field
               id="pair-target"
-              label={t("settings.target")}
+              label={t(
+                wf === "wf04_stock"
+                  ? "settings.stockTarget"
+                  : zohoTarget
+                    ? "settings.zohoTarget"
+                    : "settings.target"
+              )}
               errors={errors.target_connection_id}
             >
-              <select name="target" className={selectClass} required>
-                {[...of("netsuite"), ...of("erpnext")].map((c) => (
+              <select
+                key={workflow}
+                name="target"
+                className={selectClass}
+                required
+              >
+                {targets.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.label}
                   </option>

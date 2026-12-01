@@ -325,7 +325,9 @@
       "pairs": "Mitiririko",
       "addPair": "Unganisha Odoo na NetSuite",
       "source": "Muunganisho wa chanzo (Odoo, ERPNext au Zoho)",
-      "target": "Muunganisho wa lengo (NetSuite au ERPNext)",
+      "target": "Muunganisho wa NetSuite",
+      "stockTarget": "Muunganisho unaolinganishwa (NetSuite au Zoho)",
+      "zohoTarget": "Muunganisho lengwa (NetSuite, Zoho au ERPNext)",
       "noPairs": "Bado hakuna mitiririko",
       "noPairsText": "Unganisha muunganisho wa Odoo na muunganisho wa NetSuite.",
       "activate": "Washa",
@@ -685,13 +687,15 @@
       "stale": "Data ni ya zamani",
       "unit_unmapped": "Kipimo hakijaunganishwa",
       "not_expected_equal": "Imeorodheshwa tu",
+      "qty_unknown": "Idadi haijulikani",
       "unknown": "Nyingine"
     },
     "hint": {
       "within_threshold": "Tofauti iko ndani ya kiwango kinachoruhusiwa.",
       "stale": "Upande mmoja ulisomwa zamani sana, kwa hiyo haukulinganishwa.",
       "unit_unmapped": "Kipimo cha {source} cha bidhaa hakijaunganishwa, kwa hiyo hakikulinganishwa.",
-      "not_expected_equal": "Jozi hii ya maeneo haijawekwa kulingana, kwa hiyo hakuna kesi inayofunguliwa."
+      "not_expected_equal": "Jozi hii ya maeneo haijawekwa kulingana, kwa hiyo hakuna kesi inayofunguliwa.",
+      "qty_unknown": "{target} haikutoa idadi ya stoku kwa eneo hili, kwa hiyo haikulinganishwa."
     },
     "lineReason": {
       "item_not_found": "Bidhaa ya {target} haikupatikana",
@@ -735,6 +739,7 @@
       "superseded": "Haihusiki tena",
       "unknown": "Nyingine"
     },
+    "zohoNote": "Idadi za stoku za Zoho bado hazijakaguliwa moja kwa moja: kipimo chake na maana ya idadi tupu bado hazijulikani.",
     "provider": {
       "odoo": "Odoo",
       "netsuite": "NetSuite",

@@ -294,6 +294,12 @@ test.describe("ERPNext connection (EW1/EW2)", () => {
         .getByLabel("Source connection (Odoo, ERPNext or Zoho)")
         .locator("option", { hasText: "ERPNext main" })
     ).toHaveCount(1)
+    await expect(
+      page
+        .getByRole("dialog")
+        .getByLabel("Target connection (NetSuite, Zoho or ERPNext)")
+        .locator("option", { hasText: "ERPNext main" })
+    ).toHaveCount(1)
     await page.keyboard.press("Escape")
     const row = page.getByRole("listitem").filter({ hasText: "ERPNext main" })
     await expect(row.getByText("ERPNext", { exact: true })).toBeVisible()
@@ -504,7 +510,7 @@ test("a Zoho matching workflow names one connection and sends no target", async 
     .getByLabel("Source connection (Odoo, ERPNext or Zoho)")
     .selectOption({ label: "Zoho test" })
   await expect(
-    dialog.getByLabel("Target connection (NetSuite or ERPNext)")
+    dialog.getByLabel("Target connection (NetSuite, Zoho or ERPNext)")
   ).toHaveCount(0)
   await expect(
     dialog.getByText(/this workflow needs no second system/)
@@ -520,5 +526,51 @@ test("a Zoho matching workflow names one connection and sends no target", async 
   expect(
     api.callsTo("POST", "/workspace/:ws/integrations/pairs")[0]!.body
   ).toEqual({ workflow_key: "wf02_match", source_connection_id: "c2" })
+  await expectFits(page)
+})
+
+// ZW7 (contracts §12.11) and ZW5 (§12.10): purchases and stock checks may target Zoho Inventory;
+// reports keep NetSuite.
+test("WF-01 and stock checks may target a Zoho connection; reports may not", async ({
+  page,
+  api,
+}) => {
+  integrationsApi(api).on("POST", "/workspace/:ws/integrations/pairs", () => ({
+    status: 201,
+    body: { data: { pair_id: "p9" } },
+  }))
+  await page.goto("/settings/integrations")
+  await addZoho(page)
+  await expect(page.getByText("Connection added.")).toBeVisible()
+  await page.getByRole("button", { name: "Connect Odoo to NetSuite" }).click()
+  const dialog = page.getByRole("dialog")
+  const zoho = (label: string) =>
+    dialog.getByLabel(label).locator("option", { hasText: "Zoho test" })
+  await expect(
+    zoho("Target connection (NetSuite, Zoho or ERPNext)")
+  ).toHaveCount(1)
+  await dialog
+    .getByLabel("Workflow")
+    .selectOption({ label: "Odoo vs NetSuite reports" })
+  await expect(zoho("NetSuite connection")).toHaveCount(0)
+  await dialog.getByLabel("Workflow").selectOption("wf04_stock")
+  await expect(zoho("Compared connection (NetSuite or Zoho)")).toHaveCount(1)
+  await dialog
+    .getByLabel("Workflow")
+    .selectOption({ label: "Purchase approvals" })
+  const target = dialog.getByLabel(
+    "Target connection (NetSuite, Zoho or ERPNext)"
+  )
+  await target.selectOption({ label: "Zoho test" })
+  await dialog.getByRole("button", { name: "Save" }).click()
+  await expect
+    .poll(() => api.callsTo("POST", "/workspace/:ws/integrations/pairs").length)
+    .toBe(1)
+  expect(
+    api.callsTo("POST", "/workspace/:ws/integrations/pairs")[0]!.body
+  ).toMatchObject({
+    workflow_key: "wf01_purchase",
+    target_connection_id: "c2",
+  })
   await expectFits(page)
 })

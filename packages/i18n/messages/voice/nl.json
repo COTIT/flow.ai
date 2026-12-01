@@ -460,6 +460,7 @@
       "stale": "Te oud om te vergelijken",
       "unit_unmapped": "Eenheid niet gekoppeld",
       "not_expected_equal": "Hoeft niet gelijk",
+      "qty_unknown": "Aantal onbekend",
       "transient": "Tijdelijk probleem",
       "authorization": "Toegangsprobleem",
       "data": "Gegevensprobleem",
@@ -588,6 +589,7 @@
         "stale": "Te oud om te vergelijken",
         "unit_unmapped": "Eenheid niet gekoppeld",
         "not_expected_equal": "Hoeft niet gelijk",
+        "qty_unknown": "Aantal onbekend",
         "matched": "Gekoppeld",
         "unmatched": "Niet gekoppeld",
         "ambiguous": "Onduidelijk"

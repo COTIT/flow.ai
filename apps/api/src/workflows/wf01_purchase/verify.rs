@@ -141,8 +141,7 @@ pub(super) async fn succeed(
     links::upsert(tx, ws, &link(e, po_id), "linked").await?;
     crate::workflows::recovery::expectations::met_for_execution(tx, ws, e.id, po_id).await?;
     if variance {
-        let d =
-            json!({"target_id": po_id, "detail": "NetSuite tax differs from the Odoo estimate."});
+        let d = json!({"target_id": po_id, "detail": "The target system's tax differs from the Odoo estimate."});
         incidents::open(tx, ws, "tax_variance", &e.subject_ref, e.refs(), d).await?;
         let p = json!({"kind": "tax_variance"});
         events::record(&mut *tx, ws, e.at(), "incident_opened", p, Actor::System).await?;

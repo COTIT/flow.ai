@@ -69,6 +69,8 @@ pub enum SinkClient {
     NetSuite(netsuite::Client),
     Office(office::wf01::Sink),
     ErpNext(erpnext::Client),
+    /// WF-01 target (ZW7, contracts §12.11).
+    Zoho(zoho::Client),
 }
 
 fn not_built() -> ProviderError {
@@ -127,6 +129,9 @@ impl SinkClient {
         if row.provider == "erpnext" {
             return erpnext::Client::for_connection(ctx, row).map(Self::ErpNext);
         }
+        if row.provider == "zoho_inventory" {
+            return zoho::Client::for_connection(ctx, row).map(Self::Zoho);
+        }
         if row.provider != "netsuite" {
             return Err(not_built());
         }
@@ -179,6 +184,7 @@ impl PurchaseOrderSink for SinkClient {
             Self::NetSuite(c) => c.find_by_external_id(eid).await,
             Self::ErpNext(c) => c.find_by_external_id(eid).await,
             Self::Office(c) => c.find_by_external_id(eid).await,
+            Self::Zoho(c) => c.find_by_external_id(eid).await,
         }
     }
 
@@ -188,6 +194,7 @@ impl PurchaseOrderSink for SinkClient {
             Self::NetSuite(c) => c.create(po).await,
             Self::ErpNext(c) => c.create(po).await,
             Self::Office(c) => c.create(po).await,
+            Self::Zoho(c) => c.create(po).await,
         }
     }
 
@@ -197,6 +204,7 @@ impl PurchaseOrderSink for SinkClient {
             Self::NetSuite(c) => c.read(id).await,
             Self::ErpNext(c) => PurchaseOrderSink::read(c, id).await,
             Self::Office(c) => c.read(id).await,
+            Self::Zoho(c) => c.read(id).await,
         }
     }
 }
@@ -285,6 +293,7 @@ impl ConnectionProbe for SinkClient {
             Self::NetSuite(c) => c.test().await,
             Self::ErpNext(c) => c.test().await,
             Self::Office(c) => c.client.test().await,
+            Self::Zoho(c) => c.test().await,
         }
     }
 }
