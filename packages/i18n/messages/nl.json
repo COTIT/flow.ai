@@ -201,7 +201,8 @@
       "netsuite": "NetSuite",
       "unknown": "Ander systeem",
       "zoho_inventory": "Zoho Inventory",
-      "office": "Sayla Office"
+      "office": "Sayla Office",
+      "erpnext": "ERPNext"
     },
     "card": {
       "approval": "Goedkeuring",
@@ -324,10 +325,10 @@
       "noConnectionsText": "Voeg een Odoo- en een NetSuite-verbinding toe om te beginnen.",
       "pairs": "Workflows",
       "addPair": "Odoo met NetSuite verbinden",
-      "source": "Bronkoppeling (Odoo, Zoho of Sayla Office)",
+      "source": "Bronkoppeling (Odoo, ERPNext, Zoho of Sayla Office)",
       "target": "NetSuite-verbinding",
       "stockTarget": "Vergeleken koppeling (NetSuite of Zoho)",
-      "zohoTarget": "Doelkoppeling (NetSuite of Zoho)",
+      "zohoTarget": "Doelkoppeling (NetSuite, Zoho of ERPNext)",
       "noPairs": "Nog geen workflows",
       "noPairsText": "Verbind een Odoo-verbinding met een NetSuite-verbinding.",
       "activate": "Activeren",
@@ -364,6 +365,11 @@
       "toleranceQtyAbs": "Toegestane hoeveelheid",
       "toleranceAdd": "Valuta toevoegen",
       "tolerancesSaved": "Toleranties opgeslagen",
+      "siteUrl": "ERPNext-siteadres",
+      "apiSecret": "API-geheim",
+      "company": "Bedrijf",
+      "pageSize": "Rijen per pagina",
+      "erpnextHelp": "Maak in ERPNext een gebruiker voor Sayla met de rollen Purchase User, Stock User, Accounts User en Sales User en genereer daarna de API-sleutel en het API-geheim. Gebruik de bedrijfsnaam precies zoals ERPNext die toont.",
       "zohoHelp": "Maak in de Zoho API Console een Self Client met alleen-lezen Zoho Inventory-scopes. Plak hier de client-ID, het client secret en het refresh token. Sayla gebruikt hoogstens het dagbudget van de Zoho API-aanroepen van je organisatie. Geheimen worden nooit meer getoond.",
       "dataCentre": "Zoho-datacenter",
       "dataCentres": {

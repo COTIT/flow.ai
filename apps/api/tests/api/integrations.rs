@@ -1156,6 +1156,256 @@ async fn zoho_connection_routes_refuse_other_workspace(pool: PgPool) {
     }
 }
 
+// ---------- ERPNext (contracts §13) ----------
+
+const ERP_SECRET: &str = "erpnext-api-SECRET-789";
+
+fn erpnext(label: &str) -> Value {
+    json!({
+        "provider": "erpnext", "label": label,
+        "config": {"base_url": "https://erp.example.com/", "api_key": "1a2b3c4d5e6f7a8",
+                   "company": "Acme Ltd"},
+        "secrets": {"api_secret": ERP_SECRET},
+    })
+}
+
+impl World {
+    async fn erpnext(&self, label: &str) -> String {
+        let (s, b) = self.post("/connections", erpnext(label)).await;
+        assert_eq!(s, StatusCode::CREATED, "{b}");
+        b["data"]["connection_id"].as_str().unwrap().to_owned()
+    }
+}
+
+#[sqlx::test]
+async fn erpnext_secret_sealed_as_api_secret_and_masked(pool: PgPool) {
+    let w = world(pool).await;
+    let id = w.erpnext("ERP").await;
+    let (s, b) = w.get(&format!("/connections/{id}")).await;
+    assert_eq!(s, StatusCode::OK, "{b}");
+    let c = &b["data"];
+    assert_eq!(c["provider"], "erpnext");
+    assert_eq!(c["secrets"], json!({"api_secret": "********"}));
+    assert_eq!(
+        c["config"],
+        json!({"base_url": "https://erp.example.com", "api_key": "1a2b3c4d5e6f7a8",
+               "company": "Acme Ltd", "page_size": 100})
+    );
+    assert!(!b.to_string().contains(ERP_SECRET), "{b}");
+    let sealed: Vec<u8> =
+        sqlx::query_scalar("SELECT sealed FROM integration_secrets WHERE name = 'api_secret'")
+            .fetch_one(&w.pool)
+            .await
+            .unwrap();
+    assert!(
+        !sealed
+            .windows(ERP_SECRET.len())
+            .any(|x| x == ERP_SECRET.as_bytes())
+    );
+}
+
+#[sqlx::test]
+async fn erpnext_config_accepts_https_site_and_company(pool: PgPool) {
+    let w = world(pool).await;
+    for (i, (url, size)) in [
+        ("https://erp.example.com", json!(1)),
+        ("https://acme.frappe.cloud:8443", json!(500)),
+        ("https://8.8.8.8", Value::Null),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let mut body = erpnext(&format!("E{i}"));
+        body["config"]["base_url"] = json!(url);
+        body["config"]["page_size"] = size;
+        let (s, b) = w.post("/connections", body).await;
+        assert_eq!(s, StatusCode::CREATED, "{url}: {b}");
+    }
+}
+
+#[sqlx::test]
+async fn erpnext_config_refuses_http_path_userinfo_and_unknown_keys(pool: PgPool) {
+    let w = world(pool).await;
+    for url in [
+        "http://erp.example.com",
+        "https://erp.example.com/app",
+        "https://u:p@erp.example.com",
+        "https://erp.example.com/?x=1",
+        "https://localhost:8080",
+        "https://10.0.0.5",
+    ] {
+        let mut body = erpnext("E");
+        body["config"]["base_url"] = json!(url);
+        let (s, b) = w.post("/connections", body).await;
+        assert_eq!(s, StatusCode::UNPROCESSABLE_ENTITY, "{url}");
+        assert!(b["errors"]["config.base_url"].is_array(), "{url}: {b}");
+    }
+    let mut body = erpnext("E");
+    body["config"]["api_key"] = json!("k".repeat(65));
+    body["config"]["company"] = json!(7);
+    body["config"]["page_size"] = json!(501);
+    body["config"]["data_centre"] = json!("eu");
+    let (s, b) = w.post("/connections", body).await;
+    assert_eq!(s, StatusCode::UNPROCESSABLE_ENTITY);
+    for key in [
+        "config.api_key",
+        "config.company",
+        "config.page_size",
+        "config.data_centre",
+    ] {
+        assert!(b["errors"][key].is_array(), "{key}: {b}");
+    }
+    let mut body = erpnext("E");
+    body["config"]["company"] = json!("c".repeat(141));
+    body["config"]["page_size"] = json!(0);
+    let (_, b) = w.post("/connections", body).await;
+    assert!(b["errors"]["config.company"].is_array(), "{b}");
+    assert!(b["errors"]["config.page_size"].is_array(), "{b}");
+    let mut body = erpnext("E");
+    body["secrets"] = json!({"api_key": SECRET});
+    let (s, b) = w.post("/connections", body).await;
+    assert_eq!(s, StatusCode::UNPROCESSABLE_ENTITY);
+    assert!(b["errors"]["secrets.api_key"].is_array(), "{b}");
+}
+
+#[sqlx::test]
+async fn erpnext_base_url_change_needs_the_secret_again(pool: PgPool) {
+    let w = world(pool).await;
+    let id = w.erpnext("E").await;
+    let path = format!("/connections/{id}");
+    let (s, _) = w.post(&path, json!({"config": {"page_size": 50}})).await;
+    assert_eq!(s, StatusCode::OK);
+    let (s, b) = w
+        .post(
+            &path,
+            json!({"config": {"base_url": "https://other.example.com"}}),
+        )
+        .await;
+    assert_eq!(s, StatusCode::UNPROCESSABLE_ENTITY);
+    assert!(b["errors"]["secrets.api_secret"].is_array(), "{b}");
+}
+
+#[sqlx::test]
+async fn erpnext_probe_in_fake_mode_lists_erpnext_keys(pool: PgPool) {
+    let w = world(pool).await;
+    let id = w.erpnext("E").await;
+    let (s, b) = w.post(&format!("/connections/{id}/test"), json!({})).await;
+    assert_eq!(s, StatusCode::OK, "{b}");
+    let keys: Vec<&str> = b["data"]["last_probe"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|c| c["key"].as_str().unwrap())
+        .collect();
+    assert_eq!(
+        keys,
+        [
+            "site.read",
+            "purchase_match.read",
+            "purchase_request.list",
+            "purchase_request.read",
+            "source_controls.read"
+        ]
+    );
+    assert_eq!(b["data"]["status"], "active");
+}
+
+#[sqlx::test]
+async fn erpnext_live_probe_without_secret_is_auth_without_network(pool: PgPool) {
+    let st = state(pool.clone(), Mailer::capture().0);
+    let app = build_app(st.clone());
+    let (owner, ws) = signup(&app, "ada@example.com", "acme").await;
+    let base = format!("/v1/workspace/{ws}/integrations/connections");
+    let mut body = erpnext("E");
+    body["secrets"] = json!({});
+    let (s, b) = send(&app, Method::POST, &base, Some(body), Some(&owner)).await;
+    assert_eq!(s, StatusCode::CREATED, "{b}");
+    let id = b["data"]["connection_id"].as_str().unwrap().to_owned();
+    let (s, b) = send(
+        &app,
+        Method::POST,
+        &format!("{base}/{id}/test"),
+        None,
+        Some(&owner),
+    )
+    .await;
+    assert_eq!(s, StatusCode::OK, "{b}");
+    let checks = b["data"]["last_probe"].as_array().unwrap();
+    assert_eq!(checks.len(), 5, "{b}");
+    assert!(
+        checks
+            .iter()
+            .all(|c| c["ok"] == false && c["error_class"] == "auth"),
+        "{b}"
+    );
+    assert_eq!(b["data"]["status"], "unauthorized");
+}
+
+#[sqlx::test]
+async fn erpnext_connection_routes_refuse_other_workspace(pool: PgPool) {
+    let w = world(pool).await;
+    let id = w.erpnext("E").await;
+    let (bob, bob_ws) = signup(&w.app, "bob@example.com", "bobco").await;
+    for (method, path) in [
+        (Method::GET, format!("/connections/{id}")),
+        (Method::POST, format!("/connections/{id}")),
+        (Method::POST, format!("/connections/{id}/test")),
+        (Method::POST, format!("/connections/{id}/disconnect")),
+    ] {
+        let (s, _) = send(
+            &w.app,
+            method.clone(),
+            &format!("/v1/workspace/{bob_ws}/integrations{path}"),
+            Some(json!({})),
+            Some(&bob),
+        )
+        .await;
+        assert_eq!(s, StatusCode::NOT_FOUND, "{method} {path}");
+    }
+}
+
+#[sqlx::test]
+async fn wf01_pair_accepts_erpnext_source_only_for_wf01(pool: PgPool) {
+    let w = world(pool).await;
+    let e = w.erpnext("E").await;
+    let n = w.netsuite("N").await;
+    let (s, b) = w
+        .post(
+            "/pairs",
+            json!({"workflow_key": "wf01_purchase",
+                   "source_connection_id": e, "target_connection_id": n}),
+        )
+        .await;
+    assert_eq!(s, StatusCode::CREATED, "{b}");
+    let (s, b) = w
+        .post(
+            "/pairs",
+            json!({"workflow_key": "wf05_report",
+                   "source_connection_id": e, "target_connection_id": n}),
+        )
+        .await;
+    assert_eq!(s, StatusCode::UNPROCESSABLE_ENTITY, "{b}");
+    assert!(b["errors"]["source_connection_id"].is_array(), "{b}");
+    // ERPNext is a WF-01 target too (EW6), not a WF-05 one.
+    let o = w.odoo("O").await;
+    let (s, b) = w
+        .post(
+            "/pairs",
+            json!({"source_connection_id": o, "target_connection_id": e}),
+        )
+        .await;
+    assert_eq!(s, StatusCode::CREATED, "{b}");
+    let (s, b) = w
+        .post(
+            "/pairs",
+            json!({"workflow_key": "wf05_report",
+                   "source_connection_id": o, "target_connection_id": e}),
+        )
+        .await;
+    assert_eq!(s, StatusCode::UNPROCESSABLE_ENTITY, "{b}");
+}
+
+// N2 (contracts §15.5): Sayla Office takes either WF-01 side; never both, never other workflows.
 // ---------- Zoho single-system pairs (contracts §12.8) ----------
 
 #[sqlx::test]

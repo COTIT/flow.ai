@@ -1698,6 +1698,80 @@ None in ZW1. ZW3/ZW4 reuse `wf02_match_scan`, `wf02_match_po`, `wf05_report_run`
 
 `LIVE_ZOHO_DATA_CENTRE`, `LIVE_ZOHO_ORGANIZATION_ID`, `LIVE_ZOHO_CLIENT_ID` (not secret); `LIVE_ZOHO_CLIENT_SECRET`, `LIVE_ZOHO_REFRESH_TOKEN` (secret, written by the user and by `~/.verzo/zoho-exchange.sh`).
 
+## 13. ERPNext (Frappe) frozen names (EW0, 2026-11-30)
+
+Plan: [PLAN-ERPNEXT.md](PLAN-ERPNEXT.md) (approved, D-E1..D-E10 defaults). Facts: [facts/erpnext.md](facts/erpnext.md), pinned ERPNext / Frappe v16.61.0. Each wave adds only its own rows.
+
+### 13.1 Provider, config, secret (EW1)
+
+| Item | Frozen value |
+|---|---|
+| Provider key | `erpnext` (`integration_connections.provider`, `connections::dto::PROVIDERS`) |
+| Config keys (unknown → 422) | `base_url` = public `https://host[:port]`, no path, query or userinfo (same rule as Odoo); `api_key` = text 1..64, not secret; `company` = text 1..140 (ERPNext Company name); `page_size` = integer 1..500, default `100` (stored normalized) |
+| Secret name | `api_secret` (`integration_secrets.name`); value = the API user's secret, non-empty text ≤ 4000 |
+| Host-bound key | `base_url` (a changed URL needs the secret again) |
+| Auth header | `Authorization: token <api_key>:<api_secret>`; every request also sends `Accept: application/json` |
+| Paths | v1 only (D-E3): `/api/resource/<DocType>[/<name>]`, `/api/method/<dotted.path>`; DocType and name are percent-encoded path segments |
+
+### 13.2 Migrations
+
+| Wave | File | Change |
+|---|---|---|
+| EW1 | `20261202000000_erpnext_provider.{up,down}.sql` | `integration_connections_provider_check` → `('odoo','netsuite','zoho_inventory','office','erpnext')`; `integration_secrets_name_check` += `'api_secret'`. Down restores the Sayla Office lists (fails while ERPNext rows exist) |
+
+### 13.3 Capability keys (`capability.rs`)
+
+| const | key | provider lists | wave |
+|---|---|---|---|
+| `SITE_READ` (new) | `site.read` | ERPNext | EW1 |
+| `PURCHASE_MATCH_READ` (exists) | `purchase_match.read` | + ERPNext | EW1 |
+| `PURCHASE_REQUEST_LIST`, `PURCHASE_REQUEST_READ`, `SOURCE_CONTROLS_READ` (exist) | | + ERPNext | EW5 |
+| `PURCHASE_ORDER_FIND`, `PURCHASE_ORDER_CREATE`, `PURCHASE_ORDER_READ` (exist) | | + ERPNext | EW6 |
+
+`ERPNEXT_CAPABILITIES` (EW1) = `[SITE_READ, PURCHASE_MATCH_READ]`; `keys_of("erpnext")` returns it explicitly. Probe calls: `GET /api/method/frappe.auth.get_logged_user`; `GET /api/resource/Company/<company>` (`default_currency` present; the passing check's `detail` = `ERPNext company currency: <cur>`). System Settings is not read: a user with Purchase/Stock/Accounts/Sales roles gets 403 on it (E-L1, live 2026-11-30); `GET /api/resource/{Purchase Order, Purchase Receipt, Purchase Invoice}?fields=["name"]&limit_page_length=1&filters=[["company","=",<company>]]`. A probe never writes.
+
+### 13.4 Rust module paths (EW1)
+
+`integrations/providers/erpnext/{mod.rs, errors.rs, num.rs, probe.rs, fake.rs (cfg(test)), tests.rs (cfg(test))}`. EW1 has no Source/Sink variant; `probe::run` builds `erpnext::Client` directly (like Zoho). EW5 adds `source.rs` + `SourceClient::ErpNext`; EW6 adds `sink.rs` + `SinkClient::ErpNext`.
+
+### 13.5 Errors
+
+No new `AppError::Reason` codes. `ProviderError.code` = `exc_type` when present; `http_status` = status. Details:
+
+| Reply | Class | Detail |
+|---|---|---|
+| not sent / connection lost (read) | `transient` | `ERPNext could not be reached. It will be tried again.` |
+| host refused by the address guard | `validation` | `ERPNext host refused: <reason>` |
+| 401, or 400 `InvalidAuthorization*` / `CSRFTokenError` | `auth` | `ERPNext refused the API key and secret. Generate new keys for the API user.` |
+| 403 | `permission` | `The ERPNext API user lacks a role for this.` |
+| 404 | `not_found` | `ERPNext has no such record.` |
+| 409, or 417 `UniqueValidationError` (unique Custom Field clash, E-L6) | `conflict` | first server message (≤ 200 chars) or `ERPNext refused a duplicate.` |
+| 417 `TimestampMismatchError` | `conflict` | `The ERPNext document changed meanwhile.` |
+| 417 other | `validation` | first server message (≤ 200 chars, tags stripped) or `ERPNext refused the request.` |
+| 429 | `transient` | `ERPNext asked Verzo to slow down. It will be tried again.` |
+| 5xx (incl. 508) | `transient` | `ERPNext had a server error. It will be tried again.` |
+| other status | `unknown` | first server message or `ERPNext refused the request.` |
+| 2xx not the documented shape / not JSON | `unknown` | `ERPNext sent a reply that could not be read (<what>).` |
+
+### 13.6 Jobs
+
+None in EW1.
+
+### 13.7 Live env names (`~/.verzo/live.env`)
+
+`LIVE_ERPNEXT_URL`, `LIVE_ERPNEXT_API_KEY`, `LIVE_ERPNEXT_COMPANY` (not secret); `LIVE_ERPNEXT_API_SECRET` (secret). The sandbox host must be listed in `LIVE_OUTBOUND_TRUSTED`.
+
+### 13.8 WF-01 names (EW5/EW6)
+
+Customer-created Custom Field `verzo_correlation_id` (Data, Unique, Read Only, No Copy) on Purchase Order; value = the WF-01 correlation id `vz-<32hex>`. WF-01 source record = Purchase Order with `docstatus = 0`. Target create = `POST /api/resource/Purchase Order` then `POST /api/resource/Purchase Order/<name>` form `run_method=submit` (D-E7). With an active PO Workflow the target submit is skipped (D-E6).
+
+EW5/EW6 as built (2026-11-30):
+- Source controls (`source_controls.read`): met (`two_step` and `threshold_zero`) when the PO meta bundle `GET /api/method/frappe.desk.form.load.getdoctype?doctype=Purchase Order` holds an active Workflow whose transitions have no `condition`. Live E-L7: a user with `submit` permission can still submit directly under that workflow, so it is the analogue of Odoo two-step approval, not a hard lock.
+- Full scan position: `SourceClient::next_after` (Odoo: last id; ERPNext: offset + page length, D-E5). Poll cursor id stays 0 (D-E4).
+- `NewPoLine.date: Option<String>` (`YYYY-MM-DD`, from the snapshot line `date_planned`); ERPNext requires it ("Please enter the Required By.", observed live); NetSuite ignores it.
+- Target: no WF-01 `handed_off` state is added. With an active PO Workflow the sink returns `Created` for the draft and ERPNext's workflow approves it; verify reads that draft. A refused submit returns `Conflict` ("ERPNext created draft <name> but did not submit it: …"); `find_by_external_id` reports a draft (no workflow) or cancelled PO as `conflict`, so reconcile never counts it as made.
+- `target_ref` keeps the `netsuite:<conn>:purchaseOrder:<id>` form for ERPNext targets (screens show the last segment only).
+- Probe: `purchase_request.list`, `purchase_request.read`, `source_controls.read` added to `ERPNEXT_CAPABILITIES` (EW5). The EW6 target keys are not probed (WF-02/05 precedent: a missing Custom Field would degrade read-only connections); create refuses with `Add the unique Custom Field verzo_correlation_id to Purchase Order first.` before any POST.
 ### 12.8 ZW3: WF-02 single-ERP Zoho triad (approved D-Z1, D-Z3; mechanism changes noted)
 
 | Item | Frozen value |
