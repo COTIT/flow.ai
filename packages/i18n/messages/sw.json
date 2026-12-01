@@ -822,7 +822,9 @@
       "netsuite_on_order_unacknowledged": "NetSuite inaonyesha hisa iliyoagizwa kwa bidhaa hii.",
       "unmapped": "Bidhaa haijaunganishwa na NetSuite.",
       "unknown": "Sababu nyingine"
-    }
+    },
+    "officeMissingSupplier": "Bado hakuna oda ya ununuzi iliyothibitishwa katika Sayla Office inayotaja msambazaji wa bidhaa hii. Thibitisha moja inayomtaja, na Sayla itaipendekeza kwenye ukaguzi unaofuata.",
+    "newPurchase": "Oda mpya ya ununuzi"
   },
   "dispatch": {
     "title": "Kusafirisha oda",

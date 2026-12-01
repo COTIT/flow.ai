@@ -1,6 +1,8 @@
 import { expectNoRawValues } from "../../src/test"
 import {
   approvalsApi,
+  c1,
+  c9,
   meta1,
   r9Replenish,
 } from "../business-approvals/fixtures"
@@ -90,14 +92,24 @@ const list = <T>(rows: T[]) => ({
   },
 })
 
+// A Sayla Office-only pair (target = source, contracts §15.9).
+const officePair = {
+  ...pair,
+  id: "p7",
+  source_connection_id: "c9",
+  target_connection_id: "c9",
+}
+
 function replenishApi(
   api: FakeApi,
   rows: Record<string, unknown>[] = [draft, blocked, done],
-  conflict = false
+  conflict = false,
+  pairs: Record<string, unknown>[] = [pair]
 ) {
   const store = rows.map((r) => structuredClone(r))
   return api
-    .on("GET", "/workspace/:ws/integrations/pairs", () => list([pair]))
+    .on("GET", "/workspace/:ws/integrations/pairs", () => list(pairs))
+    .on("GET", "/workspace/:ws/integrations/connections", () => list([c1, c9]))
     .on("GET", "/workspace/:ws/workflows/replenishment", ({ query }) =>
       list(
         store.filter(
@@ -278,4 +290,51 @@ test("a replenishment request shows in approvals with its own card", async ({
   await expect(card.getByText(/min 10, max 20, forecast 0/)).toBeVisible()
   await expectFits(page)
   await expectNoRawValues(page)
+})
+
+test("a Sayla Office proposal without a supplier says how to fix it in Sayla Office", async ({
+  page,
+  api,
+}) => {
+  const office = {
+    ...draft,
+    id: "rp7",
+    pair_id: "p7",
+    status: "blocked",
+    blocked_reasons: ["missing_supplier"],
+    supplier_label: null,
+    unit_price: null,
+    currency_ref: null,
+    est_cost: null,
+  }
+  const odoo = {
+    ...office,
+    id: "rp8",
+    pair_id: "p6",
+    product_label: "Verzo Oil 5l",
+  }
+  replenishApi(api, [office, odoo], false, [pair, officePair])
+  await page.goto("/integrations/replenishment")
+  const card = page
+    .getByRole("listitem")
+    .filter({ hasText: "Verzo Maize 50kg" })
+  await expect(
+    card.getByText(
+      /No confirmed purchase order in Sayla Office names a supplier/
+    )
+  ).toBeVisible()
+  await expect(card.getByText(/in Odoo/)).toHaveCount(0)
+  await expect(
+    card.getByRole("link", { name: "New purchase order" })
+  ).toHaveAttribute("href", "/purchases/new")
+  // An Odoo pair keeps the Odoo text and no link.
+  const other = page.getByRole("listitem").filter({ hasText: "Verzo Oil 5l" })
+  await expect(
+    other.getByText("The product has no vendor price in Odoo.")
+  ).toBeVisible()
+  await expect(
+    other.getByRole("link", { name: "New purchase order" })
+  ).toHaveCount(0)
+  await expectNoRawValues(page)
+  await expectFits(page)
 })
