@@ -27582,5 +27582,329 @@
       "mode": "reconcile_only"
     },
     "confirmationFields": []
+  },
+  "workflows_vendor_dedupe_runs_create": {
+    "method": "POST",
+    "path": "/workspace/{workspace}/workflows/vendor-dedupe/runs",
+    "disposition": "execute",
+    "reason": "WF-14 group vendor dedupe: reads suppliers, supplier bank records (last 4 + salted hash only) and bills in every entity (read-only, saves only a Sayla run row); suggests supplier links for a person to confirm and opens a review case per possible duplicate bill, never blocks a payment; amounts come from the API (computed in SQL), never from the assistant",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": ["integration.view"],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [],
+      "authority": [
+        "apps/api/src/workflows/wf14_vendor_dedupe/handlers.rs#create",
+        "apps/api/src/workflows/wf14_vendor_dedupe/mod.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "workflows_vendor_dedupe_runs_get": {
+    "method": "GET",
+    "path": "/workspace/{workspace}/workflows/vendor-dedupe/runs/{group_run}",
+    "disposition": "execute",
+    "reason": "WF-14 group vendor check answer: each entity's data age, supplier links waiting for a person and possible duplicate bills with their review cases; bank details only as last 4; amounts come from the API (computed in SQL), never from the assistant",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": ["integration.view"],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [],
+      "authority": [
+        "apps/api/src/workflows/wf14_vendor_dedupe/handlers.rs#get",
+        "apps/api/src/workflows/wf14_vendor_dedupe/mod.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "workflows_vendor_dedupe_runs_list": {
+    "method": "GET",
+    "path": "/workspace/{workspace}/workflows/vendor-dedupe/runs",
+    "disposition": "internal",
+    "reason": "WF-14 group vendor route: native Office use only; not an assistant tool.",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": ["integration.view"],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": ["Internal: Office history panel"],
+      "authority": [
+        "apps/api/src/workflows/wf14_vendor_dedupe/handlers.rs#list",
+        "apps/api/src/workflows/wf14_vendor_dedupe/mod.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "workflows_close_packs_create": {
+    "method": "POST",
+    "path": "/workspace/{workspace}/workflows/close-packs",
+    "disposition": "execute",
+    "reason": "WF-12 group close pack: reads every active entity's posted ledger up to the period end and builds a management pack (trial balance per entity, unmapped accounts, group totals per currency, eliminations from WF-09 as a list); quantities and amounts come from the API (computed in SQL), never from the assistant; backend rechecks integration.view; saves a Sayla run, writes nothing to any ERP",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": ["integration.view"],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [],
+      "authority": [
+        "apps/api/src/workflows/wf12_close_pack/handlers.rs#create",
+        "apps/api/src/workflows/wf12_close_pack/service.rs",
+        "apps/api/src/workflows/wf12_close_pack/mod.rs",
+        "apps/api/src/workflows/wf12_close_pack/read.rs",
+        "apps/api/src/workflows/wf12_close_pack/repo.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "workflows_close_packs_get": {
+    "method": "GET",
+    "path": "/workspace/{workspace}/workflows/close-packs/{close_pack}",
+    "disposition": "execute",
+    "reason": "WF-12 group close pack: reads one pack with each entity's data age and status, unmapped accounts, group totals per currency and the elimination list; quantities and amounts come from the API (computed in SQL), never from the assistant; backend rechecks integration.view",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": ["integration.view"],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [],
+      "authority": [
+        "apps/api/src/workflows/wf12_close_pack/handlers.rs#get",
+        "apps/api/src/workflows/wf12_close_pack/service.rs",
+        "apps/api/src/workflows/wf12_close_pack/repo.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "workflows_close_packs_csv": {
+    "method": "GET",
+    "path": "/workspace/{workspace}/workflows/close-packs/{close_pack}/csv",
+    "disposition": "internal",
+    "reason": "Internal: the pack's CSV is downloaded from the Office group close screen",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": ["integration.view"],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [
+        "Internal: file download is not an assistant tool; native Office use only"
+      ],
+      "authority": [
+        "apps/api/src/workflows/wf12_close_pack/handlers.rs#csv",
+        "apps/api/src/workflows/wf12_close_pack/service.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "group_accounts_get": {
+    "method": "GET",
+    "path": "/workspace/{workspace}/group/accounts",
+    "disposition": "internal",
+    "reason": "Internal: the group chart is read on the Office group close screen next to the form that edits it",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": ["integration.view"],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [
+        "Internal: group chart setup is not an assistant tool; native Office use only"
+      ],
+      "authority": [
+        "apps/api/src/integrations/group_accounts/handlers.rs#list",
+        "apps/api/src/integrations/group_accounts/service.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "group_accounts_update": {
+    "method": "POST",
+    "path": "/workspace/{workspace}/group/accounts",
+    "disposition": "internal",
+    "reason": "Internal: the group chart is saved on the Office group close screen",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": ["integration.manage"],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [
+        "Internal: group chart setup is not an assistant tool; native Office use only"
+      ],
+      "authority": [
+        "apps/api/src/integrations/group_accounts/handlers.rs#update",
+        "apps/api/src/integrations/group_accounts/service.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "high",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "group_account_map_get": {
+    "method": "GET",
+    "path": "/workspace/{workspace}/group/entities/{entity}/account-map",
+    "disposition": "internal",
+    "reason": "Internal: an entity's account map is read on the Office group close screen",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": ["integration.view"],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [
+        "Internal: group chart setup is not an assistant tool; native Office use only"
+      ],
+      "authority": [
+        "apps/api/src/integrations/group_accounts/handlers.rs#maps",
+        "apps/api/src/integrations/group_accounts/service.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "group_account_map_update": {
+    "method": "POST",
+    "path": "/workspace/{workspace}/group/entities/{entity}/account-map",
+    "disposition": "internal",
+    "reason": "Internal: an entity's account map is saved on the Office group close screen; Sayla never guesses a mapping",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": ["integration.manage"],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [
+        "Internal: group chart setup is not an assistant tool; native Office use only"
+      ],
+      "authority": [
+        "apps/api/src/integrations/group_accounts/handlers.rs#update_maps",
+        "apps/api/src/integrations/group_accounts/service.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "high",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
   }
 }

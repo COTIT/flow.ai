@@ -464,6 +464,71 @@ test.describe("200% zoom", () => {
     await page.goto("/")
     await walk(persona, page)
   })
+
+  // Seed 1970105581: a scene opened by keyboard from a scrolled home; Tab reached the orb while it
+  // still glided in from home's slot, out of view. Focus must land on it where it is drawn.
+  test("probe: Tab to the orb right after opening a scene finds it on screen", async ({
+    persona,
+    page,
+    api,
+  }) => {
+    void persona
+    await setup(page, api)
+    await page.goto("/")
+    const scene = page
+      .getByRole("region", { name: sc.yourFlow })
+      .getByRole("link", { name: /Order Focus/ })
+    expect(await tabTo(page, scene, { max: 120 })).toBe(true)
+    await page.keyboard.press("Enter")
+    await page.waitForURL("**/scenes/orders")
+    const orb = page.getByRole("button", { name: shell.orbOpen })
+    expect(await tabTo(page, orb)).toBe(true)
+    const focus = await focusOf(page)
+    expect(focus.name).toBe(shell.orbOpen)
+    expect(focus.onScreen, "the focused orb is off screen").toBe(true)
+  })
+
+  // Seed 1059164307: the More menu is taller than the room left, so it scrolls inside itself.
+  // Every item must still be reachable by keyboard and scrolled into view.
+  test("probe: a scene's More menu scrolls, and arrows reach every item", async ({
+    persona,
+    page,
+    api,
+  }) => {
+    void persona
+    await setup(page, api)
+    await page.goto("/scenes/sales")
+    expect(await tabTo(page, moreMenu(page))).toBe(true)
+    await page.keyboard.press("Enter")
+    const items = page
+      .getByRole("menu")
+      .locator(
+        '[role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"]'
+      )
+    await expect(items.first()).toBeFocused()
+    expect(
+      await page
+        .getByRole("menu")
+        .evaluate((el) => el.scrollHeight > el.clientHeight + 1),
+      "the menu fits: this probe no longer covers a scrolling menu"
+    ).toBe(true)
+    const count = await items.count()
+    for (let i = 1; i < count; i++) {
+      await page.keyboard.press("ArrowDown")
+      await expect(items.nth(i)).toBeFocused()
+      // Scrolled into the menu's visible box, not clipped by its overflow.
+      await expect
+        .poll(() =>
+          items.nth(i).evaluate((el) => {
+            const box = el.getBoundingClientRect()
+            const menu = el.closest('[role="menu"]')!.getBoundingClientRect()
+            return box.top >= menu.top - 1 && box.bottom <= menu.bottom + 1
+          })
+        )
+        .toBe(true)
+    }
+    await expect(items.last()).toBeInViewport()
+  })
 })
 
 // ---- Targeted probes ------------------------------------------------------------------------

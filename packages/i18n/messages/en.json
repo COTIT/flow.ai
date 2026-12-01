@@ -1274,5 +1274,171 @@
         "body": "Sayla looks for the same customer in your ERPs every night. Add your group entities first if you have not."
       }
     }
+  },
+  "vendorDedupe": {
+    "title": "Group vendors",
+    "intro": "One supplier in every ERP of the group, and supplier bills booked in two entities. Sayla reads; it never changes any ERP and never blocks a payment.",
+    "hint": "Sayla reads suppliers, supplier bank details and bills in each entity. Bank numbers are kept only as the last 4 characters. A bill shows up here when a confirmed supplier has the same invoice number, currency and amount in another entity.",
+    "check": "Check suppliers and bills",
+    "checking": "Starting…",
+    "history": "Recent checks",
+    "resultLabel": "Check result",
+    "running": "Reading each ERP. This page updates by itself.",
+    "clean": "No supplier bill is booked twice across entities.",
+    "duplicates": "{n} possible duplicate bills. Each one has a review case.",
+    "noBlock": "Ask the entity that booked it last to stop the second payment. Sayla blocks nothing.",
+    "toConfirm": "{n} supplier records to confirm below. Only confirmed suppliers are checked for duplicate bills.",
+    "candidates": "Possible duplicate bills",
+    "caseOpen": "Review case open",
+    "wording": "Checked against the documented ERP APIs.",
+    "empty": {
+      "title": "No check yet",
+      "body": "Start a check to read suppliers and bills in every entity of the group."
+    },
+    "links": {
+      "title": "Suppliers to confirm",
+      "intro": "Sayla suggests records with the same tax id or the same bank account. A person confirms.",
+      "none": "Nothing to confirm.",
+      "confirm": "Same supplier",
+      "reject": "Not the same",
+      "reason": "Why not the same?",
+      "rejectConfirm": "Save"
+    },
+    "basis": {
+      "manual": "Linked by hand",
+      "tax_id": "Same tax id",
+      "bank_hash": "Same bank account",
+      "email": "Same e-mail domain and name",
+      "code": "Same code",
+      "unknown": "Other"
+    },
+    "linkStatus": {
+      "suggested": "To confirm",
+      "confirmed": "Confirmed",
+      "rejected": "Not the same",
+      "unknown": "Other"
+    },
+    "status": {
+      "running": "Reading",
+      "succeeded": "Done",
+      "partial": "Done, some data missing",
+      "failed": "Failed",
+      "unknown": "Unknown"
+    },
+    "age": {
+      "asOf": "data as of {when}",
+      "reading": "reading…",
+      "reason": {
+        "entity_paused": "Entity paused",
+        "connection_inactive": "Connection off",
+        "not_supported": "Not available",
+        "row_ceiling": "Too many lines, first part only",
+        "page_limit": "Read limit reached, first part only",
+        "read_failed": "Could not read",
+        "unknown": "Missing"
+      }
+    },
+    "error": {
+      "notFound": "This was not found.",
+      "forbidden": "You do not have access to this.",
+      "unknown": "Something went wrong. Try again."
+    }
+  },
+  "groupClose": {
+    "title": "Group close",
+    "intro": "Is the month-end pack ready? Sayla reads every entity's ledger up to the period end, sums each account and rolls it into your group chart. It never changes any ERP.",
+    "label": "Management pack; not audited consolidation. Amounts stay in each entity's currency and are never converted.",
+    "packTitle": "Group pack · {date}",
+    "resultLabel": "Group pack",
+    "entitiesLabel": "Entities",
+    "running": "Reading each entity's ledger. This page updates by itself.",
+    "ready": "The pack is ready: every entity is in, balanced and mapped.",
+    "stale": "A ledger changed after this pack was read. Prepare it again.",
+    "notReady": "Not ready yet: {n} entities need a look.",
+    "openCases": "{n} intercompany differences are still open for this period.",
+    "openCasesLink": "Open intercompany",
+    "unmapped": "Not mapped yet",
+    "wording": "Checked against the documented ERP APIs.",
+    "form": {
+      "periodEnd": "Period end",
+      "prepare": "Prepare pack",
+      "preparing": "Starting…"
+    },
+    "status": {
+      "collecting": "Not ready",
+      "ready": "Ready",
+      "stale": "Out of date",
+      "unknown": "Unknown"
+    },
+    "entity": {
+      "fetched": "In",
+      "missing": "Missing",
+      "unbalanced": "Does not balance",
+      "unmapped": "Accounts to map",
+      "unknown": "Unknown"
+    },
+    "totals": {
+      "title": "Group trial balance",
+      "account": "Group account",
+      "currency": "Currency",
+      "debit": "Debit",
+      "credit": "Credit",
+      "csv": "Download CSV",
+      "hint": "Per group account and currency. An entity that does not balance is shown above and left out here."
+    },
+    "eliminations": {
+      "title": "Intercompany to eliminate",
+      "none": "No matched intercompany balances for this period. Run an intercompany check first.",
+      "hint": "A list from the intercompany check (matched balances only). Sayla posts nothing."
+    },
+    "map": {
+      "intro": "These accounts have a balance but no group account yet:",
+      "choose": "Choose a group account",
+      "noChart": "Add your group chart below first.",
+      "save": "Save mapping",
+      "saved": "Saved. Prepare the pack again to use it."
+    },
+    "chart": {
+      "title": "Group chart ({n} accounts)",
+      "intro": "The accounts the group reports on. Each entity's accounts roll into one of these.",
+      "code": "Code",
+      "name": "Name",
+      "class": "Class",
+      "remove": "Remove",
+      "add": "Add account",
+      "save": "Save chart",
+      "saved": "Saved."
+    },
+    "class": {
+      "asset": "Asset",
+      "liability": "Liability",
+      "equity": "Equity",
+      "income": "Income",
+      "expense": "Expense",
+      "unknown": "Other"
+    },
+    "age": {
+      "asOf": "data as of {when}",
+      "reading": "reading…",
+      "reason": {
+        "entity_paused": "Entity paused",
+        "connection_inactive": "Connection off",
+        "not_supported": "No ledger in this ERP",
+        "row_ceiling": "Too many lines, not read in full",
+        "page_limit": "Read limit reached, not read in full",
+        "read_failed": "Could not read",
+        "unknown": "Missing"
+      }
+    },
+    "empty": {
+      "title": "Add your group entities first",
+      "body": "Tell Sayla which ERP company is which legal entity of the group.",
+      "action": "Set up group entities"
+    },
+    "error": {
+      "notFound": "This was not found.",
+      "forbidden": "You do not have access to this.",
+      "unknown": "Something went wrong. Try again."
+    }
   }
 }

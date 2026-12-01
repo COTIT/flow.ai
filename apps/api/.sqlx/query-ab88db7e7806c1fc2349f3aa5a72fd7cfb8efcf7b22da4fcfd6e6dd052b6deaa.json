@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT count(*) AS \"n!\" FROM group_party_links\n           WHERE workspace_id = $1 AND kind = 'vendor' AND status = 'suggested'",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "n!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "ab88db7e7806c1fc2349f3aa5a72fd7cfb8efcf7b22da4fcfd6e6dd052b6deaa"
+}
