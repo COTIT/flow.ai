@@ -3,7 +3,6 @@ import { readFile } from "node:fs/promises"
 import type { APIRequestContext } from "@playwright/test"
 
 import {
-  addGroupEntities,
   apiAs,
   cred,
   expect,
@@ -13,6 +12,7 @@ import {
   urls,
   type Api,
 } from "../src/stack"
+import { freshWorkspace } from "../src/accounting"
 import { expectNoRawValues } from "../src/test"
 
 // WF-12 group close pack against the real API and worker (INTEGRATIONS_PROVIDERS=fake). The fake
@@ -20,13 +20,8 @@ import { expectNoRawValues } from "../src/test"
 // 2026-10-31: Odoo 101 cash 5000.00 Dr, 121 IC receivable 1650.00 Dr, 400 revenue 6650.00 Cr;
 // ERPNext "Cash - MFG" 3000.00 Dr, "Creditors - MFG" 1250.00 Cr, "Capital Stock - MFG" 1750.00 Cr.
 
-// Registry and chart saves are full replaces, so the two viewports (run in parallel) use two
-// workspaces, and each save keeps what other specs left there.
-const AFM = () => cred("office (AFM)", "owner")
-const RUAHA = () => cred("office (RUAHA)", "admin")
-const mobile = () => test.info().project.name.endsWith("mobile")
-const owner = () => (mobile() ? RUAHA() : AFM())
-const outsider = () => (mobile() ? AFM() : RUAHA())
+// Each test, in each viewport, gets a workspace of its own (registry saves are full replaces).
+const outsider = () => cred("office (AFM)", "owner")
 
 type Entity = {
   id: string
@@ -72,36 +67,36 @@ async function entities(api: Api, tag: string) {
     },
     { api_secret: `secret-${tag}` }
   )
-  await addGroupEntities(api, [
-    {
-      connection_id: odoo,
-      scope_ref: "1",
-      legal_name: `HQ ${tag}`,
-      functional_currency_ref: "USD",
-    },
-    {
-      connection_id: erp,
-      scope_ref: `Mfg ${tag}`,
-      legal_name: `Mfg ${tag}`,
-      functional_currency_ref: "KES",
-    },
-  ])
+  await api.post(api.ws("/group/entities"), {
+    entities: [
+      {
+        connection_id: odoo,
+        scope_ref: "1",
+        legal_name: `HQ ${tag}`,
+        functional_currency_ref: "USD",
+      },
+      {
+        connection_id: erp,
+        scope_ref: `Mfg ${tag}`,
+        legal_name: `Mfg ${tag}`,
+        functional_currency_ref: "KES",
+      },
+    ],
+  })
   const all = await api.get<Entity[]>(api.ws("/group/entities"))
   const id = (n: string) => all.find((e) => e.legal_name === n)!.id
   return { hq: id(`HQ ${tag}`), mfg: id(`Mfg ${tag}`) }
 }
 
-/** Adds three group accounts for this run (keeping the chart) and maps every HQ account. */
+/** Adds three group accounts for this run and maps every HQ account. */
 async function chart(api: Api, tag: string, hq: string) {
-  const keep = (await api.get<Account[]>(api.ws("/group/accounts"))).map(
-    ({ code, name, class: c, active }) => ({ code, name, class: c, active })
-  )
-  const mine = [
-    { code: `C${tag}`, name: `Cash ${tag}`, class: "asset" },
-    { code: `I${tag}`, name: `IC receivable ${tag}`, class: "asset" },
-    { code: `R${tag}`, name: `Revenue ${tag}`, class: "income" },
-  ]
-  await api.post(api.ws("/group/accounts"), { accounts: [...keep, ...mine] })
+  await api.post(api.ws("/group/accounts"), {
+    accounts: [
+      { code: `C${tag}`, name: `Cash ${tag}`, class: "asset" },
+      { code: `I${tag}`, name: `IC receivable ${tag}`, class: "asset" },
+      { code: `R${tag}`, name: `Revenue ${tag}`, class: "income" },
+    ],
+  })
   const all = await api.get<Account[]>(api.ws("/group/accounts"))
   const id = (code: string) => all.find((a) => a.code === code)!.id
   await api.post(api.ws(`/group/entities/${hq}/account-map`), {
@@ -125,11 +120,11 @@ test("prepare the October group pack, see each entity's trial balance, map an ac
   request,
 }) => {
   const tag = unique()
-  const api = await apiAs(request, owner())
+  const { login, api } = await freshWorkspace(request, "wf12")
   const { hq, mfg } = await entities(api, tag)
   await chart(api, tag, hq)
 
-  await loginOffice(page, owner())
+  await loginOffice(page, login)
   await page.goto(`${urls.office}/finance/group-close`)
   await expect(
     page.getByRole("heading", { name: "Group close", level: 1 })

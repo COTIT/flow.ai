@@ -10,18 +10,15 @@ import {
   urls,
   type Api,
 } from "../src/stack"
+import { freshWorkspace } from "../src/accounting"
 import { expectNoRawValues } from "../src/test"
 
 // WF-09 intercompany reconciliation against the real API and worker (INTEGRATIONS_PROVIDERS=fake).
 // The fake provider's fixed ledger (apps/api/src/workflows/wf09_ic_recon/fake_ledger.rs) gives,
 // for a period ending 2026-10-31: one matched pair, one timing pair and one unmatched 400.00 line.
 
-// The registry save is a full replace, so the two viewports (run in parallel) use two workspaces.
-const AFM = () => cred("office (AFM)", "owner")
-const RUAHA = () => cred("office (RUAHA)", "admin")
-const mobile = () => test.info().project.name.endsWith("mobile")
-const owner = () => (mobile() ? RUAHA() : AFM())
-const outsider = () => (mobile() ? AFM() : RUAHA())
+// Each test, in each viewport, gets a workspace of its own (registry saves are full replaces).
+const outsider = () => cred("office (AFM)", "owner")
 
 async function connections(api: Api, tag: string) {
   const odoo = await api.post<{ connection_id: string }>(
@@ -116,12 +113,12 @@ test("register two entities, check their intercompany balance, and see the one d
   request,
 }) => {
   const tag = unique()
-  const api = await apiAs(request, owner())
+  const { login, api } = await freshWorkspace(request, "wf09")
   await connections(api, tag)
   const hq = `HQ ${tag}`
   const mfg = `Mfg ${tag}`
 
-  await loginOffice(page, owner())
+  await loginOffice(page, login)
   await page.goto(`${urls.office}/settings/integrations/entities`)
   await expect(
     page.getByRole("heading", { name: "Group entities", level: 1 })
