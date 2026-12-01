@@ -23,7 +23,7 @@ use crate::{
     idempotency::{self, Actor, Answer, Key},
     integrations::{
         connections,
-        providers::{SourceClient, odoo},
+        providers::{Mode, SourceClient, odoo, zoho},
     },
     jobs::repo::enqueue,
     workflows::{
@@ -262,6 +262,15 @@ async fn source_now(
     let row = connections::load(&state.db, ws, connection)
         .await
         .map_err(|_| ReadError::Provider(unreadable("connection")))?;
+    if row.provider == "zoho_inventory" {
+        let cc = connections::service::ctx(state);
+        // fake provider (debug builds only, e2e stack) holds no POs: the snapshot check decides
+        if matches!(cc.mode, Mode::Fake(_)) {
+            return Ok(seen_at);
+        }
+        let c = zoho::Client::for_connection(&cc, &row).map_err(ReadError::Provider)?;
+        return wf02_match::zoho_read::po_modified(&c, po_ext).await;
+    }
     let c: odoo::Client =
         match SourceClient::for_connection(&connections::service::ctx(state), &row) {
             Ok(SourceClient::Odoo(c)) => c,

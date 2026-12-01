@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE dispatch_plans SET status = 'pending_approval', option = $3, requested_by = $4,\n             approval_request_id = $5, updated_at = now()\n         WHERE workspace_id = $1 AND id = $2 AND status = 'proposed'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "4682059b8b832a36ac4025552ee5a8bcbf644002b91aba33516cb380c50c6de3"
+}

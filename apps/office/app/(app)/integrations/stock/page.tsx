@@ -8,7 +8,10 @@ import { useIntegrationList } from "@verzo/api-client/business-approvals"
 import { useStockScreen } from "@verzo/api-client/stock-checks"
 import { Button } from "@verzo/ui/components/button"
 import { EmptyState } from "@verzo/ui/components/empty-state"
-import type { PairView } from "@verzo/ui/components/business-approvals/types"
+import type {
+  ConnectionView,
+  PairView,
+} from "@verzo/ui/components/business-approvals/types"
 import type { ReviewCaseView } from "@verzo/ui/components/integrations/matching-types"
 import { StockScreen } from "@verzo/ui/components/integrations/stock"
 import type {
@@ -22,7 +25,7 @@ import { Skeleton } from "@verzo/ui/components/skeleton"
 import { PageHead } from "@/components/list"
 import { useCan } from "@/lib/can"
 
-/** Cross-system stock: Odoo vs NetSuite on hand per item and location pair (WF-04). */
+/** Cross-system stock: source vs target on hand per item and location pair (WF-04). */
 export default function StockChecksPage() {
   // `?pair=` picks the pair; the search params need a Suspense boundary on a static route
   return (
@@ -37,6 +40,7 @@ function StockChecks() {
   const locale = useLocale()
   const manage = useCan("integration.manage")
   const pairs = useIntegrationList<PairView>("pairs")
+  const connections = useIntegrationList<ConnectionView>("connections")
   const options = (pairs.data?.data ?? []).filter(
     (p) => p.workflow_key === "wf04_stock"
   )
@@ -44,6 +48,14 @@ function StockChecks() {
   const [chosen, setChosen] = React.useState<string | null>(null)
   const pair =
     chosen ?? options.find((p) => p.id === wanted)?.id ?? options[0]?.id ?? null
+  const picked = options.find((p) => p.id === pair)
+  const provider = (id?: string) =>
+    connections.data?.data.find((c) => c.id === id)?.provider
+  // labels fall back to Odoo → NetSuite until the connections load
+  const providers = {
+    source: provider(picked?.source_connection_id) ?? "odoo",
+    target: provider(picked?.target_connection_id) ?? "netsuite",
+  }
   const s = useStockScreen<
     StockScopeView,
     StockCheckView,
@@ -103,6 +115,7 @@ function StockChecks() {
             t={t}
             locale={locale}
             canManage={manage}
+            providers={providers}
           />
         </div>
       )}

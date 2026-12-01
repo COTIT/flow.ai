@@ -1716,7 +1716,7 @@ Plan: [PLAN-ERPNEXT.md](PLAN-ERPNEXT.md) (approved, D-E1..D-E10 defaults). Facts
 
 | Wave | File | Change |
 |---|---|---|
-| EW1 | `20261201230000_erpnext_provider.{up,down}.sql` | `integration_connections_provider_check` → `('odoo','netsuite','zoho_inventory','office','erpnext')`; `integration_secrets_name_check` += `'api_secret'`. Down restores the Sayla Office lists (fails while ERPNext rows exist) |
+| EW1 | `20261202000000_erpnext_provider.{up,down}.sql` | `integration_connections_provider_check` → `('odoo','netsuite','zoho_inventory','office','erpnext')`; `integration_secrets_name_check` += `'api_secret'`. Down restores the Sayla Office lists (fails while ERPNext rows exist) |
 
 ### 13.3 Capability keys (`capability.rs`)
 
@@ -1771,6 +1771,113 @@ EW5/EW6 as built (2026-11-30):
 - Target: no WF-01 `handed_off` state is added. With an active PO Workflow the sink returns `Created` for the draft and ERPNext's workflow approves it; verify reads that draft. A refused submit returns `Conflict` ("ERPNext created draft <name> but did not submit it: …"); `find_by_external_id` reports a draft (no workflow) or cancelled PO as `conflict`, so reconcile never counts it as made.
 - `target_ref` keeps the `netsuite:<conn>:purchaseOrder:<id>` form for ERPNext targets (screens show the last segment only).
 - Probe: `purchase_request.list`, `purchase_request.read`, `source_controls.read` added to `ERPNEXT_CAPABILITIES` (EW5). The EW6 target keys are not probed (WF-02/05 precedent: a missing Custom Field would degrade read-only connections); create refuses with `Add the unique Custom Field verzo_correlation_id to Purchase Order first.` before any POST.
+### 12.8 ZW3: WF-02 single-ERP Zoho triad (approved D-Z1, D-Z3; mechanism changes noted)
+
+| Item | Frozen value |
+|---|---|
+| Single-system pair | A pair whose source is a `zoho_inventory` connection has **target = source** (same connection id). `POST …/integrations/pairs` takes no `target_connection_id` for it (or the same id); another id → 422 `target_connection_id` "A Zoho Inventory workflow has no target connection." Allowed `workflow_key`: `wf02_match` (ZW3), `wf05_report` (ZW4); others → 422 `workflow_key` "Zoho Inventory supports PO matching and reports only." |
+| Why not a nullable target (D-Z1 mechanism change) | `integration_pairs.target_connection_id` is read as non-null by WF-01 (`execute`, `evaluate`, `verify`, `link`), WF-03 (`expectations`, `sweep`) and WF-05 (`repo`) through sqlx macros; NULL would change those types and WF-01 code. Same outcome (one connection, no second system) with only a CHECK widening |
+| Migration `20261130170000_zoho_wf02` | `integration_pairs_distinct` becomes `CHECK (source_connection_id <> target_connection_id OR workflow_key IN ('wf02_match', 'wf05_report'))`. Down restores the old CHECK (fails while single-system pairs exist) |
+| `triad_owner` | `zoho_inventory` (set by the API for a Zoho source; refused on an Odoo source; `odoo`/`netsuite` refused on a Zoho source) |
+| `po_ref` / line ref | `zoho_inventory:<connection>:purchaseorder:<purchaseorder_id>` / `zoho_inventory:<connection>:purchaseorder.line:<line_item_id>` |
+| Records (X1) | `purchase_order` (`state` = Zoho `status`, `currency_ref` = `currency_code`, `source_modified_at` = `last_modified_time`); `purchase_order_line` (`qty` = `quantity`, `amount` = `item_total`, `item_ref` = `item_id`, `uom_ref` = `unit`; raw keeps `quantity_received`); `receipt` per `purchasereceives[]` entry; `bill` per GET bill (`state` = `status`); `bill_line` (`parent_ext_id` = `purchaseorder_item_id`, `qty`, `amount` = `item_total`, **`state` = the bill's `status`, `currency_ref` = the bill's `currency_code`**) |
+| No `ext_records.doc_ext_id` (D-Z3 mechanism change) | Bill lines carry their bill's status and currency (copied as read), so the matcher needs no bill join and `snapshot::NewRecord` keeps its fields (siblings construct it) |
+| Matcher (D-Z3) | one `CASE` on the connection's provider in `fill_lines`: Zoho `received` = line `quantity_received`; Zoho `billed` = SQL sum of bill-line `qty` whose state is not `void` (case-insensitive; drafts count, D-Z7); draft flag, currency mismatch and amounts from the same bill lines. Odoo inputs and outputs are unchanged (golden test `wf02_odoo_results_unchanged_golden`) |
+| Scan | `wf02_match_scan` fans out to `odoo` and `zoho_inventory` pairs. Zoho: budget check (`run_cap` 100), `GET /purchaseorders` pages, then enqueue each PO whose row `last_modified_time` is after the cursor, plus each PO whose status is not `closed`, `cancelled`, `billed` or `draft` and that has no match run in the last 24 h (D-Z5). The scan's own calls are a read run (`purpose = wf02_match`, rows 0) so the budget counts them |
+| PO read | budget check (`run_cap` 20), then `GET /purchaseorders/{id}` and `GET /bills/{id}` per entry of its `bills[]`; over budget → the run is not started and fails as `transient` |
+| Decide freshness | Zoho: `GET /purchaseorders/{id}` `last_modified_time` (fake mode: snapshot check decides, as for Odoo) |
+
+### 12.9 ZW4: WF-05 `shipped_not_invoiced` (single-system Zoho report)
+
+| Item | Frozen value |
+|---|---|
+| Template key | `shipped_not_invoiced`, title "Zoho sales order lines shipped but not invoiced"; params `date_from`, `date_to` only |
+| Pair | single-system Zoho pair (§12.8, `workflow_key` `wf05_report`, target = source). Template ↔ pair: `shipped_not_invoiced` needs a `zoho_inventory` source, the two Odoo templates an Odoo source; else 422 `template_key` "This report does not fit the systems of the selected pair." on runs and definitions |
+| Migration `20261130180000_zoho_wf05` | `report_definitions` / `report_runs` `template_key` CHECK += `shipped_not_invoiced`; `ext_records.kind` CHECK += `sales_order_line`. Down restores both (fails while such rows exist) |
+| Read | budget check (`run_cap` 100); `GET /salesorders` pages; orders whose list `date` is in `date_from..=date_to` (SO `date` is a plain date, no time-zone shift) and whose `status` is not `void`/`draft` (any casing); `GET /salesorders/{id}` each, until the cap (`partial`, `page_limit`); a 404 between list and read is skipped. GET only |
+| Records (X1) | `sales_order` (`currency_ref` = `currency_code`, `doc_date` = `date`, `state` = `status`); `sales_order_line` (`parent_ext_id` = salesorder id, `item_ref` = `item_id`, `uom_ref` = `unit`, `qty` = `quantity`, `currency_ref`, `doc_date`, `state` = the order's status; raw keeps `rate`, `quantity_shipped`, `quantity_invoiced`) |
+| Rows | one `unmatched` row per line with `quantity_shipped > quantity_invoiced` (both numbers; a line with a non-number is left out); `amount` = `(shipped − invoiced) × rate` in SQL, `round(…, price_precision)` of the order (half away from zero), unrounded when the order has none; `currency_ref` = order currency; totals per currency at read time, no FX. Amount is before discounts and tax |
+| Read-run slot | the one read sits in `report_runs.odoo_read_run_id` (source slot); `netsuite_read_run_id` stays NULL |
+| Row label | `<salesorder_number> · <line name>` |
+| Saved alert | amount lines say "Zoho open quantity × rate, before discounts and tax" |
+| Fake mode | the job fails the run with `data` ("Reports need a live Zoho Inventory connection.") |
+### 11.21 Resolved by B4 (2026-11-30, parent approved)
+
+Numbered 11.21 to leave 11.19 / 11.20 to B2.2 and B3.
+
+| # | item | choice | reason |
+|---|---|---|---|
+| B4-Q1 | Odoo trigger (changes §11.4) | `sales_order.list_changed` lists Odoo too: `sale.order` `state = 'sale'`, `write_date` cursor `wf07:<definition>` from publish time; `trigger_ref` `odoo:<connection_id>:sale.order:<id>`. Trigger params `{"pair_id","system":"odoo"\|"netsuite"}`; `wait_fulfillment.system` must equal the trigger's; `invoice_after_fulfillment` needs a NetSuite trigger | user priority 2026-11-30 (Odoo first); R2-O6, R3-F2, O1 |
+| B4-Q2 | Approval requester | the version's `published_by`; `required_permission` = step `params.permission` (default `integration.approve`), no policy; `blocked` `no_eligible_approver` until someone else may decide | four eyes on the running process; R-27 has no requester |
+| B4-Q3 | Run events (changes §2.2 `workflow_events`) | `run_id uuid NULL` + composite FK → `workflow_runs`; CHECK `execution_id OR approval_request_id OR run_id` | `run_step` / `run_cancelled` often have no execution or request |
+| B4-Q4 | Conditions | per-step `condition` false → step `skipped`; a `condition` step (no library) false → rest `skipped`, run `succeeded`. `left` = `<earlier step>.output.<declared output>`; outputs: trigger `amount`, `wait_fulfillment` `done_deliveries`, `check_stock` `short_qty` | spec has both the kind and the field |
+| B4-Q5 | Test run | reads at most the newest confirmed order and its deliveries; `writes` 0; response `{"steps":[{"step","kind","owner_system","outcome","data"}],"writes":0}` | plan: "dry run against fakes/recorded snapshots, no writes" |
+| B4-Q6 | Existing invoice before the transform | NetSuite SO line `quantityBilled > 0` → no POST (UNVERIFIED, L14) | `q=createdFrom` needs L10 |
+| B4-Q7b | `check_stock` wired (C4, after WF-04) | params `{"stock_pair_id"}` = a `wf04_stock` pair (validator: `missing_field`; NetSuite trigger → `capability_unavailable`); reads `sale.order.line` `product_id, product_uom_qty, product_uom_id` (UNVERIFIED field read, L11) + WF-04's `odoo_stock`; output `short_qty` (SQL) | WF-04 scopes are the only location mapping |
+| B4-Q7c | `request_purchasing` wired (C4b, after WF-06) | params `{"replenish_pair_id"}` = a `wf06_replenish` pair (validator `missing_field`); queues `wf06_scan:<pair>`; WF-06 writes after its own proposal approval; the WF-07 approval execution → `cancelled` `sent_to_replenishment`, attached to the step | parent decision 2026-12-01 |
+| B4-Q7 | `check_stock`, `request_purchasing` | in the library and validator now; at run time they hand off ("not connected yet") until wired after WF-04 / WF-06 merge | parallel build |
+| B4-A | One run per order | `correlation_id = 'vz-' || md5(definition_id || ':' || trigger_ref)`; `UNIQUE (workspace_id, correlation_id)` | no extra column |
+| B4-B | Run responses | `WorkflowRun` adds `definition_title`; steps add `output`, `updated_at`; `WorkflowDefinition.versions[]` adds `spec`, `created_at` | Office step list and timeline |
+| B4-C | Read failures | 403/404/auth on a read step, or the capability failed on the last probe → step `handed_off`, run `waiting_handoff` (D-73 for read steps); 429/timeout → next tick | plan test `wf07_unavailable_capability_becomes_handoff` |
+
+---
+
+## 14. WF-08 order dispatch frozen names (2026-12-01, draft for the parent)
+
+Plan: [PLAN-WF08-DISPATCH.md](PLAN-WF08-DISPATCH.md) (approved, Q1–Q8 defaults). Facts: `facts/odoo-19-ops.md` R4-D1..D7, `facts/netsuite-rest-ops.md` R4-N1.
+
+### 14.1 Migration `20261201230000_wf08_dispatch.{up,down}.sql`
+
+- Lists widened by OR-ing onto whatever is there (merge order free); each widened constraint keeps its previous definition in its comment and the down migration restores exactly that: `workflow_key` += `wf08_dispatch` on `integration_pairs`, `approval_policies`, `approval_requests`, `workflow_executions`, `exchange_expectations`; `ext_read_runs.purpose` += `wf08_dispatch`; `ext_records.kind` += `delivery_move`, `product_stock`.
+- Single-ERP pair: `target_connection_id = source_connection_id` (§12.8). `integration_pairs_distinct` widened the same way: `… OR workflow_key = 'wf08_dispatch'`; `integration_pairs_key` keeps one dispatch pair per source.
+- Tables `dispatch_plans`, `dispatch_plan_lines` (never updated), `dispatch_write_steps` (set once, `UNIQUE (execution_id, attempt_no, step)`); SQL function `wf08_plan_lines(ws, run)` (quantities, shared free stock).
+- Shared code unchanged (target stays non-null). The sweep marks a wf08 expectation late without a provider call.
+
+### 14.2 States
+
+`dispatch_plans.status`: `proposed → pending_approval → executing → done | failed`; `pending_approval → rejected`; `proposed → waiting` (option `wait`, no approval); `proposed|executing → superseded`. `blocked_reasons`: `order_not_confirmed`, `no_open_delivery`, `several_deliveries`, `multi_step_route`, `picked_lines`. `options` ⊆ `ship_all`, `split`, `wait`.
+
+Approval request: `subject_ref = 'wf08:<plan_id>'`, revision 1, `amount_minor 0`, `currency_ref 'XXX'`, `currency_decimals 0`, `required_permission 'integration.approve'`, snapshot `{"v":1,"dispatch":{…plan, lines}}`, fingerprint sha256 in SQL. Resubmit refused (`approval_not_resubmittable`); a new check makes a new plan.
+
+Execution: `target_ref = odoo:<conn>:stock.picking:<id>`; new reason codes `reservation_differs`; reused `validation_rejected`, `permission_denied`, `connection_unauthorized`, `connection_inactive`, `pair_paused`, cancelled `source_changed`. Expectation `target_kind = 'stock.picking'`, id = picking id; the WF-03 sweep marks a wf08 row late with no provider call.
+
+### 14.3 Jobs
+
+`WF08_EXECUTE` `wf08_execute` (dedupe execution id, max 5), `WF08_RECONCILE` `wf08_reconcile` (dedupe `wf08_reconcile:<exec>`, max 10). No schedule. Dispatch arm `"wf08_dispatch"`.
+
+### 14.4 Routes (`integration.view` on all four)
+
+| method + path | body | success | errors | operation_id |
+|---|---|---|---|---|
+| POST `/workspace/{workspace}/workflows/dispatch/checks` | `{"pair_id","order"}` + `Idempotency-Key` | 201 `{"data":DispatchPlan}` | 404 pair, 409 `dispatch_in_progress`, 422 `order_not_found` / `order_too_large` / `erp_unreachable` | `workflows_dispatch_check` |
+| GET `/workspace/{workspace}/workflows/dispatch?pair=&status=&page=&page_size=` | — | list (no lines) | 422 status | `workflows_dispatch_list` |
+| GET `/workspace/{workspace}/workflows/dispatch/{plan}` | — | `{"data":DispatchPlan}` with lines, execution, steps | 404 | `workflows_dispatch_get` |
+| POST `/workspace/{workspace}/workflows/dispatch/{plan}/submit` | `{"option"}` + `Idempotency-Key` | `{"data":DispatchPlan}` | 409 `dispatch_plan_changed`, 422 `dispatch_option_unavailable` / `dispatch_blocked` / `no_eligible_approver` / `gate_not_passed` (NetSuite write option) | `workflows_dispatch_submit` |
+
+Pairs: `POST …/integrations/pairs` accepts `workflow_key: "wf08_dispatch"` with `source_connection_id` only (Odoo or NetSuite); a target is refused (422), Office is refused as source.
+
+NetSuite (D9, doc-copied fake only): `order_ref = netsuite:<conn>:salesOrder:<id>`, lines `…:line:<n>`; read = `salesOrder?q=tranId IS "<order>"` then `salesOrder/<id>?expandSubResources=true`; per open line (`isClosed` false, `quantity − quantityFulfilled > 0`) ship now = `quantityCommitted` (capped at open), rest backorder; blocked `no_open_delivery`, `picked_lines` (`quantityPicked > 0`). `wait` works; `ship_all` / `split` → 422 `gate_not_passed` until L18 (a fulfillment may also invoice, R2-N7); no NetSuite write code exists yet.
+
+### 14.5 Error messages (UI maps codes to these sentences)
+
+| status | code | message |
+|---|---|---|
+| 409 | `dispatch_in_progress` | `This order is already waiting for approval or being prepared.` |
+| 409 | `dispatch_plan_changed` | `This plan changed. Check the order again.` |
+| 422 | `pair_not_active` | `This dispatch connection is paused. Ask an admin to turn it on.` |
+| 422 | `order_not_found` | `No sales order with that number in <ERP>.` (`Odoo` / `NetSuite`) |
+| 422 | `order_too_large` | `This order has too many lines to prepare here. Use <ERP>.` |
+| 422 | `erp_unreachable` | `<ERP> could not answer: <readable detail>` |
+| 422 | `dispatch_option_unavailable` | `That option is not possible for this order now.` |
+| 422 | `dispatch_blocked` | `This order cannot be prepared here. Open it in <ERP>.` |
+| 422 | `gate_not_passed` | `Preparing NetSuite orders is not verified yet.` |
+| 422 | `no_eligible_approver` | `Nobody else in this workspace can approve this. Give a second person approval rights first.` |
+
+### 14.6 Sayla tools (`apps/office/lib/voice/operation-policy.json`)
+
+`workflows_dispatch_check` (execute, read, no effects: it saves only a Sayla plan row, like WF-05 runs), `workflows_dispatch_get` (execute, read), `workflows_dispatch_submit` (execute, write, `confirmationFields: ["option"]`). `workflows_dispatch_list` internal. Approve/reject stay internal (approvals routes; the Office dispatch screen offers them to a person who can decide).
+
+---
 
 ## 15. Sayla Office native provider frozen names (N-CW0, 2026-11-30)
 
@@ -1793,6 +1900,7 @@ Plan: [PLAN-OFFICE-NATIVE.md](PLAN-OFFICE-NATIVE.md) (approved 2026-11-30, D-N1.
 |---|---|---|
 | N1 | `20261201200000_office_provider.{up,down}.sql` | `integration_connections_provider_check` += `'office'`; index `integration_connections_office_one`. Down drops the index and restores the CHECK (fails while Office rows exist) |
 | N2 | `20261201210000_purchase_external_ref.{up,down}.sql` | `purchase_orders.external_ref text NULL CHECK (char_length BETWEEN 1 AND 100)`; unique index `purchase_orders_external_ref (workspace_id, external_ref) WHERE external_ref IS NOT NULL`; `integration_poll_cursors.cursor_id` bigint → text (`USING cursor_id::text`, default `'0'`; D-N7). Down fails while a cursor holds a uuid |
+| N5 | `20261201220000_office_wf06.{up,down}.sql` | `integration_pairs_distinct` single-system list (ZW3) += `'wf06_replenish'`. Down fails while such pairs exist |
 
 ### 15.3 Capability keys
 
@@ -1825,3 +1933,23 @@ No new `AppError::Reason` codes. Port refusals map to `ProviderError`: `NotFound
 ### 15.7 UI
 
 Settings → Integrations: "Sayla Office (this workspace)" card; one button "Use Sayla Office in workflows" creates the connection (`provider = 'office'`, label "Sayla Office"). User-facing text says "Sayla".
+
+### 15.8 WF-04 stock with Office (N3)
+
+| Item | Frozen value |
+|---|---|
+| Pairs | `wf04_stock` source ∈ {`odoo`, `office`}, target ∈ {`netsuite`, `office`}; source ≠ target |
+| Port | `stock::port::{products, warehouses, on_hand}`; on hand = `sum(stock_lvl)` over the warehouse, bin and lot rows of (product, warehouse), `deleted_at IS NULL`, in SQL |
+| Office as source | Writes Odoo's record kinds: `product_policy` per live mapped product (`uom_ref = 'base'`, so the pair maps uom `base`), `stock_location` per live scope warehouse (`state = 'internal'`), `stock_quant` per (product, warehouse) with a stock row (`ext_id = '<product>:<warehouse>'`). No move explanations (Odoo only) |
+| Office as target | `inventory_location` per live mapped product × live scope warehouse, `qty` 0 without a stock row; a product unknown to Office stores nothing (`item_not_found`) |
+| Scopes | `odoo_location_ids` takes Odoo digits or Office warehouse uuids; `netsuite_location_id` takes a NetSuite id or an Office warehouse uuid. 422 text: "Give 1 to {n} location ids (Odoo numbers or Sayla Office warehouse ids)." |
+| Columns | `stock_check_lines.odoo_qty` / `netsuite_qty` keep their names: source side / target side |
+
+### 15.9 WF-06 replenishment with Office (N5)
+
+| Item | Frozen value |
+|---|---|
+| Pairs | `wf06_replenish` with an `office` source has target = source (Office alone); 422 on `target_connection_id` for any other target: "A Sayla Office replenishment pair has no other target connection." |
+| Port | `stock::port::replenish_needs(conn, ws, only)`: per product × warehouse, `available = Σ(stock_lvl − reserved)`, `minimum`/`maximum` = Σ row levels; a need when `available < minimum` and `qty = maximum − available − on_order > 0`; `on_order` = Σ(base − received − closed) over draft and confirmed PO lines (line warehouse, else the order's default). Supplier, base-unit price `round(unit_price / ratio, 8)` and currency from the product's last confirmed order (D-N5); `est_cost = round(qty × price, currency decimals)`. All in SQL |
+| Proposals | `orderpoint_ref = office:<conn>:stock:<product>:<warehouse>`; `product_ref`, `location_ref`, `supplier_ref` = `office:<conn>:{product,warehouse,relation}:<id>`; `uom_ref = office:<conn>:uom:base`; `currency_ref` = currency code. No supplier → `blocked` (`missing_supplier`). A need gone on the next scan → `superseded` |
+| Execute | One transaction: pre-check (same qty, supplier and price, else `cancelled` `source_changed`), `purchasing::port::create_draft_in` as the approver (`purchaseorder.create` re-checked; missing → `blocked` `approver_revoked`), `external_ref` = proposal id, execution `succeeded` with `target_ref = office:<conn>:purchase_order:<id>`, proposal `done`. No attempt, expectation or reconcile; a refused draft → `failed` (`validation_rejected`) |

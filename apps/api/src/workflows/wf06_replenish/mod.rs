@@ -6,6 +6,9 @@
 pub mod execute;
 #[cfg(test)]
 pub mod fake;
+pub mod office;
+#[cfg(test)]
+mod office_tests;
 pub mod read;
 pub mod repo;
 #[cfg(test)]
@@ -60,6 +63,11 @@ pub fn scan_job(ws: Uuid, pair: Uuid) -> NewJob {
     }
 }
 
+/// Whether `connection` of `ws` is the workspace's Sayla Office (WF-06 Office path, §15.9).
+pub async fn is_office(db: &PgPool, ws: Uuid, connection: Uuid) -> Result<bool, AppError> {
+    Ok(connections::load(db, ws, connection).await?.provider == "office")
+}
+
 /// Odoo client of a connection; the fake provider cannot run WF-06.
 pub async fn odoo_client(
     ctx: &Ctx,
@@ -106,6 +114,9 @@ pub async fn scan(ctx: &Ctx, job: &Claimed) -> Result<Step, AppError> {
     };
     if !pair.active {
         return Ok(Step::Done);
+    }
+    if is_office(&ctx.db, ws, pair.source_connection_id).await? {
+        return office::scan_pair(&ctx.db, &pair).await;
     }
     let odoo = odoo_client(ctx, ws, pair.source_connection_id).await?;
     let ns = netsuite_client(ctx, ws, pair.target_connection_id).await?;

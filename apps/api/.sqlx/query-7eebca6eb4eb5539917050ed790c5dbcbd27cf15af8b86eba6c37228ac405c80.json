@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH f AS (SELECT * FROM wf08_plan_lines($1, $3)),\n                l AS (SELECT * FROM dispatch_plan_lines WHERE workspace_id = $1 AND plan_id = $2),\n                outp AS (SELECT $4 || 'stock.picking:' || ext_id AS r FROM ext_records\n                         WHERE workspace_id = $1 AND read_run_id = $3 AND kind = 'delivery'\n                           AND raw->>'picking_type_code' = 'outgoing')\n           SELECT coalesce((SELECT state = 'sale' FROM ext_records WHERE workspace_id = $1\n                              AND read_run_id = $3 AND kind = 'sales_order' LIMIT 1), false)\n              AND NOT EXISTS (SELECT 1 FROM ext_records WHERE workspace_id = $1 AND read_run_id = $3\n                              AND kind = 'delivery' AND raw->>'picking_type_code' IS DISTINCT FROM 'outgoing')\n              AND (SELECT array_agg(r) FROM outp) = ARRAY[(SELECT picking_ref FROM dispatch_plans\n                                                           WHERE workspace_id = $1 AND id = $2)]\n              AND NOT EXISTS (SELECT 1 FROM f WHERE picked)\n              AND (SELECT count(*) FROM f) = (SELECT count(*) FROM l)\n              AND NOT EXISTS (\n                  SELECT 1 FROM l LEFT JOIN f ON l.move_ref = $4 || 'stock.move:' || f.ext_id\n                  WHERE f.ext_id IS NULL OR f.open_qty <> l.open_qty\n                     OR f.reserved + f.take <> l.ship_now_qty) AS \"same!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "same!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "7eebca6eb4eb5539917050ed790c5dbcbd27cf15af8b86eba6c37228ac405c80"
+}

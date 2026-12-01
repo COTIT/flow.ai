@@ -56,6 +56,11 @@ pub const STOCK_MOVEMENT_READ: CapabilityKey = "stock_movement.read";
 pub const ORDERPOINT_LIST: CapabilityKey = "orderpoint.list";
 pub const SUPPLIER_PRICE_READ: CapabilityKey = "supplier_price.read";
 pub const REPLENISH_REQUEST: CapabilityKey = "replenish.request";
+/// WF-07 (§11.4): SO trigger (Odoo `sale.order`, NetSuite `salesOrder`), fulfilment read, NetSuite
+/// SO → invoice transform. Not probed, same reason as WF-05's keys.
+pub const SALES_ORDER_LIST_CHANGED: CapabilityKey = "sales_order.list_changed";
+pub const FULFILLMENT_READ: CapabilityKey = "fulfillment.read";
+pub const INVOICE_FROM_SALES_ORDER: CapabilityKey = "invoice.create_from_sales_order";
 /// NetSuite M2M token; Zoho refresh grant.
 pub const AUTH_TOKEN: CapabilityKey = "auth.token";
 /// Zoho org listed for the token, with currency and price precision (contracts §12.3).

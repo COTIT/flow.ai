@@ -136,7 +136,7 @@ Dispatch (small, appended):
 
 | Wave | Migration | Change |
 |---|---|---|
-| EW1 | `20261201230000_erpnext_provider` | `integration_connections.provider` CHECK → `('odoo','netsuite','zoho_inventory','office','erpnext')`; `integration_secrets.name` CHECK += `'api_secret'`. Down restores the Sayla Office lists (fails while ERPNext rows exist; deletes nothing) |
+| EW1 | `20261202000000_erpnext_provider` | `integration_connections.provider` CHECK → `('odoo','netsuite','zoho_inventory','office','erpnext')`; `integration_secrets.name` CHECK += `'api_secret'`. Down restores the Sayla Office lists (fails while ERPNext rows exist; deletes nothing) |
 | EW3 | `20261130200000_erpnext_wf02_wf05` | only if Zoho ZW3/ZW4 have not already widened what ERPNext needs: `ext_records.kind` += `sales_invoice_line` (if absent). Pairs, `doc_ext_id`, triad owner come from ZW3 |
 | EW6 | none | correlation field lives in the customer's ERPNext |
 | EW7 / EW8 | `20261130210000_erpnext_wf06` / `…220000_erpnext_wf07` | only widen CHECKs WF-06/07 define with a provider list (e.g. `exchange_expectations.target_kind` += `Material Request` / `Sales Invoice`), if they have one |

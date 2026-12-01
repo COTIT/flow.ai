@@ -1,11 +1,15 @@
 //! WF-05 cross-ERP reports (contracts §11.9, PLAN-WF02-07 §6): one `wf05_report_run` job reads
 //! Odoo, then NetSuite, into the snapshot and joins them in one SQL statement. Read-only on both
 //! sides. Odoo amounts are operational; NetSuite holds the final accounting values (D-52).
+//! `shipped_not_invoiced` reads one Zoho Inventory connection (single-system pair, §12.9).
 
 pub mod read;
 pub mod repo;
 #[cfg(test)]
 mod tests;
+pub mod zoho;
+#[cfg(test)]
+mod zoho_tests;
 
 use serde_json::Value;
 use sqlx::PgPool;
@@ -17,7 +21,7 @@ use crate::{
         capability::{ErrorClass, ProviderError},
         connections,
         fetch::ROW_CEILING,
-        providers::{SinkClient, SourceClient, netsuite, odoo},
+        providers::{Mode, SinkClient, SourceClient, netsuite, odoo, zoho as zoho_p},
         snapshot::{self, End},
     },
     jobs::{kinds::Ctx, repo::Claimed, runner::Step},
@@ -31,6 +35,7 @@ pub const WORKFLOW_KEY: &str = "wf05_report";
 /// Templates (`report_definitions.template_key`).
 pub const FULFILLED: &str = "fulfilled_without_invoice";
 pub const RFQ_VS_PO: &str = "rfq_vs_po";
+pub const SHIPPED: &str = "shipped_not_invoiced";
 
 /// Page size and row ceiling of one read.
 #[derive(Debug, Clone, Copy)]
@@ -79,6 +84,19 @@ pub async fn run(ctx: &Ctx, job: &Claimed) -> Result<Step, AppError> {
 async fn read_and_join(ctx: &Ctx, ws: Uuid, r: &RunRow, job: &Claimed) -> Result<Step, AppError> {
     let cc = conn_ctx(ctx)?;
     let src = connections::load(&ctx.db, ws, r.source_connection_id).await?;
+    if r.template_key == SHIPPED {
+        // fake provider (debug builds, e2e stack) holds no Zoho orders
+        let c = if matches!(cc.mode, Mode::Fake(_)) || src.provider != "zoho_inventory" {
+            Err(not_live("Zoho Inventory"))
+        } else {
+            let budget = src.config["daily_call_budget"]
+                .as_i64()
+                .unwrap_or(zoho_p::budget::DEFAULT_DAILY);
+            zoho_p::Client::for_connection(&cc, &src).map(|c| (c, budget))
+        };
+        let c = c.as_ref().map(|(c, b)| (c, *b));
+        return execute_zoho(&ctx.db, ws, r, c, (job.attempts, job.max_attempts)).await;
+    }
     let tgt = connections::load(&ctx.db, ws, r.target_connection_id).await?;
     let odoo = match SourceClient::for_connection(&cc, &src) {
         Ok(SourceClient::Odoo(c)) => Ok(c),
@@ -191,6 +209,50 @@ pub async fn execute(
         Some(t) => repo::join_fulfilled(&mut *tx, ws, r.id, o_run, n_run, t).await?,
         None => repo::join_rfq(&mut *tx, ws, r.id, o_run, n_run).await?,
     }
+    repo::close(&mut *tx, ws, r.id).await?;
+    tx.commit().await?;
+    Ok(Step::Done)
+}
+
+/// `shipped_not_invoiced` (§12.9): budget check, Zoho sales-order read, SQL rows, close.
+pub async fn execute_zoho(
+    db: &PgPool,
+    ws: Uuid,
+    r: &RunRow,
+    c: Result<(&zoho_p::Client, i64), &ProviderError>,
+    attempts: (i32, i32),
+) -> Result<Step, AppError> {
+    execute_zoho_capped(db, ws, r, c, attempts, zoho_p::RUN_CALL_CAP).await
+}
+
+/// [`execute_zoho`] with the per-run call cap passed in (tests use a small one).
+pub async fn execute_zoho_capped(
+    db: &PgPool,
+    ws: Uuid,
+    r: &RunRow,
+    c: Result<(&zoho_p::Client, i64), &ProviderError>,
+    attempts: (i32, i32),
+    cap: usize,
+) -> Result<Step, AppError> {
+    let conn = r.source_connection_id;
+    let read_run = snapshot::start_run(db, ws, conn, WORKFLOW_KEY).await?;
+    // The single read sits in the source slot; close() reads both slots.
+    repo::attach(db, ws, r.id, Some(read_run), None).await?;
+    let res = match c {
+        Err(e) => Err(ReadError::Provider(e.clone())),
+        Ok((c, budget)) => {
+            if zoho_p::budget::allows(db, ws, conn, cap as i64, budget).await? {
+                zoho::sales_orders(db, ws, read_run, c, (r.date_from, r.date_to), cap).await
+            } else {
+                Err(ReadError::Provider(zoho_p::budget::exhausted()))
+            }
+        }
+    };
+    if let Some(s) = settle(db, ws, r.id, read_run, res, attempts).await? {
+        return Ok(s);
+    }
+    let mut tx = db.begin().await?;
+    zoho::join_shipped(&mut *tx, ws, r.id, read_run).await?;
     repo::close(&mut *tx, ws, r.id).await?;
     tx.commit().await?;
     Ok(Step::Done)

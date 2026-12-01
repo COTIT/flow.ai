@@ -354,6 +354,8 @@ pub async fn decide(
         at.execution_id = Some(execution);
     } else if facts.workflow_key == wf06_replenish::WORKFLOW_KEY {
         wf06_replenish::declined(&mut tx, ws, id).await?;
+    } else if facts.workflow_key == crate::workflows::wf08_dispatch::WORKFLOW_KEY {
+        crate::workflows::wf08_dispatch::repo::reject(&mut tx, ws, id).await?;
     }
     let payload = json!({ "decision": decision.as_str(), "permission_used": permission_used });
     events::record(
@@ -406,9 +408,11 @@ pub async fn resubmit(
         )
     };
     // Q3: a declined replenishment proposal is not resubmitted; the next scan proposes again.
+    // A dispatch plan is checked again instead (its stock moved on).
     if !facts.is_latest
         || !matches!(facts.status.as_str(), "rejected" | "returned")
         || facts.workflow_key == wf06_replenish::WORKFLOW_KEY
+        || facts.workflow_key == crate::workflows::wf08_dispatch::WORKFLOW_KEY
     {
         return Err(not());
     }

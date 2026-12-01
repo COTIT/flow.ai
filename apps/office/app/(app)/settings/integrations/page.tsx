@@ -54,6 +54,24 @@ import { useCan } from "@/lib/can"
 // The API keeps a stored secret when it gets this mask back (contracts.md §5.2, K18).
 const MASK = "********"
 
+type Provider = ConnectionView["provider"]
+const PROVIDERS: Provider[] = ["odoo", "netsuite", "zoho_inventory", "erpnext"]
+// The one secret each provider stores, and its label (contracts §4.5, §12.1).
+const SECRET = {
+  odoo: ["api_key", "settings.apiKey"],
+  netsuite: ["private_key", "settings.privateKey"],
+  zoho_inventory: ["oauth_refresh", "settings.zohoSecret"],
+  erpnext: ["api_secret", "settings.apiSecret"],
+} as const
+// Zoho data centres the API accepts (contracts §12.1) → message key.
+const DATA_CENTRES = [
+  ["com", "us"],
+  ["eu", "eu"],
+  ["in", "in"],
+  ["com.au", "au"],
+  ["ca", "ca"],
+] as const
+
 /** Odoo and NetSuite connections, and the workflows (pairs) between them. */
 export default function IntegrationsPage() {
   const t = useTranslations("businessApprovals")
@@ -205,18 +223,25 @@ export default function IntegrationsPage() {
         ) : (
           <ul className="divide-y">
             {pairs.data.data.map((p) => {
-              const name = t("settings.pairName", {
-                source: byId.get(p.source_connection_id)?.label ?? "Odoo",
-                target: byId.get(p.target_connection_id)?.label ?? "NetSuite",
-              })
+              // A single-system (Zoho) pair names its one connection (contracts §12.8).
+              const single = p.source_connection_id === p.target_connection_id
+              const name = single
+                ? (byId.get(p.source_connection_id)?.label ?? "Zoho")
+                : t("settings.pairName", {
+                    source: byId.get(p.source_connection_id)?.label ?? "Odoo",
+                    target:
+                      byId.get(p.target_connection_id)?.label ?? "NetSuite",
+                  })
               return (
                 <li key={p.id} className="flex flex-col gap-2 p-4">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-medium">{name}</span>
                     <span className="text-sm text-muted-foreground">
-                      {t.has(`settings.workflows.${p.workflow_key}`)
-                        ? t(`settings.workflows.${p.workflow_key}`)
-                        : t("settings.pairs")}
+                      {single && p.workflow_key === "wf05_report"
+                        ? t("settings.zohoReports")
+                        : t.has(`settings.workflows.${p.workflow_key}`)
+                          ? t(`settings.workflows.${p.workflow_key}`)
+                          : t("settings.pairs")}
                     </span>
                     <StatusBadge
                       status={p.status}
@@ -230,7 +255,7 @@ export default function IntegrationsPage() {
                       label={label(t, "pairStatus", p.status)}
                     />
                   </div>
-                  {p.workflow_key === "wf05_report" ? (
+                  {p.workflow_key === "wf05_report" && !single ? (
                     <JoinRule
                       pair={p.id}
                       manage={manage}
@@ -320,22 +345,10 @@ export default function IntegrationsPage() {
   )
 }
 
-type Provider = ConnectionView["provider"]
-
-/** The one secret each provider stores, and its label. */
-const SECRET: Record<
-  Provider,
-  [string, "settings.apiKey" | "settings.privateKey" | "settings.apiSecret"]
-> = {
-  odoo: ["api_key", "settings.apiKey"],
-  netsuite: ["private_key", "settings.privateKey"],
-  erpnext: ["api_secret", "settings.apiSecret"],
-}
-
 /** Whether a secret is stored: only ever the mask or "not stored", never the value. */
 function SecretLine({ c }: { c: ConnectionView }) {
   const t = useTranslations("businessApprovals")
-  const [name, text] = SECRET[c.provider] ?? SECRET.netsuite
+  const [name, text] = SECRET[c.provider]
   const stored = Boolean(c.secrets[name])
   return (
     <p className="text-sm text-muted-foreground">
@@ -408,7 +421,10 @@ function ConnectionDialog({
   )
   const write = useIntegrationWrite()
   const errors = fieldErrors(write.error)
-  const cfg = (connection?.config ?? {}) as Record<string, string | null>
+  const cfg = (connection?.config ?? {}) as Record<
+    string,
+    string | number | null
+  >
   const [secretName, secretLabel] = SECRET[provider]
   const stored = Boolean(connection?.secrets[secretName])
   const title = connection
@@ -445,7 +461,18 @@ function ConnectionDialog({
           onSubmit={(e) => {
             e.preventDefault()
             const f = new FormData(e.currentTarget)
-            const secret = String(f.get("secret") ?? "")
+            // Zoho's one secret is both values as JSON; typing either sends both (the API checks them).
+            const zohoSecret =
+              text(f, "client_secret") || text(f, "refresh_token")
+                ? JSON.stringify({
+                    client_secret: text(f, "client_secret"),
+                    refresh_token: text(f, "refresh_token"),
+                  })
+                : ""
+            const secret =
+              provider === "zoho_inventory"
+                ? zohoSecret
+                : String(f.get("secret") ?? "")
             const config =
               provider === "odoo"
                 ? {
@@ -461,13 +488,20 @@ function ConnectionDialog({
                         ? Number(text(f, "page_size"))
                         : null,
                     }
+                  : provider === "zoho_inventory"
+                  ? {
+                      data_centre: text(f, "data_centre"),
+                      organization_id: text(f, "organization_id"),
+                      client_id: text(f, "client_id"),
+                      daily_call_budget: Number(text(f, "daily_call_budget")),
+                    }
                   : {
-                    rest_domain: text(f, "rest_domain"),
-                    environment: text(f, "environment"),
-                    client_id: text(f, "client_id"),
-                    certificate_id: text(f, "certificate_id"),
-                    alg: "ES256",
-                  }
+                      rest_domain: text(f, "rest_domain"),
+                      environment: text(f, "environment"),
+                      client_id: text(f, "client_id"),
+                      certificate_id: text(f, "certificate_id"),
+                      alg: "ES256",
+                    }
             const data = {
               ...(connection ? {} : { provider }),
               label: text(f, "label"),
@@ -502,13 +536,11 @@ function ConnectionDialog({
                 value={provider}
                 onChange={(e) => setProvider(e.target.value as Provider)}
               >
-                <option value="odoo">{label(t, "provider", "odoo")}</option>
-                <option value="netsuite">
-                  {label(t, "provider", "netsuite")}
-                </option>
-                <option value="erpnext">
-                  {label(t, "provider", "erpnext")}
-                </option>
+                {PROVIDERS.map((p) => (
+                  <option key={p} value={p}>
+                    {label(t, "provider", p)}
+                  </option>
+                ))}
               </select>
             </Field>
           )}
@@ -556,7 +588,7 @@ function ConnectionDialog({
                 <Input
                   name="base_url"
                   type="url"
-                  defaultValue={cfg.base_url ?? ""}
+                  defaultValue={String(cfg.base_url ?? "")}
                   required
                 />
               </Field>
@@ -567,7 +599,7 @@ function ConnectionDialog({
               >
                 <Input
                   name="api_key"
-                  defaultValue={cfg.api_key ?? ""}
+                  defaultValue={String(cfg.api_key ?? "")}
                   autoComplete="off"
                   required
                 />
@@ -579,7 +611,7 @@ function ConnectionDialog({
               >
                 <Input
                   name="company"
-                  defaultValue={cfg.company ?? ""}
+                  defaultValue={String(cfg.company ?? "")}
                   required
                 />
               </Field>
@@ -594,6 +626,67 @@ function ConnectionDialog({
                   min={1}
                   max={500}
                   defaultValue={String(cfg.page_size ?? 100)}
+                />
+              </Field>
+            </>
+          ) : provider === "zoho_inventory" ? (
+            <>
+              <p className="text-sm text-muted-foreground">
+                {t("settings.zohoHelp")}
+              </p>
+              <Field
+                id="conn-data-centre"
+                label={t("settings.dataCentre")}
+                errors={errors["config.data_centre"]}
+              >
+                <select
+                  name="data_centre"
+                  className={selectClass}
+                  defaultValue={String(cfg.data_centre ?? "com")}
+                >
+                  {DATA_CENTRES.map(([dc, key]) => (
+                    <option key={dc} value={dc}>
+                      {t(`settings.dataCentres.${key}`)}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+              <Field
+                id="conn-organization-id"
+                label={t("settings.organizationId")}
+                errors={errors["config.organization_id"]}
+              >
+                <Input
+                  name="organization_id"
+                  inputMode="numeric"
+                  defaultValue={String(cfg.organization_id ?? "")}
+                  required
+                />
+              </Field>
+              <Field
+                id="conn-client-id"
+                label={t("settings.zohoClientId")}
+                errors={errors["config.client_id"]}
+              >
+                <Input
+                  name="client_id"
+                  defaultValue={String(cfg.client_id ?? "")}
+                  required
+                />
+              </Field>
+              <Field
+                id="conn-daily-budget"
+                label={t("settings.dailyBudget")}
+                errors={errors["config.daily_call_budget"]}
+              >
+                <Input
+                  name="daily_call_budget"
+                  type="number"
+                  inputMode="numeric"
+                  min={1}
+                  max={100000}
+                  defaultValue={String(cfg.daily_call_budget ?? 500)}
+                  required
                 />
               </Field>
             </>
@@ -648,19 +741,46 @@ function ConnectionDialog({
               </Field>
             </>
           )}
-          <Field
-            id="conn-secret"
-            label={t(secretLabel)}
-            errors={errors[`secrets.${secretName}`]}
-          >
-            <Input
-              name="secret"
-              type="password"
-              autoComplete="new-password"
-              placeholder={stored ? t("settings.secretStored") : undefined}
-              required={!stored}
-            />
-          </Field>
+          {provider === "zoho_inventory" ? (
+            <>
+              <Field id="conn-client-secret" label={t("settings.clientSecret")}>
+                <Input
+                  name="client_secret"
+                  type="password"
+                  autoComplete="new-password"
+                  placeholder={stored ? t("settings.secretStored") : undefined}
+                  required={!stored}
+                />
+              </Field>
+              <Field
+                id="conn-refresh-token"
+                label={t("settings.refreshToken")}
+                errors={errors[`secrets.${secretName}`]}
+              >
+                <Input
+                  name="refresh_token"
+                  type="password"
+                  autoComplete="new-password"
+                  placeholder={stored ? t("settings.secretStored") : undefined}
+                  required={!stored}
+                />
+              </Field>
+            </>
+          ) : (
+            <Field
+              id="conn-secret"
+              label={t(secretLabel)}
+              errors={errors[`secrets.${secretName}`]}
+            >
+              <Input
+                name="secret"
+                type="password"
+                autoComplete="new-password"
+                placeholder={stored ? t("settings.secretStored") : undefined}
+                required={!stored}
+              />
+            </Field>
+          )}
           <Field
             id="conn-expires"
             label={t("settings.expires")}
@@ -688,14 +808,21 @@ function ConnectionDialog({
   )
 }
 
-const WORKFLOWS = [
+const WORKFLOWS: readonly string[] = [
   "wf01_purchase",
   "wf05_report",
   "wf02_match",
   "wf04_stock",
-] as const
+  "wf08_dispatch",
+]
+// A Zoho Inventory workflow reads one system only: no target connection (contracts §12.8).
+const ZOHO_WORKFLOWS: readonly string[] = ["wf02_match", "wf05_report"]
 
-/** Connect a source to a target: Odoo → NetSuite, or ERPNext on either side for WF-01. */
+/**
+ * Connect an Odoo connection to a NetSuite connection (WF-01 purchases or WF-05 reports), pick one
+ * Zoho Inventory connection for a single-system workflow, or one Odoo or NetSuite connection for
+ * order dispatch (no target, contracts §14).
+ */
 function PairDialog({
   connections,
   onDone,
@@ -705,11 +832,21 @@ function PairDialog({
 }) {
   const t = useTranslations("businessApprovals")
   const [open, setOpen] = React.useState(false)
+  const [workflow, setWorkflow] = React.useState("wf01_purchase")
+  const [source, setSource] = React.useState("")
   const write = useIntegrationWrite()
   const errors = fieldErrors(write.error)
-  // WF-01 also takes ERPNext on either side; the API refuses it for other workflows.
-  const of = (p: "odoo" | "netsuite") =>
-    connections.filter((c) => c.provider === p || c.provider === "erpnext")
+  const of = (p: string) => connections.filter((c) => c.provider === p)
+  const dispatch = workflow === "wf08_dispatch"
+  const sources = dispatch
+    ? [...of("odoo"), ...of("netsuite")]
+    : [...of("odoo"), ...of("erpnext"), ...of("zoho_inventory")]
+  // The chosen source, or the first allowed one when the list changed under it.
+  const src = sources.find((c) => c.id === source)?.id ?? sources[0]?.id ?? ""
+  const zoho =
+    connections.find((c) => c.id === src)?.provider === "zoho_inventory"
+  const workflows = zoho ? ZOHO_WORKFLOWS : WORKFLOWS
+  const wf = workflows.includes(workflow) ? workflow : workflows[0]
   return (
     <Dialog
       open={open}
@@ -736,9 +873,11 @@ function PairDialog({
             write.mutate(
               (ws) =>
                 integrationsPairsCreate(ws, {
-                  workflow_key: String(f.get("workflow")),
-                  source_connection_id: String(f.get("source")),
-                  target_connection_id: String(f.get("target")),
+                  workflow_key: wf,
+                  source_connection_id: src,
+                  ...(zoho || dispatch
+                    ? {}
+                    : { target_connection_id: String(f.get("target")) }),
                 }),
               {
                 onSuccess: () => {
@@ -754,35 +893,60 @@ function PairDialog({
             label={t("settings.workflow")}
             errors={errors.workflow_key}
           >
-            <select name="workflow" className={selectClass} required>
-              {WORKFLOWS.map((w) => (
+            <select
+              name="workflow"
+              className={selectClass}
+              required
+              value={wf}
+              onChange={(e) => setWorkflow(e.target.value)}
+            >
+              {workflows.map((w) => (
                 <option key={w} value={w}>
-                  {t(`settings.workflows.${w}`)}
+                  {zoho && w === "wf05_report"
+                    ? t("settings.zohoReports")
+                    : t(`settings.workflows.${w}`)}
                 </option>
               ))}
             </select>
           </Field>
-          {(
-            [
-              ["source", "odoo", "settings.source"],
-              ["target", "netsuite", "settings.target"],
-            ] as const
-          ).map(([name, provider, text]) => (
-            <Field
-              key={name}
-              id={`pair-${name}`}
-              label={t(text)}
-              errors={errors[`${name}_connection_id`]}
+          <Field
+            id="pair-source"
+            label={t("settings.source")}
+            errors={errors.source_connection_id}
+          >
+            <select
+              name="source"
+              className={selectClass}
+              required
+              value={src}
+              onChange={(e) => setSource(e.target.value)}
             >
-              <select name={name} className={selectClass} required>
-                {of(provider).map((c) => (
+              {sources.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
+          </Field>
+          {zoho ? (
+            <p className="text-sm text-muted-foreground">
+              {t("settings.singleSystem")}
+            </p>
+          ) : dispatch ? null : (
+            <Field
+              id="pair-target"
+              label={t("settings.target")}
+              errors={errors.target_connection_id}
+            >
+              <select name="target" className={selectClass} required>
+                {[...of("netsuite"), ...of("erpnext")].map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.label}
                   </option>
                 ))}
               </select>
             </Field>
-          ))}
+          )}
           {write.error && !Object.keys(errors).length ? (
             <Notice variant="error" title={errorText(t, write.error)} />
           ) : null}

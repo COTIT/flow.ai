@@ -89,6 +89,47 @@ describe("reviewed operation coverage", () => {
     ).toThrow()
   })
 
+  it("wf07_verzo_create_requires_confirmation: drafting a workflow is a review card with title and steps", () => {
+    const tool = (id: string) => tools.find((t) => t.id === id)
+    const create = tool("workflows_definitions_create")
+    expect(create?.write).toBe(true)
+    expect(create?.risk).toBe("write")
+    expect(create?.authorization.allOf).toEqual(["integration.manage"])
+    expect(
+      getOperation("workflows_definitions_create")?.confirmationFields
+    ).toEqual(["title", "steps"])
+    expect(tool("workflows_definitions_validate")?.write).toBe(false)
+    for (const id of ["workflows_runs_list", "workflows_runs_get"]) {
+      expect(tool(id)?.risk, id).toBe("read")
+      expect(tool(id)?.authorization.allOf, id).toEqual(["integration.view"])
+    }
+  })
+
+  it("wf07_verzo_draft_cannot_publish: publish, resume, cancel and admin routes stay internal", () => {
+    for (const id of [
+      "workflows_definitions_publish",
+      "workflows_definitions_test",
+      "workflows_definitions_retire",
+      "workflows_definitions_list",
+      "workflows_definitions_get",
+      "workflows_runs_resume",
+      "workflows_runs_cancel",
+    ]) {
+      expect(
+        tools.find((t) => t.id === id),
+        id
+      ).toBeUndefined()
+      expect(getOperation(id)?.disposition, id).toBe("internal")
+    }
+    expect(
+      tools.some(
+        (t) =>
+          /\/publish$|\/resume$|\/cancel$/.test(t.path) &&
+          t.path.includes("/workflows/")
+      )
+    ).toBe(false)
+  })
+
   it("wf05_verzo_tool_policy_read_only: cross-ERP report tools read, saving a definition is a review card", () => {
     const tool = (id: string) => tools.find((t) => t.id === id)
     for (const id of [
@@ -167,6 +208,37 @@ describe("reviewed operation coverage", () => {
       "workflows_executions_retry",
     ])
       expect(tool(id), id).toBeUndefined()
+  })
+
+  it("wf08_submit_requires_confirmation: check and get read; submit is a review card naming the option", () => {
+    const tool = (id: string) => tools.find((t) => t.id === id)
+    for (const id of ["workflows_dispatch_check", "workflows_dispatch_get"]) {
+      expect(tool(id)?.write, id).toBe(false)
+      expect(tool(id)?.risk, id).toBe("read")
+      expect(isToolAllowed(tool(id)!, ["order.list"]), id).toBe(false)
+      expect(isToolAllowed(tool(id)!, ["integration.view"]), id).toBe(true)
+    }
+    const submit = operationManifest.find(
+      (m) => m.id === "workflows_dispatch_submit"
+    )
+    expect(tool("workflows_dispatch_submit")?.write).toBe(true)
+    expect(submit?.confirmationFields).toEqual(["option"])
+    expect(submit?.authorization.allOf).toEqual(["integration.view"])
+  })
+
+  it("wf08_approve_not_a_tool: the plan list and approvals stay off the assistant", () => {
+    const op = (id: string) => operationManifest.find((m) => m.id === id)
+    for (const id of [
+      "workflows_dispatch_list",
+      "approvals_requests_approve",
+      "approvals_requests_reject",
+    ]) {
+      expect(
+        tools.find((t) => t.id === id),
+        id
+      ).toBeUndefined()
+      expect(op(id)?.disposition, id).not.toBe("execute")
+    }
   })
 
   it("reviews attention marks like design edits; priorities and daily sales are reads", () => {
@@ -563,14 +635,14 @@ describe("reviewed operation coverage", () => {
       )
     )
     expect(operationManifest.map((op) => op.id).sort()).toEqual(ids.sort())
-    expect(operationManifest).toHaveLength(782)
-    expect(tools).toHaveLength(469)
+    expect(operationManifest).toHaveLength(797)
+    expect(tools).toHaveLength(476)
     expect(
       operationManifest.filter((op) => op.disposition === "secure_ui")
     ).toHaveLength(15)
     expect(
       operationManifest.filter((op) => op.disposition === "internal")
-    ).toHaveLength(243)
+    ).toHaveLength(251)
     expect(new Set(operationManifest.map((op) => op.id)).size).toBe(ids.length)
     expect(
       operationManifest.every((op) => op.authorization.authority.length > 0)
@@ -617,10 +689,16 @@ describe("reviewed operation coverage", () => {
     sales_returns_get: ["salesreturn.get"],
     purchase_units_list: ["product.view"],
   }
+  const WF07_TOOLS = [
+    "workflows_definitions_validate",
+    "workflows_definitions_create",
+    "workflows_runs_list",
+    "workflows_runs_get",
+  ]
   const erp = () =>
     operationManifest.filter(
       (op) =>
-        [
+        ([
           "accounting_",
           "purchase_units_",
           "purchase_orders_",
@@ -647,7 +725,9 @@ describe("reviewed operation coverage", () => {
           "till_refunds_",
           "till_sales_return",
         ].some((prefix) => op.id.startsWith(prefix)) ||
-        op.id === "till_privileged_session"
+          op.id === "till_privileged_session") &&
+        // WF-07 Verzo tools (contracts §11.12), covered by the wf07_verzo tests above.
+        !WF07_TOOLS.includes(op.id)
     )
 
   it("exposes the 37 workspace ERP reads as read tools with the handler's permission", () => {
@@ -669,6 +749,8 @@ describe("reviewed operation coverage", () => {
 
   it("keeps every other ERP route internal: writes, reviews, imports, write-form lookups and privileged Till", () => {
     // WF-02/03/04 voice tools: covered by wf02_04_flow_voice_tools.
+    // WF-08 (contracts §14.6): check reads, submit only asks for approval; the ERP write
+    // happens after another person approves, and approvals_ stays internal.
     const flowVoice = new Set([
       "workflows_matches_list",
       "workflows_matches_get",
@@ -680,12 +762,15 @@ describe("reviewed operation coverage", () => {
       "workflows_stock_checks_create",
       "workflows_stock_checks_list",
       "workflows_stock_checks_get",
+      "workflows_dispatch_check",
+      "workflows_dispatch_get",
+      "workflows_dispatch_submit",
     ])
     const rest = erp().filter(
       (op) => !(op.id in erpReads) && !flowVoice.has(op.id)
     )
-    expect(erp()).toHaveLength(212)
-    expect(rest).toHaveLength(165)
+    expect(erp()).toHaveLength(223)
+    expect(rest).toHaveLength(173)
     for (const op of rest) {
       expect(op.disposition, op.id).toBe("internal")
       expect(

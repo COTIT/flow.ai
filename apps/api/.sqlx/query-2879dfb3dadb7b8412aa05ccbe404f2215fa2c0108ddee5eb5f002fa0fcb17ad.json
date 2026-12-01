@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id FROM approval_requests\n         WHERE workspace_id = $1 AND workflow_key = 'wf07_custom' AND subject_ref = $2 AND revision = 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "approval_requests",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "2879dfb3dadb7b8412aa05ccbe404f2215fa2c0108ddee5eb5f002fa0fcb17ad"
+}
