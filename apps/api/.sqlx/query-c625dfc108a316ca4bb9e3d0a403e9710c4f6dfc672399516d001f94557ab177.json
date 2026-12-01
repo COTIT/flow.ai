@@ -1,0 +1,39 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH lines AS (\n               SELECT l->>'product' AS product, l->>'uom' AS uom, (l->>'qty')::numeric AS qty\n               FROM jsonb_array_elements($3::jsonb) l),\n           need AS (SELECT product, min(uom) AS uom, count(DISTINCT uom) AS units, sum(qty) AS qty\n                    FROM lines GROUP BY product),\n           unit AS (SELECT item_ref, uom_ref FROM ext_records\n                    WHERE workspace_id = $1 AND read_run_id = $2 AND kind = 'product_policy'),\n           loc AS (SELECT ext_id FROM ext_records\n                   WHERE workspace_id = $1 AND read_run_id = $2 AND kind = 'stock_location'\n                     AND state = 'internal'),\n           have AS (SELECT item_ref, sum(qty) AS qty FROM ext_records\n                    WHERE workspace_id = $1 AND read_run_id = $2 AND kind = 'stock_quant'\n                      AND location_ref IN (SELECT ext_id FROM loc)\n                    GROUP BY item_ref)\n           SELECT coalesce(sum(greatest(n.qty - coalesce(h.qty, 0), 0)), 0)::text AS \"short!\",\n                  count(*) FILTER (WHERE n.units > 1 OR u.uom_ref IS DISTINCT FROM n.uom) AS \"unit_differs!\",\n                  count(*) AS \"products!\"\n           FROM need n\n           LEFT JOIN unit u ON u.item_ref = n.product\n           LEFT JOIN have h ON h.item_ref = n.product",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "short!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "unit_differs!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "products!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Jsonb"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "c625dfc108a316ca4bb9e3d0a403e9710c4f6dfc672399516d001f94557ab177"
+}

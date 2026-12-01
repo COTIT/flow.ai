@@ -1,0 +1,37 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT count(*) AS \"open!\",\n                  count(*) FILTER (WHERE coalesce((l->>'quantityFulfilled')::numeric, 0)\n                                         >= (l->>'quantity')::numeric) AS \"fulfilled!\",\n                  coalesce(bool_or(coalesce((l->>'quantityBilled')::numeric, 0) > 0), false) AS \"billed!\"\n           FROM jsonb_array_elements(coalesce($1::jsonb #> '{item,items}', '[]')) l\n           WHERE NOT coalesce((l->>'isClosed')::boolean, false)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "open!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "fulfilled!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "billed!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Jsonb"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "189bc12a2d92e0b7c1d537f6d8c52364240191ea18d42fe62910eedd956a5f48"
+}

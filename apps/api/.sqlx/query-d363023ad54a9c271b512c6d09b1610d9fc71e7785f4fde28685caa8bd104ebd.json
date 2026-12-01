@@ -1,0 +1,32 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO workflow_definition_versions (workspace_id, definition_id, version, spec,\n             spec_hash, validation, created_by)\n         SELECT $1, $2, coalesce(max(version), 0) + 1, $3,\n                encode(sha256(convert_to($3::jsonb::text, 'UTF8')), 'hex'), $4, $5\n         FROM workflow_definition_versions WHERE workspace_id = $1 AND definition_id = $2\n         RETURNING version",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "version",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "workflow_definition_versions",
+            "name": "version"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Jsonb",
+        "Jsonb",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "d363023ad54a9c271b512c6d09b1610d9fc71e7785f4fde28685caa8bd104ebd"
+}

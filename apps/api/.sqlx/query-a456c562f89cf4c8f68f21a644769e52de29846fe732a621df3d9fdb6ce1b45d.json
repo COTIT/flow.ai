@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO dispatch_plan_lines (workspace_id, plan_id, move_ref, product_ref,\n             product_label, uom_label, open_qty, reserved_qty, free_now_qty, ship_now_qty,\n             backorder_qty, record_ids)\n         SELECT $1, $3, $4 || 'salesOrder:' || l.parent_ext_id || ':line:' || l.ext_id,\n                $4 || 'item:' || coalesce(l.item_ref, '?'),\n                coalesce(l.label, 'Item ' || l.item_ref, 'Item'), 'Units', l.open, l.taken, 0,\n                l.taken, l.open - l.taken, ARRAY[l.id]\n         FROM (SELECT r.id, r.ext_id, r.parent_ext_id, r.item_ref, r.raw->'item'->>'refName' AS label,\n                      o.open, least(o.open, greatest(coalesce((r.raw->>'quantityCommitted')::numeric, 0), 0)) AS taken\n               FROM ext_records r,\n                    LATERAL (SELECT (r.raw->>'quantity')::numeric\n                                    - coalesce((r.raw->>'quantityFulfilled')::numeric, 0) AS open) o\n               WHERE r.workspace_id = $1 AND r.read_run_id = $2 AND r.kind = 'delivery_move'\n                 AND NOT coalesce((r.raw->>'isClosed')::boolean, false) AND o.open > 0) l",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a456c562f89cf4c8f68f21a644769e52de29846fe732a621df3d9fdb6ce1b45d"
+}

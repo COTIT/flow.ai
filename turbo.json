@@ -82,6 +82,7 @@
         "E2E_PORT_OFFSET",
         "E2E_STACK_OFFSET",
         "PERSONA_SEED",
+        "BRAND_SHOTS",
         "PERSONA_STEPS",
         "PERSONA_BUDGET_MS",
         "FINDINGS_RED",

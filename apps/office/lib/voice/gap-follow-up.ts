@@ -71,6 +71,7 @@ export const ROUTE_SEGMENTS = new Set([
   "counts",
   "cross",
   "design",
+  "dispatch",
   "edit",
   "exceptions",
   "healthz",
@@ -128,6 +129,7 @@ export const ROUTE_SEGMENTS = new Set([
   "voice",
   "warehouses",
   "webhooks",
+  "workflows",
 ])
 
 /** Route pattern of an Office page; undefined for home, voice pages and route handlers. */

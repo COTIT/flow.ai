@@ -88,12 +88,14 @@
     "matching": "PO matching",
     "replenishment": "Replenishment",
     "crossReports": "Odoo vs NetSuite",
+    "dispatch": "Order dispatch",
     "integrations": "Integrations",
     "salesReturns": "Returns",
     "supplierBills": "Supplier bills",
     "supplierPayments": "Supplier payments",
     "purchaseReturns": "Purchase returns",
-    "stockChecks": "Inventory check"
+    "stockChecks": "Inventory check",
+    "workflows": "Order workflows"
   },
   "pager": {
     "summary": "{from}–{to} of {total}",

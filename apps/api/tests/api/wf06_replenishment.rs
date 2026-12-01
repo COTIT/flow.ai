@@ -483,7 +483,8 @@ async fn wf06_pair_create_accepts_key(pool: PgPool) {
         .call(
             Method::POST,
             "/integrations/pairs",
-            Some(json!({"workflow_key": "wf07_custom", "source_connection_id": src, "target_connection_id": tgt})),
+            // An unknown key (wf07_custom became valid with WF-07).
+            Some(json!({"workflow_key": "wf99_unknown", "source_connection_id": src, "target_connection_id": tgt})),
             &api.owner,
         )
         .await;

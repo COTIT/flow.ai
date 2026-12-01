@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE workflow_run_steps\n         SET status = $4, output = coalesce($5, output), due_at = coalesce($6, due_at),\n             approval_request_id = coalesce($7, approval_request_id),\n             execution_id = coalesce($8, execution_id), updated_at = now()\n         WHERE workspace_id = $1 AND run_id = $2 AND step_no = $3",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Int4",
+        "Text",
+        "Jsonb",
+        "Timestamptz",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "9b861e84c76d61542d9fdc4d8984033c428a0a4185613f9e5d15f122100f5b81"
+}

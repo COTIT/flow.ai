@@ -156,7 +156,10 @@ export function ApprovalsScreen({
                 s.done === "approved" &&
                   request?.workflow_key === "wf06_replenish"
                   ? "done.approvedReplenish"
-                  : `done.${s.done}`
+                  : s.done === "approved" &&
+                      request?.workflow_key === "wf08_dispatch"
+                    ? "done.approvedDispatch"
+                    : `done.${s.done}`
               )}
             />
           ) : null}

@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE approval_requests SET status = 'invalidated', invalidated_reason = 'source_changed',\n             decided_by = NULL, decided_at = NULL, updated_at = now()\n         WHERE workspace_id = $1 AND id = $2 AND status = 'approved'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "36c0ad302ebd76db8531fdcc650a9666dd064b6e37c1b3c15ea8d8772779828e"
+}

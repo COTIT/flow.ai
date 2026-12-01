@@ -1,0 +1,113 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT product_label, uom_label, open_qty, reserved_qty, free_now_qty,\n                ship_now_qty, backorder_qty, expected_at\n         FROM dispatch_plan_lines WHERE workspace_id = $1 AND plan_id = $2 ORDER BY move_ref",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "product_label",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "dispatch_plan_lines",
+            "name": "product_label"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "uom_label",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "dispatch_plan_lines",
+            "name": "uom_label"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "open_qty",
+        "type_info": "Numeric",
+        "origin": {
+          "Table": {
+            "table": "dispatch_plan_lines",
+            "name": "open_qty"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "reserved_qty",
+        "type_info": "Numeric",
+        "origin": {
+          "Table": {
+            "table": "dispatch_plan_lines",
+            "name": "reserved_qty"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "free_now_qty",
+        "type_info": "Numeric",
+        "origin": {
+          "Table": {
+            "table": "dispatch_plan_lines",
+            "name": "free_now_qty"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "ship_now_qty",
+        "type_info": "Numeric",
+        "origin": {
+          "Table": {
+            "table": "dispatch_plan_lines",
+            "name": "ship_now_qty"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "backorder_qty",
+        "type_info": "Numeric",
+        "origin": {
+          "Table": {
+            "table": "dispatch_plan_lines",
+            "name": "backorder_qty"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "expected_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "dispatch_plan_lines",
+            "name": "expected_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "82bbc42e580725a636b5fa4fc1383aab5d342bc17903e15acd50daa4a4f32e6b"
+}
