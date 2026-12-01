@@ -387,7 +387,8 @@
         "text": "Gebruik de eigen Sayla Office-gegevens van deze werkruimte als bron voor workflows, zonder ander systeem te koppelen.",
         "use": "Sayla Office gebruiken in workflows",
         "ready": "Sayla Office is klaar voor workflows. Kies het als bron wanneer je er een toevoegt.",
-        "done": "Sayla Office is klaar voor workflows."
+        "done": "Sayla Office is klaar voor workflows.",
+        "disconnected": "Sayla Office is losgekoppeld, dus workflows kunnen het niet gebruiken."
       }
     },
     "mappings": {

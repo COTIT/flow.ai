@@ -90,7 +90,7 @@ export default function IntegrationsPage() {
   }
   const byId = new Map((connections.data?.data ?? []).map((c) => [c.id, c]))
   // One per workspace, whatever its status (the API refuses a second).
-  const office = connections.data?.data.some((c) => c.provider === "office")
+  const office = connections.data?.data.find((c) => c.provider === "office")
 
   return (
     <>
@@ -119,7 +119,13 @@ export default function IntegrationsPage() {
         </h2>
         {connections.isSuccess ? (
           office ? (
-            <p className="text-sm">{t("settings.office.ready")}</p>
+            <p className="text-sm">
+              {t(
+                office.status === "disconnected"
+                  ? "settings.office.disconnected"
+                  : "settings.office.ready"
+              )}
+            </p>
           ) : (
             <>
               <p className="text-sm text-muted-foreground">

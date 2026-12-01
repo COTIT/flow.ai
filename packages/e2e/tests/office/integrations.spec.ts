@@ -578,3 +578,27 @@ test("WF-01 and stock checks may target a Zoho connection; reports may not", asy
   })
   await expectFits(page)
 })
+
+test("a disconnected Sayla Office connection is shown as such on its card", async ({
+  page,
+  api,
+}) => {
+  integrationsApi(api).on(
+    "GET",
+    "/workspace/:ws/integrations/connections",
+    () => ({
+      data: [c1, { ...c9, status: "disconnected" }],
+      meta: { ...meta1, from: 1, to: 2, total: 2 },
+    })
+  )
+  await page.goto("/settings/integrations")
+  const card = page.getByRole("region", {
+    name: "Sayla Office (this workspace)",
+  })
+  await expect(
+    card.getByText(/Sayla Office is disconnected, so workflows cannot use it/)
+  ).toBeVisible()
+  await expect(card.getByText(/ready for workflows/)).toHaveCount(0)
+  await expect(card.getByRole("button")).toHaveCount(0)
+  await expectFits(page)
+})

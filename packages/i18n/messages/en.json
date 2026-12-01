@@ -387,7 +387,8 @@
         "text": "Use this workspace's own Sayla Office records as a workflow source, with no other system to connect.",
         "use": "Use Sayla Office in workflows",
         "ready": "Sayla Office is ready for workflows. Pick it as the source when you add one.",
-        "done": "Sayla Office is ready for workflows."
+        "done": "Sayla Office is ready for workflows.",
+        "disconnected": "Sayla Office is disconnected, so workflows cannot use it."
       }
     },
     "mappings": {
