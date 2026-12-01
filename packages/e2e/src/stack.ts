@@ -1,10 +1,4 @@
-import {
-  existsSync,
-  mkdirSync,
-  readdirSync,
-  readFileSync,
-  rmdirSync,
-} from "node:fs"
+import { existsSync, readdirSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 
 import type { APIRequestContext, Page } from "@playwright/test"
@@ -103,45 +97,6 @@ export async function mailTo(address: string): Promise<string> {
     .replace(/=([0-9A-F]{2})/g, (_, h: string) =>
       String.fromCharCode(parseInt(h, 16))
     )
-}
-
-/**
- * Adds group entities to `api`'s workspace without dropping rows another worker adds at the same
- * time: the registry save is a full replace, so reading today's list and saving run under one
- * cross-worker lock (an atomic mkdir in this stack's state folder).
- */
-export async function addGroupEntities(api: Api, add: object[]) {
-  const lock = join(dir, "group-entities.lock")
-  for (let i = 0; ; i++) {
-    try {
-      mkdirSync(lock)
-      break
-    } catch {
-      if (i > 600) throw new Error("group entities lock held for 60 s")
-      await new Promise((r) => setTimeout(r, 100))
-    }
-  }
-  try {
-    type Row = {
-      connection_id: string
-      scope_ref: string
-      legal_name: string
-      functional_currency_ref: string
-      status: string
-    }
-    const keep = (await api.get<Row[]>(api.ws("/group/entities"))).map(
-      (e: Row) => ({
-        connection_id: e.connection_id,
-        scope_ref: e.scope_ref,
-        legal_name: e.legal_name,
-        functional_currency_ref: e.functional_currency_ref,
-        status: e.status,
-      })
-    )
-    await api.post(api.ws("/group/entities"), { entities: [...keep, ...add] })
-  } finally {
-    rmdirSync(lock)
-  }
 }
 
 /** A spec-unique suffix for names of things a test creates (data rule 1 in STACK.md). */
