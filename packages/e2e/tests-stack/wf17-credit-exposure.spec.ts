@@ -1,7 +1,6 @@
 import type { APIRequestContext } from "@playwright/test"
 
 import {
-  addGroupEntities,
   apiAs,
   cred,
   expect,
@@ -11,6 +10,7 @@ import {
   urls,
   type Api,
 } from "../src/stack"
+import { freshWorkspace } from "../src/accounting"
 import { expectNoRawValues } from "../src/test"
 
 // WF-17 group credit exposure against the real API and worker (INTEGRATIONS_PROVIDERS=fake). The
@@ -20,12 +20,9 @@ import { expectNoRawValues } from "../src/test"
 // order SAL-ORD-2026-00002 (800.00 KES, half billed) and ACC-SINV-2026-00002 (120.00 USD).
 // Group exposure: 3060.50 KES and 120.00 USD.
 
-// The registry save is a full replace, so the two viewports (run in parallel) use two workspaces.
-const AFM = () => cred("office (AFM)", "owner")
-const RUAHA = () => cred("office (RUAHA)", "admin")
-const mobile = () => test.info().project.name.endsWith("mobile")
-const owner = () => (mobile() ? RUAHA() : AFM())
-const outsider = () => (mobile() ? AFM() : RUAHA())
+// Each test runs in its own fresh workspace (the registry save is a full replace); the seeded AFM
+// owner is only the outsider for the cross-workspace checks.
+const outsider = () => cred("office (AFM)", "owner")
 
 type Entity = {
   connection_id: string
@@ -61,20 +58,22 @@ async function entities(api: Api, tag: string) {
   )
   for (const c of [odoo.connection_id, erp.connection_id])
     await api.post(api.ws(`/integrations/connections/${c}/test`), {})
-  await addGroupEntities(api, [
-    {
-      connection_id: odoo.connection_id,
-      scope_ref: "1",
-      legal_name: `Retail ${tag}`,
-      functional_currency_ref: "KES",
-    },
-    {
-      connection_id: erp.connection_id,
-      scope_ref: `Dist ${tag}`,
-      legal_name: `Distribution ${tag}`,
-      functional_currency_ref: "KES",
-    },
-  ])
+  await api.post(api.ws("/group/entities"), {
+    entities: [
+      {
+        connection_id: odoo.connection_id,
+        scope_ref: "1",
+        legal_name: `Retail ${tag}`,
+        functional_currency_ref: "KES",
+      },
+      {
+        connection_id: erp.connection_id,
+        scope_ref: `Dist ${tag}`,
+        legal_name: `Distribution ${tag}`,
+        functional_currency_ref: "KES",
+      },
+    ],
+  })
 }
 
 async function status(
@@ -97,7 +96,7 @@ test("set a group credit limit and see Duka Bora is over it across two ERPs", as
   request,
 }) => {
   const tag = unique()
-  const api = await apiAs(request, owner())
+  const { login, api } = await freshWorkspace(request, "wf17")
   await entities(api, tag)
   const retail = `Retail ${tag}`
   const dist = `Distribution ${tag}`
@@ -121,7 +120,7 @@ test("set a group credit limit and see Duka Bora is over it across two ERPs", as
     }
   )
 
-  await loginOffice(page, owner())
+  await loginOffice(page, login)
   // Group credit: set 3000.00 KES and check.
   await page.goto(`${urls.office}/integrations/credit`)
   await expect(
