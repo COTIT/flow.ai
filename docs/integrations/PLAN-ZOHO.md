@@ -257,7 +257,7 @@ Heavy jobs (cargo, next build, Playwright) go through `~/.genesy/heavy.sh` with 
 
 ## 14. Addendum (2026-11-30, user instruction): remaining workflows from the public docs
 
-**Rule from the user (2026-11-30):** Zoho work does not wait for a Zoho account or sandbox. Every wave below is built from the public API pages against the doc-copied fake (`providers/zoho/fake.rs`), with every unstated behaviour a live gate (Z-L*). No "integrated with Zoho" claim until its gates pass. Migrations start at `20261201000000` (the ERPNext child owns `20261130190000`–`20261130220000`). **Status: proposed, waiting for parent approval.**
+**Rule from the user (2026-11-30):** Zoho work does not wait for a Zoho account or sandbox. Every wave below is built from the public API pages against the doc-copied fake (`providers/zoho/fake.rs`), with every unstated behaviour a live gate (Z-L*). No "integrated with Zoho" claim until its gates pass. Migrations start at `20261201235000` (after WF-08; renamed at ship 2026-12-01) (the ERPNext child owns `20261130190000`–`20261130220000`). **Status: approved 2026-11-30 (defaults D-Z11..D-Z19; D-Z20 = target = source). ZW5, ZW7 built; ZW6, ZW8, ZW9 wait for WF-06/07/08 to merge.**
 
 Facts cited as `F§n` = `facts/zoho-inventory.md` section n; `ZI/<module>` = `https://www.zoho.com/inventory/api/v1/<module>/` (pages downloaded 2026-11-30 to `~/.verzo/research/zoho/`).
 
@@ -286,7 +286,7 @@ Facts cited as `F§n` = `facts/zoho-inventory.md` section n; `ZI/<module>` = `ht
 - **How (default D-Z12):** Verzo proposals from Zoho rules + per-location stock (ZW5), computed in SQL like WF-06 (`max_stock_level − on_hand`, rounded up to `order_multiple`, clamped to the min/max order quantity, all `numeric`). Approval in Flow; execution writes **one draft PO** in Zoho (`purchaseorder_number` = `vz-<32hex>` correlation, `ignore_auto_number_generation=true`, `reference_number` = proposal id), at most once through the existing attempt row; never `status/issued`, never approve.
 - **Re-find before retry:** no documented PO list filter by number (F§6a) → a list scan within budget until Z-L14 shows a filter; an ambiguous result goes to reconciliation, as WF-01.
 - **Gates:** Z-L14, Z-L18, Z-L19 (draft PO create: required fields under a real org's settings, tax defaults).
-- **Migration** `20261201000000_zoho_wf06` only if WF-06's merged refs/CHECKs are Odoo-shaped.
+- **Migration** `20261202000000_zoho_wf06` only if WF-06's merged refs/CHECKs are Odoo-shaped.
 
 ### 14.3 ZW7: WF-01 with Zoho
 
@@ -313,7 +313,7 @@ Facts cited as `F§n` = `facts/zoho-inventory.md` section n; `ZI/<module>` = `ht
 
 - **Default D-Z15:** read steps (trigger, wait) + `manual_handoff` first; then package, shipment, invoice one sub-wave each, each at most once with a re-find before retry.
 - **Gates:** Z-L13, Z-L21 (package line field, partial packing), Z-L22 (shipment reply, duplicate `shipment_number`), Z-L23 (invoice from SO lines links the SO and bumps `quantity_invoiced`).
-- **Migration** `20261201020000_zoho_wf07` only if WF-07's library/capability lists are CHECKs.
+- **Migration** `20261202010000_zoho_wf07` only if WF-07's library/capability lists are CHECKs.
 
 ### 14.4a ZW9: WF-08 order dispatch ("can this order ship today?")
 
@@ -336,7 +336,7 @@ Sibling plan: `PLAN-WF08-DISPATCH.md` (branch `claude/dispatch-wf-b2f261`, Odoo 
 - **Default D-Z19:** a workspace with the Picklists feature off (Z-L27 shows the error) gets `blocked` `picklists_off`; `wait` still works.
 - **Gates:** Z-L12, Z-L17, Z-L24 (find SO by number: list cost or an undocumented `salesorder_number` filter), Z-L25 (available vs actual available stock), Z-L26 (PO expected date per item), Z-L27 (partial picklist allowed, re-find exact, SO line after picklist, feature-off error, Set Status values).
 - **Pair shape:** single-system Zoho pair as ZW3 (contracts §12.8, target = source). WF-08 plans a nullable target for `wf08_dispatch` instead (its Q2); the parent picks one shape before both merge (§14.5 D-Z20).
-- **Migration** `20261201110000_zoho_wf08` (after WF-08's `20261201100000`), only for `ext_records.kind` += `picklist` and the new blocked reasons if WF-08's lists are CHECKs.
+- **Migration** `20261202020000_zoho_wf08` (after WF-08's `20261201230000_wf08_dispatch`), only for `ext_records.kind` += `picklist` and the new blocked reasons if WF-08's lists are CHECKs.
 
 ### 14.5 Open questions (recommended default first)
 
@@ -357,10 +357,10 @@ Sibling plan: `PLAN-WF08-DISPATCH.md` (branch `claude/dispatch-wf-b2f261`, Odoo 
 
 | Wave | Scope | Depends on | Migration |
 |---|---|---|---|
-| ZW5 | WF-04 Zoho stock | WF-04 merged | none expected |
-| ZW6 | WF-06 Zoho proposals + draft PO write | ZW5, WF-06 merged | `20261201000000_zoho_wf06` if needed |
-| ZW7 | WF-01 Zoho target (`SinkClient::Zoho`) | ZW1 | `20261201010000_zoho_wf01` if needed |
-| ZW8 | WF-07 Zoho read steps, then write steps one per sub-wave | ZW4, WF-07 merged | `20261201020000_zoho_wf07` if needed |
-| ZW9 | WF-08 Zoho dispatch: read + options, then the picklist write | ZW5, WF-08 merged, D-Z20 decided | `20261201110000_zoho_wf08` if needed |
+| ZW5 | WF-04 Zoho stock — **built** (contracts §12.10) | WF-04 merged | none |
+| ZW6 | WF-06 Zoho proposals + draft PO write | ZW5, WF-06 merged | `20261202000000_zoho_wf06` if needed |
+| ZW7 | WF-01 Zoho target (`SinkClient::Zoho`) — **built** (contracts §12.11) | ZW1 | none (providers checked in Rust) |
+| ZW8 | WF-07 Zoho read steps, then write steps one per sub-wave | ZW4, WF-07 merged | `20261202010000_zoho_wf07` if needed |
+| ZW9 | WF-08 Zoho dispatch: read + options, then the picklist write | ZW5, WF-08 merged, D-Z20 decided | `20261202020000_zoho_wf08` if needed |
 
 New live gates Z-L17..Z-L27 go into `facts/zoho-inventory.md` when their wave starts.

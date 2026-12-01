@@ -339,4 +339,5 @@ A gate passes only when its `#[ignore]` test in `apps/api/src/integrations/live.
 | **Z-L13** | SO line `quantity_shipped`/`quantity_invoiced` semantics after package → shipment → invoice; invoice ↔ SO link | `live_zl13_zoho_sales_quantities` | Zoho WF-05 template |
 | **Z-L14** | Caller-set `purchaseorder_number` with `ignore_auto_number_generation=true`: duplicate refused or accepted; any PO list filter by number | `live_zl14_zoho_po_number_uniqueness` | only if Zoho becomes a WF-01 target |
 | **Z-L15** | Webhook signing, retries, timeouts (Premium) | none yet | webhooks (out of scope) |
+| **Z-L17** | `GET /itemdetails`: largest `item_ids` count per call; reply for an unknown or deleted id (left out, or an error) | `live_zl17_zoho_itemdetails_batch` | Zoho WF-04 batch size (25 until then) |
 | **Z-L16** | `/inventory/v1` vs `/v3` for the modules used; org `time_zone` value set; JP/CN/SA accounts hosts | `live_zl16_zoho_paths_and_zones` | DC list, report time zone |

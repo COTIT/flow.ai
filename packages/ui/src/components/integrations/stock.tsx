@@ -35,6 +35,7 @@ export const STOCK_RESULTS: StockResult[] = [
   "stale",
   "unit_unmapped",
   "not_expected_equal",
+  "qty_unknown",
   "within_threshold",
   "equal",
 ]
@@ -411,7 +412,11 @@ export function StockScreen({
   return (
     <div className="flex min-w-0 flex-col gap-6">
       <Notice variant="info" title={t("verifiedNote")}>
-        {providers.target === "netsuite" ? t("netsuiteNote") : null}
+        {providers.target === "netsuite"
+          ? t("netsuiteNote")
+          : providers.target === "zoho_inventory"
+            ? t("zohoNote")
+            : null}
       </Notice>
       {s.done ? <Notice variant="success" title={t(`done.${s.done}`)} /> : null}
       {s.error ? (

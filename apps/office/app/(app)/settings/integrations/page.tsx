@@ -843,6 +843,11 @@ function PairDialog({
       ? OFFICE_WORKFLOWS
       : WORKFLOWS
   const wf = workflows.includes(workflow) ? workflow : workflows[0]
+  // WF-01 purchases (contracts §12.11) and stock checks (§12.10) may target Zoho Inventory.
+  const zohoTarget = wf === "wf01_purchase" || wf === "wf04_stock"
+  const targets = zohoTarget
+    ? [...of("netsuite"), ...of("zoho_inventory")]
+    : of("netsuite")
   return (
     <Dialog
       open={open}
@@ -933,11 +938,22 @@ function PairDialog({
           ) : dispatch ? null : (
             <Field
               id="pair-target"
-              label={t("settings.target")}
+              label={t(
+                wf === "wf04_stock"
+                  ? "settings.stockTarget"
+                  : zohoTarget
+                    ? "settings.zohoTarget"
+                    : "settings.target"
+              )}
               errors={errors.target_connection_id}
             >
-              <select name="target" className={selectClass} required>
-                {of("netsuite").map((c) => (
+              <select
+                key={workflow}
+                name="target"
+                className={selectClass}
+                required
+              >
+                {targets.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.label}
                   </option>

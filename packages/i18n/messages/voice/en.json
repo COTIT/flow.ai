@@ -460,6 +460,7 @@
       "stale": "Too old to compare",
       "unit_unmapped": "Unit not linked",
       "not_expected_equal": "Not meant to match",
+      "qty_unknown": "Number unknown",
       "transient": "Temporary problem",
       "authorization": "Access problem",
       "data": "Data problem",
@@ -588,6 +589,7 @@
         "stale": "Too old to compare",
         "unit_unmapped": "Unit not linked",
         "not_expected_equal": "Not meant to match",
+        "qty_unknown": "Number unknown",
         "matched": "Matched",
         "unmatched": "Not matched",
         "ambiguous": "Unclear"
