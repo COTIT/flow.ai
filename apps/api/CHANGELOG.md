@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Zoho Inventory ZW5, WF-04 stock with a Zoho target (migration `20261201000000_zoho_wf04`, contracts §12.10, `docs/api/stock-checks.md`):
+- Zoho Inventory ZW5, WF-04 stock with a Zoho target (migration `20261201235000_zoho_wf04`, contracts §12.10, `docs/api/stock-checks.md`):
   - `wf04_stock` pairs take a `zoho_inventory` target (Odoo source); `wf04_stock/read.rs` `zoho_stock`: `GET /itemdetails` batched (25 ids, Z-L17) within the daily call budget, `locations[]` `location_stock_on_hand` exact; `""` or no location row is stored NULL with state `unknown`;
   - new line result `qty_unknown` (no case, never read as 0); case text names Zoho; `stock_on_hand.read` joins the Zoho probe (`GET /items?per_page=1`);
   - Office pair dialog offers Zoho for "Inventory check"; the stock screen names Zoho. Tested against the doc-copied fake only.

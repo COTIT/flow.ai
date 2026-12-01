@@ -1814,7 +1814,7 @@ NetSuite (D9, doc-copied fake only): `order_ref = netsuite:<conn>:salesOrder:<id
 | Read | budget check (`run_cap` = calls needed, ≤ 100); `GET /itemdetails?item_ids=<id,…>` in batches of 25 (limit UNVERIFIED, Z-L17); ids not in the reply read as item not found. GET only |
 | Records (X1) | `inventory_location` per returned item × scope location: `ext_id` `<item_id>:<location_id>`, `item_ref`, `location_ref`, `qty` = exact `location_stock_on_hand` (string or number); `""` or no row for the location → `qty` NULL, `state` `unknown` |
 | Result | new `stock_check_lines.result` `qty_unknown` (after `discrepancy` + `item_not_found`, before `equal`): target quantity NULL, no case. `counts` gains `qty_unknown` |
-| Migration `20261201000000_zoho_wf04` | `stock_check_lines.result` CHECK += `qty_unknown`. Down deletes those lines first |
+| Migration `20261201235000_zoho_wf04` | `stock_check_lines.result` CHECK += `qty_unknown`. Down deletes those lines first |
 | Case text | "The mapped Zoho item was not found." / "On hand: Odoo <q>, Zoho <q>." (NetSuite pairs unchanged) |
 | Job | `wf04_stock_check` unchanged; concurrency key stays `netsuite:<target connection>` |
 | Fake mode | the check fails with `validation` ("Stock checks need a live Zoho Inventory connection.") |
