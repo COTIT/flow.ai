@@ -1,6 +1,7 @@
 //! WF-08 read into the snapshot (X1/X2). Odoo: one sale order, its open deliveries, their moves
 //! and the products' free stock in the order's warehouse; `search_read` / `read` only (R4-D1,
-//! R4-D2). NetSuite: one sales order with its lines (R2-N7, R4-N1); GET only.
+//! R4-D2). NetSuite: one sales order with its lines (R2-N7, R4-N1); GET only. Zoho Inventory: one
+//! sales order with its lines and the line locations' stock (contracts §12.14); GET only.
 
 use chrono::Utc;
 use serde_json::{Value, json};
@@ -13,10 +14,11 @@ use crate::{
         fetch::encode,
         providers::{
             netsuite::{self, RECORD_PATH},
-            odoo,
+            odoo, zoho as zi,
         },
         snapshot::{self, NewRecord},
     },
+    workflows::wf04_stock::read::ZOHO_ITEMDETAILS_BATCH,
     workflows::wf05_report::{
         Limits,
         read::{
@@ -344,4 +346,114 @@ pub async fn picking(
     tally.rows = i32::try_from(records.len()).unwrap_or(i32::MAX);
     snapshot::insert_records(db, ws, run, Utc::now(), &records).await?;
     Ok(tally)
+}
+
+/// SO list pages one Zoho order lookup reads: no `salesorder_number` filter is documented (Z-L24).
+pub const ZOHO_LOOKUP_PAGES: usize = 5;
+
+/// Zoho Inventory (contracts §12.14): find SO `name` by `salesorder_number` in `GET /salesorders`
+/// (≤ 5 pages), read it (`GET /salesorders/{id}`), then the stock of its items at each line's
+/// location (`GET /itemdetails`, `location_available_stock`; Z-L25). GET only. Exactly one match
+/// or the order is not found.
+pub async fn zoho_order(
+    db: &PgPool,
+    ws: Uuid,
+    run: Uuid,
+    c: &zi::Client,
+    name: &str,
+) -> Result<Found, ReadError> {
+    let mut tally = Tally::default();
+    let list = c
+        .pages(
+            "/salesorders",
+            "salesorders",
+            &[],
+            zi::PER_PAGE,
+            ZOHO_LOOKUP_PAGES,
+        )
+        .await?;
+    tally.pages += list.pages;
+    let ids: Vec<String> = list
+        .rows
+        .iter()
+        .filter(|r| r["salesorder_number"].as_str() == Some(name.trim()))
+        .filter_map(|r| zi::num::id(&r["salesorder_id"]))
+        .collect();
+    let [id] = ids.as_slice() else {
+        // shortcut: a capped list proves nothing; reads as "not found" until Z-L24 shows a filter.
+        return Ok(Found::NoOrder);
+    };
+    tally.pages += 1;
+    let so = match c.get_json(&format!("/salesorders/{id}"), &[]).await {
+        Ok(b) => b["salesorder"].clone(),
+        Err(e) if e.class == ErrorClass::NotFound => return Ok(Found::NoOrder),
+        Err(e) => return Err(ReadError::Provider(e)),
+    };
+    let lines = so["line_items"].as_array().cloned().unwrap_or_default();
+    if lines.len() > MOVE_CAP {
+        return Ok(Found::TooLarge);
+    }
+    let head_loc = zi::num::id(&so["location_id"]);
+    let mut records = Vec::with_capacity(1 + 2 * lines.len());
+    let mut head = rec_ns("sales_order", id.clone(), &so);
+    head.raw = json!({"salesorder_number": so["salesorder_number"],
+                      "shipment_date": so["shipment_date"], "status": so["status"]});
+    head.state = so["status"].as_str().map(str::to_ascii_lowercase);
+    // shortcut: the shipment date as midnight UTC, as NetSuite's ship date.
+    head.event_at = ns_date(&so["shipment_date"])
+        .and_then(|d| d.and_hms_opt(0, 0, 0))
+        .map(|t| t.and_utc());
+    records.push(head);
+    let mut wanted: Vec<(String, String)> = Vec::new();
+    for (i, l) in lines.iter().enumerate() {
+        let no = zi::num::id(&l["line_item_id"]).unwrap_or_else(|| (i + 1).to_string());
+        let mut r = rec_ns("delivery_move", no, l);
+        r.parent_ext_id = Some(id.clone());
+        r.item_ref = zi::num::id(&l["item_id"]);
+        r.location_ref = zi::num::id(&l["location_id"]).or_else(|| head_loc.clone());
+        r.qty = dec(&l["quantity"]);
+        if let (Some(item), Some(loc)) = (&r.item_ref, &r.location_ref) {
+            wanted.push((item.clone(), loc.clone()));
+        }
+        records.push(r);
+    }
+    let mut items: Vec<String> = wanted.iter().map(|(i, _)| i.clone()).collect();
+    items.sort();
+    items.dedup();
+    for chunk in items.chunks(ZOHO_ITEMDETAILS_BATCH) {
+        tally.pages += 1;
+        let body = c
+            .get_json("/itemdetails", &[("item_ids", &chunk.join(","))])
+            .await?;
+        for row in body["items"].as_array().into_iter().flatten() {
+            let Some(item) = zi::num::id(&row["item_id"]) else {
+                continue;
+            };
+            let mut locs: Vec<&String> = wanted
+                .iter()
+                .filter(|(i, _)| *i == item)
+                .map(|(_, l)| l)
+                .collect();
+            locs.dedup();
+            for loc in locs {
+                let Some(l) = row["locations"].as_array().and_then(|ls| {
+                    ls.iter()
+                        .find(|l| zi::num::id(&l["location_id"]).as_deref() == Some(loc))
+                }) else {
+                    continue;
+                };
+                let mut s = rec_ns("product_stock", format!("{item}:{loc}"), l);
+                s.item_ref = Some(item.clone());
+                s.location_ref = Some(loc.clone());
+                s.qty = dec(&l["location_available_stock"]);
+                records.push(s);
+            }
+        }
+    }
+    tally.rows = i32::try_from(records.len()).unwrap_or(i32::MAX);
+    snapshot::insert_records(db, ws, run, Utc::now(), &records).await?;
+    Ok(Found::Order {
+        order_id: id.clone(),
+        tally,
+    })
 }

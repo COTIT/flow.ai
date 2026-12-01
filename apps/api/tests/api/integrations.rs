@@ -1195,8 +1195,8 @@ async fn zoho_pair_has_its_source_as_target_and_activates(pool: PgPool) {
         )
         .await;
     assert_eq!(s, StatusCode::CREATED, "{b}");
-    // ZW6: and low-stock replenishment; ZW8: and order workflows.
-    for key in ["wf06_replenish", "wf07_custom"] {
+    // ZW6 replenishment, ZW8 order workflows, ZW9 dispatch.
+    for key in ["wf06_replenish", "wf07_custom", "wf08_dispatch"] {
         let (s, b) = w
             .post(
                 "/pairs",
@@ -1222,7 +1222,7 @@ async fn zoho_pair_refuses_other_target_workflow_and_owner(pool: PgPool) {
         (
             json!({"workflow_key": "wf01_purchase", "source_connection_id": z}),
             "workflow_key",
-            "Zoho Inventory supports PO matching, reports, replenishment and order workflows only.",
+            "Zoho Inventory supports PO matching, reports, replenishment, order workflows and dispatch only.",
         ),
         (
             json!({"workflow_key": "wf02_match", "source_connection_id": z,

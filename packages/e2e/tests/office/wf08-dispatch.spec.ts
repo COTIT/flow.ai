@@ -196,6 +196,38 @@ test("a blocked order says what to fix in Odoo and offers no option", async ({
   await expectNoRawValues(page)
 })
 
+test("a Zoho order blocked at two locations names Zoho Inventory", async ({
+  page,
+  api,
+}) => {
+  const z = {
+    ...plan,
+    order_ref: "zoho_inventory:c1:salesorder:4815000000044895",
+    order_name: "SO-00098",
+    blocked_reasons: ["order_not_confirmed", "multi_location"],
+    options: [],
+  }
+  dispatchApi(api, [z]).on(
+    "GET",
+    "/workspace/:ws/workflows/dispatch/:plan",
+    () => ({ data: { ...detail, ...z, picking_name: null } })
+  )
+  await page.goto("/integrations/dispatch")
+  await page.getByTestId("dispatch-table").getByRole("button").first().click()
+  await expect(
+    page.getByText("Prepare this order in Zoho Inventory first")
+  ).toBeVisible()
+  await expect(
+    page.getByText("The order is not confirmed in Zoho Inventory.")
+  ).toBeVisible()
+  await expect(
+    page.getByText("The order's open lines ship from more than one location.")
+  ).toBeVisible()
+  await expect(page.getByRole("group", { name: "Options" })).toHaveCount(0)
+  await expectFits(page)
+  await expectNoRawValues(page)
+})
+
 test.describe("NetSuite", () => {
   test.use({
     allow: {

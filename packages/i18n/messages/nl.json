@@ -897,11 +897,12 @@
       "unknown": "Overig"
     },
     "reason": {
-      "order_not_confirmed": "De order is niet bevestigd in Odoo.",
+      "order_not_confirmed": "De order is niet bevestigd in {erp}.",
       "no_open_delivery": "De order heeft geen open levering.",
       "several_deliveries": "De order heeft meer dan één open levering.",
       "multi_step_route": "Het magazijn gebruikt pick- of pakstappen voor de levering.",
       "picked_lines": "Sommige regels zijn al gepickt.",
+      "multi_location": "De open regels van de order komen uit meer dan één locatie.",
       "unknown": "Iets op de order vraagt om een mens."
     },
     "step": {

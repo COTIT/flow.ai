@@ -12,7 +12,7 @@
   "apps/api/src/integrations/mappings/handlers.rs": "d6959d09d04a83185fd6ecac07187d902bd49df1384f9fd5eec3cc6d7f7b1fb5",
   "apps/api/src/integrations/mappings/service.rs": "28f7c051b561608efd2f2a809eeb66452276edcd943e54223d392166524a8b60",
   "apps/api/src/integrations/pairs/handlers.rs": "bcf5fe2140b6bd477d2719aa62b7b593a9d24285128ac7b83dc62b04809a3f3c",
-  "apps/api/src/integrations/pairs/service.rs": "bc749e9b9538eef22dcb988544953ff72b2a21fb0493ab424563c633e12963ad",
+  "apps/api/src/integrations/pairs/service.rs": "471ba05bd202a8bb3705ccde01bbb17a2fb955506627151287a7cdb46da60942",
   "apps/api/src/jobs/kinds.rs": "2201bbda38fe3d3df5fdc2be6c56ebebe27b97ff6352371d4a08662a6b0c4203",
   "apps/api/src/lib.rs": "b750c3d363847052ed10ddd50dbebf3d40f660bfd27aa89e79caf154b8ca3292",
   "apps/api/src/main.rs": "6a77065573c3d9cb2c6a00298f512d204f6a04641aa8d18fc0763e7b48936654",
@@ -80,7 +80,7 @@
   "apps/api/src/modules/discounts/handlers.rs": "6fac1d60d5f367f48c2a8a002c7d4d56585999ba8390ff3366e89719aa3d3675",
   "apps/api/src/modules/discounts/service.rs": "dcb0190406216e21e23f8594cf2d2e52dda6d0103bcc4b169ec2a4f0617cbbcb",
   "apps/api/src/modules/dispatch/handlers.rs": "29744d1ac24d7550d98e842a1248a49c5457220316ee7e5b955b7b2f54783b86",
-  "apps/api/src/modules/dispatch/service.rs": "0007833a63d6fea94292fe5fa10901c176af4d7235502f42a7cbfa2664d4b345",
+  "apps/api/src/modules/dispatch/service.rs": "a859cc6f0ae3d41cf0c72686f39666524218932e15cbad978f8cb23baa08ded0",
   "apps/api/src/modules/email_profiles/handlers.rs": "f6db0a912f04a4c9bfdefd00eed9a267a49cf4a1da8982e874cfdff6cfe43e0e",
   "apps/api/src/modules/email_profiles/service.rs": "a6207ddd6fa77447e3c31565ffee532a1d694fa7455e43078f540a6e46f43cfa",
   "apps/api/src/modules/email_templates/dto.rs": "e1658bca8f5fee222ec8680394bb5a22de90ac2a64016c939a6881311b2ed084",
@@ -301,7 +301,7 @@
   "apps/api/src/openapi.rs": "b313bca0e06caed38996712278f640c8fafcea60b353f20632648ac0d08004ba",
   "apps/api/src/workflows/handlers.rs": "43baa9dd4cbc943125315620056a2c73b360fef1b5cd20363d580e5d06dfbeba",
   "apps/api/src/workflows/service.rs": "df04a8eede8838e297751dc7e4a53a212e5cde0520d292d7aff41efca476a2ec",
-  "apps/api/src/workflows/wf08_dispatch/mod.rs": "e0642f2742b11ce414d04a91bb09012e7d9c99d21ce5e80731dcf7c751956465",
-  "apps/api/src/workflows/wf08_dispatch/read.rs": "90dfbb654766bbd1d483c734dc9f44eee55e7f3a64d97d8735194324b1dd6601",
-  "apps/api/src/workflows/wf08_dispatch/repo.rs": "ed89ef0fb27fac435b203416a35a7e7c68353ddaa24e0abf63d11a0e5431dc94"
+  "apps/api/src/workflows/wf08_dispatch/mod.rs": "513c01c1cb5dfc71d3f12c03b76116724fa17bd6d7137d357d5747ab37be43a4",
+  "apps/api/src/workflows/wf08_dispatch/read.rs": "e4949147b72d2e9e004c8270104c83adc59808ddece4b8dad72c178f0ebcffef",
+  "apps/api/src/workflows/wf08_dispatch/repo.rs": "791bef88da67b9e53314faf0899c4c411c57db494fbe39c7ab20ba52910d56d9"
 }

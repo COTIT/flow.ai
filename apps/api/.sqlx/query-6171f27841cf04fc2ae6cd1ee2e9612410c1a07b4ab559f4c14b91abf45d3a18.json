@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO dispatch_plan_lines (workspace_id, plan_id, move_ref, product_ref,\n             product_label, uom_label, open_qty, reserved_qty, free_now_qty, ship_now_qty,\n             backorder_qty, record_ids)\n         SELECT $1, $3, $4 || 'salesorder:' || l.parent_ext_id || ':line:' || l.ext_id,\n                $4 || 'item:' || coalesce(l.item_ref, '?'),\n                coalesce(l.label, 'Item ' || l.item_ref, 'Item'), coalesce(l.unit, 'Units'),\n                l.open, 0, l.free, l.free, l.open - l.free, l.ids\n         FROM (SELECT r.ext_id, r.parent_ext_id, r.item_ref, r.raw->>'name' AS label,\n                      nullif(r.raw->>'unit', '') AS unit, r.open,\n                      greatest(least(r.open, coalesce(s.qty, 0)\n                          - coalesce(sum(r.open) OVER (PARTITION BY r.item_ref, r.location_ref\n                                ORDER BY r.ext_id ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING), 0)),\n                               0) AS free,\n                      array_remove(ARRAY[r.id, s.id], NULL) AS ids\n               FROM (SELECT x.*, x.qty - coalesce(nullif(x.raw->>'quantity_packed', '')::numeric, 0) AS open\n                     FROM ext_records x\n                     WHERE x.workspace_id = $1 AND x.read_run_id = $2 AND x.kind = 'delivery_move') r\n               LEFT JOIN ext_records s ON s.workspace_id = $1 AND s.read_run_id = $2\n                    AND s.kind = 'product_stock' AND s.item_ref = r.item_ref\n                    AND s.location_ref = r.location_ref\n               WHERE r.open > 0) l",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "6171f27841cf04fc2ae6cd1ee2e9612410c1a07b4ab559f4c14b91abf45d3a18"
+}

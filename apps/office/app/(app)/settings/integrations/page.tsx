@@ -754,6 +754,7 @@ const ZOHO_WORKFLOWS: readonly string[] = [
   "wf02_match",
   "wf05_report",
   "wf06_replenish",
+  "wf08_dispatch",
 ]
 
 /**
@@ -777,7 +778,7 @@ function PairDialog({
   const of = (p: string) => connections.filter((c) => c.provider === p)
   const dispatch = workflow === "wf08_dispatch"
   const sources = dispatch
-    ? [...of("odoo"), ...of("netsuite")]
+    ? [...of("odoo"), ...of("netsuite"), ...of("zoho_inventory")]
     : [...of("odoo"), ...of("zoho_inventory")]
   // The chosen source, or the first allowed one when the list changed under it.
   const src = sources.find((c) => c.id === source)?.id ?? sources[0]?.id ?? ""

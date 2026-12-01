@@ -897,11 +897,12 @@
       "unknown": "Nyingine"
     },
     "reason": {
-      "order_not_confirmed": "Oda haijathibitishwa kwenye Odoo.",
+      "order_not_confirmed": "Agizo halijathibitishwa katika {erp}.",
       "no_open_delivery": "Oda haina usafirishaji ulio wazi.",
       "several_deliveries": "Oda ina usafirishaji zaidi ya mmoja ulio wazi.",
       "multi_step_route": "Ghala linatumia hatua za kuchukua au kufunga kabla ya kusafirisha.",
       "picked_lines": "Baadhi ya mistari tayari imechukuliwa.",
+      "multi_location": "Mistari wazi ya agizo inatoka katika maeneo zaidi ya moja.",
       "unknown": "Kitu kwenye oda kinahitaji mtu."
     },
     "step": {

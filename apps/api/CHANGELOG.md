@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Zoho Inventory ZW9, WF-08 dispatch read and options (migration `20261202020000_zoho_wf08`, contracts §12.14, `docs/api/dispatch.md`): single-system `wf08_dispatch` pairs on a Zoho connection; check finds the SO by number (≤ 5 list pages), reads it and the line locations' available stock, plans ship-now/backorder in SQL; blocked `order_not_confirmed`, `no_open_delivery`, new `multi_location`. Ship/split answer `gate_not_passed` until live gate Z-L27; wait works. Office offers Zoho for dispatch pairs. Tested against the doc-copied fake only.
 - Zoho Inventory ZW8, WF-07 read steps (migration `20261202010000_zoho_wf07`, contracts §12.13): single-system `wf07_custom` pairs on a Zoho connection; `sales_order_created` and `wait_fulfillment` take `system = "zoho_inventory"` (GET only, at most every 15 minutes, within the daily budget). Package, shipment and invoice steps are later sub-waves. Tested against the doc-copied fake only.
 - WF-06 proposals carry `source_provider`; the `missing_supplier` text names that system. Zoho: no new proposal while the PO Sayla sent for the rule is still open in Zoho.
 - Zoho Inventory ZW6, WF-06 replenishment (no migration, contracts §12.12, `docs/api/integrations.md`):

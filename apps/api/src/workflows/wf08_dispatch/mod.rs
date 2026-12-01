@@ -1,7 +1,8 @@
 //! WF-08 order dispatch (PLAN-WF08-DISPATCH, contracts §14): "can this order ship?" in the
 //! customer's Odoo or NetSuite. `check` reads the order into the snapshot and builds a plan with
 //! options in SQL; an approved Odoo plan reserves, splits off a backorder and notes the order
-//! (execute). NetSuite plans read and wait only until live gate L18 (Q5).
+//! (execute). NetSuite plans read and wait only until live gate L18 (Q5); Zoho Inventory plans
+//! the same until live gate Z-L27 (contracts §12.14).
 
 pub mod execute;
 #[cfg(test)]
@@ -12,6 +13,8 @@ pub mod read;
 pub mod repo;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod zoho_tests;
 
 use axum::http::StatusCode;
 use sqlx::{PgConnection, PgPool};
@@ -21,10 +24,13 @@ use crate::{
     error::AppError,
     integrations::{
         capability::ProviderError,
-        providers::{netsuite, odoo},
+        providers::{netsuite, odoo, zoho as zi},
         snapshot::{self, End},
     },
-    workflows::wf05_report::{Limits, read::ReadError},
+    workflows::{
+        wf04_stock::read::ZOHO_ITEMDETAILS_BATCH,
+        wf05_report::{Limits, read::ReadError},
+    },
 };
 
 /// `workflow_key` of WF-08 pairs, approvals, executions and `ext_read_runs.purpose`.
@@ -52,6 +58,8 @@ pub fn pair_not_active() -> AppError {
 pub enum Erp<'a> {
     Odoo(&'a odoo::Client),
     NetSuite(&'a netsuite::Client),
+    /// Zoho Inventory with the connection's daily call budget.
+    Zoho(&'a zi::Client, i64),
 }
 
 impl Erp<'_> {
@@ -59,14 +67,17 @@ impl Erp<'_> {
         match self {
             Erp::Odoo(_) => "Odoo",
             Erp::NetSuite(_) => "NetSuite",
+            Erp::Zoho(..) => "Zoho Inventory",
         }
     }
 }
 
-/// The ERP name of a plan's `order_ref` (`odoo:…` or `netsuite:…`).
+/// The ERP name of a plan's `order_ref` (`odoo:…`, `netsuite:…` or `zoho_inventory:…`).
 fn erp_of(order_ref: &str) -> &'static str {
     if order_ref.starts_with("netsuite:") {
         "NetSuite"
+    } else if order_ref.starts_with("zoho_inventory:") {
+        "Zoho Inventory"
     } else {
         "Odoo"
     }
@@ -112,7 +123,7 @@ pub async fn check(
 pub struct Read {
     run: Uuid,
     order_id: String,
-    netsuite: bool,
+    erp: &'static str,
 }
 
 /// Read order `name` into a new read run. Readable 422 when it is missing, too big or the ERP
@@ -125,20 +136,28 @@ pub async fn read_order(
     name: &str,
     lim: &Limits,
 ) -> Result<Read, AppError> {
-    let run = snapshot::start_run(db, ws, pair.source_connection_id, WORKFLOW_KEY).await?;
+    let conn = pair.source_connection_id;
+    if let Erp::Zoho(_, budget) = erp {
+        let cap =
+            (read::ZOHO_LOOKUP_PAGES + 1 + read::MOVE_CAP.div_ceil(ZOHO_ITEMDETAILS_BATCH)) as i64;
+        if !zi::budget::allows(db, ws, conn, cap, budget).await? {
+            return Err(erp_error(erp.name(), &zi::budget::exhausted()));
+        }
+    }
+    let run = snapshot::start_run(db, ws, conn, WORKFLOW_KEY).await?;
     let found = match erp {
         Erp::Odoo(c) => read::order(db, ws, run, c, name, lim).await,
         Erp::NetSuite(c) => read::netsuite_order(db, ws, run, c, name).await,
+        Erp::Zoho(c, _) => read::zoho_order(db, ws, run, c, name).await,
     };
     let failed = match found {
         Ok(read::Found::Order { order_id, tally }) => {
             let end = tally.partial.map_or(End::Succeeded, End::Partial);
             snapshot::finish(db, ws, run, tally.pages, tally.rows, end).await?;
-            let netsuite = matches!(erp, Erp::NetSuite(_));
             return Ok(Read {
                 run,
                 order_id,
-                netsuite,
+                erp: erp.name(),
             });
         }
         Ok(read::Found::NoOrder) => reason(
@@ -173,10 +192,10 @@ pub async fn store_plan(
     user: Uuid,
 ) -> Result<Uuid, AppError> {
     let conn = pair.source_connection_id;
-    let order_ref = if read.netsuite {
-        format!("netsuite:{conn}:salesOrder:{}", read.order_id)
-    } else {
-        repo::odoo_ref(conn, "sale.order", &read.order_id)
+    let order_ref = match read.erp {
+        "NetSuite" => format!("netsuite:{conn}:salesOrder:{}", read.order_id),
+        "Zoho Inventory" => format!("zoho_inventory:{conn}:salesorder:{}", read.order_id),
+        _ => repo::odoo_ref(conn, "sale.order", &read.order_id),
     };
     if let Some((_, status)) = repo::open_status(&mut *tx, ws, pair.id, &order_ref).await?
         && status != "proposed"
@@ -184,10 +203,10 @@ pub async fn store_plan(
         return Err(in_progress());
     }
     repo::supersede_proposed(tx, ws, pair.id, &order_ref).await?;
-    let built = if read.netsuite {
-        repo::build_netsuite(tx, ws, pair.id, conn, read.run, user).await
-    } else {
-        repo::build(tx, ws, pair.id, conn, read.run, user).await
+    let built = match read.erp {
+        "NetSuite" => repo::build_netsuite(tx, ws, pair.id, conn, read.run, user).await,
+        "Zoho Inventory" => repo::build_zoho(tx, ws, pair.id, conn, read.run, user).await,
+        _ => repo::build(tx, ws, pair.id, conn, read.run, user).await,
     };
     built.map_err(|e| {
         // A concurrent check won the one-open index.
@@ -238,11 +257,12 @@ pub async fn submit(
         return Ok(());
     }
     // Q5: a NetSuite fulfillment may also invoice (R2-N7); no write before L18 proves it.
-    if erp_of(&plan.order_ref) == "NetSuite" {
+    // Zoho: the picklist write waits for live gate Z-L27 (contracts §12.14).
+    if let erp @ ("NetSuite" | "Zoho Inventory") = erp_of(&plan.order_ref) {
         return Err(reason(
             StatusCode::UNPROCESSABLE_ENTITY,
             "gate_not_passed",
-            "Preparing NetSuite orders is not verified yet.",
+            &format!("Preparing {erp} orders is not verified yet."),
         ));
     }
     let approve = "integration.approve";

@@ -897,11 +897,12 @@
       "unknown": "Other"
     },
     "reason": {
-      "order_not_confirmed": "The order is not confirmed in Odoo.",
+      "order_not_confirmed": "The order is not confirmed in {erp}.",
       "no_open_delivery": "The order has no open delivery.",
       "several_deliveries": "The order has more than one open delivery.",
       "multi_step_route": "The warehouse uses pick or pack steps before delivery.",
       "picked_lines": "Some lines are already picked.",
+      "multi_location": "The order's open lines ship from more than one location.",
       "unknown": "Something on the order needs a person."
     },
     "step": {

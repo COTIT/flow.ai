@@ -233,6 +233,84 @@ pub async fn build_netsuite(
     Ok(plan)
 }
 
+/// Zoho Inventory plan from read run `run` (contracts §12.14): per line, open = `quantity` −
+/// `quantity_packed`; free now = the line location's `location_available_stock`, handed to the
+/// order's open lines of that item and location in line order (SQL); unknown stock = 0.
+/// Blocked: not confirmed (`draft`, `pending_approval`, `void`), no open line, open lines at more
+/// than one location (`multi_location`, D-Z18).
+pub async fn build_zoho(
+    tx: &mut PgConnection,
+    ws: Uuid,
+    pair: Uuid,
+    conn: Uuid,
+    run: Uuid,
+    user: Uuid,
+) -> Result<Uuid, sqlx::Error> {
+    let prefix = format!("zoho_inventory:{conn}:");
+    let plan = sqlx::query_scalar!(
+        r#"WITH so AS (
+               SELECT ext_id, raw->>'salesorder_number' AS name, state, event_at FROM ext_records
+               WHERE workspace_id = $1 AND read_run_id = $2 AND kind = 'sales_order' LIMIT 1),
+           ln AS (
+               SELECT location_ref,
+                      qty - coalesce(nullif(raw->>'quantity_packed', '')::numeric, 0) AS open
+               FROM ext_records
+               WHERE workspace_id = $1 AND read_run_id = $2 AND kind = 'delivery_move')
+           INSERT INTO dispatch_plans (workspace_id, pair_id, order_ref, order_name, read_run_id,
+               promised_at, blocked_reasons, requested_by)
+           SELECT $1, $3, $4 || 'salesorder:' || so.ext_id, coalesce(so.name, so.ext_id), $2,
+                  so.event_at,
+                  array_remove(ARRAY[
+                      CASE WHEN so.state IN ('draft', 'pending_approval', 'void')
+                           THEN 'order_not_confirmed' END,
+                      CASE WHEN NOT EXISTS (SELECT 1 FROM ln WHERE open > 0) THEN 'no_open_delivery' END,
+                      CASE WHEN (SELECT count(DISTINCT location_ref) FROM ln WHERE open > 0) > 1
+                           THEN 'multi_location' END
+                  ], NULL),
+                  $5
+           FROM so
+           RETURNING id"#,
+        ws,
+        run,
+        pair,
+        prefix,
+        user,
+    )
+    .fetch_one(&mut *tx)
+    .await?;
+    sqlx::query!(
+        "INSERT INTO dispatch_plan_lines (workspace_id, plan_id, move_ref, product_ref,
+             product_label, uom_label, open_qty, reserved_qty, free_now_qty, ship_now_qty,
+             backorder_qty, record_ids)
+         SELECT $1, $3, $4 || 'salesorder:' || l.parent_ext_id || ':line:' || l.ext_id,
+                $4 || 'item:' || coalesce(l.item_ref, '?'),
+                coalesce(l.label, 'Item ' || l.item_ref, 'Item'), coalesce(l.unit, 'Units'),
+                l.open, 0, l.free, l.free, l.open - l.free, l.ids
+         FROM (SELECT r.ext_id, r.parent_ext_id, r.item_ref, r.raw->>'name' AS label,
+                      nullif(r.raw->>'unit', '') AS unit, r.open,
+                      greatest(least(r.open, coalesce(s.qty, 0)
+                          - coalesce(sum(r.open) OVER (PARTITION BY r.item_ref, r.location_ref
+                                ORDER BY r.ext_id ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING), 0)),
+                               0) AS free,
+                      array_remove(ARRAY[r.id, s.id], NULL) AS ids
+               FROM (SELECT x.*, x.qty - coalesce(nullif(x.raw->>'quantity_packed', '')::numeric, 0) AS open
+                     FROM ext_records x
+                     WHERE x.workspace_id = $1 AND x.read_run_id = $2 AND x.kind = 'delivery_move') r
+               LEFT JOIN ext_records s ON s.workspace_id = $1 AND s.read_run_id = $2
+                    AND s.kind = 'product_stock' AND s.item_ref = r.item_ref
+                    AND s.location_ref = r.location_ref
+               WHERE r.open > 0) l",
+        ws,
+        run,
+        plan,
+        prefix,
+    )
+    .execute(&mut *tx)
+    .await?;
+    set_options(tx, ws, plan).await?;
+    Ok(plan)
+}
+
 /// One plan as stored, with SQL sums.
 #[derive(Debug, Clone)]
 pub struct Plan {

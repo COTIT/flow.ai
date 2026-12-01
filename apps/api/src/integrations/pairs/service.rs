@@ -87,7 +87,13 @@ async fn side(
 }
 
 /// Workflows a single-system (Zoho Inventory) pair may run.
-const ZOHO_WORKFLOWS: &[&str] = &["wf02_match", "wf05_report", "wf06_replenish", "wf07_custom"];
+const ZOHO_WORKFLOWS: &[&str] = &[
+    "wf02_match",
+    "wf05_report",
+    "wf06_replenish",
+    "wf07_custom",
+    "wf08_dispatch",
+];
 
 /// Workflows an Office-only pair may run (target = source, contracts §15.9).
 const OFFICE_ALONE: &[&str] = &["wf06_replenish"];
@@ -158,7 +164,7 @@ pub async fn create(
         r.check(
             "workflow_key",
             ZOHO_WORKFLOWS.contains(&input.workflow_key.as_str()),
-            "Zoho Inventory supports PO matching, reports, replenishment and order workflows only.",
+            "Zoho Inventory supports PO matching, reports, replenishment, order workflows and dispatch only.",
         );
         source
     } else if alone {
