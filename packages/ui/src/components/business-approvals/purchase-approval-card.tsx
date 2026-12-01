@@ -10,7 +10,7 @@ import { Notice } from "../notice"
 import { Textarea } from "../textarea"
 import { ExecutionStatus } from "./execution-status"
 import { IncidentBadge } from "./incident-badge"
-import { blockedReason, label } from "./labels"
+import { blockedReason, label, systemName } from "./labels"
 import type {
   ApprovalRequestView,
   BlockedReasonView,
@@ -359,6 +359,11 @@ export function PurchaseApprovalCard({
         execution={request.execution}
         onAction={onAction}
         busy={busy}
+        system={
+          request.target_provider
+            ? systemName(t, request.target_provider)
+            : undefined
+        }
         t={t}
       />
     </article>

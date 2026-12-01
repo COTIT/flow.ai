@@ -256,16 +256,16 @@
       "replenishNote": "Odoo-bestelregel: min {min}, max {max}, prognose {forecast}. De kosten zijn een schatting; na goedkeuring maakt Odoo de offerteaanvraag en volgt de inkoopgoedkeuring zoals gewoonlijk."
     },
     "execution": {
-      "title": "NetSuite-order",
-      "none": "Nog geen NetSuite-order. Die start na goedkeuring.",
-      "verified": "Gecontroleerd in NetSuite",
-      "notVerified": "Niet gecontroleerd in NetSuite",
+      "title": "{system}-order",
+      "none": "Nog geen {system}-order. Die start na goedkeuring.",
+      "verified": "Gecontroleerd in {system}",
+      "notVerified": "Niet gecontroleerd in {system}",
       "step": "Stap: {phase}",
-      "target": "NetSuite-order {ref}",
+      "target": "{system}-order {ref}",
       "actions": "Wat nu",
       "reason": "Reden",
       "reasonHint": "Schrijf op wat je hebt gecontroleerd.",
-      "targetId": "NetSuite-ordernummer",
+      "targetId": "{system}-ordernummer",
       "run": "Bevestigen",
       "cancel": "Annuleren",
       "noRight": "Je kunt niets doen met deze order."
@@ -285,7 +285,7 @@
       "retry": "Opnieuw proberen"
     },
     "done": {
-      "approved": "Goedgekeurd. De NetSuite-order staat in de wachtrij.",
+      "approved": "Goedgekeurd. De {system}-order staat in de wachtrij.",
       "approvedReplenish": "Goedgekeurd. Odoo maakt de offerteaanvraag.",
       "approvedDispatch": "Goedgekeurd. Sayla zet de order klaar in Odoo.",
       "rejected": "Afgewezen.",

@@ -7,7 +7,7 @@ import { Button } from "../button"
 import { Input } from "../input"
 import { Label } from "../label"
 import { Textarea } from "../textarea"
-import { label } from "./labels"
+import { label, systemName } from "./labels"
 import type { ExecutionView, ResolveAction, Translate } from "./types"
 
 type Tone = "teal" | "gold" | "red" | "slate"
@@ -24,7 +24,7 @@ const tones: Record<string, Tone> = {
 }
 
 /**
- * The NetSuite side of a request, apart from its approval status (PLAN test 23).
+ * The target side of a request (NetSuite, Sayla Office), apart from its approval status (PLAN test 23).
  * Actions come only from the API's `allowed_actions`; the API still checks every call.
  * "Verified" shows only when the API says `verified`.
  */
@@ -32,9 +32,12 @@ export function ExecutionStatus({
   execution,
   onAction,
   busy,
+  system,
   t,
 }: {
   execution: ExecutionView | null
+  /** Name of the system the order goes to; else read from `target_ref`, else NetSuite. */
+  system?: string
   onAction?(
     action: ResolveAction | "retry",
     reason: string,
@@ -47,14 +50,19 @@ export function ExecutionStatus({
     null
   )
   const id = React.useId()
+  const s = {
+    system: system ?? systemName(t, execution?.target_ref?.split(":")[0]),
+  }
   if (!execution)
     return (
       <section
-        aria-label={t("execution.title")}
+        aria-label={t("execution.title", s)}
         className="flex flex-col gap-2"
       >
-        <h3 className="text-sm font-medium">{t("execution.title")}</h3>
-        <p className="text-sm text-muted-foreground">{t("execution.none")}</p>
+        <h3 className="text-sm font-medium">{t("execution.title", s)}</h3>
+        <p className="text-sm text-muted-foreground">
+          {t("execution.none", s)}
+        </p>
       </section>
     )
   const why =
@@ -66,19 +74,19 @@ export function ExecutionStatus({
   const actions = onAction ? (execution.allowed_actions ?? []) : []
   return (
     <section
-      aria-label={t("execution.title")}
+      aria-label={t("execution.title", s)}
       data-testid="execution-status"
       className="flex flex-col gap-2"
     >
-      <h3 className="text-sm font-medium">{t("execution.title")}</h3>
+      <h3 className="text-sm font-medium">{t("execution.title", s)}</h3>
       <div className="flex flex-wrap items-center gap-2">
         <Badge variant={tones[execution.status] ?? "slate"}>
           {label(t, "executionStatus", execution.status)}
         </Badge>
         <span className="text-sm text-muted-foreground">
           {execution.verified
-            ? t("execution.verified")
-            : t("execution.notVerified")}
+            ? t("execution.verified", s)
+            : t("execution.notVerified", s)}
         </span>
       </div>
       {execution.status !== "succeeded" ? (
@@ -95,6 +103,7 @@ export function ExecutionStatus({
       {execution.target_ref ? (
         <p className="text-sm">
           {t("execution.target", {
+            ...s,
             ref: execution.target_ref.split(":").pop() ?? "",
           })}
         </p>
@@ -134,7 +143,7 @@ export function ExecutionStatus({
               {action === "link_existing" ? (
                 <>
                   <Label htmlFor={`${id}-target`}>
-                    {t("execution.targetId")}
+                    {t("execution.targetId", s)}
                   </Label>
                   <Input id={`${id}-target`} name="target_id" required />
                 </>

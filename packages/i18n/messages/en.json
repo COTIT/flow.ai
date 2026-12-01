@@ -256,16 +256,16 @@
       "replenishNote": "Odoo reorder rule: min {min}, max {max}, forecast {forecast}. The cost is an estimate; after approval Odoo drafts the request for quotation and the purchase approval follows as usual."
     },
     "execution": {
-      "title": "NetSuite order",
-      "none": "No NetSuite order yet. It starts after approval.",
-      "verified": "Verified in NetSuite",
-      "notVerified": "Not verified in NetSuite",
+      "title": "{system} order",
+      "none": "No {system} order yet. It starts after approval.",
+      "verified": "Verified in {system}",
+      "notVerified": "Not verified in {system}",
       "step": "Step: {phase}",
-      "target": "NetSuite order {ref}",
+      "target": "{system} order {ref}",
       "actions": "What to do next",
       "reason": "Reason",
       "reasonHint": "Write what you checked, for the record.",
-      "targetId": "NetSuite order id",
+      "targetId": "{system} order id",
       "run": "Confirm",
       "cancel": "Cancel",
       "noRight": "You can't act on this order."
@@ -285,7 +285,7 @@
       "retry": "Try again"
     },
     "done": {
-      "approved": "Approved. The NetSuite order is queued.",
+      "approved": "Approved. The {system} order is queued.",
       "approvedReplenish": "Approved. Odoo will draft the request for quotation.",
       "approvedDispatch": "Approved. Sayla will prepare the order in Odoo.",
       "rejected": "Rejected.",

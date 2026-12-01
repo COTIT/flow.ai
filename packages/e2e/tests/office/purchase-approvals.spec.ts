@@ -65,6 +65,32 @@ test("approves a request: fingerprint and Idempotency-Key sent, order queued apa
   await expectNoRawValues(page)
 })
 
+test("a request bound for Sayla Office names it, never NetSuite", async ({
+  page,
+  api,
+}) => {
+  const office = { ...r1, target_provider: "office" }
+  approvalsApi(api, [office])
+  await page.goto("/approvals/purchases")
+  await page.getByRole("button", { name: /Odoo order 17/ }).click()
+  const card = page.getByTestId("purchase-approval-card")
+  await expect(
+    card.getByText("No Sayla Office order yet. It starts after approval.")
+  ).toBeVisible()
+  await card.getByRole("button", { name: "Approve" }).click()
+  await expect(
+    page.getByText("Approved. The Sayla Office order is queued.")
+  ).toBeVisible()
+  await expect(
+    card.getByTestId("execution-status").getByText("Sayla Office order")
+  ).toBeVisible()
+  await expect(card.getByTestId("execution-status")).not.toContainText(
+    "NetSuite"
+  )
+  await expectNoRawValues(page)
+  await expectFits(page)
+})
+
 test.describe("stale approve", () => {
   test.use({ allow: { responses: [{ url: R1, status: 409 }] } })
 

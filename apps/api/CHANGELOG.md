@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Approval requests carry `target_provider` (the pair's target connection, `netsuite`, `office`, ...), so WF-01 texts name where the order goes without `integration.view` (contracts §5.3).
+
 - Sayla Office native provider, reports wave (contracts §15.10, `docs/api/cross_reports.md`): an Office-only `wf05_report` pair runs `shipped_not_invoiced` on posted shipments no invoice holds (`shipments::port::unbilled`, net in major units in SQL, one row per shipment); the exceptions email names the Office basis.
 
 - WF-08 order dispatch (migration `20261201230000_wf08_dispatch`, contracts §14 draft, `docs/api/dispatch.md`):

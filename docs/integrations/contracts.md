@@ -662,6 +662,7 @@ JSON:
   "execution": ExecutionSummary | null,                 // separate from approval status (PLAN test 23)
   "open_incidents": [ { "id", "kind" } ],
   "snapshot": Snapshot,                                 // detail only
+  "target_provider": "netsuite|office|null",            // the pair's target connection (§15.5), so texts name it
   "created_at", "updated_at" }
 ```
 

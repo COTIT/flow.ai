@@ -256,16 +256,16 @@
       "replenishNote": "Kanuni ya kuagiza ya Odoo: chini {min}, juu {max}, utabiri {forecast}. Gharama ni makadirio; baada ya idhini Odoo huandaa ombi la bei na idhini ya ununuzi hufuata kama kawaida."
     },
     "execution": {
-      "title": "Oda ya NetSuite",
-      "none": "Bado hakuna oda ya NetSuite. Inaanza baada ya idhini.",
-      "verified": "Imethibitishwa NetSuite",
-      "notVerified": "Haijathibitishwa NetSuite",
+      "title": "Oda ya {system}",
+      "none": "Bado hakuna oda ya {system}. Inaanza baada ya idhini.",
+      "verified": "Imethibitishwa {system}",
+      "notVerified": "Haijathibitishwa {system}",
       "step": "Hatua: {phase}",
-      "target": "Oda ya NetSuite {ref}",
+      "target": "Oda ya {system} {ref}",
       "actions": "Hatua inayofuata",
       "reason": "Sababu",
       "reasonHint": "Andika ulichokagua, kwa kumbukumbu.",
-      "targetId": "Namba ya oda ya NetSuite",
+      "targetId": "Namba ya oda ya {system}",
       "run": "Thibitisha",
       "cancel": "Ghairi",
       "noRight": "Huwezi kufanya kitu na oda hii."
@@ -285,7 +285,7 @@
       "retry": "Jaribu tena"
     },
     "done": {
-      "approved": "Imeidhinishwa. Oda ya NetSuite iko kwenye foleni.",
+      "approved": "Imeidhinishwa. Oda ya {system} iko kwenye foleni.",
       "approvedReplenish": "Imeidhinishwa. Odoo itaandaa ombi la bei.",
       "approvedDispatch": "Imeidhinishwa. Sayla itaandaa oda kwenye Odoo.",
       "rejected": "Imekataliwa.",

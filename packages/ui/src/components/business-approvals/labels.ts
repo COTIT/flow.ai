@@ -133,6 +133,11 @@ export const CODES = {
 
 export type CodeGroup = keyof typeof CODES
 
+/** Display name of the system a provider code names; NetSuite when none is known (WF-01's default target). */
+export function systemName(t: Translate, provider?: string | null) {
+  return label(t, "provider", provider || "netsuite")
+}
+
 /** Readable text for `code` in `group`; unknown or empty codes get the group's `unknown` text. */
 export function label(
   t: Translate,

@@ -29,7 +29,7 @@
   "apps/api/src/modules/app_keys/repo.rs": "2dc8ad1cb7bdde4294a192cb83aac11fac89dd7910cc707aafb0b24afbffe318",
   "apps/api/src/modules/app_keys/service.rs": "54088120188887b5d0d186757ff6fd14b39ca47fd7c483a762acd1d87760e792",
   "apps/api/src/modules/approvals/handlers.rs": "13beb3ce0c6505cd10f6dc2cb490bf5cb8fed3744664a451ebe2481bcdbc4ab5",
-  "apps/api/src/modules/approvals/service.rs": "76fb98e6f840d6f5dcfcf3e7fbf1990a166dc452773bb9507a6949758f34cba2",
+  "apps/api/src/modules/approvals/service.rs": "cbbf2c5424074c304a69774bb09dbbe11a88978856e3f75b7c8987b6a674d779",
   "apps/api/src/modules/assistant/batch_dto.rs": "cc1e89d3a9f0258d17f53f4e19c90ee31435a4d52506a0b9eff6082cc8991261",
   "apps/api/src/modules/assistant/batch_handlers.rs": "48f37c0453a7c3b6686ee31b68b10021c3781b8357e1a6f6b3a1f28ec3f12bbb",
   "apps/api/src/modules/assistant/batch_repo.rs": "757524a6b2408264cb709bb9fcd5321ada79b93233dde416a571517476b88033",

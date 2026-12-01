@@ -266,6 +266,8 @@ pub struct ApprovalRequestResource {
     #[serde(skip_serializing_if = "Option::is_none")]
     #[schema(value_type = Option<Object>)]
     pub snapshot: Option<Value>,
+    /// Provider of the pair's target connection (`netsuite`, `office`, ...): where the order goes.
+    pub target_provider: Option<String>,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
 }
