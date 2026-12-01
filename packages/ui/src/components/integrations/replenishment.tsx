@@ -11,6 +11,7 @@ import { Pager } from "../pager"
 import { Skeleton } from "../skeleton"
 import { Textarea } from "../textarea"
 import { ExecutionStatus } from "../business-approvals/execution-status"
+import { systemName } from "../business-approvals/labels"
 import type { ExecutionView } from "../business-approvals/types"
 import type {
   PairOption,
@@ -86,6 +87,8 @@ function ProposalCard({
   onSubmit,
   onAcknowledge,
   approvalsHref,
+  office,
+  newPurchaseHref,
 }: {
   p: ReplenishProposalView
   t: Translate
@@ -95,6 +98,9 @@ function ProposalCard({
   onSubmit(id: string): void
   onAcknowledge(id: string, reason: string): void
   approvalsHref?: string
+  /** A Sayla Office pair: its blocked reasons say how to fix them in Sayla Office. */
+  office?: boolean
+  newPurchaseHref?: string
 }) {
   const id = React.useId()
   const [reason, setReason] = React.useState("")
@@ -184,13 +190,27 @@ function ProposalCard({
       {p.blocked_reasons.length ? (
         <Notice variant="warning" live={false} title={t("blockedTitle")}>
           <ul className="flex flex-col gap-1">
-            {p.blocked_reasons.map((r) => (
-              <li key={r}>
-                {word(t, "reason", r, {
-                  source: word(t, "source", p.source_provider),
-                })}
-              </li>
-            ))}
+            {p.blocked_reasons.map((r) =>
+              office && r === "missing_supplier" ? (
+                <li key={r} className="flex flex-col gap-1">
+                  {t("officeMissingSupplier")}
+                  {newPurchaseHref ? (
+                    <a
+                      className="inline-flex min-h-11 items-center font-medium underline underline-offset-4"
+                      href={newPurchaseHref}
+                    >
+                      {t("newPurchase")}
+                    </a>
+                  ) : null}
+                </li>
+              ) : (
+                <li key={r}>
+                  {word(t, "reason", r, {
+                    source: word(t, "source", p.source_provider),
+                  })}
+                </li>
+              )
+            )}
           </ul>
         </Notice>
       ) : null}
@@ -271,6 +291,8 @@ export function ReplenishmentScreen({
   tx,
   locale,
   approvalsHref,
+  officeSources,
+  newPurchaseHref,
 }: {
   s: {
     pairs: Query<{ data: PairOption[] }>
@@ -294,10 +316,18 @@ export function ReplenishmentScreen({
   tx: Translate
   locale: string
   approvalsHref?: string
+  /** Ids of Sayla Office connections: pairs from them are Office pairs. */
+  officeSources?: string[]
+  newPurchaseHref?: string
 }) {
   const items = s.list.data?.data ?? []
   const lastPage = s.list.data?.meta?.last_page ?? 1
   const pairs = s.pairs.data?.data ?? []
+  const officePairs = new Set(
+    pairs
+      .filter((p) => p.source && officeSources?.includes(p.source))
+      .map((p) => p.id)
+  )
   return (
     <div className="flex flex-col gap-4">
       <Notice variant="info" live={false} title={t("verifiedNote")}>
@@ -319,7 +349,13 @@ export function ReplenishmentScreen({
               disabled={s.busy}
               onClick={() => s.scan(p.id)}
             >
-              {pairs.length > 1 ? t("scanPair", { pair: p.label }) : t("scan")}
+              {t(pairs.length > 1 ? "scanPair" : "scan", {
+                pair: p.label,
+                system: systemName(
+                  tx,
+                  officePairs.has(p.id) ? "office" : "odoo"
+                ),
+              })}
             </Button>
           ))
         ) : (
@@ -394,6 +430,8 @@ export function ReplenishmentScreen({
                 onSubmit={s.submit}
                 onAcknowledge={s.acknowledge}
                 approvalsHref={approvalsHref}
+                office={officePairs.has(p.pair_id)}
+                newPurchaseHref={newPurchaseHref}
               />
             ))}
           </ul>

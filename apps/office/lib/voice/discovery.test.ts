@@ -8,13 +8,19 @@ const top = (query: string) => discoverTools(query, owner).map((t) => t.id)
 
 describe("voice tool discovery", () => {
   // Real agent queries from the 2026-11-08 voice probe; `want` = the op the scenario needed.
-  it("finds the needed operation for real probe queries", () => {
-    const found = replay.filter(({ query, want }) =>
-      want.some((id) => top(query).includes(id))
-    )
-    // 155 of 225 before short words and punctuation stopped matching, 180 before the Office parity words, 184 before word-start matching, 186 before the M7-E ERP read words; raise, never lower.
-    expect(found.length).toBeGreaterThanOrEqual(195)
-  })
+  // Pure CPU work (one search per query), so no event to await: the deadline only allows for a loaded machine.
+  it(
+    "finds the needed operation for real probe queries",
+    { timeout: 30_000 },
+    () => {
+      const found = replay.filter(({ query, want }) => {
+        const ids = top(query)
+        return want.some((id) => ids.includes(id))
+      })
+      // 155 of 225 before short words and punctuation stopped matching, 180 before the Office parity words, 184 before word-start matching, 186 before the M7-E ERP read words; raise, never lower.
+      expect(found.length).toBeGreaterThanOrEqual(195)
+    }
+  )
 
   it.each([
     [

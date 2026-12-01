@@ -270,7 +270,9 @@ pub async fn alert_text(
                 continue;
             }
             if let (Some(amount), Some(cur)) = (t.amount, t.currency_ref) {
-                let basis = if d.template_key == SHIPPED {
+                let basis = if d.template_key == SHIPPED && d.provider == "office" {
+                    "Sayla Office net per shipment, before tax"
+                } else if d.template_key == SHIPPED {
                     "Zoho open quantity × rate, before discounts and tax"
                 } else {
                     "Odoo amounts, operational"

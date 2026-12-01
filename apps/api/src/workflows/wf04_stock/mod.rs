@@ -85,6 +85,8 @@ async fn clients(ctx: &Ctx, ws: Uuid, pair: &repo::Pair) -> Result<Clients, AppE
             Ok(SourceClient::Odoo(c)) => Ok(Source::Odoo(c)),
             Ok(SourceClient::Office(c)) => Ok(Source::Office(c)),
             Ok(SourceClient::Fake(_)) => Err(read::not_live("Odoo")),
+            // WF-04 pairs refuse ERPNext until EW4 adds its Bin read.
+            Ok(SourceClient::ErpNext(_)) => Err(read::not_live("Odoo")),
             Err(e) => Err(e),
         },
         target: if dst.provider == "zoho_inventory" {
@@ -101,7 +103,9 @@ async fn clients(ctx: &Ctx, ws: Uuid, pair: &repo::Pair) -> Result<Clients, AppE
             match SinkClient::for_connection(&cc, &dst) {
                 Ok(SinkClient::NetSuite(c)) => Ok(Target::NetSuite(c)),
                 Ok(SinkClient::Office(s)) => Ok(Target::Office(s.client)),
-                Ok(SinkClient::Fake(_) | SinkClient::Zoho(_)) => Err(read::not_live("NetSuite")),
+                Ok(SinkClient::Fake(_) | SinkClient::Zoho(_) | SinkClient::ErpNext(_)) => {
+                    Err(read::not_live("NetSuite"))
+                }
                 Err(e) => Err(e),
             }
         },

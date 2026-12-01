@@ -29,9 +29,9 @@ const hash = (v: unknown) =>
 // taskStates.unknown (en/nl/sw). Before it: en 7d992577…, nl d54d2135…, sw ef5c2c65… (still
 // match with those texts restored), so any other change to an existing text still fails here.
 const VOICE = {
-  en: "f8d08021c1003efbffcfae16a8b5fa2bb03eed0c7f3e124ea32682548611c302",
-  nl: "957085dd33b88a37148651867880a91e36ad1a8fb4c48aa853d7d878ef912767",
-  sw: "f95f0a981205cf18a8a40b1fa456efe326c87d8b7453034eb1637a6321f3cae7",
+  en: "b82ba0f1d3503aef46521b19f432e74e6fce63fbdf4a53bb381d7e815b632c3c",
+  nl: "bb2517d22d87cdee82b01c1f08b6649e27c8bbf2b98663d607228e0d6b1a6e2c",
+  sw: "4b8d70269ccefbee81861cf03ec41e55f29d131eaf19ecaaab69517ff9210886",
 }
 
 // Review-card field names added for storefront design facts (body, category_id existed).

@@ -62,6 +62,7 @@ fn po(ext: &str, ws: Uuid, supplier: &str, currency: &str, product: &str) -> New
             unit_id: Some(BASE_UNIT.into()),
             quantity: dec("2.5"),
             rate: dec("1.23456"),
+            date: None,
         }],
     }
 }

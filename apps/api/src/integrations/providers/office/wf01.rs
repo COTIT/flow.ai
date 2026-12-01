@@ -202,6 +202,7 @@ fn target_po(ws: Uuid, po: PoView) -> TargetPo {
                 ),
                 quantity: l.quantity,
                 rate: l.unit_price,
+                date: None,
             })
             .collect(),
         untaxed: Some(po.untaxed),

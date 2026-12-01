@@ -7,7 +7,7 @@ import { EmptyState } from "../empty-state"
 import { Notice } from "../notice"
 import { Skeleton } from "../skeleton"
 import { ApprovalList } from "./approval-list"
-import { errorText } from "./labels"
+import { errorText, systemName } from "./labels"
 import { PurchaseApprovalCard } from "./purchase-approval-card"
 import type {
   ApprovalRequestView,
@@ -159,7 +159,8 @@ export function ApprovalsScreen({
                   : s.done === "approved" &&
                       request?.workflow_key === "wf08_dispatch"
                     ? "done.approvedDispatch"
-                    : `done.${s.done}`
+                    : `done.${s.done}`,
+                { system: systemName(t, request?.target_provider) }
               )}
             />
           ) : null}

@@ -430,6 +430,17 @@ export const c1 = {
   created_at: "2026-11-17T09:00:00Z",
   updated_at: "2026-11-17T10:00:00Z",
 }
+/** The workspace's own Sayla Office connection (contracts §15.1): no config, no secret. */
+export const c9 = {
+  ...c1,
+  id: "c9",
+  provider: "office",
+  label: "Sayla Office",
+  config: {},
+  secrets: {},
+  credential_expires_at: null,
+}
+
 export const c3 = {
   id: "c3",
   provider: "netsuite",

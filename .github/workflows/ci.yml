@@ -77,6 +77,8 @@ jobs:
       image: rust:1.99-slim-trixie
     env:
       CARGO_TARGET_DIR: /ci-target
+      # The runner was killed (exit 137) three times compiling all targets in parallel.
+      CARGO_BUILD_JOBS: 2
     defaults:
       run:
         working-directory: apps/api

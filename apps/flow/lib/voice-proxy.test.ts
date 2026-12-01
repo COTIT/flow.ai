@@ -6,15 +6,7 @@ import {
   type ServerResponse,
 } from "node:http"
 import type { AddressInfo } from "node:net"
-import {
-  afterAll,
-  afterEach,
-  beforeAll,
-  describe,
-  expect,
-  it,
-  vi,
-} from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 
 import { forwardVoice, UPSTREAM_BODY_LIMIT } from "./voice-proxy"
 
@@ -31,7 +23,10 @@ let seen: Seen[] = []
 let server: Server
 let upstream = ""
 
-beforeAll(async () => {
+// A fresh upstream per test: a request a test gave up on (timeout, 413) can still arrive
+// late on a busy machine, and must land in that test's log, not the next one's.
+beforeEach(async () => {
+  const log: Seen[] = (seen = [])
   server = createServer((req, res) => {
     const hash = createHash("sha256")
     const entry: Seen = {
@@ -42,7 +37,7 @@ beforeAll(async () => {
       sha256: "",
       complete: false,
     }
-    seen.push(entry)
+    log.push(entry)
     req.on("data", (chunk: Buffer) => {
       entry.bytes += chunk.length
       hash.update(chunk)
@@ -56,10 +51,10 @@ beforeAll(async () => {
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve))
   upstream = `http://127.0.0.1:${(server.address() as AddressInfo).port}`
 })
-afterAll(() => new Promise<void>((resolve) => server.close(() => resolve())))
-afterEach(() => {
-  seen = []
+afterEach(async () => {
   vi.restoreAllMocks()
+  server.closeAllConnections()
+  await new Promise<void>((resolve) => server.close(() => resolve()))
 })
 
 const json =
@@ -85,10 +80,14 @@ const BEARER = "Bearer secret-token-123"
 describe("allowlist", () => {
   it("forwards history POST only, never the public webhook", async () => {
     reply = json(200, { conversations: [] })
-    expect((await call("history", { method: "POST", body: "{}" })).status).toBe(200)
+    expect((await call("history", { method: "POST", body: "{}" })).status).toBe(
+      200
+    )
     expect(seen[0]?.url).toBe("/api/voice/history")
     expect((await call("history")).status).toBe(405)
-    expect((await call("webhook", { method: "POST", body: "{}" })).status).toBe(404)
+    expect((await call("webhook", { method: "POST", body: "{}" })).status).toBe(
+      404
+    )
     expect(seen).toHaveLength(1)
   })
 
@@ -435,7 +434,7 @@ describe("failures", () => {
   })
 
   it("answers 504 when the upstream takes longer than the route allows", async () => {
-    reply = (_req, res) => setTimeout(() => json(200, {})(_req, res), 500)
+    reply = () => {} // never answers: only the deadline can end the call
     const response = await call("readiness", {}, { timeoutMs: 50 })
     expect(response.status).toBe(504)
     expect(await response.json()).toEqual({ message: expect.any(String) })

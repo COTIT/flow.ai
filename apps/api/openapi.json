@@ -2113,6 +2113,13 @@
           "subject_ref": {
             "type": "string"
           },
+          "target_provider": {
+            "description": "Provider of the pair's target connection (`netsuite`, `office`, ...): where the order goes.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "updated_at": {
             "format": "date-time",
             "type": "string"

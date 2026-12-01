@@ -118,6 +118,8 @@ export type ApprovalRequestView = {
   open_incidents: { id: string; kind: IncidentKind }[]
   /** Detail only. */
   snapshot?: Snapshot
+  /** Provider of the pair's target connection: where the order goes (contracts §5.3). */
+  target_provider?: string | null
   created_at: string
   updated_at: string
 }
@@ -140,7 +142,7 @@ export type CapabilityCheck = {
 
 export type ConnectionView = {
   id: string
-  provider: "odoo" | "netsuite" | "zoho_inventory"
+  provider: "odoo" | "netsuite" | "zoho_inventory" | "office" | "erpnext"
   label: string
   status:
     | "draft"

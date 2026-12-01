@@ -517,6 +517,7 @@ fn new_po(c: &zi::Client, e: &Loaded, a: &Approved) -> Option<NewPo> {
             unit_id: None,
             quantity: a.qty,
             rate: a.unit_price?,
+            date: None, // Zoho has no required-by date on a PO line
         }],
     })
 }

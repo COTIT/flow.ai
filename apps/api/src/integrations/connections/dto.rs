@@ -12,13 +12,15 @@ use uuid::Uuid;
 use crate::{
     http::json::{Rules, Validate, present},
     integrations::{
-        capability::CapabilityCheck, connections::repo::ConnectionRow, providers::zoho,
+        capability::CapabilityCheck,
+        connections::repo::ConnectionRow,
+        providers::{erpnext, zoho},
     },
     modules::settings::credentials::MASK,
     outbound::is_public,
 };
 
-pub const PROVIDERS: &[&str] = &["netsuite", "odoo", "office", "zoho_inventory"];
+pub const PROVIDERS: &[&str] = &["netsuite", "odoo", "office", "zoho_inventory", "erpnext"];
 const LABEL_MAX: usize = 100;
 const SECRET_MAX: usize = 4000;
 const TEXT_MAX: usize = 200;
@@ -30,6 +32,7 @@ pub fn secret_name(provider: &str) -> &'static str {
     match provider {
         "odoo" => "api_key",
         "zoho_inventory" => zoho::auth::SECRET_NAME,
+        "erpnext" => erpnext::SECRET_NAME,
         // In-process: nothing to store.
         "office" => "",
         _ => "private_key",
@@ -39,7 +42,7 @@ pub fn secret_name(provider: &str) -> &'static str {
 /// Config key that says where the secret is sent.
 pub fn bound_key(provider: &str) -> &'static str {
     match provider {
-        "odoo" => "base_url",
+        "odoo" | "erpnext" => "base_url",
         "zoho_inventory" => "data_centre",
         "office" => "",
         _ => "rest_domain",
@@ -204,6 +207,7 @@ impl Validate for ConnectionInput {
 pub fn check_config(provider: &str, config: &Map<String, Value>, r: &mut Rules) -> Value {
     let allowed: &[&str] = match provider {
         "odoo" => &["base_url", "database"],
+        "erpnext" => &["api_key", "base_url", "company", "page_size"],
         "office" => &[],
         "zoho_inventory" => &[
             "client_id",
@@ -265,6 +269,31 @@ pub fn check_config(provider: &str, config: &Map<String, Value>, r: &mut Rules) 
             }
         };
         out.insert("database".into(), database);
+    } else if provider == "erpnext" {
+        // Contracts §13.1.
+        let base = text(r, "base_url").and_then(|u| {
+            let url = base_url(&u);
+            r.check("config.base_url", url.is_some(), BASE_URL);
+            url
+        });
+        let key = text(r, "api_key").inspect(|k| r.max_chars("config.api_key", k, 64));
+        let company = text(r, "company").inspect(|c| r.max_chars("config.company", c, 140));
+        let size = match config.get("page_size") {
+            None | Some(Value::Null) => Some(erpnext::PAGE_SIZE),
+            Some(v) => {
+                let n = v.as_i64().filter(|n| (1..=500).contains(n));
+                r.check(
+                    "config.page_size",
+                    n.is_some(),
+                    "The page size must be a whole number from 1 to 500.",
+                );
+                n
+            }
+        };
+        for (k, v) in [("base_url", base), ("api_key", key), ("company", company)] {
+            out.insert(k.into(), v.map_or(Value::Null, Value::String));
+        }
+        out.insert("page_size".into(), size.map_or(Value::Null, Value::from));
     } else if provider == "office" {
         // Contracts §15.1: no config.
     } else if provider == "zoho_inventory" {

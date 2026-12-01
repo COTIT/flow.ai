@@ -50,6 +50,7 @@ The full request with `snapshot`. Members with an integration permission see any
                  "target_ref", "verified", "updated_at" } | null,
   "open_incidents": [{ "id", "kind" }],
   "snapshot": { … },           // detail only, contracts §5.4
+  "target_provider": "netsuite|office|null",  // the pair's target connection: where the order goes
   "created_at", "updated_at" }
 ```
 

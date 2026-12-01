@@ -54,13 +54,15 @@ import { useCan } from "@/lib/can"
 // The API keeps a stored secret when it gets this mask back (contracts.md §5.2, K18).
 const MASK = "********"
 
-type Provider = ConnectionView["provider"]
-const PROVIDERS: Provider[] = ["odoo", "netsuite", "zoho_inventory"]
+// Sayla Office has no config or secret to edit: its connection is made by its own card (§15.7).
+type Provider = Exclude<ConnectionView["provider"], "office">
+const PROVIDERS: Provider[] = ["odoo", "netsuite", "zoho_inventory", "erpnext"]
 // The one secret each provider stores, and its label (contracts §4.5, §12.1).
 const SECRET = {
   odoo: ["api_key", "settings.apiKey"],
   netsuite: ["private_key", "settings.privateKey"],
   zoho_inventory: ["oauth_refresh", "settings.zohoSecret"],
+  erpnext: ["api_secret", "settings.apiSecret"],
 } as const
 // Zoho data centres the API accepts (contracts §12.1) → message key.
 const DATA_CENTRES = [
@@ -88,6 +90,8 @@ export default function IntegrationsPage() {
     write.mutate(call, { onSuccess: () => done.show(t(message)) })
   }
   const byId = new Map((connections.data?.data ?? []).map((c) => [c.id, c]))
+  // One per workspace, whatever its status (the API refuses a second).
+  const office = connections.data?.data.find((c) => c.provider === "office")
 
   return (
     <>
@@ -106,6 +110,54 @@ export default function IntegrationsPage() {
       {write.error ? (
         <Notice variant="error" title={errorText(t, write.error)} />
       ) : null}
+
+      <section
+        aria-labelledby="sayla-office"
+        className="flex flex-col gap-2 rounded-lg border p-4"
+      >
+        <h2 id="sayla-office" className="text-lg font-medium">
+          {t("settings.office.title")}
+        </h2>
+        {connections.isSuccess ? (
+          office ? (
+            <p className="text-sm">
+              {t(
+                office.status === "disconnected"
+                  ? "settings.office.disconnected"
+                  : "settings.office.ready"
+              )}
+            </p>
+          ) : (
+            <>
+              <p className="text-sm text-muted-foreground">
+                {t("settings.office.text")}
+              </p>
+              {manage ? (
+                <Button
+                  className="self-start max-md:min-h-11"
+                  disabled={write.isPending}
+                  onClick={() =>
+                    run(async (ws) => {
+                      // Created as draft; the probe makes it active (§15.7).
+                      const made = await integrationsConnectionsCreate(ws, {
+                        provider: "office",
+                        label: "Sayla Office",
+                        config: {},
+                      })
+                      await integrationsConnectionsTest(
+                        ws,
+                        made.data.connection_id
+                      )
+                    }, "settings.office.done")
+                  }
+                >
+                  {t("settings.office.use")}
+                </Button>
+              ) : null}
+            </>
+          )
+        ) : null}
+      </section>
 
       <h2 className="text-lg font-medium">{t("settings.connections")}</h2>
       <ListCard>
@@ -171,10 +223,14 @@ export default function IntegrationsPage() {
                     >
                       {t("settings.test")}
                     </Button>
-                    <ConnectionDialog
-                      connection={c}
-                      onDone={() => done.show(t("settings.connectionSaved"))}
-                    />
+                    {c.provider !== "office" ? (
+                      <ConnectionDialog
+                        connection={
+                          c as ConnectionView & { provider: Provider }
+                        }
+                        onDone={() => done.show(t("settings.connectionSaved"))}
+                      />
+                    ) : null}
                     {c.status !== "disconnected" ? (
                       <Button
                         variant="outline"
@@ -237,7 +293,12 @@ export default function IntegrationsPage() {
                     <span className="font-medium">{name}</span>
                     <span className="text-sm text-muted-foreground">
                       {single && p.workflow_key === "wf05_report"
-                        ? t("settings.zohoReports")
+                        ? t(
+                            byId.get(p.source_connection_id)?.provider ===
+                              "office"
+                              ? "settings.officeReports"
+                              : "settings.zohoReports"
+                          )
                         : t.has(`settings.workflows.${p.workflow_key}`)
                           ? t(`settings.workflows.${p.workflow_key}`)
                           : t("settings.pairs")}
@@ -347,6 +408,7 @@ export default function IntegrationsPage() {
 /** Whether a secret is stored: only ever the mask or "not stored", never the value. */
 function SecretLine({ c }: { c: ConnectionView }) {
   const t = useTranslations("businessApprovals")
+  if (c.provider === "office") return null
   const [name, text] = SECRET[c.provider]
   const stored = Boolean(c.secrets[name])
   return (
@@ -410,7 +472,7 @@ function ConnectionDialog({
   connection,
   onDone,
 }: {
-  connection?: ConnectionView
+  connection?: ConnectionView & { provider: Provider }
   onDone: () => void
 }) {
   const t = useTranslations("businessApprovals")
@@ -478,20 +540,29 @@ function ConnectionDialog({
                     base_url: text(f, "base_url"),
                     database: text(f, "database") || null,
                   }
-                : provider === "zoho_inventory"
+                : provider === "erpnext"
                   ? {
-                      data_centre: text(f, "data_centre"),
-                      organization_id: text(f, "organization_id"),
-                      client_id: text(f, "client_id"),
-                      daily_call_budget: Number(text(f, "daily_call_budget")),
+                      base_url: text(f, "base_url"),
+                      api_key: text(f, "api_key"),
+                      company: text(f, "company"),
+                      page_size: text(f, "page_size")
+                        ? Number(text(f, "page_size"))
+                        : null,
                     }
-                  : {
-                      rest_domain: text(f, "rest_domain"),
-                      environment: text(f, "environment"),
-                      client_id: text(f, "client_id"),
-                      certificate_id: text(f, "certificate_id"),
-                      alg: "ES256",
-                    }
+                  : provider === "zoho_inventory"
+                    ? {
+                        data_centre: text(f, "data_centre"),
+                        organization_id: text(f, "organization_id"),
+                        client_id: text(f, "client_id"),
+                        daily_call_budget: Number(text(f, "daily_call_budget")),
+                      }
+                    : {
+                        rest_domain: text(f, "rest_domain"),
+                        environment: text(f, "environment"),
+                        client_id: text(f, "client_id"),
+                        certificate_id: text(f, "certificate_id"),
+                        alg: "ES256",
+                      }
             const data = {
               ...(connection ? {} : { provider }),
               label: text(f, "label"),
@@ -561,6 +632,62 @@ function ConnectionDialog({
                 errors={errors["config.database"]}
               >
                 <Input name="database" defaultValue={cfg.database ?? ""} />
+              </Field>
+            </>
+          ) : provider === "erpnext" ? (
+            <>
+              <Notice
+                variant="info"
+                live={false}
+                title={t("settings.erpnextHelp")}
+              />
+              <Field
+                id="conn-site-url"
+                label={t("settings.siteUrl")}
+                errors={errors["config.base_url"]}
+              >
+                <Input
+                  name="base_url"
+                  type="url"
+                  defaultValue={String(cfg.base_url ?? "")}
+                  required
+                />
+              </Field>
+              <Field
+                id="conn-api-key"
+                label={t("settings.apiKey")}
+                errors={errors["config.api_key"]}
+              >
+                <Input
+                  name="api_key"
+                  defaultValue={String(cfg.api_key ?? "")}
+                  autoComplete="off"
+                  required
+                />
+              </Field>
+              <Field
+                id="conn-company"
+                label={t("settings.company")}
+                errors={errors["config.company"]}
+              >
+                <Input
+                  name="company"
+                  defaultValue={String(cfg.company ?? "")}
+                  required
+                />
+              </Field>
+              <Field
+                id="conn-page-size"
+                label={t("settings.pageSize")}
+                errors={errors["config.page_size"]}
+              >
+                <Input
+                  name="page_size"
+                  type="number"
+                  min={1}
+                  max={500}
+                  defaultValue={String(cfg.page_size ?? 100)}
+                />
               </Field>
             </>
           ) : provider === "zoho_inventory" ? (
@@ -756,11 +883,13 @@ const ZOHO_WORKFLOWS: readonly string[] = [
   "wf06_replenish",
   "wf08_dispatch",
 ]
+// Sayla Office alone: reports and replenishment on its own records (contracts §15.9, §15.10).
+const OFFICE_WORKFLOWS: readonly string[] = ["wf05_report", "wf06_replenish"]
 
 /**
  * Connect an Odoo connection to a NetSuite connection (WF-01 purchases or WF-05 reports), pick one
- * Zoho Inventory connection for a single-system workflow, or one Odoo or NetSuite connection for
- * order dispatch (no target, contracts §14).
+ * Zoho Inventory or Sayla Office connection for a single-system workflow, or one Odoo or NetSuite
+ * connection for order dispatch (no target, contracts §14).
  */
 function PairDialog({
   connections,
@@ -779,17 +908,32 @@ function PairDialog({
   const dispatch = workflow === "wf08_dispatch"
   const sources = dispatch
     ? [...of("odoo"), ...of("netsuite"), ...of("zoho_inventory")]
-    : [...of("odoo"), ...of("zoho_inventory")]
+    : [
+        ...of("odoo"),
+        ...of("erpnext"),
+        ...of("zoho_inventory"),
+        ...of("office"),
+      ]
   // The chosen source, or the first allowed one when the list changed under it.
   const src = sources.find((c) => c.id === source)?.id ?? sources[0]?.id ?? ""
-  const zoho =
-    connections.find((c) => c.id === src)?.provider === "zoho_inventory"
-  const workflows = zoho ? ZOHO_WORKFLOWS : WORKFLOWS
+  const provider = connections.find((c) => c.id === src)?.provider
+  const zoho = provider === "zoho_inventory"
+  const office = provider === "office"
+  const workflows = zoho
+    ? ZOHO_WORKFLOWS
+    : office
+      ? OFFICE_WORKFLOWS
+      : WORKFLOWS
   const wf = workflows.includes(workflow) ? workflow : workflows[0]
   // WF-01 purchases (contracts §12.11) and stock checks (§12.10) may target Zoho Inventory.
   const zohoTarget = wf === "wf01_purchase" || wf === "wf04_stock"
+  // WF-01 may also target ERPNext (contracts §13.8).
   const targets = zohoTarget
-    ? [...of("netsuite"), ...of("zoho_inventory")]
+    ? [
+        ...of("netsuite"),
+        ...of("zoho_inventory"),
+        ...(wf === "wf01_purchase" ? of("erpnext") : []),
+      ]
     : of("netsuite")
   return (
     <Dialog
@@ -819,7 +963,7 @@ function PairDialog({
                 integrationsPairsCreate(ws, {
                   workflow_key: wf,
                   source_connection_id: src,
-                  ...(zoho || dispatch
+                  ...(zoho || office || dispatch
                     ? {}
                     : { target_connection_id: String(f.get("target")) }),
                 }),
@@ -848,7 +992,9 @@ function PairDialog({
                 <option key={w} value={w}>
                   {zoho && w === "wf05_report"
                     ? t("settings.zohoReports")
-                    : t(`settings.workflows.${w}`)}
+                    : office && w === "wf05_report"
+                      ? t("settings.officeReports")
+                      : t(`settings.workflows.${w}`)}
                 </option>
               ))}
             </select>
@@ -872,9 +1018,9 @@ function PairDialog({
               ))}
             </select>
           </Field>
-          {zoho ? (
+          {zoho || office ? (
             <p className="text-sm text-muted-foreground">
-              {t("settings.singleSystem")}
+              {t(office ? "settings.officeAlone" : "settings.singleSystem")}
             </p>
           ) : dispatch ? null : (
             <Field

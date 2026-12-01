@@ -22,8 +22,8 @@ pub async fn pair_ok(db: impl PgExecutor<'_>, ws: Uuid, pair: Uuid) -> Result<bo
     .is_some())
 }
 
-/// Whether `template` reads the pair's systems: `shipped_not_invoiced` needs a Zoho Inventory
-/// source, the others an Odoo source (§12.9).
+/// Whether `template` reads the pair's systems: `shipped_not_invoiced` needs a Zoho Inventory or
+/// Sayla Office source (§12.9, §15.10), the others neither.
 pub async fn template_fits(
     db: impl PgExecutor<'_>,
     ws: Uuid,
@@ -31,7 +31,8 @@ pub async fn template_fits(
     template: &str,
 ) -> Result<bool, sqlx::Error> {
     Ok(sqlx::query_scalar!(
-        r#"SELECT ($3 = 'shipped_not_invoiced') = (c.provider = 'zoho_inventory') AS "fits!"
+        r#"SELECT ($3 = 'shipped_not_invoiced') = (c.provider IN ('zoho_inventory', 'office'))
+                  AS "fits!"
            FROM integration_pairs p
            JOIN integration_connections c ON c.workspace_id = p.workspace_id
                 AND c.id = p.source_connection_id
@@ -267,6 +268,8 @@ pub struct Saved {
     pub pair_id: Uuid,
     pub date_from: NaiveDate,
     pub date_to: NaiveDate,
+    /// Provider of the pair's source connection.
+    pub provider: String,
 }
 
 /// `user`'s saved definitions on active WF-05 pairs, oldest first.
@@ -279,9 +282,11 @@ pub async fn saved(
         Saved,
         r#"SELECT d.id, d.template_key, d.pair_id,
                   (d.params->>'date_from')::date AS "date_from!",
-                  (d.params->>'date_to')::date AS "date_to!"
+                  (d.params->>'date_to')::date AS "date_to!", c.provider
            FROM report_definitions d
            JOIN integration_pairs p ON p.workspace_id = d.workspace_id AND p.id = d.pair_id
+           JOIN integration_connections c ON c.workspace_id = p.workspace_id
+                AND c.id = p.source_connection_id
            WHERE d.workspace_id = $1 AND d.created_by = $2 AND d.saved
              AND p.workflow_key = $3 AND p.status = 'active'
            ORDER BY d.created_at, d.id"#,

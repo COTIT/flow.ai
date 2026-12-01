@@ -59,7 +59,7 @@
       "queued": "Queued",
       "running": "Creating order",
       "blocked": "Stopped",
-      "awaiting_reconciliation": "Checking NetSuite",
+      "awaiting_reconciliation": "Checking {system}",
       "cancelled": "Cancelled",
       "succeeded": "Order created",
       "succeeded_with_variance": "Created, tax differs",
@@ -70,19 +70,19 @@
     "phase": {
       "prechecking": "Checking before sending",
       "write_intent": "About to send",
-      "write_sent": "Sent to NetSuite",
+      "write_sent": "Sent to {system}",
       "verifying": "Checking the result",
       "done": "Done",
       "unknown": "Unknown step"
     },
     "blocked": {
-      "unmapped": "Something has no NetSuite match",
-      "unmappedEntity": "{entity} {id} has no NetSuite match",
+      "unmapped": "Something has no {system} match",
+      "unmappedEntity": "{entity} {id} has no {system} match",
       "no_policy": "No approval rule for this currency",
       "no_requester": "The requester is not linked to a Flow member",
       "no_eligible_approver": "Nobody may approve this amount",
       "amount_not_exact": "The amount cannot be copied exactly",
-      "rate_precision": "A price has more decimals than NetSuite takes",
+      "rate_precision": "A price has more decimals than {system} takes",
       "untotalled_lines": "Some lines have no total",
       "downpayment_line": "This RFQ has a down-payment line, which WF-01 doesn't support",
       "connection_inactive": "A connection is not active",
@@ -96,15 +96,15 @@
       "unknown": "The Odoo order no longer applies"
     },
     "executionReason": {
-      "connection_unauthorized": "NetSuite refused the login",
-      "connection_expired": "The NetSuite credential expired",
+      "connection_unauthorized": "{system} refused the login",
+      "connection_expired": "The {system} credential expired",
       "connection_inactive": "A connection is not active",
-      "permission_denied": "NetSuite refused the action",
-      "validation_rejected": "NetSuite refused the order details",
+      "permission_denied": "{system} refused the action",
+      "validation_rejected": "{system} refused the order details",
       "mapping_stale": "A mapping is out of date",
       "mapping_changed": "A mapping changed after approval",
       "approver_revoked": "The approver lost the right to approve",
-      "rate_precision": "A price has more decimals than NetSuite takes",
+      "rate_precision": "A price has more decimals than {system} takes",
       "untotalled_lines": "Some lines have no total",
       "downpayment_line": "This RFQ has a down-payment line, which WF-01 doesn't support",
       "pair_paused": "The workflow is paused",
@@ -200,7 +200,9 @@
       "odoo": "Odoo",
       "netsuite": "NetSuite",
       "unknown": "Other system",
-      "zoho_inventory": "Zoho Inventory"
+      "zoho_inventory": "Zoho Inventory",
+      "office": "Sayla Office",
+      "erpnext": "ERPNext"
     },
     "card": {
       "approval": "Approval",
@@ -221,7 +223,7 @@
       "untaxed": "Untaxed",
       "tax": "Tax",
       "total": "Total",
-      "taxNote": "Odoo estimate; NetSuite calculates tax",
+      "taxNote": "Odoo estimate; {system} calculates tax",
       "lines": "Lines",
       "product": "Product",
       "quantity": "Quantity",
@@ -255,16 +257,16 @@
       "replenishNote": "Odoo reorder rule: min {min}, max {max}, forecast {forecast}. The cost is an estimate; after approval Odoo drafts the request for quotation and the purchase approval follows as usual."
     },
     "execution": {
-      "title": "NetSuite order",
-      "none": "No NetSuite order yet. It starts after approval.",
-      "verified": "Verified in NetSuite",
-      "notVerified": "Not verified in NetSuite",
+      "title": "{system} order",
+      "none": "No {system} order yet. It starts after approval.",
+      "verified": "Verified in {system}",
+      "notVerified": "Not verified in {system}",
       "step": "Step: {phase}",
-      "target": "NetSuite order {ref}",
+      "target": "{system} order {ref}",
       "actions": "What to do next",
       "reason": "Reason",
       "reasonHint": "Write what you checked, for the record.",
-      "targetId": "NetSuite order id",
+      "targetId": "{system} order id",
       "run": "Confirm",
       "cancel": "Cancel",
       "noRight": "You can't act on this order."
@@ -284,7 +286,7 @@
       "retry": "Try again"
     },
     "done": {
-      "approved": "Approved. The NetSuite order is queued.",
+      "approved": "Approved. The {system} order is queued.",
       "approvedReplenish": "Approved. Odoo will draft the request for quotation.",
       "approvedDispatch": "Approved. Sayla will prepare the order in Odoo.",
       "rejected": "Rejected.",
@@ -323,10 +325,10 @@
       "noConnectionsText": "Add an Odoo and a NetSuite connection to start.",
       "pairs": "Workflows",
       "addPair": "Connect Odoo to NetSuite",
-      "source": "Source connection (Odoo or Zoho)",
+      "source": "Source connection (Odoo, ERPNext, Zoho or Sayla Office)",
       "target": "NetSuite connection",
       "stockTarget": "Compared connection (NetSuite or Zoho)",
-      "zohoTarget": "Target connection (NetSuite or Zoho)",
+      "zohoTarget": "Target connection (NetSuite, Zoho or ERPNext)",
       "noPairs": "No workflows yet",
       "noPairsText": "Connect an Odoo connection to a NetSuite connection.",
       "activate": "Activate",
@@ -351,7 +353,7 @@
         "wf02_match": "PO matching",
         "wf04_stock": "Inventory check (Odoo vs NetSuite)",
         "wf08_dispatch": "Order dispatch",
-        "wf06_replenish": "Low-stock replenishment"
+        "wf06_replenish": "Replenishment"
       },
       "soTemplate": "NetSuite sales order external id",
       "soTemplateMissing": "Set how NetSuite sales orders name the Odoo order, with '{source_id}' for the Odoo order number. Without it, delivery reports cannot run.",
@@ -363,6 +365,11 @@
       "toleranceQtyAbs": "Allowed quantity",
       "toleranceAdd": "Add currency",
       "tolerancesSaved": "Tolerances saved",
+      "siteUrl": "ERPNext site address",
+      "apiSecret": "API secret",
+      "company": "Company",
+      "pageSize": "Rows per page",
+      "erpnextHelp": "Create an ERPNext user for Sayla with the roles Purchase User, Stock User, Accounts User and Sales User, then generate its API key and secret. Use the company name exactly as ERPNext shows it.",
       "zohoHelp": "In the Zoho API Console, create a Self Client with read-only Zoho Inventory scopes. Paste its client ID, client secret and refresh token here. Sayla uses at most the daily budget of your organization's Zoho API calls. Secrets are never shown again.",
       "dataCentre": "Zoho data centre",
       "dataCentres": {
@@ -378,7 +385,17 @@
       "clientSecret": "Client secret",
       "refreshToken": "Refresh token",
       "zohoSecret": "Client secret and refresh token",
-      "singleSystem": "Zoho Inventory holds the order, receipts and bills, so this workflow needs no second system."
+      "singleSystem": "Zoho Inventory holds the order, receipts and bills, so this workflow needs no second system.",
+      "officeReports": "Sayla Office shipped-not-invoiced report",
+      "officeAlone": "Sayla Office reads its own records, so this workflow needs no second system.",
+      "office": {
+        "title": "Sayla Office (this workspace)",
+        "text": "Use this workspace's own Sayla Office records as a workflow source, with no other system to connect.",
+        "use": "Use Sayla Office in workflows",
+        "ready": "Sayla Office is ready for workflows. Pick it as the source when you add one.",
+        "done": "Sayla Office is ready for workflows.",
+        "disconnected": "Sayla Office is disconnected, so workflows cannot use it."
+      }
     },
     "mappings": {
       "title": "Mappings",
@@ -527,6 +544,12 @@
       "notFound": "This report or connection was not found.",
       "forbidden": "You do not have access to these reports.",
       "unknown": "Something went wrong. Try again."
+    },
+    "office": {
+      "shippedTitle": "Sayla Office shipments not invoiced",
+      "shippedHint": "Lists posted Sayla Office shipments with an accounting date in these days that no invoice holds yet, one row per shipment.",
+      "amounts": "Amounts are each shipment's net in Sayla Office, after discounts and before tax.",
+      "notInvoiced": "No invoice holds this shipment yet."
     }
   },
   "matching": {
@@ -748,9 +771,9 @@
     "intro": "Odoo reorder rules that need stock. Sayla proposes Odoo's own quantity; after approval Odoo drafts the request for quotation. Nothing is ordered without approval.",
     "verifiedNote": "Verified against the documented Odoo contract and one test system; not yet checked on your live system.",
     "netsuiteNote": "NetSuite stock on order is read as a hint for all locations together; it is not checked live yet.",
-    "scanLabel": "Read Odoo",
-    "scan": "Check Odoo now",
-    "scanPair": "Check Odoo now (pair {pair})",
+    "scanLabel": "Check for low stock",
+    "scan": "Check {system} now",
+    "scanPair": "Check {system} now (pair {pair})",
     "noPair": "No active replenishment pair. Set one up under Settings, Integrations.",
     "filter": "Filter by status",
     "all": "All",
@@ -824,7 +847,9 @@
       "office": "Sayla Office",
       "zoho_inventory": "Zoho Inventory",
       "unknown": "the source system"
-    }
+    },
+    "officeMissingSupplier": "No confirmed purchase order in Sayla Office names a supplier for this product yet. Confirm one that does, and Sayla proposes it on the next check.",
+    "newPurchase": "New purchase order"
   },
   "dispatch": {
     "title": "Order dispatch",

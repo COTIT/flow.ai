@@ -81,6 +81,7 @@ pub fn normalise(org: &str, v: &Value) -> Result<TargetPo, ProviderError> {
             rate: dec(&l["purchase_rate"])
                 .or_else(|| dec(&l["rate"]))
                 .ok_or_else(|| errors::unreadable("purchase_rate"))?,
+            date: None,
         });
     }
     Ok(TargetPo {
@@ -259,6 +260,7 @@ mod tests {
                 unit_id: Some("qty".into()),
                 quantity: "2.50000000".parse().unwrap(),
                 rate: "150.00000000".parse().unwrap(),
+                date: None,
             }],
         }
     }

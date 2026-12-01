@@ -3,8 +3,16 @@
 import * as React from "react"
 import { useLocale, useTranslations } from "next-intl"
 
+import { useIntegrationList } from "@verzo/api-client/business-approvals"
 import { useCrossRun } from "@verzo/api-client/cross-reports"
-import { CrossReportRun } from "@verzo/ui/components/integrations/cross-report"
+import type {
+  ConnectionView,
+  PairView,
+} from "@verzo/ui/components/business-approvals/types"
+import {
+  CrossReportRun,
+  isOffice,
+} from "@verzo/ui/components/integrations/cross-report"
 import type {
   CrossRunView,
   MatchState,
@@ -29,6 +37,12 @@ export default function CrossReportRunPage({
     page,
     page_size: PAGE,
   })
+  const pairs = useIntegrationList<PairView>("pairs")
+  const connections = useIntegrationList<ConnectionView>("connections")
+  const source = pairs.data?.data.find(
+    (p) => p.id === run.data?.data.pair_id
+  )?.source_connection_id
+  const office = isOffice(connections.data?.data, source)
   return (
     <>
       <PageHead
@@ -45,6 +59,7 @@ export default function CrossReportRunPage({
           page={page}
           setPage={setPage}
           pageSize={PAGE}
+          office={office}
         />
       </div>
     </>

@@ -19,6 +19,32 @@ const p5 = {
   status: "active",
   paused_reason: null,
 }
+// Sayla Office report pair (§15.10): target = source.
+const p6 = {
+  ...p5,
+  id: "p6",
+  source_connection_id: "c9",
+  target_connection_id: "c9",
+}
+const conn = (id: string, provider: string) => ({
+  id,
+  provider,
+  label: provider,
+  status: "active",
+  status_reason: null,
+  config: {},
+  secrets: {},
+  credential_expires_at: null,
+  last_probe: null,
+  last_probe_at: null,
+  created_at: "2026-11-21T08:00:00Z",
+  updated_at: "2026-11-21T08:00:00Z",
+})
+const connections = [
+  conn("c1", "odoo"),
+  conn("c3", "netsuite"),
+  conn("c9", "office"),
+]
 const templates = [
   {
     key: "fulfilled_without_invoice",
@@ -104,6 +130,10 @@ function crossApi(api: FakeApi, r: object = run, pairs = [p5]) {
     .on("GET", "/workspace/:ws/integrations/pairs", () => ({
       data: pairs,
       meta: { ...meta1, total: pairs.length },
+    }))
+    .on("GET", "/workspace/:ws/integrations/connections", () => ({
+      data: connections,
+      meta: { ...meta1, total: connections.length },
     }))
     .on("POST", "/workspace/:ws/reports/cross/runs", () => ({
       status: 202,
@@ -266,6 +296,66 @@ test("a Zoho shipped-not-invoiced run labels Zoho amounts and open lines", async
   ).toBeVisible()
   await expect(view.getByText("Not invoiced in Zoho yet.")).toHaveCount(2)
   await expect(view.getByText(/Odoo amounts before tax/)).toHaveCount(0)
+  await expectFits(page)
+  await expectNoRawValues(page)
+})
+
+test("a Sayla Office shipped-not-invoiced run says shipments, never Zoho", async ({
+  page,
+  api,
+}) => {
+  const officeRun = {
+    ...run,
+    pair_id: "p6",
+    template_key: "shipped_not_invoiced",
+    totals: [
+      {
+        currency_ref: "EUR",
+        match_state: "unmatched",
+        amount: "42.50",
+        count: 1,
+      },
+    ],
+    counts: { matched: 0, unmatched: 1, ambiguous: 0 },
+    rows: [
+      {
+        left: {
+          ...ref("s1", "SO-0007", "delivery"),
+          doc_date: "2026-11-10",
+          event_at: null,
+        },
+        right: [],
+        match_state: "unmatched",
+        currency_ref: "EUR",
+        amount: "42.50",
+      },
+    ],
+  }
+  crossApi(api, officeRun, [p6])
+  await page.goto("/reports/cross")
+  await page
+    .getByRole("button", { name: "Sayla Office shipments not invoiced" })
+    .click()
+  await expect(page.getByText(/one row per shipment/)).toBeVisible()
+  await expect(page.getByText(/Zoho/)).toHaveCount(0)
+  await page.getByLabel("From").fill("2026-11-01")
+  await page.getByLabel("To").fill("2026-11-30")
+  await page.getByRole("button", { name: "Run report" }).click()
+  await expect(page).toHaveURL(/\/reports\/cross\/runs\/r1$/)
+  expect(
+    api.callsTo("POST", "/workspace/:ws/reports/cross/runs")[0]!.body
+  ).toMatchObject({ template_key: "shipped_not_invoiced", pair_id: "p6" })
+  const view = page.getByTestId("cross-run")
+  await expect(
+    view.getByRole("heading", { name: "Sayla Office shipments not invoiced" })
+  ).toBeVisible()
+  // One row: its amount and the run total both read 42.50 EUR.
+  await expect(view.getByText("42.50 EUR")).toHaveCount(2)
+  await expect(view.getByText(/after discounts and before tax/)).toBeVisible()
+  await expect(
+    view.getByText("No invoice holds this shipment yet.")
+  ).toBeVisible()
+  await expect(view.getByText(/Zoho/)).toHaveCount(0)
   await expectFits(page)
   await expectNoRawValues(page)
 })
