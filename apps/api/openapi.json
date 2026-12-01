@@ -10648,6 +10648,59 @@
         ],
         "type": "object"
       },
+      "DispatchCheckRequest": {
+        "properties": {
+          "order": {
+            "description": "The order number as the ERP shows it.",
+            "example": "S00042",
+            "maxLength": 100,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "pair_id": {
+            "description": "A dispatch pair (`wf08_dispatch`).",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pair_id"
+        ],
+        "type": "object"
+      },
+      "DispatchExecution": {
+        "properties": {
+          "error_detail": {
+            "description": "Readable; never a raw code.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "reason",
+          "error_detail"
+        ],
+        "type": "object"
+      },
       "DispatchLinkResource": {
         "description": "A live link and the shop it goes to.",
         "properties": {
@@ -10714,6 +10767,191 @@
         ],
         "type": "object"
       },
+      "DispatchPlan": {
+        "description": "Can this order ship? One check of one order, with its options.",
+        "properties": {
+          "approval_request_id": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "as_of": {
+            "description": "When Odoo was read.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "blocked_reasons": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "execution": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/DispatchExecution"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "lines": {
+            "description": "Detail only.",
+            "items": {
+              "$ref": "#/components/schemas/DispatchPlanLine"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "option": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "options": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "order_name": {
+            "type": "string"
+          },
+          "order_ref": {
+            "type": "string"
+          },
+          "pair_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "picking_name": {
+            "description": "The delivery that becomes the pick list.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "promised_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "result": {
+            "description": "`{pick_list_name, backorder_name?, note_posted?}` once done.",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "steps": {
+            "description": "Detail only: Odoo calls of the latest attempt.",
+            "items": {
+              "$ref": "#/components/schemas/DispatchWriteStep"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "summary": {
+            "$ref": "#/components/schemas/DispatchSummary"
+          },
+          "tz": {
+            "description": "Workspace time zone for display.",
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "pair_id",
+          "order_ref",
+          "order_name",
+          "picking_name",
+          "status",
+          "blocked_reasons",
+          "promised_at",
+          "as_of",
+          "tz",
+          "options",
+          "option",
+          "summary",
+          "approval_request_id",
+          "execution",
+          "result",
+          "created_at",
+          "updated_at"
+        ],
+        "type": "object"
+      },
+      "DispatchPlanLine": {
+        "properties": {
+          "backorder_qty": {
+            "type": "string"
+          },
+          "expected_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "free_now_qty": {
+            "type": "string"
+          },
+          "open_qty": {
+            "type": "string"
+          },
+          "product_label": {
+            "type": "string"
+          },
+          "reserved_qty": {
+            "type": "string"
+          },
+          "ship_now_qty": {
+            "type": "string"
+          },
+          "uom_label": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "product_label",
+          "uom_label",
+          "open_qty",
+          "reserved_qty",
+          "free_now_qty",
+          "ship_now_qty",
+          "backorder_qty",
+          "expected_at"
+        ],
+        "type": "object"
+      },
       "DispatchRequest": {
         "description": "Send lot stock over a live supply link this workspace granted.",
         "properties": {
@@ -10738,6 +10976,48 @@
         ],
         "type": "object"
       },
+      "DispatchSubmitRequest": {
+        "properties": {
+          "option": {
+            "description": "One of the plan's `options`.",
+            "example": "split",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "DispatchSummary": {
+        "properties": {
+          "backorder_qty": {
+            "type": "string"
+          },
+          "expected_at": {
+            "description": "Latest expected date of a short line (Odoo forecast).",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "open_qty": {
+            "description": "Sum over lines, product units.",
+            "type": "string"
+          },
+          "ship_now_qty": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "open_qty",
+          "ship_now_qty",
+          "backorder_qty",
+          "expected_at"
+        ],
+        "type": "object"
+      },
       "DispatchWarehouse": {
         "description": "A warehouse to send from.",
         "properties": {
@@ -10752,6 +11032,34 @@
         "required": [
           "id",
           "name"
+        ],
+        "type": "object"
+      },
+      "DispatchWriteStep": {
+        "properties": {
+          "outcome": {
+            "description": "`done`, `rejected`, `not_needed`, `ambiguous`; null while Odoo's answer is unknown.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sent_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "step": {
+            "description": "`reserve`, `split` or `note`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "step",
+          "outcome",
+          "sent_at"
         ],
         "type": "object"
       },
@@ -11954,6 +12262,18 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/DispatchOptions"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "Envelope_DispatchPlan": {
+        "description": "Success body: the result under `data`.",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/DispatchPlan"
           }
         },
         "required": [
@@ -24508,6 +24828,25 @@
         ],
         "type": "object"
       },
+      "Paginated_DispatchPlan": {
+        "description": "One page of results plus paging details.",
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/DispatchPlan"
+            },
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "type": "object"
+      },
       "Paginated_Eligibility": {
         "description": "One page of results plus paging details.",
         "properties": {
@@ -26319,6 +26658,7 @@
             "type": "string"
           },
           "target_connection_id": {
+            "description": "Equals the source for a single-ERP pair (`wf08_dispatch`).",
             "format": "uuid",
             "type": "string"
           },
@@ -176896,6 +177236,711 @@
           }
         ],
         "summary": "Test a workflow version",
+        "tags": [
+          "workflows"
+        ]
+      }
+    },
+    "/workspace/{workspace}/workflows/dispatch": {
+      "get": {
+        "operationId": "workflows_dispatch_list",
+        "parameters": [
+          {
+            "description": "Workspace id",
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Dispatch pair id.",
+            "in": "query",
+            "name": "pair",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Paginated_DispatchPlan"
+                }
+              }
+            },
+            "description": "One page, newest first (no lines)"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Malformed optional assistant action headers"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing `integration.view`"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Unknown workspace, or caller not a member"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Optional assistant action approval unavailable, changed, expired or consumed"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorBody"
+                }
+              }
+            },
+            "description": "Unknown status or bad pair id"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Busy or timed out; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List dispatch plans",
+        "tags": [
+          "workflows"
+        ]
+      }
+    },
+    "/workspace/{workspace}/workflows/dispatch/checks": {
+      "post": {
+        "description": "Reads the sales order, its open delivery and free stock from the ERP (reads only) and stores a plan with the options it allows: `ship_all`, `split` (ship what is free now, backorder the rest) or `wait`. Quantities and options are computed by the server. A new check replaces an earlier unsubmitted plan of the same order.",
+        "operationId": "workflows_dispatch_check",
+        "parameters": [
+          {
+            "description": "Workspace id",
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "1 to 255 visible characters; a retry replays the first answer.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DispatchCheckRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_DispatchPlan"
+                }
+              }
+            },
+            "description": "The plan with lines and options"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Malformed optional assistant action headers"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing `integration.view`"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Unknown or foreign dispatch pair"
+          },
+          "408": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Request body arrived too slowly"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "`dispatch_in_progress`: the order already waits for approval or is being prepared"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Request body too large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableBody"
+                }
+              }
+            },
+            "description": "Fields, or `pair_not_active`, `order_not_found`, `order_too_large`, `erp_unreachable`"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Busy or timed out; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Can this order ship? Check an order now",
+        "tags": [
+          "workflows"
+        ]
+      }
+    },
+    "/workspace/{workspace}/workflows/dispatch/{plan}": {
+      "get": {
+        "operationId": "workflows_dispatch_get",
+        "parameters": [
+          {
+            "description": "Workspace id",
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Plan id",
+            "in": "path",
+            "name": "plan",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_DispatchPlan"
+                }
+              }
+            },
+            "description": "With lines, execution and ERP steps"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Malformed optional assistant action headers"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing `integration.view`"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Unknown or foreign plan"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Optional assistant action approval unavailable, changed, expired or consumed"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Busy or timed out; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get one dispatch plan",
+        "tags": [
+          "workflows"
+        ]
+      }
+    },
+    "/workspace/{workspace}/workflows/dispatch/{plan}/submit": {
+      "post": {
+        "description": "`wait` closes the plan with no ERP change. `ship_all` and `split` create an approval request; nothing changes in the ERP until another person approves it.",
+        "operationId": "workflows_dispatch_submit",
+        "parameters": [
+          {
+            "description": "Workspace id",
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Plan id",
+            "in": "path",
+            "name": "plan",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "1 to 255 visible characters; a retry replays the first answer.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DispatchSubmitRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_DispatchPlan"
+                }
+              }
+            },
+            "description": "Submitted"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Malformed optional assistant action headers"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing `integration.view`"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Unknown or foreign plan"
+          },
+          "408": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Request body arrived too slowly"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "`dispatch_plan_changed`"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Request body too large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableBody"
+                }
+              }
+            },
+            "description": "Field, `dispatch_option_unavailable`, `dispatch_blocked` or `no_eligible_approver`"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Busy or timed out; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Choose how to dispatch an order",
         "tags": [
           "workflows"
         ]

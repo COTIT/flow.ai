@@ -90,18 +90,27 @@ pub async fn check(
         return Ok(Checked::Busy);
     };
     // The writer already verified it: nothing to call.
-    let status = sqlx::query_scalar!(
-        "SELECT status FROM workflow_executions WHERE workspace_id = $1 AND id = $2",
+    let e = sqlx::query!(
+        "SELECT status, workflow_key FROM workflow_executions WHERE workspace_id = $1 AND id = $2",
         r.workspace_id,
         exec,
     )
     .fetch_one(db)
     .await?;
+    let status = e.status;
     if status == "succeeded" || status == "succeeded_with_variance" {
         let mut tx = db.begin().await?;
         expectations::met(&mut tx, r, None).await?;
         tx.commit().await?;
         return Ok(Checked::Met);
+    }
+    // WF-08 writes to Odoo; its own reconcile reads it. The sweep only marks the row late.
+    if e.workflow_key == crate::workflows::wf08_dispatch::WORKFLOW_KEY {
+        expectations::checked(db, r.workspace_id, r.id, spend).await?;
+        let mut tx = db.begin().await?;
+        expectations::late(&mut tx, r, "unknown_outcome").await?;
+        tx.commit().await?;
+        return Ok(Checked::Late);
     }
     expectations::checked(db, r.workspace_id, r.id, spend).await?;
     if r.workflow_key == crate::workflows::wf06_replenish::WORKFLOW_KEY {

@@ -16,7 +16,7 @@ pub const STATUSES: [&str; 6] = [
     "returned",
     "invalidated",
 ];
-pub const WORKFLOW_KEYS: [&str; 1] = ["wf01_purchase"];
+pub const WORKFLOW_KEYS: [&str; 2] = ["wf01_purchase", "wf08_dispatch"];
 const COMMENT_MAX: usize = 2000;
 
 fn is_fingerprint(v: &str) -> bool {

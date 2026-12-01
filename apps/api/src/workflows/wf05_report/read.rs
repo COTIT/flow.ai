@@ -99,7 +99,7 @@ pub(crate) fn odoo_ts(v: &Value) -> Option<DateTime<Utc>> {
 }
 
 /// NetSuite `Date` stays a plain date, never shifted.
-fn ns_date(v: &Value) -> Option<NaiveDate> {
+pub(crate) fn ns_date(v: &Value) -> Option<NaiveDate> {
     v.as_str()
         .and_then(|s| NaiveDate::parse_from_str(s.get(..10)?, "%Y-%m-%d").ok())
 }

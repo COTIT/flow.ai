@@ -19,6 +19,7 @@ pub mod deal_pipelines;
 pub mod deals;
 pub mod discount_groups;
 pub mod discounts;
+pub mod dispatch;
 pub mod email_profiles;
 pub mod email_templates;
 pub mod email_verification;

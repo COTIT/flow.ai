@@ -124,5 +124,9 @@ mod wf06_schema;
 mod wf07_orchestration;
 #[path = "api/wf07_schema.rs"]
 mod wf07_schema;
+#[path = "api/wf08_dispatch.rs"]
+mod wf08_dispatch;
+#[path = "api/wf08_schema.rs"]
+mod wf08_schema;
 #[path = "api/workflows.rs"]
 mod workflows;

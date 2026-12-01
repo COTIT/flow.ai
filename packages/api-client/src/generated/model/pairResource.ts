@@ -22,6 +22,7 @@ export interface PairResource {
   paused_reason: string | null;
   source_connection_id: string;
   status: string;
+  /** Equals the source for a single-ERP pair (`wf08_dispatch`). */
   target_connection_id: string;
   updated_at: string;
   workflow_key: string;

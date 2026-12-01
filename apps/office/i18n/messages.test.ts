@@ -83,107 +83,134 @@ const ERP_PAGES = [
 ]
 
 describe("Office messages", () => {
-  it.each(locales)(
-    "%s keeps the reviewed voice texts",
-    async (locale) => {
-      const messages = await loadOfficeMessages(locale)
-      const voice = messages.voice as {
-        pages: Record<string, unknown>
-        resources: Record<string, unknown>
-        reviewFields: Record<string, unknown>
-        values: Record<string, unknown>
-        operationActions: Record<string, unknown>
-        results: {
-          sections: Record<string, unknown>
-          counts: Record<string, unknown>
-        }
+  it.each(locales)("%s keeps the reviewed voice texts", async (locale) => {
+    const messages = await loadOfficeMessages(locale)
+    const voice = messages.voice as {
+      pages: Record<string, unknown>
+      resources: Record<string, unknown>
+      reviewFields: Record<string, unknown>
+      values: Record<string, unknown>
+      operationActions: Record<string, unknown>
+      results: {
+        sections: Record<string, unknown>
+        counts: Record<string, unknown>
       }
-      // Added since (2C): the read-only storefront page of the assistant's page tool.
-      const { storefront, ...pagesAfter2C } = voice.pages
-      expect(storefront).toBeDefined()
-      // Added since (M7-E): the ERP pages the assistant's page tool can open.
-      const pages = { ...pagesAfter2C }
-      for (const key of ERP_PAGES) {
-        expect(pages[key], key).toBeDefined()
-        delete pages[key]
-      }
-      // Added since (Phase 3): storefront design review labels.
-      const { storefront_design, ...resources } = voice.resources
-      expect(storefront_design).toBeDefined()
-      const reviewFields = { ...voice.reviewFields }
-      for (const key of DESIGN_FIELDS) {
-        expect(reviewFields[key], key).toBeDefined()
-        delete reviewFields[key]
-      }
-      for (const key of P33_FIELDS) {
-        expect(reviewFields[key], key).toBeDefined()
-        delete reviewFields[key]
-      }
-      const values = { ...voice.values }
-      for (const key of P33_VALUES) {
-        expect(values[key], key).toBeDefined()
-        delete values[key]
-      }
-      // Added since (Flow v9 V1): Flow noticed section and mark labels of the attention view.
-      const results = voice.results
-      const sections = { ...results.sections }
-      for (const key of FLOW_NOTICED_SECTIONS) {
-        expect(sections[key], key).toBeDefined()
-        delete sections[key]
-      }
-      const { acknowledged, snoozed, ...counts } = results.counts
-      expect(acknowledged).toBeDefined()
-      expect(snoozed).toBeDefined()
-      // Added since (voice results): labels of the breakdown and comparison pictures.
-      // P2: labels of the stock, search and record-detail pictures.
-      const { breakdown, compare, stock, search, document, facts, totals, till, ...unchanged } = results as typeof results &
-        Record<"breakdown" | "compare" | "stock" | "search" | "document" | "facts" | "totals" | "till", unknown>
-      for (const added of [breakdown, compare, stock, search, document, facts, totals, till]) expect(added).toBeDefined()
-      // Added since (P6-1/SW6): plain-words lines for a dropped line, offline, no microphone.
-      // P6-5: an approval made offline was never sent.
-      const {
-        connectionLost,
-        offline,
-        offlineNotSent,
-        microphoneMissing,
-        // Added since (P3-3): plain titles of the reviewed operations.
-        operationTitles,
-        // Added since (P6 plain words): the short End label on phones.
-        endShort,
-        // Added for opt-in history: distinct call control and pending delivery labels.
-        endCall,
-        delivery,
-        // Added since chart reports: download and selection labels.
-        reports,
-        ...rest
-      } = voice as typeof voice & Record<string, unknown>
-      expect(operationTitles).toBeDefined()
-      expect(endShort).toBeDefined()
-      expect(endCall).toEqual(expect.any(String))
-      expect(delivery).toEqual({
-        queued: expect.any(String),
-        sent_unconfirmed: expect.any(String),
-      })
-      expect(reports).toBeDefined()
-      for (const text of [
-        connectionLost,
-        offline,
-        offlineNotSent,
-        microphoneMissing,
-      ])
-        expect(text).toBeDefined()
-      expect(
-        hash({
-          ...rest,
-          pages,
-          resources,
-          reviewFields,
-          values,
-          results: { ...unchanged, sections, counts },
-        })
-      ).toBe(VOICE[locale])
     }
-  )
+    // Added since (2C): the read-only storefront page of the assistant's page tool.
+    const { storefront, ...pagesAfter2C } = voice.pages
+    expect(storefront).toBeDefined()
+    // Added since (M7-E): the ERP pages the assistant's page tool can open.
+    const pages = { ...pagesAfter2C }
+    for (const key of ERP_PAGES) {
+      expect(pages[key], key).toBeDefined()
+      delete pages[key]
+    }
+    // Added since (Phase 3): storefront design review labels.
+    const { storefront_design, ...resources } = voice.resources
+    expect(storefront_design).toBeDefined()
+    const reviewFields = { ...voice.reviewFields }
+    for (const key of DESIGN_FIELDS) {
+      expect(reviewFields[key], key).toBeDefined()
+      delete reviewFields[key]
+    }
+    for (const key of P33_FIELDS) {
+      expect(reviewFields[key], key).toBeDefined()
+      delete reviewFields[key]
+    }
+    const values = { ...voice.values }
+    for (const key of P33_VALUES) {
+      expect(values[key], key).toBeDefined()
+      delete values[key]
+    }
+    // Added since (Flow v9 V1): Flow noticed section and mark labels of the attention view.
+    const results = voice.results
+    const sections = { ...results.sections }
+    for (const key of FLOW_NOTICED_SECTIONS) {
+      expect(sections[key], key).toBeDefined()
+      delete sections[key]
+    }
+    const { acknowledged, snoozed, ...counts } = results.counts
+    expect(acknowledged).toBeDefined()
+    expect(snoozed).toBeDefined()
+    // Added since (voice results): labels of the breakdown and comparison pictures.
+    // P2: labels of the stock, search and record-detail pictures.
+    const {
+      breakdown,
+      compare,
+      stock,
+      search,
+      document,
+      facts,
+      totals,
+      till,
+      ...unchanged
+    } = results as typeof results &
+      Record<
+        | "breakdown"
+        | "compare"
+        | "stock"
+        | "search"
+        | "document"
+        | "facts"
+        | "totals"
+        | "till",
+        unknown
+      >
+    for (const added of [
+      breakdown,
+      compare,
+      stock,
+      search,
+      document,
+      facts,
+      totals,
+      till,
+    ])
+      expect(added).toBeDefined()
+    // Added since (P6-1/SW6): plain-words lines for a dropped line, offline, no microphone.
+    // P6-5: an approval made offline was never sent.
+    const {
+      connectionLost,
+      offline,
+      offlineNotSent,
+      microphoneMissing,
+      // Added since (P3-3): plain titles of the reviewed operations.
+      operationTitles,
+      // Added since (P6 plain words): the short End label on phones.
+      endShort,
+      // Added for opt-in history: distinct call control and pending delivery labels.
+      endCall,
+      delivery,
+      // Added since chart reports: download and selection labels.
+      reports,
+      ...rest
+    } = voice as typeof voice & Record<string, unknown>
+    expect(operationTitles).toBeDefined()
+    expect(endShort).toBeDefined()
+    expect(endCall).toEqual(expect.any(String))
+    expect(delivery).toEqual({
+      queued: expect.any(String),
+      sent_unconfirmed: expect.any(String),
+    })
+    expect(reports).toBeDefined()
+    for (const text of [
+      connectionLost,
+      offline,
+      offlineNotSent,
+      microphoneMissing,
+    ])
+      expect(text).toBeDefined()
+    expect(
+      hash({
+        ...rest,
+        pages,
+        resources,
+        reviewFields,
+        values,
+        results: { ...unchanged, sections, counts },
+      })
+    ).toBe(VOICE[locale])
+  })
 
   it.each(locales)(
     "%s gets voice from @verzo/i18n, not its own file",

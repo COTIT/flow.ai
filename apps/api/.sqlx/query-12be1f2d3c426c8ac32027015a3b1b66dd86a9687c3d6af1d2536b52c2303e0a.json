@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE dispatch_plans SET status = 'superseded', updated_at = now()\n         WHERE workspace_id = $1 AND pair_id = $2 AND order_ref = $3 AND status = 'proposed'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "12be1f2d3c426c8ac32027015a3b1b66dd86a9687c3d6af1d2536b52c2303e0a"
+}

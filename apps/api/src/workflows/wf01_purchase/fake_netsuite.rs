@@ -236,11 +236,17 @@ async fn handle(ns: Shared, base: String, req: Request<Body>) -> Response<Body> 
     match (method.as_str(), path.as_str()) {
         ("GET", SO_PATH) => {
             let wanted = uri.split("%22").nth(1).map(str::to_owned);
+            // WF-08 looks an order up by its number (`tranId`), WF-05 by `externalId`.
+            let field = if uri.contains("tranId") {
+                "tranId"
+            } else {
+                "externalId"
+            };
             let s = ns.lock().unwrap();
             let items: Vec<Value> = s
                 .sales_orders
                 .iter()
-                .filter(|p| p["externalId"].as_str() == wanted.as_deref())
+                .filter(|p| p[field].as_str() == wanted.as_deref())
                 .map(|p| json!({"id": p["id"], "links": []}))
                 .collect();
             reply(

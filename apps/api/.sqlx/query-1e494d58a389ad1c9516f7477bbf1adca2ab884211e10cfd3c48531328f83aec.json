@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE dispatch_plans SET status = $3, result = coalesce($4, result), updated_at = now()\n         WHERE workspace_id = $1 AND id = $2 AND status = 'executing'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "1e494d58a389ad1c9516f7477bbf1adca2ab884211e10cfd3c48531328f83aec"
+}

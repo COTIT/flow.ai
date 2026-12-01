@@ -1,0 +1,180 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT e.id, e.status, e.phase, e.correlation_id, e.approval_request_id,\n                  d.id AS plan_id, d.option, d.order_name, d.order_ref, d.picking_ref, d.picking_name,\n                  p.status = 'active' AS \"pair_active!\",\n                  c.id AS connection_id, c.status AS connection_status\n           FROM workflow_executions e\n           JOIN dispatch_plans d ON d.workspace_id = e.workspace_id AND d.execution_id = e.id\n           JOIN integration_pairs p ON p.workspace_id = d.workspace_id AND p.id = d.pair_id\n           JOIN integration_connections c ON c.workspace_id = p.workspace_id AND c.id = p.source_connection_id\n           WHERE e.workspace_id = $1 AND e.id = $2 AND e.workflow_key = 'wf08_dispatch'",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "workflow_executions",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workflow_executions",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "phase",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workflow_executions",
+            "name": "phase"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "correlation_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workflow_executions",
+            "name": "correlation_id"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "approval_request_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "workflow_executions",
+            "name": "approval_request_id"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "plan_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "dispatch_plans",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "option",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "dispatch_plans",
+            "name": "option"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "order_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "dispatch_plans",
+            "name": "order_name"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "order_ref",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "dispatch_plans",
+            "name": "order_ref"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "picking_ref",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "dispatch_plans",
+            "name": "picking_ref"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "picking_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "dispatch_plans",
+            "name": "picking_name"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "pair_active!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 12,
+        "name": "connection_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "integration_connections",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "connection_status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "integration_connections",
+            "name": "status"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      true,
+      true,
+      null,
+      false,
+      false
+    ]
+  },
+  "hash": "f4ac507258e574046c46d01fc4fbd8dacb7244aca338f216d0c5465f551cf5ea"
+}
