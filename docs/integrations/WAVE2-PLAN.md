@@ -466,7 +466,7 @@ Rules: each child = own worktree (`use_worktree: true`), plans first and waits f
 
 | Step | Child | Scope | Depends on | Model |
 |---|---|---|---|---|
-| V0a | parent | `contracts.md` §13: frozen names for Y1..Y7, tables, routes, job kinds, error codes, tool ids below | this plan approved; wave 1 shipped | — |
+| V0a | parent | `contracts.md` §16 (§13–§15 were taken): frozen names for Y1..Y7, tables, routes, job kinds, error codes, tool ids below | this plan approved; wave 1 shipped | — |
 | V0b | R5 facts | G1..G12 (docs only), README gate rows W2-L1..L14 | — | Opus 5.5 medium |
 | V1a | WF-09 | Y1, Y3 (`gl_line, account, partner`), Y4, matcher, cases, UI, voice reads | V0a, V0b (G1..G3) | Opus 5.5 high |
 | V1b | WF-11 | Y2, customer links, view, voice reads | V0a, V0b (G5) | Opus 5.5 medium |
