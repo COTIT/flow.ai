@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- WF-08 order dispatch (migration `20261201230000_wf08_dispatch`, contracts §14 draft, `docs/api/dispatch.md`):
+  - `dispatch_plans` (one open plan per order), append-only `dispatch_plan_lines`, set-once `dispatch_write_steps`; SQL function `wf08_plan_lines` (reserved, shared free stock, ship now, backorder in `numeric`); `workflow_key` += `wf08_dispatch`; single-ERP pair with target = source (`integration_pairs_distinct` widened, contracts §12.8; down restores the previous rule);
+  - routes `workflows_dispatch_check` (synchronous Odoo read), `workflows_dispatch_list`, `workflows_dispatch_get`, `workflows_dispatch_submit`; approvals arm (four eyes; reject marks the plan; no resubmit);
+  - jobs `wf08_execute`, `wf08_reconcile`: `action_assign`, `action_split_transfer`, `message_post`, each behind a set-once intent row; unknown answers are settled by reading Odoo, never resent; recovery sweep marks late expectations without calling Odoo;
+  - Office `/integrations/dispatch` and Sayla tools check/get/submit. Odoo verified against the 19.0 source and live gate L17 (local Odoo 19 CE); the dispatch bot needs Sales / All Documents.
+  - NetSuite (D9): a dispatch pair may use a NetSuite connection; check reads the sales order by `tranId` with its lines (GET only, doc-copied fake) and offers options from `quantityCommitted`; `wait` works, `ship_all` / `split` answer 422 `gate_not_passed` until live gate L18. Messages name the ERP of the order.
 - Sayla Office native provider, N5 WF-06 (migration `20261201220000_office_wf06`, contracts §15.9, `docs/api/replenishment.md`): an Office-only `wf06_replenish` pair (target = source); `stock::port::replenish_needs` computes needs, on-order, last supplier, price and estimate in SQL; an approved proposal becomes one Office draft PO in the execution's transaction.
 
 - Sayla Office native provider, N3 stock (contracts §15.8): WF-04 pairs take `office` as source or target; Office on-hand is summed per product and warehouse in SQL (`stock::port`) and written as the snapshot records the comparison already reads; stock scopes accept Office warehouse uuids.

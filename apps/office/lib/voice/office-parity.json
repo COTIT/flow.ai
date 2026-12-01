@@ -1561,6 +1561,30 @@
       "sw": ["onyesha tofauti za stoo za ukaguzi wa mwisho"]
     }
   },
+  "workflows_dispatch_check": {
+    "ask": {
+      "en": ["can order S00042 ship today"],
+      "nl": ["kan order S00042 vandaag verzonden worden"],
+      "sw": ["je oda S00042 inaweza kusafirishwa leo"]
+    }
+  },
+  "workflows_dispatch_get": {
+    "ask": {
+      "en": ["show the dispatch plan for S00042"],
+      "nl": ["toon het verzendplan voor S00042"],
+      "sw": ["onyesha mpango wa kusafirisha S00042"]
+    }
+  },
+  "workflows_dispatch_submit": {
+    "ask": {
+      "en": ["ship 56 now and backorder the rest"],
+      "nl": ["verstuur er nu 56 en zet de rest in nalevering"],
+      "sw": ["safirisha 56 sasa na zilizobaki ziwe oda ya baadaye"]
+    }
+  },
+  "workflows_dispatch_list": {
+    "officeOnlyBecause": "Dispatch plans are listed on the Office dispatch screen; the assistant checks one order and reads one plan at a time."
+  },
   "workflows_definitions_list": {
     "officeOnlyBecause": "Workflows are drafted with Sayla but checked, published, tested, resumed and cancelled by a person on the Office workflows screen; WF-07 admin routes are not assistant tools."
   },

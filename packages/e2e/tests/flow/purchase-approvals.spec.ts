@@ -6,6 +6,7 @@ import {
   approvalsApi,
   hex64,
   r1,
+  r10Dispatch,
   r2,
   r9Replenish,
 } from "../business-approvals/fixtures"
@@ -114,5 +115,34 @@ test("a replenishment proposal is approved from Flow with its own card", async (
     api.callsTo("POST", "/workspace/:ws/approvals/requests/:id/approve")[0]!
       .body
   ).toEqual({ fingerprint: hex64("6b1d") })
+  await expectNoRawValues(page)
+})
+
+test("a dispatch plan is approved from Flow with its own card and no money", async ({
+  page,
+  api,
+}) => {
+  approvalsApi(api, [r10Dispatch])
+  await page.goto("/approvals/purchases")
+  await page.getByRole("button", { name: /Order dispatch/ }).click()
+  await expect(
+    page.getByRole("heading", { name: "Order dispatch S00042" })
+  ).toBeVisible()
+  const card = page.getByTestId("dispatch-approval")
+  await expect(
+    card.getByText(/Reserve stock on pick list WH\/OUT\/00012/)
+  ).toBeVisible()
+  await expect(
+    card.getByText(/56 Units now · 24 Units backorder/)
+  ).toBeVisible()
+  await expect(page.getByText("XXX")).toHaveCount(0)
+  await page.getByRole("button", { name: "Approve" }).click()
+  await expect(
+    page.getByText("Approved. Sayla will prepare the order in Odoo.")
+  ).toBeVisible()
+  expect(
+    api.callsTo("POST", "/workspace/:ws/approvals/requests/:id/approve")[0]!
+      .body
+  ).toEqual({ fingerprint: hex64("d8a1") })
   await expectNoRawValues(page)
 })

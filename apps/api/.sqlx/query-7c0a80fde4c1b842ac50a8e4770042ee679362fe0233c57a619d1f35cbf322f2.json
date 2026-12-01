@@ -1,0 +1,39 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH bo AS (SELECT ext_id, raw->>'name' AS name FROM ext_records\n                       WHERE workspace_id = $1 AND read_run_id = $3 AND kind = 'delivery'\n                         AND raw->'backorder_id'->>0 = $5 ORDER BY ext_id::bigint DESC LIMIT 1)\n           SELECT bo.ext_id AS \"ext_id!\", coalesce(bo.name, bo.ext_id) AS \"name!\" FROM bo\n           WHERE (SELECT coalesce(bool_and(CASE WHEN l.ship_now_qty = 0 THEN f.ext_id IS NULL\n                           ELSE coalesce(f.open_qty = l.ship_now_qty AND f.reserved = l.ship_now_qty, false)\n                           END), false)\n                  FROM dispatch_plan_lines l\n                  LEFT JOIN wf08_plan_lines($1, $3) f ON l.move_ref = $4 || 'stock.move:' || f.ext_id\n                  WHERE l.workspace_id = $1 AND l.plan_id = $2)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "ext_id!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ext_records",
+            "name": "ext_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "name!",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      null
+    ]
+  },
+  "hash": "7c0a80fde4c1b842ac50a8e4770042ee679362fe0233c57a619d1f35cbf322f2"
+}

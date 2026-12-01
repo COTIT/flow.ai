@@ -99,6 +99,10 @@ pub const WF07_TICK: &str = "wf07_tick";
 pub const WF07_EXECUTE: &str = "wf07_execute";
 /// WF-07: settle an unclear invoice transform (`wf07_custom::execute::reconcile`).
 pub const WF07_RECONCILE: &str = "wf07_reconcile";
+/// WF-08: one approved dispatch plan (`wf08_dispatch::execute`); dedupe on the execution id.
+pub const WF08_EXECUTE: &str = "wf08_execute";
+/// WF-08: settle an unanswered Odoo call by reading, then finish; dedupe `wf08_reconcile:<exec>`.
+pub const WF08_RECONCILE: &str = "wf08_reconcile";
 
 /// Every kind this build can run; the claim never takes another.
 pub const KINDS: &[&str] = &[
@@ -137,6 +141,8 @@ pub const KINDS: &[&str] = &[
     WF07_TICK,
     WF07_EXECUTE,
     WF07_RECONCILE,
+    WF08_EXECUTE,
+    WF08_RECONCILE,
 ];
 
 /// One sweep chunk outside the rail (tests, load tests): see `stock::repo::seed_chunk`.
@@ -321,6 +327,9 @@ pub async fn dispatch(ctx: &Ctx, job: Claimed) -> Result<Step, AppError> {
         WF07_EXECUTE => return crate::workflows::wf07_custom::execute::run(ctx, &job).await,
         WF07_RECONCILE => {
             return crate::workflows::wf07_custom::execute::run_reconcile(ctx, &job).await;
+        }
+        WF08_EXECUTE | WF08_RECONCILE => {
+            return crate::workflows::wf08_dispatch::execute::run(ctx, &job).await;
         }
         // The claim only takes `KINDS`, so this means a kind was listed without an arm.
         other => {

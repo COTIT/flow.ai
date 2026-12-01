@@ -116,6 +116,8 @@ pub async fn create(
     // An Office source of an Office-only workflow is its own target too (§15.9).
     let alone = provider.as_deref() == Some("office")
         && OFFICE_ALONE.contains(&input.workflow_key.as_str());
+    // A dispatch pair works inside one ERP, Odoo or NetSuite (contracts §14, §12.8): target = source.
+    let dispatch = !single && input.workflow_key == "wf08_dispatch";
     // Sayla Office takes either WF-01 or WF-04 side (contracts §15.5, §15.8); other workflows stay
     // Odoo → NetSuite.
     let office = ["wf01_purchase", "wf04_stock"].contains(&input.workflow_key.as_str());
@@ -123,6 +125,8 @@ pub async fn create(
         (&["zoho_inventory"], &[])
     } else if alone {
         (&["office"], &["office"])
+    } else if dispatch {
+        (&["odoo", "netsuite"], &[])
     } else if office {
         (&["odoo", "office"], &["netsuite", "office"])
     } else {
@@ -164,6 +168,14 @@ pub async fn create(
             "A Sayla Office replenishment pair has no other target connection.",
         );
         source
+    } else if dispatch {
+        if input.target.is_some() {
+            r.add(
+                "target_connection_id",
+                "A dispatch pair has no target connection.",
+            );
+        }
+        source
     } else {
         side(
             state,
@@ -195,7 +207,7 @@ pub async fn create(
         );
     }
     let config = check_config(&config, &mut r);
-    if !single && !alone && source.is_some() && source == target {
+    if !single && !alone && !dispatch && source.is_some() && source == target {
         r.add(
             "target_connection_id",
             "The target connection must differ from the source.",

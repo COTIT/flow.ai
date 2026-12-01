@@ -55,6 +55,16 @@ pub async fn enqueue_execution(
             jobs::enqueue(tx, &wf06_replenish::execute::job(ws, execution_id)).await?;
             Ok(())
         }
+        "wf08_dispatch" => {
+            // Approve: plan → executing. A granted retry finds it executing already.
+            crate::workflows::wf08_dispatch::repo::start_executing(tx, ws, execution_id).await?;
+            jobs::enqueue(
+                tx,
+                &crate::workflows::wf08_dispatch::execute::job(ws, execution_id),
+            )
+            .await?;
+            Ok(())
+        }
         other => Err(AppError::Internal(format!("unknown workflow_key {other}"))),
     }
 }

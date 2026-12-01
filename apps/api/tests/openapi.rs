@@ -2426,6 +2426,36 @@ fn every_cross_reports_operation_is_documented() {
 }
 
 #[test]
+fn every_wf08_dispatch_operation_is_documented() {
+    assert_documented(&[
+        (
+            "/workflows/dispatch/checks",
+            "post",
+            "workflows_dispatch_check",
+            "201",
+        ),
+        (
+            "/workflows/dispatch",
+            "get",
+            "workflows_dispatch_list",
+            "200",
+        ),
+        (
+            "/workflows/dispatch/{plan}",
+            "get",
+            "workflows_dispatch_get",
+            "200",
+        ),
+        (
+            "/workflows/dispatch/{plan}/submit",
+            "post",
+            "workflows_dispatch_submit",
+            "200",
+        ),
+    ]);
+}
+
+#[test]
 fn every_wf02_matching_operation_is_documented() {
     assert_documented(&[
         ("/workflows/matches", "get", "workflows_matches_list", "200"),

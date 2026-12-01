@@ -1,8 +1,8 @@
-//! LIVE smoke kit (PLAN REV 5, PLAN-WF02-07 §9): one `#[ignore]` test per gate L1–L6, L11, L12,
+//! LIVE smoke kit (PLAN REV 5, PLAN-WF02-07 §9): one `#[ignore]` test per gate L1–L6, L11, L12, L17,
 //! run against real sandboxes through the real adapters. Missing `LIVE_*` env → SKIP (green).
 //! NetSuite writes need `LIVE_NETSUITE_ENVIRONMENT=sandbox` + `LIVE_NETSUITE_CONFIRM_SANDBOX=yes`
-//! (sandbox host form is UNVERIFIED, facts netsuite-rest.md l.27). Odoo is read only, except L12
-//! (local host in `LIVE_OUTBOUND_TRUSTED` only). Asserts = documented contract;
+//! (sandbox host form is UNVERIFIED, facts netsuite-rest.md l.27). Odoo is read only, except L12 and
+//! L17 (local host in `LIVE_OUTBOUND_TRUSTED` only). Asserts = documented contract;
 //! `=== OBSERVED ===` blocks = docs silent, copy into `docs/integrations/facts/*.md`.
 //! Runbook: `docs/integrations/SANDBOX.md`.
 
@@ -941,6 +941,243 @@ async fn live_l12_odoo_action_replenish() {
         );
         assert!(r3.is_err(), "L12: replenish without a vendor must fail");
     }
+}
+
+// ---------- Odoo dispatch (L17; PLAN-WF08-DISPATCH §8) ----------
+
+/// L17: the WF-08 split on a seeded order (80 ordered, 56 on hand, 24 inbound): forecast fields,
+/// `action_assign`, `action_split_transfer` (and its refusal on a second call), `message_post`
+/// on the sale order and its `mail.message` read-back. Writes, so only against a local Odoo whose
+/// host is in `LIVE_OUTBOUND_TRUSTED`.
+#[tokio::test]
+#[ignore = "LIVE L17: needs a local Odoo 19 with the dispatch seed; see docs/integrations/SANDBOX.md"]
+async fn live_l17_odoo_dispatch_split() {
+    const G: &str = "L17";
+    let Some(v) = need(
+        G,
+        &[
+            "LIVE_ODOO_BASE_URL",
+            "LIVE_ODOO_DISPATCH_API_KEY",
+            "LIVE_ODOO_DISPATCH_SO",
+            "LIVE_ODOO_WAREHOUSE_ID",
+        ],
+    ) else {
+        return;
+    };
+    let host = reqwest::Url::parse(&v[0])
+        .ok()
+        .and_then(|u| u.host_str().map(str::to_owned));
+    if !host.is_some_and(|h| trusted_hosts(var("LIVE_OUTBOUND_TRUSTED").as_deref()).contains(&h)) {
+        println!(
+            "SKIP L17: writes only to a local Odoo whose host is listed in LIVE_OUTBOUND_TRUSTED"
+        );
+        return;
+    }
+    let wh: i64 = v[3].parse().expect("L17: LIVE_ODOO_WAREHOUSE_ID");
+    let secrets = vec![v[1].clone()];
+    let s = &secrets;
+    let c = odoo_client(&v[0], &v[1]);
+
+    let so = must_read(
+        G,
+        &c,
+        s,
+        "sale.order",
+        json!([["name", "=", v[2]]]),
+        &["name", "state", "commitment_date", "expected_date"],
+        "id asc",
+    )
+    .await;
+    let so_id = so[0]["id"].as_i64().expect("L17: sale order id");
+    let picks = must_read(
+        G,
+        &c,
+        s,
+        "stock.picking",
+        json!([
+            ["sale_id", "=", so_id],
+            ["state", "not in", ["done", "cancel"]]
+        ]),
+        &[
+            "name",
+            "state",
+            "picking_type_id",
+            "backorder_id",
+            "move_type",
+        ],
+        "id asc",
+    )
+    .await;
+    let [ref pick] = picks[..] else {
+        panic!("L17: the seeded order must have one open delivery");
+    };
+    let pid = pick["id"].as_i64().unwrap();
+    let moves = must_read(
+        G,
+        &c,
+        s,
+        "stock.move",
+        json!([["picking_id", "=", pid]]),
+        &[
+            "product_id",
+            "product_uom_qty",
+            "product_qty",
+            "quantity",
+            "product_uom",
+            "forecast_availability",
+            "forecast_expected_date",
+            "state",
+        ],
+        "id asc",
+    )
+    .await;
+    let product = m2o_id(&moves[0]["product_id"]).expect("L17: move product");
+    let free = c
+        .call(
+            "product.product",
+            "read",
+            json!({"ids": [product], "fields": ["free_qty", "qty_available", "virtual_available"],
+                   "context": {"warehouse_id": wh}}),
+        )
+        .await;
+    observe(
+        G,
+        "product.product read free_qty (warehouse context)",
+        &free
+            .as_ref()
+            .map_or_else(err_json, Clone::clone)
+            .to_string(),
+        s,
+    );
+    assert!(free.is_ok(), "L17: dispatch bot must read free_qty");
+
+    let assign = c
+        .call("stock.picking", "action_assign", json!({"ids": [pid]}))
+        .await;
+    observe(
+        G,
+        &format!("action_assign [{pid}]"),
+        &assign
+            .as_ref()
+            .map_or_else(err_json, Clone::clone)
+            .to_string(),
+        s,
+    );
+    assert!(
+        assign.is_ok(),
+        "L17: dispatch bot must be allowed to call action_assign"
+    );
+    let after = must_read(
+        G,
+        &c,
+        s,
+        "stock.move",
+        json!([["picking_id", "=", pid]]),
+        &["product_uom_qty", "quantity", "state"],
+        "id asc",
+    )
+    .await;
+    assert_eq!(
+        after[0]["quantity"].as_f64(),
+        Some(56.0),
+        "L17: 56 reserved"
+    );
+
+    let split = c
+        .call(
+            "stock.picking",
+            "action_split_transfer",
+            json!({"ids": [pid]}),
+        )
+        .await;
+    observe(
+        G,
+        &format!("action_split_transfer [{pid}]"),
+        &split
+            .as_ref()
+            .map_or_else(err_json, Clone::clone)
+            .to_string(),
+        s,
+    );
+    assert!(split.is_ok(), "L17: split must pass");
+    let bo = must_read(
+        G,
+        &c,
+        s,
+        "stock.picking",
+        json!([["backorder_id", "=", pid]]),
+        &["name", "state", "backorder_id"],
+        "id asc",
+    )
+    .await;
+    assert_eq!(bo.len(), 1, "L17: one backorder");
+    let kept = must_read(
+        G,
+        &c,
+        s,
+        "stock.move",
+        json!([["picking_id", "in", [pid, bo[0]["id"].clone()]]]),
+        &["picking_id", "product_uom_qty", "quantity", "state"],
+        "id asc",
+    )
+    .await;
+    observe(G, "moves after split", &json!(kept).to_string(), s);
+
+    let again = c
+        .call(
+            "stock.picking",
+            "action_split_transfer",
+            json!({"ids": [pid]}),
+        )
+        .await;
+    observe(
+        G,
+        &format!("second action_split_transfer [{pid}]"),
+        &again
+            .as_ref()
+            .map_or_else(err_json, Clone::clone)
+            .to_string(),
+        s,
+    );
+    assert!(again.is_err(), "L17: a second split must be refused");
+
+    let marker = format!(
+        "Ready for dispatch (L17 {})",
+        chrono::Utc::now().timestamp()
+    );
+    let note = c
+        .call(
+            "sale.order",
+            "message_post",
+            json!({"ids": [so_id], "body": marker, "message_type": "comment",
+                   "subtype_xmlid": "mail.mt_note"}),
+        )
+        .await;
+    observe(
+        G,
+        &format!("sale.order message_post [{so_id}]"),
+        &note
+            .as_ref()
+            .map_or_else(err_json, Clone::clone)
+            .to_string(),
+        s,
+    );
+    assert!(note.is_ok(), "L17: dispatch bot must post an internal note");
+    let found = must_read(
+        G,
+        &c,
+        s,
+        "mail.message",
+        json!([
+            ["model", "=", "sale.order"],
+            ["res_id", "=", so_id],
+            ["body", "ilike", marker]
+        ]),
+        &["id", "message_type", "subtype_id", "body"],
+        "id desc",
+    )
+    .await;
+    assert_eq!(found.len(), 1, "L17: the note reads back once");
 }
 
 // ---------- NetSuite (L2–L6) ----------

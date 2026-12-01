@@ -71,6 +71,7 @@ export const ROUTE_SEGMENTS = new Set([
   "counts",
   "cross",
   "design",
+  "dispatch",
   "edit",
   "exceptions",
   "healthz",
