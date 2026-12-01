@@ -21,8 +21,8 @@ const sources = {
 let dir
 afterEach(() => dir && rmSync(dir, { recursive: true, force: true }))
 
-// Each case spawns a real node process; under a loaded build machine that alone can pass 5 s.
-const SPAWN_TIMEOUT = 30_000
+// Each case spawns a real node process; under a loaded build machine that alone has passed 30 s in the local gate.
+const SPAWN_TIMEOUT = 120_000
 
 describe("prepare-voice-audio", () => {
   it(
