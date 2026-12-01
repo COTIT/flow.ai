@@ -26,10 +26,13 @@ import type {
 
 import type {
   AcknowledgeRequest,
+  ClosePackRequest,
   CreditExposureRunInput,
   CustomerViewRunInput,
   DispatchCheckRequest,
   DispatchSubmitRequest,
+  EnvelopeClosePack,
+  EnvelopeClosePackCreated,
   EnvelopeCreditExposure,
   EnvelopeCreditExposureRunCreated,
   EnvelopeCustomerView,
@@ -113,6 +116,273 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+/**
+ * Reads every active entity's posted ledger up to the period end (reads only, one read per entity) and builds a management pack: each entity's trial balance, unmapped accounts, a group trial balance per group account and currency (no conversion) and the intercompany eliminations from WF-09 as a list. Sayla posts nothing. A second request for the same period while one is collecting answers with that pack.
+ * @summary Is the group pack ready for a period end? Prepare it
+ */
+export const workflowsClosePacksCreate = (
+    workspace: string,
+    closePackRequest: BodyType<ClosePackRequest>,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeClosePackCreated>(
+      {url: `/workspace/${workspace}/workflows/close-packs`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: closePackRequest, signal
+    },
+      options);
+    }
+
+
+
+
+export const getWorkflowsClosePacksCreateMutationKey = () => ['workflowsClosePacksCreate'] as const;
+
+export const getWorkflowsClosePacksCreateMutationOptions = <TError = ErrorType<MessageBody | UnprocessableBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof workflowsClosePacksCreate>>, TError,WorkflowsClosePacksCreateMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof workflowsClosePacksCreate>>, TError,WorkflowsClosePacksCreateMutationVariables, TContext> => {
+
+const mutationKey = getWorkflowsClosePacksCreateMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof workflowsClosePacksCreate>>, WorkflowsClosePacksCreateMutationVariables> = (props) => {
+          const {workspace,data} = props ?? {};
+
+          return  workflowsClosePacksCreate(workspace,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type WorkflowsClosePacksCreateMutationResult = NonNullable<Awaited<ReturnType<typeof workflowsClosePacksCreate>>>
+    export type WorkflowsClosePacksCreateMutationBody = BodyType<ClosePackRequest>
+    export type WorkflowsClosePacksCreateMutationError = ErrorType<MessageBody | UnprocessableBody>
+    export type WorkflowsClosePacksCreateMutationVariables = {workspace: string;data: BodyType<ClosePackRequest>}
+
+    /**
+ * @summary Is the group pack ready for a period end? Prepare it
+ */
+export const useWorkflowsClosePacksCreate = <TError = ErrorType<MessageBody | UnprocessableBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof workflowsClosePacksCreate>>, TError,WorkflowsClosePacksCreateMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof workflowsClosePacksCreate>>,
+        TError,
+        WorkflowsClosePacksCreateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getWorkflowsClosePacksCreateMutationOptions(options), queryClient);
+    }
+    /**
+ * @summary One group close pack: each entity's data age, unmapped accounts, group totals per currency
+ */
+export const workflowsClosePacksGet = (
+    workspace: string,
+    closePack: string,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeClosePack>(
+      {url: `/workspace/${workspace}/workflows/close-packs/${closePack}`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getWorkflowsClosePacksGetQueryKey = (workspace: string,
+    closePack: string,) => {
+    return [
+    `/workspace/${workspace}/workflows/close-packs/${closePack}`
+    ] as const;
+    }
+
+
+export const getWorkflowsClosePacksGetQueryOptions = <TData = Awaited<ReturnType<typeof workflowsClosePacksGet>>, TError = ErrorType<MessageBody>>(workspace: string,
+    closePack: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsClosePacksGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getWorkflowsClosePacksGetQueryKey(workspace,closePack);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof workflowsClosePacksGet>>> = ({ signal }) => workflowsClosePacksGet(workspace,closePack, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspace !== null && workspace !== undefined && closePack !== null && closePack !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof workflowsClosePacksGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type WorkflowsClosePacksGetQueryResult = NonNullable<Awaited<ReturnType<typeof workflowsClosePacksGet>>>
+export type WorkflowsClosePacksGetQueryError = ErrorType<MessageBody>
+
+
+export function useWorkflowsClosePacksGet<TData = Awaited<ReturnType<typeof workflowsClosePacksGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    closePack: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsClosePacksGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof workflowsClosePacksGet>>,
+          TError,
+          Awaited<ReturnType<typeof workflowsClosePacksGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWorkflowsClosePacksGet<TData = Awaited<ReturnType<typeof workflowsClosePacksGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    closePack: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsClosePacksGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof workflowsClosePacksGet>>,
+          TError,
+          Awaited<ReturnType<typeof workflowsClosePacksGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWorkflowsClosePacksGet<TData = Awaited<ReturnType<typeof workflowsClosePacksGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    closePack: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsClosePacksGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary One group close pack: each entity's data age, unmapped accounts, group totals per currency
+ */
+
+export function useWorkflowsClosePacksGet<TData = Awaited<ReturnType<typeof workflowsClosePacksGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    closePack: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsClosePacksGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getWorkflowsClosePacksGetQueryOptions(workspace,closePack,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * @summary The pack's group trial balance as CSV (the screen's rows)
+ */
+export const workflowsClosePacksCsv = (
+    workspace: string,
+    closePack: string,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<string>(
+      {url: `/workspace/${workspace}/workflows/close-packs/${closePack}/csv`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getWorkflowsClosePacksCsvQueryKey = (workspace: string,
+    closePack: string,) => {
+    return [
+    `/workspace/${workspace}/workflows/close-packs/${closePack}/csv`
+    ] as const;
+    }
+
+
+export const getWorkflowsClosePacksCsvQueryOptions = <TData = Awaited<ReturnType<typeof workflowsClosePacksCsv>>, TError = ErrorType<MessageBody>>(workspace: string,
+    closePack: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsClosePacksCsv>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getWorkflowsClosePacksCsvQueryKey(workspace,closePack);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof workflowsClosePacksCsv>>> = ({ signal }) => workflowsClosePacksCsv(workspace,closePack, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspace !== null && workspace !== undefined && closePack !== null && closePack !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof workflowsClosePacksCsv>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type WorkflowsClosePacksCsvQueryResult = NonNullable<Awaited<ReturnType<typeof workflowsClosePacksCsv>>>
+export type WorkflowsClosePacksCsvQueryError = ErrorType<MessageBody>
+
+
+export function useWorkflowsClosePacksCsv<TData = Awaited<ReturnType<typeof workflowsClosePacksCsv>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    closePack: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsClosePacksCsv>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof workflowsClosePacksCsv>>,
+          TError,
+          Awaited<ReturnType<typeof workflowsClosePacksCsv>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWorkflowsClosePacksCsv<TData = Awaited<ReturnType<typeof workflowsClosePacksCsv>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    closePack: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsClosePacksCsv>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof workflowsClosePacksCsv>>,
+          TError,
+          Awaited<ReturnType<typeof workflowsClosePacksCsv>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWorkflowsClosePacksCsv<TData = Awaited<ReturnType<typeof workflowsClosePacksCsv>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    closePack: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsClosePacksCsv>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary The pack's group trial balance as CSV (the screen's rows)
+ */
+
+export function useWorkflowsClosePacksCsv<TData = Awaited<ReturnType<typeof workflowsClosePacksCsv>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    closePack: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsClosePacksCsv>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getWorkflowsClosePacksCsvQueryOptions(workspace,closePack,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
 
 /**
  * Reads open invoices and open orders of the customer's confirmed records in every entity (reads only, one read per entity). Exposure per currency is summed in SQL and compared with the group limit; no currency conversion. A second request while one runs answers with that run.

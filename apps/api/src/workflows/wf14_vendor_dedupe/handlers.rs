@@ -37,7 +37,7 @@ use crate::{
     responses(
         (status = 202, body = Envelope<VendorDedupeRunCreated>, description = "The run started (or the one already running)"),
         (status = 403, body = MessageBody, description = "Missing `integration.view`"),
-        (status = 404, body = MessageBody, description = "Unknown or foreign workspace"),
+        (status = 404, body = MessageBody, description = "Unknown workspace"),
         (status = 422, body = UnprocessableBody, description = "Body is not an object"),
     ),
     security(("bearer" = []))

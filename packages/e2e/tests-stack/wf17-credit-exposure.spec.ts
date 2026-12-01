@@ -1,6 +1,7 @@
 import type { APIRequestContext } from "@playwright/test"
 
 import {
+  addGroupEntities,
   apiAs,
   cred,
   expect,
@@ -60,38 +61,20 @@ async function entities(api: Api, tag: string) {
   )
   for (const c of [odoo.connection_id, erp.connection_id])
     await api.post(api.ws(`/integrations/connections/${c}/test`), {})
-  const keep = (await api.get<Entity[]>(api.ws("/group/entities"))).map(
-    ({
-      connection_id,
-      scope_ref,
-      legal_name,
-      functional_currency_ref,
-      status,
-    }) => ({
-      connection_id,
-      scope_ref,
-      legal_name,
-      functional_currency_ref,
-      status,
-    })
-  )
-  await api.post(api.ws("/group/entities"), {
-    entities: [
-      ...keep,
-      {
-        connection_id: odoo.connection_id,
-        scope_ref: "1",
-        legal_name: `Retail ${tag}`,
-        functional_currency_ref: "KES",
-      },
-      {
-        connection_id: erp.connection_id,
-        scope_ref: `Dist ${tag}`,
-        legal_name: `Distribution ${tag}`,
-        functional_currency_ref: "KES",
-      },
-    ],
-  })
+  await addGroupEntities(api, [
+    {
+      connection_id: odoo.connection_id,
+      scope_ref: "1",
+      legal_name: `Retail ${tag}`,
+      functional_currency_ref: "KES",
+    },
+    {
+      connection_id: erp.connection_id,
+      scope_ref: `Dist ${tag}`,
+      legal_name: `Distribution ${tag}`,
+      functional_currency_ref: "KES",
+    },
+  ])
 }
 
 async function status(
