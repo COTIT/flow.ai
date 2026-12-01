@@ -1403,12 +1403,23 @@ async fn wf06_pair_with_sayla_office_alone(pool: PgPool) {
     assert_eq!(s, StatusCode::UNPROCESSABLE_ENTITY, "{b}");
     assert_eq!(
         b["errors"]["target_connection_id"][0],
-        "A Sayla Office replenishment pair has no other target connection."
+        "A Sayla Office-only pair has no other target connection."
     );
     let (s, b) = w
         .post(
             "/pairs",
             json!({"source_connection_id": office, "workflow_key": "wf06_replenish"}),
+        )
+        .await;
+    assert_eq!(s, StatusCode::CREATED, "{b}");
+    let pair = b["data"]["pair_id"].as_str().unwrap().to_owned();
+    let (_, b) = w.get(&format!("/pairs/{pair}")).await;
+    assert_eq!(b["data"]["target_connection_id"], office.as_str());
+    // §15.10: an Office-only report pair too.
+    let (s, b) = w
+        .post(
+            "/pairs",
+            json!({"source_connection_id": office, "workflow_key": "wf05_report"}),
         )
         .await;
     assert_eq!(s, StatusCode::CREATED, "{b}");

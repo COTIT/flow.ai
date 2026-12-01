@@ -10,6 +10,7 @@ import { Label } from "../label"
 import { Notice } from "../notice"
 import { Pager } from "../pager"
 import { Skeleton } from "../skeleton"
+import type { ConnectionView } from "../business-approvals/types"
 import type {
   CrossRunView,
   CrossTemplateView,
@@ -31,6 +32,12 @@ const STATES: MatchState[] = ["unmatched", "ambiguous", "matched"]
 function word(t: Translate, group: string, code: string) {
   const key = `${group}.${code}`
   return t.has && !t.has(key) ? t(`${group}.unknown`) : t(key)
+}
+
+/** Whether connection `id` is the workspace's Sayla Office (§15.10). */
+export function isOffice(list: ConnectionView[] | undefined, id?: string) {
+  // ConnectionView's provider union predates Office; compare as text
+  return String(list?.find((c) => c.id === id)?.provider) === "office"
 }
 
 /** API failure as a sentence: the API's own field message, else a generic one. */
@@ -62,7 +69,8 @@ export function CrossReportForm({
 }: {
   t: Translate
   templates: Query<{ data: CrossTemplateView[] }>
-  pairs: { id: string; label: string }[]
+  /** `office`: the pair reads Sayla Office (wording of `shipped_not_invoiced`, §15.10). */
+  pairs: { id: string; label: string; office?: boolean }[]
   busy: boolean
   error: unknown
   saved: boolean
@@ -86,6 +94,11 @@ export function CrossReportForm({
   const [to, setTo] = React.useState("")
   const key = template || list[0]?.key || ""
   const pairId = pair || pairs[0]?.id || ""
+  const office = pairs.find((p) => p.id === pairId)?.office ?? false
+  const title = (k: string) =>
+    office && k === "shipped_not_invoiced"
+      ? t("office.shippedTitle")
+      : word(t, "templates", k)
   const value = {
     template_key: key,
     pair_id: pairId,
@@ -140,7 +153,7 @@ export function CrossReportForm({
             aria-pressed={key === tp.key}
             onClick={() => setTemplate(tp.key)}
           >
-            {word(t, "templates", tp.key)}
+            {title(tp.key)}
           </Button>
         ))}
       </div>
@@ -187,7 +200,9 @@ export function CrossReportForm({
         <p className="text-sm text-muted-foreground">{t("changedInWindow")}</p>
       ) : null}
       {key === "shipped_not_invoiced" ? (
-        <p className="text-sm text-muted-foreground">{t("shippedHint")}</p>
+        <p className="text-sm text-muted-foreground">
+          {t(office ? "office.shippedHint" : "shippedHint")}
+        </p>
       ) : null}
       {error ? (
         <Notice variant="error" title={t("runError")}>
@@ -232,10 +247,13 @@ export function CrossReportRun({
   page,
   setPage,
   pageSize,
+  office = false,
 }: {
   t: Translate
   locale: string
   run: Query<{ data: CrossRunView }>
+  /** The run's pair reads Sayla Office (§15.10). */
+  office?: boolean
   filter: MatchState | null
   setFilter(s: MatchState | null): void
   page: number
@@ -274,7 +292,9 @@ export function CrossReportRun({
       timeZone: "UTC",
     }).format(new Date(`${d}T00:00:00Z`))
   const busy = r.status === "queued" || r.status === "running"
-  const zoho = r.template_key === "shipped_not_invoiced"
+  const shipped = r.template_key === "shipped_not_invoiced"
+  const sayla = shipped && office
+  const zoho = shipped && !office
   const shown = filter
     ? r.counts[filter]
     : r.counts.matched + r.counts.unmatched + r.counts.ambiguous
@@ -284,7 +304,9 @@ export function CrossReportRun({
     <div className="flex flex-col gap-4" data-testid="cross-run">
       <header className="flex flex-col gap-1">
         <h2 className="text-lg font-semibold">
-          {word(t, "templates", r.template_key)}
+          {sayla
+            ? t("office.shippedTitle")
+            : word(t, "templates", r.template_key)}
         </h2>
         <p className="text-sm text-muted-foreground">
           {t("range", { from: day(r.date_from), to: day(r.date_to), tz: r.tz })}
@@ -354,11 +376,13 @@ export function CrossReportRun({
             </table>
           ) : null}
           <p className="text-xs text-muted-foreground">
-            {t(zoho ? "zohoAmounts" : "operational")}
+            {t(sayla ? "office.amounts" : zoho ? "zohoAmounts" : "operational")}
           </p>
-          <p className="text-xs text-muted-foreground">
-            {t(zoho ? "zohoContractOnly" : "contractOnly")}
-          </p>
+          {sayla ? null : (
+            <p className="text-xs text-muted-foreground">
+              {t(zoho ? "zohoContractOnly" : "contractOnly")}
+            </p>
+          )}
 
           <div
             role="group"
@@ -423,7 +447,13 @@ export function CrossReportRun({
                     </p>
                   ) : (
                     <p className="text-sm text-muted-foreground">
-                      {t(zoho ? "notInvoiced" : "noMatch")}
+                      {t(
+                        sayla
+                          ? "office.notInvoiced"
+                          : zoho
+                            ? "notInvoiced"
+                            : "noMatch"
+                      )}
                     </p>
                   )}
                 </li>

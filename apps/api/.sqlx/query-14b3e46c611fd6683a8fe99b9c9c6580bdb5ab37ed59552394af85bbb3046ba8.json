@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT r.id, r.workflow_key, r.pair_id, r.subject_ref, r.revision, r.fingerprint,\n                  r.status, r.blocked_reasons, r.invalidated_reason, r.amount_minor,\n                  r.currency_ref, r.currency_decimals, r.required_permission, r.requester_user_id,\n                  ru.first_name || ' ' || ru.last_name AS \"requester_name?\",\n                  d.decision AS \"decision?\", d.actor_user_id AS \"decided_by?\",\n                  du.first_name || ' ' || du.last_name AS \"decided_by_name?\",\n                  d.comment AS \"decision_comment?\", d.created_at AS \"decision_at?\",\n                  e.id AS \"execution_id?\", e.status AS \"execution_status?\",\n                  e.phase AS \"execution_phase?\", e.reason AS \"execution_reason?\",\n                  e.resolution AS \"execution_resolution?\",\n                  e.error_class AS \"execution_error_class?\",\n                  e.error_detail AS \"execution_error_detail?\",\n                  e.target_ref AS \"execution_target_ref?\",\n                  e.updated_at AS \"execution_updated_at?\",\n                  coalesce((SELECT jsonb_agg(jsonb_build_object('id', i.id, 'kind', i.kind) ORDER BY i.id)\n                            FROM workflow_incidents i\n                            WHERE i.approval_request_id = r.id AND i.status = 'open'), '[]') AS \"open_incidents!\",\n                  CASE WHEN $2::uuid IS NOT NULL THEN r.snapshot END AS \"snapshot?\",\n                  r.created_at, r.updated_at, count(*) OVER () AS \"total!\"\n           FROM approval_requests r\n           LEFT JOIN users ru ON ru.id = r.requester_user_id\n           LEFT JOIN approval_decisions d ON d.request_id = r.id\n           LEFT JOIN users du ON du.id = d.actor_user_id\n           LEFT JOIN workflow_executions e ON e.approval_request_id = r.id\n           WHERE r.workspace_id = $1\n             AND ($2::uuid IS NULL OR r.id = $2)\n             AND ($3::text IS NULL OR r.workflow_key = $3)\n             AND ($4::text IS NULL OR r.status = $4)\n             AND ($5::uuid IS NULL OR r.requester_user_id = $5)\n             AND ($6::text[] IS NULL OR (r.status = 'pending'\n                  AND r.requester_user_id IS DISTINCT FROM $7\n                  AND r.required_permission = ANY($6)))\n           ORDER BY r.id DESC\n           LIMIT $8 OFFSET $9",
+  "query": "SELECT r.id, r.workflow_key, r.pair_id, r.subject_ref, r.revision, r.fingerprint,\n                  r.status, r.blocked_reasons, r.invalidated_reason, r.amount_minor,\n                  r.currency_ref, r.currency_decimals, r.required_permission, r.requester_user_id,\n                  ru.first_name || ' ' || ru.last_name AS \"requester_name?\",\n                  d.decision AS \"decision?\", d.actor_user_id AS \"decided_by?\",\n                  du.first_name || ' ' || du.last_name AS \"decided_by_name?\",\n                  d.comment AS \"decision_comment?\", d.created_at AS \"decision_at?\",\n                  e.id AS \"execution_id?\", e.status AS \"execution_status?\",\n                  e.phase AS \"execution_phase?\", e.reason AS \"execution_reason?\",\n                  e.resolution AS \"execution_resolution?\",\n                  e.error_class AS \"execution_error_class?\",\n                  e.error_detail AS \"execution_error_detail?\",\n                  e.target_ref AS \"execution_target_ref?\",\n                  e.updated_at AS \"execution_updated_at?\",\n                  coalesce((SELECT jsonb_agg(jsonb_build_object('id', i.id, 'kind', i.kind) ORDER BY i.id)\n                            FROM workflow_incidents i\n                            WHERE i.approval_request_id = r.id AND i.status = 'open'), '[]') AS \"open_incidents!\",\n                  CASE WHEN $2::uuid IS NOT NULL THEN r.snapshot END AS \"snapshot?\",\n                  tc.provider AS \"target_provider?\",\n                  r.created_at, r.updated_at, count(*) OVER () AS \"total!\"\n           FROM approval_requests r\n           LEFT JOIN users ru ON ru.id = r.requester_user_id\n           LEFT JOIN approval_decisions d ON d.request_id = r.id\n           LEFT JOIN users du ON du.id = d.actor_user_id\n           LEFT JOIN workflow_executions e ON e.approval_request_id = r.id\n           LEFT JOIN integration_pairs p ON p.workspace_id = r.workspace_id AND p.id = r.pair_id\n           LEFT JOIN integration_connections tc\n                  ON tc.workspace_id = p.workspace_id AND tc.id = p.target_connection_id\n           WHERE r.workspace_id = $1\n             AND ($2::uuid IS NULL OR r.id = $2)\n             AND ($3::text IS NULL OR r.workflow_key = $3)\n             AND ($4::text IS NULL OR r.status = $4)\n             AND ($5::uuid IS NULL OR r.requester_user_id = $5)\n             AND ($6::text[] IS NULL OR (r.status = 'pending'\n                  AND r.requester_user_id IS DISTINCT FROM $7\n                  AND r.required_permission = ANY($6)))\n           ORDER BY r.id DESC\n           LIMIT $8 OFFSET $9",
   "describe": {
     "columns": [
       {
@@ -326,6 +326,17 @@
       },
       {
         "ordinal": 31,
+        "name": "target_provider?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "integration_connections",
+            "name": "provider"
+          }
+        }
+      },
+      {
+        "ordinal": 32,
         "name": "created_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -336,7 +347,7 @@
         }
       },
       {
-        "ordinal": 32,
+        "ordinal": 33,
         "name": "updated_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -347,7 +358,7 @@
         }
       },
       {
-        "ordinal": 33,
+        "ordinal": 34,
         "name": "total!",
         "type_info": "Int8",
         "origin": "Expression"
@@ -400,8 +411,9 @@
       null,
       false,
       false,
+      false,
       null
     ]
   },
-  "hash": "568e18835fd8ca0deb213cf3c30a150ae47d76e29e86274c22bd6abd0db943f0"
+  "hash": "14b3e46c611fd6683a8fe99b9c9c6580bdb5ab37ed59552394af85bbb3046ba8"
 }

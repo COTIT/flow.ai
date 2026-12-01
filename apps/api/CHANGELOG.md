@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Approval requests carry `target_provider` (the pair's target connection, `netsuite`, `office`, ...), so WF-01 texts name where the order goes without `integration.view` (contracts §5.3).
+
+- Sayla Office native provider, reports wave (contracts §15.10, `docs/api/cross_reports.md`): an Office-only `wf05_report` pair runs `shipped_not_invoiced` on posted shipments no invoice holds (`shipments::port::unbilled`, net in major units in SQL, one row per shipment); the exceptions email names the Office basis.
+
 - Zoho Inventory ZW5, WF-04 stock with a Zoho target (migration `20261201235000_zoho_wf04`, contracts §12.10, `docs/api/stock-checks.md`):
   - `wf04_stock` pairs take a `zoho_inventory` target (Odoo source); `wf04_stock/read.rs` `zoho_stock`: `GET /itemdetails` batched (25 ids, Z-L17) within the daily call budget, `locations[]` `location_stock_on_hand` exact; `""` or no location row is stored NULL with state `unknown`;
   - new line result `qty_unknown` (no case, never read as 0); case text names Zoho; `stock_on_hand.read` joins the Zoho probe (`GET /items?per_page=1`);

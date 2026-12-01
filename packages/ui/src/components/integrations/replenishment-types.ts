@@ -44,6 +44,6 @@ export type ReplenishProposalView = {
   updated_at: string
 }
 
-export type PairOption = { id: string; label: string }
+export type PairOption = { id: string; label: string; source?: string }
 
 export type { Translate } from "./matching-types"

@@ -169,6 +169,7 @@ fn resource(access: &WorkspaceAccess, row: RequestRow) -> ApprovalRequestResourc
         open_incidents: serde_json::from_value::<Vec<IncidentRef>>(row.open_incidents)
             .unwrap_or_default(),
         snapshot: row.snapshot,
+        target_provider: row.target_provider,
         created_at: row.created_at,
         updated_at: row.updated_at,
     }

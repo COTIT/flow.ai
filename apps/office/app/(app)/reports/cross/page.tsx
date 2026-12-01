@@ -10,8 +10,14 @@ import {
   useCreateCrossRun,
   useCrossTemplates,
 } from "@verzo/api-client/cross-reports"
-import type { PairView } from "@verzo/ui/components/business-approvals/types"
-import { CrossReportForm } from "@verzo/ui/components/integrations/cross-report"
+import type {
+  ConnectionView,
+  PairView,
+} from "@verzo/ui/components/business-approvals/types"
+import {
+  CrossReportForm,
+  isOffice,
+} from "@verzo/ui/components/integrations/cross-report"
 import type { CrossTemplateView } from "@verzo/ui/components/integrations/cross-report-types"
 import { PageHead } from "@/components/list"
 
@@ -21,11 +27,16 @@ export default function CrossReportsPage() {
   const router = useRouter()
   const templates = useCrossTemplates<CrossTemplateView>()
   const pairs = useIntegrationList<PairView>("pairs")
+  const connections = useIntegrationList<ConnectionView>("connections")
   const run = useCreateCrossRun()
   const save = useCreateCrossDefinition()
   const options = (pairs.data?.data ?? [])
     .filter((p) => p.workflow_key === "wf05_report" && p.status === "active")
-    .map((p, i) => ({ id: p.id, label: `${t("pair")} ${i + 1}` }))
+    .map((p, i) => ({
+      id: p.id,
+      label: `${t("pair")} ${i + 1}`,
+      office: isOffice(connections.data?.data, p.source_connection_id),
+    }))
   return (
     <>
       <PageHead title={t("title")} description={t("intro")} />

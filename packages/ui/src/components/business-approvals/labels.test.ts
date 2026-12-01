@@ -47,6 +47,22 @@ describe("business approval labels", () => {
     ).toContain("43")
   })
 
+  it("names the target system in reason texts, NetSuite when none is given", () => {
+    const r = { code: "unmapped", entity: "vendor", source_id: "43" }
+    expect(blockedReason(t, r, "Sayla Office")).toBe(
+      "Vendor 43 has no Sayla Office match"
+    )
+    expect(blockedReason(t, r)).toBe("Vendor 43 has no NetSuite match")
+    expect(
+      label(t, "executionReason", "rate_precision", {
+        system: "Zoho Inventory",
+      })
+    ).toBe("A price has more decimals than Zoho Inventory takes")
+    expect(label(t, "executionStatus", "awaiting_reconciliation")).toBe(
+      "Checking NetSuite"
+    )
+  })
+
   it("maps API errors by code, then by status", () => {
     const err = (status: number, data: object) => ({
       response: { status, data },

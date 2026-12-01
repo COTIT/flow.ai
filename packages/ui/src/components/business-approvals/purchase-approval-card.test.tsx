@@ -88,7 +88,9 @@ describe("PurchaseApprovalCard", () => {
   it("shows decision buttons only when the API says can_decide", () => {
     expect(html(request())).toContain(">Approve<")
     expect(html(request({ can_decide: false }))).not.toContain(">Approve<")
-    expect(html(request({ can_decide: false }))).toContain("You can&#x27;t decide this request.")
+    expect(html(request({ can_decide: false }))).toContain(
+      "You can&#x27;t decide this request."
+    )
   })
 
   it("lists blocked reasons in words with a mapping link", () => {
@@ -143,6 +145,22 @@ describe("ExecutionStatus", () => {
     )
     expect(off).not.toContain("Verified in NetSuite")
     expect(off).toContain("Linked to an existing order with differences")
+  })
+  it("names the system the order goes to: given, else from the target ref", () => {
+    const given = renderToStaticMarkup(
+      <ExecutionStatus execution={null} system="Sayla Office" t={t} />
+    )
+    expect(given).toContain("No Sayla Office order yet")
+    expect(given).not.toContain("NetSuite")
+    const fromRef = renderToStaticMarkup(
+      <ExecutionStatus
+        execution={exec({ target_ref: "office:c9:purchase_order:PO-0042" })}
+        t={t}
+      />
+    )
+    expect(fromRef).toContain("Verified in Sayla Office")
+    expect(fromRef).toContain("Sayla Office order PO-0042")
+    expect(fromRef).not.toContain("NetSuite")
   })
   it("offers only the API's allowed actions", () => {
     const out = renderToStaticMarkup(

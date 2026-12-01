@@ -20,7 +20,12 @@ import { useIdempotencyKey } from "./idempotency"
  */
 
 type List<T> = { data: T[]; meta: { last_page: number; total: number } }
-type Pair = { id: string; workflow_key: string; status: string }
+type Pair = {
+  id: string
+  workflow_key: string
+  status: string
+  source_connection_id: string
+}
 const ROOT = ["replenishment"] as const
 const as = <T>(p: Promise<unknown>) => p as Promise<T>
 
@@ -28,7 +33,7 @@ function useWorkspace() {
   return useSession((s) => s.workspaceId) ?? ""
 }
 
-/** WF-06 pairs as `{id, label}` options. */
+/** WF-06 pairs as `{id, label, source}` options (`source`: the pair's source connection). */
 export function useReplenishmentPairs() {
   const ws = useWorkspace()
   return useQuery({
@@ -42,7 +47,11 @@ export function useReplenishmentPairs() {
         .filter(
           (p) => p.workflow_key === "wf06_replenish" && p.status === "active"
         )
-        .map((p, i) => ({ id: p.id, label: String(i + 1) }))
+        .map((p, i) => ({
+          id: p.id,
+          label: String(i + 1),
+          source: p.source_connection_id,
+        }))
       return { data }
     },
   })

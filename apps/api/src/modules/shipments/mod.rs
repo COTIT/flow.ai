@@ -4,6 +4,7 @@
 pub mod billing;
 pub mod dto;
 pub mod handlers;
+pub mod port;
 pub mod recognition;
 pub mod repo;
 pub mod routes;

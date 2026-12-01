@@ -10,7 +10,7 @@ import { Notice } from "../notice"
 import { Textarea } from "../textarea"
 import { ExecutionStatus } from "./execution-status"
 import { IncidentBadge } from "./incident-badge"
-import { blockedReason, label } from "./labels"
+import { blockedReason, label, systemName } from "./labels"
 import type {
   ApprovalRequestView,
   BlockedReasonView,
@@ -137,7 +137,13 @@ export function PurchaseApprovalCard({
               const href = mappingHref?.(b)
               return (
                 <li key={i} className="flex flex-wrap gap-x-2">
-                  <span>{blockedReason(t, b)}</span>
+                  <span>
+                    {blockedReason(
+                      t,
+                      b,
+                      systemName(t, request.target_provider)
+                    )}
+                  </span>
                   {href ? (
                     <a
                       className="inline-flex items-center font-medium underline underline-offset-4 max-md:min-h-11"
@@ -282,7 +288,11 @@ export function PurchaseApprovalCard({
               {money(s.amount_total_minor)}
             </dd>
           </dl>
-          <p className="text-sm text-muted-foreground">{t("card.taxNote")}</p>
+          <p className="text-sm text-muted-foreground">
+            {t("card.taxNote", {
+              system: systemName(t, request.target_provider),
+            })}
+          </p>
         </section>
       ) : null}
 
@@ -359,6 +369,11 @@ export function PurchaseApprovalCard({
         execution={request.execution}
         onAction={onAction}
         busy={busy}
+        system={
+          request.target_provider
+            ? systemName(t, request.target_provider)
+            : undefined
+        }
         t={t}
       />
     </article>

@@ -2,7 +2,9 @@
 
 import { useLocale, useTranslations } from "next-intl"
 
+import { useIntegrationList } from "@verzo/api-client/business-approvals"
 import { useReplenishmentScreen } from "@verzo/api-client/replenishment"
+import type { ConnectionView } from "@verzo/ui/components/business-approvals/types"
 import { ReplenishmentScreen } from "@verzo/ui/components/integrations/replenishment"
 import type {
   ProposalStatus,
@@ -16,6 +18,10 @@ export default function ReplenishmentPage() {
   const tx = useTranslations("businessApprovals")
   const locale = useLocale()
   const s = useReplenishmentScreen<ReplenishProposalView>()
+  const connections = useIntegrationList<ConnectionView>("connections")
+  const officeSources = (connections.data?.data ?? [])
+    .filter((c) => c.provider === "office")
+    .map((c) => c.id)
   return (
     <>
       <PageHead title={t("title")} description={t("intro")} />
@@ -29,6 +35,8 @@ export default function ReplenishmentPage() {
         tx={tx}
         locale={locale}
         approvalsHref="/approvals/purchases"
+        officeSources={officeSources}
+        newPurchaseHref="/purchases/new"
       />
     </>
   )
