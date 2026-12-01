@@ -530,6 +530,7 @@ async fn watch_execution(
                 execution_id: l.exec_id,
                 approval_request_id: Some(l.id),
                 attempt_no: None,
+                run_id: None,
             },
             "incident_opened",
             json!({"kind": kind}),

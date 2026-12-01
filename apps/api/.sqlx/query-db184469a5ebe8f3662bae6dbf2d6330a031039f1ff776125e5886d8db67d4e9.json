@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE approval_requests SET status = 'pending', blocked_reasons = '{}', updated_at = now()\n         WHERE workspace_id = $1 AND id = $2 AND status = 'blocked'\n           AND blocked_reasons = '{no_eligible_approver}'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "db184469a5ebe8f3662bae6dbf2d6330a031039f1ff776125e5886d8db67d4e9"
+}

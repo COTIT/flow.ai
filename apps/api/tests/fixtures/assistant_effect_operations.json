@@ -237,6 +237,7 @@
     "webhooks_create",
     "webhooks_delete",
     "webhooks_update",
+    "workflows_definitions_create",
     "workflows_incidents_resolve",
     "workflows_incidents_verify",
     "workspaces_update"

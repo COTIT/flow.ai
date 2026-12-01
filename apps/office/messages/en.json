@@ -93,7 +93,8 @@
     "supplierBills": "Supplier bills",
     "supplierPayments": "Supplier payments",
     "purchaseReturns": "Purchase returns",
-    "stockChecks": "Inventory check"
+    "stockChecks": "Inventory check",
+    "workflows": "Order workflows"
   },
   "pager": {
     "summary": "{from}–{to} of {total}",

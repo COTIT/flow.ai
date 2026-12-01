@@ -93,7 +93,8 @@
     "supplierBills": "Ankara za wasambazaji",
     "supplierPayments": "Malipo kwa wasambazaji",
     "purchaseReturns": "Marejesho ya manunuzi",
-    "stockChecks": "Ukaguzi wa stoku"
+    "stockChecks": "Ukaguzi wa stoku",
+    "workflows": "Mitiririko ya oda"
   },
   "pager": {
     "summary": "{from}–{to} kati ya {total}",

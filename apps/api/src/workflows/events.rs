@@ -9,13 +9,15 @@ use uuid::Uuid;
 
 use crate::error::AppError;
 
-/// What an event belongs to. At least one of the two ids is set (DB CHECK).
+/// What an event belongs to. At least one of the three ids is set (DB CHECK).
 #[derive(Debug, Clone, Copy, Default)]
 pub struct EventRef {
     pub execution_id: Option<Uuid>,
     pub approval_request_id: Option<Uuid>,
     /// Set on `api_result` / `stale_worker_result` rows.
     pub attempt_no: Option<i16>,
+    /// WF-07 run (`run_step`, `run_cancelled`).
+    pub run_id: Option<Uuid>,
 }
 
 /// Who caused the event.
@@ -40,8 +42,8 @@ pub async fn record(
     };
     sqlx::query!(
         "INSERT INTO workflow_events (workspace_id, execution_id, approval_request_id, attempt_no,
-             kind, payload, actor_kind, actor_user_id)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)",
+             kind, payload, actor_kind, actor_user_id, run_id)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)",
         ws,
         at.execution_id,
         at.approval_request_id,
@@ -50,6 +52,7 @@ pub async fn record(
         payload,
         actor_kind,
         actor_user_id,
+        at.run_id,
     )
     .execute(conn)
     .await?;

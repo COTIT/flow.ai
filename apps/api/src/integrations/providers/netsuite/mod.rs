@@ -19,6 +19,7 @@ pub mod auth;
 pub mod errors;
 pub mod probe;
 pub mod sink;
+pub mod transform;
 
 /// Per-request timeout in production. NetSuite's own cap is 15 minutes (N5 l.244).
 const TIMEOUT: Duration = Duration::from_secs(60);

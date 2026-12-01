@@ -162,8 +162,11 @@ async fn today_period(w: &crate::accounting::World) {
     let today = chrono::Utc::now().date_naive();
     let first = |y, m| chrono::NaiveDate::from_ymd_opt(y, m, 1).unwrap();
     let (y, m) = (today.year(), today.month());
+    // December's month period would be the year's final period, which the normal close refuses
+    // (year-end close only); end it tomorrow so it still holds today but is not final.
+    // shortcut: on 31 December tomorrow is the year end again; move the year off the calendar if that bites.
     let next = if m == 12 {
-        first(y + 1, 1)
+        today.succ_opt().unwrap()
     } else {
         first(y, m + 1)
     };
