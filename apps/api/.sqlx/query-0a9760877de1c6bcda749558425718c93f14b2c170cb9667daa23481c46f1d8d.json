@@ -1,0 +1,153 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH s AS (\n             SELECT product_id, warehouse_id, sum(stock_lvl - reserved) AS available,\n                    sum(minimal_stock_level)::numeric AS minimum,\n                    sum(maximum_stock_level)::numeric AS maximum\n             FROM stocks\n             WHERE workspace_id = $1 AND deleted_at IS NULL\n               AND ($2::uuid IS NULL OR (product_id = $2 AND warehouse_id = $3))\n             GROUP BY product_id, warehouse_id\n           ), o AS (\n             SELECT l.product_id, coalesce(l.warehouse_id, po.default_warehouse_id) AS warehouse_id,\n                    sum(l.base_quantity - l.received_quantity - l.closed_quantity) AS qty\n             FROM purchase_order_lines l\n             JOIN purchase_orders po ON po.workspace_id = l.workspace_id AND po.id = l.purchase_order_id\n             WHERE l.workspace_id = $1 AND po.state IN ('draft', 'confirmed')\n             GROUP BY 1, 2\n           ), n AS (\n             SELECT s.*, coalesce(o.qty, 0) AS on_order,\n                    s.maximum - s.available - coalesce(o.qty, 0) AS qty\n             FROM s LEFT JOIN o ON o.product_id = s.product_id AND o.warehouse_id = s.warehouse_id\n             WHERE s.available < s.minimum\n           )\n           SELECT n.product_id, p.name AS product_name, n.warehouse_id, w.name AS warehouse_name,\n                  n.available AS \"available!\", n.minimum AS \"minimum!\", n.maximum AS \"maximum!\",\n                  n.on_order AS \"on_order!\", n.qty AS \"qty!\",\n                  last.supplier_id AS \"supplier_id?\", last.supplier_name AS \"supplier_name?\",\n                  last.unit_price AS \"unit_price?\", last.currency_id AS \"currency_id?\",\n                  upper(c.asset_type) AS \"currency_code?\",\n                  round(n.qty * last.unit_price, c.decimals) AS \"est_cost?\"\n           FROM n\n           JOIN products p ON p.workspace_id = $1 AND p.id = n.product_id AND p.deleted_at IS NULL\n           JOIN warehouses w ON w.workspace_id = $1 AND w.id = n.warehouse_id AND w.deleted_at IS NULL\n           LEFT JOIN LATERAL (\n             SELECT po.supplier_id, coalesce(r.company_name, r.alias) AS supplier_name,\n                    po.currency_id, round(l.unit_price / l.ratio, 8) AS unit_price\n             FROM purchase_order_lines l\n             JOIN purchase_orders po ON po.workspace_id = l.workspace_id AND po.id = l.purchase_order_id\n             JOIN relations r ON r.workspace_id = po.workspace_id AND r.id = po.supplier_id\n                             AND r.deleted_at IS NULL\n             WHERE l.workspace_id = $1 AND l.product_id = n.product_id AND po.state = 'confirmed'\n             ORDER BY po.confirmed_at DESC, po.id DESC, l.line_no\n             LIMIT 1) last ON true\n           LEFT JOIN currencies c ON c.workspace_id = $1 AND c.id = last.currency_id\n           WHERE n.qty > 0\n           ORDER BY p.name, w.name, n.product_id, n.warehouse_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "product_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "stocks",
+            "name": "product_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "product_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "warehouse_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "stocks",
+            "name": "warehouse_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "warehouse_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "warehouses",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "available!",
+        "type_info": "Numeric",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "minimum!",
+        "type_info": "Numeric",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "maximum!",
+        "type_info": "Numeric",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "on_order!",
+        "type_info": "Numeric",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 8,
+        "name": "qty!",
+        "type_info": "Numeric",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 9,
+        "name": "supplier_id?",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "purchase_orders",
+            "name": "supplier_id"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "supplier_name?",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 11,
+        "name": "unit_price?",
+        "type_info": "Numeric",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 12,
+        "name": "currency_id?",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "purchase_orders",
+            "name": "currency_id"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "currency_code?",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 14,
+        "name": "est_cost?",
+        "type_info": "Numeric",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      null,
+      null,
+      null,
+      null,
+      null,
+      false,
+      null,
+      null,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "0a9760877de1c6bcda749558425718c93f14b2c170cb9667daa23481c46f1d8d"
+}

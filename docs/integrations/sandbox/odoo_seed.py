@@ -84,6 +84,27 @@ dl.button_validate()
 inv = so._create_invoices()
 inv.action_post()
 
+# L17 dispatch (WF-08): 56 on hand, a confirmed SO for 80 (one-step delivery), 24 inbound Thursday.
+# All Documents: plain salesman sees only own or unassigned orders (facts: sale ir_rules), and L17 run 1 read [].
+dispatch_bot = bot('verzo-dispatch-bot', ['base.group_user', 'stock.group_stock_user',
+                                          'sales_team.group_sale_salesman_all_leads'])
+dispatch_key = K.with_user(dispatch_bot)._generate(None, 'verzo-l17', exp)
+p5 = prod('Verzo Dispatch Maize 10kg', v)
+env['stock.quant'].with_context(inventory_mode=True).create(
+    {'product_id': p5.id, 'location_id': stock.id, 'inventory_quantity': 56}).action_apply_inventory()
+thursday = datetime.datetime.now() + datetime.timedelta(days=(3 - datetime.date.today().weekday()) % 7 or 7)
+inbound = PO.create({'partner_id': v.id, 'date_planned': thursday, 'order_line': [
+    (0, 0, {'product_id': p5.id, 'product_qty': 24, 'price_unit': 10, 'date_planned': thursday})]})
+inbound.button_confirm()
+if inbound.state == 'to approve':
+    inbound.button_approve()
+dso = env['sale.order'].create({'partner_id': cust.id, 'picking_policy': 'direct', 'order_line': [
+    (0, 0, {'product_id': p5.id, 'product_uom_qty': 80, 'price_unit': 20})]})
+dso.action_confirm()
+dpick = dso.picking_ids.filtered(lambda x: x.state not in ('done', 'cancel'))
+dpick.do_unreserve()
+commit_gap()
+
 OP = env['stock.warehouse.orderpoint']
 def op(p):
     return OP.create({'product_id': p.id, 'warehouse_id': wh.id, 'location_id': stock.id,
@@ -97,4 +118,6 @@ print('SEEDJSON:' + json.dumps({
     'po': po.id, 'po_state': po.state, 'picking_states': pick.mapped('state') + po.picking_ids.mapped('state'),
     'bill': bill.id, 'bill_state': bill.state, 'so': so.id, 'delivery_state': dl.state,
     'ops': [oa.id, ob.id], 'op_no_vendor': oc.id, 'stock_loc': stock.id,
-    'products': [p1.id, p2.id, p3.id, p4.id]}))
+    'products': [p1.id, p2.id, p3.id, p4.id],
+    'dispatch_key': dispatch_key, 'dispatch_so': dso.name, 'dispatch_picking': dpick.ids,
+    'dispatch_product': p5.id, 'warehouse': wh.id}))

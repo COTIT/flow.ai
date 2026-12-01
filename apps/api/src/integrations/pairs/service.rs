@@ -89,16 +89,17 @@ async fn side(
 /// Workflows a single-system (Zoho Inventory) pair may run.
 const ZOHO_WORKFLOWS: &[&str] = &["wf02_match", "wf05_report"];
 
-/// Whether `source` names a Zoho Inventory connection of the workspace.
-async fn single_system(state: &AppState, ws: Uuid, source: Option<&str>) -> bool {
-    let Some(id) = source.and_then(|s| Uuid::parse_str(s.trim()).ok()) else {
-        return false;
-    };
+/// Workflows an Office-only pair may run (target = source, contracts §15.9).
+const OFFICE_ALONE: &[&str] = &["wf06_replenish"];
+
+/// Provider of the workspace connection `source` names, if any.
+async fn source_provider(state: &AppState, ws: Uuid, source: Option<&str>) -> Option<String> {
+    let id = source.and_then(|s| Uuid::parse_str(s.trim()).ok())?;
     connections::repo::find(&state.db, ws, id, false)
         .await
         .ok()
         .flatten()
-        .is_some_and(|c| c.provider == "zoho_inventory")
+        .map(|c| c.provider)
 }
 
 /// New draft pair.
@@ -110,19 +111,28 @@ pub async fn create(
 ) -> Result<Uuid, AppError> {
     let mut r = Rules::default();
     // A Zoho Inventory source makes a single-system pair: its target is its source (§12.8).
-    let single = single_system(state, ws, input.source.as_deref()).await;
-    // Sayla Office takes either WF-01 side (contracts §15.5); other workflows stay Odoo → NetSuite.
-    let wf01 = input.workflow_key == "wf01_purchase";
+    let provider = source_provider(state, ws, input.source.as_deref()).await;
+    let single = provider.as_deref() == Some("zoho_inventory");
+    // An Office source of an Office-only workflow is its own target too (§15.9).
+    let alone = provider.as_deref() == Some("office")
+        && OFFICE_ALONE.contains(&input.workflow_key.as_str());
+    // A dispatch pair works inside one ERP, Odoo or NetSuite (contracts §14, §12.8): target = source.
+    let dispatch = !single && input.workflow_key == "wf08_dispatch";
+    // Sayla Office takes either WF-01 or WF-04 side (contracts §15.5, §15.8); other workflows stay
+    // Odoo → NetSuite.
+    let office = ["wf01_purchase", "wf04_stock"].contains(&input.workflow_key.as_str());
     let (sources, targets): (&[&str], &[&str]) = if single {
         (&["zoho_inventory"], &[])
-    } else if wf01 {
+    } else if alone {
+        (&["office"], &["office"])
+    } else if dispatch {
+        (&["odoo", "netsuite"], &[])
+    } else if office {
+        // Zoho Inventory may be the WF-01 (§12.11) or WF-04 (§12.10) target too.
         (
             &["odoo", "office"],
             &["netsuite", "office", "zoho_inventory"],
         )
-    } else if input.workflow_key == "wf04_stock" {
-        // Zoho Inventory stock is compared like NetSuite's (contracts §12.10).
-        (&["odoo"], &["netsuite", "zoho_inventory"])
     } else {
         (&["odoo"], &["netsuite"])
     };
@@ -150,6 +160,25 @@ pub async fn create(
             ZOHO_WORKFLOWS.contains(&input.workflow_key.as_str()),
             "Zoho Inventory supports PO matching and reports only.",
         );
+        source
+    } else if alone {
+        let other = input
+            .target
+            .as_deref()
+            .is_some_and(|t| Some(t.trim()) != input.source.as_deref().map(str::trim));
+        r.check(
+            "target_connection_id",
+            !other,
+            "A Sayla Office replenishment pair has no other target connection.",
+        );
+        source
+    } else if dispatch {
+        if input.target.is_some() {
+            r.add(
+                "target_connection_id",
+                "A dispatch pair has no target connection.",
+            );
+        }
         source
     } else {
         side(
@@ -182,7 +211,7 @@ pub async fn create(
         );
     }
     let config = check_config(&config, &mut r);
-    if !single && source.is_some() && source == target {
+    if !single && !alone && !dispatch && source.is_some() && source == target {
         r.add(
             "target_connection_id",
             "The target connection must differ from the source.",
@@ -259,7 +288,7 @@ pub async fn activate(state: &AppState, ws: Uuid, id: &str) -> Result<PairRow, A
             });
         }
     }
-    // Report (WF-05), matching (WF-02) and stock (WF-04) pairs only read: WF-01's Odoo approval controls don't apply.
+    // Report (WF-05), matching (WF-02), stock (WF-04) and WF-07 pairs: WF-01's Odoo approval controls don't apply.
     if pair.workflow_key == "wf01_purchase" {
         crate::workflows::wf01_purchase::activation::check(
             &connections::service::ctx(state),

@@ -92,6 +92,27 @@ const list = <T>(rows: T[]) => ({
   },
 })
 
+const conn = (id: string, provider: string, label: string) => ({
+  id,
+  provider,
+  label,
+  status: "active",
+  status_reason: null,
+  config: {},
+  secrets: {},
+  credential_expires_at: null,
+  last_probe: null,
+  last_probe_at: null,
+  created_at: "2026-11-21T08:00:00Z",
+  updated_at: "2026-11-21T08:00:00Z",
+})
+const connections = [
+  conn("c1", "odoo", "Odoo"),
+  conn("c2", "netsuite", "NetSuite"),
+  conn("c3", "office", "Sayla Office"),
+  conn("c4", "zoho_inventory", "Zoho"),
+]
+
 function stockApi(
   api: FakeApi,
   opts: {
@@ -105,22 +126,17 @@ function stockApi(
   // the API writes the case summary with the target's name (repo::close)
   if (opts.target === "zoho_inventory")
     c.evidence.summary = "On hand: Odoo 12, Zoho 9."
+  const pairs = opts.pairs ?? [
+    opts.target === "zoho_inventory"
+      ? { ...pair, target_connection_id: "c4" }
+      : pair,
+  ]
   let scopes = [scope]
   const shown = opts.lines ?? lines
   return api
-    .on("GET", "/workspace/:ws/integrations/pairs", () =>
-      list(opts.pairs ?? [pair])
-    )
+    .on("GET", "/workspace/:ws/integrations/pairs", () => list(pairs))
     .on("GET", "/workspace/:ws/integrations/connections", () =>
-      list([
-        { id: "c1", provider: "odoo", label: "Odoo", status: "active" },
-        {
-          id: "c2",
-          provider: opts.target ?? "netsuite",
-          label: "Target",
-          status: "active",
-        },
-      ])
+      list(connections)
     )
     .on("GET", "/workspace/:ws/integrations/pairs/:pair/stock-scopes", () => ({
       data: scopes,
@@ -226,20 +242,49 @@ test("a Zoho Inventory pair names Zoho and shows an unknown quantity in words", 
   })
   await page.goto("/integrations/stock")
   await expect(
-    page.getByText("Not yet checked on a live Zoho Inventory system.")
+    page.getByText(
+      /Verified against the documented Odoo and Zoho Inventory contracts/
+    )
   ).toBeVisible()
-  await expect(page.getByLabel("Zoho location id")).toHaveValue("3")
+  await expect(
+    page.getByText(/Zoho stock numbers are not checked live/)
+  ).toBeVisible()
+  await expect(page.getByLabel("Zoho Inventory location id")).toHaveValue("3")
   const rows = page.getByTestId("stock-line")
   await expect(rows).toHaveCount(2)
-  await expect(rows.first().getByText("Zoho on hand")).toBeVisible()
+  await expect(rows.first().getByText("Zoho Inventory on hand")).toBeVisible()
   await expect(
     rows.first().getByText("Quantity unknown", { exact: true })
   ).toBeVisible()
   await expect(
-    rows.first().getByText(/Zoho gave no on-hand number/)
+    rows.first().getByText(/Zoho Inventory gave no on-hand number/)
   ).toBeVisible()
   // the main menu links the cross-system reports by name; the stock screen itself names Zoho
   await expect(page.locator("main").getByText("NetSuite")).toHaveCount(0)
+  await expectFits(page)
+  await expectNoRawValues(page)
+})
+
+test("labels name the pair's systems: Sayla Office next to NetSuite", async ({
+  page,
+  api,
+}) => {
+  stockApi(api, { pairs: [{ ...pair, source_connection_id: "c3" }] })
+  await page.goto("/integrations/stock")
+  await expect(
+    page.getByText(
+      /Verified against the documented Sayla Office and NetSuite contracts/
+    )
+  ).toBeVisible()
+  const row = page.getByTestId("stock-scope-row").first()
+  await expect(
+    row.getByLabel("Sayla Office location ids (comma separated)")
+  ).toBeVisible()
+  await expect(row.getByLabel("NetSuite location id")).toBeVisible()
+  const line = page.getByTestId("stock-line").first()
+  await expect(line.getByText("Sayla Office on hand")).toBeVisible()
+  await expect(line.getByText("NetSuite on hand")).toBeVisible()
+  await expect(page.getByText(/Odoo on hand|Odoo location/)).toHaveCount(0)
   await expectFits(page)
   await expectNoRawValues(page)
 })

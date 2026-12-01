@@ -1,0 +1,45 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT trim_scale(coalesce(sum(ship_now_qty), 0))::text AS \"now!\",\n                  trim_scale(coalesce(sum(backorder_qty), 0))::text AS \"later!\",\n                  to_char(max(expected_at) AT TIME ZONE 'UTC', 'YYYY-MM-DD') AS expected,\n                  CASE WHEN count(DISTINCT uom_label) = 1 THEN min(uom_label) ELSE 'units' END AS \"uom!\"\n           FROM dispatch_plan_lines WHERE workspace_id = $1 AND plan_id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "now!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "later!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "expected",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "uom!",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "bb4aa5c6abed5470a2bdc94144d4d9700609a0e9524ae484a20cd4f6996ac152"
+}

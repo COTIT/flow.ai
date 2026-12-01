@@ -21,7 +21,7 @@ use crate::{
     integrations::{
         capability::{ErrorClass, ProviderError},
         connections,
-        providers::{Mode, SinkClient, SourceClient, netsuite, odoo, zoho},
+        providers::{Mode, SinkClient, SourceClient, netsuite, odoo, office, zoho},
         snapshot::{self, End},
     },
     jobs::{
@@ -56,15 +56,23 @@ pub fn check_job(ws: Uuid, pair: Uuid, netsuite_connection: Uuid) -> NewJob {
     }
 }
 
-/// The compared side: NetSuite, or Zoho Inventory with its daily call budget.
+/// Source side of a stock check: Odoo or Sayla Office (contracts §15.8).
+pub enum Source {
+    Odoo(odoo::Client),
+    Office(office::Client),
+}
+
+/// Target side of a stock check: NetSuite, Sayla Office, or Zoho Inventory with its daily call
+/// budget (contracts §12.10).
 pub enum Target {
     NetSuite(netsuite::Client),
+    Office(office::Client),
     Zoho(zoho::Client, i64),
 }
 
 /// Both live clients of a pair, or why not.
 pub struct Clients {
-    pub odoo: Result<odoo::Client, ProviderError>,
+    pub source: Result<Source, ProviderError>,
     pub target: Result<Target, ProviderError>,
 }
 
@@ -73,9 +81,10 @@ async fn clients(ctx: &Ctx, ws: Uuid, pair: &repo::Pair) -> Result<Clients, AppE
     let src = connections::load(&ctx.db, ws, pair.source_connection_id).await?;
     let dst = connections::load(&ctx.db, ws, pair.target_connection_id).await?;
     Ok(Clients {
-        odoo: match SourceClient::for_connection(&cc, &src) {
-            Ok(SourceClient::Odoo(c)) => Ok(c),
-            Ok(_) => Err(read::not_live("Odoo")),
+        source: match SourceClient::for_connection(&cc, &src) {
+            Ok(SourceClient::Odoo(c)) => Ok(Source::Odoo(c)),
+            Ok(SourceClient::Office(c)) => Ok(Source::Office(c)),
+            Ok(SourceClient::Fake(_)) => Err(read::not_live("Odoo")),
             Err(e) => Err(e),
         },
         target: if dst.provider == "zoho_inventory" {
@@ -91,7 +100,8 @@ async fn clients(ctx: &Ctx, ws: Uuid, pair: &repo::Pair) -> Result<Clients, AppE
         } else {
             match SinkClient::for_connection(&cc, &dst) {
                 Ok(SinkClient::NetSuite(c)) => Ok(Target::NetSuite(c)),
-                Ok(_) => Err(read::not_live("NetSuite")),
+                Ok(SinkClient::Office(s)) => Ok(Target::Office(s.client)),
+                Ok(SinkClient::Fake(_) | SinkClient::Zoho(_)) => Err(read::not_live("NetSuite")),
                 Err(e) => Err(e),
             }
         },
@@ -183,8 +193,9 @@ pub async fn execute(
     let setup = repo::setup(db, ws, pair.id).await?;
     let odoo_run = snapshot::start_run(db, ws, pair.source_connection_id, WORKFLOW_KEY).await?;
     repo::set_runs(db, ws, check, odoo_run, None).await?;
-    let res = match &c.odoo {
-        Ok(oc) => read::odoo_stock(db, ws, odoo_run, oc, &setup, lim).await,
+    let res = match &c.source {
+        Ok(Source::Odoo(oc)) => read::odoo_stock(db, ws, odoo_run, oc, &setup, lim).await,
+        Ok(Source::Office(oc)) => read::office_source(db, ws, odoo_run, oc, &setup).await,
         Err(e) => Err(ReadError::Provider(e.clone())),
     };
     let fail = match res {
@@ -199,6 +210,7 @@ pub async fn execute(
             repo::set_runs(db, ws, check, odoo_run, Some(ns_run)).await?;
             let res = match &c.target {
                 Ok(Target::NetSuite(nc)) => read::netsuite_stock(db, ws, ns_run, nc, &setup).await,
+                Ok(Target::Office(oc)) => read::office_target(db, ws, ns_run, oc, &setup).await,
                 Ok(Target::Zoho(zc, budget)) => {
                     let calls = read::zoho_calls(&setup) as i64;
                     let conn = pair.target_connection_id;
@@ -227,7 +239,7 @@ pub async fn execute(
                 Ok(_) => {
                     repo::fill_lines(db, ws, check, pair.id, odoo_run, ns_run).await?;
                     // explanations are best effort: a failed move read leaves the quants as evidence
-                    if let Ok(oc) = &c.odoo {
+                    if let Ok(Source::Odoo(oc)) = &c.source {
                         for (product, locs) in
                             repo::discrepancies(db, ws, check, MOVE_READS).await?
                         {

@@ -40,18 +40,6 @@ export const STOCK_RESULTS: StockResult[] = [
   "equal",
 ]
 
-/** Compared system: NetSuite, or Zoho Inventory (`zoho.<key>` texts, contracts §12.10). */
-export type StockTarget = "netsuite" | "zoho_inventory"
-
-/** `t` that reads `zoho.<key>` first when the pair compares with Zoho Inventory. */
-function forTarget(t: Translate, target: StockTarget): Translate {
-  if (target !== "zoho_inventory") return t
-  const z: Translate = (key, values) =>
-    t.has?.(`zoho.${key}`) ? t(`zoho.${key}`, values) : t(key, values)
-  z.has = t.has
-  return z
-}
-
 /** A code as text from `stock.<group>.<code>`; unknown codes read as `unknown`. */
 function word(t: Translate, group: string, code: string) {
   const key = `${group}.${code}`
@@ -102,7 +90,7 @@ const toRow = (s: StockScopeView, key: number): Row => ({
   label: s.label,
 })
 
-/** Location pairs: which Odoo locations together are compared with which NetSuite location. */
+/** Location pairs: which source locations together are compared with which target location. */
 export function StockScopeForm({
   t,
   scopes,
@@ -254,7 +242,7 @@ export function StockScopeForm({
   )
 }
 
-/** One item × location line: Odoo and NetSuite on hand side by side, the result and why. */
+/** One item × location line: source and target on hand side by side, the result and why. */
 function StockLine({
   t,
   line,
@@ -358,10 +346,10 @@ export function StockCheckTable({
  */
 export function StockScreen({
   s,
-  t: base,
+  t: raw,
   locale,
   canManage,
-  target = "netsuite",
+  providers = { source: "odoo", target: "netsuite" },
 }: {
   s: {
     result: StockResult | null
@@ -385,9 +373,21 @@ export function StockScreen({
   t: Translate
   locale: string
   canManage: boolean
-  target?: StockTarget
+  /** Provider keys of the pair's source and target; labels name these systems. */
+  providers?: { source: string; target: string }
 }) {
-  const t = forTarget(base, target)
+  const name = (p: string) =>
+    raw.has && !raw.has(`provider.${p}`) ? p : raw(`provider.${p}`)
+  const names = {
+    source: name(providers.source),
+    target: name(providers.target),
+  }
+  // every label may name the systems: `{source}` / `{target}` are always filled
+  const t: Translate = Object.assign(
+    (key: string, values?: Record<string, string | number>) =>
+      raw(key, { ...names, ...values }),
+    { has: raw.has && ((key: string) => raw.has?.(key) ?? false) }
+  )
   const when = (iso: string) =>
     new Intl.DateTimeFormat(locale, {
       dateStyle: "medium",
@@ -412,7 +412,11 @@ export function StockScreen({
   return (
     <div className="flex min-w-0 flex-col gap-6">
       <Notice variant="info" title={t("verifiedNote")}>
-        {t("netsuiteNote")}
+        {providers.target === "netsuite"
+          ? t("netsuiteNote")
+          : providers.target === "zoho_inventory"
+            ? t("zohoNote")
+            : null}
       </Notice>
       {s.done ? <Notice variant="success" title={t(`done.${s.done}`)} /> : null}
       {s.error ? (

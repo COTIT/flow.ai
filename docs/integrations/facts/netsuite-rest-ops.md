@@ -552,3 +552,23 @@ Item record limits on REST ([NS/article_161522936052](https://docs.oracle.com/en
 20. **R2-N10:** whether REST web services offer any push or outbound events (no page found, absence only). Also `systemnote` column names.
 21. **R2-N11:** the per-record, per-operation permission and level map for REST and SuiteQL (`NetSuitePermissionsUsage.xls` not read).
 22. **Version:** RAB 2026.1 was read. The 2026.2 URL redirects to "page not found".
+
+---
+
+# R4-N1. Order dispatch (WF-08 `wf08_dispatch`): what the packs state — **PARTIAL**; writes UNVERIFIED (gate L18)
+
+Retrieved 2026-11-30. A docs lookup for commitment, backorder and fulfillment-status pages found **no readable page** (the REST API Browser served only its JavaScript shell; no Help Center topic URL was reached). Only the facts already in R2-N5 and R2-N7 are used.
+
+**Stated (reused):**
+- SO line fields (RAB `salesOrder-itemElement`): `quantity`, `quantityCommitted`, `quantityFulfilled`, `quantityBilled`, `quantityBackOrdered`, `quantityAvailable`, `quantityOnHand`, `quantityPicked`, `quantityPacked`, `isClosed` (R2-N7).
+- Definitions: Quantity Committed "promised to customers on approved sales orders that are not yet fulfilled"; Quantity Back Ordered "committed to sales for which there is no stock to fill the order"; commitment is automatic or manual per the "Perform Item Commitment after Transaction Entry" preference (R2-N5).
+- Fulfillment = `POST /salesOrder/{id}/!transform/itemFulfillment` → 204; sample line `{"orderLine":1,"location":6,"itemreceive":true}`; `inventoryLocation` required in the cross-subsidiary case (R2-N7).
+- **Danger:** "If Advanced Shipping is not enabled, the fulfillment and invoicing processes are combined. When an item fulfillment is created, a related invoice is created at the same time." (R2-N7). A WF-08 fulfillment may therefore create an invoice.
+
+**UNVERIFIED (NetSuite, R4) → live gate L18 `live_l18_netsuite_dispatch_fulfillment`:**
+1. A line-level commit field (name, values) and whether REST may change it ("reserve" in NetSuite terms).
+2. That a partial fulfillment leaves the rest of the line open and counted in `quantityBackOrdered` (no separate backorder record).
+3. `itemFulfillment.shipStatus` letters (`A`, `B`, `C`) and whether a fulfillment can be created as "Picked" (the NetSuite pick list) through the transform body.
+4. How to read whether Advanced Shipping is enabled (so WF-08 can refuse when a fulfillment would also invoice).
+5. Line `quantity` on the fulfillment transform body (partial quantity) and the read-back by `externalId`.
+6. Role permission and level for the transform (extends L13).

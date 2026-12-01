@@ -1,0 +1,221 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT s.step_no, s.step_key, s.capability_key, s.status, s.output, s.due_at,\n                  s.approval_request_id, s.updated_at, e.id AS \"execution_id?\",\n                  e.status AS \"execution_status?\", e.phase AS \"execution_phase?\",\n                  e.reason AS execution_reason, e.resolution AS execution_resolution,\n                  e.error_class AS execution_error_class, e.error_detail AS execution_error_detail,\n                  e.target_ref AS execution_target_ref, e.updated_at AS \"execution_updated_at?\"\n           FROM workflow_run_steps s\n           LEFT JOIN workflow_executions e ON e.workspace_id = s.workspace_id AND e.id = s.execution_id\n           WHERE s.workspace_id = $1 AND s.run_id = $2 ORDER BY s.step_no",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "step_no",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "workflow_run_steps",
+            "name": "step_no"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "step_key",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workflow_run_steps",
+            "name": "step_key"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "capability_key",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workflow_run_steps",
+            "name": "capability_key"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workflow_run_steps",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "output",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "workflow_run_steps",
+            "name": "output"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "due_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "workflow_run_steps",
+            "name": "due_at"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "approval_request_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "workflow_run_steps",
+            "name": "approval_request_id"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "workflow_run_steps",
+            "name": "updated_at"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "execution_id?",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "workflow_executions",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "execution_status?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workflow_executions",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "execution_phase?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workflow_executions",
+            "name": "phase"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "execution_reason",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workflow_executions",
+            "name": "reason"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "execution_resolution",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workflow_executions",
+            "name": "resolution"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "execution_error_class",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workflow_executions",
+            "name": "error_class"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "execution_error_detail",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workflow_executions",
+            "name": "error_detail"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "execution_target_ref",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workflow_executions",
+            "name": "target_ref"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "execution_updated_at?",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "workflow_executions",
+            "name": "updated_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      false,
+      true,
+      true,
+      true,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "d62d9f8e781b4a953315c8af9f0c15508ba3df1e08dc783c9f4a19fb884342e1"
+}

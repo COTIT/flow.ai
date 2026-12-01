@@ -11,9 +11,12 @@ use crate::{
     error::AppError,
     integrations::{capability::ProviderError, connections, providers::SinkClient},
     jobs::{kinds::Ctx, repo as jobs, runner::Step},
-    workflows::wf01_purchase::{
-        conn_ctx, reconcile,
-        verify::{Readback, readback},
+    workflows::{
+        wf01_purchase::{
+            conn_ctx, reconcile,
+            verify::{Readback, readback},
+        },
+        wf07_custom,
     },
 };
 
@@ -87,24 +90,42 @@ pub async fn check(
         return Ok(Checked::Busy);
     };
     // The writer already verified it: nothing to call.
-    let status = sqlx::query_scalar!(
-        "SELECT status FROM workflow_executions WHERE workspace_id = $1 AND id = $2",
+    let e = sqlx::query!(
+        "SELECT status, workflow_key FROM workflow_executions WHERE workspace_id = $1 AND id = $2",
         r.workspace_id,
         exec,
     )
     .fetch_one(db)
     .await?;
+    let status = e.status;
     if status == "succeeded" || status == "succeeded_with_variance" {
         let mut tx = db.begin().await?;
         expectations::met(&mut tx, r, None).await?;
         tx.commit().await?;
         return Ok(Checked::Met);
     }
+    // WF-08 writes to Odoo; its own reconcile reads it. The sweep only marks the row late.
+    if e.workflow_key == crate::workflows::wf08_dispatch::WORKFLOW_KEY {
+        expectations::checked(db, r.workspace_id, r.id, spend).await?;
+        let mut tx = db.begin().await?;
+        expectations::late(&mut tx, r, "unknown_outcome").await?;
+        tx.commit().await?;
+        return Ok(Checked::Late);
+    }
     expectations::checked(db, r.workspace_id, r.id, spend).await?;
     if r.workflow_key == crate::workflows::wf06_replenish::WORKFLOW_KEY {
         return wf06_late(db, r, exec).await;
     }
+    let invoice = r.target_kind == "invoice";
     let found = match sink {
+        // WF-07 invoice step: one externalId lookup (`wf07_custom::execute::readback`).
+        Ok(SinkClient::NetSuite(c)) if invoice => {
+            match wf07_custom::execute::readback(c, &r.target_external_id).await {
+                Ok(Some(id)) => Readback::Matched(id),
+                Ok(None) => Readback::Missing,
+                Err(e) => Readback::Failed(e),
+            }
+        }
         Ok(s) => readback(db, r.workspace_id, exec, s).await?,
         Err(e) => Readback::Failed(e),
     };
@@ -113,8 +134,13 @@ pub async fn check(
         Readback::Matched(po) => {
             expectations::met(&mut tx, r, Some(&po)).await?;
             if status == "awaiting_reconciliation" {
-                // WF-01 settles its own run.
-                jobs::enqueue(&mut tx, &reconcile::job(r.workspace_id, exec)).await?;
+                // Each workflow settles its own run.
+                let job = if invoice {
+                    wf07_custom::execute::reconcile_job(r.workspace_id, exec)
+                } else {
+                    reconcile::job(r.workspace_id, exec)
+                };
+                jobs::enqueue(&mut tx, &job).await?;
             }
             Checked::Met
         }

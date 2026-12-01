@@ -32,3 +32,5 @@ UNVERIFIED: the model behind orderpoint `supplier_id`, `product_tmpl_id` on `pro
 | POST `…/workflows/replenishment/{proposal}/acknowledge` | `integration.approve` | `{"reason"}` (1..2000) + `Idempotency-Key`; 200 `{"data":ReplenishProposal}`; 409 `proposal_state_changed` unless blocked by the NetSuite hint |
 
 Every route answers 404 for another workspace's proposal or pair.
+
+Sayla Office pairs (contracts §15.9): one Office connection is both sides; proposals come from Office stock below its minimum, and an approved proposal becomes one Office draft purchase order (`external_ref` = proposal id) in the same transaction as the execution. The approver also needs `purchaseorder.create`.

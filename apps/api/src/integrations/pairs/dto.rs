@@ -85,6 +85,7 @@ pub struct PairResource {
     id: Uuid,
     workflow_key: String,
     source_connection_id: Uuid,
+    /// Equals the source for a single-ERP pair (`wf08_dispatch`).
     target_connection_id: Uuid,
     status: String,
     #[schema(required = true)]
@@ -139,8 +140,8 @@ pub struct PairInput {
 
 /// Shape-checked pair input.
 pub struct Input {
-    /// `wf01_purchase` (default), `wf05_report`, `wf02_match`, `wf04_stock` or `wf06_replenish`;
-    /// used on create only.
+    /// `wf01_purchase` (default), `wf05_report`, `wf02_match`, `wf04_stock`, `wf06_replenish` or
+    /// `wf07_custom` or `wf08_dispatch`; used on create only.
     pub workflow_key: String,
     pub source: Option<String>,
     pub target: Option<String>,
@@ -161,6 +162,8 @@ impl Validate for PairInput {
                         | "wf02_match"
                         | "wf04_stock"
                         | "wf06_replenish"
+                        | "wf07_custom"
+                        | "wf08_dispatch"
                 ),
                 "The selected workflow key is invalid.",
             );

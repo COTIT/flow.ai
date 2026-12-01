@@ -5,7 +5,7 @@ use serde_json::{Value, json};
 use sqlx::PgPool;
 use uuid::Uuid;
 
-use super::{Clients, Target, execute, fake_odoo, repo};
+use super::{Clients, Source, Target, execute, fake_odoo, repo};
 use crate::{
     integrations::providers::zoho::{self, fake},
     workflows::wf05_report::LIMITS,
@@ -50,7 +50,7 @@ async fn t(pool: PgPool, budget: i64) -> T {
         od,
         z,
         c: Clients {
-            odoo: Ok(oc),
+            source: Ok(Source::Odoo(oc)),
             target: Ok(Target::Zoho(fake::client(&base), budget)),
         },
     };

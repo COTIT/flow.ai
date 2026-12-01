@@ -95,8 +95,11 @@ impl Validate for StockScopesRequest {
                 .collect();
             r.check(
                 &f("odoo_location_ids"),
-                (1..=MAX_LOCATIONS).contains(&ids.len()) && ids.iter().all(|x| digits(x)),
-                format!("Give 1 to {MAX_LOCATIONS} Odoo location ids (numbers)."),
+                (1..=MAX_LOCATIONS).contains(&ids.len())
+                    && ids.iter().all(|x| digits(x) || Uuid::parse_str(x).is_ok()),
+                format!(
+                    "Give 1 to {MAX_LOCATIONS} location ids (Odoo numbers or Sayla Office warehouse ids)."
+                ),
             );
             let ns = r.text(&f("netsuite_location_id"), s.netsuite_location_id, 100);
             if !ns.is_empty() {

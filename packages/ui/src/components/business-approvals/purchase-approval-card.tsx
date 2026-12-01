@@ -72,10 +72,14 @@ export function PurchaseApprovalCard({
   const [needComment, setNeedComment] = React.useState(false)
   const commentRef = React.useRef<HTMLTextAreaElement>(null)
   const id = React.useId()
-  // The WF-01 snapshot shape; a replenishment proposal (WF-06) carries its own.
+  // The WF-01 snapshot shape; WF-06 and WF-08 requests carry their own (WF-08 has no money).
   const s =
-    request.workflow_key === "wf06_replenish" ? undefined : request.snapshot
+    request.workflow_key === "wf06_replenish" ||
+    request.workflow_key === "wf08_dispatch"
+      ? undefined
+      : request.snapshot
   const rp = replenishment(request)
+  const dp = dispatch(request)
   const decimals = s?.currency.decimals ?? request.amount.decimals
   const currency = s?.currency.ref ?? request.amount.currency_ref
   const money = (minor: number) =>
@@ -107,9 +111,11 @@ export function PurchaseApprovalCard({
             <IncidentBadge key={i.id} kind={i.kind} status="open" t={t} />
           ))}
         </div>
-        <p className="text-2xl font-semibold tabular-nums">
-          {money(s?.amount_total_minor ?? request.amount.minor)}
-        </p>
+        {request.workflow_key === "wf08_dispatch" ? null : (
+          <p className="text-2xl font-semibold tabular-nums">
+            {money(s?.amount_total_minor ?? request.amount.minor)}
+          </p>
+        )}
         <p className="text-sm text-muted-foreground">
           {[
             request.requester
@@ -181,6 +187,46 @@ export function PurchaseApprovalCard({
               forecast: trimQty(rp.rationale?.forecast ?? "–"),
             })}
           </p>
+        </section>
+      ) : null}
+
+      {dp ? (
+        <section
+          aria-label={t("card.approval")}
+          className="flex flex-col gap-2"
+          data-testid="dispatch-approval"
+        >
+          <p className="text-sm">
+            {t(
+              `card.dispatchOption.${dp.option === "ship_all" ? "ship_all" : "split"}`,
+              {
+                pick: dp.picking_name ?? t("card.noName"),
+              }
+            )}
+          </p>
+          <ul className="flex flex-col gap-2 text-sm">
+            {(dp.lines ?? []).map((l, i) => (
+              <li key={i} className="flex flex-col rounded-md border p-2">
+                <span className="font-medium break-words">
+                  {l.product_label ?? t("card.noName")}
+                </span>
+                <span className="text-muted-foreground tabular-nums">
+                  {t("card.dispatchLine", {
+                    now: trimQty(String(l.ship_now_qty ?? "0")),
+                    later: trimQty(String(l.backorder_qty ?? "0")),
+                    uom: l.uom_label ?? "",
+                  })}
+                  {Number(l.backorder_qty ?? 0) > 0 && l.expected_at
+                    ? ` · ${t("card.dispatchDue", {
+                        date: new Intl.DateTimeFormat(locale, {
+                          dateStyle: "medium",
+                        }).format(new Date(l.expected_at)),
+                      })}`
+                    : ""}
+                </span>
+              </li>
+            ))}
+          </ul>
         </section>
       ) : null}
 
@@ -341,6 +387,26 @@ function replenishment(r: ApprovalRequestView): ReplenishSnapshot | undefined {
     ?.proposal
 }
 
+type DispatchSnapshot = {
+  order_name?: string | null
+  picking_name?: string | null
+  option?: string | null
+  lines?: {
+    product_label?: string | null
+    uom_label?: string | null
+    ship_now_qty?: string | number | null
+    backorder_qty?: string | number | null
+    expected_at?: string | null
+  }[]
+}
+
+/** The WF-08 plan inside a dispatch request's snapshot. */
+function dispatch(r: ApprovalRequestView): DispatchSnapshot | undefined {
+  if (r.workflow_key !== "wf08_dispatch") return undefined
+  return (r.snapshot as unknown as { dispatch?: DispatchSnapshot } | undefined)
+    ?.dispatch
+}
+
 /** "Odoo order P00018", from the snapshot name or the subject's last segment. */
 export function orderName(r: ApprovalRequestView, t: Translate) {
   // list rows carry no snapshot: the product name shows on the opened card only
@@ -349,6 +415,13 @@ export function orderName(r: ApprovalRequestView, t: Translate) {
     return product
       ? t("card.replenishment", { name: product })
       : t("card.replenishmentUnnamed")
+  }
+  // list rows carry no snapshot: the order name shows on the opened card only
+  if (r.workflow_key === "wf08_dispatch") {
+    const order = dispatch(r)?.order_name
+    return order
+      ? t("card.dispatch", { name: order })
+      : t("card.dispatchUnnamed")
   }
   const name = r.snapshot?.source?.name ?? r.subject_ref.split(":").pop()
   return name ? t("card.order", { name }) : t("card.orderUnnamed")

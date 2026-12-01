@@ -13,10 +13,7 @@ import type {
   PairView,
 } from "@verzo/ui/components/business-approvals/types"
 import type { ReviewCaseView } from "@verzo/ui/components/integrations/matching-types"
-import {
-  StockScreen,
-  type StockTarget,
-} from "@verzo/ui/components/integrations/stock"
+import { StockScreen } from "@verzo/ui/components/integrations/stock"
 import type {
   StockCheckView,
   StockResult,
@@ -28,7 +25,7 @@ import { Skeleton } from "@verzo/ui/components/skeleton"
 import { PageHead } from "@/components/list"
 import { useCan } from "@/lib/can"
 
-/** Cross-system stock: Odoo vs NetSuite or Zoho Inventory on hand per item and location pair (WF-04). */
+/** Cross-system stock: source vs target on hand per item and location pair (WF-04). */
 export default function StockChecksPage() {
   // `?pair=` picks the pair; the search params need a Suspense boundary on a static route
   return (
@@ -43,6 +40,7 @@ function StockChecks() {
   const locale = useLocale()
   const manage = useCan("integration.manage")
   const pairs = useIntegrationList<PairView>("pairs")
+  const connections = useIntegrationList<ConnectionView>("connections")
   const options = (pairs.data?.data ?? []).filter(
     (p) => p.workflow_key === "wf04_stock"
   )
@@ -50,10 +48,14 @@ function StockChecks() {
   const [chosen, setChosen] = React.useState<string | null>(null)
   const pair =
     chosen ?? options.find((p) => p.id === wanted)?.id ?? options[0]?.id ?? null
-  const connections = useIntegrationList<ConnectionView>("connections")
-  const targetId = options.find((p) => p.id === pair)?.target_connection_id
-  const target = connections.data?.data.find((c) => c.id === targetId)
-    ?.provider as StockTarget | undefined
+  const picked = options.find((p) => p.id === pair)
+  const provider = (id?: string) =>
+    connections.data?.data.find((c) => c.id === id)?.provider
+  // labels fall back to Odoo → NetSuite until the connections load
+  const providers = {
+    source: provider(picked?.source_connection_id) ?? "odoo",
+    target: provider(picked?.target_connection_id) ?? "netsuite",
+  }
   const s = useStockScreen<
     StockScopeView,
     StockCheckView,
@@ -62,10 +64,7 @@ function StockChecks() {
   >(pair)
   return (
     <>
-      <PageHead
-        title={t("title")}
-        description={t(target === "zoho_inventory" ? "zoho.intro" : "intro")}
-      />
+      <PageHead title={t("title")} description={t("intro")} />
       {pairs.isPending ? (
         <Skeleton className="h-32" />
       ) : pairs.isError ? (
@@ -116,7 +115,7 @@ function StockChecks() {
             t={t}
             locale={locale}
             canManage={manage}
-            target={target}
+            providers={providers}
           />
         </div>
       )}

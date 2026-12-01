@@ -1323,9 +1323,10 @@ async fn wf04_pair_takes_zoho_target_only_for_stock(pool: PgPool) {
     assert!(b["errors"]["target_connection_id"].is_array(), "{b}");
 }
 
-// N2 (contracts §15.5): Sayla Office takes either WF-01 side; never both, never other workflows.
+// N2/N3 (contracts §15.5, §15.8): Sayla Office takes either WF-01 or WF-04 side; never both,
+// never other workflows.
 #[sqlx::test]
-async fn wf01_pairs_take_sayla_office_on_either_side(pool: PgPool) {
+async fn wf01_and_wf04_pairs_take_sayla_office_on_either_side(pool: PgPool) {
     let w = world(pool).await;
     let o = w.odoo("O").await;
     let n = w.netsuite("N").await;
@@ -1349,6 +1350,14 @@ async fn wf01_pairs_take_sayla_office_on_either_side(pool: PgPool) {
     let (s, b) = w
         .post(
             "/pairs",
+            json!({"source_connection_id": office, "target_connection_id": n,
+                   "workflow_key": "wf04_stock"}),
+        )
+        .await;
+    assert_eq!(s, StatusCode::CREATED, "wf04 Office → NetSuite: {b}");
+    let (s, b) = w
+        .post(
+            "/pairs",
             json!({"source_connection_id": office, "target_connection_id": office}),
         )
         .await;
@@ -1369,4 +1378,41 @@ async fn wf01_pairs_take_sayla_office_on_either_side(pool: PgPool) {
         b["errors"]["source_connection_id"][0],
         "The selected source connection id is invalid."
     );
+}
+
+// N5 (contracts §15.9): an Office-only WF-06 pair has its source as target; never another one.
+#[sqlx::test]
+async fn wf06_pair_with_sayla_office_alone(pool: PgPool) {
+    let w = world(pool).await;
+    let n = w.netsuite("N").await;
+    let (s, b) = w
+        .post(
+            "/connections",
+            json!({"provider": "office", "label": "Office", "config": {}}),
+        )
+        .await;
+    assert_eq!(s, StatusCode::CREATED, "{b}");
+    let office = b["data"]["connection_id"].as_str().unwrap().to_owned();
+    let (s, b) = w
+        .post(
+            "/pairs",
+            json!({"source_connection_id": office, "target_connection_id": n,
+                   "workflow_key": "wf06_replenish"}),
+        )
+        .await;
+    assert_eq!(s, StatusCode::UNPROCESSABLE_ENTITY, "{b}");
+    assert_eq!(
+        b["errors"]["target_connection_id"][0],
+        "A Sayla Office replenishment pair has no other target connection."
+    );
+    let (s, b) = w
+        .post(
+            "/pairs",
+            json!({"source_connection_id": office, "workflow_key": "wf06_replenish"}),
+        )
+        .await;
+    assert_eq!(s, StatusCode::CREATED, "{b}");
+    let pair = b["data"]["pair_id"].as_str().unwrap().to_owned();
+    let (_, b) = w.get(&format!("/pairs/{pair}")).await;
+    assert_eq!(b["data"]["target_connection_id"], office.as_str());
 }

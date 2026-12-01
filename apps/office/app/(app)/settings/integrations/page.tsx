@@ -742,19 +742,20 @@ function ConnectionDialog({
   )
 }
 
-const WORKFLOWS = [
+const WORKFLOWS: readonly string[] = [
   "wf01_purchase",
   "wf05_report",
   "wf02_match",
   "wf04_stock",
-] as const
+  "wf08_dispatch",
+]
 // A Zoho Inventory workflow reads one system only: no target connection (contracts §12.8).
-const ZOHO_WORKFLOWS = ["wf02_match", "wf05_report"] as const
+const ZOHO_WORKFLOWS: readonly string[] = ["wf02_match", "wf05_report"]
 
 /**
- * Connect an Odoo connection to a NetSuite connection (WF-01 purchases or WF-05 reports), or to a
- * NetSuite or Zoho Inventory connection for stock checks, or pick one Zoho Inventory connection
- * for a single-system workflow.
+ * Connect an Odoo connection to a NetSuite connection (WF-01 purchases or WF-05 reports), pick one
+ * Zoho Inventory connection for a single-system workflow, or one Odoo or NetSuite connection for
+ * order dispatch (no target, contracts §14).
  */
 function PairDialog({
   connections,
@@ -765,20 +766,23 @@ function PairDialog({
 }) {
   const t = useTranslations("businessApprovals")
   const [open, setOpen] = React.useState(false)
+  const [workflow, setWorkflow] = React.useState("wf01_purchase")
+  const [source, setSource] = React.useState("")
   const write = useIntegrationWrite()
   const errors = fieldErrors(write.error)
   const of = (p: string) => connections.filter((c) => c.provider === p)
-  const sources = [...of("odoo"), ...of("zoho_inventory")]
-  const [source, setSource] = React.useState(sources[0]?.id ?? "")
-  const single =
-    connections.find((c) => c.id === source)?.provider === "zoho_inventory"
-  const workflows = single ? ZOHO_WORKFLOWS : WORKFLOWS
-  const [picked, setWorkflow] = React.useState<string>(WORKFLOWS[0])
-  const workflow = (workflows as readonly string[]).includes(picked)
-    ? picked
-    : workflows[0]
+  const dispatch = workflow === "wf08_dispatch"
+  const sources = dispatch
+    ? [...of("odoo"), ...of("netsuite")]
+    : [...of("odoo"), ...of("zoho_inventory")]
+  // The chosen source, or the first allowed one when the list changed under it.
+  const src = sources.find((c) => c.id === source)?.id ?? sources[0]?.id ?? ""
+  const zoho =
+    connections.find((c) => c.id === src)?.provider === "zoho_inventory"
+  const workflows = zoho ? ZOHO_WORKFLOWS : WORKFLOWS
+  const wf = workflows.includes(workflow) ? workflow : workflows[0]
   // WF-01 purchases (contracts §12.11) and stock checks (§12.10) may target Zoho Inventory.
-  const zohoTarget = workflow === "wf01_purchase" || workflow === "wf04_stock"
+  const zohoTarget = wf === "wf01_purchase" || wf === "wf04_stock"
   const targets = zohoTarget
     ? [...of("netsuite"), ...of("zoho_inventory")]
     : of("netsuite")
@@ -808,9 +812,9 @@ function PairDialog({
             write.mutate(
               (ws) =>
                 integrationsPairsCreate(ws, {
-                  workflow_key: String(f.get("workflow")),
-                  source_connection_id: source,
-                  ...(single
+                  workflow_key: wf,
+                  source_connection_id: src,
+                  ...(zoho || dispatch
                     ? {}
                     : { target_connection_id: String(f.get("target")) }),
                 }),
@@ -832,12 +836,12 @@ function PairDialog({
               name="workflow"
               className={selectClass}
               required
-              value={workflow}
+              value={wf}
               onChange={(e) => setWorkflow(e.target.value)}
             >
               {workflows.map((w) => (
                 <option key={w} value={w}>
-                  {single && w === "wf05_report"
+                  {zoho && w === "wf05_report"
                     ? t("settings.zohoReports")
                     : t(`settings.workflows.${w}`)}
                 </option>
@@ -853,15 +857,8 @@ function PairDialog({
               name="source"
               className={selectClass}
               required
-              value={source}
-              onChange={(e) => {
-                const id = e.target.value
-                setSource(id)
-                const zoho =
-                  connections.find((c) => c.id === id)?.provider ===
-                  "zoho_inventory"
-                setWorkflow(zoho ? ZOHO_WORKFLOWS[0] : WORKFLOWS[0])
-              }}
+              value={src}
+              onChange={(e) => setSource(e.target.value)}
             >
               {sources.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -870,15 +867,15 @@ function PairDialog({
               ))}
             </select>
           </Field>
-          {single ? (
+          {zoho ? (
             <p className="text-sm text-muted-foreground">
               {t("settings.singleSystem")}
             </p>
-          ) : (
+          ) : dispatch ? null : (
             <Field
               id="pair-target"
               label={t(
-                workflow === "wf04_stock"
+                wf === "wf04_stock"
                   ? "settings.stockTarget"
                   : zohoTarget
                     ? "settings.zohoTarget"

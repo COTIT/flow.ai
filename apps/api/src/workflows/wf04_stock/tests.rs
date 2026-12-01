@@ -6,7 +6,7 @@ use sqlx::PgPool;
 use uuid::Uuid;
 
 use super::{
-    Clients, Target, execute,
+    Clients, Source, Target, execute,
     fake_odoo::{self, Move, Shared},
     repo,
 };
@@ -59,7 +59,7 @@ async fn t(pool: PgPool) -> T {
         od,
         ns,
         c: Clients {
-            odoo: Ok(oc),
+            source: Ok(Source::Odoo(oc)),
             target: Ok(Target::NetSuite(nc)),
         },
     };
@@ -578,4 +578,98 @@ async fn wf04_fan_out_active_pairs_only(pool: PgPool) {
     .await
     .unwrap();
     assert_eq!(super::fan_out(&t.pool).await.unwrap(), 0);
+}
+
+impl T {
+    /// One Office product with 12.5 on hand in one warehouse of this workspace: (product, warehouse).
+    async fn office_stock(&self) -> (Uuid, Uuid) {
+        sqlx::query_as(
+            "WITH c AS (INSERT INTO currencies (workspace_id, name, asset_type)
+                        VALUES ($1, 'Euro', 'EUR') RETURNING id),
+                  p AS (INSERT INTO products (workspace_id, product_number, product_appendix,
+                            product_nr_formatted, name, currency_id)
+                        SELECT $1, 1, '{}', '1', 'Wax', c.id FROM c RETURNING id),
+                  w AS (INSERT INTO warehouses (workspace_id, name, slug)
+                        VALUES ($1, 'Shop', 'shop') RETURNING id),
+                  s AS (INSERT INTO stocks (workspace_id, product_id, warehouse_id, stock_lvl)
+                        SELECT $1, p.id, w.id, 12.5 FROM p, w)
+             SELECT p.id, w.id FROM p, w",
+        )
+        .bind(self.ws)
+        .fetch_one(&self.pool)
+        .await
+        .unwrap()
+    }
+
+    fn office(&self) -> crate::integrations::providers::office::Client {
+        crate::integrations::providers::office::Client::new(self.pool.clone(), self.ws)
+    }
+}
+
+// N3 (contracts §15.8): Sayla Office as the target; its on-hand is summed in SQL.
+#[sqlx::test]
+async fn wf04_odoo_against_sayla_office(pool: PgPool) {
+    let mut t = t(pool).await;
+    let (product, warehouse) = t.office_stock().await;
+    sqlx::query("DELETE FROM stock_location_scopes WHERE workspace_id = $1")
+        .bind(t.ws)
+        .execute(&t.pool)
+        .await
+        .unwrap();
+    sqlx::query("UPDATE integration_mappings SET target_id = $2 WHERE workspace_id = $1 AND entity = 'product'")
+        .bind(t.ws)
+        .bind(product.to_string())
+        .execute(&t.pool)
+        .await
+        .unwrap();
+    t.scope(&["8"], &warehouse.to_string(), true).await;
+    t.c.target = Ok(Target::Office(t.office()));
+    t.quant(1, 9, 8, "12.5");
+    t.run(1).await.unwrap();
+    let l = t.latest().await;
+    assert_eq!(
+        (l.result.as_str(), l.netsuite_qty.as_deref()),
+        ("equal", Some("12.50"))
+    );
+
+    t.quant(1, 9, 8, "10");
+    t.run(1).await.unwrap();
+    let l = t.latest().await;
+    assert_eq!(l.result, "discrepancy");
+    assert_eq!(l.diff.as_deref(), Some("-2.50"));
+}
+
+// N3: Sayla Office as the source; units are the base unit (`base` must be mapped).
+#[sqlx::test]
+async fn wf04_sayla_office_against_netsuite(pool: PgPool) {
+    let mut t = t(pool).await;
+    let (product, warehouse) = t.office_stock().await;
+    sqlx::query("DELETE FROM stock_location_scopes WHERE workspace_id = $1")
+        .bind(t.ws)
+        .execute(&t.pool)
+        .await
+        .unwrap();
+    sqlx::query("UPDATE integration_mappings SET source_id = $2 WHERE workspace_id = $1 AND entity = 'product'")
+        .bind(t.ws)
+        .bind(product.to_string())
+        .execute(&t.pool)
+        .await
+        .unwrap();
+    t.scope(&[&warehouse.to_string()], "3", true).await;
+    t.c.source = Ok(Source::Office(t.office()));
+    t.ns_item(item("20", &[("3", "12.5")]));
+    t.run(1).await.unwrap();
+    assert_eq!(
+        t.latest().await.result,
+        "unit_unmapped",
+        "base unit not mapped yet"
+    );
+
+    t.map("uom", "base", "1").await;
+    t.run(1).await.unwrap();
+    let l = t.latest().await;
+    assert_eq!(
+        (l.result.as_str(), l.odoo_qty.as_deref()),
+        ("equal", Some("12.50"))
+    );
 }

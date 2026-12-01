@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE dispatch_plans d SET options = CASE\n             WHEN cardinality(d.blocked_reasons) > 0 THEN '{}'::text[]\n             WHEN s.short = 0 THEN '{ship_all}'::text[]\n             WHEN s.ready > 0 THEN '{split,wait}'::text[]\n             ELSE '{wait}'::text[] END\n         FROM (SELECT count(*) FILTER (WHERE backorder_qty > 0) AS short,\n                      coalesce(sum(ship_now_qty), 0) AS ready\n               FROM dispatch_plan_lines WHERE workspace_id = $1 AND plan_id = $2) s\n         WHERE d.workspace_id = $1 AND d.id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "ea6babc5a397976819518e2bb199b6f1d95abe476fb44c45345c6489d3aab894"
+}

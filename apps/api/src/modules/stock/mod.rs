@@ -4,6 +4,7 @@
 pub mod dto;
 pub mod fefo;
 pub mod handlers;
+pub mod port;
 pub mod repo;
 pub mod reserve;
 pub mod resource;
