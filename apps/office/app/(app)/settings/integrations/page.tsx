@@ -750,7 +750,11 @@ const WORKFLOWS: readonly string[] = [
   "wf08_dispatch",
 ]
 // A Zoho Inventory workflow reads one system only: no target connection (contracts §12.8).
-const ZOHO_WORKFLOWS: readonly string[] = ["wf02_match", "wf05_report"]
+const ZOHO_WORKFLOWS: readonly string[] = [
+  "wf02_match",
+  "wf05_report",
+  "wf06_replenish",
+]
 
 /**
  * Connect an Odoo connection to a NetSuite connection (WF-01 purchases or WF-05 reports), pick one

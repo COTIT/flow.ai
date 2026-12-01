@@ -350,7 +350,8 @@
         "wf05_report": "Odoo- en NetSuite-rapporten",
         "wf02_match": "Inkoopafstemming",
         "wf04_stock": "Voorraadcontrole (Odoo vs NetSuite)",
-        "wf08_dispatch": "Orders verzenden"
+        "wf08_dispatch": "Orders verzenden",
+        "wf06_replenish": "Aanvullen bij lage voorraad"
       },
       "soTemplate": "Extern id van NetSuite-verkooporder",
       "soTemplateMissing": "Geef aan hoe NetSuite-verkooporders de Odoo-order noemen, met '{source_id}' voor het Odoo-ordernummer. Zonder dit kunnen leveringsrapporten niet draaien.",

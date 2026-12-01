@@ -1701,7 +1701,7 @@ None in ZW1. ZW3/ZW4 reuse `wf02_match_scan`, `wf02_match_po`, `wf05_report_run`
 
 | Item | Frozen value |
 |---|---|
-| Single-system pair | A pair whose source is a `zoho_inventory` connection has **target = source** (same connection id). `POST …/integrations/pairs` takes no `target_connection_id` for it (or the same id); another id → 422 `target_connection_id` "A Zoho Inventory workflow has no target connection." Allowed `workflow_key`: `wf02_match` (ZW3), `wf05_report` (ZW4); others → 422 `workflow_key` "Zoho Inventory supports PO matching and reports only." |
+| Single-system pair | A pair whose source is a `zoho_inventory` connection has **target = source** (same connection id). `POST …/integrations/pairs` takes no `target_connection_id` for it (or the same id); another id → 422 `target_connection_id` "A Zoho Inventory workflow has no target connection." Allowed `workflow_key`: `wf02_match` (ZW3), `wf05_report` (ZW4), `wf06_replenish` (ZW6); others → 422 `workflow_key` "Zoho Inventory supports PO matching, reports and replenishment only." |
 | Why not a nullable target (D-Z1 mechanism change) | `integration_pairs.target_connection_id` is read as non-null by WF-01 (`execute`, `evaluate`, `verify`, `link`), WF-03 (`expectations`, `sweep`) and WF-05 (`repo`) through sqlx macros; NULL would change those types and WF-01 code. Same outcome (one connection, no second system) with only a CHECK widening |
 | Migration `20261130170000_zoho_wf02` | `integration_pairs_distinct` becomes `CHECK (source_connection_id <> target_connection_id OR workflow_key IN ('wf02_match', 'wf05_report'))`. Down restores the old CHECK (fails while single-system pairs exist) |
 | `triad_owner` | `zoho_inventory` (set by the API for a Zoho source; refused on an Odoo source; `odoo`/`netsuite` refused on a Zoho source) |
@@ -1831,6 +1831,18 @@ NetSuite (D9, doc-copied fake only): `order_ref = netsuite:<conn>:salesOrder:<id
 | Find by external id | list scan `GET /purchaseorders` (≤ 100 pages) for `purchaseorder_number == eid`; miss after the whole list = None; a capped scan = `unknown` (absence not proven); >1 hit = `conflict` |
 | Refs | `target_ref` = `zoho_inventory:<connection>:purchaseorder:<purchaseorder_id>`; link `target_type` stays `purchaseOrder` |
 | Gates | Z-L14 (duplicate number, number filter), Z-L19 (required fields/tax defaults on a real org), Z-L20 (create reply 201 body, `purchase_rate` vs `rate` on read), write scope `purchaseorders.CREATE` |
+
+### 12.12 ZW6: WF-06 replenishment with Zoho Inventory (D-Z12)
+
+| Item | Frozen value |
+|---|---|
+| Pair | single-system `wf06_replenish` pair (target = source, §12.8); `integration_pairs_distinct` already allows it (`20261201220000_office_wf06`). No migration |
+| Scan reads | `GET /items?filter_by=Status.Active` (≤ 5 pages) → `product_policy` (`uom_ref` = `unit`, `amount` = `purchase_rate`); per item `GET /items/{item_id}/locations/replenishments` → one `orderpoint` per `replenishment_configurations.locations[].replenishment_configuration` (`ext_id` = `replenishment_configuration_id`, `location_ref` = `location_id`, raw rule); `GET /itemdetails` (batches of 25) → `inventory_location` per rule's item × location (`qty` = exact `location_stock_on_hand`; `""` or no row = no number). Whole read ≤ 100 calls (`partial(page_limit)` beyond, then nothing is superseded); the daily call budget is checked first (spent → transient, as §12.10) |
+| Need (SQL, `numeric`) | rules with `status = active`, `type = manual`, `order_type = purchase_order`, a known `on_hand ≤ reorder_level` and `max_stock_level > on_hand`: qty = `max_stock_level − on_hand`, rounded up to `order_multiple` (0/absent = none), raised to `min_order_quantity`, capped at `max_order_quantity` (0/absent = none). `unit_price` = item `purchase_rate`; `est_cost` = `round(unit_price × qty, 2)` (org `price_precision` not read: Z-L19) |
+| Proposal refs | `orderpoint_ref` `zoho_inventory:<conn>:replenishment:<id>`, `product_ref` `…:item:<id>`, `location_ref` `…:location:<id>`, `supplier_ref` `…:vendor:<preferred_vendor_id>`, `uom_ref` `…:unit:<unit>`, `currency_ref` NULL (Zoho takes the vendor's). No vendor or no purchase rate → `blocked` `missing_supplier` |
+| Execute | WF-06 contract (§11.10) with the ZW7 sink: fresh read of the item (`GET /items/{id}`, its rules, its stock) recomputed in the same SQL; a different qty, rate or vendor → `cancelled` `source_changed`. Then attempt row + expectation (`target_kind` `purchaseorder`, `target_external_id` = correlation id), one `POST /purchaseorders` (number = correlation id, `vendor_id`, `location_id`, one line `item_id`, `quantity`, `purchase_rate`), read back; equal → `succeeded`, `result_rfq_ref` `zoho_inventory:<conn>:purchaseorder:<id>`. Ambiguous/conflict → `awaiting_reconciliation`; 4xx → `failed` `validation_rejected` (Auth/Permission block) |
+| Reconcile | reads only: find by number (§12.11 list scan); found and equal → `succeeded`; else another check, then a human. Never a second POST |
+| Gates | Z-L14, Z-L18 (rule fields and `type` meaning on a real org: `auto` rules are left to Zoho), Z-L19, Z-L20; open POs are not subtracted from the need (Zoho stock has no on-order figure): a received-late PO can be proposed again until it arrives |
 
 ## 15. Sayla Office native provider frozen names (N-CW0, 2026-11-30)
 

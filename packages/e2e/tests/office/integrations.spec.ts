@@ -399,6 +399,7 @@ test("a Zoho matching workflow names one connection and sends no target", async 
   await expect(dialog.getByLabel("Workflow").locator("option")).toHaveText([
     "PO matching",
     "Zoho shipped-not-invoiced report",
+    "Low-stock replenishment",
   ])
   await dialog.getByRole("button", { name: "Save" }).click()
   await expect

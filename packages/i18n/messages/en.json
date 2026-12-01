@@ -350,7 +350,8 @@
         "wf05_report": "Odoo vs NetSuite reports",
         "wf02_match": "PO matching",
         "wf04_stock": "Inventory check (Odoo vs NetSuite)",
-        "wf08_dispatch": "Order dispatch"
+        "wf08_dispatch": "Order dispatch",
+        "wf06_replenish": "Low-stock replenishment"
       },
       "soTemplate": "NetSuite sales order external id",
       "soTemplateMissing": "Set how NetSuite sales orders name the Odoo order, with '{source_id}' for the Odoo order number. Without it, delivery reports cannot run.",

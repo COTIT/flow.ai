@@ -1,0 +1,141 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH rec AS (\n             SELECT * FROM ext_records WHERE workspace_id = $1 AND read_run_id = $2\n           ), r AS (\n             SELECT ext_id, item_ref, location_ref, raw,\n                    nullif(raw->>'reorder_level', '')::numeric AS reorder,\n                    nullif(raw->>'max_stock_level', '')::numeric AS max_level,\n                    nullif(nullif(raw->>'order_multiple', '')::numeric, 0) AS multiple,\n                    coalesce(nullif(raw->>'min_order_quantity', '')::numeric, 0) AS min_q,\n                    nullif(nullif(raw->>'max_order_quantity', '')::numeric, 0) AS max_q\n             FROM rec\n             WHERE kind = 'orderpoint' AND raw->>'status' = 'active' AND raw->>'type' = 'manual'\n               AND raw->>'order_type' = 'purchase_order'\n               AND ($3::text IS NULL OR ext_id = $3)\n           ), q AS (\n             SELECT r.*, s.qty AS on_hand, p.uom_ref, p.amount AS rate,\n                    greatest(CASE WHEN r.multiple IS NULL THEN r.max_level - s.qty\n                                  ELSE ceil((r.max_level - s.qty) / r.multiple) * r.multiple END,\n                             r.min_q) AS raised\n             FROM r\n             JOIN rec s ON s.kind = 'inventory_location' AND s.item_ref = r.item_ref\n                       AND s.location_ref = r.location_ref\n             LEFT JOIN rec p ON p.kind = 'product_policy' AND p.item_ref = r.item_ref\n             WHERE s.qty IS NOT NULL AND s.qty <= r.reorder AND r.max_level > s.qty\n           ), v AS (\n             SELECT q.*, least(q.raised, coalesce(q.max_q, q.raised)) AS order_qty FROM q\n           )\n           SELECT ext_id AS \"config!\", item_ref AS \"item!\", location_ref AS \"location!\",\n                  nullif(raw->>'preferred_vendor_id', '') AS vendor,\n                  order_qty AS \"qty!\", uom_ref AS unit, rate AS unit_price,\n                  round(rate * order_qty, 2) AS est_cost,\n                  reorder::text AS reorder, max_level::text AS max_level,\n                  on_hand::text AS on_hand,\n                  raw->>'item_name' AS item_name, raw->>'location_name' AS location_name,\n                  raw->>'preferred_vendor_name' AS vendor_name\n           FROM v ORDER BY ext_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "config!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ext_records",
+            "name": "ext_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "item!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ext_records",
+            "name": "item_ref"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "location!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ext_records",
+            "name": "location_ref"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "vendor",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "qty!",
+        "type_info": "Numeric",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "unit",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ext_records",
+            "name": "uom_ref"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "unit_price",
+        "type_info": "Numeric",
+        "origin": {
+          "Table": {
+            "table": "ext_records",
+            "name": "amount"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "est_cost",
+        "type_info": "Numeric",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 8,
+        "name": "reorder",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 9,
+        "name": "max_level",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 10,
+        "name": "on_hand",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 11,
+        "name": "item_name",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 12,
+        "name": "location_name",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 13,
+        "name": "vendor_name",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      true,
+      null,
+      null,
+      true,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "9b96f9b67d9c24e3dd41091acc4c2b10d97c6042bb94a0f825fee22e3ce32719"
+}
