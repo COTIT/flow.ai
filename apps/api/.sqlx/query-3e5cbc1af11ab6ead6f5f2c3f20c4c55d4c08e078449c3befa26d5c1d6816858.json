@@ -1,0 +1,72 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH r AS (\n               SELECT DISTINCT ON (ir.entity_id, ir.counterparty_entity_id)\n                      ir.id, ir.group_run_id, ir.entity_id, ir.counterparty_entity_id\n               FROM ic_recon_runs ir\n               JOIN group_runs g ON g.workspace_id = ir.workspace_id AND g.id = ir.group_run_id\n               WHERE ir.workspace_id = $1 AND ir.period_end = $2 AND g.status IN ('succeeded', 'partial')\n               ORDER BY ir.entity_id, ir.counterparty_entity_id, g.created_at DESC, ir.id DESC)\n           SELECT r.group_run_id AS ic_recon_run_id, r.entity_id, r.counterparty_entity_id,\n                  l.currency_ref, sum(l.amount)::text AS \"amount!\"\n           FROM r\n           JOIN ic_recon_lines l ON l.workspace_id = $1 AND l.run_id = r.id\n                AND l.result = 'matched' AND l.side = 'a'\n           GROUP BY r.group_run_id, r.entity_id, r.counterparty_entity_id, l.currency_ref\n           ORDER BY r.entity_id, r.counterparty_entity_id, l.currency_ref",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "ic_recon_run_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "ic_recon_runs",
+            "name": "group_run_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "entity_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "ic_recon_runs",
+            "name": "entity_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "counterparty_entity_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "ic_recon_runs",
+            "name": "counterparty_entity_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "currency_ref",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ic_recon_lines",
+            "name": "currency_ref"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "amount!",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "3e5cbc1af11ab6ead6f5f2c3f20c4c55d4c08e078449c3befa26d5c1d6816858"
+}
