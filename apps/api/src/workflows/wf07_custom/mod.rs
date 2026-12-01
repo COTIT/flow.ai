@@ -16,6 +16,8 @@ mod fake_netsuite;
 mod fake_odoo;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod zoho_tests;
 
 use std::collections::{HashMap, hash_map::Entry};
 
@@ -33,7 +35,8 @@ use crate::{
     integrations::{
         capability::{Cursor, ErrorClass, ProviderError},
         connections, cursors, pairs,
-        providers::{ConnCtx, SinkClient, SourceClient, netsuite, odoo},
+        providers::{ConnCtx, Mode, SinkClient, SourceClient, netsuite, odoo, zoho as zi},
+        snapshot::{self, End},
     },
     jobs::{kinds::Ctx, repo as jobs, runner::Step},
     modules::approvals::requests,
@@ -62,6 +65,8 @@ pub struct Clients {
     pub target: Uuid,
     pub odoo: Result<odoo::Client, ProviderError>,
     pub netsuite: Result<netsuite::Client, ProviderError>,
+    /// Zoho Inventory client of a single-system pair, with its daily call budget.
+    pub zoho: Result<(zi::Client, i64), ProviderError>,
     /// Capability keys a connection's last probe failed.
     pub failed: Vec<String>,
 }
@@ -97,12 +102,21 @@ pub async fn clients(
         Ok(_) => Err(not_live("NetSuite")),
         Err(e) => Err(e),
     };
+    let zoho = if s.provider != "zoho_inventory" || matches!(cc.mode, Mode::Fake(_)) {
+        Err(not_live("Zoho Inventory"))
+    } else {
+        let budget = s.config["daily_call_budget"]
+            .as_i64()
+            .unwrap_or(zi::budget::DEFAULT_DAILY);
+        zi::Client::for_connection(cc, &s).map(|c| (c, budget))
+    };
     Ok(Some(Clients {
         pair_id: pair,
         source: p.source_connection_id,
         target: p.target_connection_id,
         odoo,
         netsuite,
+        zoho,
         failed: repo::failed_capabilities(db, ws, pair).await?,
     }))
 }
@@ -217,8 +231,79 @@ pub async fn poll(db: &PgPool, d: &repo::Published, cl: &Clients) -> Result<usiz
             found.sort_by(|a, b| a.1.key().cmp(&b.1.key()));
             start_runs(db, d, &spec, cl.target, &stream, found).await
         }
+        "zoho_inventory" => poll_zoho(db, d, &spec, cl, &stream).await,
         _ => Ok(0),
     }
+}
+
+/// Zoho trigger poll: at most every `ZOHO_SPACING_MINUTES` per definition and within the daily
+/// budget; `GET /salesorders` (≤ 2 pages) as a counted read run, then the rows changed after
+/// publishing and after the cursor start runs (oldest first).
+async fn poll_zoho(
+    db: &PgPool,
+    d: &repo::Published,
+    spec: &Spec,
+    cl: &Clients,
+    stream: &str,
+) -> Result<usize, AppError> {
+    let (c, budget) = match &cl.zoho {
+        Ok((c, b)) => (c, *b),
+        Err(e) => return Err(AppError::Internal(e.detail.clone())),
+    };
+    let ws = d.workspace_id;
+    let spacing = format!("wf07-zoho-poll:{}", d.definition_id);
+    let since = Utc::now() - Duration::minutes(read::ZOHO_SPACING_MINUTES);
+    if cursors::get(db, ws, cl.source, &spacing)
+        .await?
+        .is_some_and(|l| l.ts > since)
+    {
+        return Ok(0);
+    }
+    let pages = read::ZOHO_POLL_PAGES as i64;
+    if !zi::budget::allows(db, ws, cl.source, pages, budget).await? {
+        return Ok(0);
+    }
+    let run = snapshot::start_run(db, ws, cl.source, WORKFLOW_KEY).await?;
+    let read = c
+        .pages(
+            "/salesorders",
+            "salesorders",
+            &[],
+            zi::PER_PAGE,
+            read::ZOHO_POLL_PAGES,
+        )
+        .await;
+    let p = match read {
+        Ok(p) => p,
+        Err(e) => {
+            snapshot::finish(db, ws, run, 1, 0, End::Failed(e.class)).await?;
+            return Err(AppError::Internal(e.detail));
+        }
+    };
+    let rows = i32::try_from(p.rows.len()).unwrap_or(i32::MAX);
+    let end = p.partial.map_or(End::Succeeded, End::Partial);
+    snapshot::finish(db, ws, run, p.pages, rows, end).await?;
+    let mut tx = db.begin().await?;
+    let now = Cursor {
+        ts: Utc::now(),
+        id: String::new(),
+    };
+    cursors::advance(&mut tx, ws, cl.source, &spacing, &now).await?;
+    tx.commit().await?;
+    let from = cursors::get(db, ws, cl.source, stream)
+        .await?
+        .unwrap_or(Cursor {
+            ts: d.published_at,
+            id: String::new(),
+        });
+    let mut found: Vec<_> = p
+        .rows
+        .iter()
+        .filter_map(|r| read::zoho_order_output(cl.source, r))
+        .filter(|(_, at, _)| at.ts > d.published_at && at.key() > from.key())
+        .collect();
+    found.sort_by(|a, b| a.1.key().cmp(&b.1.key()));
+    start_runs(db, d, spec, cl.source, stream, found).await
 }
 
 async fn start_runs(
@@ -633,7 +718,13 @@ async fn fulfilment(
             Ok(c) => read::ns_fulfilment(db, run.workspace_id, cl.target, c, order).await,
             Err(e) => Ok(Err(e.clone())),
         },
-        _ => Ok(Err(not_live("Odoo or NetSuite"))),
+        "zoho_inventory" => match &cl.zoho {
+            Ok((c, budget)) => {
+                read::zoho_fulfilment(db, run.workspace_id, cl.source, c, *budget, order).await
+            }
+            Err(e) => Ok(Err(e.clone())),
+        },
+        _ => Ok(Err(not_live("Odoo, NetSuite or Zoho Inventory"))),
     }
 }
 

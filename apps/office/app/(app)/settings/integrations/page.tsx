@@ -877,7 +877,12 @@ const WORKFLOWS: readonly string[] = [
   "wf08_dispatch",
 ]
 // A Zoho Inventory workflow reads one system only: no target connection (contracts §12.8).
-const ZOHO_WORKFLOWS: readonly string[] = ["wf02_match", "wf05_report"]
+const ZOHO_WORKFLOWS: readonly string[] = [
+  "wf02_match",
+  "wf05_report",
+  "wf06_replenish",
+  "wf08_dispatch",
+]
 // Sayla Office alone: reports and replenishment on its own records (contracts §15.9, §15.10).
 const OFFICE_WORKFLOWS: readonly string[] = ["wf05_report", "wf06_replenish"]
 
@@ -902,7 +907,7 @@ function PairDialog({
   const of = (p: string) => connections.filter((c) => c.provider === p)
   const dispatch = workflow === "wf08_dispatch"
   const sources = dispatch
-    ? [...of("odoo"), ...of("netsuite")]
+    ? [...of("odoo"), ...of("netsuite"), ...of("zoho_inventory")]
     : [
         ...of("odoo"),
         ...of("erpnext"),

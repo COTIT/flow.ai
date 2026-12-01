@@ -9,7 +9,7 @@ import type { ExecutionSummary } from './executionSummary';
 import type { Rationale } from './rationale';
 
 /**
- * One replenishment proposal for an Odoo reorder rule.
+ * One replenishment proposal for a reorder rule (Odoo, Sayla Office or Zoho Inventory).
  */
 export interface ReplenishProposal {
   /**
@@ -47,6 +47,11 @@ export interface ReplenishProposal {
   rationale: Rationale;
   /** @nullable */
   result_rfq_ref: string | null;
+  /**
+     * Provider of the pair's source connection (`odoo`, `office`, `zoho_inventory`): the system
+     * the reorder rule lives in, for the screen's wording.
+     */
+  source_provider: string;
   status: string;
   /** @nullable */
   supplier_label: string | null;

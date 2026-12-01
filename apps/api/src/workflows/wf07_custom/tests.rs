@@ -87,6 +87,12 @@ async fn t(pool: PgPool) -> T {
         target,
         odoo: Ok(oc),
         netsuite: Ok(nc),
+        zoho: Err(crate::integrations::capability::ProviderError {
+            class: crate::integrations::capability::ErrorClass::Validation,
+            detail: "no Zoho".into(),
+            code: None,
+            http_status: None,
+        }),
         failed: vec![],
     };
     T {

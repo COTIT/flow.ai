@@ -836,11 +836,17 @@
       "unknown": "Overig"
     },
     "reason": {
-      "missing_supplier": "Het product heeft geen leveranciersprijs in Odoo.",
+      "missing_supplier": "Het product heeft geen leverancier of inkoopprijs in {source}.",
       "rfq_linked_to_netsuite_po": "Een Odoo-offerteaanvraag voor dit product is al een NetSuite-inkooporder geworden. Annuleer die eerst in Odoo.",
       "netsuite_on_order_unacknowledged": "NetSuite toont voorraad in bestelling voor dit product.",
       "unmapped": "Het product is niet aan NetSuite gekoppeld.",
       "unknown": "Andere reden"
+    },
+    "source": {
+      "odoo": "Odoo",
+      "office": "Sayla Office",
+      "zoho_inventory": "Zoho Inventory",
+      "unknown": "het bronsysteem"
     },
     "officeMissingSupplier": "Nog geen bevestigde inkooporder in Sayla Office noemt een leverancier voor dit product. Bevestig er een die dat doet, dan stelt Sayla het bij de volgende controle voor.",
     "newPurchase": "Nieuwe inkooporder"
@@ -916,11 +922,12 @@
       "unknown": "Overig"
     },
     "reason": {
-      "order_not_confirmed": "De order is niet bevestigd in Odoo.",
+      "order_not_confirmed": "De order is niet bevestigd in {erp}.",
       "no_open_delivery": "De order heeft geen open levering.",
       "several_deliveries": "De order heeft meer dan één open levering.",
       "multi_step_route": "Het magazijn gebruikt pick- of pakstappen voor de levering.",
       "picked_lines": "Sommige regels zijn al gepickt.",
+      "multi_location": "De open regels van de order komen uit meer dan één locatie.",
       "unknown": "Iets op de order vraagt om een mens."
     },
     "step": {
@@ -1019,6 +1026,7 @@
     "system": {
       "odoo": "Odoo",
       "netsuite": "NetSuite",
+      "zoho_inventory": "Zoho Inventory",
       "flow": "Flow",
       "unknown": "Anders"
     },

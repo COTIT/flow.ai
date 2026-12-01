@@ -23,6 +23,7 @@ const draft = {
   pair_id: "p6",
   status: "draft",
   blocked_reasons: [] as string[],
+  source_provider: "odoo",
   product_label: "Verzo Maize 50kg",
   location_label: "WH/Stock",
   supplier_label: "Verzo Vendor One" as string | null,
@@ -265,6 +266,27 @@ test.describe("changed proposal", () => {
   })
 })
 
+test("a Zoho rule without a vendor names Zoho, not Odoo", async ({
+  page,
+  api,
+}) => {
+  replenishApi(api, [
+    {
+      ...draft,
+      status: "blocked",
+      blocked_reasons: ["missing_supplier"],
+      source_provider: "zoho_inventory",
+    },
+  ])
+  await page.goto("/integrations/replenishment")
+  await expect(
+    page.getByText(
+      "The product has no vendor or purchase price in Zoho Inventory."
+    )
+  ).toBeVisible()
+  await expectFits(page)
+})
+
 test("no proposals shows the calm empty state", async ({ page, api }) => {
   replenishApi(api, [])
   await page.goto("/integrations/replenishment")
@@ -330,7 +352,7 @@ test("a Sayla Office proposal without a supplier says how to fix it in Sayla Off
   // An Odoo pair keeps the Odoo text and no link.
   const other = page.getByRole("listitem").filter({ hasText: "Verzo Oil 5l" })
   await expect(
-    other.getByText("The product has no vendor price in Odoo.")
+    other.getByText("The product has no vendor or purchase price in Odoo.")
   ).toBeVisible()
   await expect(
     other.getByRole("link", { name: "New purchase order" })

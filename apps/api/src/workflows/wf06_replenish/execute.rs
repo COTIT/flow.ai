@@ -124,7 +124,7 @@ pub async fn load(db: impl PgExecutor<'_>, ws: Uuid, id: Uuid) -> Result<Option<
     .await?)
 }
 
-fn detail(text: &str) -> String {
+pub(super) fn detail(text: &str) -> String {
     text.chars().take(1000).collect()
 }
 
@@ -137,6 +137,10 @@ pub async fn run(ctx: &Ctx, job: &Claimed) -> Result<Step, AppError> {
     if super::is_office(&ctx.db, j.ws, e.conn).await? {
         return super::office::execute(&ctx.db, &j).await;
     }
+    if let Some(c) = super::zoho::client(ctx, j.ws, e.conn).await? {
+        let c = c.as_ref().map(|(c, _)| c).map_err(Clone::clone);
+        return super::zoho::execute(&ctx.db, &j, c).await;
+    }
     let c = odoo_client(ctx, j.ws, e.conn).await?;
     execute(&ctx.db, &j, c.as_ref().map_err(Clone::clone)).await
 }
@@ -147,6 +151,10 @@ pub async fn run_reconcile(ctx: &Ctx, job: &Claimed) -> Result<Step, AppError> {
     let Some(e) = load(&ctx.db, j.ws, j.execution_id).await? else {
         return Ok(Step::Done);
     };
+    if let Some(c) = super::zoho::client(ctx, j.ws, e.conn).await? {
+        let c = c.as_ref().map(|(c, _)| c).map_err(Clone::clone);
+        return super::zoho::reconcile(&ctx.db, &j, c).await;
+    }
     let c = odoo_client(ctx, j.ws, e.conn).await?;
     reconcile(&ctx.db, &j, c.as_ref().map_err(Clone::clone)).await
 }
@@ -288,7 +296,7 @@ pub async fn execute(
     after_call(db, j, &e, attempt, reply, c, before).await
 }
 
-fn conn_reason(status: &str) -> Option<&'static str> {
+pub(super) fn conn_reason(status: &str) -> Option<&'static str> {
     match status {
         "active" | "degraded" => None,
         "unauthorized" => Some("connection_unauthorized"),
@@ -298,7 +306,7 @@ fn conn_reason(status: &str) -> Option<&'static str> {
 }
 
 /// D8 (as WF-01): the approver is still an active member holding the request's permission.
-async fn approver_holds(db: &PgPool, ws: Uuid, e: &Loaded) -> Result<bool, AppError> {
+pub(super) async fn approver_holds(db: &PgPool, ws: Uuid, e: &Loaded) -> Result<bool, AppError> {
     let (Some(user), Some(perm)) = (e.decided_by, e.required_permission.as_deref()) else {
         return Ok(false);
     };
@@ -479,7 +487,7 @@ pub(super) async fn block(
 }
 
 /// Pre-write read failure: Auth/Permission block and mark the connection; else back off.
-async fn provider_fail(
+pub(super) async fn provider_fail(
     db: &PgPool,
     j: &Job,
     e: &Loaded,
@@ -547,7 +555,7 @@ async fn provider_fail(
 
 /// Fenced `running → awaiting_reconciliation` + reconcile job; an open attempt is settled
 /// `ambiguous` (§3.4).
-async fn awaiting(
+pub(super) async fn awaiting(
     db: &PgPool,
     j: &Job,
     e: &Loaded,
@@ -585,7 +593,7 @@ async fn awaiting(
 }
 
 /// Attempt outcome + `api_result` event.
-async fn settle(
+pub(super) async fn settle(
     tx: &mut sqlx::PgConnection,
     j: &Job,
     e: &Loaded,
@@ -605,7 +613,13 @@ async fn settle(
 }
 
 /// Stale worker (P-2): fenced writes failed, so only append the evidence.
-async fn stale(db: &PgPool, j: &Job, e: &Loaded, n: i16, ev: Value) -> Result<(), AppError> {
+pub(super) async fn stale(
+    db: &PgPool,
+    j: &Job,
+    e: &Loaded,
+    n: i16,
+    ev: Value,
+) -> Result<(), AppError> {
     let at = EventRef {
         attempt_no: Some(n),
         ..e.at()
@@ -613,7 +627,7 @@ async fn stale(db: &PgPool, j: &Job, e: &Loaded, n: i16, ev: Value) -> Result<()
     events::record(db, j.ws, at, "stale_worker_result", ev, Actor::System).await
 }
 
-fn evidence(err: &ProviderError) -> Value {
+pub(super) fn evidence(err: &ProviderError) -> Value {
     json!({"http_status": err.http_status, "error_code": err.code})
 }
 
@@ -689,20 +703,34 @@ async fn after_call(
             ErrorClass::Validation,
         ),
     };
+    refused(db, j, e, n, &err, (to, reason, class), &text).await
+}
+
+/// The target refused the write (nothing committed): fenced `to(reason)`, attempt `rejected`,
+/// proposal `failed` when `to` is Failed, the expectation failed when the class is permanent.
+pub(super) async fn refused(
+    db: &PgPool,
+    j: &Job,
+    e: &Loaded,
+    n: i16,
+    err: &ProviderError,
+    (to, reason, class): (Status, &str, ErrorClass),
+    text: &str,
+) -> Result<Step, AppError> {
     let mut tx = db.begin().await?;
     let patch = Patch {
         reason: Some(reason.into()),
         error_class: Some(category::code(class).into()),
-        error_detail: Some(detail(&text)),
+        error_detail: Some(detail(text)),
         ..Patch::default()
     };
     if !executions::transition(&mut *tx, j.ws, e.id, j.token, &[Status::Running], to, patch).await?
     {
         drop(tx);
-        stale(db, j, e, n, evidence(&err)).await?;
+        stale(db, j, e, n, evidence(err)).await?;
         return Ok(Step::Done);
     }
-    settle(&mut tx, j, e, n, "rejected", evidence(&err)).await?;
+    settle(&mut tx, j, e, n, "rejected", evidence(err)).await?;
     if to == Status::Failed {
         set_proposal(&mut *tx, j.ws, e.proposal_id, "failed", None).await?;
     }
@@ -753,11 +781,22 @@ async fn verify(
 /// expectation `met`, one transaction.
 async fn succeed(db: &PgPool, j: &Job, e: &Loaded, order: &str) -> Result<Step, AppError> {
     let rfq = format!("odoo:{}:purchase.order:{order}", e.conn);
+    succeed_as(db, j, e, &rfq, order).await
+}
+
+/// `succeed` with the target ref already built (`order` = the target system's own id).
+pub(super) async fn succeed_as(
+    db: &PgPool,
+    j: &Job,
+    e: &Loaded,
+    rfq: &str,
+    order: &str,
+) -> Result<Step, AppError> {
     let mut tx = db.begin().await?;
-    if !executions::finish_succeeded(&mut tx, j.ws, e.id, j.token, &rfq, false).await? {
+    if !executions::finish_succeeded(&mut tx, j.ws, e.id, j.token, rfq, false).await? {
         return Ok(Step::Done);
     }
-    set_proposal(&mut *tx, j.ws, e.proposal_id, "done", Some(&rfq)).await?;
+    set_proposal(&mut *tx, j.ws, e.proposal_id, "done", Some(rfq)).await?;
     expectations::met_for_execution(&mut tx, j.ws, e.id, order).await?;
     tx.commit().await?;
     Ok(Step::Done)
@@ -803,7 +842,7 @@ pub async fn reconcile(
 }
 
 /// `before_run` of the newest write intent.
-async fn before_run(db: &PgPool, ws: Uuid, id: Uuid) -> Result<Option<Uuid>, AppError> {
+pub(super) async fn before_run(db: &PgPool, ws: Uuid, id: Uuid) -> Result<Option<Uuid>, AppError> {
     Ok(sqlx::query_scalar!(
         "SELECT (payload->>'before_run')::uuid FROM workflow_events
          WHERE workspace_id = $1 AND execution_id = $2 AND kind = 'write_intent'
@@ -816,7 +855,7 @@ async fn before_run(db: &PgPool, ws: Uuid, id: Uuid) -> Result<Option<Uuid>, App
     .flatten())
 }
 
-fn next(j: &Job, why: &str) -> Result<Step, AppError> {
+pub(super) fn next(j: &Job, why: &str) -> Result<Step, AppError> {
     if j.attempt >= j.max_attempts {
         return Ok(Step::Done);
     }

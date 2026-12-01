@@ -38,9 +38,14 @@ export const STATUSES = [
 ] as const
 
 /** A code as text from `dispatch.<group>.<code>`; unknown codes read as `unknown`. */
-function word(t: Translate, group: string, code: string) {
+function word(
+  t: Translate,
+  group: string,
+  code: string,
+  values?: Record<string, string>
+) {
   const key = `${group}.${code}`
-  return t.has && !t.has(key) ? t(`${group}.unknown`) : t(key)
+  return t.has && !t.has(key) ? t(`${group}.unknown`, values) : t(key, values)
 }
 
 /** API failure as a sentence; raw codes never reach the screen. */
@@ -78,7 +83,9 @@ function useWhen(locale: string, tz: string) {
 
 /** The ERP a plan was read from: its `order_ref` starts with the provider. */
 function erp(p: { order_ref: string }) {
-  return p.order_ref.startsWith("netsuite:") ? "NetSuite" : "Odoo"
+  if (p.order_ref.startsWith("netsuite:")) return "NetSuite"
+  if (p.order_ref.startsWith("zoho_inventory:")) return "Zoho Inventory"
+  return "Odoo"
 }
 
 /** "80 ordered · 56 available now · 24 due 3 Dec" for one plan. */
@@ -472,7 +479,7 @@ export function DispatchScreen({
               <Notice variant="warning" title={t("blocked", { erp: erp(d) })}>
                 <ul className="list-disc pl-5">
                   {d.blocked_reasons.map((r) => (
-                    <li key={r}>{word(t, "reason", r)}</li>
+                    <li key={r}>{word(t, "reason", r, { erp: erp(d) })}</li>
                   ))}
                 </ul>
               </Notice>
