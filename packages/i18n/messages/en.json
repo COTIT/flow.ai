@@ -1274,5 +1274,74 @@
         "body": "Sayla looks for the same customer in your ERPs every night. Add your group entities first if you have not."
       }
     }
+  },
+  "vendorDedupe": {
+    "title": "Group vendors",
+    "intro": "One supplier in every ERP of the group, and supplier bills booked in two entities. Sayla reads; it never changes any ERP and never blocks a payment.",
+    "hint": "Sayla reads suppliers, supplier bank details and bills in each entity. Bank numbers are kept only as the last 4 characters. A bill shows up here when a confirmed supplier has the same invoice number, currency and amount in another entity.",
+    "check": "Check suppliers and bills",
+    "checking": "Starting…",
+    "history": "Recent checks",
+    "resultLabel": "Check result",
+    "running": "Reading each ERP. This page updates by itself.",
+    "clean": "No supplier bill is booked twice across entities.",
+    "duplicates": "{n} possible duplicate bills. Each one has a review case.",
+    "noBlock": "Ask the entity that booked it last to stop the second payment. Sayla blocks nothing.",
+    "toConfirm": "{n} supplier records to confirm below. Only confirmed suppliers are checked for duplicate bills.",
+    "candidates": "Possible duplicate bills",
+    "caseOpen": "Review case open",
+    "wording": "Checked against the documented ERP APIs.",
+    "empty": {
+      "title": "No check yet",
+      "body": "Start a check to read suppliers and bills in every entity of the group."
+    },
+    "links": {
+      "title": "Suppliers to confirm",
+      "intro": "Sayla suggests records with the same tax id or the same bank account. A person confirms.",
+      "none": "Nothing to confirm.",
+      "confirm": "Same supplier",
+      "reject": "Not the same",
+      "reason": "Why not the same?",
+      "rejectConfirm": "Save"
+    },
+    "basis": {
+      "manual": "Linked by hand",
+      "tax_id": "Same tax id",
+      "bank_hash": "Same bank account",
+      "email": "Same e-mail domain and name",
+      "code": "Same code",
+      "unknown": "Other"
+    },
+    "linkStatus": {
+      "suggested": "To confirm",
+      "confirmed": "Confirmed",
+      "rejected": "Not the same",
+      "unknown": "Other"
+    },
+    "status": {
+      "running": "Reading",
+      "succeeded": "Done",
+      "partial": "Done, some data missing",
+      "failed": "Failed",
+      "unknown": "Unknown"
+    },
+    "age": {
+      "asOf": "data as of {when}",
+      "reading": "reading…",
+      "reason": {
+        "entity_paused": "Entity paused",
+        "connection_inactive": "Connection off",
+        "not_supported": "Not available",
+        "row_ceiling": "Too many lines, first part only",
+        "page_limit": "Read limit reached, first part only",
+        "read_failed": "Could not read",
+        "unknown": "Missing"
+      }
+    },
+    "error": {
+      "notFound": "This was not found.",
+      "forbidden": "You do not have access to this.",
+      "unknown": "Something went wrong. Try again."
+    }
   }
 }

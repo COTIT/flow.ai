@@ -200,6 +200,12 @@ const items: Item[] = [
     icon: Users,
   },
   {
+    href: "/integrations/vendors",
+    match: "/integrations/vendors",
+    label: "nav.groupVendors",
+    icon: Users,
+  },
+  {
     href: "/integrations/intercompany",
     match: "/integrations/intercompany",
     label: "nav.intercompany",

@@ -140,5 +140,9 @@ mod wf11_customer_view;
 mod wf11_parties;
 #[path = "api/wf11_schema.rs"]
 mod wf11_schema;
+#[path = "api/wf14_schema.rs"]
+mod wf14_schema;
+#[path = "api/wf14_vendor_dedupe.rs"]
+mod wf14_vendor_dedupe;
 #[path = "api/workflows.rs"]
 mod workflows;

@@ -46,6 +46,7 @@
     "./dispatch": "./src/dispatch.ts",
     "./intercompany": "./src/intercompany.ts",
     "./customer-view": "./src/customer-view.ts",
+    "./vendor-dedupe": "./src/vendor-dedupe.ts",
     "./matching": "./src/matching.ts",
     "./stock-checks": "./src/stock-checks.ts",
     "./replenishment": "./src/replenishment.ts",

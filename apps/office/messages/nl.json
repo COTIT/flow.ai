@@ -91,6 +91,7 @@
     "dispatch": "Orders verzenden",
     "intercompany": "Intercompany",
     "groupCustomers": "Groepsklanten",
+    "groupVendors": "Groepsleveranciers",
     "integrations": "Koppelingen met systemen",
     "salesReturns": "Retouren",
     "supplierBills": "Inkoopfacturen",
