@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH s AS (SELECT CASE WHEN bool_and(status = 'succeeded') THEN 'succeeded'\n                                  WHEN bool_or(status IN ('succeeded', 'partial')) THEN 'partial'\n                                  ELSE 'failed' END AS st\n                      FROM group_run_sources WHERE workspace_id = $1 AND group_run_id = $2)\n           UPDATE group_runs g SET status = s.st, finished_at = now(), updated_at = now(),\n               error_class = CASE WHEN s.st = 'failed' THEN coalesce(\n                   (SELECT r.error_class FROM group_run_sources x\n                    JOIN ext_read_runs r ON r.workspace_id = x.workspace_id AND r.id = x.read_run_id\n                    WHERE x.workspace_id = $1 AND x.group_run_id = $2 AND r.error_class IS NOT NULL\n                    LIMIT 1), 'unknown') END\n           FROM s WHERE g.workspace_id = $1 AND g.id = $2 AND g.status = 'running'\n           RETURNING g.status",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "group_runs",
+            "name": "status"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "2286c848685452206e3f091175bd492452aa47f3c09f0196a8bc433f734eb86b"
+}

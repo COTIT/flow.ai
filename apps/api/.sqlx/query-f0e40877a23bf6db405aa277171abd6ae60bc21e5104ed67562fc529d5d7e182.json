@@ -1,0 +1,77 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, counterparty_entity_id, partner_ext_id, receivable_account_ref, payable_account_ref\n         FROM group_entity_counterparties\n         WHERE workspace_id = $1 AND entity_id = $2\n         ORDER BY partner_ext_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "group_entity_counterparties",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "counterparty_entity_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "group_entity_counterparties",
+            "name": "counterparty_entity_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "partner_ext_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "group_entity_counterparties",
+            "name": "partner_ext_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "receivable_account_ref",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "group_entity_counterparties",
+            "name": "receivable_account_ref"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "payable_account_ref",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "group_entity_counterparties",
+            "name": "payable_account_ref"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "f0e40877a23bf6db405aa277171abd6ae60bc21e5104ed67562fc529d5d7e182"
+}
