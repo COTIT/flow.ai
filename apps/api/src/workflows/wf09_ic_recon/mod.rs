@@ -3,6 +3,7 @@
 //! matches them in SQL, opens one case per difference and finishes the group run.
 
 pub mod dto;
+pub mod fake_ledger;
 #[cfg(test)]
 pub mod fake_odoo;
 pub mod handlers;
@@ -57,7 +58,9 @@ pub enum Reader<'a> {
     ErpNext(&'a erpnext::Client),
     /// Documents only (D-W01).
     Zoho(&'a zoho::Client),
-    /// No ledger read exists for this provider (Office until a journals port, fake provider).
+    /// The fake provider (debug builds, e2e stack): fixed ledger rows per provider.
+    Fake(&'a str),
+    /// No ledger read exists for this provider (Office until a journals port).
     NotSupported,
     /// The client could not be built.
     Broken(ProviderError),
@@ -136,6 +139,7 @@ enum Client {
     NetSuite(netsuite::Client),
     ErpNext(erpnext::Client),
     Zoho(zoho::Client),
+    Fake(String),
     NotSupported,
     Broken(ProviderError),
 }
@@ -143,9 +147,10 @@ enum Client {
 impl Client {
     fn build(cc: &ConnCtx, row: &connections::repo::ConnectionRow) -> Self {
         if matches!(cc.mode, Mode::Fake(_)) {
-            // shortcut: the fake provider holds no ledger; runs finish with `not_supported`
-            // sources. Upgrade when the fake grows GL rows for the stack e2e.
-            return Self::NotSupported;
+            return match row.provider.as_str() {
+                "odoo" | "erpnext" => Self::Fake(row.provider.clone()),
+                _ => Self::NotSupported,
+            };
         }
         let res = match row.provider.as_str() {
             "office" => return Self::NotSupported,
@@ -171,6 +176,7 @@ impl Client {
             Self::NetSuite(c) => Reader::NetSuite(c),
             Self::ErpNext(c) => Reader::ErpNext(c),
             Self::Zoho(c) => Reader::Zoho(c),
+            Self::Fake(p) => Reader::Fake(p),
             Self::NotSupported => Reader::NotSupported,
             Self::Broken(e) => Reader::Broken(e.clone()),
         }
@@ -213,6 +219,7 @@ async fn read_side(
         Reader::NetSuite(c) => read::netsuite(db, ws, rr, c, &spec, side.currency, ceiling).await,
         Reader::ErpNext(c) => read::erpnext(db, ws, rr, c, &spec).await,
         Reader::Zoho(c) => read::zoho(db, ws, rr, c, &spec).await,
+        Reader::Fake(p) => fake_ledger::read(db, ws, rr, p, &spec).await,
         Reader::Broken(e) => Err(ReadError::Provider(e)),
         Reader::NotSupported => unreachable!("skipped above"),
     };

@@ -525,3 +525,27 @@ async fn wf09_erpnext_gl_entries_read(pool: PgPool) {
     let calls = ef::calls(&e);
     assert!(calls.iter().all(|s| s.method == "GET"));
 }
+
+#[sqlx::test]
+async fn wf09_fake_ledger_gives_matched_timing_and_one_difference(pool: PgPool) {
+    let t = t(pool).await;
+    let (run, st) = t.go(Reader::Fake("odoo"), Reader::Fake("erpnext")).await;
+    assert_eq!(st, "succeeded");
+    let mut r: Vec<String> = t.results(&run).await.into_iter().map(|x| x.1).collect();
+    r.sort();
+    assert_eq!(
+        r,
+        vec!["matched", "matched", "timing", "timing", "unmatched"]
+    );
+    assert_eq!(t.cases("open").await.len(), 1);
+    let n = repo::net(&t.pool, t.ws, run.id).await.unwrap();
+    assert_eq!(
+        net(&n),
+        vec![(
+            "USD".into(),
+            "1650.00".into(),
+            "-1000.00".into(),
+            "650.00".into()
+        )]
+    );
+}

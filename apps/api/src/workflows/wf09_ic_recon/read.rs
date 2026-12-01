@@ -41,7 +41,7 @@ fn digits(s: &str, what: &str) -> Result<i64, ProviderError> {
     s.parse::<i64>().map_err(|_| setup_error(what))
 }
 
-fn gl(ext_id: String, parent: Option<String>, account: Option<String>) -> NewRecord {
+pub(crate) fn gl(ext_id: String, parent: Option<String>, account: Option<String>) -> NewRecord {
     NewRecord {
         kind: "gl_line",
         ext_id,
@@ -68,7 +68,12 @@ fn tally(p: &Pages) -> Tally {
     }
 }
 
-async fn store(db: &PgPool, ws: Uuid, run: Uuid, records: &[NewRecord]) -> Result<(), sqlx::Error> {
+pub(crate) async fn store(
+    db: &PgPool,
+    ws: Uuid,
+    run: Uuid,
+    records: &[NewRecord],
+) -> Result<(), sqlx::Error> {
     snapshot::insert_records(db, ws, run, Utc::now(), records).await?;
     // Money in SQL: rows read as debit/credit get amount = debit − credit (debit positive).
     sqlx::query!(
