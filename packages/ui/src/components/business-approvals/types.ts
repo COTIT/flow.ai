@@ -140,7 +140,7 @@ export type CapabilityCheck = {
 
 export type ConnectionView = {
   id: string
-  provider: "odoo" | "netsuite" | "zoho_inventory"
+  provider: "odoo" | "netsuite" | "zoho_inventory" | "office"
   label: string
   status:
     | "draft"

@@ -1,6 +1,8 @@
 import { expectNoRawValues } from "../../src/test"
 import {
+  c1,
   c3,
+  c9,
   errors,
   integrationsApi,
   meta1,
@@ -27,6 +29,33 @@ test("connections show a mask, never a secret, and the probe in words", async ({
     2
   )
   await expect(page.getByText("Odoo's approval settings changed")).toBeVisible()
+  await expectNoRawValues(page, { allow: ["********"] })
+  await expectFits(page)
+})
+
+test("a Sayla Office connection is named, with no secret line and no edit", async ({
+  page,
+  api,
+}) => {
+  integrationsApi(api).on(
+    "GET",
+    "/workspace/:ws/integrations/connections",
+    () => ({
+      data: [c1, c3, c9],
+      meta: { ...meta1, from: 1, to: 3, total: 3 },
+    })
+  )
+  await page.goto("/settings/integrations")
+  const office = page.getByRole("listitem").filter({ hasText: "Sayla Office" })
+  await expect(office.getByText("Sayla Office", { exact: true })).toHaveCount(2)
+  await expect(page.getByText("Other system")).toHaveCount(0)
+  await expect(office.getByText(/Secret|API key/)).toHaveCount(0)
+  await expect(
+    office.getByRole("button", { name: "Edit: Sayla Office" })
+  ).toHaveCount(0)
+  await expect(
+    office.getByRole("button", { name: "Test: Sayla Office" })
+  ).toBeVisible()
   await expectNoRawValues(page, { allow: ["********"] })
   await expectFits(page)
 })

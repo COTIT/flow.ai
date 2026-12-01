@@ -54,7 +54,8 @@ import { useCan } from "@/lib/can"
 // The API keeps a stored secret when it gets this mask back (contracts.md §5.2, K18).
 const MASK = "********"
 
-type Provider = ConnectionView["provider"]
+// Sayla Office has no config or secret to edit: its connection is made by its own card (§15.7).
+type Provider = Exclude<ConnectionView["provider"], "office">
 const PROVIDERS: Provider[] = ["odoo", "netsuite", "zoho_inventory"]
 // The one secret each provider stores, and its label (contracts §4.5, §12.1).
 const SECRET = {
@@ -171,10 +172,14 @@ export default function IntegrationsPage() {
                     >
                       {t("settings.test")}
                     </Button>
-                    <ConnectionDialog
-                      connection={c}
-                      onDone={() => done.show(t("settings.connectionSaved"))}
-                    />
+                    {c.provider !== "office" ? (
+                      <ConnectionDialog
+                        connection={
+                          c as ConnectionView & { provider: Provider }
+                        }
+                        onDone={() => done.show(t("settings.connectionSaved"))}
+                      />
+                    ) : null}
                     {c.status !== "disconnected" ? (
                       <Button
                         variant="outline"
@@ -347,6 +352,7 @@ export default function IntegrationsPage() {
 /** Whether a secret is stored: only ever the mask or "not stored", never the value. */
 function SecretLine({ c }: { c: ConnectionView }) {
   const t = useTranslations("businessApprovals")
+  if (c.provider === "office") return null
   const [name, text] = SECRET[c.provider]
   const stored = Boolean(c.secrets[name])
   return (
@@ -410,7 +416,7 @@ function ConnectionDialog({
   connection,
   onDone,
 }: {
-  connection?: ConnectionView
+  connection?: ConnectionView & { provider: Provider }
   onDone: () => void
 }) {
   const t = useTranslations("businessApprovals")

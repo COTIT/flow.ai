@@ -200,7 +200,8 @@
       "odoo": "Odoo",
       "netsuite": "NetSuite",
       "unknown": "Ander systeem",
-      "zoho_inventory": "Zoho Inventory"
+      "zoho_inventory": "Zoho Inventory",
+      "office": "Sayla Office"
     },
     "card": {
       "approval": "Goedkeuring",
