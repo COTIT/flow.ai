@@ -20,7 +20,7 @@ pub async fn page(
            FROM group_parties p
            WHERE p.workspace_id = $1
              AND ($2::text IS NULL OR p.kind = $2)
-             AND ($3::text IS NULL OR p.label ILIKE $3
+             AND ($3::text IS NULL OR p.label ILIKE $3 OR p.id::text ILIKE $3
                   OR EXISTS (SELECT 1 FROM group_party_links l WHERE l.workspace_id = $1
                              AND l.party_id = p.id AND l.ext_id ILIKE $3))
              AND ($4::text IS NULL OR EXISTS (SELECT 1 FROM group_party_links l

@@ -15,7 +15,9 @@
   "apps/api/src/integrations/mappings/service.rs": "28f7c051b561608efd2f2a809eeb66452276edcd943e54223d392166524a8b60",
   "apps/api/src/integrations/pairs/handlers.rs": "bcf5fe2140b6bd477d2719aa62b7b593a9d24285128ac7b83dc62b04809a3f3c",
   "apps/api/src/integrations/pairs/service.rs": "85998cf797fa17942154061b70d1b236afb95ca25b469d0360a37308a085af21",
-  "apps/api/src/jobs/kinds.rs": "04f4c982af21f6d3e899a389edd67030d3a60ffaca4e65081183a0e0e5d53efa",
+  "apps/api/src/integrations/parties/handlers.rs": "991db7587820db2ea5025d55b590fde1a04093bec47a8eb871dc445d1b52328d",
+  "apps/api/src/integrations/parties/service.rs": "6811afc5e111859d5d9738a1848f2045aed16aeccd1239ed701e901a3dae069a",
+  "apps/api/src/jobs/kinds.rs": "bf6c558b6fae04650a2315c5f4641ce6dfdd1de9eb7f3b120cc776f498e59b8d",
   "apps/api/src/lib.rs": "b750c3d363847052ed10ddd50dbebf3d40f660bfd27aa89e79caf154b8ca3292",
   "apps/api/src/main.rs": "6a77065573c3d9cb2c6a00298f512d204f6a04641aa8d18fc0763e7b48936654",
   "apps/api/src/modules/accounting/banking.rs": "f24fd369baef7a06f97276465b43cbc25cc11f73f0353855eefe91765d3c5127",
@@ -310,5 +312,8 @@
   "apps/api/src/workflows/wf09_ic_recon/mod.rs": "4473143a91e2c97d58ce31b9b3e8a052ca0a010a6ad8c74b833acb6de149dcc8",
   "apps/api/src/workflows/wf09_ic_recon/read.rs": "c7db40320194844766a100ed1e5fdf2847b6c553e06921f4eda034be97fb91a9",
   "apps/api/src/workflows/wf09_ic_recon/repo.rs": "d20e6e69e8c95ac9d0f6634206e21bd5aff367660f4e9ac49f92f4f3fec15ace",
-  "apps/api/src/workflows/wf09_ic_recon/service.rs": "b6913285919a1380be35b6538ecb2ebb9b562899b79eece39783ea2cdf32a8e3"
+  "apps/api/src/workflows/wf09_ic_recon/service.rs": "b6913285919a1380be35b6538ecb2ebb9b562899b79eece39783ea2cdf32a8e3",
+  "apps/api/src/workflows/wf11_customer_view/handlers.rs": "2e2e6e2174c54ce63e8f0c90f7ca4a911ecd8dac774eeefbd7cc2410b1f07fdb",
+  "apps/api/src/workflows/wf11_customer_view/mod.rs": "3e6111b7fcb6b2eab176033862aa15824b2588d372f7ae50e305b104d726d9bc",
+  "apps/api/src/workflows/wf11_customer_view/run.rs": "7853efdb1298c839c5d92423825b2ebde4c038b458c34d9d19fa036d4b741bd5"
 }

@@ -49,7 +49,7 @@ pub struct Party {
 pub struct PartyQuery {
     /// `customer`, `vendor`, `item` or `person`.
     pub kind: Option<String>,
-    /// Matches the label or a linked record id.
+    /// Matches the label, the party id or a linked record id.
     pub q: Option<String>,
     /// Only parties with a link in this status.
     pub status: Option<String>,

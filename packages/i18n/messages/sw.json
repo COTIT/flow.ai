@@ -1184,5 +1184,95 @@
       "addCounterparty": "Ongeza upande mwingine"
     },
     "resultLabel": "Matokeo"
+  },
+  "customerView": {
+    "title": "Mteja wa kundi",
+    "intro": "Oda, mizigo iliyotumwa na ankara za mteja mmoja katika kila ERP ya kundi. Sayla inasoma tu; haibadilishi ERP yoyote.",
+    "history": "Muhtasari wa karibuni",
+    "resultLabel": "Muhtasari wa mteja",
+    "timeline": "Hati",
+    "running": "Inasoma kila ERP. Ukurasa huu utajisasisha.",
+    "nothing": "Hakuna oda, mizigo wala ankara katika tarehe hizi.",
+    "needConfirmed": "Thibitisha angalau rekodi moja hapa chini ili kuona hati za mteja huyu.",
+    "wording": "Imekaguliwa dhidi ya API za ERP zilizoandikwa.",
+    "form": {
+      "from": "Kuanzia",
+      "to": "Hadi",
+      "show": "Onyesha hati",
+      "showing": "Inaanza…"
+    },
+    "links": {
+      "title": "Rekodi katika kila ERP",
+      "none": "Bado hakuna rekodi zilizounganishwa.",
+      "confirm": "Mteja yule yule",
+      "reject": "Si yule yule",
+      "reason": "Kwa nini si yule yule?",
+      "rejectConfirm": "Hifadhi"
+    },
+    "basis": {
+      "manual": "Imeunganishwa kwa mkono",
+      "tax_id": "Namba ya kodi sawa",
+      "email": "Kikoa cha barua pepe na jina sawa",
+      "code": "Namba sawa",
+      "bank_hash": "Akaunti ya benki sawa",
+      "unknown": "Nyingine"
+    },
+    "linkStatus": {
+      "suggested": "Ya kuthibitisha",
+      "confirmed": "Imethibitishwa",
+      "rejected": "Si yule yule",
+      "unknown": "Nyingine"
+    },
+    "kind": {
+      "sales_order": "Oda",
+      "delivery": "Mzigo",
+      "invoice": "Ankara",
+      "unknown": "Hati"
+    },
+    "totals": {
+      "entity": "Kampuni",
+      "kind": "Hati",
+      "count": "Idadi",
+      "amount": "Jumla"
+    },
+    "status": {
+      "running": "Inasoma",
+      "succeeded": "Imekamilika",
+      "partial": "Imekamilika, data fulani haipo",
+      "failed": "Imeshindwa",
+      "unknown": "Haijulikani"
+    },
+    "age": {
+      "asOf": "data ya {when}",
+      "reading": "inasoma…",
+      "reason": {
+        "entity_paused": "Kampuni imesimamishwa",
+        "connection_inactive": "Muunganisho umezimwa",
+        "not_supported": "Haipatikani",
+        "row_ceiling": "Mistari mingi mno, sehemu ya kwanza tu",
+        "page_limit": "Kikomo cha kusoma kimefikiwa, sehemu ya kwanza tu",
+        "read_failed": "Haikuweza kusoma",
+        "unknown": "Haipo"
+      }
+    },
+    "error": {
+      "notFound": "Haikupatikana.",
+      "forbidden": "Huna ruhusa ya hili.",
+      "unknown": "Kuna tatizo. Jaribu tena."
+    },
+    "list": {
+      "title": "Wateja wa kundi",
+      "intro": "Mteja mmoja, rekodi zake katika kila ERP ya kundi. Sayla inapendekeza rekodi zenye namba ya kodi au kikoa cha barua pepe na jina sawa; mtu anathibitisha.",
+      "search": "Tafuta mteja",
+      "scan": "Tafuta zinazofanana sasa",
+      "scanning": "Inaanza…",
+      "scanQueued": "Sayla inasoma orodha za wateja. Mapendekezo mapya yataonekana hapa baada ya dakika chache.",
+      "entities": "katika kampuni {n}",
+      "toConfirm": "{n} za kuthibitisha",
+      "empty": {
+        "title": "Bado hakuna wateja wa kundi",
+        "body": "Sayla hutafuta mteja yule yule katika ERP zako kila usiku. Ongeza kampuni za kundi kwanza kama bado."
+      }
+    }
   }
 }

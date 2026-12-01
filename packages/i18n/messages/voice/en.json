@@ -569,6 +569,7 @@
         "matches": "Checked purchase orders",
         "incidents": "Sync problems",
         "stock_checks": "Odoo and NetSuite stock check",
+        "customer_view": "What we shipped and billed",
         "cross_report": "Odoo and NetSuite report"
       },
       "counts": {

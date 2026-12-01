@@ -108874,7 +108874,7 @@
             }
           },
           {
-            "description": "Matches the label or a linked record id.",
+            "description": "Matches the label, the party id or a linked record id.",
             "in": "query",
             "name": "q",
             "required": false,

@@ -124,8 +124,31 @@ describe("integration check pictures (Flow voice, WF-02..05)", () => {
     })
   })
 
+  it("lists one group customer's documents per entity with amount and date (WF-11)", () => {
+    const view = resultView("workflows_customer_view_runs_get", {
+      data: {
+        group_run_id: B, status: "partial", party: { id: A, kind: "customer", label: "Duka Bora", links: [] },
+        date_from: "2026-11-01", date_to: "2026-11-30",
+        sources: [{ entity_id: B, entity_label: "Retail Ltd", status: "succeeded", reason: null, as_of: at }],
+        totals: [],
+        timeline: [
+          { entity_id: B, kind: "invoice", record_id: A, ext_id: "5", label: "INV/2026/0005", doc_date: "2026-11-03", state: "posted", currency_ref: "KES", amount: "1160.50", link: null },
+          { entity_id: B, kind: "delivery", record_id: B, ext_id: "3", label: "WH/OUT/3", doc_date: "2026-11-04", state: "done", currency_ref: null, amount: null, link: null },
+        ],
+      },
+    })
+    expect(view).toEqual({
+      kind: "attention",
+      sections: [{ key: "customer_view", counts: {}, items: [
+        { ...base, label: "Retail Ltd · INV/2026/0005", detail: "1160.50 KES", at: "2026-11-03", href: `/customers/group/${A}` },
+        { ...base, label: "Retail Ltd · WH/OUT/3", at: "2026-11-04", href: `/customers/group/${A}` },
+      ] }],
+    })
+    expect(JSON.stringify(view)).not.toContain("posted")
+  })
+
   it("draws nothing for replies it cannot read", () => {
-    for (const op of ["review_cases_list", "workflows_matches_list", "workflows_incidents_list", "workflows_stock_checks_get", "reports_cross_runs_get"])
+    for (const op of ["review_cases_list", "workflows_matches_list", "workflows_incidents_list", "workflows_stock_checks_get", "reports_cross_runs_get", "workflows_customer_view_runs_get"])
       expect(resultView(op, { data: "nope" }), op).toBeUndefined()
   })
 })

@@ -300,7 +300,8 @@
       "unpaid",
       "balance",
       "debt",
-      "customer"
+      "customer",
+      "search"
     ],
     "nl": [
       "schuld",
@@ -1139,7 +1140,7 @@
     "sw": ["onyesha", "malipo", "mtandaoni"]
   },
   "search_quick": {
-    "en": ["contacts", "business", "named"],
+    "en": ["contacts", "business", "named", "everywhere"],
     "nl": ["zoek", "overal"],
     "sw": ["tafuta", "mahali"]
   },
@@ -2121,5 +2122,42 @@
     "en": ["intercompany", "result", "differences", "show", "check"],
     "nl": ["intercompany", "resultaat", "verschillen", "toon"],
     "sw": ["matokeo", "tofauti", "onyesha", "ukaguzi"]
+  },
+  "group_parties_search": {
+    "en": [
+      "customer",
+      "group",
+      "records",
+      "belong",
+      "each",
+      "company",
+      "linked"
+    ],
+    "nl": ["klant", "groep", "records", "horen", "elk", "bedrijf", "gekoppeld"],
+    "sw": ["mteja", "kundi", "rekodi", "kila", "kampuni"]
+  },
+  "group_party_links_decide": {
+    "en": ["yes", "same", "customer", "confirm", "reject", "link"],
+    "nl": ["dezelfde", "klant", "bevestig", "afwijzen", "koppeling"],
+    "sw": ["ndiyo", "mteja", "yule", "thibitisha", "kataa"]
+  },
+  "workflows_customer_view_runs_create": {
+    "en": [
+      "shipped",
+      "billed",
+      "bill",
+      "ship",
+      "month",
+      "customer",
+      "across",
+      "companies"
+    ],
+    "nl": ["geleverd", "gefactureerd", "maand", "klant"],
+    "sw": ["tulimpelekea", "kumtoza", "mwezi", "huu", "mteja"]
+  },
+  "workflows_customer_view_runs_get": {
+    "en": ["customer", "view", "show", "result", "timeline"],
+    "nl": ["klantoverzicht", "toon", "resultaat"],
+    "sw": ["muhtasari", "onyesha", "mteja", "matokeo"]
   }
 }

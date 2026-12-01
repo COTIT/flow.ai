@@ -427,3 +427,21 @@ async fn wf11_other_workspace_refused(pool: PgPool) {
     let (s, _) = send(&w.app, Method::GET, &w.uri(""), None, Some(&eve)).await;
     assert_eq!(s, StatusCode::NOT_FOUND);
 }
+
+#[sqlx::test]
+async fn wf11_search_finds_party_by_id(pool: PgPool) {
+    let w = world(pool).await;
+    suggest(&w).await;
+    let list = customers(&w, &w.viewer).await;
+    let id = list[0]["id"].as_str().unwrap();
+    let (_, b) = send(
+        &w.app,
+        Method::GET,
+        &w.uri(&format!("?q={id}")),
+        None,
+        Some(&w.viewer),
+    )
+    .await;
+    let found = b["data"].as_array().unwrap();
+    assert_eq!((found.len(), found[0]["id"].as_str()), (1, Some(id)));
+}
