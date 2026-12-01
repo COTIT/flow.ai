@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Wave 2 V2c, WF-14 group vendor dedupe and duplicate bill check (migration `20261204030000_wf14_vendor_dedupe`, contracts §16, `docs/api/vendor-dedupe.md`):
+  - Y7 `integrations/masking.rs`: bank numbers stored only as last 4 + `sha256(salt ‖ number)`; one random salt per workspace in `group_hash_salts`, sealed with `CredentialKey` path `group:bank_hash_salt`; `BankNumber` debug-prints `****<last4>`;
+  - `POST/GET /workflows/vendor-dedupe/runs` + job `wf14_run` (daily 03:00 UTC fan-out, `group:<workspace>`): one read run per entity of vendors (`partner`), vendor bank records (`partner_bank`, allow-list raw) and bills of the last 366 days (Odoo, ERPNext, NetSuite, Zoho; Office `not_supported`);
+  - vendor link suggestions in SQL (`parties/scan.rs::suggest_vendors`): tax id, then bank hash; never confirmed automatically. `POST /group/parties/scan {"kind":"vendor"}` starts a run;
+  - `dup_bill_candidates` by `GROUP BY … HAVING count(DISTINCT entity) > 1` over non-cancelled bills of confirmed vendors (same normalised ref, currency, amount); one `duplicate_bill` case each, resolved when a later full run no longer shows it; no payment block, no ERP writes. Tested against doc-copied fakes; G5/G6 gates open.
+
 - Wave 2 V1b, WF-11 customer view across every ERP (migration `20261203020000_wf11_customer_view`, contracts §16, `docs/api/customer-view.md`):
   - Y2 group parties `GET/POST /group/parties`, `POST /group/parties/{party}/links`, `POST …/links/{link}/decide` (`Idempotency-Key`; 409 `party_link_taken`, `party_link_already_decided`), `POST /group/parties/scan`; one confirmed party per ERP record;
   - suggestions only from SQL equality on normalised keys (tax id, then e-mail domain + name), never confirmed automatically; job `group_party_scan` daily 02:00 UTC reads customer masters (Odoo, NetSuite, Zoho within the call budget, ERPNext, Office relations) into `partner` records;

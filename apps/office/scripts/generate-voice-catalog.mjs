@@ -63,6 +63,8 @@ export function buildCatalog(spec, policies) {
     "workflows_ic_recon_runs_create",
     // WF-11 (contracts §16.14): reads one customer's documents in every entity, stores a Sayla run.
     "workflows_customer_view_runs_create",
+    // WF-14 (contracts §16.14): reads vendors, bank hashes and bills in every entity, stores a Sayla run.
+    "workflows_vendor_dedupe_runs_create",
   ])
   const security = (requirements) =>
     (requirements ?? [])

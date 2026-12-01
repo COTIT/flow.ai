@@ -33,12 +33,12 @@ pub struct Fetched {
 }
 
 impl Fetched {
-    fn take(&mut self, p: &Pages) {
+    pub(crate) fn take(&mut self, p: &Pages) {
         self.tally.pages += p.pages;
         self.tally.partial = self.tally.partial.or(p.partial);
     }
 
-    fn done(mut self) -> Self {
+    pub(crate) fn done(mut self) -> Self {
         self.tally.rows = i32::try_from(self.records.len()).unwrap_or(i32::MAX);
         self
     }
@@ -188,7 +188,7 @@ async fn ns_get(
 }
 
 /// Read each listed id one by one, at most [`RECORD_CAP`] per read (then `page_limit`).
-async fn ns_bodies(
+pub(crate) async fn ns_bodies(
     c: &netsuite::Client,
     path: &str,
     list: &Pages,

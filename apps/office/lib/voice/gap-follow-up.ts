@@ -130,6 +130,7 @@ export const ROUTE_SEGMENTS = new Set([
   "users",
   "valuation",
   "vaults",
+  "vendors",
   "voice",
   "warehouses",
   "webhooks",

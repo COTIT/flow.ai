@@ -564,7 +564,7 @@ export const useGroupPartiesCreate = <TError = ErrorType<MessageBody | Validatio
       return useMutation(getGroupPartiesCreateMutationOptions(options), queryClient);
     }
     /**
- * @summary Read customer masters and suggest links now
+ * @summary Read customer or vendor masters and suggest links now
  */
 export const groupPartiesScan = (
     workspace: string,
@@ -619,7 +619,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type GroupPartiesScanMutationVariables = {workspace: string;data: BodyType<ScanInput>}
 
     /**
- * @summary Read customer masters and suggest links now
+ * @summary Read customer or vendor masters and suggest links now
  */
 export const useGroupPartiesScan = <TError = ErrorType<MessageBody | ValidationErrorBody>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof groupPartiesScan>>, TError,GroupPartiesScanMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}

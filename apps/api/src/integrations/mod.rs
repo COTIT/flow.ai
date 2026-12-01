@@ -16,6 +16,7 @@ pub mod links;
 #[cfg(test)]
 mod live;
 pub mod mappings;
+pub mod masking;
 pub mod pairs;
 pub mod parties;
 pub mod probe;
