@@ -1343,5 +1343,102 @@
       "forbidden": "Huna ruhusa ya kuona hiki.",
       "unknown": "Kuna hitilafu. Jaribu tena."
     }
+  },
+  "groupClose": {
+    "title": "Kufunga kundi",
+    "intro": "Je, kifurushi cha mwisho wa mwezi kiko tayari? Sayla inasoma leja ya kila kampuni hadi mwisho wa kipindi, inajumlisha kila akaunti na kuiweka kwenye chati ya kundi lako. Haibadilishi ERP yoyote.",
+    "label": "Kifurushi cha usimamizi; si ujumuishaji uliokaguliwa. Kiasi kinabaki katika sarafu ya kila kampuni na hakibadilishwi kamwe.",
+    "packTitle": "Kifurushi cha kundi · {date}",
+    "resultLabel": "Kifurushi cha kundi",
+    "entitiesLabel": "Kampuni",
+    "running": "Inasoma leja ya kila kampuni. Ukurasa huu unajisasisha wenyewe.",
+    "ready": "Kifurushi kiko tayari: kila kampuni imeingia, imesawazika na imeunganishwa.",
+    "stale": "Leja imebadilika baada ya kifurushi hiki kusomwa. Kiandae tena.",
+    "notReady": "Bado hakiko tayari: kampuni {n} zinahitaji kuangaliwa.",
+    "openCases": "Tofauti {n} za ndani ya kundi bado ziko wazi kwa kipindi hiki.",
+    "openCasesLink": "Fungua ndani ya kundi",
+    "unmapped": "Bado haijaunganishwa",
+    "wording": "Imekaguliwa dhidi ya API za ERP zilizoandikwa.",
+    "form": {
+      "periodEnd": "Mwisho wa kipindi",
+      "prepare": "Andaa kifurushi",
+      "preparing": "Inaanza…"
+    },
+    "status": {
+      "collecting": "Hakiko tayari",
+      "ready": "Tayari",
+      "stale": "Kimepitwa na wakati",
+      "unknown": "Haijulikani"
+    },
+    "entity": {
+      "fetched": "Imeingia",
+      "missing": "Inakosekana",
+      "unbalanced": "Haisawazishi",
+      "unmapped": "Akaunti za kuunganisha",
+      "unknown": "Haijulikani"
+    },
+    "totals": {
+      "title": "Mizania ya majaribio ya kundi",
+      "account": "Akaunti ya kundi",
+      "currency": "Sarafu",
+      "debit": "Debiti",
+      "credit": "Krediti",
+      "csv": "Pakua CSV",
+      "hint": "Kwa kila akaunti ya kundi na sarafu. Kampuni isiyosawazika inaonyeshwa juu na haihesabiwi hapa."
+    },
+    "eliminations": {
+      "title": "Ya ndani ya kundi ya kuondoa",
+      "none": "Hakuna salio za ndani ya kundi zinazolingana kwa kipindi hiki. Endesha ukaguzi wa ndani ya kundi kwanza.",
+      "hint": "Orodha kutoka ukaguzi wa ndani ya kundi (salio zinazolingana tu). Sayla haiandiki chochote."
+    },
+    "map": {
+      "intro": "Akaunti hizi zina salio lakini bado hazina akaunti ya kundi:",
+      "choose": "Chagua akaunti ya kundi",
+      "noChart": "Ongeza chati ya kundi lako hapa chini kwanza.",
+      "save": "Hifadhi uunganishaji",
+      "saved": "Imehifadhiwa. Andaa kifurushi tena ili kuitumia."
+    },
+    "chart": {
+      "title": "Chati ya kundi (akaunti {n})",
+      "intro": "Akaunti ambazo kundi linaripoti. Akaunti za kila kampuni zinaingia katika mojawapo ya hizi.",
+      "code": "Msimbo",
+      "name": "Jina",
+      "class": "Aina",
+      "remove": "Ondoa",
+      "add": "Ongeza akaunti",
+      "save": "Hifadhi chati",
+      "saved": "Imehifadhiwa."
+    },
+    "class": {
+      "asset": "Mali",
+      "liability": "Dhima",
+      "equity": "Mtaji",
+      "income": "Mapato",
+      "expense": "Gharama",
+      "unknown": "Nyingine"
+    },
+    "age": {
+      "asOf": "data ya {when}",
+      "reading": "inasoma…",
+      "reason": {
+        "entity_paused": "Kampuni imesitishwa",
+        "connection_inactive": "Muunganisho umezimwa",
+        "not_supported": "Hakuna leja katika ERP hii",
+        "row_ceiling": "Mistari mingi mno, haikusomwa yote",
+        "page_limit": "Kikomo cha kusoma kimefikiwa, haikusomwa yote",
+        "read_failed": "Haikuweza kusoma",
+        "unknown": "Inakosekana"
+      }
+    },
+    "empty": {
+      "title": "Ongeza kampuni za kundi lako kwanza",
+      "body": "Iambie Sayla ni kampuni ipi ya ERP ni taasisi ipi ya kisheria ya kundi.",
+      "action": "Weka kampuni za kundi"
+    },
+    "error": {
+      "notFound": "Haikupatikana.",
+      "forbidden": "Huna ruhusa ya kuona hili.",
+      "unknown": "Kuna kitu kimeharibika. Jaribu tena."
+    }
   }
 }

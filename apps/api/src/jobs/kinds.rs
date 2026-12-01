@@ -109,6 +109,8 @@ pub const WF09_RUN: &str = "wf09_run";
 pub const GROUP_PARTY_SCAN: &str = "group_party_scan";
 /// WF-11: one customer-view group run; dedupe on the group run id, no concurrency key (voice).
 pub const WF11_RUN: &str = "wf11_run";
+/// WF-12: one group close pack (`wf12_close_pack::run`); dedupe on the group run id.
+pub const WF12_RUN: &str = "wf12_run";
 /// WF-14: one vendor dedupe group run; system fan-out daily 03:00 UTC (dedupe `wf14_run:daily`).
 pub const WF14_RUN: &str = "wf14_run";
 
@@ -154,6 +156,7 @@ pub const KINDS: &[&str] = &[
     WF09_RUN,
     GROUP_PARTY_SCAN,
     WF11_RUN,
+    WF12_RUN,
     WF14_RUN,
 ];
 
@@ -358,6 +361,7 @@ pub async fn dispatch(ctx: &Ctx, job: Claimed) -> Result<Step, AppError> {
             return crate::workflows::wf08_dispatch::execute::run(ctx, &job).await;
         }
         WF09_RUN => return crate::workflows::wf09_ic_recon::run(ctx, &job).await,
+        WF12_RUN => return crate::workflows::wf12_close_pack::run(ctx, &job).await,
         WF14_RUN => return crate::workflows::wf14_vendor_dedupe::run(ctx, &job).await,
         // The claim only takes `KINDS`, so this means a kind was listed without an arm.
         other => {

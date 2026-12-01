@@ -2177,5 +2177,24 @@
     "en": ["duplicate", "bills", "result", "show", "check", "vendors"],
     "nl": ["dubbele", "facturen", "resultaat", "toon", "leveranciers"],
     "sw": ["matokeo", "ankara", "onyesha", "ukaguzi", "wasambazaji"]
+  },
+  "workflows_close_packs_create": {
+    "en": [
+      "group",
+      "pack",
+      "close",
+      "ready",
+      "month",
+      "trial",
+      "balance",
+      "consolidation"
+    ],
+    "nl": ["groep", "pakket", "afsluiting", "klaar", "maand", "proefbalans"],
+    "sw": ["kifurushi", "kundi", "kufunga", "tayari", "mwezi", "mizania"]
+  },
+  "workflows_close_packs_get": {
+    "en": ["group", "pack", "show", "result", "unmapped", "totals"],
+    "nl": ["groepspakket", "toon", "resultaat", "totalen"],
+    "sw": ["kifurushi", "onyesha", "matokeo", "jumla"]
   }
 }

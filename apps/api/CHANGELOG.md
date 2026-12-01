@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Wave 2 V2b, WF-12 group close pack (migration `20261204020000_wf12_close_pack`, contracts §16, `docs/api/close-pack.md`):
+  - Y5 group chart `GET/POST /group/accounts` and per-entity `GET/POST /group/entities/{entity}/account-map` (full replace; 409 `entity_in_use` for a mapped or packed account);
+  - `POST/GET /workflows/close-packs` (+ `/{close_pack}/csv`) and job `wf12_run`: one read run per active entity (Odoo `account.move.line`, ERPNext `GL Entry`, NetSuite SuiteQL with UNVERIFIED columns, Office trial-balance port; Zoho `not_supported`); closing balances, balance check, mapping check, group totals per account and currency, staleness and eliminations from WF-09 matched lines all in SQL; no FX, no cases, no ERP writes. Tested against doc-copied fakes only; gates W2-L1..L3 open.
+
 - Wave 2 V2c, WF-14 group vendor dedupe and duplicate bill check (migration `20261204030000_wf14_vendor_dedupe`, contracts §16, `docs/api/vendor-dedupe.md`):
   - Y7 `integrations/masking.rs`: bank numbers stored only as last 4 + `sha256(salt ‖ number)`; one random salt per workspace in `group_hash_salts`, sealed with `CredentialKey` path `group:bank_hash_salt`; `BankNumber` debug-prints `****<last4>`;
   - `POST/GET /workflows/vendor-dedupe/runs` + job `wf14_run` (daily 03:00 UTC fan-out, `group:<workspace>`): one read run per entity of vendors (`partner`), vendor bank records (`partner_bank`, allow-list raw) and bills of the last 366 days (Odoo, ERPNext, NetSuite, Zoho; Office `not_supported`);

@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO close_pack_entities (workspace_id, pack_id, entity_id, read_run_id, status)\n           SELECT $1, $2, s.entity_id, s.read_run_id,\n                  CASE WHEN s.status <> 'succeeded' THEN 'missing'\n                       WHEN EXISTS (SELECT 1 FROM close_pack_lines l\n                                    WHERE l.workspace_id = $1 AND l.pack_id = $2 AND l.entity_id = s.entity_id\n                                    GROUP BY l.currency_ref HAVING sum(l.debit) <> sum(l.credit))\n                            THEN 'unbalanced'\n                       WHEN EXISTS (SELECT 1 FROM close_pack_lines l\n                                    WHERE l.workspace_id = $1 AND l.pack_id = $2 AND l.entity_id = s.entity_id\n                                      AND l.group_account_id IS NULL)\n                            THEN 'unmapped'\n                       ELSE 'fetched' END\n           FROM group_run_sources s\n           WHERE s.workspace_id = $1 AND s.group_run_id = $3\n           ON CONFLICT (pack_id, entity_id) DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7ce5c9c9eca200545e74e139a2b488f87da423b87161a2f98f698d43bd272b28"
+}

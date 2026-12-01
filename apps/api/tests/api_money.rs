@@ -145,3 +145,5 @@ mod till_refunds;
 mod till_sales;
 #[path = "api/vat_groups.rs"]
 mod vat_groups;
+#[path = "api/wf12_office_tb.rs"]
+mod wf12_office_tb;

@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM group_accounts WHERE workspace_id = $1 AND NOT (code = ANY ($2))",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e911ed52eb00ae8853066928df8091992fab8eeba8c08932b715f73da21e5b79"
+}
