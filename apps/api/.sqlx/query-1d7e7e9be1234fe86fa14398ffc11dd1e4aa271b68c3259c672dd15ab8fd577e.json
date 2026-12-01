@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO vendor_bank_snapshots (workspace_id, entity_id, partner_ext_id, bank_ext_id,\n             read_run_id, last4, number_hash, fetched_at)\n         SELECT $1, $2, x.p, x.b, $3, x.l, x.h, now()\n         FROM unnest($4::text[], $5::text[], $6::text[], $7::text[]) AS x(p, b, l, h)\n         ON CONFLICT (read_run_id, bank_ext_id) DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "1d7e7e9be1234fe86fa14398ffc11dd1e4aa271b68c3259c672dd15ab8fd577e"
+}

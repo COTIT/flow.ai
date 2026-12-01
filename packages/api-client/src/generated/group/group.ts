@@ -25,14 +25,18 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AccountMapsInput,
   CounterpartiesInput,
   DecideInput,
   EntitiesInput,
   EnvelopeLinkCreated,
   EnvelopeParty,
   EnvelopePartyCreated,
+  EnvelopeVecAccountMap,
   EnvelopeVecCounterparty,
   EnvelopeVecEntity,
+  EnvelopeVecGroupAccount,
+  GroupAccountsInput,
   GroupPartiesSearchParams,
   LinkInput,
   MessageBody,
@@ -67,6 +71,166 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
 };
 
 /**
+ * @summary The group chart of accounts
+ */
+export const groupAccountsGet = (
+    workspace: string,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeVecGroupAccount>(
+      {url: `/workspace/${workspace}/group/accounts`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getGroupAccountsGetQueryKey = (workspace: string,) => {
+    return [
+    `/workspace/${workspace}/group/accounts`
+    ] as const;
+    }
+
+
+export const getGroupAccountsGetQueryOptions = <TData = Awaited<ReturnType<typeof groupAccountsGet>>, TError = ErrorType<MessageBody>>(workspace: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof groupAccountsGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGroupAccountsGetQueryKey(workspace);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof groupAccountsGet>>> = ({ signal }) => groupAccountsGet(workspace, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspace !== null && workspace !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof groupAccountsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GroupAccountsGetQueryResult = NonNullable<Awaited<ReturnType<typeof groupAccountsGet>>>
+export type GroupAccountsGetQueryError = ErrorType<MessageBody>
+
+
+export function useGroupAccountsGet<TData = Awaited<ReturnType<typeof groupAccountsGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof groupAccountsGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof groupAccountsGet>>,
+          TError,
+          Awaited<ReturnType<typeof groupAccountsGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGroupAccountsGet<TData = Awaited<ReturnType<typeof groupAccountsGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof groupAccountsGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof groupAccountsGet>>,
+          TError,
+          Awaited<ReturnType<typeof groupAccountsGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGroupAccountsGet<TData = Awaited<ReturnType<typeof groupAccountsGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof groupAccountsGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary The group chart of accounts
+ */
+
+export function useGroupAccountsGet<TData = Awaited<ReturnType<typeof groupAccountsGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof groupAccountsGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGroupAccountsGetQueryOptions(workspace,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * @summary Replace the group chart of accounts
+ */
+export const groupAccountsUpdate = (
+    workspace: string,
+    groupAccountsInput: BodyType<GroupAccountsInput>,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<MessageBody>(
+      {url: `/workspace/${workspace}/group/accounts`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: groupAccountsInput, signal
+    },
+      options);
+    }
+
+
+
+
+export const getGroupAccountsUpdateMutationKey = () => ['groupAccountsUpdate'] as const;
+
+export const getGroupAccountsUpdateMutationOptions = <TError = ErrorType<MessageBody | UnprocessableBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof groupAccountsUpdate>>, TError,GroupAccountsUpdateMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof groupAccountsUpdate>>, TError,GroupAccountsUpdateMutationVariables, TContext> => {
+
+const mutationKey = getGroupAccountsUpdateMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof groupAccountsUpdate>>, GroupAccountsUpdateMutationVariables> = (props) => {
+          const {workspace,data} = props ?? {};
+
+          return  groupAccountsUpdate(workspace,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GroupAccountsUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof groupAccountsUpdate>>>
+    export type GroupAccountsUpdateMutationBody = BodyType<GroupAccountsInput>
+    export type GroupAccountsUpdateMutationError = ErrorType<MessageBody | UnprocessableBody>
+    export type GroupAccountsUpdateMutationVariables = {workspace: string;data: BodyType<GroupAccountsInput>}
+
+    /**
+ * @summary Replace the group chart of accounts
+ */
+export const useGroupAccountsUpdate = <TError = ErrorType<MessageBody | UnprocessableBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof groupAccountsUpdate>>, TError,GroupAccountsUpdateMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof groupAccountsUpdate>>,
+        TError,
+        GroupAccountsUpdateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getGroupAccountsUpdateMutationOptions(options), queryClient);
+    }
+    /**
  * @summary List the group's legal entities
  */
 export const groupEntitiesList = (
@@ -225,6 +389,174 @@ export const useGroupEntitiesUpdate = <TError = ErrorType<MessageBody | Unproces
         TContext
       > => {
       return useMutation(getGroupEntitiesUpdateMutationOptions(options), queryClient);
+    }
+    /**
+ * @summary Which group account each of this entity's accounts rolls into
+ */
+export const groupAccountMapGet = (
+    workspace: string,
+    entity: string,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeVecAccountMap>(
+      {url: `/workspace/${workspace}/group/entities/${entity}/account-map`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getGroupAccountMapGetQueryKey = (workspace: string,
+    entity: string,) => {
+    return [
+    `/workspace/${workspace}/group/entities/${entity}/account-map`
+    ] as const;
+    }
+
+
+export const getGroupAccountMapGetQueryOptions = <TData = Awaited<ReturnType<typeof groupAccountMapGet>>, TError = ErrorType<MessageBody>>(workspace: string,
+    entity: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof groupAccountMapGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGroupAccountMapGetQueryKey(workspace,entity);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof groupAccountMapGet>>> = ({ signal }) => groupAccountMapGet(workspace,entity, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspace !== null && workspace !== undefined && entity !== null && entity !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof groupAccountMapGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GroupAccountMapGetQueryResult = NonNullable<Awaited<ReturnType<typeof groupAccountMapGet>>>
+export type GroupAccountMapGetQueryError = ErrorType<MessageBody>
+
+
+export function useGroupAccountMapGet<TData = Awaited<ReturnType<typeof groupAccountMapGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    entity: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof groupAccountMapGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof groupAccountMapGet>>,
+          TError,
+          Awaited<ReturnType<typeof groupAccountMapGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGroupAccountMapGet<TData = Awaited<ReturnType<typeof groupAccountMapGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    entity: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof groupAccountMapGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof groupAccountMapGet>>,
+          TError,
+          Awaited<ReturnType<typeof groupAccountMapGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGroupAccountMapGet<TData = Awaited<ReturnType<typeof groupAccountMapGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    entity: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof groupAccountMapGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Which group account each of this entity's accounts rolls into
+ */
+
+export function useGroupAccountMapGet<TData = Awaited<ReturnType<typeof groupAccountMapGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    entity: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof groupAccountMapGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGroupAccountMapGetQueryOptions(workspace,entity,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * @summary Replace this entity's account map
+ */
+export const groupAccountMapUpdate = (
+    workspace: string,
+    entity: string,
+    accountMapsInput: BodyType<AccountMapsInput>,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<MessageBody>(
+      {url: `/workspace/${workspace}/group/entities/${entity}/account-map`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: accountMapsInput, signal
+    },
+      options);
+    }
+
+
+
+
+export const getGroupAccountMapUpdateMutationKey = () => ['groupAccountMapUpdate'] as const;
+
+export const getGroupAccountMapUpdateMutationOptions = <TError = ErrorType<MessageBody | UnprocessableBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof groupAccountMapUpdate>>, TError,GroupAccountMapUpdateMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof groupAccountMapUpdate>>, TError,GroupAccountMapUpdateMutationVariables, TContext> => {
+
+const mutationKey = getGroupAccountMapUpdateMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof groupAccountMapUpdate>>, GroupAccountMapUpdateMutationVariables> = (props) => {
+          const {workspace,entity,data} = props ?? {};
+
+          return  groupAccountMapUpdate(workspace,entity,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GroupAccountMapUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof groupAccountMapUpdate>>>
+    export type GroupAccountMapUpdateMutationBody = BodyType<AccountMapsInput>
+    export type GroupAccountMapUpdateMutationError = ErrorType<MessageBody | UnprocessableBody>
+    export type GroupAccountMapUpdateMutationVariables = {workspace: string;entity: string;data: BodyType<AccountMapsInput>}
+
+    /**
+ * @summary Replace this entity's account map
+ */
+export const useGroupAccountMapUpdate = <TError = ErrorType<MessageBody | UnprocessableBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof groupAccountMapUpdate>>, TError,GroupAccountMapUpdateMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof groupAccountMapUpdate>>,
+        TError,
+        GroupAccountMapUpdateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getGroupAccountMapUpdateMutationOptions(options), queryClient);
     }
     /**
  * @summary How other entities appear in this entity's books
@@ -564,7 +896,7 @@ export const useGroupPartiesCreate = <TError = ErrorType<MessageBody | Validatio
       return useMutation(getGroupPartiesCreateMutationOptions(options), queryClient);
     }
     /**
- * @summary Read customer masters and suggest links now
+ * @summary Read customer or vendor masters and suggest links now
  */
 export const groupPartiesScan = (
     workspace: string,
@@ -619,7 +951,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type GroupPartiesScanMutationVariables = {workspace: string;data: BodyType<ScanInput>}
 
     /**
- * @summary Read customer masters and suggest links now
+ * @summary Read customer or vendor masters and suggest links now
  */
 export const useGroupPartiesScan = <TError = ErrorType<MessageBody | ValidationErrorBody>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof groupPartiesScan>>, TError,GroupPartiesScanMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}

@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE close_packs p\n           SET status = CASE WHEN EXISTS (SELECT 1 FROM close_pack_entities e\n                                          WHERE e.workspace_id = $1 AND e.pack_id = p.id)\n                              AND NOT EXISTS (SELECT 1 FROM close_pack_entities e\n                                              WHERE e.workspace_id = $1 AND e.pack_id = p.id\n                                                AND e.status <> 'fetched')\n                             THEN 'ready' ELSE 'collecting' END,\n               updated_at = now()\n           WHERE p.workspace_id = $1 AND p.id = $2\n           RETURNING p.status",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "close_packs",
+            "name": "status"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "140c6b6ed335b8752890b8ac4dd7f7d07479af6d550d6807347149cde7301b22"
+}

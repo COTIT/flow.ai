@@ -120,6 +120,8 @@ export async function expectNoHorizontalScroll(page: Page) {
  * sideways). Only the scroll `root` (e.g. Flow's `main[data-flow-scroll]`) and, unless `strict`,
  * elements marked `[data-flow-pane]` (side-by-side panes: results, conversation rail, sheet body)
  * may scroll vertically; no scroller sits inside another, so each pane has exactly one.
+ * An open menu or list box floats above the page and may scroll inside itself when it is taller
+ * than the room left (200% zoom, seed 1059164307); arrow keys bring each item into view.
  */
 export async function expectSingleScroller(
   page: Page,
@@ -134,7 +136,9 @@ export async function expectSingleScroller(
         return /(auto|scroll)/.test(y) && el.scrollHeight > el.clientHeight + 1
       }
       const allowed = (el: Element) =>
-        el.matches(root) || (!strict && el.matches("[data-flow-pane]"))
+        el.matches(root) ||
+        (!strict &&
+          el.matches('[data-flow-pane], [role="menu"], [role="listbox"]'))
       const name = (el: Element) =>
         `${el.tagName.toLowerCase()}.${String(el.className).slice(0, 60)}`
       const scrollers = Array.from(
