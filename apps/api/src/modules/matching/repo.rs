@@ -184,7 +184,7 @@ pub async fn cases(
 ) -> Result<Vec<CaseRow>, sqlx::Error> {
     sqlx::query_as!(
         CaseRow,
-        r#"SELECT rc.id, rc.workflow_key, rc.pair_id, rc.subject_ref, rc.reason, rc.status,
+        r#"SELECT rc.id, rc.workflow_key, rc.pair_id AS "pair_id!", rc.subject_ref, rc.reason, rc.status,
                   rc.read_run_id, coalesce(rr.finished_at, rr.started_at) AS "as_of!", rc.evidence,
                   coalesce((SELECT jsonb_agg(jsonb_build_object('decision', d.decision,
                                 'actor_kind', d.actor_kind, 'user_id', d.actor_user_id,
