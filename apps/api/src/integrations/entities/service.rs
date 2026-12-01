@@ -14,7 +14,8 @@ use crate::{
     },
 };
 
-fn in_use() -> AppError {
+/// 409 `entity_in_use` (entities, group accounts).
+pub fn in_use() -> AppError {
     AppError::Reason {
         status: StatusCode::CONFLICT,
         code: "entity_in_use",

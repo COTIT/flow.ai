@@ -1,6 +1,7 @@
 import type { APIRequestContext } from "@playwright/test"
 
 import {
+  addGroupEntities,
   apiAs,
   cred,
   expect,
@@ -24,15 +25,6 @@ const RUAHA = () => cred("office (RUAHA)", "admin")
 const mobile = () => test.info().project.name.endsWith("mobile")
 const owner = () => (mobile() ? RUAHA() : AFM())
 const outsider = () => (mobile() ? AFM() : RUAHA())
-
-type Entity = {
-  id: string
-  connection_id: string
-  scope_ref: string
-  legal_name: string
-  functional_currency_ref: string
-  status: string
-}
 
 /** Two fake ERP connections (Odoo, ERPNext) and one group entity on each. */
 async function entities(api: Api, tag: string) {
@@ -61,38 +53,20 @@ async function entities(api: Api, tag: string) {
   // The fake provider passes every probe, so both connections become active.
   for (const c of [odoo.connection_id, erp.connection_id])
     await api.post(api.ws(`/integrations/connections/${c}/test`), {})
-  const keep = (await api.get<Entity[]>(api.ws("/group/entities"))).map(
-    ({
-      connection_id,
-      scope_ref,
-      legal_name,
-      functional_currency_ref,
-      status,
-    }) => ({
-      connection_id,
-      scope_ref,
-      legal_name,
-      functional_currency_ref,
-      status,
-    })
-  )
-  await api.post(api.ws("/group/entities"), {
-    entities: [
-      ...keep,
-      {
-        connection_id: odoo.connection_id,
-        scope_ref: "1",
-        legal_name: `Retail ${tag}`,
-        functional_currency_ref: "KES",
-      },
-      {
-        connection_id: erp.connection_id,
-        scope_ref: `Dist ${tag}`,
-        legal_name: `Distribution ${tag}`,
-        functional_currency_ref: "KES",
-      },
-    ],
-  })
+  await addGroupEntities(api, [
+    {
+      connection_id: odoo.connection_id,
+      scope_ref: "1",
+      legal_name: `Retail ${tag}`,
+      functional_currency_ref: "KES",
+    },
+    {
+      connection_id: erp.connection_id,
+      scope_ref: `Dist ${tag}`,
+      legal_name: `Distribution ${tag}`,
+      functional_currency_ref: "KES",
+    },
+  ])
 }
 
 async function status(

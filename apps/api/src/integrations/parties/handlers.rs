@@ -161,7 +161,7 @@ pub async fn decide(
 /// POST /group/parties/scan.
 #[utoipa::path(
     post, path = "/workspace/{workspace}/group/parties/scan", tag = "group",
-    operation_id = "group_parties_scan", summary = "Read customer masters and suggest links now",
+    operation_id = "group_parties_scan", summary = "Read customer or vendor masters and suggest links now",
     params(("workspace" = Uuid, Path, description = "Workspace id")),
     request_body = ScanInput,
     responses(
@@ -177,8 +177,19 @@ pub async fn scan(
     access: Can<IntegrationReconcile>,
     ValidatedJson(kind): ValidatedJson<ScanInput>,
 ) -> Result<(StatusCode, Json<serde_json::Value>), AppError> {
-    let mut c = state.db.acquire().await?;
-    jobs::enqueue(&mut c, &scan_job(access.workspace_id, &kind)).await?;
+    let mut c = state.db.begin().await?;
+    if kind == "vendor" {
+        // vendors are read and suggested by a WF-14 run (vendors, bank hashes, bills)
+        crate::workflows::wf14_vendor_dedupe::service::begin(
+            &mut c,
+            access.workspace_id,
+            Some(access.user_id),
+        )
+        .await?;
+    } else {
+        jobs::enqueue(&mut c, &scan_job(access.workspace_id, &kind)).await?;
+    }
+    c.commit().await?;
     Ok((
         StatusCode::ACCEPTED,
         Json(serde_json::json!({"message": "ok"})),
