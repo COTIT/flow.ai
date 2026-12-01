@@ -132,7 +132,8 @@ async fn wf09_kinds_purpose_and_reasons_accepted(pool: PgPool) {
     for k in ["gl_line", "account", "partner", "invoice"] {
         assert_eq!(code(record(&pool, &w, run, k, "1").await), "ok", "{k}");
     }
-    assert_eq!(code(record(&pool, &w, run, "tb_line", "2").await), CHECK);
+    // A kind no workflow adds stays refused (WF-12 legitimately adds `tb_line`).
+    assert_eq!(code(record(&pool, &w, run, "not_a_kind", "2").await), CHECK);
     let g = group_run(&pool, &w, HASH).await.unwrap();
     for r in ["ic_unmatched", "ic_currency_differs", "ic_unverifiable"] {
         assert_eq!(
