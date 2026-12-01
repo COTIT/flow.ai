@@ -948,6 +948,12 @@
       "notFound": "Dit item is niet gevonden.",
       "forbidden": "Je hebt geen recht om dit te doen.",
       "unknown": "Er ging iets mis. Probeer opnieuw."
+    },
+    "credit": {
+      "over": "Boven de groepskredietlimiet. De goedkeurder beslist; niets wordt geblokkeerd.",
+      "within": "Binnen de groepskredietlimiet.",
+      "unknown": "Het groepskrediet wordt gecontroleerd of niet elk ERP kon worden gelezen.",
+      "figures": "Open {amount} van {limit} {currency}"
     }
   },
   "workflows07": {
@@ -1439,6 +1445,69 @@
       "notFound": "Dit is niet gevonden.",
       "forbidden": "U hebt hier geen toegang toe.",
       "unknown": "Er ging iets mis. Probeer het opnieuw."
+    }
+  },
+  "creditExposure": {
+    "title": "Groepskrediet",
+    "intro": "Eén kredietlimiet per groepsklant, tegenover wat de klant in elk ERP openstaat. Sayla leest; het wijzigt nooit een limiet in een ERP.",
+    "check": "Controleer openstaand nu",
+    "checking": "Starten…",
+    "needConfirmed": "Bevestig eerst de records van deze klant in elk ERP (Groepsklanten).",
+    "resultLabel": "Openstaand",
+    "perCurrency": "Openstaand per valuta",
+    "running": "Elk ERP wordt gelezen. Deze pagina werkt zichzelf bij.",
+    "nothing": "Geen open facturen of orders, en geen limiet ingesteld.",
+    "exposure": "Open {amount} {currency}",
+    "limit": "groepslimiet {amount} {currency}",
+    "entities": "Per entiteit",
+    "open": "facturen {invoices} · orders {orders}",
+    "stale": "Niet actueel: laatst gelezen cijfers",
+    "erpLimit": "limiet in het ERP {amount}",
+    "wording": "Gecontroleerd tegen de gedocumenteerde ERP-API's. Totalen per valuta; er wordt niets omgerekend.",
+    "state": {
+      "over": "Boven de limiet",
+      "within": "Binnen de limiet",
+      "unknown": "Nog niet zeker",
+      "no_limit": "Geen groepslimiet"
+    },
+    "limits": {
+      "title": "Groepskredietlimiet",
+      "intro": "Alleen in Sayla bewaard. Eén limiet per valuta; er gaat niets naar de ERP's.",
+      "none": "Geen limiet ingesteld.",
+      "currency": "Valuta",
+      "amount": "Limiet",
+      "decimals": "Decimalen",
+      "add": "Valuta toevoegen",
+      "remove": "Verwijderen",
+      "save": "Limieten opslaan",
+      "saving": "Opslaan…",
+      "saved": "Limieten opgeslagen.",
+      "invalid": "Vul een valuta en een gewoon bedrag in, met niet meer decimalen dan ingesteld."
+    },
+    "status": {
+      "running": "Lezen",
+      "succeeded": "Klaar",
+      "partial": "Klaar, er ontbreken gegevens",
+      "failed": "Mislukt",
+      "unknown": "Onbekend"
+    },
+    "error": {
+      "notFound": "Dit is niet gevonden.",
+      "forbidden": "Je hebt hier geen toegang toe.",
+      "unknown": "Er ging iets mis. Probeer het opnieuw."
+    },
+    "age": {
+      "asOf": "gegevens van {when}",
+      "reading": "lezen…",
+      "reason": {
+        "entity_paused": "Entiteit gepauzeerd",
+        "connection_inactive": "Koppeling uit",
+        "not_supported": "Niet beschikbaar",
+        "row_ceiling": "Te veel regels, alleen het eerste deel",
+        "page_limit": "Leeslimiet bereikt, alleen het eerste deel",
+        "read_failed": "Kon niet lezen",
+        "unknown": "Ontbreekt"
+      }
     }
   }
 }

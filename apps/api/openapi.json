@@ -9350,6 +9350,155 @@
         ],
         "type": "object"
       },
+      "CreditExposure": {
+        "description": "One group credit exposure check (WF-17); shown while running too.",
+        "properties": {
+          "group_run_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "party_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "per_currency": {
+            "items": {
+              "$ref": "#/components/schemas/CreditExposureCurrency"
+            },
+            "type": "array"
+          },
+          "sources": {
+            "description": "Each entity's data age and why it is missing, if it is.",
+            "items": {
+              "$ref": "#/components/schemas/GroupRunSource"
+            },
+            "type": "array"
+          },
+          "status": {
+            "description": "`running`, `succeeded`, `partial` or `failed`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "group_run_id",
+          "status",
+          "party_id",
+          "sources",
+          "per_currency"
+        ],
+        "type": "object"
+      },
+      "CreditExposureCurrency": {
+        "description": "Exposure in one currency against the group limit (no FX).",
+        "properties": {
+          "currency_ref": {
+            "type": "string"
+          },
+          "decimals": {
+            "example": 2,
+            "format": "int32",
+            "type": "integer"
+          },
+          "entities": {
+            "items": {
+              "$ref": "#/components/schemas/CreditExposureEntity"
+            },
+            "type": "array"
+          },
+          "exposure": {
+            "description": "Open invoices + open orders across entities, rounded to `decimals`.",
+            "example": "41200.00",
+            "type": "string"
+          },
+          "limit_minor": {
+            "description": "Null = no group limit in this currency.",
+            "example": 5000000,
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "over": {
+            "description": "Null = no limit, or an entity is not fresh and the fresh figures stay within the limit.",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "currency_ref",
+          "limit_minor",
+          "decimals",
+          "exposure",
+          "over",
+          "entities"
+        ],
+        "type": "object"
+      },
+      "CreditExposureEntity": {
+        "description": "One entity's open documents of the customer in one currency.",
+        "properties": {
+          "entity_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "erp_limit": {
+            "description": "The ERP's own credit limit for this customer, display only (Odoo, NetSuite, ERPNext).",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fresh": {
+            "description": "False = this entity could not be read now; its last good figures are shown.",
+            "type": "boolean"
+          },
+          "open_invoices": {
+            "example": "1160.50",
+            "type": "string"
+          },
+          "open_orders": {
+            "example": "1000.00",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entity_id",
+          "open_invoices",
+          "open_orders",
+          "fresh",
+          "erp_limit"
+        ],
+        "type": "object"
+      },
+      "CreditExposureRunCreated": {
+        "description": "The credit exposure run answering this question.",
+        "properties": {
+          "group_run_id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "group_run_id"
+        ],
+        "type": "object"
+      },
+      "CreditExposureRunInput": {
+        "description": "The group customer to check.",
+        "properties": {
+          "party_id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "party_id"
+        ],
+        "type": "object"
+      },
       "CreditInvoiceRequest": {
         "description": "Credit the whole invoice (`credit_all`) or the listed lines.",
         "properties": {
@@ -9370,6 +9519,109 @@
             ]
           }
         },
+        "type": "object"
+      },
+      "CreditLimit": {
+        "description": "One group credit limit (Sayla only, never pushed to an ERP).",
+        "properties": {
+          "currency_decimals": {
+            "description": "Digits after the decimal point of this currency (0..6).",
+            "example": 2,
+            "format": "int32",
+            "type": "integer"
+          },
+          "currency_ref": {
+            "description": "Currency code as entered; exposure is compared per currency, never converted.",
+            "example": "KES",
+            "type": "string"
+          },
+          "limit_minor": {
+            "description": "Limit in minor units (cents).",
+            "example": 5000000,
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "currency_ref",
+          "limit_minor",
+          "currency_decimals"
+        ],
+        "type": "object"
+      },
+      "CreditLimitInput": {
+        "properties": {
+          "currency_decimals": {
+            "format": "int64",
+            "maximum": 6,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "currency_ref": {
+            "maxLength": 64,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "limit_minor": {
+            "format": "int64",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "limit_minor",
+          "currency_decimals"
+        ],
+        "type": "object"
+      },
+      "CreditLimitsInput": {
+        "description": "Full replace of a customer's group limits; absent currencies are removed.",
+        "properties": {
+          "limits": {
+            "items": {
+              "$ref": "#/components/schemas/CreditLimitInput"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "CreditLine": {
+        "description": "The credit line of a WF-08 dispatch check (informational; never blocks).",
+        "properties": {
+          "group_run_id": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "party_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "per_currency": {
+            "items": {
+              "$ref": "#/components/schemas/CreditExposureCurrency"
+            },
+            "type": "array"
+          },
+          "state": {
+            "description": "`within`, `over`, `unknown` (still reading, or an entity not fresh) or `no_limit`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "party_id",
+          "state",
+          "group_run_id",
+          "per_currency"
+        ],
         "type": "object"
       },
       "CreditLineBody": {
@@ -11433,6 +11685,17 @@
             "format": "date-time",
             "type": "string"
           },
+          "credit": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CreditLine",
+                "description": "WF-17 group credit exposure of the order's customer; null when it is not a confirmed group\ncustomer. Informational: never blocks the plan."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "execution": {
             "oneOf": [
               {
@@ -11541,6 +11804,7 @@
           "summary",
           "approval_request_id",
           "execution",
+          "credit",
           "result",
           "created_at",
           "updated_at"
@@ -12828,6 +13092,30 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/CountQuote"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "Envelope_CreditExposure": {
+        "description": "Success body: the result under `data`.",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/CreditExposure"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "Envelope_CreditExposureRunCreated": {
+        "description": "Success body: the result under `data`.",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/CreditExposureRunCreated"
           }
         },
         "required": [
@@ -15656,6 +15944,21 @@
         ],
         "type": "object"
       },
+      "Envelope_Vec_CreditLimit": {
+        "description": "Success body: the result under `data`.",
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/CreditLimit"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
       "Envelope_Vec_DemandMatchResource": {
         "description": "Success body: the result under `data`.",
         "properties": {
@@ -16122,7 +16425,7 @@
         "description": "Success body: the result under `data`.",
         "properties": {
           "data": {
-            "$ref": "#/components/schemas/IcReconRunCreated"
+            "$ref": "#/components/schemas/VendorDedupeRunCreated"
           }
         },
         "required": [
@@ -49194,6 +49497,7 @@
         "type": "object"
       },
       "VendorDedupeRunCreated": {
+        "description": "The vendor dedupe run answering this request.",
         "properties": {
           "group_run_id": {
             "format": "uuid",
@@ -110620,6 +110924,334 @@
           }
         ],
         "summary": "Read customer or vendor masters and suggest links now",
+        "tags": [
+          "group"
+        ]
+      }
+    },
+    "/workspace/{workspace}/group/parties/{party}/credit-limits": {
+      "get": {
+        "description": "Limits live in Sayla only; nothing is pushed into an ERP. Amounts are minor units.",
+        "operationId": "group_credit_limits_get",
+        "parameters": [
+          {
+            "description": "Workspace id",
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Group party id",
+            "in": "path",
+            "name": "party",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_Vec_CreditLimit"
+                }
+              }
+            },
+            "description": "The limits, by currency"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Malformed optional assistant action headers"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing `integration.view`"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Unknown or foreign party"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Optional assistant action approval unavailable, changed, expired or consumed"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Busy or timed out; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "A group customer's credit limits per currency",
+        "tags": [
+          "group"
+        ]
+      },
+      "post": {
+        "description": "Full replace by currency; currencies left out are removed. Kept in Sayla only (D-W16).",
+        "operationId": "group_credit_limits_update",
+        "parameters": [
+          {
+            "description": "Workspace id",
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Group party id",
+            "in": "path",
+            "name": "party",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreditLimitsInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Saved"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Malformed optional assistant action headers"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing `integration.manage`"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Unknown or foreign party"
+          },
+          "408": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Request body arrived too slowly"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Optional assistant action approval unavailable, changed, expired or consumed"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Request body too large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableBody"
+                }
+              }
+            },
+            "description": "Invalid limits, or the party is not a customer"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Busy or timed out; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Replace a group customer's credit limits",
         "tags": [
           "group"
         ]
@@ -180517,6 +181149,337 @@
           }
         ],
         "summary": "The pack's group trial balance as CSV (the screen's rows)",
+        "tags": [
+          "workflows"
+        ]
+      }
+    },
+    "/workspace/{workspace}/workflows/credit-exposure/runs": {
+      "post": {
+        "description": "Reads open invoices and open orders of the customer's confirmed records in every entity (reads only, one read per entity). Exposure per currency is summed in SQL and compared with the group limit; no currency conversion. A second request while one runs answers with that run.",
+        "operationId": "workflows_credit_exposure_runs_create",
+        "parameters": [
+          {
+            "description": "Workspace id",
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "1 to 255 visible characters; a retry replays the first answer.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreditExposureRunInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_CreditExposureRunCreated"
+                }
+              }
+            },
+            "description": "The run started (or the one already running)"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Malformed optional assistant action headers"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing `integration.view`"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Unknown or foreign party, or not a customer"
+          },
+          "408": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Request body arrived too slowly"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Optional assistant action approval unavailable, changed, expired or consumed"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Request body too large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableBody"
+                }
+              }
+            },
+            "description": "Invalid party id"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Busy or timed out; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Can this group customer take more? Start a credit exposure check",
+        "tags": [
+          "workflows"
+        ]
+      }
+    },
+    "/workspace/{workspace}/workflows/credit-exposure/runs/{group_run}": {
+      "get": {
+        "operationId": "workflows_credit_exposure_runs_get",
+        "parameters": [
+          {
+            "description": "Workspace id",
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Group run id",
+            "in": "path",
+            "name": "group_run",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_CreditExposure"
+                }
+              }
+            },
+            "description": "The check (also while running)"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Malformed optional assistant action headers"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing `integration.view`"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Unknown or foreign run"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Optional assistant action approval unavailable, changed, expired or consumed"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Busy or timed out; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "One credit exposure check: each entity's data age and exposure per currency against the limit",
         "tags": [
           "workflows"
         ]

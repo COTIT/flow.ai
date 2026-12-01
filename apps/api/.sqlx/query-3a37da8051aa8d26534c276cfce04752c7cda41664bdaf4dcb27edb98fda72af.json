@@ -1,0 +1,53 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT currency_ref, limit_minor, currency_decimals FROM group_credit_limits\n         WHERE workspace_id = $1 AND party_id = $2 ORDER BY currency_ref",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "currency_ref",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "group_credit_limits",
+            "name": "currency_ref"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "limit_minor",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "group_credit_limits",
+            "name": "limit_minor"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "currency_decimals",
+        "type_info": "Int2",
+        "origin": {
+          "Table": {
+            "table": "group_credit_limits",
+            "name": "currency_decimals"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "3a37da8051aa8d26534c276cfce04752c7cda41664bdaf4dcb27edb98fda72af"
+}

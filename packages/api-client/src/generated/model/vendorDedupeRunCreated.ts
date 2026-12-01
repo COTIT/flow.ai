@@ -6,6 +6,9 @@
  * OpenAPI spec version: 0.1.0
  */
 
+/**
+ * The vendor dedupe run answering this request.
+ */
 export interface VendorDedupeRunCreated {
   group_run_id: string;
 }

@@ -2196,5 +2196,22 @@
     "en": ["group", "pack", "show", "result", "unmapped", "totals"],
     "nl": ["groepspakket", "toon", "resultaat", "totalen"],
     "sw": ["kifurushi", "onyesha", "matokeo", "jumla"]
+  },
+  "workflows_credit_exposure_runs_create": {
+    "en": ["credit", "limit", "exposure", "owe", "take", "another", "customer"],
+    "nl": [
+      "krediet",
+      "limiet",
+      "kredietlimiet",
+      "openstaand",
+      "openstaande",
+      "klant"
+    ],
+    "sw": ["mkopo", "kikomo", "deni", "anadaiwa", "zaidi", "mteja"]
+  },
+  "workflows_credit_exposure_runs_get": {
+    "en": ["credit", "exposure", "result", "check", "limit"],
+    "nl": ["krediet", "kredietcontrole", "resultaat", "limiet"],
+    "sw": ["mkopo", "matokeo", "onyesha", "ukaguzi", "kikomo"]
   }
 }

@@ -489,6 +489,8 @@
     "webhooks_update",
     "workflows_close_packs_create",
     "workflows_close_packs_get",
+    "workflows_credit_exposure_runs_create",
+    "workflows_credit_exposure_runs_get",
     "workflows_customer_view_runs_create",
     "workflows_customer_view_runs_get",
     "workflows_definitions_create",

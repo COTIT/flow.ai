@@ -48,6 +48,7 @@
     "./customer-view": "./src/customer-view.ts",
     "./group-close": "./src/group-close.ts",
     "./vendor-dedupe": "./src/vendor-dedupe.ts",
+    "./credit-exposure": "./src/credit-exposure.ts",
     "./matching": "./src/matching.ts",
     "./stock-checks": "./src/stock-checks.ts",
     "./replenishment": "./src/replenishment.ts",

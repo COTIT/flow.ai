@@ -6,7 +6,7 @@
 
 pub mod dto;
 #[cfg(test)]
-mod fake_odoo;
+pub(crate) mod fake_odoo;
 pub mod fake_rows;
 pub mod handlers;
 pub mod read;

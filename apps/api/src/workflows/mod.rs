@@ -22,6 +22,7 @@ pub mod wf09_ic_recon;
 pub mod wf11_customer_view;
 pub mod wf12_close_pack;
 pub mod wf14_vendor_dedupe;
+pub mod wf17_credit_exposure;
 
 #[cfg(test)]
 pub(crate) mod testkit;

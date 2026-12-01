@@ -1,6 +1,8 @@
 // Hand-typed mirror of docs/integrations/contracts.md §14 (WF-08 order dispatch).
 // dispatch-types.check.ts keeps each view assignable to its generated model.
 
+import type { CreditLineView } from "./credit-exposure-types"
+
 export type DispatchOption = "ship_all" | "split" | "wait"
 
 export type DispatchSummaryView = {
@@ -49,6 +51,8 @@ export type DispatchPlanView = {
     error_detail: string | null
   } | null
   result: { [key: string]: unknown } | null
+  /** WF-17 credit line of the order's customer; null when not a confirmed group customer. */
+  credit: CreditLineView | null
   created_at: string
   updated_at: string
 }
