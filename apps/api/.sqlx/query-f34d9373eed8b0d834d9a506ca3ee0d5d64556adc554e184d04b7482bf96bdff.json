@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO report_rows (workspace_id, run_id, left_record_id, match_state,\n                                  currency_ref, amount)\n         SELECT $1, $2, id, 'unmatched', currency_ref, amount FROM ext_records\n         WHERE workspace_id = $1 AND read_run_id = $3 AND kind = 'delivery' ORDER BY id",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f34d9373eed8b0d834d9a506ca3ee0d5d64556adc554e184d04b7482bf96bdff"
+}

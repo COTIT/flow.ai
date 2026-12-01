@@ -5,7 +5,7 @@ import type * as React from "react"
 import { formatMoney } from "../../lib/money"
 import { Badge } from "../badge"
 import { EmptyState } from "../empty-state"
-import { label } from "./labels"
+import { label, systemName } from "./labels"
 import { orderName } from "./purchase-approval-card"
 import type { ApprovalRequestView, Translate } from "./types"
 
@@ -68,7 +68,9 @@ export function ApprovalList({
               </Badge>
               {r.execution ? (
                 <Badge variant="slate">
-                  {label(t, "executionStatus", r.execution.status)}
+                  {label(t, "executionStatus", r.execution.status, {
+                    system: systemName(t, r.target_provider),
+                  })}
                 </Badge>
               ) : null}
               {r.requester?.name}

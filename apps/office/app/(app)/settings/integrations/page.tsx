@@ -54,7 +54,8 @@ import { useCan } from "@/lib/can"
 // The API keeps a stored secret when it gets this mask back (contracts.md §5.2, K18).
 const MASK = "********"
 
-type Provider = ConnectionView["provider"]
+// Sayla Office has no config or secret to edit: its connection is made by its own card (§15.7).
+type Provider = Exclude<ConnectionView["provider"], "office">
 const PROVIDERS: Provider[] = ["odoo", "netsuite", "zoho_inventory"]
 // The one secret each provider stores, and its label (contracts §4.5, §12.1).
 const SECRET = {
@@ -88,6 +89,8 @@ export default function IntegrationsPage() {
     write.mutate(call, { onSuccess: () => done.show(t(message)) })
   }
   const byId = new Map((connections.data?.data ?? []).map((c) => [c.id, c]))
+  // One per workspace, whatever its status (the API refuses a second).
+  const office = connections.data?.data.find((c) => c.provider === "office")
 
   return (
     <>
@@ -106,6 +109,54 @@ export default function IntegrationsPage() {
       {write.error ? (
         <Notice variant="error" title={errorText(t, write.error)} />
       ) : null}
+
+      <section
+        aria-labelledby="sayla-office"
+        className="flex flex-col gap-2 rounded-lg border p-4"
+      >
+        <h2 id="sayla-office" className="text-lg font-medium">
+          {t("settings.office.title")}
+        </h2>
+        {connections.isSuccess ? (
+          office ? (
+            <p className="text-sm">
+              {t(
+                office.status === "disconnected"
+                  ? "settings.office.disconnected"
+                  : "settings.office.ready"
+              )}
+            </p>
+          ) : (
+            <>
+              <p className="text-sm text-muted-foreground">
+                {t("settings.office.text")}
+              </p>
+              {manage ? (
+                <Button
+                  className="self-start max-md:min-h-11"
+                  disabled={write.isPending}
+                  onClick={() =>
+                    run(async (ws) => {
+                      // Created as draft; the probe makes it active (§15.7).
+                      const made = await integrationsConnectionsCreate(ws, {
+                        provider: "office",
+                        label: "Sayla Office",
+                        config: {},
+                      })
+                      await integrationsConnectionsTest(
+                        ws,
+                        made.data.connection_id
+                      )
+                    }, "settings.office.done")
+                  }
+                >
+                  {t("settings.office.use")}
+                </Button>
+              ) : null}
+            </>
+          )
+        ) : null}
+      </section>
 
       <h2 className="text-lg font-medium">{t("settings.connections")}</h2>
       <ListCard>
@@ -171,10 +222,14 @@ export default function IntegrationsPage() {
                     >
                       {t("settings.test")}
                     </Button>
-                    <ConnectionDialog
-                      connection={c}
-                      onDone={() => done.show(t("settings.connectionSaved"))}
-                    />
+                    {c.provider !== "office" ? (
+                      <ConnectionDialog
+                        connection={
+                          c as ConnectionView & { provider: Provider }
+                        }
+                        onDone={() => done.show(t("settings.connectionSaved"))}
+                      />
+                    ) : null}
                     {c.status !== "disconnected" ? (
                       <Button
                         variant="outline"
@@ -237,7 +292,12 @@ export default function IntegrationsPage() {
                     <span className="font-medium">{name}</span>
                     <span className="text-sm text-muted-foreground">
                       {single && p.workflow_key === "wf05_report"
-                        ? t("settings.zohoReports")
+                        ? t(
+                            byId.get(p.source_connection_id)?.provider ===
+                              "office"
+                              ? "settings.officeReports"
+                              : "settings.zohoReports"
+                          )
                         : t.has(`settings.workflows.${p.workflow_key}`)
                           ? t(`settings.workflows.${p.workflow_key}`)
                           : t("settings.pairs")}
@@ -347,6 +407,7 @@ export default function IntegrationsPage() {
 /** Whether a secret is stored: only ever the mask or "not stored", never the value. */
 function SecretLine({ c }: { c: ConnectionView }) {
   const t = useTranslations("businessApprovals")
+  if (c.provider === "office") return null
   const [name, text] = SECRET[c.provider]
   const stored = Boolean(c.secrets[name])
   return (
@@ -410,7 +471,7 @@ function ConnectionDialog({
   connection,
   onDone,
 }: {
-  connection?: ConnectionView
+  connection?: ConnectionView & { provider: Provider }
   onDone: () => void
 }) {
   const t = useTranslations("businessApprovals")
@@ -751,11 +812,13 @@ const WORKFLOWS: readonly string[] = [
 ]
 // A Zoho Inventory workflow reads one system only: no target connection (contracts §12.8).
 const ZOHO_WORKFLOWS: readonly string[] = ["wf02_match", "wf05_report"]
+// Sayla Office alone: reports and replenishment on its own records (contracts §15.9, §15.10).
+const OFFICE_WORKFLOWS: readonly string[] = ["wf05_report", "wf06_replenish"]
 
 /**
  * Connect an Odoo connection to a NetSuite connection (WF-01 purchases or WF-05 reports), pick one
- * Zoho Inventory connection for a single-system workflow, or one Odoo or NetSuite connection for
- * order dispatch (no target, contracts §14).
+ * Zoho Inventory or Sayla Office connection for a single-system workflow, or one Odoo or NetSuite
+ * connection for order dispatch (no target, contracts §14).
  */
 function PairDialog({
   connections,
@@ -774,12 +837,17 @@ function PairDialog({
   const dispatch = workflow === "wf08_dispatch"
   const sources = dispatch
     ? [...of("odoo"), ...of("netsuite")]
-    : [...of("odoo"), ...of("zoho_inventory")]
+    : [...of("odoo"), ...of("zoho_inventory"), ...of("office")]
   // The chosen source, or the first allowed one when the list changed under it.
   const src = sources.find((c) => c.id === source)?.id ?? sources[0]?.id ?? ""
-  const zoho =
-    connections.find((c) => c.id === src)?.provider === "zoho_inventory"
-  const workflows = zoho ? ZOHO_WORKFLOWS : WORKFLOWS
+  const provider = connections.find((c) => c.id === src)?.provider
+  const zoho = provider === "zoho_inventory"
+  const office = provider === "office"
+  const workflows = zoho
+    ? ZOHO_WORKFLOWS
+    : office
+      ? OFFICE_WORKFLOWS
+      : WORKFLOWS
   const wf = workflows.includes(workflow) ? workflow : workflows[0]
   // WF-01 purchases (contracts §12.11) and stock checks (§12.10) may target Zoho Inventory.
   const zohoTarget = wf === "wf01_purchase" || wf === "wf04_stock"
@@ -814,7 +882,7 @@ function PairDialog({
                 integrationsPairsCreate(ws, {
                   workflow_key: wf,
                   source_connection_id: src,
-                  ...(zoho || dispatch
+                  ...(zoho || office || dispatch
                     ? {}
                     : { target_connection_id: String(f.get("target")) }),
                 }),
@@ -843,7 +911,9 @@ function PairDialog({
                 <option key={w} value={w}>
                   {zoho && w === "wf05_report"
                     ? t("settings.zohoReports")
-                    : t(`settings.workflows.${w}`)}
+                    : office && w === "wf05_report"
+                      ? t("settings.officeReports")
+                      : t(`settings.workflows.${w}`)}
                 </option>
               ))}
             </select>
@@ -867,9 +937,9 @@ function PairDialog({
               ))}
             </select>
           </Field>
-          {zoho ? (
+          {zoho || office ? (
             <p className="text-sm text-muted-foreground">
-              {t("settings.singleSystem")}
+              {t(office ? "settings.officeAlone" : "settings.singleSystem")}
             </p>
           ) : dispatch ? null : (
             <Field

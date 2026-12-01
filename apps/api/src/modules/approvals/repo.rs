@@ -38,6 +38,8 @@ pub struct RequestRow {
     pub execution_updated_at: Option<DateTime<Utc>>,
     pub open_incidents: Value,
     pub snapshot: Option<Value>,
+    /// Provider of the pair's target connection (`netsuite`, `office`, ...), if it has one.
+    pub target_provider: Option<String>,
     pub created_at: DateTime<Utc>,
     pub updated_at: DateTime<Utc>,
     pub total: i64,
@@ -82,12 +84,16 @@ pub async fn list(
                             FROM workflow_incidents i
                             WHERE i.approval_request_id = r.id AND i.status = 'open'), '[]') AS "open_incidents!",
                   CASE WHEN $2::uuid IS NOT NULL THEN r.snapshot END AS "snapshot?",
+                  tc.provider AS "target_provider?",
                   r.created_at, r.updated_at, count(*) OVER () AS "total!"
            FROM approval_requests r
            LEFT JOIN users ru ON ru.id = r.requester_user_id
            LEFT JOIN approval_decisions d ON d.request_id = r.id
            LEFT JOIN users du ON du.id = d.actor_user_id
            LEFT JOIN workflow_executions e ON e.approval_request_id = r.id
+           LEFT JOIN integration_pairs p ON p.workspace_id = r.workspace_id AND p.id = r.pair_id
+           LEFT JOIN integration_connections tc
+                  ON tc.workspace_id = p.workspace_id AND tc.id = p.target_connection_id
            WHERE r.workspace_id = $1
              AND ($2::uuid IS NULL OR r.id = $2)
              AND ($3::text IS NULL OR r.workflow_key = $3)
