@@ -123,6 +123,7 @@
     "workflows_stock_checks_list",
     "workflows_definitions_create",
     "workflows_definitions_validate",
-    "workflows_runs_list"
+    "workflows_runs_list",
+    "workflows_dispatch_check"
   ]
 }
