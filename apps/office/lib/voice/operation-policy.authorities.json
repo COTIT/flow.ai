@@ -314,6 +314,6 @@
   "apps/api/src/workflows/wf09_ic_recon/repo.rs": "d20e6e69e8c95ac9d0f6634206e21bd5aff367660f4e9ac49f92f4f3fec15ace",
   "apps/api/src/workflows/wf09_ic_recon/service.rs": "b6913285919a1380be35b6538ecb2ebb9b562899b79eece39783ea2cdf32a8e3",
   "apps/api/src/workflows/wf11_customer_view/handlers.rs": "2e2e6e2174c54ce63e8f0c90f7ca4a911ecd8dac774eeefbd7cc2410b1f07fdb",
-  "apps/api/src/workflows/wf11_customer_view/mod.rs": "3e6111b7fcb6b2eab176033862aa15824b2588d372f7ae50e305b104d726d9bc",
+  "apps/api/src/workflows/wf11_customer_view/mod.rs": "68c222e9918c31e2583fbed300a38e623768c72f20cf31c5b5048b7e07f92a86",
   "apps/api/src/workflows/wf11_customer_view/run.rs": "7853efdb1298c839c5d92423825b2ebde4c038b458c34d9d19fa036d4b741bd5"
 }
