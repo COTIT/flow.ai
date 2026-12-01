@@ -27675,5 +27675,133 @@
       "mode": "reconcile_only"
     },
     "confirmationFields": []
+  },
+  "group_credit_limits_get": {
+    "method": "GET",
+    "path": "/workspace/{workspace}/group/parties/{party}/credit-limits",
+    "disposition": "internal",
+    "reason": "Internal: group credit limits are read on the Office credit screen next to the form that edits them",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": ["integration.view"],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [
+        "Internal: group credit limits are set on the Office credit screen; native Office use only"
+      ],
+      "authority": [
+        "apps/api/src/workflows/wf17_credit_exposure/handlers.rs#limits",
+        "apps/api/src/workflows/wf17_credit_exposure/service.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "group_credit_limits_update": {
+    "method": "POST",
+    "path": "/workspace/{workspace}/group/parties/{party}/credit-limits",
+    "disposition": "internal",
+    "reason": "Internal: group credit limits are saved on the Office credit screen; kept in Sayla only, never pushed to an ERP",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": ["integration.manage"],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [
+        "Internal: group credit limits are set on the Office credit screen; native Office use only"
+      ],
+      "authority": [
+        "apps/api/src/workflows/wf17_credit_exposure/handlers.rs#update_limits",
+        "apps/api/src/workflows/wf17_credit_exposure/service.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "high",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "workflows_credit_exposure_runs_create": {
+    "method": "POST",
+    "path": "/workspace/{workspace}/workflows/credit-exposure/runs",
+    "disposition": "execute",
+    "reason": "WF-17 group credit exposure: reads one group customer's open invoices and open orders in every entity (read-only, saves only a Sayla run row) and compares them with the group limit per currency, no conversion; amounts come from the API (computed in SQL), never from the assistant",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": ["integration.view"],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [],
+      "authority": [
+        "apps/api/src/workflows/wf17_credit_exposure/handlers.rs#create",
+        "apps/api/src/workflows/wf17_credit_exposure/service.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "workflows_credit_exposure_runs_get": {
+    "method": "GET",
+    "path": "/workspace/{workspace}/workflows/credit-exposure/runs/{group_run}",
+    "disposition": "execute",
+    "reason": "WF-17 group credit exposure answer: each entity's data age and open invoices and orders per currency against the group limit, over or within; amounts come from the API (computed in SQL), never from the assistant",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": ["integration.view"],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [],
+      "authority": [
+        "apps/api/src/workflows/wf17_credit_exposure/handlers.rs#get",
+        "apps/api/src/workflows/wf17_credit_exposure/service.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
   }
 }

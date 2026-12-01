@@ -157,7 +157,7 @@ fn answer(db: &mut Db, path: &str, body: &Value) -> Result<Value, (u16, Value)> 
             let name = dom(body, "name", "=").and_then(Value::as_str);
             let rows = if name == Some("S00042") {
                 vec![json!({
-                    "id": 42, "name": "S00042", "state": db.order_state,
+                    "id": 42, "name": "S00042", "state": db.order_state, "partner_id": [7, "Duka Bora Ltd"],
                     "commitment_date": db.commitment_date.map_or(json!(false), |c| json!(c)),
                     "expected_date": "2026-12-01 09:00:00", "picking_policy": "direct",
                     "warehouse_id": [1, "WH"], "picking_ids": db.pickings.keys().collect::<Vec<_>>(),

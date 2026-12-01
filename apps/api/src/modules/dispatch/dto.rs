@@ -173,6 +173,10 @@ pub struct DispatchPlan {
     /// Detail only: Odoo calls of the latest attempt.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub steps: Option<Vec<DispatchWriteStep>>,
+    /// WF-17 group credit exposure of the order's customer; null when it is not a confirmed group
+    /// customer. Informational: never blocks the plan.
+    #[schema(required = true)]
+    pub credit: Option<crate::workflows::wf17_credit_exposure::dto::CreditLine>,
     /// `{pick_list_name, backorder_name?, note_posted?}` once done.
     #[schema(value_type = Option<Object>, required = true)]
     pub result: Option<Value>,

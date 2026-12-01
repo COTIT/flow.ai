@@ -24,6 +24,7 @@ impl Validate for VendorDedupeRunRequest {
 }
 
 #[derive(Serialize, ToSchema)]
+#[schema(description = "The vendor dedupe run answering this request.")]
 pub struct VendorDedupeRunCreated {
     pub group_run_id: Uuid,
 }

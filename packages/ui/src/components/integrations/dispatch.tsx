@@ -11,6 +11,7 @@ import { Label } from "../label"
 import { Notice } from "../notice"
 import { Pager } from "../pager"
 import { Skeleton } from "../skeleton"
+import { DispatchCreditLine } from "./credit-exposure"
 import type {
   DispatchDetailView,
   DispatchLineView,
@@ -484,6 +485,7 @@ export function DispatchScreen({
                 </ul>
               </Notice>
             ) : null}
+            <DispatchCreditLine credit={d.credit} t={t} />
             <StatusNotice t={t} p={d} when={when} submitted={s.submitted} />
             {d.status === "pending_approval" && s.canDecide ? (
               <div

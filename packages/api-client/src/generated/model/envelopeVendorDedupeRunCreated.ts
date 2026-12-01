@@ -5,11 +5,11 @@
  * One backend for the Verzo shop, office, field and till apps. Every private route needs `Authorization: Bearer <token>`.
  * OpenAPI spec version: 0.1.0
  */
-import type { IcReconRunCreated } from './icReconRunCreated';
+import type { VendorDedupeRunCreated } from './vendorDedupeRunCreated';
 
 /**
  * Success body: the result under `data`.
  */
 export interface EnvelopeVendorDedupeRunCreated {
-  data: IcReconRunCreated;
+  data: VendorDedupeRunCreated;
 }

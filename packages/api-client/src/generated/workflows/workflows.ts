@@ -26,9 +26,12 @@ import type {
 
 import type {
   AcknowledgeRequest,
+  CreditExposureRunInput,
   CustomerViewRunInput,
   DispatchCheckRequest,
   DispatchSubmitRequest,
+  EnvelopeCreditExposure,
+  EnvelopeCreditExposureRunCreated,
   EnvelopeCustomerView,
   EnvelopeCustomerViewRunCreated,
   EnvelopeDispatchPlan,
@@ -110,6 +113,174 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+/**
+ * Reads open invoices and open orders of the customer's confirmed records in every entity (reads only, one read per entity). Exposure per currency is summed in SQL and compared with the group limit; no currency conversion. A second request while one runs answers with that run.
+ * @summary Can this group customer take more? Start a credit exposure check
+ */
+export const workflowsCreditExposureRunsCreate = (
+    workspace: string,
+    creditExposureRunInput: BodyType<CreditExposureRunInput>,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeCreditExposureRunCreated>(
+      {url: `/workspace/${workspace}/workflows/credit-exposure/runs`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: creditExposureRunInput, signal
+    },
+      options);
+    }
+
+
+
+
+export const getWorkflowsCreditExposureRunsCreateMutationKey = () => ['workflowsCreditExposureRunsCreate'] as const;
+
+export const getWorkflowsCreditExposureRunsCreateMutationOptions = <TError = ErrorType<MessageBody | UnprocessableBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof workflowsCreditExposureRunsCreate>>, TError,WorkflowsCreditExposureRunsCreateMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof workflowsCreditExposureRunsCreate>>, TError,WorkflowsCreditExposureRunsCreateMutationVariables, TContext> => {
+
+const mutationKey = getWorkflowsCreditExposureRunsCreateMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof workflowsCreditExposureRunsCreate>>, WorkflowsCreditExposureRunsCreateMutationVariables> = (props) => {
+          const {workspace,data} = props ?? {};
+
+          return  workflowsCreditExposureRunsCreate(workspace,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type WorkflowsCreditExposureRunsCreateMutationResult = NonNullable<Awaited<ReturnType<typeof workflowsCreditExposureRunsCreate>>>
+    export type WorkflowsCreditExposureRunsCreateMutationBody = BodyType<CreditExposureRunInput>
+    export type WorkflowsCreditExposureRunsCreateMutationError = ErrorType<MessageBody | UnprocessableBody>
+    export type WorkflowsCreditExposureRunsCreateMutationVariables = {workspace: string;data: BodyType<CreditExposureRunInput>}
+
+    /**
+ * @summary Can this group customer take more? Start a credit exposure check
+ */
+export const useWorkflowsCreditExposureRunsCreate = <TError = ErrorType<MessageBody | UnprocessableBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof workflowsCreditExposureRunsCreate>>, TError,WorkflowsCreditExposureRunsCreateMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof workflowsCreditExposureRunsCreate>>,
+        TError,
+        WorkflowsCreditExposureRunsCreateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getWorkflowsCreditExposureRunsCreateMutationOptions(options), queryClient);
+    }
+    /**
+ * @summary One credit exposure check: each entity's data age and exposure per currency against the limit
+ */
+export const workflowsCreditExposureRunsGet = (
+    workspace: string,
+    groupRun: string,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeCreditExposure>(
+      {url: `/workspace/${workspace}/workflows/credit-exposure/runs/${groupRun}`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getWorkflowsCreditExposureRunsGetQueryKey = (workspace: string,
+    groupRun: string,) => {
+    return [
+    `/workspace/${workspace}/workflows/credit-exposure/runs/${groupRun}`
+    ] as const;
+    }
+
+
+export const getWorkflowsCreditExposureRunsGetQueryOptions = <TData = Awaited<ReturnType<typeof workflowsCreditExposureRunsGet>>, TError = ErrorType<MessageBody>>(workspace: string,
+    groupRun: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsCreditExposureRunsGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getWorkflowsCreditExposureRunsGetQueryKey(workspace,groupRun);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof workflowsCreditExposureRunsGet>>> = ({ signal }) => workflowsCreditExposureRunsGet(workspace,groupRun, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspace !== null && workspace !== undefined && groupRun !== null && groupRun !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof workflowsCreditExposureRunsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type WorkflowsCreditExposureRunsGetQueryResult = NonNullable<Awaited<ReturnType<typeof workflowsCreditExposureRunsGet>>>
+export type WorkflowsCreditExposureRunsGetQueryError = ErrorType<MessageBody>
+
+
+export function useWorkflowsCreditExposureRunsGet<TData = Awaited<ReturnType<typeof workflowsCreditExposureRunsGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    groupRun: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsCreditExposureRunsGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof workflowsCreditExposureRunsGet>>,
+          TError,
+          Awaited<ReturnType<typeof workflowsCreditExposureRunsGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWorkflowsCreditExposureRunsGet<TData = Awaited<ReturnType<typeof workflowsCreditExposureRunsGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    groupRun: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsCreditExposureRunsGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof workflowsCreditExposureRunsGet>>,
+          TError,
+          Awaited<ReturnType<typeof workflowsCreditExposureRunsGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWorkflowsCreditExposureRunsGet<TData = Awaited<ReturnType<typeof workflowsCreditExposureRunsGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    groupRun: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsCreditExposureRunsGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary One credit exposure check: each entity's data age and exposure per currency against the limit
+ */
+
+export function useWorkflowsCreditExposureRunsGet<TData = Awaited<ReturnType<typeof workflowsCreditExposureRunsGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    groupRun: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsCreditExposureRunsGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getWorkflowsCreditExposureRunsGetQueryOptions(workspace,groupRun,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
 
 /**
  * @summary Past customer views

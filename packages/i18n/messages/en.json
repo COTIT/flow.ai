@@ -948,6 +948,12 @@
       "notFound": "This item was not found.",
       "forbidden": "You do not have the right to do this.",
       "unknown": "Something went wrong. Try again."
+    },
+    "credit": {
+      "over": "Over the group credit limit. The approver decides; nothing is blocked.",
+      "within": "Within the group credit limit.",
+      "unknown": "Group credit is being checked or not every ERP could be read.",
+      "figures": "Open {amount} of {limit} {currency}"
     }
   },
   "workflows07": {
@@ -1342,6 +1348,69 @@
       "notFound": "This was not found.",
       "forbidden": "You do not have access to this.",
       "unknown": "Something went wrong. Try again."
+    }
+  },
+  "creditExposure": {
+    "title": "Group credit",
+    "intro": "One credit limit per group customer, against what it owes in every ERP. Sayla reads; it never changes a limit in any ERP.",
+    "check": "Check exposure now",
+    "checking": "Starting…",
+    "needConfirmed": "Confirm this customer's records in each ERP first (Group customers).",
+    "resultLabel": "Exposure",
+    "perCurrency": "Exposure per currency",
+    "running": "Reading each ERP. This page updates by itself.",
+    "nothing": "No open invoices or orders, and no limit set.",
+    "exposure": "Open {amount} {currency}",
+    "limit": "group limit {amount} {currency}",
+    "entities": "Per entity",
+    "open": "invoices {invoices} · orders {orders}",
+    "stale": "Not current: last figures read",
+    "erpLimit": "limit in the ERP {amount}",
+    "wording": "Checked against the documented ERP APIs. Totals are per currency; no currency is converted.",
+    "state": {
+      "over": "Over the limit",
+      "within": "Within the limit",
+      "unknown": "Not sure yet",
+      "no_limit": "No group limit"
+    },
+    "limits": {
+      "title": "Group credit limit",
+      "intro": "Kept in Sayla only. Set one limit per currency; nothing is sent to the ERPs.",
+      "none": "No limit set.",
+      "currency": "Currency",
+      "amount": "Limit",
+      "decimals": "Decimals",
+      "add": "Add a currency",
+      "remove": "Remove",
+      "save": "Save limits",
+      "saving": "Saving…",
+      "saved": "Limits saved.",
+      "invalid": "Enter a currency and a plain amount with no more decimals than set."
+    },
+    "status": {
+      "running": "Reading",
+      "succeeded": "Done",
+      "partial": "Done, some data missing",
+      "failed": "Failed",
+      "unknown": "Unknown"
+    },
+    "error": {
+      "notFound": "This was not found.",
+      "forbidden": "You do not have access to this.",
+      "unknown": "Something went wrong. Try again."
+    },
+    "age": {
+      "asOf": "data as of {when}",
+      "reading": "reading…",
+      "reason": {
+        "entity_paused": "Entity paused",
+        "connection_inactive": "Connection off",
+        "not_supported": "Not available",
+        "row_ceiling": "Too many lines, first part only",
+        "page_limit": "Read limit reached, first part only",
+        "read_failed": "Could not read",
+        "unknown": "Missing"
+      }
     }
   }
 }

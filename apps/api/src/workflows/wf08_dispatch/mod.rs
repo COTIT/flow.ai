@@ -208,14 +208,17 @@ pub async fn store_plan(
         "Zoho Inventory" => repo::build_zoho(tx, ws, pair.id, conn, read.run, user).await,
         _ => repo::build(tx, ws, pair.id, conn, read.run, user).await,
     };
-    built.map_err(|e| {
+    let plan = built.map_err(|e| {
         // A concurrent check won the one-open index.
         if e.as_database_error().and_then(|d| d.constraint()) == Some("dispatch_plans_one_open") {
             in_progress()
         } else {
             AppError::Database(e)
         }
-    })
+    })?;
+    // WF-17 credit line: a limited group customer gets a fresh exposure run (never blocks).
+    crate::workflows::wf17_credit_exposure::start_for_plan(tx, ws, plan, user).await?;
+    Ok(plan)
 }
 
 /// Submit `option` for plan `id` in `tx`: `wait` closes the plan; `ship_all` / `split` create the

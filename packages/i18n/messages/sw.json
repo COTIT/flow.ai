@@ -948,6 +948,12 @@
       "notFound": "Kipengee hiki hakikupatikana.",
       "forbidden": "Huna ruhusa ya kufanya hivi.",
       "unknown": "Kuna tatizo. Jaribu tena."
+    },
+    "credit": {
+      "over": "Juu ya kikomo cha mkopo cha kundi. Anayeidhinisha ndiye anaamua; hakuna kinachozuiwa.",
+      "within": "Ndani ya kikomo cha mkopo cha kundi.",
+      "unknown": "Mkopo wa kundi unakaguliwa au si kila ERP iliweza kusomwa.",
+      "figures": "Wazi {amount} kati ya {limit} {currency}"
     }
   },
   "workflows07": {
@@ -1342,6 +1348,69 @@
       "notFound": "Haikupatikana.",
       "forbidden": "Huna ruhusa ya kuona hiki.",
       "unknown": "Kuna hitilafu. Jaribu tena."
+    }
+  },
+  "creditExposure": {
+    "title": "Mkopo wa kundi",
+    "intro": "Kikomo kimoja cha mkopo kwa kila mteja wa kundi, dhidi ya deni lake katika kila ERP. Sayla inasoma tu; haibadilishi kikomo katika ERP yoyote.",
+    "check": "Kagua deni sasa",
+    "checking": "Inaanza…",
+    "needConfirmed": "Thibitisha kwanza rekodi za mteja huyu katika kila ERP (Wateja wa kundi).",
+    "resultLabel": "Deni",
+    "perCurrency": "Deni kwa kila sarafu",
+    "running": "Inasoma kila ERP. Ukurasa huu unajisasisha wenyewe.",
+    "nothing": "Hakuna ankara wala oda zilizo wazi, na hakuna kikomo.",
+    "exposure": "Wazi {amount} {currency}",
+    "limit": "kikomo cha kundi {amount} {currency}",
+    "entities": "Kwa kila kampuni",
+    "open": "ankara {invoices} · oda {orders}",
+    "stale": "Si ya sasa: takwimu za mwisho zilizosomwa",
+    "erpLimit": "kikomo katika ERP {amount}",
+    "wording": "Imekaguliwa dhidi ya API za ERP zilizoandikwa. Jumla ni kwa kila sarafu; hakuna ubadilishaji.",
+    "state": {
+      "over": "Juu ya kikomo",
+      "within": "Ndani ya kikomo",
+      "unknown": "Bado haijulikani",
+      "no_limit": "Hakuna kikomo cha kundi"
+    },
+    "limits": {
+      "title": "Kikomo cha mkopo cha kundi",
+      "intro": "Kinahifadhiwa ndani ya Sayla tu. Weka kikomo kimoja kwa kila sarafu; hakuna kinachotumwa kwa ERP.",
+      "none": "Hakuna kikomo.",
+      "currency": "Sarafu",
+      "amount": "Kikomo",
+      "decimals": "Desimali",
+      "add": "Ongeza sarafu",
+      "remove": "Ondoa",
+      "save": "Hifadhi vikomo",
+      "saving": "Inahifadhi…",
+      "saved": "Vikomo vimehifadhiwa.",
+      "invalid": "Weka sarafu na kiasi cha kawaida, bila desimali zaidi ya zilizowekwa."
+    },
+    "status": {
+      "running": "Inasoma",
+      "succeeded": "Imekamilika",
+      "partial": "Imekamilika, data fulani haipo",
+      "failed": "Imeshindwa",
+      "unknown": "Haijulikani"
+    },
+    "error": {
+      "notFound": "Hii haikupatikana.",
+      "forbidden": "Huna ruhusa ya kuona hii.",
+      "unknown": "Kuna hitilafu. Jaribu tena."
+    },
+    "age": {
+      "asOf": "data ya {when}",
+      "reading": "inasoma…",
+      "reason": {
+        "entity_paused": "Kampuni imesitishwa",
+        "connection_inactive": "Muunganisho umezimwa",
+        "not_supported": "Haipatikani",
+        "row_ceiling": "Mistari mingi mno, sehemu ya kwanza tu",
+        "page_limit": "Kikomo cha kusoma kimefikiwa, sehemu ya kwanza tu",
+        "read_failed": "Imeshindwa kusoma",
+        "unknown": "Haipo"
+      }
     }
   }
 }

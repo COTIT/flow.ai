@@ -85,7 +85,7 @@ pub async fn client(
 }
 
 /// Zoho calls this read may make today, or `None` when the budget is used.
-async fn zoho_calls(
+pub(crate) async fn zoho_calls(
     db: &PgPool,
     ws: Uuid,
     conn: Uuid,

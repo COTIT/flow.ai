@@ -1703,5 +1703,25 @@
   },
   "workflows_vendor_dedupe_runs_list": {
     "officeOnlyBecause": "Group vendor check history is listed on the Office screen; the assistant starts one check and reads one run at a time."
+  },
+  "group_credit_limits_get": {
+    "officeOnlyBecause": "Group credit limits are read on the Office credit screen next to the form that edits them."
+  },
+  "group_credit_limits_update": {
+    "officeOnlyBecause": "Group credit limits are saved on the Office credit screen by a person with integration rights; the assistant never changes a limit."
+  },
+  "workflows_credit_exposure_runs_create": {
+    "ask": {
+      "en": ["can Duka Bora take another 50,000"],
+      "nl": ["is het openstaande krediet van Duka Bora boven de limiet"],
+      "sw": ["deni la mkopo la Duka Bora liko juu ya kikomo"]
+    }
+  },
+  "workflows_credit_exposure_runs_get": {
+    "ask": {
+      "en": ["show the credit exposure check result"],
+      "nl": ["toon het resultaat van de kredietcontrole"],
+      "sw": ["onyesha matokeo ya ukaguzi wa mkopo"]
+    }
   }
 }

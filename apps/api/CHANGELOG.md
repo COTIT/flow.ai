@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Wave 2 V2d, WF-17 group credit exposure check (migration `20261204040000_wf17_credit_exposure`, contracts §16, `docs/api/credit-exposure.md`):
+  - `GET/POST /group/parties/{party}/credit-limits`: group limit per customer and currency in `group_credit_limits` (`limit_minor`, Sayla only, D-W16); full replace, 422 for a non-customer party;
+  - `POST/GET /workflows/credit-exposure/runs` + job `wf17_run` (no concurrency key): one read run per entity of the party's open invoices and open orders (Odoo, ERPNext, NetSuite, Zoho; Office `not_supported`) plus the ERP's own limit for display;
+  - `credit_exposure_lines` summed in SQL per entity and currency over confirmed links only; a failed entity keeps its last good lines with `fresh = false`; over / within per currency in SQL (`exposure × 10^decimals` vs `limit_minor`), no FX, no review cases, no ERP writes;
+  - WF-08 dispatch check of a limited group customer starts a WF-17 run; `DispatchPlan.credit` shows the line and never blocks. WF-08 reads now keep the order's customer id. Tested against fakes; field names gate G9.
+
 - Wave 2 V2c, WF-14 group vendor dedupe and duplicate bill check (migration `20261204030000_wf14_vendor_dedupe`, contracts §16, `docs/api/vendor-dedupe.md`):
   - Y7 `integrations/masking.rs`: bank numbers stored only as last 4 + `sha256(salt ‖ number)`; one random salt per workspace in `group_hash_salts`, sealed with `CredentialKey` path `group:bank_hash_salt`; `BankNumber` debug-prints `****<last4>`;
   - `POST/GET /workflows/vendor-dedupe/runs` + job `wf14_run` (daily 03:00 UTC fan-out, `group:<workspace>`): one read run per entity of vendors (`partner`), vendor bank records (`partner_bank`, allow-list raw) and bills of the last 366 days (Odoo, ERPNext, NetSuite, Zoho; Office `not_supported`);

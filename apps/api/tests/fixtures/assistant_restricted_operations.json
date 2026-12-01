@@ -331,6 +331,8 @@
     "webhooks_get",
     "webhooks_list",
     "webhooks_update",
+    "workflows_credit_exposure_runs_create",
+    "workflows_credit_exposure_runs_get",
     "workflows_customer_view_runs_create",
     "workflows_customer_view_runs_get",
     "workflows_definitions_create",

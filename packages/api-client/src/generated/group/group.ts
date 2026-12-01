@@ -26,12 +26,14 @@ import type {
 
 import type {
   CounterpartiesInput,
+  CreditLimitsInput,
   DecideInput,
   EntitiesInput,
   EnvelopeLinkCreated,
   EnvelopeParty,
   EnvelopePartyCreated,
   EnvelopeVecCounterparty,
+  EnvelopeVecCreditLimit,
   EnvelopeVecEntity,
   GroupPartiesSearchParams,
   LinkInput,
@@ -630,6 +632,176 @@ export const useGroupPartiesScan = <TError = ErrorType<MessageBody | ValidationE
         TContext
       > => {
       return useMutation(getGroupPartiesScanMutationOptions(options), queryClient);
+    }
+    /**
+ * Limits live in Sayla only; nothing is pushed into an ERP. Amounts are minor units.
+ * @summary A group customer's credit limits per currency
+ */
+export const groupCreditLimitsGet = (
+    workspace: string,
+    party: string,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeVecCreditLimit>(
+      {url: `/workspace/${workspace}/group/parties/${party}/credit-limits`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getGroupCreditLimitsGetQueryKey = (workspace: string,
+    party: string,) => {
+    return [
+    `/workspace/${workspace}/group/parties/${party}/credit-limits`
+    ] as const;
+    }
+
+
+export const getGroupCreditLimitsGetQueryOptions = <TData = Awaited<ReturnType<typeof groupCreditLimitsGet>>, TError = ErrorType<MessageBody>>(workspace: string,
+    party: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof groupCreditLimitsGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGroupCreditLimitsGetQueryKey(workspace,party);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof groupCreditLimitsGet>>> = ({ signal }) => groupCreditLimitsGet(workspace,party, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspace !== null && workspace !== undefined && party !== null && party !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof groupCreditLimitsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GroupCreditLimitsGetQueryResult = NonNullable<Awaited<ReturnType<typeof groupCreditLimitsGet>>>
+export type GroupCreditLimitsGetQueryError = ErrorType<MessageBody>
+
+
+export function useGroupCreditLimitsGet<TData = Awaited<ReturnType<typeof groupCreditLimitsGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    party: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof groupCreditLimitsGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof groupCreditLimitsGet>>,
+          TError,
+          Awaited<ReturnType<typeof groupCreditLimitsGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGroupCreditLimitsGet<TData = Awaited<ReturnType<typeof groupCreditLimitsGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    party: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof groupCreditLimitsGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof groupCreditLimitsGet>>,
+          TError,
+          Awaited<ReturnType<typeof groupCreditLimitsGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGroupCreditLimitsGet<TData = Awaited<ReturnType<typeof groupCreditLimitsGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    party: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof groupCreditLimitsGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary A group customer's credit limits per currency
+ */
+
+export function useGroupCreditLimitsGet<TData = Awaited<ReturnType<typeof groupCreditLimitsGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    party: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof groupCreditLimitsGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGroupCreditLimitsGetQueryOptions(workspace,party,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Full replace by currency; currencies left out are removed. Kept in Sayla only (D-W16).
+ * @summary Replace a group customer's credit limits
+ */
+export const groupCreditLimitsUpdate = (
+    workspace: string,
+    party: string,
+    creditLimitsInput: BodyType<CreditLimitsInput>,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<MessageBody>(
+      {url: `/workspace/${workspace}/group/parties/${party}/credit-limits`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: creditLimitsInput, signal
+    },
+      options);
+    }
+
+
+
+
+export const getGroupCreditLimitsUpdateMutationKey = () => ['groupCreditLimitsUpdate'] as const;
+
+export const getGroupCreditLimitsUpdateMutationOptions = <TError = ErrorType<MessageBody | UnprocessableBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof groupCreditLimitsUpdate>>, TError,GroupCreditLimitsUpdateMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof groupCreditLimitsUpdate>>, TError,GroupCreditLimitsUpdateMutationVariables, TContext> => {
+
+const mutationKey = getGroupCreditLimitsUpdateMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof groupCreditLimitsUpdate>>, GroupCreditLimitsUpdateMutationVariables> = (props) => {
+          const {workspace,party,data} = props ?? {};
+
+          return  groupCreditLimitsUpdate(workspace,party,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GroupCreditLimitsUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof groupCreditLimitsUpdate>>>
+    export type GroupCreditLimitsUpdateMutationBody = BodyType<CreditLimitsInput>
+    export type GroupCreditLimitsUpdateMutationError = ErrorType<MessageBody | UnprocessableBody>
+    export type GroupCreditLimitsUpdateMutationVariables = {workspace: string;party: string;data: BodyType<CreditLimitsInput>}
+
+    /**
+ * @summary Replace a group customer's credit limits
+ */
+export const useGroupCreditLimitsUpdate = <TError = ErrorType<MessageBody | UnprocessableBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof groupCreditLimitsUpdate>>, TError,GroupCreditLimitsUpdateMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof groupCreditLimitsUpdate>>,
+        TError,
+        GroupCreditLimitsUpdateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getGroupCreditLimitsUpdateMutationOptions(options), queryClient);
     }
     /**
  * @summary Link an ERP record to a party (confirmed)

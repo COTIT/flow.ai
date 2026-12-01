@@ -1,0 +1,66 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH lim AS (SELECT currency_ref, limit_minor, currency_decimals::int AS d\n                        FROM group_credit_limits WHERE workspace_id = $1 AND party_id = $3),\n                ln AS (SELECT currency_ref, entity_id, open_invoices, open_orders, fresh\n                       FROM credit_exposure_lines WHERE workspace_id = $1 AND group_run_id = $2),\n                erp AS (SELECT s.entity_id, sum(r.amount)::text AS erp_limit\n                        FROM group_run_sources s\n                        JOIN ext_records r ON r.workspace_id = s.workspace_id\n                             AND r.read_run_id = s.read_run_id AND r.kind = 'partner'\n                        WHERE s.workspace_id = $1 AND s.group_run_id = $2 AND r.amount IS NOT NULL\n                          AND EXISTS (SELECT 1 FROM group_party_links l WHERE l.workspace_id = $1\n                                      AND l.party_id = $3 AND l.entity_id = s.entity_id\n                                      AND l.status = 'confirmed' AND l.ext_id = r.ext_id)\n                        GROUP BY s.entity_id),\n                cur AS (SELECT currency_ref FROM lim UNION SELECT currency_ref FROM ln),\n                agg AS (SELECT c.currency_ref, lim.limit_minor, coalesce(lim.d, 2) AS d,\n                               coalesce(sum(ln.open_invoices + ln.open_orders), 0) AS total,\n                               coalesce(sum(ln.open_invoices + ln.open_orders) FILTER (WHERE ln.fresh), 0)\n                                   AS fresh_total,\n                               coalesce(jsonb_agg(jsonb_build_object(\n                                   'entity_id', ln.entity_id,\n                                   'open_invoices', round(ln.open_invoices, coalesce(lim.d, 2))::text,\n                                   'open_orders', round(ln.open_orders, coalesce(lim.d, 2))::text,\n                                   'fresh', ln.fresh, 'erp_limit', erp.erp_limit)\n                                   ORDER BY ln.entity_id) FILTER (WHERE ln.entity_id IS NOT NULL),\n                                   '[]') AS entities\n                        FROM cur c\n                        LEFT JOIN lim ON lim.currency_ref = c.currency_ref\n                        LEFT JOIN ln ON ln.currency_ref = c.currency_ref\n                        LEFT JOIN erp ON erp.entity_id = ln.entity_id\n                        GROUP BY c.currency_ref, lim.limit_minor, lim.d)\n           SELECT currency_ref AS \"currency_ref!\", limit_minor AS \"limit_minor?\", d AS \"decimals!\",\n                  round(total, d)::text AS \"exposure!\",\n                  CASE WHEN limit_minor IS NULL THEN NULL\n                       WHEN fresh_total * power(10::numeric, d) > limit_minor THEN true\n                       WHEN $4 THEN false END AS over,\n                  entities AS \"entities!\"\n           FROM agg ORDER BY currency_ref",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "currency_ref!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "limit_minor?",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "group_credit_limits",
+            "name": "limit_minor"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "decimals!",
+        "type_info": "Int4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "exposure!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "over",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "entities!",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Bool"
+      ]
+    },
+    "nullable": [
+      null,
+      false,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "d6bd69877a2789cd0a3cb3325c060830bffb281698958f8bb4d88adbbca02a6b"
+}
