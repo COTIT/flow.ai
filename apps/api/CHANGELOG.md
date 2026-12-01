@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Zoho Inventory ZW5, WF-04 stock with a Zoho target (migration `20261201000000_zoho_wf04`, contracts §12.10, `docs/api/stock-checks.md`):
+  - `wf04_stock` pairs take a `zoho_inventory` target (Odoo source); `wf04_stock/read.rs` `zoho_stock`: `GET /itemdetails` batched (25 ids, Z-L17) within the daily call budget, `locations[]` `location_stock_on_hand` exact; `""` or no location row is stored NULL with state `unknown`;
+  - new line result `qty_unknown` (no case, never read as 0); case text names Zoho; `stock_on_hand.read` joins the Zoho probe (`GET /items?per_page=1`);
+  - Office pair dialog offers Zoho for "Inventory check"; the stock screen names Zoho. Tested against the doc-copied fake only.
+- Zoho Inventory ZW7, WF-01 target (contracts §12.11, `docs/api/integrations.md`): `SinkClient::Zoho` (`providers/zoho/sink.rs`): PO create with the correlation id as `purchaseorder_number`, read-back for verify, find by number through a capped list scan; WF-01 pairs accept a Zoho target; `target_ref` names Zoho. The tax-variance incident no longer says "NetSuite". Office pair dialog lists Zoho targets for purchases and stock checks. Doc-copied fake only.
 - WF-08 order dispatch (migration `20261201230000_wf08_dispatch`, contracts §14 draft, `docs/api/dispatch.md`):
   - `dispatch_plans` (one open plan per order), append-only `dispatch_plan_lines`, set-once `dispatch_write_steps`; SQL function `wf08_plan_lines` (reserved, shared free stock, ship now, backorder in `numeric`); `workflow_key` += `wf08_dispatch`; single-ERP pair with target = source (`integration_pairs_distinct` widened, contracts §12.8; down restores the previous rule);
   - routes `workflows_dispatch_check` (synchronous Odoo read), `workflows_dispatch_list`, `workflows_dispatch_get`, `workflows_dispatch_submit`; approvals arm (four eyes; reject marks the plan; no resubmit);

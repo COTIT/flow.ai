@@ -2,6 +2,7 @@
 //! with bodies copied from facts zoho-inventory.md (§0, §4, §5, §11, §17). One-shot scripted replies
 //! for adversarial cases; every request logged. GUESSED (not in any Zoho page, listed under
 //! Z-L9): the 401 body and the token-refusal body. The client must never depend on them.
+//! `POST /purchaseorders` answers the ZI/purchaseorders 201 example shape and stores the order.
 
 use std::{
     collections::{HashMap, VecDeque},
@@ -56,6 +57,26 @@ pub struct State {
     pub hollow: Vec<String>,
     /// GET-one replies by path after `/inventory/v1/` (e.g. `purchaseorders/7`): the whole body.
     pub records: HashMap<String, Value>,
+    /// `GET /itemdetails` rows by item id (ZI/items "Bulk fetch item details" example shape).
+    pub item_details: HashMap<String, Value>,
+    /// How the next PO creates are answered (default `Create::Store`).
+    pub creates: VecDeque<Create>,
+    /// `currency_id` a created PO reads back with (Zoho takes the vendor's; default doc example).
+    pub po_currency: Option<String>,
+    /// POs created so far (ids count up from the doc example id).
+    pub created: u64,
+}
+
+/// Answer to one `POST /purchaseorders`.
+pub enum Create {
+    /// Store, 201 with the doc reply shape.
+    Store,
+    /// Store, then answer this status (e.g. 500): committed but the reply says otherwise.
+    StoreThen(u16),
+    /// Store, then hold the reply this long (the client times out).
+    StoreThenHang(Duration),
+    /// Store nothing, answer this status and body.
+    Refuse(u16, Value),
 }
 
 /// Body of a GET-one reply: `{"code": 0, "message": "success", <node>: record}`.
@@ -93,6 +114,9 @@ fn example(module: &str) -> Value {
             "date": "2015-05-28", "shipment_date": "2015-06-02", "quantity": 2,
             "quantity_invoiced": 2, "quantity_packed": 2, "quantity_shipped": 2,
             "currency_code": "USD", "total": 350, "last_modified_time": "2015-05-28T00:00:00.000Z"}),
+        "items" => json!({"item_id": 4815000000044208u64, "name": "Bags-small", "status": "active",
+            "unit": "qty", "rate": 6, "reorder_level": 5,
+            "last_modified_time": "2015-05-28T00:00:00.000Z"}),
         _ => json!({"receive_id": 4815000000045035u64, "receive_number": "PR-00002",
             "purchaseorder_id": 4815000000044972u64, "date": "2015-05-28"}),
     }
@@ -155,6 +179,9 @@ async fn handle(z: Shared, base: String, req: Request<Body>) -> Response<Body> {
         }
         return token(&z, &base, &body);
     }
+    if method == "POST" && path == "/inventory/v1/purchaseorders" {
+        return create_po(&z, auth.as_deref(), &query, &body).await;
+    }
     if method != "GET" {
         return reply(405, &json!({"message": "Method Not Allowed"}));
     }
@@ -175,7 +202,7 @@ async fn handle(z: Shared, base: String, req: Request<Body>) -> Response<Body> {
             200,
             &json!({"code": 0, "message": "success", "organizations": [org_row()]}),
         ),
-        "purchaseorders" | "bills" | "purchasereceives" | "salesorders" => {
+        "purchaseorders" | "bills" | "purchasereceives" | "salesorders" | "items" => {
             let page: usize = q.get("page").and_then(|p| p.parse().ok()).unwrap_or(1);
             let per: usize = q
                 .get("per_page")
@@ -206,10 +233,103 @@ async fn handle(z: Shared, base: String, req: Request<Body>) -> Response<Body> {
                 &json!({"code": 0, "message": "success", module: rows, "page_context": ctx}),
             )
         }
+        // GUESSED (Z-L17): unknown ids are left out of `items`, not an error.
+        "itemdetails" => {
+            let rows: Vec<Value> = q
+                .get("item_ids")
+                .map(|ids| {
+                    ids.split(',')
+                        .filter_map(|i| s.item_details.get(i).cloned())
+                        .collect()
+                })
+                .unwrap_or_default();
+            reply(
+                200,
+                &json!({"code": 0, "message": "success", "items": rows}),
+            )
+        }
         m => match s.records.get(m) {
             Some(body) => reply(200, body),
             None => reply(404, &json!({"message": "URL Not Found"})),
         },
+    }
+}
+
+/// ZI/purchaseorders "Create": 201 `{"code":0,"message":"success","purchase_order":{…}}`. The
+/// stored PO carries the sent fields plus id, number, `currency_id`, `sub_total`, `tax_total` 0.
+async fn create_po(z: &Shared, auth: Option<&str>, query: &str, body: &str) -> Response<Body> {
+    let mode = {
+        let mut s = z.lock().unwrap();
+        if let Some((status, b)) = s.api_replies.pop_front() {
+            return reply(status, &b);
+        }
+        let expected = s.current.as_ref().map(|t| format!("Zoho-oauthtoken {t}"));
+        if auth.is_none() || auth.map(str::to_owned) != expected {
+            return reply(401, &json!({"message": "Unauthorized (Invalid AuthToken)"}));
+        }
+        if query_map(query)
+            .get("ignore_auto_number_generation")
+            .map(String::as_str)
+            != Some("true")
+        {
+            return reply(
+                400,
+                &json!({"code": 4, "message": "number generation not ignored"}),
+            );
+        }
+        let mode = s.creates.pop_front().unwrap_or(Create::Store);
+        if let Create::Refuse(status, b) = &mode {
+            return reply(*status, b);
+        }
+        s.created += 1;
+        let id = 4815000000044972u64 + s.created;
+        let mut po: Value = serde_json::from_str(body).unwrap();
+        let mut sub = rust_decimal::Decimal::ZERO;
+        for (n, l) in po["line_items"]
+            .as_array_mut()
+            .unwrap()
+            .iter_mut()
+            .enumerate()
+        {
+            let q: rust_decimal::Decimal = l["quantity"].to_string().parse().unwrap();
+            let r: rust_decimal::Decimal = l["purchase_rate"].to_string().parse().unwrap();
+            sub += q * r;
+            l["line_item_id"] = json!(id * 10 + n as u64);
+        }
+        po["purchaseorder_id"] = json!(id);
+        po["status"] = json!("draft");
+        po["currency_id"] = json!(
+            s.po_currency
+                .clone()
+                .unwrap_or_else(|| "982000000000190".into())
+        );
+        po["sub_total"] = serde_json::from_str(&sub.to_string()).unwrap();
+        po["tax_total"] = json!(0);
+        let row = json!({"purchaseorder_id": id, "purchaseorder_number": po["purchaseorder_number"],
+            "status": "draft", "vendor_id": po["vendor_id"]});
+        s.lists
+            .entry("purchaseorders".into())
+            .or_default()
+            .push(row);
+        s.records.insert(
+            format!("purchaseorders/{id}"),
+            one("purchase_order", po.clone()),
+        );
+        match mode {
+            Create::StoreThen(status) => return reply(status, &json!({"message": "Server error"})),
+            Create::StoreThenHang(d) => Err(d),
+            _ => Ok(po),
+        }
+    };
+    match mode {
+        Ok(po) => reply(
+            201,
+            &json!({"code": 0, "message": "Purchase Order has been created.", "purchase_order": po}),
+        ),
+        Err(d) => {
+            tokio::time::sleep(d).await;
+            reply(504, &json!({"message": "late"}))
+        }
     }
 }
 

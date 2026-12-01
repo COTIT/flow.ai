@@ -188,7 +188,8 @@ pub async fn failed(db: &PgPool, ws: Uuid, check: Uuid, class: &str) -> Result<(
 /// Odoo on hand = Σ `stock.quant.quantity` over the scope's exact locations with usage
 /// `internal` (R2-O5). Order: `unit_unmapped` (product's Odoo unit has no `uom` mapping, L9),
 /// `stale` (either side read longer ago than the freshness window), `not_expected_equal` (D-42),
-/// `discrepancy` + `item_not_found` (NetSuite item gone), then `equal` / `within_threshold`
+/// `discrepancy` + `item_not_found` (target item gone), `qty_unknown` (Zoho stock `""` or no
+/// location row, §12.10), then `equal` / `within_threshold`
 /// (|diff| ≤ pair `stock_threshold`, D-43) / `discrepancy`.
 pub async fn fill_lines(
     db: &PgPool,
@@ -213,6 +214,7 @@ pub async fn fill_lines(
            base AS (
                SELECT m.id AS mid, s.id AS sid, s.expected_equal, pp.id AS pp_id, pp.uom_ref,
                       pp.fetched_at AS ofa, n.id AS n_id, n.qty AS n_qty, n.fetched_at AS nfa,
+                      n.state IS NOT DISTINCT FROM 'unknown' AS n_unknown,
                       EXISTS (SELECT 1 FROM integration_mappings u WHERE u.workspace_id = $1
                               AND u.pair_id = $3 AND u.entity = 'uom' AND u.source_id = pp.uom_ref) AS unit_ok,
                       q.qty AS o_qty, coalesce(q.ids, '{}') AS q_ids
@@ -231,7 +233,7 @@ pub async fn fill_lines(
                      AND r.item_ref = m.source_id AND r.location_ref = ANY (s.odoo_location_ids)) q ON true),
            v AS (
                SELECT b.*, CASE WHEN b.pp_id IS NULL THEN NULL ELSE coalesce(b.o_qty, 0) END AS oq,
-                      CASE WHEN b.n_id IS NULL THEN NULL ELSE coalesce(b.n_qty, 0) END AS nq
+                      CASE WHEN b.n_id IS NULL OR b.n_unknown THEN NULL ELSE coalesce(b.n_qty, 0) END AS nq
                FROM base b),
            r AS (
                SELECT v.*, v.oq - v.nq AS diff,
@@ -240,6 +242,7 @@ pub async fn fill_lines(
                              OR v.nfa < now() - make_interval(mins => ck.f) THEN 'stale'
                            WHEN NOT v.expected_equal THEN 'not_expected_equal'
                            WHEN v.n_id IS NULL THEN 'discrepancy'
+                           WHEN v.n_unknown THEN 'qty_unknown'
                            WHEN v.oq = v.nq THEN 'equal'
                            WHEN abs(v.oq - v.nq) <= thr.t THEN 'within_threshold'
                            ELSE 'discrepancy' END AS result
@@ -312,10 +315,14 @@ pub async fn close(
                   'stock_discrepancy', $4,
                   jsonb_build_object('record_ids', to_jsonb(l.record_ids || coalesce(mv.ids, '{}')),
                       'summary', CASE WHEN 'item_not_found' = ANY (l.reasons)
-                          THEN 'The mapped NetSuite item was not found.'
-                          ELSE format('On hand: Odoo %s, NetSuite %s.', trim_scale(l.odoo_qty),
+                          THEN format('The mapped %s item was not found.', tn.name)
+                          ELSE format('On hand: Odoo %s, %s %s.', trim_scale(l.odoo_qty), tn.name,
                               trim_scale(l.netsuite_qty)) END)
            FROM stock_check_lines l
+           CROSS JOIN (SELECT CASE c.provider WHEN 'zoho_inventory' THEN 'Zoho' ELSE 'NetSuite' END AS name
+                       FROM integration_pairs p JOIN integration_connections c
+                         ON c.workspace_id = p.workspace_id AND c.id = p.target_connection_id
+                       WHERE p.workspace_id = $1 AND p.id = $3) tn
            JOIN integration_mappings m ON m.workspace_id = l.workspace_id AND m.id = l.item_map_id
            JOIN stock_location_scopes s ON s.workspace_id = l.workspace_id AND s.id = l.scope_id
            LEFT JOIN LATERAL (

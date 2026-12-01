@@ -128,7 +128,11 @@ pub async fn create(
     } else if dispatch {
         (&["odoo", "netsuite"], &[])
     } else if office {
-        (&["odoo", "office"], &["netsuite", "office"])
+        // Zoho Inventory may be the WF-01 (§12.11) or WF-04 (§12.10) target too.
+        (
+            &["odoo", "office"],
+            &["netsuite", "office", "zoho_inventory"],
+        )
     } else {
         (&["odoo"], &["netsuite"])
     };

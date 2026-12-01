@@ -460,6 +460,7 @@
       "stale": "Ya zamani mno kulinganisha",
       "unit_unmapped": "Kipimo hakijaunganishwa",
       "not_expected_equal": "Haitarajiwi kulingana",
+      "qty_unknown": "Idadi haijulikani",
       "transient": "Tatizo la muda",
       "authorization": "Tatizo la ruhusa",
       "data": "Tatizo la data",
@@ -588,6 +589,7 @@
         "stale": "Ya zamani mno kulinganisha",
         "unit_unmapped": "Kipimo hakijaunganishwa",
         "not_expected_equal": "Haitarajiwi kulingana",
+        "qty_unknown": "Idadi haijulikani",
         "matched": "Zimelingana",
         "unmatched": "Hazijalingana",
         "ambiguous": "Haieleweki"

@@ -325,6 +325,8 @@
       "addPair": "Connect Odoo to NetSuite",
       "source": "Source connection (Odoo or Zoho)",
       "target": "NetSuite connection",
+      "stockTarget": "Compared connection (NetSuite or Zoho)",
+      "zohoTarget": "Target connection (NetSuite or Zoho)",
       "noPairs": "No workflows yet",
       "noPairsText": "Connect an Odoo connection to a NetSuite connection.",
       "activate": "Activate",
@@ -679,13 +681,15 @@
       "stale": "Data too old",
       "unit_unmapped": "Unit not mapped",
       "not_expected_equal": "Listed only",
+      "qty_unknown": "Quantity unknown",
       "unknown": "Other"
     },
     "hint": {
       "within_threshold": "The difference is inside the allowed threshold.",
       "stale": "One side was read too long ago, so it was not compared.",
       "unit_unmapped": "The product's {source} unit has no unit mapping, so it was not compared.",
-      "not_expected_equal": "This location pair is not marked to match, so no case is opened."
+      "not_expected_equal": "This location pair is not marked to match, so no case is opened.",
+      "qty_unknown": "{target} gave no on-hand number for this location, so it was not compared."
     },
     "lineReason": {
       "item_not_found": "{target} item not found",
@@ -729,6 +733,7 @@
       "superseded": "No longer relevant",
       "unknown": "Other"
     },
+    "zohoNote": "Zoho stock numbers are not checked live yet: their unit and what an empty number means are still open.",
     "provider": {
       "odoo": "Odoo",
       "netsuite": "NetSuite",
