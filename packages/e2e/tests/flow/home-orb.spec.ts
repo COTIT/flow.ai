@@ -50,6 +50,13 @@ function homeTests() {
       page.getByRole("button", { name: s.tapToTalk })
     ).not.toHaveCount(0)
     await expect(composer(page), "no message box on home").toBeHidden()
+    // Both arrive after a fetch (workspaces, voice readiness): wait so Tab walks the full line.
+    await expect(
+      page.getByRole("combobox", { name: "Switch business" })
+    ).toBeVisible()
+    await expect(
+      page.getByRole("button", { name: s.typeInstead })
+    ).toBeVisible()
     // Keyboard follows the screen from the top: the business line under the greeting (P6:
     // business, Your shop), then the orb, then Type instead.
     await page.locator("#flow-content").focus()
