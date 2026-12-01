@@ -335,6 +335,13 @@ test("a Sayla Office proposal without a supplier says how to fix it in Sayla Off
   await expect(
     other.getByRole("link", { name: "New purchase order" })
   ).toHaveCount(0)
+  // Each pair's check button names the system it reads.
+  await expect(
+    page.getByRole("button", { name: "Check Odoo now (pair 1)" })
+  ).toBeVisible()
+  await expect(
+    page.getByRole("button", { name: "Check Sayla Office now (pair 2)" })
+  ).toBeVisible()
   await expectNoRawValues(page)
   await expectFits(page)
 })

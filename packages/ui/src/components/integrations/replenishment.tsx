@@ -11,6 +11,7 @@ import { Pager } from "../pager"
 import { Skeleton } from "../skeleton"
 import { Textarea } from "../textarea"
 import { ExecutionStatus } from "../business-approvals/execution-status"
+import { systemName } from "../business-approvals/labels"
 import type { ExecutionView } from "../business-approvals/types"
 import type {
   PairOption,
@@ -339,7 +340,13 @@ export function ReplenishmentScreen({
               disabled={s.busy}
               onClick={() => s.scan(p.id)}
             >
-              {pairs.length > 1 ? t("scanPair", { pair: p.label }) : t("scan")}
+              {t(pairs.length > 1 ? "scanPair" : "scan", {
+                pair: p.label,
+                system: systemName(
+                  tx,
+                  officePairs.has(p.id) ? "office" : "odoo"
+                ),
+              })}
             </Button>
           ))
         ) : (
