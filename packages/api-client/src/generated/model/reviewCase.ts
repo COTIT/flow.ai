@@ -15,16 +15,31 @@ export interface ReviewCase {
   as_of: string;
   created_at: string;
   decisions: CaseDecision[];
+  /**
+     * Wave-2: the entity whose books hold the subject; null for wave-1 cases.
+     * @nullable
+     */
+  entity_id: string | null;
   /** `{"record_ids":[uuid], "summary":"readable"}` */
   evidence: ReviewCaseEvidence;
+  /**
+     * Wave-2 anchor: the group run that opened the case; null for wave-1 cases.
+     * @nullable
+     */
+  group_run_id: string | null;
   id: string;
-  pair_id: string;
+  /**
+     * Wave-1 anchor; null for wave-2 cases (contracts §16.6).
+     * @nullable
+     */
+  pair_id: string | null;
   read_run_id: string;
   reason: string;
   status: string;
   subject_ref: string;
   /**
-     * What the case is about in words: `P00042 · Honey 500g` (WF-02) or `Main WH · Honey` (WF-04).
+     * What the case is about in words: `P00042 · Honey 500g` (WF-02), `Main WH · Honey` (WF-04) or
+     * `HQ Ltd · INV/2026/0042` (WF-09).
      * @nullable
      */
   title: string | null;

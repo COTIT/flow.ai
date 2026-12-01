@@ -156,7 +156,9 @@ pub async fn payment_state(
 pub struct CaseRow {
     pub id: Uuid,
     pub workflow_key: String,
-    pub pair_id: Uuid,
+    pub pair_id: Option<Uuid>,
+    pub group_run_id: Option<Uuid>,
+    pub entity_id: Option<Uuid>,
     pub subject_ref: String,
     pub reason: String,
     pub status: String,
@@ -184,7 +186,7 @@ pub async fn cases(
 ) -> Result<Vec<CaseRow>, sqlx::Error> {
     sqlx::query_as!(
         CaseRow,
-        r#"SELECT rc.id, rc.workflow_key, rc.pair_id AS "pair_id!", rc.subject_ref, rc.reason, rc.status,
+        r#"SELECT rc.id, rc.workflow_key, rc.pair_id, rc.group_run_id, rc.entity_id, rc.subject_ref, rc.reason, rc.status,
                   rc.read_run_id, coalesce(rr.finished_at, rr.started_at) AS "as_of!", rc.evidence,
                   coalesce((SELECT jsonb_agg(jsonb_build_object('decision', d.decision,
                                 'actor_kind', d.actor_kind, 'user_id', d.actor_user_id,
@@ -195,7 +197,7 @@ pub async fn cases(
                   rc.created_at, rc.updated_at, t.title, count(*) OVER () AS "total!"
            FROM review_cases rc
            JOIN ext_read_runs rr ON rr.workspace_id = rc.workspace_id AND rr.id = rc.read_run_id
-           -- names from the snapshot the case cites (WF-02) or the pair's own setup (WF-04)
+           -- names from the snapshot the case cites (WF-02, WF-09) or the pair's own setup (WF-04)
            LEFT JOIN LATERAL (
                SELECT CASE rc.workflow_key
                    WHEN 'wf02_match' THEN (
@@ -215,6 +217,15 @@ pub async fn cases(
                             AND m.id = split_part(rc.subject_ref, ':', 3)::uuid
                        WHERE sc.workspace_id = rc.workspace_id
                          AND sc.id = split_part(rc.subject_ref, ':', 2)::uuid)
+                   WHEN 'wf09_ic_recon' THEN (
+                       SELECT concat_ws(' · ', e.legal_name,
+                                        coalesce(x.raw->>'label', x.raw->>'ref', x.ext_id))
+                       FROM group_entities e
+                       LEFT JOIN ext_records x ON x.workspace_id = rc.workspace_id
+                            AND x.read_run_id = rc.read_run_id
+                            AND x.ext_id = split_part(rc.subject_ref, ':', 4)
+                       WHERE e.workspace_id = rc.workspace_id AND e.id = rc.entity_id
+                       LIMIT 1)
                END AS title) t ON true
            WHERE rc.workspace_id = $1 AND ($2::uuid IS NULL OR rc.id = $2)
              AND ($3::text IS NULL OR rc.workflow_key = $3) AND ($4::text IS NULL OR rc.status = $4)
@@ -241,7 +252,7 @@ pub struct CaseSource {
     pub po_modified_at: Option<DateTime<Utc>>,
 }
 
-/// The case, its pair's Odoo connection and the PO record of the read run the person saw.
+/// The case, its pair's (or entity's) connection and the PO record of the read run the person saw.
 pub async fn case_source(
     db: impl PgExecutor<'_>,
     ws: Uuid,
@@ -250,10 +261,13 @@ pub async fn case_source(
 ) -> Result<Option<CaseSource>, sqlx::Error> {
     sqlx::query_as!(
         CaseSource,
-        r#"SELECT rc.status, rc.read_run_id, p.source_connection_id AS connection_id,
+        r#"SELECT rc.status, rc.read_run_id,
+                  coalesce(p.source_connection_id, ge.connection_id) AS "connection_id!",
                   po.ext_id AS "po_ext_id?", po.source_modified_at AS "po_modified_at?"
            FROM review_cases rc
-           JOIN integration_pairs p ON p.workspace_id = rc.workspace_id AND p.id = rc.pair_id
+           -- wave 1 rests on a pair, wave 2 on the acting entity (one anchor, §16.6)
+           LEFT JOIN integration_pairs p ON p.workspace_id = rc.workspace_id AND p.id = rc.pair_id
+           LEFT JOIN group_entities ge ON ge.workspace_id = rc.workspace_id AND ge.id = rc.entity_id
            LEFT JOIN ext_records po ON po.workspace_id = rc.workspace_id AND po.read_run_id = $3
                 AND po.kind = 'purchase_order'
            WHERE rc.workspace_id = $1 AND rc.id = $2"#,

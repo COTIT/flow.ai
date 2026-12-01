@@ -42,6 +42,8 @@ mod files;
 mod flow_conversations;
 #[path = "api/flow_scenes.rs"]
 mod flow_scenes;
+#[path = "api/group_entities.rs"]
+mod group_entities;
 #[path = "api/imports.rs"]
 mod imports;
 #[path = "api/integrations.rs"]
