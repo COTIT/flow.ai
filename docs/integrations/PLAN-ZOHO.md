@@ -257,7 +257,7 @@ Heavy jobs (cargo, next build, Playwright) go through `~/.genesy/heavy.sh` with 
 
 ## 14. Addendum (2026-11-30, user instruction): remaining workflows from the public docs
 
-**Rule from the user (2026-11-30):** Zoho work does not wait for a Zoho account or sandbox. Every wave below is built from the public API pages against the doc-copied fake (`providers/zoho/fake.rs`), with every unstated behaviour a live gate (Z-L*). No "integrated with Zoho" claim until its gates pass. Migrations start at `20261201235000` (after WF-08; renamed at ship 2026-12-01) (the ERPNext child owns `20261130190000`–`20261130220000`). **Status: approved 2026-11-30 (defaults D-Z11..D-Z19; D-Z20 = target = source). ZW5, ZW6, ZW7 built (ZW6 as contracts §12.12, no migration); ZW8, ZW9 next.**
+**Rule from the user (2026-11-30):** Zoho work does not wait for a Zoho account or sandbox. Every wave below is built from the public API pages against the doc-copied fake (`providers/zoho/fake.rs`), with every unstated behaviour a live gate (Z-L*). No "integrated with Zoho" claim until its gates pass. Migrations start at `20261201235000` (after WF-08; renamed at ship 2026-12-01) (the ERPNext child owns `20261130190000`–`20261130220000`). **Status: approved 2026-11-30 (defaults D-Z11..D-Z19; D-Z20 = target = source). ZW5, ZW6, ZW7 built (ZW6 as contracts §12.12, no migration); ZW8 read sub-wave built (contracts §12.13: trigger + wait as `params.system`, migration `20261202010000_zoho_wf07`); ZW8 writes (package, shipment, invoice) and ZW9 next.**
 
 Facts cited as `F§n` = `facts/zoho-inventory.md` section n; `ZI/<module>` = `https://www.zoho.com/inventory/api/v1/<module>/` (pages downloaded 2026-11-30 to `~/.verzo/research/zoho/`).
 
@@ -313,7 +313,7 @@ Facts cited as `F§n` = `facts/zoho-inventory.md` section n; `ZI/<module>` = `ht
 
 - **Default D-Z15:** read steps (trigger, wait) + `manual_handoff` first; then package, shipment, invoice one sub-wave each, each at most once with a re-find before retry.
 - **Gates:** Z-L13, Z-L21 (package line field, partial packing), Z-L22 (shipment reply, duplicate `shipment_number`), Z-L23 (invoice from SO lines links the SO and bumps `quantity_invoiced`).
-- **Migration** `20261202010000_zoho_wf07` only if WF-07's library/capability lists are CHECKs.
+- **Migration** `20261202010000_zoho_wf07` (built): the single-system pair CHECK gains `wf07_custom`. As built, the read steps are `params.system = "zoho_inventory"` on the existing keys, not new keys.
 
 ### 14.4a ZW9: WF-08 order dispatch ("can this order ship today?")
 

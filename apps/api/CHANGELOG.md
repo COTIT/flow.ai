@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Zoho Inventory ZW8, WF-07 read steps (migration `20261202010000_zoho_wf07`, contracts §12.13): single-system `wf07_custom` pairs on a Zoho connection; `sales_order_created` and `wait_fulfillment` take `system = "zoho_inventory"` (GET only, at most every 15 minutes, within the daily budget). Package, shipment and invoice steps are later sub-waves. Tested against the doc-copied fake only.
 - WF-06 proposals carry `source_provider`; the `missing_supplier` text names that system. Zoho: no new proposal while the PO Sayla sent for the rule is still open in Zoho.
 - Zoho Inventory ZW6, WF-06 replenishment (no migration, contracts §12.12, `docs/api/integrations.md`):
   - single-system `wf06_replenish` pairs on a `zoho_inventory` connection; `wf06_replenish/zoho.rs` reads active items, per-location replenishment rules and location stock within the daily budget and the 100-call cap;

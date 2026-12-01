@@ -1701,7 +1701,7 @@ None in ZW1. ZW3/ZW4 reuse `wf02_match_scan`, `wf02_match_po`, `wf05_report_run`
 
 | Item | Frozen value |
 |---|---|
-| Single-system pair | A pair whose source is a `zoho_inventory` connection has **target = source** (same connection id). `POST …/integrations/pairs` takes no `target_connection_id` for it (or the same id); another id → 422 `target_connection_id` "A Zoho Inventory workflow has no target connection." Allowed `workflow_key`: `wf02_match` (ZW3), `wf05_report` (ZW4), `wf06_replenish` (ZW6); others → 422 `workflow_key` "Zoho Inventory supports PO matching, reports and replenishment only." |
+| Single-system pair | A pair whose source is a `zoho_inventory` connection has **target = source** (same connection id). `POST …/integrations/pairs` takes no `target_connection_id` for it (or the same id); another id → 422 `target_connection_id` "A Zoho Inventory workflow has no target connection." Allowed `workflow_key`: `wf02_match` (ZW3), `wf05_report` (ZW4), `wf06_replenish` (ZW6), `wf07_custom` (ZW8); others → 422 `workflow_key` "Zoho Inventory supports PO matching, reports, replenishment and order workflows only." |
 | Why not a nullable target (D-Z1 mechanism change) | `integration_pairs.target_connection_id` is read as non-null by WF-01 (`execute`, `evaluate`, `verify`, `link`), WF-03 (`expectations`, `sweep`) and WF-05 (`repo`) through sqlx macros; NULL would change those types and WF-01 code. Same outcome (one connection, no second system) with only a CHECK widening |
 | Migration `20261130170000_zoho_wf02` | `integration_pairs_distinct` becomes `CHECK (source_connection_id <> target_connection_id OR workflow_key IN ('wf02_match', 'wf05_report'))`. Down restores the old CHECK (fails while single-system pairs exist) |
 | `triad_owner` | `zoho_inventory` (set by the API for a Zoho source; refused on an Odoo source; `odoo`/`netsuite` refused on a Zoho source) |
@@ -1844,6 +1844,16 @@ NetSuite (D9, doc-copied fake only): `order_ref = netsuite:<conn>:salesOrder:<id
 | Reconcile | reads only: find by number (§12.11 list scan); found and equal → `succeeded`; else another check, then a human. Never a second POST |
 | Open PO guard | before proposing, each need whose newest `done` proposal sent a Zoho PO reads `GET /purchaseorders/{id}`; status (case-insensitive) not in `received`, `closed`, `cancelled`, `billed`, or a failed read → no proposal (and an open draft for that rule is superseded). The calls count toward the run. `ReplenishProposal.source_provider` = the pair source connection's provider |
 | Gates | Z-L14, Z-L18 (rule fields and `type` meaning on a real org: `auto` rules are left to Zoho), Z-L19, Z-L20; POs not sent by Sayla are not subtracted from the need (Zoho stock has no on-order figure) |
+
+### 12.13 ZW8: WF-07 read steps on Zoho Inventory (D-Z15, first sub-wave)
+
+| Item | Frozen value |
+|---|---|
+| Pair | single-system `wf07_custom` pair (target = source, §12.8). Migration `20261202010000_zoho_wf07` re-states `integration_pairs_distinct` with `wf07_custom` added (`wf02_match`, `wf05_report`, `wf06_replenish`, `wf07_custom`, `wf08_dispatch`) |
+| Library | no new keys: `sales_order_created` and `wait_fulfillment` take `params.system = "zoho_inventory"` (gates `Z-L7`, `Z-L13`; never passed, so the steps show "documented contract only"). `manual_handoff` and `approval` as before. Package, shipment and invoice writes are later sub-waves (not offered) |
+| Trigger | per definition at most every 15 minutes (cursor stream `wf07-zoho-poll:<definition>`) and within the daily call budget: `GET /salesorders` ≤ 2 pages as a counted read run (no modified filter or sort documented, Z-L7). Rows with `status` (case-insensitive) not `draft`/`void`/`pending_approval` and `last_modified_time` after publishing and after the cursor (`wf07:<definition>`) start runs, oldest first. `trigger_ref` `zoho_inventory:<conn>:salesorder:<salesorder_id>`; output `order_id`, `name` = `salesorder_number`, `amount` = `total` (exact; tax included, the list has no untaxed figure), `currency` = `currency_code`. `last_modified_time` parses RFC 3339 or `±hhmm` offsets |
+| Wait | `GET /salesorders/{id}` at most every 15 minutes per order (a `sales_order` snapshot record newer than that skips the read) and within the budget; done when every line has `quantity_shipped ≥ quantity` (SQL `numeric`); output `done_deliveries` = shipped lines. Skipped reads are transient (the run waits; its deadline still raises the late incident) |
+| Gates | Z-L7 (list order, modified filter), Z-L13 (shipped vs delivered). Writes: Z-L21, Z-L22, Z-L23 |
 
 ## 15. Sayla Office native provider frozen names (N-CW0, 2026-11-30)
 

@@ -1000,6 +1000,7 @@
     "system": {
       "odoo": "Odoo",
       "netsuite": "NetSuite",
+      "zoho_inventory": "Zoho Inventory",
       "flow": "Flow",
       "unknown": "Anders"
     },

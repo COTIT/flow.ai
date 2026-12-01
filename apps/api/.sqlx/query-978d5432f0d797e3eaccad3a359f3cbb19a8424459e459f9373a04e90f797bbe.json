@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT count(*) AS \"lines!\",\n                  count(*) FILTER (WHERE coalesce(nullif(l->>'quantity_shipped', '')::numeric, 0)\n                                         >= (l->>'quantity')::numeric) AS \"shipped!\"\n           FROM jsonb_array_elements(coalesce($1::jsonb -> 'line_items', '[]')) l",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "lines!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "shipped!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Jsonb"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "978d5432f0d797e3eaccad3a359f3cbb19a8424459e459f9373a04e90f797bbe"
+}

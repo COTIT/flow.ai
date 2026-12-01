@@ -300,7 +300,7 @@ fn step(
                 r,
                 k,
                 "missing_field",
-                "Choose the system for this step: odoo or netsuite.",
+                "Choose the system for this step: odoo, netsuite or zoho_inventory.",
             );
         }
         params(r, st, e, i, system, trigger_system, pair);
