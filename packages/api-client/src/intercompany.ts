@@ -133,8 +133,11 @@ export function useGroupEntitiesScreen<E, C, Conn>() {
     saving: save.isPending,
     saveError: save.error,
     saved: save.isSuccess,
-    save: (rows: Parameters<typeof groupEntitiesUpdate>[1]["entities"]) =>
-      save.mutate(rows),
+    /** `done` runs after the registry is saved and read again (new rows have ids then). */
+    save: (
+      rows: Parameters<typeof groupEntitiesUpdate>[1]["entities"],
+      done?: () => void
+    ) => save.mutate(rows, { onSuccess: done }),
     selected,
     select: (id: string | null) => {
       setSelected(id)

@@ -35,7 +35,7 @@ export type GroupEntitiesState = {
   saving: boolean
   saveError: unknown
   saved: boolean
-  save(rows: EntityDraft[]): void
+  save(rows: EntityDraft[], done?: () => void): void
   selected: string | null
   select(id: string | null): void
   counterparties: Query<{ data: CounterpartyView[] }>
@@ -201,7 +201,7 @@ export function GroupEntitiesScreen({
           type="button"
           className="min-h-11"
           disabled={s.saving}
-          onClick={() => s.save(list)}
+          onClick={() => s.save(list, () => setRows(null))}
         >
           {t("entities.save")}
         </Button>
