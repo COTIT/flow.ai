@@ -138,27 +138,36 @@ export function systemName(t: Translate, provider?: string | null) {
   return label(t, "provider", provider || "netsuite")
 }
 
-/** Readable text for `code` in `group`; unknown or empty codes get the group's `unknown` text. */
+/**
+ * Readable text for `code` in `group`; unknown or empty codes get the group's `unknown` text.
+ * Texts naming the target take `{system}` from `values`, NetSuite when not given.
+ */
 export function label(
   t: Translate,
   group: CodeGroup,
-  code: string | null | undefined
+  code: string | null | undefined,
+  values?: { system: string }
 ) {
   // Status reasons may carry a suffix (`probe_failed:<capability>`): the code is the head.
   const head = (code ?? "").split(":")[0]!
   return (CODES[group] as readonly string[]).includes(head)
-    ? t(`${group}.${head}`)
+    ? t(`${group}.${head}`, values ?? { system: t("provider.netsuite") })
     : t(`${group}.unknown`)
 }
 
-/** A blocked reason in words, e.g. "Vendor 43 has no NetSuite match". */
-export function blockedReason(t: Translate, r: BlockedReasonView) {
+/** A blocked reason in words, e.g. "Vendor 43 has no NetSuite match" (`system`: the target's name). */
+export function blockedReason(
+  t: Translate,
+  r: BlockedReasonView,
+  system = t("provider.netsuite")
+) {
   if (r.code === "unmapped")
     return t("blocked.unmappedEntity", {
       entity: label(t, "entity", r.entity),
       id: r.source_id ?? "",
+      system,
     })
-  return label(t, "blocked", r.code)
+  return label(t, "blocked", r.code, { system })
 }
 
 /** The readable sentence for an API error: by `code`, then status; never the raw code. */

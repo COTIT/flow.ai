@@ -167,6 +167,36 @@ test("a blocked request names each missing match and links to the mappings", asy
   await expectFits(page)
 })
 
+test("reasons on a Sayla Office request name Sayla Office, never NetSuite", async ({
+  page,
+  api,
+}) => {
+  const blocked = {
+    ...r2,
+    target_provider: "office",
+    blocked_reasons: [
+      ...r2.blocked_reasons,
+      { code: "rate_precision", entity: null, source_id: null },
+    ],
+  }
+  const checking = { ...r5, target_provider: "office" }
+  approvalsApi(api, [blocked, checking])
+  await page.goto("/approvals/purchases")
+  await page.getByRole("button", { name: "All", exact: true }).click()
+  await expect(page.getByText("Checking Sayla Office")).toBeVisible()
+  await page.getByRole("button", { name: /Odoo order 18/ }).click()
+  const card = page.getByTestId("purchase-approval-card")
+  await expect(
+    card.getByText("Vendor 43 has no Sayla Office match")
+  ).toBeVisible()
+  await expect(
+    card.getByText("A price has more decimals than Sayla Office takes")
+  ).toBeVisible()
+  await expect(card).not.toContainText("NetSuite")
+  await expectNoRawValues(page)
+  await expectFits(page)
+})
+
 test("awaiting reconciliation: only the API's actions, link needs an order id and a reason", async ({
   page,
   api,

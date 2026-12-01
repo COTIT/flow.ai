@@ -69,7 +69,7 @@ export function ExecutionStatus({
     execution.status === "resolved_manual"
       ? label(t, "resolution", execution.resolution)
       : execution.reason
-        ? label(t, "executionReason", execution.reason)
+        ? label(t, "executionReason", execution.reason, s)
         : null
   const actions = onAction ? (execution.allowed_actions ?? []) : []
   return (
@@ -81,7 +81,7 @@ export function ExecutionStatus({
       <h3 className="text-sm font-medium">{t("execution.title", s)}</h3>
       <div className="flex flex-wrap items-center gap-2">
         <Badge variant={tones[execution.status] ?? "slate"}>
-          {label(t, "executionStatus", execution.status)}
+          {label(t, "executionStatus", execution.status, s)}
         </Badge>
         <span className="text-sm text-muted-foreground">
           {execution.verified
@@ -91,7 +91,9 @@ export function ExecutionStatus({
       </div>
       {execution.status !== "succeeded" ? (
         <p className="text-sm text-muted-foreground">
-          {t("execution.step", { phase: label(t, "phase", execution.phase) })}
+          {t("execution.step", {
+            phase: label(t, "phase", execution.phase, s),
+          })}
         </p>
       ) : null}
       {why ? <p className="text-sm">{why}</p> : null}
