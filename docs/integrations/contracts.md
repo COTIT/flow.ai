@@ -3,7 +3,7 @@
 Status: **frozen** for children C1, C2, C3a, C3b, C4a, C4b and C5. Source: `docs/integrations/PLAN.md` rev 2 with the REV 3 and REV 4 amendments. Where they conflict, the later amendment wins, and this file follows it.
 
 - **Change rule:** a child that needs a different name, column, enum value, route or JSON field asks the parent. The child does not change it locally. The parent edits this file, bumps the version line below and tells every affected child.
-- **Version:** `contracts v1.2 (2026-11-21)`: v1.1 (W0 review corrections) plus §11 (WF-02..WF-07 frozen names).
+- **Version:** `contracts v1.3 (2026-12-01)`: v1.2 (v1.1 plus §11) plus §12..§15 (providers, WF-08) and §16 (wave 2 frozen names).
 - **Facts rule:** every repo convention below cites `path:line`, read on base `45ca23d9f`. Paths are relative to `apps/api/` unless they start with `apps/`, `packages/` or `docs/`. Anything not checked is marked **OPEN** and listed in §9.
 - **Provider wording:** Odoo and NetSuite field, model and error names appear only inside `src/integrations/providers/*` and are "per R1" (`docs/integrations/facts/*.md`). Shared code, tables and JSON use the neutral names below.
 
@@ -2025,3 +2025,605 @@ Settings → Integrations: "Sayla Office (this workspace)" card; one button "Use
 | Port | `shipments::port::unbilled(conn, ws, (from, to))`: shipment recognitions (`sales_recognitions.source_kind = 'shipment'`) with `accounting_date` in `from..=to` and no `invoice_recognition_links` row (a draft invoice already holds it); `net` (after discount, before tax) in major units `round(net / 10^decimals, decimals)` in SQL; label = order number (the row shows the accounting date) |
 | Snapshot | `ext_records.kind = 'delivery'` (same kind as Zoho shipments), `ext_id` = shipment id, `amount` = net, `currency_ref` = currency code, `doc_date` = accounting date |
 | Rows | One `unmatched` row per record, amount copied in SQL; totals per currency as for every run. "By shipment", not by line (Office has no per-line invoiced quantity). Exceptions email basis: "Sayla Office net per shipment, before tax" |
+
+---
+
+## 16. Wave 2 frozen names (V0a, 2026-12-01)
+
+Status: **frozen** for build children V1a..V5 (WF-09..WF-22). Source: [WAVE2-PLAN.md](WAVE2-PLAN.md) rev 0, approved by the user 2026-12-01 on all defaults D-W01..D-W20. The §1 conventions K1..K25, the change rule at the top of this file, and the §11 header rules (money, tables, paths, permissions) apply unchanged and are not repeated. Where the plan is silent or conflicts with §1..§15, the choice is listed in §16.16 ("Parent defaults taken").
+
+- **Version:** `contracts v1.3 (2026-12-01)`: v1.2 plus §12..§16.
+- **Scope rule:** one Sayla workspace = one group (plan §2, §7). Every wave-2 table has `workspace_id` + composite FKs; nothing crosses workspaces; no supply link is involved. Every route gets a cross-workspace 404 test (K11).
+- **Money rule:** as §11. Provider amounts are `numeric` (exact, parsed as decimal text); stored limits and approval amounts are `bigint` `_minor`. Every sum, difference, tolerance, ageing bucket, exposure, rate normalisation and rounding is SQL. No FX conversion anywhere (D-W04, D-W09, D-W19 defaults).
+- **Read-only rule:** WF-09, 10, 11, 12, 14, 17, 18, 19, 20, 21 never write to an ERP. WF-13, 15, 16, 22 write only after an approval, only drafts or documents a person can still change in the ERP (D-W12), at most once per target (W1).
+- **Wording rule:** until a workflow's W2-L gate passes, screens and voice say "checked against documented API", never "integrated with" (plan §2.2).
+
+### 16.1 Workflow keys and where each is added
+
+| key | WF | child | `ext_read_runs.purpose` | `group_runs.workflow_key` | `review_cases.workflow_key` | the four + `exchange_expectations` (X6) | `integration_pairs` |
+|---|---|---|---|---|---|---|---|
+| `wf09_ic_recon` | WF-09 | V1a | yes | yes | yes | no | no |
+| `wf11_customer_view` | WF-11 | V1b | yes | yes | no | no | no |
+| `wf10_in_transit` | WF-10 | V2a | yes | yes | yes | no | no |
+| `wf12_close_pack` | WF-12 | V2b | yes | yes | no | no | no |
+| `wf14_vendor_dedupe` | WF-14 | V2c | yes | yes | yes | no | no |
+| `wf17_credit_exposure` | WF-17 | V2d | yes | yes | no | no | no |
+| `wf13_ic_bill` | WF-13 | V3a | yes | no | no | yes | yes (two-system or same connection) |
+| `wf15_item_onboard` | WF-15 | V3b | yes | no | no | yes | no |
+| `wf18_bank_change` | WF-18 | V3c | yes | yes | yes | no | no |
+| `wf19_access_review` | WF-19 | V3d | yes | yes | yes | no | no |
+| `wf16_ic_order` | WF-16 | V4a | yes | no | no | yes | yes (two-system or same connection) |
+| `wf20_group_ar` | WF-20 | V4b | yes | yes | yes | no | no |
+| `wf21_fx_rates` | WF-21 | V4c | yes | yes | yes | no | no |
+| `wf22_return` | WF-22 | V5 | yes | no | no | yes | no |
+
+- "The four" = `integration_pairs`, `approval_policies`, `approval_requests`, `workflow_executions` (X6), plus `exchange_expectations` for writers. For WF-15 and WF-22 `integration_pairs` and `approval_policies` are not widened (no pair, no policy); for WF-13 and WF-16 `approval_policies` is not widened (no policy, §16.10).
+- **Widening technique (all CHECK lists):** the WF-08 OR technique (`20261201230000_wf08_dispatch.up.sql`): each migration creates a helper `<workflow_key>_widen(tbl, con, extra)`, OR-s its own values onto whatever definition is there, writes the previous definition into the constraint comment as `<workflow_key> prev: <def>`, and drops the helper. The down migration restores exactly that previous definition. So merge order between parallel children is free and nobody hand-unions lists. Two children OR-ing the same value (e.g. `partner`, §16.3) is harmless.
+- `integration_pairs_distinct` (§12.8): V3a and V4a OR on `workflow_key = '<key>'`, because two entities can sit in one connection (Odoo companies in one database, NetSuite subsidiaries in one account).
+
+### 16.2 Migrations (one per child, reversible, K8)
+
+Base: the merged tip's latest is `20261202020000_zoho_wf08`. Timestamps below are **reserved** so parallel children never collide. If the tip has a later migration when the child starts, the child keeps its reserved stamp only if it is still later; otherwise the parent renumbers at merge, keeping this order.
+
+| child | file | creates | widens / alters |
+|---|---|---|---|
+| V1a | `20261203010000_wf09_ic_recon.{up,down}.sql` | `group_entities`, `group_entity_counterparties` (Y1); `group_runs`, `group_run_sources` (Y4); `ic_recon_runs`, `ic_recon_lines` | `ext_records.kind` += `gl_line`, `account`, `partner`; purpose, group run, case keys += `wf09_ic_recon`; `review_cases.reason` += §16.6 WF-09 reasons; **`review_cases`**: `pair_id` DROP NOT NULL, + `entity_id`, + `group_run_id`, + CHECK `review_cases_one_anchor` (§16.6) |
+| V1b | `20261203020000_wf11_customer_view.{up,down}.sql` | `group_parties`, `group_party_links` (Y2) | `ext_records.kind` += `partner`; purpose += `wf11_customer_view`; `group_runs.workflow_key` += `wf11_customer_view` (OR onto V1a's CHECK; V1b's migration timestamp is after V1a's, so the table exists) |
+| V2a | `20261204010000_wf10_in_transit.{up,down}.sql` | `in_transit_rules`, `in_transit_lines` | purpose, group run, case keys += `wf10_in_transit`; reasons += WF-10 |
+| V2b | `20261204020000_wf12_close_pack.{up,down}.sql` | `group_accounts`, `group_account_maps` (Y5); `close_packs`, `close_pack_entities`, `close_pack_lines` | `ext_records.kind` += `tb_line`; purpose, group run += `wf12_close_pack` |
+| V2c | `20261204030000_wf14_vendor_dedupe.{up,down}.sql` | `group_hash_salts`, `vendor_bank_snapshots` (Y7); `dup_bill_candidates` | `ext_records.kind` += `partner_bank`; purpose, group run, case keys += `wf14_vendor_dedupe`; reasons += WF-14 |
+| V2d | `20261204040000_wf17_credit_exposure.{up,down}.sql` | `group_credit_limits`, `credit_exposure_lines` | purpose, group run += `wf17_credit_exposure` |
+| V3a | `20261205010000_wf13_ic_bill.{up,down}.sql` | `ic_bill_proposals` | `ext_records.kind` += `invoice_line`; X6 four (not policies) + expectations += `wf13_ic_bill`; purpose; `integration_pairs_distinct` OR `wf13_ic_bill`; `integration_mappings.entity` += `account` |
+| V3b | `20261205020000_wf15_item_onboard.{up,down}.sql` | `item_templates`, `item_proposals`, `item_proposal_targets` | `ext_records.kind` += `item`; X6 requests, executions + expectations += `wf15_item_onboard`; purpose; **Y6** on shared tables (§16.9) |
+| V3c | `20261205030000_wf18_bank_change.{up,down}.sql` | `bank_change_callbacks` | purpose, group run, case keys += `wf18_bank_change`; reasons += WF-18 |
+| V3d | `20261205040000_wf19_access_review.{up,down}.sql` | `access_rights`, `access_right_grants`, `access_conflict_rules`, `access_review_lines` | `ext_records.kind` += `user_grant`; purpose, group run, case keys += `wf19_access_review`; reasons += WF-19 |
+| V4a | `20261206010000_wf16_ic_order.{up,down}.sql` | `ic_order_proposals` | X6 four (not policies) + expectations += `wf16_ic_order`; purpose; `integration_pairs_distinct` OR `wf16_ic_order` |
+| V4b | `20261206020000_wf20_group_ar.{up,down}.sql` | `group_ar_matches` | `ext_records.kind` += `payment`; purpose, group run, case keys += `wf20_group_ar`; reasons += WF-20; `scheduled_reports.report` += `group_customer_statement` |
+| V4c | `20261206030000_wf21_fx_rates.{up,down}.sql` | `fx_tolerances`, `fx_rate_lines` | `ext_records.kind` += `currency_rate`; purpose, group run, case keys += `wf21_fx_rates`; reasons += WF-21 |
+| V5 | `20261207010000_wf22_return.{up,down}.sql` | `return_proposals`, `return_proposal_steps` | `ext_records.kind` += `return_doc`; X6 requests, executions + expectations += `wf22_return`; purpose; `approval_requests_pair_required` OR `wf22_return` |
+
+V0b (facts) and V6 (sandbox) have no migration.
+
+### 16.3 Snapshot kinds (Y3, `ext_records.kind`)
+
+| kind | child | one row per | columns used (X1, §11.2) |
+|---|---|---|---|
+| `gl_line` | V1a | posted ledger line | `ext_id` line id, `parent_ext_id` move/entry id, `item_ref` = account ext id, `currency_ref`, `amount` = signed balance in transaction currency (debit positive), `doc_date` posting date, `state`; raw keeps company-currency balance, partner id, ref |
+| `account` | V1a | chart account | `ext_id`, `state` = account type as read; raw keeps code, name |
+| `partner` | V1a, V1b | customer / vendor / IC partner master | `ext_id`, `source_modified_at`; raw keeps only name, tax id, email, roles (G5) |
+| `tb_line` | V2b | trial-balance report row (ERPNext report, Office port) | `item_ref` = account ext id, `currency_ref`, `amount` = closing debit − credit; raw keeps debit, credit |
+| `partner_bank` | V2c | vendor bank record | `ext_id` bank record id, `parent_ext_id` partner id; **raw never holds an account number or IBAN** (allow-list: bank name, currency, active flag); masked values go to `vendor_bank_snapshots` (Y7) |
+| `invoice_line` | V3a | customer invoice line | `parent_ext_id` invoice id, `item_ref`, `uom_ref`, `qty`, `amount` untaxed, `currency_ref`; raw keeps the line account id |
+| `item` | V3b | item master | `ext_id`, `item_ref` = item code, `uom_ref` |
+| `user_grant` | V3d | user × group/role | `ext_id` `<user id>:<group id>`, `parent_ext_id` user id, `state` = active / inactive |
+| `payment` | V4b | customer payment | `amount` total, `qty` = unapplied amount (G9, exact), `currency_ref`, `doc_date` |
+| `currency_rate` | V4c | rate row | `item_ref` = `<base>/<quote>` as read, `amount` = rate as read (exact text), `doc_date`; raw keeps orientation fields (G10) |
+| `return_doc` | V5 | return or credit document read back | `ext_id`, `parent_ext_id` = original invoice / delivery, `qty`, `amount`, `state` |
+
+Reused kinds: `invoice`, `sales_order`, `delivery`, `fulfillment`, `delivery_move` (shipped line, §14/§12.14), `receipt`, `receipt_line`, `bill`, `bill_line`, `purchase_order`, `purchase_order_line`.
+
+### 16.4 Y1 entity registry and Y4 group runs (V1a)
+
+**`group_entities`**
+| column | type | null | rule |
+|---|---|---|---|
+| id, workspace_id | uuid | no | |
+| connection_id | uuid | no | composite FK → `integration_connections` |
+| scope_ref | text(1..140) | no | Odoo `res.company` id (digits), NetSuite subsidiary id (digits), ERPNext Company name (must equal the connection's `config.company`), Zoho `organization_id` (must equal the connection's), Office `office`. Checked in Rust per provider |
+| legal_name | text(1..200) | no | |
+| functional_currency_ref | text(1..64) | no | ISO code as the customer enters it; display and per-currency grouping only |
+| status | text | no | `CHECK IN ('active','paused')`, default `'active'` |
+| created_by | uuid | no | `REFERENCES users (id)` |
+| created_at, updated_at | timestamptz | no | |
+
+Index: `UNIQUE (workspace_id, connection_id, scope_ref)` (`group_entities_scope_key`).
+
+**`group_entity_counterparties`** ("in entity A's books, entity B is partner P on accounts R/P"; customer-declared, never guessed)
+| column | type | null | rule |
+|---|---|---|---|
+| id, workspace_id | uuid | no | |
+| entity_id | uuid | no | composite FK → `group_entities` ON DELETE CASCADE |
+| counterparty_entity_id | uuid | no | composite FK → `group_entities`; `CHECK (entity_id <> counterparty_entity_id)` |
+| partner_ext_id | text(1..100) | no | partner / customer / vendor id in A's ERP |
+| receivable_account_ref, payable_account_ref | text(1..100) | yes | account ext ids in A's ERP |
+| created_by, updated_by | uuid | no / yes | `REFERENCES users (id)` |
+| created_at, updated_at | timestamptz | no | |
+
+Indexes: `UNIQUE (workspace_id, entity_id, counterparty_entity_id)`; `UNIQUE (workspace_id, entity_id, partner_ext_id)`.
+
+**`group_runs`** (Y4)
+| column | type | null | rule |
+|---|---|---|---|
+| id, workspace_id | uuid | no | |
+| workflow_key | text | no | `CHECK IN ('wf09_ic_recon')`, widened per §16.1 |
+| status | text | no | `CHECK IN ('running','succeeded','partial','failed')`, default `'running'` |
+| as_of | date | yes | the business date asked about (period end, statement date); NULL = "now" |
+| params | jsonb | no | object ≤ 4 KiB, validated per workflow in Rust |
+| params_hash | text | no | `CHECK (~ '^[0-9a-f]{64}$')`, sha256 in SQL over `workflow_key` + `params` |
+| requested_by | uuid | yes | `REFERENCES users (id)`; NULL = scheduled |
+| error_class | text | yes | executions list; `CHECK ((status = 'failed') = (error_class IS NOT NULL))` |
+| finished_at | timestamptz | yes | `CHECK ((status = 'running') = (finished_at IS NULL))` |
+| created_at, updated_at | timestamptz | no | |
+
+Indexes: `UNIQUE (workspace_id, workflow_key, params_hash) WHERE status = 'running'` (one live run per question, §11.17 B1.2-H precedent: a second request answers with the running run); `(workspace_id, workflow_key, created_at DESC)`.
+
+**`group_run_sources`** (one read run per entity; never updated after `finished`)
+| column | type | null | rule |
+|---|---|---|---|
+| id, workspace_id | uuid | no | |
+| group_run_id | uuid | no | composite FK → `group_runs` ON DELETE CASCADE |
+| entity_id | uuid | no | composite FK → `group_entities` |
+| read_run_id | uuid | yes | composite FK → `ext_read_runs` |
+| status | text | no | `CHECK IN ('running','succeeded','partial','failed','skipped')` |
+| reason | text | yes | `CHECK IN ('entity_paused','connection_inactive','not_supported','row_ceiling','page_limit','read_failed')`; `CHECK ((status IN ('partial','failed','skipped')) = (reason IS NOT NULL))` |
+| fetched_at | timestamptz | yes | = the read run's finish; shown as the entity's data age |
+
+Index: `UNIQUE (group_run_id, entity_id)`.
+
+Group run status (SQL at finish): every source `succeeded` → `succeeded`; at least one `succeeded` or `partial` and at least one not → `partial`; none → `failed`. A screen and a voice answer always show each entity's `fetched_at` and any `reason` (plan test `wf09_each_entity_as_of_shown`). `not_supported` = the provider has no such data (e.g. Zoho GL, D-W01); its label is "documents, not ledger" where documents are read instead.
+
+### 16.5 Y2 group master keys (V1b)
+
+**`group_parties`**: `kind text CHECK IN ('customer','vendor','item','person')`, `label text(1..200)`, `created_by uuid NULL REFERENCES users (id)` (NULL = scan), `created_at`, `updated_at`. Extra `UNIQUE (workspace_id, id, kind)` (FK target below).
+
+**`group_party_links`**
+| column | type | null | rule |
+|---|---|---|---|
+| id, workspace_id | uuid | no | |
+| party_id | uuid | no | FK `(workspace_id, party_id, kind) → group_parties (workspace_id, id, kind)` ON DELETE CASCADE |
+| kind | text | no | same CHECK as `group_parties.kind` |
+| entity_id | uuid | no | composite FK → `group_entities` |
+| ext_id | text(1..100) | no | the record id in that entity's ERP |
+| match_basis | text | no | `CHECK IN ('manual','tax_id','bank_hash','code','email')` |
+| match_key | text(1..200) | yes | the normalised equal value (tax id, code, email domain + name, or the Y7 hash); never a bank number; `CHECK ((match_basis = 'manual') = (match_key IS NULL))` |
+| status | text | no | `CHECK IN ('suggested','confirmed','rejected')`, default `'suggested'` |
+| decided_by | uuid | yes | `REFERENCES users (id)` |
+| decided_at | timestamptz | yes | `CHECK ((status IN ('confirmed','rejected')) = (decided_by IS NOT NULL AND decided_at IS NOT NULL))` |
+| reason | text(1..2000) | yes | required on reject |
+| created_at, updated_at | timestamptz | no | |
+
+Indexes: `UNIQUE (workspace_id, entity_id, kind, ext_id) WHERE status = 'confirmed'` (`group_party_links_one_confirmed`, plan Y2); `UNIQUE (workspace_id, party_id, entity_id, ext_id)` (no duplicate suggestion; a rejected row is never suggested again).
+
+Suggestion rule (SQL only, never fuzzy, never auto-confirmed, D-W08): one `INSERT … SELECT` per basis over the latest `partner` / `item` / `user_grant` records of active entities; order tax id, then bank hash (vendors, after V2c), then code (items), then email domain + normalised name (customers, persons). A party is created only for a key group that spans at least two entities. Normalisation: upper case, strip spaces, dots, dashes; emails lower case; done in SQL.
+
+### 16.6 X3 review cases for wave 2 (V1a widens; each child adds its reasons)
+
+V1a alters `review_cases`:
+- `pair_id` DROP NOT NULL; new `group_run_id uuid NULL` (composite FK → `group_runs`) and `entity_id uuid NULL` (composite FK → `group_entities`, the entity that must act);
+- `CHECK ((pair_id IS NOT NULL) <> (group_run_id IS NOT NULL))` (`review_cases_one_anchor`): wave-1 cases keep a pair, wave-2 cases a group run. `read_run_id` stays NOT NULL = the read run of `entity_id` in that group run.
+- Rust reading `pair_id` keeps its type with the sqlx override `pair_id AS "pair_id!"` in wave-1 queries (V1a edits those call sites only).
+
+Reasons (`review_cases.reason` +=):
+| WF | reasons | subject_ref |
+|---|---|---|
+| WF-09 | `ic_unmatched`, `ic_currency_differs`, `ic_unverifiable` | `ic:<entity_id>:<counterparty_entity_id>:<record ext_id>` |
+| WF-10 | `in_transit_late`, `in_transit_over_received` | `transit:<ship entity_id>:<shipment ext_id>` |
+| WF-14 | `duplicate_bill` | `dupbill:<vendor party_id>:<normalized_ref>:<currency_ref>` |
+| WF-18 | `bank_details_changed` | `bank:<entity_id>:<partner ext_id>:<bank ext_id>` |
+| WF-19 | `access_conflict` | `access:<person party_id>:<conflict_rule_id>` |
+| WF-20 | `payment_other_entity` | `pay:<entity_id>:<payment ext_id>` |
+| WF-21 | `fx_rate_differs` | `fx:<base>/<quote>:<rate_date>` |
+
+WF-11, WF-12, WF-17 open no cases (their outputs are lists and lines). Timing differences (WF-09 `timing`), ambiguous / unlinked shipments (WF-10) and missing rates (WF-21) are listed, not cased.
+
+**Case state machine:** §11.3 unchanged (open, awaiting_correction, accepted, resolved_verified, superseded; same decide route, same `snapshot_stale` rule with `snapshot_seen` = the case's `read_run_id`). Wave-2 system moves: `resolved_verified` when a later group run of the same workflow no longer shows the subject; `superseded` when the entity is removed, the counterparty row or the party link it rests on is removed or rejected. Extra rules:
+- WF-18: `accept` needs a `bank_change_callbacks` row with `outcome = 'confirmed'` recorded by **another** user than the decider (409 `callback_required` when none; 403 `four_eyes_required` when the only one is the decider's own).
+- Visibility: rows with `workflow_key = 'wf18_bank_change'` appear in `review_cases_list` only for callers with `integration.reconcile`; `wf19_access_review` rows only for `integration.manage`. A filter on those keys without the permission → 403.
+
+### 16.7 Per-workflow tables (read workflows)
+
+General: line tables are filled by one `INSERT … SELECT` and never updated (as §11.6 `match_lines`); counts and totals are SQL `GROUP BY` at read time, never stored.
+
+**WF-09 (V1a)**
+- `ic_recon_runs`: `group_run_id` (FK, UNIQUE), `entity_id`, `counterparty_entity_id` (FKs → `group_entities`, `CHECK (entity_id <> counterparty_entity_id)`), `period_end date NOT NULL`, `window_days smallint NOT NULL DEFAULT 5 CHECK (window_days BETWEEN 0 AND 31)` (D-W05).
+- `ic_recon_lines`: `run_id` (FK → `ic_recon_runs` ON DELETE CASCADE), `side text CHECK IN ('a','b')`, `record_id uuid NOT NULL` (FK → `ext_records`), `currency_ref text(1..64)`, `amount numeric NOT NULL` (signed, as booked; side b negated in SQL for comparison), `ref text(0..200) NULL` (normalised in SQL), `doc_date date`, `result text CHECK IN ('matched','timing','unmatched','currency_differs','unverifiable')`, `match_no integer NULL` (lines matched together share it; `CHECK ((result IN ('matched','timing')) = (match_no IS NOT NULL))`). `UNIQUE (run_id, record_id)`.
+- Matching (SQL): 1) currency + amount + normalised ref; 2) currency + amount + `doc_date` within `window_days`, across the period end = `timing`; rest `unmatched`; a counterpart in another currency = `currency_differs`; a Zoho/unsupported side = `unverifiable`. Net difference per currency = `SUM` at read time.
+
+**WF-10 (V2a)**
+- `in_transit_rules`: `entity_id`, `counterparty_entity_id` (FKs, distinct), `link_rule text CHECK IN ('erpnext_reference','ref_template','sayla_link')`, `template text(1..200) NULL` (`CHECK ((link_rule = 'ref_template') = (template IS NOT NULL))`, `CHECK (template IS NULL OR template LIKE '%{shipment}%')`), `window_days smallint NOT NULL DEFAULT 7 CHECK (BETWEEN 1 AND 365)` (D-W07). `UNIQUE (workspace_id, entity_id, counterparty_entity_id)`.
+- `in_transit_lines`: `group_run_id` (FK, CASCADE), `rule_id` (FK), `ship_record_id uuid` (FK → `ext_records`, a `delivery_move` / `fulfillment` line), `receipt_record_ids uuid[] NOT NULL DEFAULT '{}'`, `item_party_id uuid NULL` (FK → `group_parties`), `shipped_on date`, `shipped_qty`, `received_qty`, `open_qty numeric` (all three in the one `INSERT … SELECT`), `days_in_transit integer` (SQL, against `group_runs.as_of`), `state text CHECK IN ('open','partly_received','received','over_received','unlinked','ambiguous')`, `CHECK (state <> 'ambiguous' OR cardinality(receipt_record_ids) > 1)` (an `open` line with no receipt yet and an `unlinked` line both have none; only the link rule tells them apart). `UNIQUE (group_run_id, ship_record_id)`.
+
+**WF-11 (V1b):** no own table; a run's lines are its sources' `ext_records` filtered by the party's confirmed links (SQL view at read time).
+
+**WF-12 (V2b)**
+- `group_accounts` (Y5): `code text(1..32)`, `name text(1..200)`, `class text CHECK IN ('asset','liability','equity','income','expense')`, `active boolean NOT NULL DEFAULT true`. `UNIQUE (workspace_id, code)`.
+- `group_account_maps` (Y5): `entity_id` (FK CASCADE), `account_ext_id text(1..100)`, `group_account_id` (FK). `UNIQUE (workspace_id, entity_id, account_ext_id)`.
+- `close_packs`: `group_run_id` (FK, UNIQUE), `period_end date NOT NULL`, `status text CHECK IN ('collecting','ready','stale')`, default `'collecting'`.
+- `close_pack_entities`: `pack_id` (FK CASCADE), `entity_id` (FK), `read_run_id uuid NULL` (FK), `status text CHECK IN ('fetched','missing','unbalanced','unmapped')`. `UNIQUE (pack_id, entity_id)`. `unbalanced` = SQL `sum(debit) <> sum(credit)`; shown, not used in totals.
+- `close_pack_lines`: `pack_id` (FK CASCADE), `entity_id`, `account_ext_id text(1..100)`, `group_account_id uuid NULL` (FK), `currency_ref text(1..64)`, `debit numeric NOT NULL`, `credit numeric NOT NULL` (`CHECK (debit >= 0 AND credit >= 0)`). `UNIQUE (pack_id, entity_id, account_ext_id, currency_ref)`. Group totals = `GROUP BY group_account_id, currency_ref` at read time; unmapped rows listed (NULL group account), never dropped. Elimination list = WF-09 `matched` lines of the same period (read, never posted, D-W10). Pack label: "management pack; not audited consolidation".
+
+**WF-14 (V2c)** — Y7 lives here (§16.8).
+- `dup_bill_candidates`: `group_run_id` (FK CASCADE), `vendor_party_id` (FK → `group_parties`, kind `vendor`), `normalized_ref text(1..100)`, `currency_ref text(1..64)`, `amount numeric`, `record_ids uuid[] NOT NULL CHECK (cardinality(record_ids) >= 2)`, `entity_count smallint CHECK (entity_count >= 2)`. Filled by `GROUP BY … HAVING count(DISTINCT entity) > 1` over non-cancelled bills of confirmed vendor links. `UNIQUE (group_run_id, vendor_party_id, normalized_ref, currency_ref, amount)`.
+
+**WF-17 (V2d)**
+- `group_credit_limits`: `party_id` (FK → `group_parties`, kind `customer` via `(workspace_id, party_id, kind)` FK with `kind text NOT NULL DEFAULT 'customer' CHECK (kind = 'customer')`), `currency_ref text(1..64)`, `limit_minor bigint NOT NULL CHECK (limit_minor >= 0)`, `currency_decimals smallint CHECK (BETWEEN 0 AND 6)`, `updated_by uuid REFERENCES users (id)`. `UNIQUE (workspace_id, party_id, currency_ref)`. Lives in Sayla only (D-W16).
+- `credit_exposure_lines`: `group_run_id` (FK CASCADE), `party_id`, `entity_id` (FKs), `currency_ref`, `open_invoices numeric NOT NULL`, `open_orders numeric NOT NULL`, `fresh boolean NOT NULL` (source `succeeded`; a stale or failed entity is shown, never assumed zero). `UNIQUE (group_run_id, entity_id, currency_ref)`. Exposure vs limit: SQL, per currency, `(open_invoices + open_orders) × 10^decimals` vs `limit_minor`.
+
+**WF-18 (V3c)**
+- `bank_change_callbacks` (AO): `case_id` (FK → `review_cases`), `recorded_by uuid NOT NULL REFERENCES users (id)`, `called_at timestamptz NOT NULL`, `number_source text CHECK IN ('previous_master_data')` (the only allowed source), `contact_name text(1..200)`, `outcome text CHECK IN ('confirmed','refused','no_answer')`, `note text(1..2000) NULL`, `created_at clock_timestamp()`.
+- Change detection (SQL): for each `(entity, partner, bank record)` the newest `vendor_bank_snapshots.number_hash` differs from the previous one → case; first snapshot of a vendor → no case. Evidence: `last4` before / after and other entities' `last4` for the same vendor party.
+
+**WF-19 (V3d)**
+- `access_rights`: `label text(1..200)`. `UNIQUE (workspace_id, lower(label))`.
+- `access_right_grants`: `right_id` (FK CASCADE), `entity_id` (FK), `grant_ext_id text(1..100)` (Odoo group id, ERPNext role, Zoho role, NetSuite role). `UNIQUE (workspace_id, entity_id, grant_ext_id)`.
+- `access_conflict_rules`: `right_a_id`, `right_b_id` (FKs → `access_rights`, `CHECK (right_a_id < right_b_id)`), `label text(1..200)`. `UNIQUE (workspace_id, right_a_id, right_b_id)`.
+- `access_review_lines`: `group_run_id` (FK CASCADE), `person_party_id` (FK, kind `person`), `rule_id` (FK), `record_ids uuid[]` (the `user_grant` rows), `entity_ids uuid[]`. `UNIQUE (group_run_id, person_party_id, rule_id)`. Inactive users are excluded in SQL.
+
+**WF-20 (V4b)**
+- `group_ar_matches`: `group_run_id` (FK CASCADE), `payment_record_id` (FK → `ext_records`), `invoice_record_ids uuid[] NOT NULL CHECK (cardinality >= 1)`, `customer_party_id` (FK), `state text CHECK IN ('single','ambiguous')`, `CHECK ((state = 'ambiguous') = (cardinality(invoice_record_ids) > 1))`. `UNIQUE (group_run_id, payment_record_id)`. A case opens only for `single`. Statement: open items per entity and currency, ageing buckets `0-30`, `31-60`, `61-90`, `91+` days against `as_of`, all SQL at read time. Sayla books no journal (D-W18).
+
+**WF-21 (V4c)**
+- `fx_tolerances`: `base_ref`, `quote_ref` (`text(1..64)`, `CHECK (base_ref <> quote_ref)`), `tolerance_pct numeric NOT NULL DEFAULT 0 CHECK (>= 0)`. `UNIQUE (workspace_id, base_ref, quote_ref)`. No row = exact.
+- `fx_rate_lines`: `group_run_id` (FK CASCADE), `entity_id` (FK), `base_ref`, `quote_ref`, `rate_date date`, `record_id uuid NULL` (FK → `ext_records`), `rate numeric NULL` (normalised to "1 base = rate quote" in SQL per G10), `state text CHECK IN ('equal','within_tolerance','differs','missing')`, `CHECK ((state = 'missing') = (rate IS NULL))`. `UNIQUE (group_run_id, entity_id, base_ref, quote_ref, rate_date)`. Spread = SQL `(max − min) / min × 100` per pair and date. Sayla never picks or pushes a rate (D-W19).
+
+### 16.8 Y7 masked sensitive values (V2c; V3c reuses)
+
+- **`group_hash_salts`**: `workspace_id uuid PRIMARY KEY REFERENCES workspaces (id) ON DELETE CASCADE`, `key_id text CHECK (~ '^[0-9a-f]{16}$')`, `sealed bytea CHECK (octet_length BETWEEN 40 AND 200)`, `created_at`. The 32-byte random salt is sealed with `CredentialKey::seal(workspace_id, "group:bank_hash_salt", salt)` (K18); created on first use; never returned by any route.
+- **`vendor_bank_snapshots`** (never updated): `entity_id` (FK), `partner_ext_id text(1..100)`, `bank_ext_id text(1..100)`, `read_run_id` (FK), `last4 text CHECK (last4 ~ '^[0-9A-Z]{1,4}$')`, `number_hash text CHECK (number_hash ~ '^[0-9a-f]{64}$')`, `fetched_at timestamptz`. `UNIQUE (read_run_id, bank_ext_id)`; index `(workspace_id, entity_id, partner_ext_id, bank_ext_id, fetched_at DESC)`.
+- Hash = `sha256(salt ‖ normalized)` in Rust (`integrations::masking::bank_hash`); normalized = account number or IBAN upper-cased with spaces and dashes removed. The full number lives only in the provider reply buffer: never stored, never in `raw`, never logged (the adapter's bank structs implement `Debug` as `****<last4>`), never spoken. Voice and screens show `last4` only (plan WF-18 risk).
+
+### 16.9 Y6 one approval → N executions (V3b, shared tables)
+
+V3b's migration alters shared tables (V3a does not need any of this):
+- `workflow_executions`: + `target_entity_id uuid NULL` (composite FK → `group_entities`), + `target_step text NULL CHECK (target_step ~ '^[a-z][a-z0-9_]{0,31}$')`; drop `UNIQUE (approval_request_id)`, add `UNIQUE NULLS NOT DISTINCT (approval_request_id, target_entity_id, target_step)`. Wave-1 rows keep both NULL, so they keep one execution per request. V3b updates every `ON CONFLICT (approval_request_id)` and "the execution of this request" read to the new key.
+- `approval_requests`: `pair_id` DROP NOT NULL; `CHECK (pair_id IS NOT NULL OR workflow_key IN ('wf15_item_onboard'))` named `approval_requests_pair_required` (V5 ORs `wf22_return`). Wave-1 reads use `pair_id AS "pair_id!"`.
+- Expectation target connection (extends B1.1-B, B3-Q2): an execution with `target_entity_id` → that entity's `connection_id`; otherwise the existing pair rule. V3b edits the one resolver in `workflows/recovery/`.
+- Approve hook: `dispatch::enqueue_execution` arm `"wf15_item_onboard"` inserts the remaining target executions (the decide already inserted one) in the same transaction and enqueues each; arm `"wf22_return"` (V5) inserts only the first step's execution (§16.10).
+
+### 16.10 Write workflows: proposals, approvals, executions
+
+**Shared rules (WF-13, 15, 16, 22)**
+- Approval request: `subject_ref = '<key prefix>:<proposal_id>'` (`wf13:`, `wf15:`, `wf16:`, `wf22:`), revision 1, `required_permission = 'integration.approve'`, no threshold policy (WF-06/08 precedent). `amount_minor` = `round(amount × 10^currency_decimals)` in SQL, with `blocked` `amount_not_exact` when not integral; WF-15 uses `0`, `'XXX'`, `0`. Snapshot `{"v":1,"proposal":{…row, lines, decimal strings…}}`, fingerprint sha256 in SQL. Resubmit refused (409 `approval_not_resubmittable`); a changed source makes a new proposal.
+- Requester = the person who submitted; four eyes as §3.1 (plan tests `*_requester_cannot_approve`). No other eligible approver → 422 `no_eligible_approver` on submit.
+- Execution: W1 at-most-once per target (attempt row = write intent, reconcile by correlation id, human grant to retry), X4 expectation per execution, reason codes §3.2 reused. `correlation_id` `vz-<32hex>` as today.
+- Gates: submit checks `wf07_custom::library::passed(Some(<gate>))` for every target's provider gate (README gate table, rows added by V0b); not passed → 422 `gate_not_passed`, proposal stays `draft`. Odoo bill targets wait for W2-L5 (plan "propose + hand-off": the proposal shows the lines to key by hand).
+- Submit confirmation body (voice and UI): the caller repeats what it saw; any difference from the row (SQL equality) → 409 `proposal_state_changed`.
+
+**Proposal state machine (WF-13 `ic_bill_proposals`, WF-16 `ic_order_proposals`; WF-06 shape)**
+| from | to | trigger | writer |
+|---|---|---|---|
+| (new) | `draft` / `blocked` | scan finds a posted IC invoice (WF-13) / confirmed IC PO (WF-16) | `wf13_scan` / `wf16_scan` |
+| `blocked` | `draft` | reasons cleared on rescan | scan |
+| `draft` | `pending_approval` | submit (creates the approval request) | submit route |
+| `pending_approval` | `approved` → `executing` | approve (execution row + job, same tx) | approvals decide + dispatch arm |
+| `pending_approval` | `rejected` | reject or return (R-34) | approvals decide |
+| `executing` | `done` | target read back and matches (`finish_succeeded`), or the target already holds a document with this correlation id (linked, no create) | `wfNN_execute` / `wfNN_reconcile` |
+| `executing` | `failed` | permanent rejection (B3-Q1) | execute |
+| `draft`, `blocked`, `pending_approval` | `superseded` | source changed, cancelled or gone (`snapshot_stale` rule on rescan) | scan |
+
+Terminal: `done`, `failed`, `rejected`, `superseded`. Index `UNIQUE (workspace_id, source_entity_id, source_record_ext_id) WHERE status IN ('draft','blocked','pending_approval','approved','executing')` (plan "partial unique on open statuses").
+
+**`ic_bill_proposals`** (V3a) / **`ic_order_proposals`** (V4a), same columns:
+| column | type | null | rule |
+|---|---|---|---|
+| id, workspace_id | uuid | no | |
+| pair_id | uuid | no | composite FK → `integration_pairs` (`workflow_key` `wf13_ic_bill` / `wf16_ic_order`; source = invoice / PO side connection, target = bill / SO side) |
+| source_entity_id, target_entity_id | uuid | no | composite FKs → `group_entities`; distinct; a `group_entity_counterparties` row must exist both ways |
+| source_record_ext_id | text(1..100) | no | invoice / PO id in the source ERP |
+| source_read_run_id | uuid | no | composite FK → `ext_read_runs` |
+| lines | jsonb | no | array ≤ 256 KiB: `[{source_line_ext_id, item:{source_id,target_id,label}, uom:{…}, account:{…}, qty, price_unit, subtotal}]`, decimal strings; `target_id` NULL only while blocked |
+| currency_ref | text(1..64) | no | |
+| currency_decimals | smallint | no | `BETWEEN 0 AND 6` |
+| amount | numeric | no | untaxed source total, copied exactly (plan `wf13_amount_copied_exact_numeric`) |
+| status | text | no | machine above |
+| blocked_reasons | text[] | no | default `'{}'`; `unmapped:<item\|uom\|account\|currency>:<source_id>`, `counterparty_not_set`, `currency_not_allowed`, `amount_not_exact`; `CHECK ((status = 'blocked') = (cardinality(blocked_reasons) > 0))` |
+| approval_request_id, execution_id | uuid | yes | composite FKs |
+| result_ext_id | text(1..100) | yes | `CHECK (status <> 'done' OR result_ext_id IS NOT NULL)` |
+| created_at, updated_at | timestamptz | no | |
+
+Credit notes in the source are listed, never mirrored (D-W11). Mirror bill = draft only (D-W12). WF-16 price = buyer PO price (D-W15). Pair mappings used: `product`, `uom`, `currency`, `account` (new entity, V3a: source revenue account → target expense account). The target partner is the counterparty row's `partner_ext_id` in the target entity.
+
+Target create and idempotency handle (all UNVERIFIED until the gate; fakes are doc-copied):
+| platform | WF-13 draft bill | WF-16 draft SO | handle (= correlation id) | gate |
+|---|---|---|---|---|
+| NetSuite | `POST /vendorBill` | `POST /salesOrder` | `externalId`, find `q=externalId IS` | W2-L6 / W2-L11 |
+| ERPNext | `POST /api/resource/Purchase Invoice` (docstatus 0) | `POST /api/resource/Sales Order` (docstatus 0) | customer-created Custom Field `verzo_correlation_id` (as §13.8) | W2-L7 / W2-L11 |
+| Zoho | `POST /bills` | `POST /salesorders?ignore_auto_number_generation=true` | bill `reference_number` / `salesorder_number` (ZW7 style) | W2-L8 / W2-L11 |
+| Odoo | hand-off only (W2-L5, G4) | `sale.order` create draft, `client_order_ref` (G8) | `client_order_ref` | W2-L5 / W2-L11 |
+| Office | payables port draft bill, `external_ref` | orders port draft, `external_ref` | `external_ref` | Office-native gap 2 |
+
+`target_ref` = `<provider>:<connection_id>:<record type>:<id>`; expectation `target_kind` = the record type, `target_external_id` = correlation id.
+
+**WF-15 (V3b) and WF-22 (V5): multi-target proposals**
+| from | to | trigger |
+|---|---|---|
+| (new) | `draft` / `blocked` | create route (WF-15) / create route (WF-22); per-target dry-run read checks required fields and finds existing records |
+| `blocked` | `draft` | reasons cleared (edit or rescan) |
+| `draft` | `pending_approval` | submit |
+| `pending_approval` | `approved` → `executing` | approve (Y6) |
+| `pending_approval` | `rejected` | reject or return |
+| `executing` | `done` | every target `done` or `linked` |
+| `executing` | `partially_done` | at least one target `failed`, at least one `done`/`linked`, none in flight |
+| `partially_done` | `done` | the failed target retried through the existing execution routes and done |
+| `executing` | `failed` | every target failed |
+| `draft`, `blocked` | `superseded` | WF-22: source invoice changed or credited elsewhere |
+
+Terminal: `done`, `failed`, `rejected`, `superseded`. `partially_done` stays open until every target is terminal-good or a person closes the failed execution (`close_no_po` → target `failed` kept, proposal stays `partially_done`, label "closed by hand").
+
+- **`item_templates`**: `entity_id` (FK CASCADE), `defaults jsonb` (object ≤ 16 KiB: code rule, uom, tax, category per provider), `updated_by`. `UNIQUE (workspace_id, entity_id)`.
+- **`item_proposals`**: `label text(1..200)`, `fields jsonb` (object ≤ 16 KiB), `status CHECK IN ('draft','blocked','pending_approval','approved','executing','done','partially_done','failed','rejected')`, `requested_by uuid REFERENCES users (id)`, `approval_request_id`, `item_party_id uuid NULL` (FK, set after verify). Prices are not set (D-W14).
+- **`item_proposal_targets`**: `proposal_id` (FK CASCADE), `entity_id` (FK), `fields jsonb` (resolved per entity), `status CHECK IN ('pending','blocked','executing','done','linked','failed')`, `blocked_reasons text[]` (`missing_field:<name>`, `connection_inactive`), `execution_id uuid NULL` (FK), `result_ext_id text(1..100) NULL`. `UNIQUE (proposal_id, entity_id)`. After verify: Y2 `item` link (`match_basis 'code'`, `confirmed`, `decided_by` = approver) and a pair `product` mapping for each existing pair between two targeted entities. Execution `target_step = 'item_create'`. Handle: the per-entity item code (NetSuite also `externalId` = correlation id); an existing code is linked, not created.
+- **`return_proposals`**: `sale_entity_id`, `stock_entity_id` (FKs, distinct), `invoice_ext_id text(1..100)`, `source_read_run_id`, `lines jsonb` (`[{invoice_line_ext_id, item, qty, amount}]`), `currency_ref`, `currency_decimals`, `amount numeric` (credit total, SQL from line qty × invoiced price), `status` (WF-15 list + `superseded`), `requested_by`, `approval_request_id`. `UNIQUE (workspace_id, sale_entity_id, invoice_ext_id) WHERE status IN ('draft','blocked','pending_approval','approved','executing')`.
+- **`return_proposal_steps`**: `proposal_id` (FK CASCADE), `step text CHECK IN ('return_receipt','credit_note')`, `entity_id`, `status CHECK IN ('waiting','pending','executing','done','linked','failed','skipped')`, `execution_id`, `result_ext_id`. `UNIQUE (proposal_id, step)`. On approve only `return_receipt` gets an execution; `credit_note` stays `waiting` and gets its execution (and job) in the same transaction as the receipt's `finish_succeeded`; receipt `failed` → credit `skipped`, proposal `failed` (D-W20: no credit without goods). Execution `target_step` = the step name.
+
+### 16.11 Routes
+
+Paths are relative to `/v1`, `{workspace}` per R-1; update is `POST` (R-2); list paging K10; async creates answer 202 with the id (R-36). Permission shorthand as §11. A second create with the same params while one runs returns 202 with that run's id.
+
+**Registry and keys**
+| method + path | perm | body | success | errors | operation_id |
+|---|---|---|---|---|---|
+| GET `/workspace/{workspace}/group/entities` | view | — | `{"data":[Entity]}` | | `group_entities_list` |
+| POST `/workspace/{workspace}/group/entities` | manage | `{"entities":[EntityInput]}` full replace by `(connection_id, scope_ref)`; absent ones deleted | `{"message":"ok"}` | 422 fields (`scope_ref` per provider), 409 `entity_in_use` | `group_entities_update` |
+| GET `/workspace/{workspace}/group/entities/{entity}/counterparties` | view | — | `{"data":[Counterparty]}` | 404 | `group_counterparties_get` |
+| POST `/workspace/{workspace}/group/entities/{entity}/counterparties` | manage | `{"counterparties":[CounterpartyInput]}` full replace | `{"message":"ok"}` | 404, 422 | `group_counterparties_update` |
+| GET `/workspace/{workspace}/group/parties?kind=&q=&status=&page=&page_size=` | view | — | list of `Party` (links included; `q` matches label and linked ext ids) | 422 unknown kind | `group_parties_search` |
+| POST `/workspace/{workspace}/group/parties` | reconcile | `{"kind","label","links":[{"entity_id","ext_id"}]}` (manual, `confirmed`) | 201 `{"data":{"party_id"}}` | 409 `party_link_taken`, 422 | `group_parties_create` |
+| POST `/workspace/{workspace}/group/parties/{party}/links` | reconcile | `{"entity_id","ext_id"}` (manual, `confirmed`) | 201 `{"data":{"link_id"}}` | 404, 409 `party_link_taken` | `group_party_links_create` |
+| POST `/workspace/{workspace}/group/parties/{party}/links/{link}/decide` | reconcile | `{"decision":"confirm\|reject","ext_id","reason"?}` + `Idempotency-Key` (`ext_id` must equal the link's, else 422 `ext_id`; reason required for reject) | `{"data":Party}` | 404, 409 `party_link_taken`, 409 `party_link_already_decided`, 422 reason / ext_id | `group_party_links_decide` |
+| POST `/workspace/{workspace}/group/parties/scan` | reconcile | `{"kind"}` | 202 `{"message":"ok"}` | 422 kind | `group_parties_scan` |
+| GET / POST `/workspace/{workspace}/group/accounts` | view / manage | — / `{"accounts":[GroupAccount]}` full replace | `{"data":[GroupAccount]}` / `{"message":"ok"}` | 409 `entity_in_use` (account mapped) | `group_accounts_get` / `group_accounts_update` |
+| GET / POST `/workspace/{workspace}/group/entities/{entity}/account-map` | view / manage | — / `{"maps":[{"account_ext_id","group_account_id"}]}` full replace | `{"data":[AccountMap]}` / ok | 404, 422 | `group_account_map_get` / `group_account_map_update` |
+
+A confirmed link whose `(entity, kind, ext_id)` is already confirmed elsewhere → 409 `party_link_taken`. `decide reject` on a `confirmed` link unlinks it (status `rejected`).
+
+**Read workflows** (all: GET list `…/runs?page=&page_size=` is `internal`; run GET answers `{"data":<Run>}` while running too)
+| method + path | perm | body | success | errors | operation_id |
+|---|---|---|---|---|---|
+| POST `/workspace/{workspace}/workflows/ic-recon/runs` | view | `{"entity_id","counterparty_entity_id","period_end"}` + `Idempotency-Key` | 202 `{"data":{"group_run_id"}}` | 404 entity, 422 `entity_not_active`, 422 `counterparty_not_set` | `workflows_ic_recon_runs_create` |
+| GET `/workspace/{workspace}/workflows/ic-recon/runs/{group_run}?result=` | view | — | `{"data":IcReconRun}` | 404 | `workflows_ic_recon_runs_get` |
+| GET `/workspace/{workspace}/workflows/ic-recon/runs` | view | — | list | | `workflows_ic_recon_runs_list` |
+| POST `/workspace/{workspace}/workflows/customer-view/runs` | view | `{"party_id","date_from","date_to"}` + `Idempotency-Key` | 202 `{"data":{"group_run_id"}}` | 404 party, 422 dates (≤ 366 days) | `workflows_customer_view_runs_create` |
+| GET `/workspace/{workspace}/workflows/customer-view/runs/{group_run}` | view | — | `{"data":CustomerView}` | 404 | `workflows_customer_view_runs_get` |
+| GET / POST `/workspace/{workspace}/group/in-transit-rules` | view / manage | — / `{"rules":[InTransitRule]}` full replace | list / ok | 422 | `group_in_transit_rules_get` / `group_in_transit_rules_update` |
+| POST `/workspace/{workspace}/workflows/in-transit/runs` | view | `{"entity_id"?,"as_of"?}` (none = every rule) + `Idempotency-Key` | 202 `{"data":{"group_run_id"}}` | 422 | `workflows_in_transit_runs_create` |
+| GET `/workspace/{workspace}/workflows/in-transit/runs/{group_run}?state=` | view | — | `{"data":InTransitRun}` | 404, 422 state | `workflows_in_transit_runs_get` |
+| POST `/workspace/{workspace}/workflows/close-packs` | view | `{"period_end"}` + `Idempotency-Key` | 202 `{"data":{"close_pack_id"}}` | 422 | `workflows_close_packs_create` |
+| GET `/workspace/{workspace}/workflows/close-packs/{close_pack}` | view | — | `{"data":ClosePack}` | 404 | `workflows_close_packs_get` |
+| GET `/workspace/{workspace}/workflows/close-packs/{close_pack}/csv` | view | — | `text/csv` (same rows as the screen) | 404 | `workflows_close_packs_csv` |
+| POST `/workspace/{workspace}/workflows/vendor-dedupe/runs` | view | `{}` + `Idempotency-Key` | 202 `{"data":{"group_run_id"}}` | | `workflows_vendor_dedupe_runs_create` |
+| GET `/workspace/{workspace}/workflows/vendor-dedupe/runs/{group_run}` | view | — | `{"data":VendorDedupeRun}` | 404 | `workflows_vendor_dedupe_runs_get` |
+| GET / POST `/workspace/{workspace}/group/parties/{party}/credit-limits` | view / manage | — / `{"limits":[{"currency_ref","limit_minor","currency_decimals"}]}` full replace | list / ok | 404, 422 (party not a customer) | `group_credit_limits_get` / `group_credit_limits_update` |
+| POST `/workspace/{workspace}/workflows/credit-exposure/runs` | view | `{"party_id"}` + `Idempotency-Key` | 202 `{"data":{"group_run_id"}}` | 404 | `workflows_credit_exposure_runs_create` |
+| GET `/workspace/{workspace}/workflows/credit-exposure/runs/{group_run}` | view | — | `{"data":CreditExposure}` | 404 | `workflows_credit_exposure_runs_get` |
+| POST `/workspace/{workspace}/review-cases/{case}/callbacks` | reconcile | `{"called_at","contact_name","outcome","note"?}` + `Idempotency-Key` (WF-18 cases only) | 201 `{"data":{"callback_id"}}` | 404 (not a WF-18 case), 409 `review_case_already_decided` | `review_cases_callbacks_create` |
+| GET / POST `/workspace/{workspace}/group/access-rights` | manage | — / `{"rights":[AccessRight],"rules":[ConflictRule]}` full replace | `{"data":{"rights","rules"}}` / ok | 422 | `group_access_rights_get` / `group_access_rights_update` |
+| POST `/workspace/{workspace}/workflows/access-review/runs` | manage | `{}` + `Idempotency-Key` | 202 `{"data":{"group_run_id"}}` | | `workflows_access_review_runs_create` |
+| GET `/workspace/{workspace}/workflows/access-review/runs/{group_run}` | manage | — | `{"data":AccessReviewRun}` | 404 | `workflows_access_review_runs_get` |
+| POST `/workspace/{workspace}/workflows/group-ar/runs` | view | `{"party_id"?,"as_of"?}` + `Idempotency-Key` | 202 `{"data":{"group_run_id"}}` | 404 | `workflows_group_ar_runs_create` |
+| GET `/workspace/{workspace}/workflows/group-ar/runs/{group_run}` | view | — | `{"data":GroupArRun}` | 404 | `workflows_group_ar_runs_get` |
+| GET `/workspace/{workspace}/workflows/group-ar/statements/{party}?as_of=` | view | — | `{"data":Statement}` (latest finished run) | 404 | `workflows_group_ar_statement_get` |
+| GET / POST `/workspace/{workspace}/group/fx-tolerances` | view / manage | — / `{"tolerances":[FxTolerance]}` full replace | list / ok | 422 | `group_fx_tolerances_get` / `group_fx_tolerances_update` |
+| POST `/workspace/{workspace}/workflows/fx-rates/runs` | view | `{"rate_date","pairs":[{"base_ref","quote_ref"}]?}` + `Idempotency-Key` | 202 `{"data":{"group_run_id"}}` | 422 | `workflows_fx_rates_runs_create` |
+| GET `/workspace/{workspace}/workflows/fx-rates/runs/{group_run}` | view | — | `{"data":FxRatesRun}` | 404 | `workflows_fx_rates_runs_get` |
+
+Each `…/runs` GET list route (`workflows_<slug>_runs_list`) exists for the Office history panel, `internal`. Review cases use the existing `review_cases_list` / `review_cases_decide` with the new keys (§16.6 visibility).
+
+**Write workflows**
+| method + path | perm | body | success | errors | operation_id |
+|---|---|---|---|---|---|
+| GET `/workspace/{workspace}/workflows/ic-bills?status=&page=&page_size=` | view | — | list of `IcProposal` | 422 status | `workflows_ic_bills_list` |
+| GET `/workspace/{workspace}/workflows/ic-bills/{proposal}` | view | — | `{"data":IcProposal}` | 404 | `workflows_ic_bills_get` |
+| POST `/workspace/{workspace}/workflows/ic-bills/scan` | approve | `{"pair_id"}` | 202 `{"message":"ok"}` | 404 | `workflows_ic_bills_scan` |
+| POST `/workspace/{workspace}/workflows/ic-bills/{proposal}/submit` | approve | `{"target_entity_id","amount"}` + `Idempotency-Key` | `{"data":IcProposal}` | 409 `proposal_state_changed`, 422 `gate_not_passed`, 422 `no_eligible_approver` | `workflows_ic_bills_submit` |
+| same four under `/workflows/ic-orders` | same | same | same | same | `workflows_ic_orders_{list,get,scan,submit}` |
+| POST `/workspace/{workspace}/workflows/item-onboarding` | approve | `{"label","fields","target_entity_ids":[uuid]}` + `Idempotency-Key` | 201 `{"data":ItemProposal}` | 404 entity, 422 | `workflows_item_onboarding_create` |
+| GET `/workspace/{workspace}/workflows/item-onboarding[/{proposal}]` | view | — | list / `{"data":ItemProposal}` | 404 | `workflows_item_onboarding_list` / `_get` |
+| POST `/workspace/{workspace}/workflows/item-onboarding/{proposal}/submit` | approve | `{"target_entity_ids":[uuid]}` + `Idempotency-Key` | `{"data":ItemProposal}` | as ic-bills | `workflows_item_onboarding_submit` |
+| GET / POST `/workspace/{workspace}/group/entities/{entity}/item-template` | view / manage | — / `{"defaults":{…}}` | `{"data":ItemTemplate}` / ok | 404, 422 | `group_item_template_get` / `group_item_template_update` |
+| POST `/workspace/{workspace}/workflows/returns` | approve | `{"sale_entity_id","stock_entity_id","invoice_ext_id","lines":[{"invoice_line_ext_id","qty"}]}` + `Idempotency-Key` | 201 `{"data":ReturnProposal}` | 404, 422 (qty above invoiced, SQL) | `workflows_returns_create` |
+| GET `/workspace/{workspace}/workflows/returns[/{proposal}]` | view | — | list / `{"data":ReturnProposal}` | 404 | `workflows_returns_list` / `_get` |
+| POST `/workspace/{workspace}/workflows/returns/{proposal}/submit` | approve | `{"target_entity_ids":[uuid]}` + `Idempotency-Key` | `{"data":ReturnProposal}` | as ic-bills | `workflows_returns_submit` |
+
+Pairs: `POST …/integrations/pairs` accepts `workflow_key: "wf13_ic_bill"` / `"wf16_ic_order"` with any two of `odoo`, `netsuite`, `erpnext`, `zoho_inventory`, `office`, or the same connection on both sides; activation checks only that both connections are active (B1.2-F precedent). Approve / reject stay the existing approvals routes; retry and resolve stay the existing execution routes.
+
+**JSON (decimal strings per K25; `as_of` = rfc3339 of the source's `fetched_at`)**
+```jsonc
+// Entity / EntityInput (input has no id, status optional)
+{ "id", "connection_id", "provider": "odoo|netsuite|erpnext|zoho_inventory|office", "scope_ref": "3", "legal_name",
+  "functional_currency_ref": "KES", "status": "active|paused" }
+// Counterparty / CounterpartyInput
+{ "id", "counterparty_entity_id", "partner_ext_id", "receivable_account_ref": "…|null", "payable_account_ref": "…|null" }
+// Party
+{ "id", "kind": "customer|vendor|item|person", "label",
+  "links": [ { "id", "entity_id", "entity_label", "ext_id", "match_basis", "status": "suggested|confirmed|rejected",
+               "decided_by": { "user_id","name" } | null, "decided_at": "…|null" } ] }
+// GroupRunSource (in every run below)
+{ "entity_id", "entity_label", "status": "running|succeeded|partial|failed|skipped", "reason": "code|null", "as_of": "rfc3339|null" }
+// IcReconRun
+{ "group_run_id", "status", "entity_id", "counterparty_entity_id", "period_end", "window_days": 5, "sources": [GroupRunSource],
+  "net": [ { "currency_ref", "side_a": "41200.00", "side_b": "-39950.00", "difference": "1250.00" } ],
+  "counts": { "matched": 0, "timing": 0, "unmatched": 0, "currency_differs": 0, "unverifiable": 0 },
+  "lines": [ { "side": "a|b", "record_id", "ext_id", "label", "doc_date", "currency_ref", "amount", "ref", "result", "match_no": 1, "case_id": "uuid|null" } ] }
+// CustomerView
+{ "group_run_id", "status", "party": Party, "date_from", "date_to", "sources": [GroupRunSource],
+  "totals": [ { "entity_id", "currency_ref", "kind": "sales_order|delivery|invoice", "amount", "count" } ],
+  "timeline": [ { "entity_id", "kind", "record_id", "ext_id", "label", "doc_date", "state", "currency_ref", "amount", "link": "url|null" } ] }
+// InTransitRule
+{ "id", "entity_id", "counterparty_entity_id", "link_rule": "erpnext_reference|ref_template|sayla_link", "template": "…|null", "window_days": 7 }
+// InTransitRun
+{ "group_run_id", "status", "as_of", "sources": [GroupRunSource], "counts": { "open": 0, "partly_received": 0, "received": 0, "over_received": 0, "unlinked": 0, "ambiguous": 0 },
+  "lines": [ { "entity_id", "counterparty_entity_id", "shipment_label", "item_label", "shipped_on", "shipped_qty", "received_qty", "open_qty",
+               "days_in_transit": 9, "late": true, "state", "case_id": "uuid|null" } ] }
+// ClosePack
+{ "id", "group_run_id", "period_end", "status": "collecting|ready|stale", "label": "management pack; not audited consolidation",
+  "entities": [ { "entity_id", "entity_label", "status": "fetched|missing|unbalanced|unmapped", "as_of", "unmapped_accounts": ["…"] } ],
+  "totals": [ { "group_account_id": "uuid|null", "code": "…|null", "name": "…|null", "currency_ref", "debit", "credit" } ],
+  "eliminations": [ { "ic_recon_run_id", "entity_id", "counterparty_entity_id", "currency_ref", "amount" } ], "open_ic_cases": 3 }
+// GroupAccount / AccountMap
+{ "id", "code", "name", "class": "asset|liability|equity|income|expense", "active": true }  /  { "account_ext_id", "group_account_id" }
+// VendorDedupeRun
+{ "group_run_id", "status", "sources": [GroupRunSource], "suggested_links": 4,
+  "candidates": [ { "vendor_party_id", "vendor_label", "normalized_ref", "currency_ref", "amount",
+                    "bills": [ { "entity_id", "record_id", "ext_id", "label", "state" } ], "case_id": "uuid|null" } ] }
+// CreditExposure
+{ "group_run_id", "status", "party_id", "sources": [GroupRunSource],
+  "per_currency": [ { "currency_ref", "limit_minor": 5000000 | null, "decimals": 2, "exposure": "41200.00", "over": true | false | null,
+                      "entities": [ { "entity_id", "open_invoices", "open_orders", "fresh": true, "erp_limit": "…|null" } ] } ] }
+// DispatchPlan (§14) gains, V2d:
+"credit": { "party_id", "state": "within|over|unknown|no_limit", "group_run_id": "uuid|null", "per_currency": [ … as above … ] } | null
+// Bank-change case evidence (WF-18; inside ReviewCase.evidence)
+{ "record_ids": [], "summary", "before_last4": "0912", "after_last4": "4471", "others": [ { "entity_id", "last4" } ],
+  "callbacks": [ { "recorded_by": { "user_id","name" }, "called_at", "contact_name", "outcome" } ] }
+// AccessRight / ConflictRule / AccessReviewRun
+{ "id", "label", "grants": [ { "entity_id", "grant_ext_id" } ] }  /  { "id", "right_a_id", "right_b_id", "label" }
+{ "group_run_id", "status", "sources": [GroupRunSource], "ns_roles_label": "documented contract only|null",
+  "lines": [ { "person_party_id", "person_label", "rule_id", "rule_label", "grants": [ { "entity_id", "grant_ext_id", "user_ext_id" } ], "case_id" } ] }
+// GroupArRun / Statement
+{ "group_run_id", "status", "sources": [GroupRunSource],
+  "matches": [ { "payment": { "entity_id","record_id","ext_id","amount","unapplied","currency_ref" }, "invoices": [ { "entity_id","record_id","ext_id","open" } ], "state": "single|ambiguous", "case_id" } ] }
+{ "party": Party, "as_of", "group_run_id", "per_currency": [ { "currency_ref", "buckets": { "0-30": "…", "31-60": "…", "61-90": "…", "91+": "…" }, "total",
+  "items": [ { "entity_id", "ext_id", "label", "doc_date", "due_date": "…|null", "open", "days": 12 } ] } ] }
+// FxTolerance / FxRatesRun
+{ "base_ref", "quote_ref", "tolerance_pct": "0.5" }
+{ "group_run_id", "status", "rate_date", "sources": [GroupRunSource],
+  "pairs": [ { "base_ref", "quote_ref", "spread_pct": "0.80|null", "state": "equal|within_tolerance|differs|missing",
+               "rates": [ { "entity_id", "rate": "…|null", "state" } ], "case_id": "uuid|null" } ] }
+// IcProposal (ic-bills, ic-orders)
+{ "id", "pair_id", "source_entity_id", "target_entity_id", "source_record_ext_id", "source_label", "target_provider",
+  "status", "blocked_reasons": [ { "code", "entity": "…|null", "source_id": "…|null" } ], "lines": [ … ], "currency_ref", "amount",
+  "gate": { "id": "W2-L6", "passed": false }, "approval_request_id": "uuid|null", "execution": ExecutionSummary | null,
+  "result_ext_id": "…|null", "as_of", "created_at", "updated_at" }
+// ItemProposal / ReturnProposal
+{ "id", "label", "fields": {}, "status", "approval_request_id", "requested_by": { "user_id","name" },
+  "targets": [ { "entity_id", "entity_label", "status", "blocked_reasons": [], "gate": { "id","passed" }, "execution": ExecutionSummary | null, "result_ext_id" } ] }
+{ "id", "sale_entity_id", "stock_entity_id", "invoice_ext_id", "lines": [ … ], "currency_ref", "amount", "status", "approval_request_id",
+  "steps": [ { "step": "return_receipt|credit_note", "entity_id", "status", "gate": { "id","passed" }, "execution": ExecutionSummary | null, "result_ext_id" } ] }
+```
+
+### 16.12 Jobs (`src/jobs/kinds.rs`; each child adds only its own kinds)
+
+Run jobs are workspace jobs. Scheduled kinds are system jobs that fan out one workspace job of the same kind per workspace with at least one active entity (R-20 style; payload `{}`), or per active pair for the scans.
+
+| kind const | name | child | enqueue | keys |
+|---|---|---|---|---|
+| `WF09_RUN` | `wf09_run` | V1a | `POST …/ic-recon/runs` | `dedupe_key = <group_run_id>`, `concurrency_key = "group:<workspace_id>"` |
+| `GROUP_PARTY_SCAN` | `group_party_scan` | V1b | `SCHEDULES` `Every::DailyAt` 02:00 UTC, fan-out; `POST …/group/parties/scan` | `dedupe_key = "group_party_scan:<kind>"`, `concurrency_key = "group:<workspace_id>"` |
+| `WF11_RUN` | `wf11_run` | V1b | `POST …/customer-view/runs` | `dedupe_key = <group_run_id>` (no concurrency key: voice latency) |
+| `WF10_RUN` | `wf10_run` | V2a | `SCHEDULES` `DailyAt` 05:00, fan-out; POST | `dedupe_key = <group_run_id>` (scheduled: `"wf10_run:daily"`), `concurrency_key = "group:<workspace_id>"` |
+| `WF12_RUN` | `wf12_run` | V2b | `POST …/close-packs` | `dedupe_key = <group_run_id>`, `concurrency_key = "group:<workspace_id>"` |
+| `WF14_RUN` | `wf14_run` | V2c | `SCHEDULES` `DailyAt` 03:00, fan-out; POST | as WF10 (`"wf14_run:daily"`) |
+| `WF17_RUN` | `wf17_run` | V2d | POST; WF-08 dispatch check for a party with a limit | `dedupe_key = <group_run_id>` |
+| `WF13_SCAN` | `wf13_scan` | V3a | `SCHEDULES` `Every::Minutes(15)`, fan-out per active pair; `…/ic-bills/scan` | `dedupe_key = "wf13_scan:<pair>"`, `concurrency_key = "wf13:<pair>"` |
+| `WF13_EXECUTE` / `WF13_RECONCILE` | `wf13_execute` / `wf13_reconcile` | V3a | dispatch arm `"wf13_ic_bill"` / execute | `<execution_id>`, `max_attempts = 5` / `"wf13_reconcile:<execution_id>"`, 10 |
+| `WF15_EXECUTE` / `WF15_RECONCILE` | `wf15_execute` / `wf15_reconcile` | V3b | dispatch arm `"wf15_item_onboard"` (one per target execution) | as WF13 |
+| `WF18_RUN` | `wf18_run` | V3c | `SCHEDULES` `DailyAt` 04:00, fan-out | `dedupe_key = "wf18_run:daily"`, `concurrency_key = "group:<workspace_id>"` |
+| `WF19_RUN` | `wf19_run` | V3d | POST | `dedupe_key = <group_run_id>`, `concurrency_key = "group:<workspace_id>"` |
+| `WF16_SCAN`, `WF16_EXECUTE`, `WF16_RECONCILE` | `wf16_scan`, `wf16_execute`, `wf16_reconcile` | V4a | as WF-13 | as WF-13 with `wf16` |
+| `WF20_RUN` | `wf20_run` | V4b | POST; scheduled report `group_customer_statement` queues one | `dedupe_key = <group_run_id>`, `concurrency_key = "group:<workspace_id>"` |
+| `WF21_RUN` | `wf21_run` | V4c | POST | same |
+| `WF22_EXECUTE` / `WF22_RECONCILE` | `wf22_execute` / `wf22_reconcile` | V5 | dispatch arm `"wf22_return"`; credit step queued by the receipt's `finish_succeeded` | as WF13 |
+
+`SCHEDULES` grows by 1 each in V1b, V2a, V2c, V3a, V3c, V4a (17 → 23). `group:<workspace_id>` serialises one workspace's group reads (K17 keys are global; the workspace id makes it unique), so a group's ERPs are never hit by two wave-2 runs at once. Provider budgets still apply (Zoho daily budget, §12).
+
+### 16.13 Error codes (`AppError::Reason`, K14) and readable messages
+
+| status | code | where | message |
+|---|---|---|---|
+| 422 | `entity_not_active` | run creates, proposals | `This entity is paused. Turn it on in group settings first.` |
+| 422 | `counterparty_not_set` | ic-recon runs, ic-bills / ic-orders scan | `Set up how these two entities appear in each other's books first.` |
+| 409 | `entity_in_use` | entities, accounts update | `This entity or account has history and cannot be removed. Pause it instead.` |
+| 409 | `party_link_taken` | party create, link create, decide confirm | `This record is already linked to another group customer, vendor, item or person.` |
+| 409 | `party_link_already_decided` | link decide | `This link was already decided.` |
+| 409 | `callback_required` | review case decide `accept` on WF-18 | `Record a confirming call-back by another person before closing this case.` |
+| 403 | `four_eyes_required` (reused) | WF-18 accept by the callback's recorder; approvals | `Another person must close this case.` (WF-18 text) |
+| 409 | `proposal_state_changed` (reused) | submit (state or confirmation differs) | `This proposal changed. Reload and check it again.` |
+| 422 | `gate_not_passed` (reused) | submit | `Writing to <ERP> for this workflow is not verified yet.` |
+| 422 | `no_eligible_approver` (reused) | submit | as §14.5 |
+| 409 | `snapshot_stale`, `review_case_already_decided`, `approval_*`, `execution_state_changed`, `retry_*` (reused) | as §5.6, §11.13 | unchanged |
+
+Provider errors keep `ErrorClass` and the per-provider detail tables (§12.5, §13.5). The UI maps every code to its sentence; raw codes never show on screen.
+
+### 16.14 Sayla tools (`apps/office/lib/voice/operation-policy.json`)
+
+Shape as §11.12 / §14.6: `authorization.allOf` = the route's permission, `boundary: "workspace"`, `reason` names the workflow and "quantities and amounts come from the API (computed in SQL), never from the assistant". Run creates are `risk: "read"` with `effects: []`: they save only a Sayla run row and read the ERPs (WF-05 / WF-08 check precedent). Writes are approval-gated: the tool only sends a proposal for another person's approval; the ERP write runs after that approval (`effects: ["record"]`, `retry.mode: "idempotency_key"`, `reconciliation: [<get>]`).
+
+| operation_id | disposition | risk | allOf | confirmationFields | other |
+|---|---|---|---|---|---|
+| `group_entities_list` | execute | read | `integration.view` | | |
+| `group_parties_search` | execute | read | `integration.view` | | |
+| `group_party_links_decide` | execute | write | `integration.reconcile` | `["decision","ext_id"]` | `reconciliation: ["group_parties_search"]`; the party is named from the path (plan `["party","ext_id"]`) |
+| `workflows_ic_recon_runs_create`, `_get` | execute | read | `integration.view` | | `retry.mode: "reconcile_only"` |
+| `workflows_customer_view_runs_create`, `_get` | execute | read | `integration.view` | | same |
+| `workflows_in_transit_runs_create`, `_get` | execute | read | `integration.view` | | same |
+| `workflows_close_packs_create`, `_get` | execute | read | `integration.view` | | same |
+| `workflows_vendor_dedupe_runs_create`, `_get` | execute | read | `integration.view` | | same |
+| `workflows_credit_exposure_runs_create`, `_get` | execute | read | `integration.view` | | same |
+| `workflows_access_review_runs_create`, `_get` | execute | read | `integration.manage` | | same (D-W17) |
+| `workflows_group_ar_runs_create`, `_get`, `workflows_group_ar_statement_get` | execute | read | `integration.view` | | same |
+| `workflows_fx_rates_runs_create`, `_get` | execute | read | `integration.view` | | same |
+| `workflows_ic_bills_get`, `workflows_ic_orders_get`, `workflows_item_onboarding_get`, `workflows_returns_get` | execute | read | `integration.view` | | |
+| `workflows_ic_bills_submit`, `workflows_ic_orders_submit` | execute | write | `integration.approve` | `["target_entity_id","amount"]` | approval-gated |
+| `workflows_item_onboarding_create` | execute | write | `integration.approve` | `["label","target_entity_ids"]` | saves a Sayla draft only |
+| `workflows_item_onboarding_submit` | execute | write | `integration.approve` | `["target_entity_ids"]` | approval-gated |
+| `workflows_returns_create` | execute | write | `integration.approve` | `["invoice_ext_id","lines"]` | saves a Sayla draft only |
+| `workflows_returns_submit` | execute | write | `integration.approve` | `["target_entity_ids"]` | approval-gated |
+
+Every other wave-2 operation is `disposition: "internal"`, explicitly: all `group_*_update`, `group_parties_create`, `group_party_links_create`, `group_parties_scan`, `review_cases_callbacks_create` (WF-18 never in voice beyond last 4), every `…_runs_list`, `workflows_close_packs_csv`, `workflows_*_scan`, the `…_list` routes of proposals. Approve / reject stay internal approvals routes; the Flow review card and the Office approvals screen offer them to a person who can decide (§14.6). Each child edits only its own entries and regenerates the catalog in its branch; the parent re-runs regeneration on the merged tip.
+
+### 16.15 Rust module paths, UI, and ownership
+
+Module paths (layers per K21, created as needed):
+- `src/integrations/entities/` (Y1 routes, service, repo), `src/integrations/group_runs.rs` (Y4 helpers: `start`, `add_source`, `finish_source`, `finish`) — V1a.
+- `src/integrations/parties/` (Y2, suggestion SQL, scan) — V1b. `src/integrations/group_accounts/` (Y5) — V2b. `src/integrations/masking.rs` (Y7) — V2c. `src/workflows/fanout.rs` (Y6 helpers) — V3b.
+- `src/workflows/wf09_ic_recon/`, `wf10_in_transit/`, `wf11_customer_view/`, `wf12_close_pack/`, `wf13_ic_bill/`, `wf14_vendor_dedupe/`, `wf15_item_onboard/`, `wf16_ic_order/`, `wf17_credit_exposure/`, `wf18_bank_change/`, `wf19_access_review/`, `wf20_group_ar/`, `wf21_fx_rates/`, `wf22_return/` — one per child.
+- Provider reads/writes for a workflow live in that workflow's folder (`read.rs`, `fake_<provider>.rs` cfg(test)) calling the provider clients; new provider client methods go in `providers/<p>/` files named after the workflow (`providers/odoo/wf09.rs`), so two children never edit one provider file.
+- Office pages (`apps/office/app/(app)/…`): `settings/integrations/entities` (V1a), `integrations/intercompany` (V1a), `customers/group/[party]` (V1b), `integrations/in-transit` (V2a), `finance/group-close` (V2b), `integrations/vendors` (V2c), `integrations/credit` (V2d), `integrations/ic-bills` (V3a), `integrations/items` (V3b), `integrations/bank-changes` (V3c), `integrations/access` (V3d), `integrations/ic-orders` (V4a), `finance/group-receivables` (V4b), `integrations/fx-rates` (V4c), `integrations/returns` (V5). Shared components `packages/ui/src/components/group/<file>.tsx` (V1a creates the folder with `entity-age.tsx` for "data as of" per entity; each child adds only its own files). Playwright spec names as in the plan §4 (`wf09-intercompany.spec.ts` …).
+
+**Ownership (so parallel children never collide)**
+| file / area | owner | others |
+|---|---|---|
+| migration in §16.2 | that child only | — |
+| `review_cases` alteration (anchor, `entity_id`, `group_run_id`) and wave-1 `pair_id!` overrides on it | **V1a** | later children only OR their reasons/keys |
+| `group_runs` / `group_run_sources` tables + `integrations/group_runs.rs` | **V1a** | V1b and later OR `group_runs.workflow_key` only |
+| `group_parties`, `group_party_links`, `integrations/parties/**` | **V1b** | V2c (vendor + bank-hash basis), V3b (item links after verify), V3d (person) add one suggestion arm each in `parties/scan.rs` |
+| `group_accounts`, `group_account_maps`, `integrations/group_accounts/**` | V2b | — |
+| `group_hash_salts`, `vendor_bank_snapshots`, `integrations/masking.rs` | V2c | V3c reads only |
+| WF-08 dispatch credit line (`workflows/wf08_dispatch/{dto,mod}.rs` one field + one call) | V2d | — |
+| Y6 shared-table changes (`workflow_executions`, `approval_requests`, recovery target resolver, `modules/approvals/repo.rs::insert_execution` call sites) and `workflows/fanout.rs` | **V3b** | V5 ORs `approval_requests_pair_required` and uses `fanout.rs` |
+| `integration_mappings.entity` += `account` | V3a | V4a reads |
+| `src/workflows/dispatch.rs` | each write child adds its own arm | parent merges |
+| `src/jobs/kinds.rs` (`KINDS`, `SCHEDULES`, `dispatch` arms) | each child adds only its own kinds | parent merges; `SCHEDULES` length set on the merged tip |
+| `src/workflows/mod.rs`, `src/integrations/mod.rs`, `src/openapi.rs`, `tests/api/main.rs` | each child adds its own lines | parent merges |
+| `apps/office/lib/voice/operation-policy.json` + generated catalog | each child its own entries | parent regenerates on merged tip |
+| `apps/api/openapi.json`, `packages/api-client/src/generated/**` | regenerated in each branch | parent regenerates on merged tip, never hand-merges |
+| Office nav, shared approvals screen cards (B3-Q8 style) | each child its own entry / card file | parent merges |
+| `docs/integrations/README.md` gate rows W2-L1..L14 | V0b creates; V6 marks passed | — |
+| `modules/permissions/catalog.rs`, `tests/api/permissions.rs` | **nobody** (no new keys, D-W02) | — |
+| `docs/integrations/contracts.md` | parent | children propose changes in their plan |
+
+### 16.16 Parent defaults taken (plan silent or in conflict)
+
+| # | item | choice | reason |
+|---|---|---|---|
+| W-1 | Section number | §16 (plan §6 said §13, already taken) | §13–§15 exist; WAVE2-PLAN §6 corrected |
+| W-2 | Path form `/workspace/{ws}` and `GET\|PUT` in the plan | `/workspace/{workspace}` with resource-named params; `GET` + `POST` full replace | R-1, R-2 (K9) |
+| W-3 | Which lists each key widens | only where used (§16.1); read-only workflows do not widen approval or execution lists, so plan §4.1's "widen pairs, policies, requests, executions" for WF-09 is dropped | nothing reads or writes those rows for a read-only workflow; lists stay meaningful |
+| W-4 | Union-list merge conflicts | WF-08 OR-widening with previous definition in the comment, per child | merge order free (§14.1 precedent); plan §6 expected manual unions |
+| W-5 | Reserved migration timestamps | §16.2 table | plan names files without stamps; parallel children must not collide |
+| W-6 | Cases without a pair | `review_cases.pair_id` nullable + `group_run_id` / `entity_id`, exactly one anchor (CHECK), by V1a | wave-2 cases span entities, not pairs; §12.8 avoided nullable types, so wave-1 queries keep `pair_id!` |
+| W-7 | Approvals without a pair | WF-13/16 use `integration_pairs` (WF-01 shape, plan "WF-01 shape exactly"); only WF-15/22 need `pair_id` NULL, done by V3b with a named CHECK | keeps WF-13 independent of Y6; pair mappings reused |
+| W-8 | One approval → N executions key | `target_entity_id` + `target_step` with `UNIQUE NULLS NOT DISTINCT` | WF-22 may write twice to one entity's ERP; wave-1 rows unchanged (both NULL) |
+| W-9 | Approval threshold for proposals | `integration.approve`, no policy (WF-06 D-64, WF-08) | plan names no policy for wave 2 |
+| W-10 | Odoo bill target before W2-L5 | submit → 422 `gate_not_passed`; proposal shown for manual keying | plan "propose + hand-off"; §14 precedent |
+| W-11 | Gate check | `wf07_custom::library::passed` against the README gate table | one passed-gates list already pinned to README by a test |
+| W-12 | Submit confirmation | body repeats target entity and amount (or target set); mismatch → 409 `proposal_state_changed` | voice `confirmationFields` need body fields (no path-param precedent) |
+| W-13 | WF-11 view route | `POST …/customer-view/runs` + `GET …/runs/{group_run}` instead of `GET …/customer-view/{party}` | a GET must not start reads; same pattern as every other read workflow |
+| W-14 | Run de-duplication | `group_runs.params_hash` unique while running; second request gets the running run | B1.2-H precedent |
+| W-15 | Group run status rule | succeeded / partial / failed from sources (§16.4); each source's reason shown | plan "each entity's data age" |
+| W-16 | Party creation | the scan creates a party only for key groups spanning ≥ 2 entities; people create manual parties and links (`confirmed`, `match_basis 'manual'`) | plan lists `manual` basis but no route |
+| W-17 | Link decide permission | `integration.reconcile` | a link is a matching decision, like a case |
+| W-18 | Cases for WF-12, WF-17 | none | their §4 sections define lists and a dispatch credit line, not cases (plan §2.1 table lists them loosely) |
+| W-19 | WF-18 four eyes | callback table + `accept` needs a `confirmed` callback by another user | plan "recorded callback … by a second person"; decisions table unchanged |
+| W-20 | WF-18 / WF-19 case visibility | reconcile / manage | plan "`integration.reconcile` to view" (WF-18); D-W17 |
+| W-21 | Y7 salt home | `group_hash_salts`, sealed with `CredentialKey` path `group:bank_hash_salt` | `PATHS` is a pinned list (O-1); an unsealed salt makes bank numbers guessable from a DB copy |
+| W-22 | Extra snapshot kinds | `tb_line` (ERPNext TB report rows), `invoice_line` (WF-13 lines); WF-10 reuses `delivery_move` | plan Y3 list has no row for these |
+| W-23 | WF-13 line accounts | pair mapping entity `account` (source revenue → target expense) | plan "accounts via counterparty config" covers only the partner and payable account |
+| W-24 | Zoho / Odoo SO handles | Zoho `salesorder_number` via `ignore_auto_number_generation` (ZW7), Zoho bill `reference_number`, Odoo `client_order_ref` | UNVERIFIED; G6, G8, W2-L8, W2-L11 decide |
+| W-25 | Proposal failure state | `failed` for WF-13/16, `failed` + `partially_done` for WF-15/22 | B3-Q1 precedent; plan lists `partially_done` |
+| W-26 | WF-22 second write timing | credit execution created when the receipt execution succeeds, not at approve | a `queued` execution would be picked up by the tick backstop early |
+| W-27 | Scheduled runs | WF-10 daily 05:00, WF-14 daily 03:00, WF-18 daily 04:00, party scan 02:00, WF-13/16 scans every 15 min; WF-09, 11, 12, 17, 19, 20, 21 on demand | plan "nightly" (WF-14), "every snapshot" (WF-18), "past the window" (WF-10) |
+| W-28 | Group read concurrency | `concurrency_key = "group:<workspace_id>"` for heavy runs; WF-11 / WF-17 none | protects customer ERPs; voice answers stay fast |
+| W-29 | WF-20 ageing buckets | 0-30, 31-60, 61-90, 91+ days vs `as_of`, from `doc_date` when no due date | plan names buckets, not bounds |
+| W-30 | Approve / reject by voice | stay internal; voice reads the proposal and opens the review card | §14.6 precedent; plan §4.5 voice example becomes "open the review card" |
+| W-31 | Item and return creates by voice | `create` tools save a Sayla draft (write, confirmation); submit is a second confirmed tool | two steps keep the approval request explicit |
