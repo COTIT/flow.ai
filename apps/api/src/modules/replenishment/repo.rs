@@ -13,6 +13,7 @@ pub struct Row {
     pub pair_id: Uuid,
     pub status: String,
     pub blocked_reasons: Vec<String>,
+    pub source_provider: String,
     pub product_label: Option<String>,
     pub location_label: Option<String>,
     pub supplier_label: Option<String>,
@@ -57,7 +58,7 @@ pub async fn list(
 ) -> Result<Vec<Row>, AppError> {
     Ok(sqlx::query_as!(
         Row,
-        r#"SELECT p.id, p.pair_id, p.status, p.blocked_reasons,
+        r#"SELECT p.id, p.pair_id, p.status, p.blocked_reasons, sc.provider AS source_provider,
                   p.rationale->'labels'->>'product' AS product_label,
                   p.rationale->'labels'->>'location' AS location_label,
                   p.rationale->'labels'->>'supplier' AS supplier_label,
@@ -77,6 +78,9 @@ pub async fn list(
                   e.target_ref AS e_target_ref, e.updated_at AS "e_updated_at?",
                   count(*) OVER () AS "total!"
            FROM replenish_proposals p
+           JOIN integration_pairs pr ON pr.workspace_id = p.workspace_id AND pr.id = p.pair_id
+           JOIN integration_connections sc ON sc.workspace_id = pr.workspace_id
+                AND sc.id = pr.source_connection_id
            LEFT JOIN ext_read_runs rr ON rr.workspace_id = p.workspace_id
                 AND rr.id = (p.rationale->'read_run_ids'->>0)::uuid
            LEFT JOIN workflow_executions e ON e.workspace_id = p.workspace_id AND e.id = p.execution_id

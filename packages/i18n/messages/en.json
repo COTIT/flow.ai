@@ -836,11 +836,17 @@
       "unknown": "Other"
     },
     "reason": {
-      "missing_supplier": "The product has no vendor price in Odoo.",
+      "missing_supplier": "The product has no vendor or purchase price in {source}.",
       "rfq_linked_to_netsuite_po": "An Odoo request for quotation for this product already became a NetSuite purchase order. Cancel it in Odoo first.",
       "netsuite_on_order_unacknowledged": "NetSuite shows stock on order for this product.",
       "unmapped": "The product is not mapped to NetSuite.",
       "unknown": "Other reason"
+    },
+    "source": {
+      "odoo": "Odoo",
+      "office": "Sayla Office",
+      "zoho_inventory": "Zoho Inventory",
+      "unknown": "the source system"
     },
     "officeMissingSupplier": "No confirmed purchase order in Sayla Office names a supplier for this product yet. Confirm one that does, and Sayla proposes it on the next check.",
     "newPurchase": "New purchase order"
@@ -916,11 +922,12 @@
       "unknown": "Other"
     },
     "reason": {
-      "order_not_confirmed": "The order is not confirmed in Odoo.",
+      "order_not_confirmed": "The order is not confirmed in {erp}.",
       "no_open_delivery": "The order has no open delivery.",
       "several_deliveries": "The order has more than one open delivery.",
       "multi_step_route": "The warehouse uses pick or pack steps before delivery.",
       "picked_lines": "Some lines are already picked.",
+      "multi_location": "The order's open lines ship from more than one location.",
       "unknown": "Something on the order needs a person."
     },
     "step": {
@@ -1019,6 +1026,7 @@
     "system": {
       "odoo": "Odoo",
       "netsuite": "NetSuite",
+      "zoho_inventory": "Zoho Inventory",
       "flow": "Flow",
       "unknown": "Other"
     },

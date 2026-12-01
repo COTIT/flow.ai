@@ -119,6 +119,11 @@ impl Client {
         ))
     }
 
+    /// The organization this client works in (`organization_id` query value).
+    pub fn organization_id(&self) -> &str {
+        &self.organization_id
+    }
+
     /// Same client with another per-request timeout.
     pub fn with_timeout(mut self, timeout: Duration) -> Self {
         self.timeout = timeout;

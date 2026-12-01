@@ -172,7 +172,7 @@ async fn propose(
 }
 
 /// Not-yet-approved proposals whose need is gone → `superseded`; a pending request with them.
-async fn supersede(
+pub(super) async fn supersede(
     tx: &mut PgConnection,
     ws: Uuid,
     pair: Uuid,

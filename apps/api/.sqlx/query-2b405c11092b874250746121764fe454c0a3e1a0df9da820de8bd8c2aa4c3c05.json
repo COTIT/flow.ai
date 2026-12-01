@@ -1,0 +1,65 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT supplier_ref, location_ref, unit_price, qty FROM replenish_proposals\n         WHERE workspace_id = $1 AND id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "supplier_ref",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "replenish_proposals",
+            "name": "supplier_ref"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "location_ref",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "replenish_proposals",
+            "name": "location_ref"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "unit_price",
+        "type_info": "Numeric",
+        "origin": {
+          "Table": {
+            "table": "replenish_proposals",
+            "name": "unit_price"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "qty",
+        "type_info": "Numeric",
+        "origin": {
+          "Table": {
+            "table": "replenish_proposals",
+            "name": "qty"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      true,
+      false,
+      true,
+      false
+    ]
+  },
+  "hash": "2b405c11092b874250746121764fe454c0a3e1a0df9da820de8bd8c2aa4c3c05"
+}

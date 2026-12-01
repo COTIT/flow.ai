@@ -13,6 +13,9 @@ pub mod read;
 pub mod repo;
 #[cfg(test)]
 mod tests;
+pub mod zoho;
+#[cfg(test)]
+mod zoho_tests;
 
 use serde_json::{Value, json};
 use sqlx::PgPool;
@@ -118,9 +121,16 @@ pub async fn scan(ctx: &Ctx, job: &Claimed) -> Result<Step, AppError> {
     if is_office(&ctx.db, ws, pair.source_connection_id).await? {
         return office::scan_pair(&ctx.db, &pair).await;
     }
+    let attempts = (job.attempts, job.max_attempts);
+    if let Some(c) = zoho::client(ctx, ws, pair.source_connection_id).await? {
+        let (c, budget) = match &c {
+            Ok((c, b)) => (Ok(c), *b),
+            Err(e) => (Err(e), 0),
+        };
+        return zoho::scan_pair(&ctx.db, &pair, c, budget, attempts).await;
+    }
     let odoo = odoo_client(ctx, ws, pair.source_connection_id).await?;
     let ns = netsuite_client(ctx, ws, pair.target_connection_id).await?;
-    let attempts = (job.attempts, job.max_attempts);
     scan_pair(
         &ctx.db,
         &pair,

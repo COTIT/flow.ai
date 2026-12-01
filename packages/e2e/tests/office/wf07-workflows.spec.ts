@@ -69,7 +69,7 @@ const version = (n: number, published: boolean) => ({
   version: n,
   spec_hash: hex64("ab"),
   spec: { v: 1, title: "Wholesale order", steps },
-  validation,
+  validation: structuredClone(validation),
   created_by: user("u2", "Bea Author"),
   published_by: published ? user("u1", "Ada Owner") : null,
   published_at: published ? "2026-11-30T08:00:00Z" : null,
@@ -171,9 +171,17 @@ const list = <T>(rows: T[]) => ({
 
 function workflowsApi(
   api: FakeApi,
-  opts: { published?: boolean; publish?: number; runStatus?: string } = {}
+  opts: {
+    published?: boolean
+    publish?: number
+    runStatus?: string
+    system?: string
+  } = {}
 ) {
   let def = definition(opts.published ?? false)
+  if (opts.system)
+    for (const s of def.versions[0]!.validation.steps)
+      if (s.owner_system !== "flow") s.owner_system = opts.system
   let r = run(
     opts.runStatus ?? "waiting_approval",
     opts.runStatus === "waiting_data" ? 2 : 1
@@ -368,6 +376,24 @@ test("a late delivery is confirmed by hand with a reason", async ({
   ).toEqual({
     reason: "Customer confirmed by phone",
   })
+  await expectNoRawValues(page)
+})
+
+test("a Zoho order workflow names Zoho Inventory as the step owner", async ({
+  page,
+  api,
+}) => {
+  workflowsApi(api, { system: "zoho_inventory" })
+  await page.goto("/integrations/workflows")
+  await page
+    .getByTestId("workflow-list")
+    .getByRole("button", { name: /Wholesale order/ })
+    .click()
+  const stepsList = page.getByTestId("workflow-step")
+  await expect(
+    stepsList.nth(0).getByText("Zoho Inventory", { exact: true })
+  ).toBeVisible()
+  await expectFits(page)
   await expectNoRawValues(page)
 })
 

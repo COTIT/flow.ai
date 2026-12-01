@@ -34,3 +34,5 @@ UNVERIFIED: the model behind orderpoint `supplier_id`, `product_tmpl_id` on `pro
 Every route answers 404 for another workspace's proposal or pair.
 
 Sayla Office pairs (contracts §15.9): one Office connection is both sides; proposals come from Office stock below its minimum, and an approved proposal becomes one Office draft purchase order (`external_ref` = proposal id) in the same transaction as the execution. The approver also needs `purchaseorder.create`.
+
+Zoho Inventory pairs (contracts §12.12): one Zoho connection is both sides; proposals come from active manual purchase rules per location at or below their reorder level, and an approved proposal becomes one Zoho draft purchase order. A rule whose newest PO sent by Sayla is still open in Zoho (not received, closed, cancelled or billed) gets no new proposal. Each proposal carries `source_provider` (`odoo`, `office`, `zoho_inventory`), the system the rule lives in, so the screen can name it (for example in the `missing_supplier` text).

@@ -19,6 +19,7 @@ export type ReplenishProposalView = {
   pair_id: string
   status: string
   blocked_reasons: string[]
+  source_provider: string
   product_label: string
   location_label: string
   supplier_label: string | null

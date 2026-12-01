@@ -836,11 +836,17 @@
       "unknown": "Nyingine"
     },
     "reason": {
-      "missing_supplier": "Bidhaa haina bei ya msambazaji katika Odoo.",
+      "missing_supplier": "Bidhaa haina msambazaji au bei ya ununuzi katika {source}.",
       "rfq_linked_to_netsuite_po": "Ombi la bei la Odoo kwa bidhaa hii tayari limekuwa oda ya ununuzi ya NetSuite. Lighairi katika Odoo kwanza.",
       "netsuite_on_order_unacknowledged": "NetSuite inaonyesha hisa iliyoagizwa kwa bidhaa hii.",
       "unmapped": "Bidhaa haijaunganishwa na NetSuite.",
       "unknown": "Sababu nyingine"
+    },
+    "source": {
+      "odoo": "Odoo",
+      "office": "Sayla Office",
+      "zoho_inventory": "Zoho Inventory",
+      "unknown": "mfumo chanzo"
     },
     "officeMissingSupplier": "Bado hakuna oda ya ununuzi iliyothibitishwa katika Sayla Office inayotaja msambazaji wa bidhaa hii. Thibitisha moja inayomtaja, na Sayla itaipendekeza kwenye ukaguzi unaofuata.",
     "newPurchase": "Oda mpya ya ununuzi"
@@ -916,11 +922,12 @@
       "unknown": "Nyingine"
     },
     "reason": {
-      "order_not_confirmed": "Oda haijathibitishwa kwenye Odoo.",
+      "order_not_confirmed": "Agizo halijathibitishwa katika {erp}.",
       "no_open_delivery": "Oda haina usafirishaji ulio wazi.",
       "several_deliveries": "Oda ina usafirishaji zaidi ya mmoja ulio wazi.",
       "multi_step_route": "Ghala linatumia hatua za kuchukua au kufunga kabla ya kusafirisha.",
       "picked_lines": "Baadhi ya mistari tayari imechukuliwa.",
+      "multi_location": "Mistari wazi ya agizo inatoka katika maeneo zaidi ya moja.",
       "unknown": "Kitu kwenye oda kinahitaji mtu."
     },
     "step": {
@@ -1019,6 +1026,7 @@
     "system": {
       "odoo": "Odoo",
       "netsuite": "NetSuite",
+      "zoho_inventory": "Zoho Inventory",
       "flow": "Flow",
       "unknown": "Nyingine"
     },

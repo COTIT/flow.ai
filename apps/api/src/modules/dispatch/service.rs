@@ -20,7 +20,7 @@ use crate::{
     integrations::{
         capability::{ErrorClass, ProviderError},
         connections,
-        providers::{SinkClient, SourceClient},
+        providers::{Mode, SinkClient, SourceClient, zoho as zi},
     },
     modules::scheduled_reports::repo::zone,
     workflows::{
@@ -178,8 +178,18 @@ pub async fn check(
     }
     let row = connections::load(&state.db, ws, pair.source_connection_id).await?;
     let cc = connections::service::ctx(state);
-    let (source, sink);
-    let erp = if row.provider == "netsuite" {
+    let (source, sink, zoho);
+    let erp = if row.provider == "zoho_inventory" {
+        if matches!(cc.mode, Mode::Fake(_)) {
+            return Err(not_live("Zoho Inventory"));
+        }
+        zoho = zi::Client::for_connection(&cc, &row)
+            .map_err(|e| wf08::erp_error("Zoho Inventory", &e))?;
+        let budget = row.config["daily_call_budget"]
+            .as_i64()
+            .unwrap_or(zi::budget::DEFAULT_DAILY);
+        wf08::Erp::Zoho(&zoho, budget)
+    } else if row.provider == "netsuite" {
         sink =
             SinkClient::for_connection(&cc, &row).map_err(|e| wf08::erp_error("NetSuite", &e))?;
         match &sink {

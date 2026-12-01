@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT p.id, p.pair_id, p.status, p.blocked_reasons,\n                  p.rationale->'labels'->>'product' AS product_label,\n                  p.rationale->'labels'->>'location' AS location_label,\n                  p.rationale->'labels'->>'supplier' AS supplier_label,\n                  p.qty::text AS \"qty!\", p.rationale->'labels'->>'uom' AS uom_label,\n                  p.unit_price::text AS unit_price, p.currency_ref, p.est_cost::text AS est_cost,\n                  p.rationale->>'min' AS r_min, p.rationale->>'max' AS r_max,\n                  p.rationale->>'forecast' AS r_forecast,\n                  p.rationale->>'in_progress' AS r_in_progress,\n                  p.rationale->>'qty_to_order' AS r_qty_to_order,\n                  p.rationale->>'netsuite_on_order' AS netsuite_on_order,\n                  p.rationale->'acknowledged'->>'reason' AS acknowledged_reason,\n                  rr.finished_at AS \"as_of?\",\n                  p.approval_request_id, p.result_rfq_ref, p.created_at, p.updated_at,\n                  e.id AS \"e_id?\", e.status AS \"e_status?\", e.phase AS \"e_phase?\",\n                  e.reason AS e_reason, e.resolution AS e_resolution,\n                  e.error_class AS e_error_class, e.error_detail AS e_error_detail,\n                  e.target_ref AS e_target_ref, e.updated_at AS \"e_updated_at?\",\n                  count(*) OVER () AS \"total!\"\n           FROM replenish_proposals p\n           LEFT JOIN ext_read_runs rr ON rr.workspace_id = p.workspace_id\n                AND rr.id = (p.rationale->'read_run_ids'->>0)::uuid\n           LEFT JOIN workflow_executions e ON e.workspace_id = p.workspace_id AND e.id = p.execution_id\n           WHERE p.workspace_id = $1 AND ($2::uuid IS NULL OR p.id = $2)\n             AND ($3::uuid IS NULL OR p.pair_id = $3) AND ($4::text IS NULL OR p.status = $4)\n           ORDER BY p.updated_at DESC, p.id DESC\n           LIMIT $5 OFFSET $6",
+  "query": "SELECT p.id, p.pair_id, p.status, p.blocked_reasons, sc.provider AS source_provider,\n                  p.rationale->'labels'->>'product' AS product_label,\n                  p.rationale->'labels'->>'location' AS location_label,\n                  p.rationale->'labels'->>'supplier' AS supplier_label,\n                  p.qty::text AS \"qty!\", p.rationale->'labels'->>'uom' AS uom_label,\n                  p.unit_price::text AS unit_price, p.currency_ref, p.est_cost::text AS est_cost,\n                  p.rationale->>'min' AS r_min, p.rationale->>'max' AS r_max,\n                  p.rationale->>'forecast' AS r_forecast,\n                  p.rationale->>'in_progress' AS r_in_progress,\n                  p.rationale->>'qty_to_order' AS r_qty_to_order,\n                  p.rationale->>'netsuite_on_order' AS netsuite_on_order,\n                  p.rationale->'acknowledged'->>'reason' AS acknowledged_reason,\n                  rr.finished_at AS \"as_of?\",\n                  p.approval_request_id, p.result_rfq_ref, p.created_at, p.updated_at,\n                  e.id AS \"e_id?\", e.status AS \"e_status?\", e.phase AS \"e_phase?\",\n                  e.reason AS e_reason, e.resolution AS e_resolution,\n                  e.error_class AS e_error_class, e.error_detail AS e_error_detail,\n                  e.target_ref AS e_target_ref, e.updated_at AS \"e_updated_at?\",\n                  count(*) OVER () AS \"total!\"\n           FROM replenish_proposals p\n           JOIN integration_pairs pr ON pr.workspace_id = p.workspace_id AND pr.id = p.pair_id\n           JOIN integration_connections sc ON sc.workspace_id = pr.workspace_id\n                AND sc.id = pr.source_connection_id\n           LEFT JOIN ext_read_runs rr ON rr.workspace_id = p.workspace_id\n                AND rr.id = (p.rationale->'read_run_ids'->>0)::uuid\n           LEFT JOIN workflow_executions e ON e.workspace_id = p.workspace_id AND e.id = p.execution_id\n           WHERE p.workspace_id = $1 AND ($2::uuid IS NULL OR p.id = $2)\n             AND ($3::uuid IS NULL OR p.pair_id = $3) AND ($4::text IS NULL OR p.status = $4)\n           ORDER BY p.updated_at DESC, p.id DESC\n           LIMIT $5 OFFSET $6",
   "describe": {
     "columns": [
       {
@@ -49,42 +49,53 @@
       },
       {
         "ordinal": 4,
+        "name": "source_provider",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "integration_connections",
+            "name": "provider"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
         "name": "product_label",
         "type_info": "Text",
         "origin": "Expression"
       },
       {
-        "ordinal": 5,
+        "ordinal": 6,
         "name": "location_label",
         "type_info": "Text",
         "origin": "Expression"
       },
       {
-        "ordinal": 6,
+        "ordinal": 7,
         "name": "supplier_label",
         "type_info": "Text",
         "origin": "Expression"
       },
       {
-        "ordinal": 7,
+        "ordinal": 8,
         "name": "qty!",
         "type_info": "Text",
         "origin": "Expression"
       },
       {
-        "ordinal": 8,
+        "ordinal": 9,
         "name": "uom_label",
         "type_info": "Text",
         "origin": "Expression"
       },
       {
-        "ordinal": 9,
+        "ordinal": 10,
         "name": "unit_price",
         "type_info": "Text",
         "origin": "Expression"
       },
       {
-        "ordinal": 10,
+        "ordinal": 11,
         "name": "currency_ref",
         "type_info": "Text",
         "origin": {
@@ -95,55 +106,55 @@
         }
       },
       {
-        "ordinal": 11,
+        "ordinal": 12,
         "name": "est_cost",
         "type_info": "Text",
         "origin": "Expression"
       },
       {
-        "ordinal": 12,
+        "ordinal": 13,
         "name": "r_min",
         "type_info": "Text",
         "origin": "Expression"
       },
       {
-        "ordinal": 13,
+        "ordinal": 14,
         "name": "r_max",
         "type_info": "Text",
         "origin": "Expression"
       },
       {
-        "ordinal": 14,
+        "ordinal": 15,
         "name": "r_forecast",
         "type_info": "Text",
         "origin": "Expression"
       },
       {
-        "ordinal": 15,
+        "ordinal": 16,
         "name": "r_in_progress",
         "type_info": "Text",
         "origin": "Expression"
       },
       {
-        "ordinal": 16,
+        "ordinal": 17,
         "name": "r_qty_to_order",
         "type_info": "Text",
         "origin": "Expression"
       },
       {
-        "ordinal": 17,
+        "ordinal": 18,
         "name": "netsuite_on_order",
         "type_info": "Text",
         "origin": "Expression"
       },
       {
-        "ordinal": 18,
+        "ordinal": 19,
         "name": "acknowledged_reason",
         "type_info": "Text",
         "origin": "Expression"
       },
       {
-        "ordinal": 19,
+        "ordinal": 20,
         "name": "as_of?",
         "type_info": "Timestamptz",
         "origin": {
@@ -154,7 +165,7 @@
         }
       },
       {
-        "ordinal": 20,
+        "ordinal": 21,
         "name": "approval_request_id",
         "type_info": "Uuid",
         "origin": {
@@ -165,7 +176,7 @@
         }
       },
       {
-        "ordinal": 21,
+        "ordinal": 22,
         "name": "result_rfq_ref",
         "type_info": "Text",
         "origin": {
@@ -176,7 +187,7 @@
         }
       },
       {
-        "ordinal": 22,
+        "ordinal": 23,
         "name": "created_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -187,7 +198,7 @@
         }
       },
       {
-        "ordinal": 23,
+        "ordinal": 24,
         "name": "updated_at",
         "type_info": "Timestamptz",
         "origin": {
@@ -198,7 +209,7 @@
         }
       },
       {
-        "ordinal": 24,
+        "ordinal": 25,
         "name": "e_id?",
         "type_info": "Uuid",
         "origin": {
@@ -209,7 +220,7 @@
         }
       },
       {
-        "ordinal": 25,
+        "ordinal": 26,
         "name": "e_status?",
         "type_info": "Text",
         "origin": {
@@ -220,7 +231,7 @@
         }
       },
       {
-        "ordinal": 26,
+        "ordinal": 27,
         "name": "e_phase?",
         "type_info": "Text",
         "origin": {
@@ -231,7 +242,7 @@
         }
       },
       {
-        "ordinal": 27,
+        "ordinal": 28,
         "name": "e_reason",
         "type_info": "Text",
         "origin": {
@@ -242,7 +253,7 @@
         }
       },
       {
-        "ordinal": 28,
+        "ordinal": 29,
         "name": "e_resolution",
         "type_info": "Text",
         "origin": {
@@ -253,7 +264,7 @@
         }
       },
       {
-        "ordinal": 29,
+        "ordinal": 30,
         "name": "e_error_class",
         "type_info": "Text",
         "origin": {
@@ -264,7 +275,7 @@
         }
       },
       {
-        "ordinal": 30,
+        "ordinal": 31,
         "name": "e_error_detail",
         "type_info": "Text",
         "origin": {
@@ -275,7 +286,7 @@
         }
       },
       {
-        "ordinal": 31,
+        "ordinal": 32,
         "name": "e_target_ref",
         "type_info": "Text",
         "origin": {
@@ -286,7 +297,7 @@
         }
       },
       {
-        "ordinal": 32,
+        "ordinal": 33,
         "name": "e_updated_at?",
         "type_info": "Timestamptz",
         "origin": {
@@ -297,7 +308,7 @@
         }
       },
       {
-        "ordinal": 33,
+        "ordinal": 34,
         "name": "total!",
         "type_info": "Int8",
         "origin": "Expression"
@@ -314,6 +325,7 @@
       ]
     },
     "nullable": [
+      false,
       false,
       false,
       false,
@@ -350,5 +362,5 @@
       null
     ]
   },
-  "hash": "79519c6d6e382911b66c41330e4963635d7d84045932663027c74dbb776a31f2"
+  "hash": "ff69593f8af554cba8c3279cf507736fa23588c922bb733f54303474a5d8365d"
 }

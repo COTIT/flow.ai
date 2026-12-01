@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Zoho Inventory ZW9, WF-08 dispatch read and options (migration `20261202020000_zoho_wf08`, contracts §12.14, `docs/api/dispatch.md`): single-system `wf08_dispatch` pairs on a Zoho connection; check finds the SO by number (≤ 5 list pages), reads it and the line locations' available stock, plans ship-now/backorder in SQL; blocked `order_not_confirmed`, `no_open_delivery`, new `multi_location`. Ship/split answer `gate_not_passed` until live gate Z-L27; wait works. Office offers Zoho for dispatch pairs. Tested against the doc-copied fake only.
+- Zoho Inventory ZW8, WF-07 read steps (migration `20261202010000_zoho_wf07`, contracts §12.13): single-system `wf07_custom` pairs on a Zoho connection; `sales_order_created` and `wait_fulfillment` take `system = "zoho_inventory"` (GET only, at most every 15 minutes, within the daily budget). Package, shipment and invoice steps are later sub-waves. Tested against the doc-copied fake only.
+- WF-06 proposals carry `source_provider`; the `missing_supplier` text names that system. Zoho: no new proposal while the PO Sayla sent for the rule is still open in Zoho.
+- Zoho Inventory ZW6, WF-06 replenishment (no migration, contracts §12.12, `docs/api/integrations.md`):
+  - single-system `wf06_replenish` pairs on a `zoho_inventory` connection; `wf06_replenish/zoho.rs` reads active items, per-location replenishment rules and location stock within the daily budget and the 100-call cap;
+  - need sized in SQL (`max_stock_level − on_hand`, rounded up to `order_multiple`, clamped to min/max order quantity) for active manual purchase rules at or below the reorder level; no vendor or rate → `missing_supplier`;
+  - an approved proposal becomes one Zoho draft PO through the ZW7 sink at most once; unclear answers reconcile by number, never resend. Office pair dialog offers replenishment for Zoho. Tested against the doc-copied fake only.
 - ERPNext as a WF-01 target, EW6 (no migration, contracts §13.8):
   - `SinkClient::ErpNext`: find by the customer's unique Custom Field `verzo_correlation_id`; create = refuse before any POST when the PO meta lacks the field or a line has no required-by date, insert the draft, then `run_method=submit` (skipped while a Purchase Order Workflow is active: the draft is left for ERPNext's approval); a duplicate value (417 `UniqueValidationError`) is a conflict, a reply lost after the insert is ambiguous, a refused submit is a conflict naming the draft; a found draft (no workflow) or cancelled PO does not count as made;
   - `NewPoLine.date` carries the source line's `date_planned` (`YYYY-MM-DD`); NetSuite ignores it;

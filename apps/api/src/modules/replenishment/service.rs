@@ -61,6 +61,7 @@ fn proposal(r: Row) -> ReplenishProposal {
         pair_id: r.pair_id,
         status: r.status,
         blocked_reasons: r.blocked_reasons,
+        source_provider: r.source_provider,
         product_label: r.product_label.unwrap_or_default(),
         location_label: r.location_label.unwrap_or_default(),
         supplier_label: r.supplier_label,

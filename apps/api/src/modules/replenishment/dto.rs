@@ -51,12 +51,18 @@ pub struct Rationale {
 }
 
 #[derive(Serialize, ToSchema)]
-#[schema(description = "One replenishment proposal for an Odoo reorder rule.")]
+#[schema(
+    description = "One replenishment proposal for a reorder rule (Odoo, Sayla Office or Zoho Inventory)."
+)]
 pub struct ReplenishProposal {
     pub id: Uuid,
     pub pair_id: Uuid,
     pub status: String,
     pub blocked_reasons: Vec<String>,
+    /// Provider of the pair's source connection (`odoo`, `office`, `zoho_inventory`): the system
+    /// the reorder rule lives in, for the screen's wording.
+    #[schema(example = "odoo")]
+    pub source_provider: String,
     pub product_label: String,
     pub location_label: String,
     #[schema(required = true)]

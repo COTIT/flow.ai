@@ -1,0 +1,31 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH v AS (\n             SELECT x.*, 'zoho_inventory:' || $3::uuid::text || ':replenishment:' || x.config AS ref,\n                    CASE WHEN x.vendor IS NULL OR x.unit_price IS NULL\n                         THEN ARRAY['missing_supplier'] ELSE '{}'::text[] END AS reasons\n             FROM unnest($5::text[], $6::text[], $7::text[], $8::text[], $9::numeric[],\n                         $10::text[], $11::numeric[], $12::numeric[], $13::text[], $14::text[],\n                         $15::text[], $16::text[], $17::text[], $18::text[])\n                  AS x(config, item, location, vendor, qty, unit, unit_price, est_cost, reorder,\n                       max_level, on_hand, item_name, location_name, vendor_name)\n             WHERE NOT EXISTS (\n               SELECT 1 FROM replenish_proposals z\n               WHERE z.workspace_id = $1 AND z.pair_id = $2\n                 AND z.orderpoint_ref = 'zoho_inventory:' || $3::uuid::text || ':replenishment:' || x.config\n                 AND z.status = 'rejected' AND z.qty = x.qty\n                 AND NOT EXISTS (SELECT 1 FROM replenish_proposals y\n                                 WHERE y.workspace_id = $1 AND y.pair_id = $2\n                                   AND y.orderpoint_ref = z.orderpoint_ref\n                                   AND y.created_at > z.created_at))\n           )\n           INSERT INTO replenish_proposals (workspace_id, pair_id, orderpoint_ref, product_ref,\n               location_ref, supplier_ref, qty, uom_ref, unit_price, currency_ref, est_cost,\n               rationale, status, blocked_reasons)\n           SELECT $1, $2, v.ref,\n                  'zoho_inventory:' || $3::uuid::text || ':item:' || v.item,\n                  'zoho_inventory:' || $3::uuid::text || ':location:' || v.location,\n                  'zoho_inventory:' || $3::uuid::text || ':vendor:' || v.vendor,\n                  v.qty,\n                  'zoho_inventory:' || $3::uuid::text || ':unit:' || coalesce(v.unit, ''),\n                  v.unit_price, NULL, v.est_cost,\n                  jsonb_build_object(\n                    'min', v.reorder, 'max', v.max_level, 'available', v.on_hand,\n                    'qty_to_order', v.qty::text,\n                    'read_run_ids', jsonb_build_array($4::uuid),\n                    'labels', jsonb_build_object('product', v.item_name,\n                        'location', v.location_name, 'supplier', v.vendor_name,\n                        'uom', v.unit)),\n                  CASE WHEN cardinality(v.reasons) > 0 THEN 'blocked' ELSE 'draft' END,\n                  v.reasons\n           FROM v\n           ON CONFLICT (workspace_id, pair_id, orderpoint_ref)\n               WHERE status IN ('draft', 'blocked', 'pending_approval', 'approved', 'executing')\n           DO UPDATE SET supplier_ref = EXCLUDED.supplier_ref, qty = EXCLUDED.qty,\n               uom_ref = EXCLUDED.uom_ref, unit_price = EXCLUDED.unit_price,\n               est_cost = EXCLUDED.est_cost, rationale = EXCLUDED.rationale,\n               blocked_reasons = EXCLUDED.blocked_reasons, status = EXCLUDED.status,\n               updated_at = now()\n           WHERE replenish_proposals.status IN ('draft', 'blocked')",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "NumericArray",
+        "TextArray",
+        "NumericArray",
+        "NumericArray",
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "2d2cd30b35bcb9ac58fb2f69ad610a695dc142c32a53def89fac07ea0a6f97ff"
+}
