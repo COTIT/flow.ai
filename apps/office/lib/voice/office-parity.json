@@ -1752,5 +1752,28 @@
       "nl": ["toon het resultaat van de kredietcontrole"],
       "sw": ["onyesha matokeo ya ukaguzi wa mkopo"]
     }
+  },
+  "group_in_transit_rules_get": {
+    "officeOnlyBecause": "In-transit rules are read on the Office in-transit screen next to the form that edits them."
+  },
+  "group_in_transit_rules_update": {
+    "officeOnlyBecause": "In-transit rules are saved on the Office in-transit screen by a person with integration rights; the assistant never changes a rule."
+  },
+  "workflows_in_transit_runs_create": {
+    "ask": {
+      "en": ["what's on the way to manufacturing"],
+      "nl": ["wat is er onderweg naar de productie"],
+      "sw": ["nini kiko njiani kwenda kiwanda"]
+    }
+  },
+  "workflows_in_transit_runs_get": {
+    "ask": {
+      "en": ["show the in-transit check result"],
+      "nl": ["toon het resultaat van de controle op zendingen onderweg"],
+      "sw": ["onyesha matokeo ya ukaguzi wa mizigo njiani"]
+    }
+  },
+  "workflows_in_transit_runs_list": {
+    "officeOnlyBecause": "In-transit check history is listed on the Office screen; the assistant starts one check and reads one run at a time."
   }
 }

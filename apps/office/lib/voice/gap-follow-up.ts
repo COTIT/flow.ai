@@ -81,6 +81,7 @@ export const ROUTE_SEGMENTS = new Set([
   "group",
   "group-close",
   "healthz",
+  "in-transit",
   "imports",
   "incidents",
   "integrations",

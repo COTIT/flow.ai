@@ -213,6 +213,12 @@ const items: Item[] = [
     icon: CreditCard,
   },
   {
+    href: "/integrations/in-transit",
+    match: "/integrations/in-transit",
+    label: "nav.groupInTransit",
+    icon: Truck,
+  },
+  {
     href: "/integrations/intercompany",
     match: "/integrations/intercompany",
     label: "nav.intercompany",

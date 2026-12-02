@@ -1509,5 +1509,101 @@
         "unknown": "Ontbreekt"
       }
     }
+  },
+  "inTransit": {
+    "title": "Onderweg",
+    "intro": "Voorraad die de ene groepsentiteit naar de andere verzond en die de andere nog niet heeft ingeboekt. Sayla leest; het boekt nooit een ontvangst in een ERP.",
+    "hint": "Sayla leest de zendingen en ontvangsten tussen de groepsentiteiten, koppelt ze volgens jouw regel en telt wat nog onderweg is op de gekozen datum.",
+    "checkTitle": "Controleer wat onderweg is",
+    "entity": "Entiteit",
+    "allEntities": "Alle entiteiten",
+    "asOf": "Per datum",
+    "check": "Nu controleren",
+    "checking": "Bezig met starten…",
+    "history": "Recente controles",
+    "resultLabel": "Onderweg",
+    "resultTitle": "Onderweg op {date}",
+    "running": "Elke ERP wordt gelezen. Deze pagina werkt zichzelf bij.",
+    "late": "{n} regels zijn te laat. Elke late zending heeft een controlezaak bij de ontvangende entiteit.",
+    "noWrite": "Boek de ontvangst in de ontvangende ERP of vraag de verzendende entiteit wat er gebeurde. Sayla boekt niets.",
+    "onTime": "Niets is over de termijn.",
+    "nothing": "Geen zendingen tussen deze entiteiten in deze periode.",
+    "unlinkedHint": "{n} regels kunnen met deze regel niet aan een ontvangst gekoppeld worden. Stel een referentiesjabloon in zodat de ontvangst de zending noemt.",
+    "filter": "Toon regels",
+    "all": "Alle · {n}",
+    "lines": "Verzonden regels",
+    "route": "{from} → {to} · verzonden {date}",
+    "qty": "Verzonden {shipped} · ontvangen {received} · open {open}",
+    "days": "{n} dagen onderweg",
+    "lateBadge": "Te laat",
+    "caseOpen": "Controlezaak open",
+    "unmapped": "Niet gekoppeld aan een groepsartikel: ontvangen aantallen kunnen niet geteld worden.",
+    "unknownEntity": "Onbekende entiteit",
+    "wording": "Gecontroleerd met de gedocumenteerde ERP-API's.",
+    "empty": {
+      "title": "Nog geen controle",
+      "body": "Sla een regel op en controleer dan wat er tussen de entiteiten onderweg is."
+    },
+    "noEntities": {
+      "title": "Voeg eerst twee entiteiten toe",
+      "body": "Controles op zendingen onderweg hebben minstens twee groepsentiteiten nodig. Voeg ze toe in de groepsinstellingen."
+    },
+    "rules": {
+      "title": "Wie verzendt naar wie",
+      "intro": "Eén regel per richting. De ontvangende entiteit moet de zending op haar ontvangst noemen; zonder gedeelde referentie blijft elke zending ongekoppeld.",
+      "none": "Nog geen regel.",
+      "from": "Verzonden door",
+      "to": "Ontvangen door",
+      "link": "Hoe de ontvangst de zending noemt",
+      "template": "Referentie op de ontvangst",
+      "window": "Dagen onderweg",
+      "remove": "Verwijderen",
+      "add": "Richting toevoegen",
+      "save": "Regels opslaan",
+      "saving": "Bezig met opslaan…",
+      "saved": "Regels opgeslagen.",
+      "invalid": "Controleer elke regel: twee verschillende entiteiten, 1 tot 365 dagen en een referentie met '{shipment}'.",
+      "saylaLink": "Gekoppeld door Sayla werkt alleen voor orders die Sayla maakte. Tot dan blijven die zendingen ongekoppeld."
+    },
+    "linkRule": {
+      "ref_template": "Referentie bevat het zendingsnummer",
+      "erpnext_reference": "ERPNext intercompany-referentie",
+      "sayla_link": "Gekoppeld door Sayla",
+      "unknown": "Anders"
+    },
+    "state": {
+      "open": "Niet ontvangen",
+      "partly_received": "Deels ontvangen",
+      "received": "Ontvangen",
+      "over_received": "Meer ontvangen dan verzonden",
+      "unlinked": "Niet te koppelen",
+      "ambiguous": "Meerdere ontvangsten",
+      "unknown": "Anders"
+    },
+    "status": {
+      "running": "Bezig met lezen",
+      "succeeded": "Klaar",
+      "partial": "Klaar, enkele gegevens ontbreken",
+      "failed": "Mislukt",
+      "unknown": "Onbekend"
+    },
+    "age": {
+      "asOf": "gegevens van {when}",
+      "reading": "lezen…",
+      "reason": {
+        "entity_paused": "Entiteit gepauzeerd",
+        "connection_inactive": "Koppeling uit",
+        "not_supported": "Niet beschikbaar",
+        "row_ceiling": "Te veel regels, alleen het eerste deel",
+        "page_limit": "Leeslimiet bereikt, alleen het eerste deel",
+        "read_failed": "Kon niet lezen",
+        "unknown": "Ontbreekt"
+      }
+    },
+    "error": {
+      "notFound": "Niet gevonden.",
+      "forbidden": "Je hebt hier geen toegang toe.",
+      "unknown": "Er ging iets mis. Probeer het opnieuw."
+    }
   }
 }

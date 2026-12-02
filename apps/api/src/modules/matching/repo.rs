@@ -226,6 +226,11 @@ pub async fn cases(
                             AND x.ext_id = split_part(rc.subject_ref, ':', 4)
                        WHERE e.workspace_id = rc.workspace_id AND e.id = rc.entity_id
                        LIMIT 1)
+                   WHEN 'wf10_in_transit' THEN (
+                       SELECT concat_ws(' · ', e.legal_name, rc.evidence->>'shipment')
+                       FROM group_entities e
+                       WHERE e.workspace_id = rc.workspace_id
+                         AND e.id::text = split_part(rc.subject_ref, ':', 2))
                    WHEN 'wf14_vendor_dedupe' THEN (
                        SELECT concat_ws(' · ', p.label, split_part(rc.subject_ref, ':', 3))
                        FROM group_parties p

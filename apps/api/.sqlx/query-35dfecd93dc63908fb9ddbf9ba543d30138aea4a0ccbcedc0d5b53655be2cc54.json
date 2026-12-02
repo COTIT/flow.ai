@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH gone AS (\n               UPDATE review_cases rc SET status = 'resolved_verified', updated_at = now()\n               WHERE rc.workspace_id = $1 AND rc.workflow_key = 'wf10_in_transit'\n                 AND rc.status IN ('open', 'awaiting_correction')\n                 AND EXISTS (SELECT 1 FROM in_transit_rules r\n                             WHERE r.workspace_id = $1 AND r.counterparty_entity_id = rc.entity_id\n                               AND rc.subject_ref LIKE 'transit:' || r.entity_id || ':%'\n                               AND ($3::uuid IS NULL OR $3 IN (r.entity_id, r.counterparty_entity_id)))\n                 AND NOT EXISTS (\n                     SELECT 1 FROM in_transit_lines l\n                     JOIN in_transit_rules ru ON ru.workspace_id = l.workspace_id AND ru.id = l.rule_id\n                     JOIN ext_records m ON m.workspace_id = l.workspace_id AND m.id = l.ship_record_id\n                     WHERE l.workspace_id = $1 AND l.group_run_id = $2\n                       AND rc.subject_ref = 'transit:' || ru.entity_id || ':' || m.parent_ext_id\n                       AND CASE rc.reason\n                               WHEN 'in_transit_over_received' THEN l.state = 'over_received'\n                               ELSE l.state IN ('open', 'partly_received')\n                                    AND l.days_in_transit > ru.window_days END)\n               RETURNING rc.id)\n           INSERT INTO review_case_decisions (workspace_id, case_id, decision, actor_kind)\n           SELECT $1, id, 'resolve_verified', 'system' FROM gone",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "35dfecd93dc63908fb9ddbf9ba543d30138aea4a0ccbcedc0d5b53655be2cc54"
+}
