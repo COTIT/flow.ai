@@ -488,6 +488,52 @@ test.describe("200% zoom", () => {
     expect(focus.onScreen, "the focused orb is off screen").toBe(true)
   })
 
+  // Seed 1649203278 (flow-tablet): Enter on "Tap to talk" focuses the conversation heading; the
+  // follow-the-newest-line scroll then carried it, the orb and "Connecting…" out of view.
+  test.describe("with a microphone", () => {
+    // A silent microphone, so the conversation connects and stays open.
+    test.use({ permissions: ["microphone"] })
+    test("probe: starting a conversation by keyboard keeps its focused heading on screen", async ({
+      persona,
+      page,
+      api,
+    }) => {
+      await page.addInitScript(() => {
+        navigator.mediaDevices.getUserMedia = async () =>
+          new AudioContext().createMediaStreamDestination().stream
+      })
+      await setup(page, api)
+      await page.goto("/")
+      const talk = page.getByRole("button", {
+        name: shell.tapToTalk,
+        exact: true,
+      })
+      expect(await tabTo(page, talk, { max: 120 })).toBe(true)
+      await page.keyboard.press("Enter")
+      const heading = page.getByRole("heading", { name: shell.conversation })
+      await expect(heading).toBeFocused()
+      const onScreen = async () => {
+        const focus = await focusOf(page)
+        return focus.name === shell.conversation && focus.onScreen
+      }
+      expect(await onScreen(), "heading off screen: connecting").toBe(true)
+      await expect(
+        page
+          .getByRole("region", { name: shell.conversation })
+          .locator("[role=status][data-state]")
+      ).not.toHaveAttribute("data-state", "connecting")
+      expect(await onScreen(), "heading off screen: connected").toBe(true)
+      // A reply turns the page into the conversation and scrolls to it; the heading stays in view.
+      persona.agent.emit({
+        type: "agent_response",
+        agent_response_event: { agent_response: "Hello Amina.", event_id: 1 },
+      })
+      await expect(page.getByRole("log")).toContainText("Hello Amina.")
+      await page.waitForTimeout(120)
+      expect(await onScreen(), "heading off screen: conversing").toBe(true)
+    })
+  })
+
   // Seed 1059164307: the More menu is taller than the room left, so it scrolls inside itself.
   // Every item must still be reachable by keyboard and scrolled into view.
   test("probe: a scene's More menu scrolls, and arrows reach every item", async ({

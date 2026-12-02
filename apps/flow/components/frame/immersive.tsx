@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef } from "react"
+import { Fragment, useEffect, useRef } from "react"
 import { useTranslations } from "next-intl"
 
 import { Button } from "@verzo/ui/components/button"
@@ -33,14 +33,16 @@ export function Immersive() {
     if (voice.upgrading && (active === document.body || active?.disabled))
       heading.current?.focus()
   }, [voice.upgrading])
-  // Keep the newest line in view; the page's one scroller scrolls, the log never has its own.
-  useEffect(() => {
-    const scroller = log.current?.closest("[data-flow-scroll]")
-    if (scroller) scroller.scrollTop = scroller.scrollHeight
-  }, [voice.messages, voice.thinking])
   // Once there is something to read the orb steps aside (user decision): a compact orb at the
   // start of a header row, and the transcript gets the full height between it and the dock.
   const conversing = voice.messages.length > 0
+  // Keep the newest line in view; the page's one scroller scrolls, the log never has its own.
+  // Before the first line there is nothing to follow: the orb, its status and the focused heading
+  // stay in view (seed 1649203278 scrolled them away while connecting, at 200% zoom).
+  useEffect(() => {
+    const scroller = log.current?.closest("[data-flow-scroll]")
+    if (scroller && conversing) scroller.scrollTop = scroller.scrollHeight
+  }, [voice.messages, voice.thinking, conversing])
   const back = (
     <Button
       variant="ghost"
@@ -56,37 +58,45 @@ export function Immersive() {
       data-conversing={conversing || undefined}
       className={`flex min-h-full flex-col ${conversing ? "gap-3" : "items-center gap-4 py-4"}`}
     >
-      <h1
-        ref={heading}
-        id="flow-conversation-title"
-        tabIndex={-1}
-        className="sr-only"
+      {/* The heading rides in the sticky header while conversing, so focus on it stays in view
+          as the page follows the newest line; before that this wrapper draws no box. */}
+      <div
+        data-conversation-header={conversing || undefined}
+        className={
+          conversing
+            ? "sticky top-0 z-10 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl glass-strong px-3 py-2"
+            : "contents"
+        }
       >
-        {t("shell.conversation")}
-      </h1>
-      {conversing ? (
-        <div
-          data-conversation-header
-          className="sticky top-0 z-10 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl glass-strong px-3 py-2"
+        <h1
+          ref={heading}
+          id="flow-conversation-title"
+          tabIndex={-1}
+          className="sr-only"
         >
-          <OrbSlot name="compact" className="size-12" />
-          {/* The state words keep at least 8rem (ellipsis past that); the controls wrap to the
-              next line on narrow bars rather than squeeze them (P10-8). */}
-          <div className="min-w-32 flex-[1_1_8rem] text-left [&_*]:min-w-0 [&_*]:truncate [&>*]:justify-start [&>*]:text-left">
+          {t("shell.conversation")}
+        </h1>
+        {conversing ? (
+          <Fragment key="conversing">
+            <OrbSlot name="compact" className="size-12" />
+            {/* The state words keep at least 8rem (ellipsis past that); the controls wrap to the
+                next line on narrow bars rather than squeeze them (P10-8). */}
+            <div className="min-w-32 flex-[1_1_8rem] text-left [&_*]:min-w-0 [&_*]:truncate [&>*]:justify-start [&>*]:text-left">
+              <OrbCaption />
+            </div>
+            <div className="ml-auto flex shrink-0 flex-wrap items-center gap-2">
+              <VoiceControls />
+            </div>
+            <span className="shrink-0 max-md:hidden">{back}</span>
+          </Fragment>
+        ) : (
+          <Fragment key="starting">
+            <OrbSlot name="immersive" className="size-48 sm:size-64" />
             <OrbCaption />
-          </div>
-          <div className="ml-auto flex shrink-0 flex-wrap items-center gap-2">
             <VoiceControls />
-          </div>
-          <span className="shrink-0 max-md:hidden">{back}</span>
-        </div>
-      ) : (
-        <>
-          <OrbSlot name="immersive" className="size-48 sm:size-64" />
-          <OrbCaption />
-          <VoiceControls />
-        </>
-      )}
+          </Fragment>
+        )}
+      </div>
       <div
         ref={log}
         role="log"
