@@ -28035,4 +28035,166 @@
     },
     "confirmationFields": []
   }
+,
+  "group_in_transit_rules_get": {
+    "method": "GET",
+    "path": "/workspace/{workspace}/group/in-transit-rules",
+    "disposition": "internal",
+    "reason": "Internal: in-transit rules are read on the Office in-transit screen next to the form that edits them",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": ["integration.view"],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [
+        "Internal: in-transit rules are set on the Office in-transit screen; native Office use only"
+      ],
+      "authority": [
+        "apps/api/src/workflows/wf10_in_transit/handlers.rs#rules",
+        "apps/api/src/workflows/wf10_in_transit/service.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "group_in_transit_rules_update": {
+    "method": "POST",
+    "path": "/workspace/{workspace}/group/in-transit-rules",
+    "disposition": "internal",
+    "reason": "Internal: in-transit rules are saved on the Office in-transit screen; kept in Sayla only, never pushed to an ERP",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": ["integration.manage"],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [
+        "Internal: in-transit rules are set on the Office in-transit screen; native Office use only"
+      ],
+      "authority": [
+        "apps/api/src/workflows/wf10_in_transit/handlers.rs#update_rules",
+        "apps/api/src/workflows/wf10_in_transit/service.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "high",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "workflows_in_transit_runs_create": {
+    "method": "POST",
+    "path": "/workspace/{workspace}/workflows/in-transit/runs",
+    "disposition": "execute",
+    "reason": "WF-10 intercompany in-transit check: reads shipments and receipts between group entities in every ERP (read-only, saves only a Sayla run row, never books a receipt); opens a review case per shipment late past the window or over-received; quantities and amounts come from the API (computed in SQL), never from the assistant",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": ["integration.view"],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [],
+      "authority": [
+        "apps/api/src/workflows/wf10_in_transit/handlers.rs#create",
+        "apps/api/src/workflows/wf10_in_transit/service.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "workflows_in_transit_runs_get": {
+    "method": "GET",
+    "path": "/workspace/{workspace}/workflows/in-transit/runs/{group_run}",
+    "disposition": "execute",
+    "reason": "WF-10 in-transit answer: each entity's data age and per shipped line the quantity shipped, received so far, open, days in transit and whether it is late; quantities and amounts come from the API (computed in SQL), never from the assistant",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": ["integration.view"],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [],
+      "authority": [
+        "apps/api/src/workflows/wf10_in_transit/handlers.rs#get",
+        "apps/api/src/workflows/wf10_in_transit/service.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "workflows_in_transit_runs_list": {
+    "method": "GET",
+    "path": "/workspace/{workspace}/workflows/in-transit/runs",
+    "disposition": "internal",
+    "reason": "WF-10 in-transit route: native Office use only; not an assistant tool.",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": ["integration.view"],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [
+        "Internal: Office history panel"
+      ],
+      "authority": [
+        "apps/api/src/workflows/wf10_in_transit/handlers.rs#list",
+        "apps/api/src/workflows/wf10_in_transit/service.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  }
 }

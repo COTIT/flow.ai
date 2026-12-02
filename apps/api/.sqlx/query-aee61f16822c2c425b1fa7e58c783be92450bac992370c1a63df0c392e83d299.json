@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO in_transit_rules (workspace_id, entity_id, counterparty_entity_id, link_rule,\n             template, window_days, created_by)\n         SELECT $1, x.a, x.b, x.l, x.t, x.d, $7\n         FROM unnest($2::uuid[], $3::uuid[], $4::text[], $5::text[], $6::smallint[]) AS x(a, b, l, t, d)\n         ON CONFLICT (workspace_id, entity_id, counterparty_entity_id) DO UPDATE\n         SET link_rule = excluded.link_rule, template = excluded.template,\n             window_days = excluded.window_days, updated_at = now()",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "UuidArray",
+        "UuidArray",
+        "TextArray",
+        "TextArray",
+        "Int2Array",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "aee61f16822c2c425b1fa7e58c783be92450bac992370c1a63df0c392e83d299"
+}

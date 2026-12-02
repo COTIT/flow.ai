@@ -105,6 +105,8 @@ pub const WF08_EXECUTE: &str = "wf08_execute";
 pub const WF08_RECONCILE: &str = "wf08_reconcile";
 /// WF-09: one intercompany group run (`wf09_ic_recon::run`); dedupe on the group run id.
 pub const WF09_RUN: &str = "wf09_run";
+/// WF-10: one in-transit group run; system fan-out daily 05:00 UTC (dedupe `wf10_run:daily`).
+pub const WF10_RUN: &str = "wf10_run";
 /// Y2 party scan (contracts §16.12): system fan-out daily 02:00 UTC, workspace job per group.
 pub const GROUP_PARTY_SCAN: &str = "group_party_scan";
 /// WF-11: one customer-view group run; dedupe on the group run id, no concurrency key (voice).
@@ -156,6 +158,7 @@ pub const KINDS: &[&str] = &[
     WF08_EXECUTE,
     WF08_RECONCILE,
     WF09_RUN,
+    WF10_RUN,
     GROUP_PARTY_SCAN,
     WF11_RUN,
     WF12_RUN,
@@ -167,7 +170,7 @@ pub const KINDS: &[&str] = &[
 pub use crate::modules::stock::repo::seed_chunk;
 
 /// Recurring jobs.
-pub static SCHEDULES: [Schedule; 19] = [
+pub static SCHEDULES: [Schedule; 20] = [
     Schedule {
         name: WF01_TICK,
         kind: WF01_TICK,
@@ -262,6 +265,11 @@ pub static SCHEDULES: [Schedule; 19] = [
         name: WF14_RUN,
         kind: WF14_RUN,
         every: Every::DailyAt { hour: 3, minute: 0 },
+    },
+    Schedule {
+        name: WF10_RUN,
+        kind: WF10_RUN,
+        every: Every::DailyAt { hour: 5, minute: 0 },
     },
 ];
 
@@ -365,6 +373,7 @@ pub async fn dispatch(ctx: &Ctx, job: Claimed) -> Result<Step, AppError> {
         }
         WF09_RUN => return crate::workflows::wf09_ic_recon::run(ctx, &job).await,
         WF12_RUN => return crate::workflows::wf12_close_pack::run(ctx, &job).await,
+        WF10_RUN => return crate::workflows::wf10_in_transit::run(ctx, &job).await,
         WF14_RUN => return crate::workflows::wf14_vendor_dedupe::run(ctx, &job).await,
         WF17_RUN => return crate::workflows::wf17_credit_exposure::run(ctx, &job).await,
         // The claim only takes `KINDS`, so this means a kind was listed without an arm.
