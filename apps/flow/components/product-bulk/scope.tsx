@@ -191,6 +191,7 @@ export function ScopeRequest({
         <Button
           type="submit"
           className="min-h-11 self-start"
+          focusableWhenDisabled
           disabled={
             disabled ||
             !explicit ||
