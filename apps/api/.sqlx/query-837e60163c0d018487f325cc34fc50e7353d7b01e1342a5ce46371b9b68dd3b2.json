@@ -1,0 +1,36 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT e.id,\n                  CASE WHEN e.status <> 'active' THEN 'entity_paused'\n                       WHEN c.status NOT IN ('active', 'degraded') THEN 'connection_inactive'\n                       WHEN c.provider IN ('office', 'zoho_inventory') THEN 'not_supported' END AS reason\n           FROM group_entities e\n           JOIN integration_connections c ON c.workspace_id = e.workspace_id AND c.id = e.connection_id\n           WHERE e.workspace_id = $1\n             AND EXISTS (SELECT 1 FROM in_transit_rules r\n                         WHERE r.workspace_id = $1 AND e.id IN (r.entity_id, r.counterparty_entity_id)\n                           AND ($2::uuid IS NULL OR $2 IN (r.entity_id, r.counterparty_entity_id)))\n           ORDER BY e.legal_name, e.id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "group_entities",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "reason",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      null
+    ]
+  },
+  "hash": "837e60163c0d018487f325cc34fc50e7353d7b01e1342a5ce46371b9b68dd3b2"
+}

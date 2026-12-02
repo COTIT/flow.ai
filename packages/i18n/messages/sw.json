@@ -1509,5 +1509,101 @@
         "unknown": "Haipo"
       }
     }
+  },
+  "inTransit": {
+    "title": "Njiani",
+    "intro": "Bidhaa ambazo kampuni moja ya kundi imetuma kwa nyingine na nyingine bado haijapokea kwenye vitabu. Sayla inasoma tu; haiandiki upokeaji kwenye ERP yoyote.",
+    "hint": "Sayla inasoma mizigo iliyotumwa na iliyopokelewa kati ya kampuni za kundi, inaiunganisha kwa kanuni yako na kuhesabu kilichobaki njiani hadi tarehe unayochagua.",
+    "checkTitle": "Kagua kilicho njiani",
+    "entity": "Kampuni",
+    "allEntities": "Kampuni zote",
+    "asOf": "Hadi tarehe",
+    "check": "Kagua sasa",
+    "checking": "Inaanza…",
+    "history": "Ukaguzi wa karibuni",
+    "resultLabel": "Njiani",
+    "resultTitle": "Njiani tarehe {date}",
+    "running": "Inasoma kila ERP. Ukurasa huu utajisasisha.",
+    "late": "Mistari {n} imechelewa. Kila mzigo uliochelewa una kesi ya ukaguzi kwa kampuni inayopokea.",
+    "noWrite": "Andika upokeaji kwenye ERP inayopokea, au uliza kampuni iliyotuma kilichotokea. Sayla haiandiki chochote.",
+    "onTime": "Hakuna kilichopita muda wake wa njiani.",
+    "nothing": "Hakuna mizigo kati ya kampuni hizi katika kipindi hiki.",
+    "unlinkedHint": "Mistari {n} haiwezi kuunganishwa na upokeaji kwa kanuni hii. Weka kiolezo cha marejeo ili upokeaji utaje mzigo.",
+    "filter": "Onyesha mistari",
+    "all": "Yote · {n}",
+    "lines": "Mistari iliyotumwa",
+    "route": "{from} → {to} · ilitumwa {date}",
+    "qty": "Imetumwa {shipped} · imepokelewa {received} · imebaki {open}",
+    "days": "Siku {n} njiani",
+    "lateBadge": "Imechelewa",
+    "caseOpen": "Kesi ya ukaguzi iko wazi",
+    "unmapped": "Haijaunganishwa na bidhaa ya kundi: kiasi kilichopokelewa hakiwezi kuhesabiwa.",
+    "unknownEntity": "Kampuni isiyojulikana",
+    "wording": "Imekaguliwa kwa API za ERP zilizoandikwa.",
+    "empty": {
+      "title": "Bado hakuna ukaguzi",
+      "body": "Hifadhi kanuni, kisha kagua kilicho njiani kati ya kampuni."
+    },
+    "noEntities": {
+      "title": "Ongeza kampuni mbili kwanza",
+      "body": "Ukaguzi wa mizigo njiani unahitaji angalau kampuni mbili za kundi. Ziongeze kwenye mipangilio ya kundi."
+    },
+    "rules": {
+      "title": "Nani anatuma kwa nani",
+      "intro": "Mstari mmoja kwa kila upande. Kampuni inayopokea lazima itaje mzigo kwenye upokeaji wake; bila marejeo ya pamoja kila mzigo unabaki bila kuunganishwa.",
+      "none": "Bado hakuna kanuni.",
+      "from": "Imetumwa na",
+      "to": "Imepokelewa na",
+      "link": "Jinsi upokeaji unavyotaja mzigo",
+      "template": "Marejeo ya upokeaji",
+      "window": "Siku za njiani",
+      "remove": "Ondoa",
+      "add": "Ongeza upande",
+      "save": "Hifadhi kanuni",
+      "saving": "Inahifadhi…",
+      "saved": "Kanuni zimehifadhiwa.",
+      "invalid": "Kagua kila mstari: kampuni mbili tofauti, siku 1 hadi 365, na marejeo yenye '{shipment}'.",
+      "saylaLink": "Kuunganishwa na Sayla kunafanya kazi kwa oda ambazo Sayla iliunda tu. Hadi hapo mizigo hiyo inaonekana bila kuunganishwa."
+    },
+    "linkRule": {
+      "ref_template": "Marejeo yana namba ya mzigo",
+      "erpnext_reference": "Marejeo ya ERPNext kati ya kampuni",
+      "sayla_link": "Imeunganishwa na Sayla",
+      "unknown": "Nyingine"
+    },
+    "state": {
+      "open": "Haijapokelewa",
+      "partly_received": "Imepokelewa sehemu",
+      "received": "Imepokelewa",
+      "over_received": "Imepokelewa zaidi ya iliyotumwa",
+      "unlinked": "Haiwezi kuunganishwa",
+      "ambiguous": "Upokeaji zaidi ya mmoja",
+      "unknown": "Nyingine"
+    },
+    "status": {
+      "running": "Inasoma",
+      "succeeded": "Imekamilika",
+      "partial": "Imekamilika, data fulani haipo",
+      "failed": "Imeshindwa",
+      "unknown": "Haijulikani"
+    },
+    "age": {
+      "asOf": "data ya {when}",
+      "reading": "inasoma…",
+      "reason": {
+        "entity_paused": "Kampuni imesitishwa",
+        "connection_inactive": "Muunganisho umezimwa",
+        "not_supported": "Haipatikani",
+        "row_ceiling": "Mistari mingi mno, sehemu ya kwanza tu",
+        "page_limit": "Kikomo cha kusoma kimefikiwa, sehemu ya kwanza tu",
+        "read_failed": "Imeshindwa kusoma",
+        "unknown": "Haipo"
+      }
+    },
+    "error": {
+      "notFound": "Haikupatikana.",
+      "forbidden": "Huna ruhusa ya kuona hiki.",
+      "unknown": "Kuna hitilafu. Jaribu tena."
+    }
   }
 }

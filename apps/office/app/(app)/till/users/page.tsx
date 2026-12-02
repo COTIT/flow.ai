@@ -133,7 +133,7 @@ export default function TillUsersPage() {
                           description={t("till.deactivateText")}
                           confirm={t("till.deactivate")}
                           cancel={t("actions.cancel")}
-                          disabled={update.isPending}
+                          busy={update.isPending}
                           onConfirm={() =>
                             update.mutate(
                               {

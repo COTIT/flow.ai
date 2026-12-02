@@ -114,7 +114,7 @@ function Reports() {
                 confirm={t("delete")}
                 cancel={t("cancel")}
                 destructive
-                disabled={remove.isPending}
+                busy={remove.isPending}
                 onConfirm={() =>
                   void once(() =>
                     remove

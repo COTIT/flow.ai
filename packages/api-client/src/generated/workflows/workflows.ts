@@ -41,6 +41,8 @@ import type {
   EnvelopeExecutionResource,
   EnvelopeIcReconRun,
   EnvelopeIcReconRunCreated,
+  EnvelopeInTransitRun,
+  EnvelopeInTransitRunCreated,
   EnvelopeIncidentDetail,
   EnvelopeIncidentResource,
   EnvelopeMatchDetail,
@@ -56,12 +58,14 @@ import type {
   EnvelopeWorkflowRun,
   EnvelopeWorkflowTestRun,
   IcReconRunRequest,
+  InTransitRunRequest,
   IncidentResolveRequest,
   MessageBody,
   PaginatedCustomerViewRunSummary,
   PaginatedDispatchPlan,
   PaginatedExecutionResource,
   PaginatedIcReconRunSummary,
+  PaginatedInTransitRunSummary,
   PaginatedIncidentResource,
   PaginatedMatchSummary,
   PaginatedReplenishProposal,
@@ -85,6 +89,8 @@ import type {
   WorkflowsExecutionsListParams,
   WorkflowsIcReconRunsGetParams,
   WorkflowsIcReconRunsListParams,
+  WorkflowsInTransitRunsGetParams,
+  WorkflowsInTransitRunsListParams,
   WorkflowsIncidentsListParams,
   WorkflowsMatchesListParams,
   WorkflowsReplenishmentListParams,
@@ -2304,6 +2310,282 @@ export function useWorkflowsIcReconRunsGet<TData = Awaited<ReturnType<typeof wor
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getWorkflowsIcReconRunsGetQueryOptions(workspace,groupRun,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * @summary In-transit checks, newest first
+ */
+export const workflowsInTransitRunsList = (
+    workspace: string,
+    params?: WorkflowsInTransitRunsListParams,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<PaginatedInTransitRunSummary>(
+      {url: `/workspace/${workspace}/workflows/in-transit/runs`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+
+
+
+
+export const getWorkflowsInTransitRunsListQueryKey = (workspace: string,
+    params?: WorkflowsInTransitRunsListParams,) => {
+    return [
+    `/workspace/${workspace}/workflows/in-transit/runs`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getWorkflowsInTransitRunsListQueryOptions = <TData = Awaited<ReturnType<typeof workflowsInTransitRunsList>>, TError = ErrorType<MessageBody>>(workspace: string,
+    params?: WorkflowsInTransitRunsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsInTransitRunsList>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getWorkflowsInTransitRunsListQueryKey(workspace,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof workflowsInTransitRunsList>>> = ({ signal }) => workflowsInTransitRunsList(workspace,params, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspace !== null && workspace !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof workflowsInTransitRunsList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type WorkflowsInTransitRunsListQueryResult = NonNullable<Awaited<ReturnType<typeof workflowsInTransitRunsList>>>
+export type WorkflowsInTransitRunsListQueryError = ErrorType<MessageBody>
+
+
+export function useWorkflowsInTransitRunsList<TData = Awaited<ReturnType<typeof workflowsInTransitRunsList>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    params: undefined |  WorkflowsInTransitRunsListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsInTransitRunsList>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof workflowsInTransitRunsList>>,
+          TError,
+          Awaited<ReturnType<typeof workflowsInTransitRunsList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWorkflowsInTransitRunsList<TData = Awaited<ReturnType<typeof workflowsInTransitRunsList>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    params?: WorkflowsInTransitRunsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsInTransitRunsList>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof workflowsInTransitRunsList>>,
+          TError,
+          Awaited<ReturnType<typeof workflowsInTransitRunsList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWorkflowsInTransitRunsList<TData = Awaited<ReturnType<typeof workflowsInTransitRunsList>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    params?: WorkflowsInTransitRunsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsInTransitRunsList>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary In-transit checks, newest first
+ */
+
+export function useWorkflowsInTransitRunsList<TData = Awaited<ReturnType<typeof workflowsInTransitRunsList>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    params?: WorkflowsInTransitRunsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsInTransitRunsList>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getWorkflowsInTransitRunsListQueryOptions(workspace,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Reads each entity's shipments to and receipts from its group partners (reads only, one read per entity). The server links them by the rule, counts shipped, received and open quantities as of the cut-off date, and opens one review case per shipment that is late past the window or over-received, on the receiving entity. Nothing is booked in an ERP. A second request for the same question while one runs answers with that run.
+ * @summary What is on the way between our entities? Start an in-transit check
+ */
+export const workflowsInTransitRunsCreate = (
+    workspace: string,
+    inTransitRunRequest: BodyType<InTransitRunRequest>,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeInTransitRunCreated>(
+      {url: `/workspace/${workspace}/workflows/in-transit/runs`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: inTransitRunRequest, signal
+    },
+      options);
+    }
+
+
+
+
+export const getWorkflowsInTransitRunsCreateMutationKey = () => ['workflowsInTransitRunsCreate'] as const;
+
+export const getWorkflowsInTransitRunsCreateMutationOptions = <TError = ErrorType<MessageBody | UnprocessableBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof workflowsInTransitRunsCreate>>, TError,WorkflowsInTransitRunsCreateMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof workflowsInTransitRunsCreate>>, TError,WorkflowsInTransitRunsCreateMutationVariables, TContext> => {
+
+const mutationKey = getWorkflowsInTransitRunsCreateMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof workflowsInTransitRunsCreate>>, WorkflowsInTransitRunsCreateMutationVariables> = (props) => {
+          const {workspace,data} = props ?? {};
+
+          return  workflowsInTransitRunsCreate(workspace,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type WorkflowsInTransitRunsCreateMutationResult = NonNullable<Awaited<ReturnType<typeof workflowsInTransitRunsCreate>>>
+    export type WorkflowsInTransitRunsCreateMutationBody = BodyType<InTransitRunRequest>
+    export type WorkflowsInTransitRunsCreateMutationError = ErrorType<MessageBody | UnprocessableBody>
+    export type WorkflowsInTransitRunsCreateMutationVariables = {workspace: string;data: BodyType<InTransitRunRequest>}
+
+    /**
+ * @summary What is on the way between our entities? Start an in-transit check
+ */
+export const useWorkflowsInTransitRunsCreate = <TError = ErrorType<MessageBody | UnprocessableBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof workflowsInTransitRunsCreate>>, TError,WorkflowsInTransitRunsCreateMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof workflowsInTransitRunsCreate>>,
+        TError,
+        WorkflowsInTransitRunsCreateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getWorkflowsInTransitRunsCreateMutationOptions(options), queryClient);
+    }
+    /**
+ * @summary One in-transit check: each entity's data age, shipped, received and open per line
+ */
+export const workflowsInTransitRunsGet = (
+    workspace: string,
+    groupRun: string,
+    params?: WorkflowsInTransitRunsGetParams,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeInTransitRun>(
+      {url: `/workspace/${workspace}/workflows/in-transit/runs/${groupRun}`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+
+
+
+
+export const getWorkflowsInTransitRunsGetQueryKey = (workspace: string,
+    groupRun: string,
+    params?: WorkflowsInTransitRunsGetParams,) => {
+    return [
+    `/workspace/${workspace}/workflows/in-transit/runs/${groupRun}`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getWorkflowsInTransitRunsGetQueryOptions = <TData = Awaited<ReturnType<typeof workflowsInTransitRunsGet>>, TError = ErrorType<MessageBody | UnprocessableBody>>(workspace: string,
+    groupRun: string,
+    params?: WorkflowsInTransitRunsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsInTransitRunsGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getWorkflowsInTransitRunsGetQueryKey(workspace,groupRun,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof workflowsInTransitRunsGet>>> = ({ signal }) => workflowsInTransitRunsGet(workspace,groupRun,params, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspace !== null && workspace !== undefined && groupRun !== null && groupRun !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof workflowsInTransitRunsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type WorkflowsInTransitRunsGetQueryResult = NonNullable<Awaited<ReturnType<typeof workflowsInTransitRunsGet>>>
+export type WorkflowsInTransitRunsGetQueryError = ErrorType<MessageBody | UnprocessableBody>
+
+
+export function useWorkflowsInTransitRunsGet<TData = Awaited<ReturnType<typeof workflowsInTransitRunsGet>>, TError = ErrorType<MessageBody | UnprocessableBody>>(
+ workspace: string,
+    groupRun: string,
+    params: undefined |  WorkflowsInTransitRunsGetParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsInTransitRunsGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof workflowsInTransitRunsGet>>,
+          TError,
+          Awaited<ReturnType<typeof workflowsInTransitRunsGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWorkflowsInTransitRunsGet<TData = Awaited<ReturnType<typeof workflowsInTransitRunsGet>>, TError = ErrorType<MessageBody | UnprocessableBody>>(
+ workspace: string,
+    groupRun: string,
+    params?: WorkflowsInTransitRunsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsInTransitRunsGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof workflowsInTransitRunsGet>>,
+          TError,
+          Awaited<ReturnType<typeof workflowsInTransitRunsGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWorkflowsInTransitRunsGet<TData = Awaited<ReturnType<typeof workflowsInTransitRunsGet>>, TError = ErrorType<MessageBody | UnprocessableBody>>(
+ workspace: string,
+    groupRun: string,
+    params?: WorkflowsInTransitRunsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsInTransitRunsGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary One in-transit check: each entity's data age, shipped, received and open per line
+ */
+
+export function useWorkflowsInTransitRunsGet<TData = Awaited<ReturnType<typeof workflowsInTransitRunsGet>>, TError = ErrorType<MessageBody | UnprocessableBody>>(
+ workspace: string,
+    groupRun: string,
+    params?: WorkflowsInTransitRunsGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsInTransitRunsGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getWorkflowsInTransitRunsGetQueryOptions(workspace,groupRun,params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

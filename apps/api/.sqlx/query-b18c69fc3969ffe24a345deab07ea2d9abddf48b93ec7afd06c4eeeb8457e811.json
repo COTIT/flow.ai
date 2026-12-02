@@ -1,0 +1,139 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT ru.entity_id, ru.counterparty_entity_id,\n                  coalesce(h.raw->>'name', h.ext_id) AS \"shipment_label!\",\n                  coalesce(m.raw->>'item', m.item_ref, m.ext_id) AS \"item_label!\",\n                  l.item_party_id, l.shipped_on,\n                  trim_scale(l.shipped_qty)::text AS \"shipped_qty!\",\n                  trim_scale(l.received_qty)::text AS \"received_qty!\",\n                  trim_scale(l.open_qty)::text AS \"open_qty!\",\n                  l.days_in_transit,\n                  (l.state IN ('open', 'partly_received') AND l.days_in_transit > ru.window_days) AS \"late!\",\n                  l.state,\n                  (SELECT rc.id FROM review_cases rc\n                   WHERE rc.workspace_id = l.workspace_id AND rc.workflow_key = 'wf10_in_transit'\n                     AND rc.subject_ref = 'transit:' || ru.entity_id || ':' || h.ext_id\n                   ORDER BY rc.created_at DESC LIMIT 1) AS case_id\n           FROM in_transit_lines l\n           JOIN in_transit_rules ru ON ru.workspace_id = l.workspace_id AND ru.id = l.rule_id\n           JOIN ext_records m ON m.workspace_id = l.workspace_id AND m.id = l.ship_record_id\n           JOIN ext_records h ON h.workspace_id = m.workspace_id AND h.read_run_id = m.read_run_id\n                AND h.kind = 'delivery' AND h.ext_id = m.parent_ext_id\n           WHERE l.workspace_id = $1 AND l.group_run_id = $2 AND ($3::text IS NULL OR l.state = $3)\n           ORDER BY 11 DESC, l.days_in_transit DESC, 3, l.id\n           LIMIT 500",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "entity_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "in_transit_rules",
+            "name": "entity_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "counterparty_entity_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "in_transit_rules",
+            "name": "counterparty_entity_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "shipment_label!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "item_label!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "item_party_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "in_transit_lines",
+            "name": "item_party_id"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "shipped_on",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "in_transit_lines",
+            "name": "shipped_on"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "shipped_qty!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "received_qty!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 8,
+        "name": "open_qty!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 9,
+        "name": "days_in_transit",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "in_transit_lines",
+            "name": "days_in_transit"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "late!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 11,
+        "name": "state",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "in_transit_lines",
+            "name": "state"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "case_id",
+        "type_info": "Uuid",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null,
+      null,
+      true,
+      false,
+      null,
+      null,
+      null,
+      false,
+      null,
+      false,
+      null
+    ]
+  },
+  "hash": "b18c69fc3969ffe24a345deab07ea2d9abddf48b93ec7afd06c4eeeb8457e811"
+}

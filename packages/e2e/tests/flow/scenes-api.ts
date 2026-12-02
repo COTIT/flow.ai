@@ -1,7 +1,7 @@
 // F2: Flow home + scenes over a stand-in API. SIMULATED data (the honey story of the approved
 // design); the real-stack specs in tests-stack/flow-{scenes,noticed}.spec.ts prove the real API.
 import type { MockReply } from "../../src/api-mock"
-import type { FakeApi } from "../office/fake-api"
+import { paged, type FakeApi } from "../office/fake-api"
 import scenesEn from "../../../../apps/flow/messages/en/scenes.json" with { type: "json" }
 
 export const sc = scenesEn.scenes
@@ -165,6 +165,81 @@ export function sceneWorld(
     refunded_total: 0,
     orders: 24,
   })
+  // A product bulk run as product_bulk_runs/service.rs `get` + `with_permissions` returns it.
+  type RunInput = {
+    name?: string
+    instruction?: string
+    mode?: string
+    match_key?: string
+  }
+  const runs: (Required<RunInput> & {
+    id: string
+    revision: number
+    state: string
+    issues: unknown[]
+    created_at: string
+  })[] = []
+  const newRun = (input: RunInput, state = "staged") => {
+    const run = {
+      id: `01950000-0000-7000-8000-0000000b${String(runs.length + 1).padStart(4, "0")}`,
+      name: input.name || "Product changes",
+      instruction: input.instruction ?? "",
+      mode: input.mode ?? "create",
+      match_key: input.match_key ?? "product_nr_formatted",
+      revision: 1,
+      state,
+      issues: [],
+      created_at: "2026-11-11T06:00:00Z",
+    }
+    runs.unshift(run) // newest first, like the list
+    return run
+  }
+  const view = (run: (typeof runs)[number]) => {
+    const edit = ![
+      "queued",
+      "running",
+      "completed",
+      "cancelled",
+      "expired",
+      "extracting",
+    ].includes(run.state)
+    const zero = { applied: 0, total: 0, validated: 0 }
+    return {
+      ...run,
+      mapping: {},
+      sources: [],
+      reviews: [],
+      counts: {
+        ...zero,
+        ready: 0,
+        errors: 0,
+        excluded: 0,
+        stale: 0,
+        deletes: 0,
+      },
+      progress: { ...zero, phase: run.state, done: 0, failed: 0, skipped: 0 },
+      spend: { reserved_usd: "0", actual_usd: "0" },
+      permissions: {
+        edit,
+        resume: edit && ["paused", "needs_input", "failed"].includes(run.state),
+        cancel: !["completed", "cancelled", "expired"].includes(run.state),
+        approve:
+          !ops &&
+          !["completed", "cancelled", "expired", "failed"].includes(run.state),
+      },
+    }
+  }
+  const NOT_FOUND = { status: 404, body: { message: "Not found." } }
+  const runOf = (id: string) => runs.find((r) => r.id === id)
+  const runReply = (
+    id: string,
+    change: (run: (typeof runs)[number]) => void
+  ) => {
+    const run = runOf(id)
+    if (!run) return NOT_FOUND
+    change(run)
+    return { data: view(run) }
+  }
   api
     .on("GET", `${base}/flow/scenes`, () => ({ data: list() }))
     .on("PUT", `${base}/flow/scenes/:scene`, ({ params, body }) => {
@@ -374,8 +449,53 @@ export function sceneWorld(
             meta: { current_page: 1, last_page: 1, per_page: 10, total: 2 },
           }
     )
+    // Product imports (apps/api product_bulk_runs + product_fields): no custom fields or products,
+    // and drafts a walk saves. No worker: a run stays in the state the last call left it.
+    .on("GET", `${base}/product-fields`, () => ({ data: [] }))
+    .on("GET", `${base}/products`, () => paged([], 1, 30))
     .on("GET", `${base}/product-bulk-runs`, () => ({
-      data: { runs: [], next: null },
+      data: { runs, next: null }, // the list leaves out mapping, like the API
+    }))
+    .on("POST", `${base}/product-bulk-runs`, ({ body }) => ({
+      status: 201,
+      body: { data: view(newRun(body as RunInput)) },
+    }))
+    .on("GET", `${base}/product-bulk-runs/:id`, ({ params }) =>
+      runReply(params[0]!, () => {})
+    )
+    .on("GET", `${base}/product-bulk-runs/:id/rows`, ({ params }) =>
+      runOf(params[0]!)
+        ? { data: { rows: [], next: null, total: 0 } }
+        : NOT_FOUND
+    )
+    .on("GET", `${base}/product-bulk-runs/:id/report`, ({ params }) =>
+      runOf(params[0]!)
+        ? "ordinal,operation,source_id,sheet,page,line,target,status,issues,receipt\r\n"
+        : NOT_FOUND
+    )
+    .on("POST", `${base}/product-bulk-runs/:id/stage`, ({ params }) =>
+      runReply(params[0]!, (r) => {
+        r.revision += 1
+        r.state = "preparing"
+      })
+    )
+    .on("POST", `${base}/product-bulk-runs/:id/cancel`, ({ params }) =>
+      runReply(params[0]!, (r) => {
+        r.state = "cancelled"
+      })
+    )
+    .on("POST", `${base}/product-bulk-runs/:id/remainder`, ({ params }) => {
+      const old = runOf(params[0]!)
+      return old
+        ? {
+            data: view(
+              newRun({ ...old, name: `${old.name} (remainder)` }, "preparing")
+            ),
+          }
+        : NOT_FOUND
+    })
+    .on("GET", `${base}/product-bulk-runs/mappings`, () => ({
+      data: { mappings: [] },
     }))
     .on("GET", `${base}/product-bulk-runs/template`, () => ({
       data: { fields: [], custom_fields: [] },

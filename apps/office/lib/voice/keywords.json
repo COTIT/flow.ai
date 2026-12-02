@@ -2214,4 +2214,15 @@
     "nl": ["krediet", "kredietcontrole", "resultaat", "limiet"],
     "sw": ["mkopo", "matokeo", "onyesha", "ukaguzi", "kikomo"]
   }
+,
+  "workflows_in_transit_runs_create": {
+    "en": ["transit", "way", "shipped", "received", "manufacturing", "late", "arrived"],
+    "nl": ["onderweg", "verzonden", "ontvangen", "productie", "laat", "aangekomen"],
+    "sw": ["njiani", "imesafirishwa", "imepokelewa", "kiwanda", "kuchelewa", "imefika"]
+  },
+  "workflows_in_transit_runs_get": {
+    "en": ["transit", "shipments", "result", "check"],
+    "nl": ["onderweg", "zendingen", "resultaat", "controle"],
+    "sw": ["njiani", "mizigo", "matokeo", "ukaguzi"]
+  }
 }

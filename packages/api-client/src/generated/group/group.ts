@@ -38,8 +38,10 @@ import type {
   EnvelopeVecCreditLimit,
   EnvelopeVecEntity,
   EnvelopeVecGroupAccount,
+  EnvelopeVecInTransitRule,
   GroupAccountsInput,
   GroupPartiesSearchParams,
+  InTransitRulesInput,
   LinkInput,
   MessageBody,
   PaginatedParty,
@@ -727,6 +729,167 @@ export const useGroupCounterpartiesUpdate = <TError = ErrorType<MessageBody | Un
         TContext
       > => {
       return useMutation(getGroupCounterpartiesUpdateMutationOptions(options), queryClient);
+    }
+    /**
+ * @summary Which entity ships to which, and how the receipt names the shipment
+ */
+export const groupInTransitRulesGet = (
+    workspace: string,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeVecInTransitRule>(
+      {url: `/workspace/${workspace}/group/in-transit-rules`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getGroupInTransitRulesGetQueryKey = (workspace: string,) => {
+    return [
+    `/workspace/${workspace}/group/in-transit-rules`
+    ] as const;
+    }
+
+
+export const getGroupInTransitRulesGetQueryOptions = <TData = Awaited<ReturnType<typeof groupInTransitRulesGet>>, TError = ErrorType<MessageBody>>(workspace: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof groupInTransitRulesGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGroupInTransitRulesGetQueryKey(workspace);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof groupInTransitRulesGet>>> = ({ signal }) => groupInTransitRulesGet(workspace, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspace !== null && workspace !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof groupInTransitRulesGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GroupInTransitRulesGetQueryResult = NonNullable<Awaited<ReturnType<typeof groupInTransitRulesGet>>>
+export type GroupInTransitRulesGetQueryError = ErrorType<MessageBody>
+
+
+export function useGroupInTransitRulesGet<TData = Awaited<ReturnType<typeof groupInTransitRulesGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof groupInTransitRulesGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof groupInTransitRulesGet>>,
+          TError,
+          Awaited<ReturnType<typeof groupInTransitRulesGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGroupInTransitRulesGet<TData = Awaited<ReturnType<typeof groupInTransitRulesGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof groupInTransitRulesGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof groupInTransitRulesGet>>,
+          TError,
+          Awaited<ReturnType<typeof groupInTransitRulesGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGroupInTransitRulesGet<TData = Awaited<ReturnType<typeof groupInTransitRulesGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof groupInTransitRulesGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Which entity ships to which, and how the receipt names the shipment
+ */
+
+export function useGroupInTransitRulesGet<TData = Awaited<ReturnType<typeof groupInTransitRulesGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof groupInTransitRulesGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGroupInTransitRulesGetQueryOptions(workspace,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Full replace by direction (shipping entity, receiving entity); directions left out are removed with their past lines. Both entities must name each other as counterparties first. Kept in Sayla only; nothing is written to an ERP.
+ * @summary Replace the in-transit rules
+ */
+export const groupInTransitRulesUpdate = (
+    workspace: string,
+    inTransitRulesInput: BodyType<InTransitRulesInput>,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<MessageBody>(
+      {url: `/workspace/${workspace}/group/in-transit-rules`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: inTransitRulesInput, signal
+    },
+      options);
+    }
+
+
+
+
+export const getGroupInTransitRulesUpdateMutationKey = () => ['groupInTransitRulesUpdate'] as const;
+
+export const getGroupInTransitRulesUpdateMutationOptions = <TError = ErrorType<MessageBody | UnprocessableBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof groupInTransitRulesUpdate>>, TError,GroupInTransitRulesUpdateMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof groupInTransitRulesUpdate>>, TError,GroupInTransitRulesUpdateMutationVariables, TContext> => {
+
+const mutationKey = getGroupInTransitRulesUpdateMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof groupInTransitRulesUpdate>>, GroupInTransitRulesUpdateMutationVariables> = (props) => {
+          const {workspace,data} = props ?? {};
+
+          return  groupInTransitRulesUpdate(workspace,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GroupInTransitRulesUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof groupInTransitRulesUpdate>>>
+    export type GroupInTransitRulesUpdateMutationBody = BodyType<InTransitRulesInput>
+    export type GroupInTransitRulesUpdateMutationError = ErrorType<MessageBody | UnprocessableBody>
+    export type GroupInTransitRulesUpdateMutationVariables = {workspace: string;data: BodyType<InTransitRulesInput>}
+
+    /**
+ * @summary Replace the in-transit rules
+ */
+export const useGroupInTransitRulesUpdate = <TError = ErrorType<MessageBody | UnprocessableBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof groupInTransitRulesUpdate>>, TError,GroupInTransitRulesUpdateMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof groupInTransitRulesUpdate>>,
+        TError,
+        GroupInTransitRulesUpdateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getGroupInTransitRulesUpdateMutationOptions(options), queryClient);
     }
     /**
  * Each party lists its ERP records per entity: suggested (from equal tax id or e-mail domain and name), confirmed by a person, or rejected.
