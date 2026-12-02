@@ -162,7 +162,7 @@ export default function SupplyLinksPage() {
                           })}
                           confirm={t("supply.accept")}
                           cancel={t("actions.cancel")}
-                          disabled={accept.isPending}
+                          busy={accept.isPending}
                           onConfirm={() =>
                             accept.mutate({
                               workspace: workspaceId,
@@ -180,7 +180,7 @@ export default function SupplyLinksPage() {
                           description={t("supply.revokeText")}
                           confirm={t("supply.revoke")}
                           cancel={t("actions.cancel")}
-                          disabled={revoke.isPending}
+                          busy={revoke.isPending}
                           onConfirm={() =>
                             revoke.mutate({
                               workspace: workspaceId,

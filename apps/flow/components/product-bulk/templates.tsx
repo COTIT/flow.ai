@@ -30,7 +30,8 @@ export function TemplateDownloads({
   const t = useTranslations("productBulk")
   const owner = useBulkOwner()
   const [error, setError] = useState<unknown>(null)
-  const [busy, setBusy] = useState(false)
+  // The format being prepared; the buttons stay focusable meanwhile (a disabled one drops focus).
+  const [busy, setBusy] = useState<"csv" | "xlsx" | null>(null)
   const template = useQuery({
     queryKey: [...owner.key, "template"],
     queryFn: ({ signal }) =>
@@ -45,8 +46,8 @@ export function TemplateDownloads({
     retry: false,
   })
   const save = async (format: "csv" | "xlsx") => {
-    if (!template.data) return
-    setBusy(true)
+    if (!template.data || busy) return
+    setBusy(format)
     setError(null)
     try {
       const { templateCsv, templateXlsx } =
@@ -67,7 +68,7 @@ export function TemplateDownloads({
     } catch (error) {
       setError(error)
     } finally {
-      setBusy(false)
+      setBusy(null)
     }
   }
   return (
@@ -82,10 +83,14 @@ export function TemplateDownloads({
             key={format}
             className="min-h-11"
             variant="outline"
-            disabled={!template.data || busy}
+            disabled={!template.data || Boolean(busy)}
+            focusableWhenDisabled
+            aria-busy={busy === format}
             onClick={() => void save(format)}
           >
-            {t("downloadTemplate", { format: format.toUpperCase() })}
+            {busy === format
+              ? t("downloading")
+              : t("downloadTemplate", { format: format.toUpperCase() })}
           </Button>
         ))}
       </div>

@@ -167,7 +167,8 @@ export default function CategoriesPage() {
                         }
                         confirm={t("categories.remove")}
                         cancel={t("actions.cancel")}
-                        disabled={!canDelete || remove.isPending}
+                        disabled={!canDelete}
+                        busy={remove.isPending}
                         onConfirm={() =>
                           remove.mutate(
                             { workspace: workspaceId, category: c.id },
