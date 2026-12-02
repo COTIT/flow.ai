@@ -370,7 +370,7 @@ function Detail({ id, owner }: { id: string; owner: Owner }) {
                 confirm={t("cancelRun")}
                 cancel={t("keepRun")}
                 onConfirm={() => action.mutate({ suffix: "/cancel" })}
-                disabled={busy}
+                busy={busy}
               />
             ) : null}
             {TERMINAL_STATES.has(run.state) || run.state === "needs_input" ? (
@@ -445,10 +445,10 @@ function Approval({
             cancel={t("backToReview")}
             destructive={scope === "delete"}
             disabled={
-              busy ||
               !run.permissions.approve ||
               new Date(review.expires_at).getTime() <= now
             }
+            busy={busy}
             onConfirm={() => approve(review)}
           />
         </>

@@ -189,7 +189,7 @@ export function ProductSizes({
                           description={t("products.removeSizeDescription")}
                           confirm={t("products.removeSize")}
                           cancel={t("actions.cancel")}
-                          disabled={remove.isPending}
+                          busy={remove.isPending}
                           onConfirm={() =>
                             remove.mutate({
                               workspace: workspaceId,
