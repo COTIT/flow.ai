@@ -356,7 +356,7 @@ function FieldEditor({
               confirm={t("fields.archive")}
               cancel={t("backToReview")}
               onConfirm={() => archive.mutate()}
-              disabled={busy}
+              busy={busy}
             />
           ) : null}
         </div>

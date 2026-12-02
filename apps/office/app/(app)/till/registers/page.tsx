@@ -175,7 +175,7 @@ export default function RegistersPage() {
                         description={t("till.revokeText")}
                         confirm={t("till.revoke")}
                         cancel={t("actions.cancel")}
-                        disabled={revoke.isPending}
+                        busy={revoke.isPending}
                         onConfirm={() =>
                           revoke.mutate(
                             { workspace: workspaceId, register: r.id },

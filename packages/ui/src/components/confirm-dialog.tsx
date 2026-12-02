@@ -27,6 +27,7 @@ function ConfirmDialog({
   cancel,
   onConfirm,
   disabled,
+  busy,
   destructive = true,
   open,
   onOpenChange,
@@ -38,6 +39,8 @@ function ConfirmDialog({
   cancel: string
   onConfirm: () => void
   disabled?: boolean
+  /** Its action is running: the trigger says so (aria-busy) and ignores presses. */
+  busy?: boolean
   destructive?: boolean
   /** Controlled use (no trigger): the caller opens it. */
   open?: boolean
@@ -50,8 +53,15 @@ function ConfirmDialog({
     <AlertDialog open={isOpen} onOpenChange={setOpen}>
       {trigger && (
         <AlertDialogTrigger
-          disabled={disabled}
-          render={<Button variant={destructive ? "destructive" : "default"} />}
+          render={
+            <Button
+              variant={destructive ? "destructive" : "default"}
+              // aria-disabled, not native: focus coming back from the dialog must not drop to <body>.
+              focusableWhenDisabled
+              disabled={disabled || busy}
+              aria-busy={busy || undefined}
+            />
+          }
         >
           {trigger}
         </AlertDialogTrigger>

@@ -179,7 +179,7 @@ function WarehouseList({ workspaceId }: { workspaceId: string }) {
                           description={t("warehouses.removeText")}
                           confirm={t("warehouses.remove")}
                           cancel={t("actions.cancel")}
-                          disabled={remove.isPending}
+                          busy={remove.isPending}
                           onConfirm={() =>
                             remove.mutate({
                               workspace: workspaceId,
