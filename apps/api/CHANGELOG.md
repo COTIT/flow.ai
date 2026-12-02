@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Down migrations of WF-08 (`20261201230000`), WF-09, WF-11, WF-14 and WF-17 cut only their own OR term out of each shared list instead of restoring the definition kept in the constraint comment (gone once a sibling's down re-created the constraint: "syntax error at end of input"). WF-08's down puts back the Office WF-06 single-system list. Up files unchanged (sqlx checksums only the `.up.sql`). Test `wave2_downs_revert_in_any_order`.
+
 - Wave 2 V2a, WF-10 intercompany in-transit tracker (migration `20261204010000_wf10_in_transit`, contracts §16, `docs/api/in-transit.md`):
   - `GET/POST /group/in-transit-rules`: one rule per direction (`ref_template`, `erpnext_reference`, `sayla_link`; window default 7 days, D-W07); full replace; 422 unless both entities name each other as counterparties;
   - `POST/GET /workflows/in-transit/runs` (`entity_id`?, `as_of` cut-off) + job `wf10_run` (daily 05:00 UTC fan-out, `group:<workspace>`): one read run per entity of done shipments to and receipts from its intercompany partners (Odoo pickings and moves, ERPNext delivery notes and purchase receipts, NetSuite SuiteQL with UNVERIFIED columns; Zoho and Office `not_supported`);
