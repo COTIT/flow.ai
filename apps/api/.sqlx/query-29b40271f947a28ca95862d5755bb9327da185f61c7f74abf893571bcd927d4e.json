@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO group_credit_limits (workspace_id, party_id, currency_ref, limit_minor,\n             currency_decimals, updated_by)\n         SELECT $1, $2, c, l, d, $6 FROM unnest($3::text[], $4::bigint[], $5::smallint[]) AS t (c, l, d)\n         ON CONFLICT (workspace_id, party_id, currency_ref) DO UPDATE\n         SET limit_minor = EXCLUDED.limit_minor, currency_decimals = EXCLUDED.currency_decimals,\n             updated_by = EXCLUDED.updated_by, updated_at = now()",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "TextArray",
+        "Int8Array",
+        "Int2Array",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "29b40271f947a28ca95862d5755bb9327da185f61c7f74abf893571bcd927d4e"
+}

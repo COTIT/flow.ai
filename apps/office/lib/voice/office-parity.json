@@ -1686,5 +1686,71 @@
   },
   "workflows_customer_view_runs_list": {
     "officeOnlyBecause": "Customer view history is listed on the Office screen; the assistant starts one view and reads one run at a time."
+  },
+  "workflows_vendor_dedupe_runs_create": {
+    "ask": {
+      "en": ["any duplicate supplier bills this week"],
+      "nl": ["zijn er deze week dubbele leveranciersfacturen"],
+      "sw": ["kuna ankara za msambazaji zilizorudiwa wiki hii"]
+    }
+  },
+  "workflows_vendor_dedupe_runs_get": {
+    "ask": {
+      "en": ["show the duplicate bill check result"],
+      "nl": ["toon het resultaat van de controle op dubbele facturen"],
+      "sw": ["onyesha matokeo ya ukaguzi wa ankara zilizorudiwa"]
+    }
+  },
+  "workflows_vendor_dedupe_runs_list": {
+    "officeOnlyBecause": "Group vendor check history is listed on the Office screen; the assistant starts one check and reads one run at a time."
+  },
+  "workflows_close_packs_create": {
+    "ask": {
+      "en": ["is the October group pack ready"],
+      "nl": ["is het groepspakket van oktober klaar"],
+      "sw": ["je kifurushi cha kundi cha Oktoba kiko tayari"]
+    }
+  },
+  "workflows_close_packs_get": {
+    "ask": {
+      "en": ["show the group close pack"],
+      "nl": ["toon het groepspakket"],
+      "sw": ["onyesha kifurushi cha kufunga kundi"]
+    }
+  },
+  "workflows_close_packs_csv": {
+    "officeOnlyBecause": "The pack's CSV is a file download on the Office group close screen; the assistant reads the pack itself."
+  },
+  "group_accounts_get": {
+    "officeOnlyBecause": "The group chart is read on the Office group close screen next to the form that edits it."
+  },
+  "group_accounts_update": {
+    "officeOnlyBecause": "The group chart is set up by group finance on the Office group close screen."
+  },
+  "group_account_map_get": {
+    "officeOnlyBecause": "Account mappings are read on the Office group close screen next to each unmapped account."
+  },
+  "group_account_map_update": {
+    "officeOnlyBecause": "Account mappings are chosen by a person on the Office group close screen; Sayla never guesses a mapping."
+  },
+  "group_credit_limits_get": {
+    "officeOnlyBecause": "Group credit limits are read on the Office credit screen next to the form that edits them."
+  },
+  "group_credit_limits_update": {
+    "officeOnlyBecause": "Group credit limits are saved on the Office credit screen by a person with integration rights; the assistant never changes a limit."
+  },
+  "workflows_credit_exposure_runs_create": {
+    "ask": {
+      "en": ["can Duka Bora take another 50,000"],
+      "nl": ["is het openstaande krediet van Duka Bora boven de limiet"],
+      "sw": ["deni la mkopo la Duka Bora liko juu ya kikomo"]
+    }
+  },
+  "workflows_credit_exposure_runs_get": {
+    "ask": {
+      "en": ["show the credit exposure check result"],
+      "nl": ["toon het resultaat van de kredietcontrole"],
+      "sw": ["onyesha matokeo ya ukaguzi wa mkopo"]
+    }
   }
 }

@@ -112,7 +112,9 @@ async fn resource(
     } else {
         (None, None)
     };
+    let credit = crate::workflows::wf17_credit_exposure::credit_line(&mut *conn, ws, p.id).await?;
     Ok(DispatchPlan {
+        credit,
         id: p.id,
         pair_id: p.pair_id,
         order_ref: p.order_ref,

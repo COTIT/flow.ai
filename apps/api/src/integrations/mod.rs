@@ -11,11 +11,13 @@ pub mod connections;
 pub mod cursors;
 pub mod entities;
 pub mod fetch;
+pub mod group_accounts;
 pub mod group_runs;
 pub mod links;
 #[cfg(test)]
 mod live;
 pub mod mappings;
+pub mod masking;
 pub mod pairs;
 pub mod parties;
 pub mod probe;
@@ -62,4 +64,5 @@ pub fn routes() -> utoipa_axum::router::OpenApiRouter<crate::AppState> {
         .merge(mappings::routes::private())
         .merge(entities::routes::private())
         .merge(parties::routes::private())
+        .merge(group_accounts::routes::private())
 }

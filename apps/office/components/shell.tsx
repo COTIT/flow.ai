@@ -28,6 +28,7 @@ import {
   ShoppingBag,
   Truck,
   ArrowLeftRight,
+  BookCheck,
   UserPlus,
   Users,
   Zap,
@@ -200,10 +201,28 @@ const items: Item[] = [
     icon: Users,
   },
   {
+    href: "/integrations/vendors",
+    match: "/integrations/vendors",
+    label: "nav.groupVendors",
+    icon: Users,
+  },
+  {
+    href: "/integrations/credit",
+    match: "/integrations/credit",
+    label: "nav.groupCredit",
+    icon: CreditCard,
+  },
+  {
     href: "/integrations/intercompany",
     match: "/integrations/intercompany",
     label: "nav.intercompany",
     icon: ArrowLeftRight,
+  },
+  {
+    href: "/finance/group-close",
+    match: "/finance/group-close",
+    label: "nav.groupClose",
+    icon: BookCheck,
   },
   {
     href: "/integrations/workflows",

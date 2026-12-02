@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO group_accounts (workspace_id, code, name, class, active)\n         SELECT $1, * FROM unnest($2::text[], $3::text[], $4::text[], $5::bool[])\n         ON CONFLICT (workspace_id, code) DO UPDATE\n             SET name = EXCLUDED.name, class = EXCLUDED.class, active = EXCLUDED.active,\n                 updated_at = now()\n           WHERE (group_accounts.name, group_accounts.class, group_accounts.active)\n                 IS DISTINCT FROM (EXCLUDED.name, EXCLUDED.class, EXCLUDED.active)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "BoolArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "051302c9d422383c225a93e0d0f5fcce98e416eff06b30d32f9bbb1ee6904044"
+}

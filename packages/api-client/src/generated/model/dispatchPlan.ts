@@ -5,6 +5,7 @@
  * One backend for the Verzo shop, office, field and till apps. Every private route needs `Authorization: Bearer <token>`.
  * OpenAPI spec version: 0.1.0
  */
+import type { CreditLine } from './creditLine';
 import type { DispatchExecution } from './dispatchExecution';
 import type { DispatchPlanLine } from './dispatchPlanLine';
 import type { DispatchPlanResult } from './dispatchPlanResult';
@@ -24,6 +25,7 @@ export interface DispatchPlan {
   as_of: string | null;
   blocked_reasons: string[];
   created_at: string;
+  credit: CreditLine | null;
   execution: DispatchExecution | null;
   id: string;
   /**

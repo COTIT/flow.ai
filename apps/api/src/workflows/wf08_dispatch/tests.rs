@@ -640,3 +640,76 @@ async fn wf08_reconcile_miss_checks_again(pool: PgPool) {
     assert_eq!(t.exec_row(exec).await.0, "awaiting_reconciliation");
     assert_eq!(t.writes().len(), 2, "never re-sends");
 }
+
+/// WF-17 (contracts §16.11 DispatchPlan `credit`): the order's customer is a confirmed group
+/// customer with a limit, so the check starts an exposure run; the line shows over the limit and
+/// never blocks or changes the plan.
+#[sqlx::test]
+async fn wf17_over_limit_flags_dispatch_check(pool: PgPool) {
+    use crate::workflows::{
+        wf11_customer_view::{repo::pending, sources::Source},
+        wf17_credit_exposure::{credit_line, finish, read_source},
+    };
+    let t = t(pool, Db::deck()).await;
+    let conn = t.pair.source_connection_id;
+    // no group customer yet: no credit line
+    let plain = t.check("S00042").await.unwrap();
+    let mut c = t.pool.acquire().await.unwrap();
+    assert!(credit_line(&mut c, t.ws, plain).await.unwrap().is_none());
+    let (entity, party): (Uuid, Uuid) = sqlx::query_as(
+        "WITH e AS (INSERT INTO group_entities (workspace_id, connection_id, scope_ref, legal_name,
+                        functional_currency_ref, created_by)
+                    VALUES ($1, $2, '1', 'Retail', 'KES', $3) RETURNING id),
+              p AS (INSERT INTO group_parties (workspace_id, kind, label)
+                    VALUES ($1, 'customer', 'Duka Bora') RETURNING id),
+              l AS (INSERT INTO group_party_links (workspace_id, party_id, kind, entity_id, ext_id,
+                        match_basis, status, decided_by, decided_at)
+                    SELECT $1, p.id, 'customer', e.id, '7', 'manual', 'confirmed', $3, now() FROM e, p)
+         SELECT e.id, p.id FROM e, p",
+    )
+    .bind(t.ws)
+    .bind(conn)
+    .bind(t.user)
+    .fetch_one(&t.pool)
+    .await
+    .unwrap();
+    let line = credit_line(&mut c, t.ws, plain).await.unwrap().unwrap();
+    assert_eq!((line.state.as_str(), line.group_run_id), ("no_limit", None));
+    sqlx::query(
+        "INSERT INTO group_credit_limits (workspace_id, party_id, currency_ref, limit_minor, currency_decimals)
+         VALUES ($1, $2, 'KES', 100000, 2)",
+    )
+    .bind(t.ws)
+    .bind(party)
+    .execute(&t.pool)
+    .await
+    .unwrap();
+    let id = t.check("S00042").await.unwrap();
+    let (p, _) = t.plan(id).await;
+    assert_eq!(p.status, "proposed");
+    assert_eq!(
+        p.options,
+        ["split", "wait"],
+        "credit never changes the options"
+    );
+    assert!(p.blocked_reasons.is_empty());
+    let line = credit_line(&mut c, t.ws, id).await.unwrap().unwrap();
+    assert_eq!(line.state, "unknown", "still reading");
+    let run = line.group_run_id.unwrap();
+    let queued: i64 = sqlx::query_scalar("SELECT count(*) FROM jobs WHERE kind = 'wf17_run'")
+        .fetch_one(&t.pool)
+        .await
+        .unwrap();
+    assert_eq!(queued, 1);
+    for s in pending(&t.pool, t.ws, run, party).await.unwrap() {
+        assert_eq!(s.entity_id, entity);
+        read_source(&t.pool, t.ws, run, &s, Ok(&Source::Fake("odoo".into())))
+            .await
+            .unwrap();
+    }
+    finish(&t.pool, t.ws, run, party).await.unwrap();
+    let line = credit_line(&mut c, t.ws, id).await.unwrap().unwrap();
+    // 1000.00 + 1160.50 KES open > 1000.00 KES limit
+    assert_eq!(line.state, "over");
+    assert_eq!(line.per_currency[0].exposure, "2160.50");
+}

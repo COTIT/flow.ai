@@ -10,6 +10,7 @@ import {
   urls,
   type Api,
 } from "../src/stack"
+import { freshWorkspace } from "../src/accounting"
 import { expectNoRawValues } from "../src/test"
 
 // WF-11 customer view against the real API and worker (INTEGRATIONS_PROVIDERS=fake). The fake
@@ -18,21 +19,8 @@ import { expectNoRawValues } from "../src/test"
 // in November 2026 Odoo has order S00003 (1000.00 KES), delivery WH/OUT/00004 and invoice
 // INV/2026/0005 (1160.50 KES), ERPNext has invoice ACC-SINV-2026-00001 (500.00 KES).
 
-// The registry save is a full replace, so the two viewports (run in parallel) use two workspaces.
-const AFM = () => cred("office (AFM)", "owner")
-const RUAHA = () => cred("office (RUAHA)", "admin")
-const mobile = () => test.info().project.name.endsWith("mobile")
-const owner = () => (mobile() ? RUAHA() : AFM())
-const outsider = () => (mobile() ? AFM() : RUAHA())
-
-type Entity = {
-  id: string
-  connection_id: string
-  scope_ref: string
-  legal_name: string
-  functional_currency_ref: string
-  status: string
-}
+// Each test, in each viewport, gets a workspace of its own (registry saves are full replaces).
+const outsider = () => cred("office (AFM)", "owner")
 
 /** Two fake ERP connections (Odoo, ERPNext) and one group entity on each. */
 async function entities(api: Api, tag: string) {
@@ -61,24 +49,8 @@ async function entities(api: Api, tag: string) {
   // The fake provider passes every probe, so both connections become active.
   for (const c of [odoo.connection_id, erp.connection_id])
     await api.post(api.ws(`/integrations/connections/${c}/test`), {})
-  const keep = (await api.get<Entity[]>(api.ws("/group/entities"))).map(
-    ({
-      connection_id,
-      scope_ref,
-      legal_name,
-      functional_currency_ref,
-      status,
-    }) => ({
-      connection_id,
-      scope_ref,
-      legal_name,
-      functional_currency_ref,
-      status,
-    })
-  )
   await api.post(api.ws("/group/entities"), {
     entities: [
-      ...keep,
       {
         connection_id: odoo.connection_id,
         scope_ref: "1",
@@ -115,12 +87,12 @@ test("find the same customer in two ERPs, confirm it, and see what we shipped an
   request,
 }) => {
   const tag = unique()
-  const api = await apiAs(request, owner())
+  const { login, api } = await freshWorkspace(request, "wf11")
   await entities(api, tag)
   const retail = `Retail ${tag}`
   const dist = `Distribution ${tag}`
 
-  await loginOffice(page, owner())
+  await loginOffice(page, login)
   await page.goto(`${urls.office}/customers/group`)
   await expect(
     page.getByRole("heading", { name: "Group customers", level: 1 })

@@ -10,15 +10,15 @@ use sqlx::PgPool;
 use uuid::Uuid;
 
 /// Own unmapped accounts (manual journals refuse mapped control accounts).
-struct Accts {
-    cash: String,
-    loan: String,
-    capital: String,
-    retained: String,
+pub(super) struct Accts {
+    pub(super) cash: String,
+    pub(super) loan: String,
+    pub(super) capital: String,
+    pub(super) retained: String,
 }
 
 /// Ready, active EUR book: January + February 2027 periods and plain accounts.
-async fn book(w: &mut World) -> Accts {
+pub(super) async fn book(w: &mut World) -> Accts {
     w.ready().await;
     w.activate().await;
     let year: String = sqlx::query_scalar(
@@ -42,7 +42,7 @@ async fn book(w: &mut World) -> Accts {
 }
 
 /// Post a EUR manual journal; lines are (account, debit, credit).
-async fn post(w: &World, date: &str, lines: &[(&str, &str, &str)]) -> Value {
+pub(super) async fn post(w: &World, date: &str, lines: &[(&str, &str, &str)]) -> Value {
     let lines: Vec<Value> = lines
         .iter()
         .map(|(a, d, c)| json!({"account_id": a, "debit": d, "credit": c}))

@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE close_packs o SET status = 'stale', updated_at = now()\n           WHERE o.workspace_id = $1 AND o.period_end = $3 AND o.id <> $2 AND o.status <> 'stale'\n             AND o.created_at <= $4\n             AND EXISTS (\n               SELECT 1 FROM close_pack_entities eo\n               JOIN close_pack_entities en ON en.workspace_id = eo.workspace_id AND en.pack_id = $2\n                    AND en.entity_id = eo.entity_id AND en.status <> 'missing'\n               WHERE eo.workspace_id = $1 AND eo.pack_id = o.id AND eo.status <> 'missing'\n                 AND EXISTS (\n                   (SELECT account_ext_id, currency_ref, debit, credit FROM close_pack_lines\n                    WHERE workspace_id = $1 AND pack_id = o.id AND entity_id = eo.entity_id\n                    EXCEPT\n                    SELECT account_ext_id, currency_ref, debit, credit FROM close_pack_lines\n                    WHERE workspace_id = $1 AND pack_id = $2 AND entity_id = eo.entity_id)\n                   UNION ALL\n                   (SELECT account_ext_id, currency_ref, debit, credit FROM close_pack_lines\n                    WHERE workspace_id = $1 AND pack_id = $2 AND entity_id = eo.entity_id\n                    EXCEPT\n                    SELECT account_ext_id, currency_ref, debit, credit FROM close_pack_lines\n                    WHERE workspace_id = $1 AND pack_id = o.id AND entity_id = eo.entity_id)))",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Date",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d5daea88470fb8ceda3d396ed3f470fb581b449eb5ccfb89c7afbbb91f3c7ac3"
+}

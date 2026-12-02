@@ -2159,5 +2159,59 @@
     "en": ["customer", "view", "show", "result", "timeline"],
     "nl": ["klantoverzicht", "toon", "resultaat"],
     "sw": ["muhtasari", "onyesha", "mteja", "matokeo"]
+  },
+  "workflows_vendor_dedupe_runs_create": {
+    "en": ["duplicate", "supplier", "vendor", "bills", "twice", "week", "paid"],
+    "nl": ["dubbele", "leverancier", "facturen", "tweemaal", "week"],
+    "sw": [
+      "zilizorudiwa",
+      "msambazaji",
+      "wasambazaji",
+      "ankara",
+      "mara",
+      "mbili",
+      "wiki"
+    ]
+  },
+  "workflows_vendor_dedupe_runs_get": {
+    "en": ["duplicate", "bills", "result", "show", "check", "vendors"],
+    "nl": ["dubbele", "facturen", "resultaat", "toon", "leveranciers"],
+    "sw": ["matokeo", "ankara", "onyesha", "ukaguzi", "wasambazaji"]
+  },
+  "workflows_close_packs_create": {
+    "en": [
+      "group",
+      "pack",
+      "close",
+      "ready",
+      "month",
+      "trial",
+      "balance",
+      "consolidation"
+    ],
+    "nl": ["groep", "pakket", "afsluiting", "klaar", "maand", "proefbalans"],
+    "sw": ["kifurushi", "kundi", "kufunga", "tayari", "mwezi", "mizania"]
+  },
+  "workflows_close_packs_get": {
+    "en": ["group", "pack", "show", "result", "unmapped", "totals"],
+    "nl": ["groepspakket", "toon", "resultaat", "totalen"],
+    "sw": ["kifurushi", "onyesha", "matokeo", "jumla"]
+  },
+  "workflows_credit_exposure_runs_create": {
+    "en": ["credit", "limit", "exposure", "owe", "take", "another", "customer"],
+    "nl": [
+      "krediet",
+      "limiet",
+      "kredietlimiet",
+      "openstaand",
+      "openstaande",
+      "klant"
+    ],
+    "sw": ["mkopo", "kikomo", "deni", "anadaiwa", "zaidi", "mteja"]
+  },
+  "workflows_credit_exposure_runs_get": {
+    "en": ["credit", "exposure", "result", "check", "limit"],
+    "nl": ["krediet", "kredietcontrole", "resultaat", "limiet"],
+    "sw": ["mkopo", "matokeo", "onyesha", "ukaguzi", "kikomo"]
   }
 }

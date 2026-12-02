@@ -28,7 +28,12 @@ pub const CASE_STATUSES: [&str; 5] = [
     "resolved_verified",
     "superseded",
 ];
-pub const CASE_KEYS: [&str; 3] = ["wf02_match", "wf04_stock", "wf09_ic_recon"];
+pub const CASE_KEYS: [&str; 4] = [
+    "wf02_match",
+    "wf04_stock",
+    "wf09_ic_recon",
+    "wf14_vendor_dedupe",
+];
 const REASON_MAX: usize = 2000;
 const MAX_TOLERANCES: usize = 50;
 

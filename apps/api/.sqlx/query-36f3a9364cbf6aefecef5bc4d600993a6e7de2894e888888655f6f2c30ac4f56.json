@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT count(*) AS \"n!\" FROM review_cases rc\n           JOIN group_runs g ON g.workspace_id = rc.workspace_id AND g.id = rc.group_run_id\n           WHERE rc.workspace_id = $1 AND rc.workflow_key = 'wf09_ic_recon'\n             AND rc.status IN ('open', 'awaiting_correction') AND g.as_of = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "n!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Date"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "36f3a9364cbf6aefecef5bc4d600993a6e7de2894e888888655f6f2c30ac4f56"
+}

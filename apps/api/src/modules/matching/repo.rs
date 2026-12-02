@@ -226,6 +226,11 @@ pub async fn cases(
                             AND x.ext_id = split_part(rc.subject_ref, ':', 4)
                        WHERE e.workspace_id = rc.workspace_id AND e.id = rc.entity_id
                        LIMIT 1)
+                   WHEN 'wf14_vendor_dedupe' THEN (
+                       SELECT concat_ws(' · ', p.label, split_part(rc.subject_ref, ':', 3))
+                       FROM group_parties p
+                       WHERE p.workspace_id = rc.workspace_id
+                         AND p.id::text = split_part(rc.subject_ref, ':', 2))
                END AS title) t ON true
            WHERE rc.workspace_id = $1 AND ($2::uuid IS NULL OR rc.id = $2)
              AND ($3::text IS NULL OR rc.workflow_key = $3) AND ($4::text IS NULL OR rc.status = $4)

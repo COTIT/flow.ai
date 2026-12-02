@@ -26,9 +26,15 @@ import type {
 
 import type {
   AcknowledgeRequest,
+  ClosePackRequest,
+  CreditExposureRunInput,
   CustomerViewRunInput,
   DispatchCheckRequest,
   DispatchSubmitRequest,
+  EnvelopeClosePack,
+  EnvelopeClosePackCreated,
+  EnvelopeCreditExposure,
+  EnvelopeCreditExposureRunCreated,
   EnvelopeCustomerView,
   EnvelopeCustomerViewRunCreated,
   EnvelopeDispatchPlan,
@@ -43,6 +49,8 @@ import type {
   EnvelopeStockCheck,
   EnvelopeStockCheckCreated,
   EnvelopeValidationReport,
+  EnvelopeVendorDedupeRun,
+  EnvelopeVendorDedupeRunCreated,
   EnvelopeWorkflowCreated,
   EnvelopeWorkflowDefinition,
   EnvelopeWorkflowRun,
@@ -58,6 +66,7 @@ import type {
   PaginatedMatchSummary,
   PaginatedReplenishProposal,
   PaginatedStockCheck,
+  PaginatedVendorDedupeRunSummary,
   PaginatedWorkflowDefinition,
   PaginatedWorkflowRun,
   ReplenishScanRequest,
@@ -66,6 +75,7 @@ import type {
   StockCheckRequest,
   UnprocessableBody,
   ValidationErrorBody,
+  VendorDedupeRunRequest,
   WorkflowCreateRequest,
   WorkflowReasonRequest,
   WorkflowValidateRequest,
@@ -80,7 +90,8 @@ import type {
   WorkflowsReplenishmentListParams,
   WorkflowsRunsListParams,
   WorkflowsStockChecksGetParams,
-  WorkflowsStockChecksListParams
+  WorkflowsStockChecksListParams,
+  WorkflowsVendorDedupeRunsListParams
 } from '../model';
 
 import { apiRequest } from '../../mutator';
@@ -105,6 +116,441 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+/**
+ * Reads every active entity's posted ledger up to the period end (reads only, one read per entity) and builds a management pack: each entity's trial balance, unmapped accounts, a group trial balance per group account and currency (no conversion) and the intercompany eliminations from WF-09 as a list. Sayla posts nothing. A second request for the same period while one is collecting answers with that pack.
+ * @summary Is the group pack ready for a period end? Prepare it
+ */
+export const workflowsClosePacksCreate = (
+    workspace: string,
+    closePackRequest: BodyType<ClosePackRequest>,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeClosePackCreated>(
+      {url: `/workspace/${workspace}/workflows/close-packs`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: closePackRequest, signal
+    },
+      options);
+    }
+
+
+
+
+export const getWorkflowsClosePacksCreateMutationKey = () => ['workflowsClosePacksCreate'] as const;
+
+export const getWorkflowsClosePacksCreateMutationOptions = <TError = ErrorType<MessageBody | UnprocessableBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof workflowsClosePacksCreate>>, TError,WorkflowsClosePacksCreateMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof workflowsClosePacksCreate>>, TError,WorkflowsClosePacksCreateMutationVariables, TContext> => {
+
+const mutationKey = getWorkflowsClosePacksCreateMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof workflowsClosePacksCreate>>, WorkflowsClosePacksCreateMutationVariables> = (props) => {
+          const {workspace,data} = props ?? {};
+
+          return  workflowsClosePacksCreate(workspace,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type WorkflowsClosePacksCreateMutationResult = NonNullable<Awaited<ReturnType<typeof workflowsClosePacksCreate>>>
+    export type WorkflowsClosePacksCreateMutationBody = BodyType<ClosePackRequest>
+    export type WorkflowsClosePacksCreateMutationError = ErrorType<MessageBody | UnprocessableBody>
+    export type WorkflowsClosePacksCreateMutationVariables = {workspace: string;data: BodyType<ClosePackRequest>}
+
+    /**
+ * @summary Is the group pack ready for a period end? Prepare it
+ */
+export const useWorkflowsClosePacksCreate = <TError = ErrorType<MessageBody | UnprocessableBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof workflowsClosePacksCreate>>, TError,WorkflowsClosePacksCreateMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof workflowsClosePacksCreate>>,
+        TError,
+        WorkflowsClosePacksCreateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getWorkflowsClosePacksCreateMutationOptions(options), queryClient);
+    }
+    /**
+ * @summary One group close pack: each entity's data age, unmapped accounts, group totals per currency
+ */
+export const workflowsClosePacksGet = (
+    workspace: string,
+    closePack: string,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeClosePack>(
+      {url: `/workspace/${workspace}/workflows/close-packs/${closePack}`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getWorkflowsClosePacksGetQueryKey = (workspace: string,
+    closePack: string,) => {
+    return [
+    `/workspace/${workspace}/workflows/close-packs/${closePack}`
+    ] as const;
+    }
+
+
+export const getWorkflowsClosePacksGetQueryOptions = <TData = Awaited<ReturnType<typeof workflowsClosePacksGet>>, TError = ErrorType<MessageBody>>(workspace: string,
+    closePack: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsClosePacksGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getWorkflowsClosePacksGetQueryKey(workspace,closePack);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof workflowsClosePacksGet>>> = ({ signal }) => workflowsClosePacksGet(workspace,closePack, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspace !== null && workspace !== undefined && closePack !== null && closePack !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof workflowsClosePacksGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type WorkflowsClosePacksGetQueryResult = NonNullable<Awaited<ReturnType<typeof workflowsClosePacksGet>>>
+export type WorkflowsClosePacksGetQueryError = ErrorType<MessageBody>
+
+
+export function useWorkflowsClosePacksGet<TData = Awaited<ReturnType<typeof workflowsClosePacksGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    closePack: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsClosePacksGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof workflowsClosePacksGet>>,
+          TError,
+          Awaited<ReturnType<typeof workflowsClosePacksGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWorkflowsClosePacksGet<TData = Awaited<ReturnType<typeof workflowsClosePacksGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    closePack: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsClosePacksGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof workflowsClosePacksGet>>,
+          TError,
+          Awaited<ReturnType<typeof workflowsClosePacksGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWorkflowsClosePacksGet<TData = Awaited<ReturnType<typeof workflowsClosePacksGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    closePack: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsClosePacksGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary One group close pack: each entity's data age, unmapped accounts, group totals per currency
+ */
+
+export function useWorkflowsClosePacksGet<TData = Awaited<ReturnType<typeof workflowsClosePacksGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    closePack: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsClosePacksGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getWorkflowsClosePacksGetQueryOptions(workspace,closePack,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * @summary The pack's group trial balance as CSV (the screen's rows)
+ */
+export const workflowsClosePacksCsv = (
+    workspace: string,
+    closePack: string,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<string>(
+      {url: `/workspace/${workspace}/workflows/close-packs/${closePack}/csv`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getWorkflowsClosePacksCsvQueryKey = (workspace: string,
+    closePack: string,) => {
+    return [
+    `/workspace/${workspace}/workflows/close-packs/${closePack}/csv`
+    ] as const;
+    }
+
+
+export const getWorkflowsClosePacksCsvQueryOptions = <TData = Awaited<ReturnType<typeof workflowsClosePacksCsv>>, TError = ErrorType<MessageBody>>(workspace: string,
+    closePack: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsClosePacksCsv>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getWorkflowsClosePacksCsvQueryKey(workspace,closePack);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof workflowsClosePacksCsv>>> = ({ signal }) => workflowsClosePacksCsv(workspace,closePack, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspace !== null && workspace !== undefined && closePack !== null && closePack !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof workflowsClosePacksCsv>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type WorkflowsClosePacksCsvQueryResult = NonNullable<Awaited<ReturnType<typeof workflowsClosePacksCsv>>>
+export type WorkflowsClosePacksCsvQueryError = ErrorType<MessageBody>
+
+
+export function useWorkflowsClosePacksCsv<TData = Awaited<ReturnType<typeof workflowsClosePacksCsv>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    closePack: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsClosePacksCsv>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof workflowsClosePacksCsv>>,
+          TError,
+          Awaited<ReturnType<typeof workflowsClosePacksCsv>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWorkflowsClosePacksCsv<TData = Awaited<ReturnType<typeof workflowsClosePacksCsv>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    closePack: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsClosePacksCsv>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof workflowsClosePacksCsv>>,
+          TError,
+          Awaited<ReturnType<typeof workflowsClosePacksCsv>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWorkflowsClosePacksCsv<TData = Awaited<ReturnType<typeof workflowsClosePacksCsv>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    closePack: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsClosePacksCsv>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary The pack's group trial balance as CSV (the screen's rows)
+ */
+
+export function useWorkflowsClosePacksCsv<TData = Awaited<ReturnType<typeof workflowsClosePacksCsv>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    closePack: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsClosePacksCsv>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getWorkflowsClosePacksCsvQueryOptions(workspace,closePack,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Reads open invoices and open orders of the customer's confirmed records in every entity (reads only, one read per entity). Exposure per currency is summed in SQL and compared with the group limit; no currency conversion. A second request while one runs answers with that run.
+ * @summary Can this group customer take more? Start a credit exposure check
+ */
+export const workflowsCreditExposureRunsCreate = (
+    workspace: string,
+    creditExposureRunInput: BodyType<CreditExposureRunInput>,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeCreditExposureRunCreated>(
+      {url: `/workspace/${workspace}/workflows/credit-exposure/runs`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: creditExposureRunInput, signal
+    },
+      options);
+    }
+
+
+
+
+export const getWorkflowsCreditExposureRunsCreateMutationKey = () => ['workflowsCreditExposureRunsCreate'] as const;
+
+export const getWorkflowsCreditExposureRunsCreateMutationOptions = <TError = ErrorType<MessageBody | UnprocessableBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof workflowsCreditExposureRunsCreate>>, TError,WorkflowsCreditExposureRunsCreateMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof workflowsCreditExposureRunsCreate>>, TError,WorkflowsCreditExposureRunsCreateMutationVariables, TContext> => {
+
+const mutationKey = getWorkflowsCreditExposureRunsCreateMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof workflowsCreditExposureRunsCreate>>, WorkflowsCreditExposureRunsCreateMutationVariables> = (props) => {
+          const {workspace,data} = props ?? {};
+
+          return  workflowsCreditExposureRunsCreate(workspace,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type WorkflowsCreditExposureRunsCreateMutationResult = NonNullable<Awaited<ReturnType<typeof workflowsCreditExposureRunsCreate>>>
+    export type WorkflowsCreditExposureRunsCreateMutationBody = BodyType<CreditExposureRunInput>
+    export type WorkflowsCreditExposureRunsCreateMutationError = ErrorType<MessageBody | UnprocessableBody>
+    export type WorkflowsCreditExposureRunsCreateMutationVariables = {workspace: string;data: BodyType<CreditExposureRunInput>}
+
+    /**
+ * @summary Can this group customer take more? Start a credit exposure check
+ */
+export const useWorkflowsCreditExposureRunsCreate = <TError = ErrorType<MessageBody | UnprocessableBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof workflowsCreditExposureRunsCreate>>, TError,WorkflowsCreditExposureRunsCreateMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof workflowsCreditExposureRunsCreate>>,
+        TError,
+        WorkflowsCreditExposureRunsCreateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getWorkflowsCreditExposureRunsCreateMutationOptions(options), queryClient);
+    }
+    /**
+ * @summary One credit exposure check: each entity's data age and exposure per currency against the limit
+ */
+export const workflowsCreditExposureRunsGet = (
+    workspace: string,
+    groupRun: string,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeCreditExposure>(
+      {url: `/workspace/${workspace}/workflows/credit-exposure/runs/${groupRun}`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getWorkflowsCreditExposureRunsGetQueryKey = (workspace: string,
+    groupRun: string,) => {
+    return [
+    `/workspace/${workspace}/workflows/credit-exposure/runs/${groupRun}`
+    ] as const;
+    }
+
+
+export const getWorkflowsCreditExposureRunsGetQueryOptions = <TData = Awaited<ReturnType<typeof workflowsCreditExposureRunsGet>>, TError = ErrorType<MessageBody>>(workspace: string,
+    groupRun: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsCreditExposureRunsGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getWorkflowsCreditExposureRunsGetQueryKey(workspace,groupRun);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof workflowsCreditExposureRunsGet>>> = ({ signal }) => workflowsCreditExposureRunsGet(workspace,groupRun, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspace !== null && workspace !== undefined && groupRun !== null && groupRun !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof workflowsCreditExposureRunsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type WorkflowsCreditExposureRunsGetQueryResult = NonNullable<Awaited<ReturnType<typeof workflowsCreditExposureRunsGet>>>
+export type WorkflowsCreditExposureRunsGetQueryError = ErrorType<MessageBody>
+
+
+export function useWorkflowsCreditExposureRunsGet<TData = Awaited<ReturnType<typeof workflowsCreditExposureRunsGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    groupRun: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsCreditExposureRunsGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof workflowsCreditExposureRunsGet>>,
+          TError,
+          Awaited<ReturnType<typeof workflowsCreditExposureRunsGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWorkflowsCreditExposureRunsGet<TData = Awaited<ReturnType<typeof workflowsCreditExposureRunsGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    groupRun: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsCreditExposureRunsGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof workflowsCreditExposureRunsGet>>,
+          TError,
+          Awaited<ReturnType<typeof workflowsCreditExposureRunsGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWorkflowsCreditExposureRunsGet<TData = Awaited<ReturnType<typeof workflowsCreditExposureRunsGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    groupRun: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsCreditExposureRunsGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary One credit exposure check: each entity's data age and exposure per currency against the limit
+ */
+
+export function useWorkflowsCreditExposureRunsGet<TData = Awaited<ReturnType<typeof workflowsCreditExposureRunsGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    groupRun: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsCreditExposureRunsGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getWorkflowsCreditExposureRunsGetQueryOptions(workspace,groupRun,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
 
 /**
  * @summary Past customer views
@@ -3380,6 +3826,274 @@ export function useWorkflowsStockChecksGet<TData = Awaited<ReturnType<typeof wor
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getWorkflowsStockChecksGetQueryOptions(workspace,stockCheck,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * @summary Group vendor checks, newest first
+ */
+export const workflowsVendorDedupeRunsList = (
+    workspace: string,
+    params?: WorkflowsVendorDedupeRunsListParams,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<PaginatedVendorDedupeRunSummary>(
+      {url: `/workspace/${workspace}/workflows/vendor-dedupe/runs`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+
+
+
+
+export const getWorkflowsVendorDedupeRunsListQueryKey = (workspace: string,
+    params?: WorkflowsVendorDedupeRunsListParams,) => {
+    return [
+    `/workspace/${workspace}/workflows/vendor-dedupe/runs`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getWorkflowsVendorDedupeRunsListQueryOptions = <TData = Awaited<ReturnType<typeof workflowsVendorDedupeRunsList>>, TError = ErrorType<MessageBody>>(workspace: string,
+    params?: WorkflowsVendorDedupeRunsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsVendorDedupeRunsList>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getWorkflowsVendorDedupeRunsListQueryKey(workspace,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof workflowsVendorDedupeRunsList>>> = ({ signal }) => workflowsVendorDedupeRunsList(workspace,params, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspace !== null && workspace !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof workflowsVendorDedupeRunsList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type WorkflowsVendorDedupeRunsListQueryResult = NonNullable<Awaited<ReturnType<typeof workflowsVendorDedupeRunsList>>>
+export type WorkflowsVendorDedupeRunsListQueryError = ErrorType<MessageBody>
+
+
+export function useWorkflowsVendorDedupeRunsList<TData = Awaited<ReturnType<typeof workflowsVendorDedupeRunsList>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    params: undefined |  WorkflowsVendorDedupeRunsListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsVendorDedupeRunsList>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof workflowsVendorDedupeRunsList>>,
+          TError,
+          Awaited<ReturnType<typeof workflowsVendorDedupeRunsList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWorkflowsVendorDedupeRunsList<TData = Awaited<ReturnType<typeof workflowsVendorDedupeRunsList>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    params?: WorkflowsVendorDedupeRunsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsVendorDedupeRunsList>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof workflowsVendorDedupeRunsList>>,
+          TError,
+          Awaited<ReturnType<typeof workflowsVendorDedupeRunsList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWorkflowsVendorDedupeRunsList<TData = Awaited<ReturnType<typeof workflowsVendorDedupeRunsList>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    params?: WorkflowsVendorDedupeRunsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsVendorDedupeRunsList>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Group vendor checks, newest first
+ */
+
+export function useWorkflowsVendorDedupeRunsList<TData = Awaited<ReturnType<typeof workflowsVendorDedupeRunsList>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    params?: WorkflowsVendorDedupeRunsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsVendorDedupeRunsList>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getWorkflowsVendorDedupeRunsListQueryOptions(workspace,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Reads every entity's suppliers, supplier bank records and bills (reads only, one read per entity). Suggests supplier links by equal tax id or bank details for a person to confirm, and opens a review case for each bill of a confirmed supplier that has the same supplier invoice number, currency and amount in another entity. Bank numbers are kept only as the last 4 characters and a salted hash. Nothing is blocked or paid. A second request while one runs answers with that run.
+ * @summary Is the same supplier bill in two entities? Start a group vendor check
+ */
+export const workflowsVendorDedupeRunsCreate = (
+    workspace: string,
+    vendorDedupeRunRequest: BodyType<VendorDedupeRunRequest>,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeVendorDedupeRunCreated>(
+      {url: `/workspace/${workspace}/workflows/vendor-dedupe/runs`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: vendorDedupeRunRequest, signal
+    },
+      options);
+    }
+
+
+
+
+export const getWorkflowsVendorDedupeRunsCreateMutationKey = () => ['workflowsVendorDedupeRunsCreate'] as const;
+
+export const getWorkflowsVendorDedupeRunsCreateMutationOptions = <TError = ErrorType<MessageBody | UnprocessableBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof workflowsVendorDedupeRunsCreate>>, TError,WorkflowsVendorDedupeRunsCreateMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof workflowsVendorDedupeRunsCreate>>, TError,WorkflowsVendorDedupeRunsCreateMutationVariables, TContext> => {
+
+const mutationKey = getWorkflowsVendorDedupeRunsCreateMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof workflowsVendorDedupeRunsCreate>>, WorkflowsVendorDedupeRunsCreateMutationVariables> = (props) => {
+          const {workspace,data} = props ?? {};
+
+          return  workflowsVendorDedupeRunsCreate(workspace,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type WorkflowsVendorDedupeRunsCreateMutationResult = NonNullable<Awaited<ReturnType<typeof workflowsVendorDedupeRunsCreate>>>
+    export type WorkflowsVendorDedupeRunsCreateMutationBody = BodyType<VendorDedupeRunRequest>
+    export type WorkflowsVendorDedupeRunsCreateMutationError = ErrorType<MessageBody | UnprocessableBody>
+    export type WorkflowsVendorDedupeRunsCreateMutationVariables = {workspace: string;data: BodyType<VendorDedupeRunRequest>}
+
+    /**
+ * @summary Is the same supplier bill in two entities? Start a group vendor check
+ */
+export const useWorkflowsVendorDedupeRunsCreate = <TError = ErrorType<MessageBody | UnprocessableBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof workflowsVendorDedupeRunsCreate>>, TError,WorkflowsVendorDedupeRunsCreateMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof workflowsVendorDedupeRunsCreate>>,
+        TError,
+        WorkflowsVendorDedupeRunsCreateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getWorkflowsVendorDedupeRunsCreateMutationOptions(options), queryClient);
+    }
+    /**
+ * @summary One group vendor check: each entity's data age, links to confirm, possible duplicate bills
+ */
+export const workflowsVendorDedupeRunsGet = (
+    workspace: string,
+    groupRun: string,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeVendorDedupeRun>(
+      {url: `/workspace/${workspace}/workflows/vendor-dedupe/runs/${groupRun}`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getWorkflowsVendorDedupeRunsGetQueryKey = (workspace: string,
+    groupRun: string,) => {
+    return [
+    `/workspace/${workspace}/workflows/vendor-dedupe/runs/${groupRun}`
+    ] as const;
+    }
+
+
+export const getWorkflowsVendorDedupeRunsGetQueryOptions = <TData = Awaited<ReturnType<typeof workflowsVendorDedupeRunsGet>>, TError = ErrorType<MessageBody>>(workspace: string,
+    groupRun: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsVendorDedupeRunsGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getWorkflowsVendorDedupeRunsGetQueryKey(workspace,groupRun);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof workflowsVendorDedupeRunsGet>>> = ({ signal }) => workflowsVendorDedupeRunsGet(workspace,groupRun, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspace !== null && workspace !== undefined && groupRun !== null && groupRun !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof workflowsVendorDedupeRunsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type WorkflowsVendorDedupeRunsGetQueryResult = NonNullable<Awaited<ReturnType<typeof workflowsVendorDedupeRunsGet>>>
+export type WorkflowsVendorDedupeRunsGetQueryError = ErrorType<MessageBody>
+
+
+export function useWorkflowsVendorDedupeRunsGet<TData = Awaited<ReturnType<typeof workflowsVendorDedupeRunsGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    groupRun: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsVendorDedupeRunsGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof workflowsVendorDedupeRunsGet>>,
+          TError,
+          Awaited<ReturnType<typeof workflowsVendorDedupeRunsGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWorkflowsVendorDedupeRunsGet<TData = Awaited<ReturnType<typeof workflowsVendorDedupeRunsGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    groupRun: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsVendorDedupeRunsGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof workflowsVendorDedupeRunsGet>>,
+          TError,
+          Awaited<ReturnType<typeof workflowsVendorDedupeRunsGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWorkflowsVendorDedupeRunsGet<TData = Awaited<ReturnType<typeof workflowsVendorDedupeRunsGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    groupRun: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsVendorDedupeRunsGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary One group vendor check: each entity's data age, links to confirm, possible duplicate bills
+ */
+
+export function useWorkflowsVendorDedupeRunsGet<TData = Awaited<ReturnType<typeof workflowsVendorDedupeRunsGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    groupRun: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsVendorDedupeRunsGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getWorkflowsVendorDedupeRunsGetQueryOptions(workspace,groupRun,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

@@ -948,6 +948,12 @@
       "notFound": "Dit item is niet gevonden.",
       "forbidden": "Je hebt geen recht om dit te doen.",
       "unknown": "Er ging iets mis. Probeer opnieuw."
+    },
+    "credit": {
+      "over": "Boven de groepskredietlimiet. De goedkeurder beslist; niets wordt geblokkeerd.",
+      "within": "Binnen de groepskredietlimiet.",
+      "unknown": "Het groepskrediet wordt gecontroleerd of niet elk ERP kon worden gelezen.",
+      "figures": "Open {amount} van {limit} {currency}"
     }
   },
   "workflows07": {
@@ -1272,6 +1278,235 @@
       "empty": {
         "title": "Nog geen groepsklanten",
         "body": "Sayla zoekt elke nacht naar dezelfde klant in je ERP's. Voeg eerst je groepsentiteiten toe als je dat nog niet deed."
+      }
+    }
+  },
+  "vendorDedupe": {
+    "title": "Groepsleveranciers",
+    "intro": "Eén leverancier in elk ERP van de groep, en inkoopfacturen die in twee entiteiten geboekt zijn. Sayla leest; het verandert nooit een ERP en blokkeert nooit een betaling.",
+    "hint": "Sayla leest leveranciers, hun bankgegevens en facturen in elke entiteit. Banknummers bewaren we alleen als de laatste 4 tekens. Een factuur verschijnt hier als een bevestigde leverancier hetzelfde factuurnummer, dezelfde valuta en hetzelfde bedrag heeft in een andere entiteit.",
+    "check": "Leveranciers en facturen controleren",
+    "checking": "Starten…",
+    "history": "Recente controles",
+    "resultLabel": "Resultaat",
+    "running": "Elk ERP wordt gelezen. Deze pagina ververst vanzelf.",
+    "clean": "Geen inkoopfactuur is dubbel geboekt over entiteiten.",
+    "duplicates": "{n} mogelijke dubbele facturen. Elk heeft een controledossier.",
+    "noBlock": "Vraag de entiteit die het laatst boekte om de tweede betaling te stoppen. Sayla blokkeert niets.",
+    "toConfirm": "{n} leveranciersrecords om hieronder te bevestigen. Alleen bevestigde leveranciers worden op dubbele facturen gecontroleerd.",
+    "candidates": "Mogelijke dubbele facturen",
+    "caseOpen": "Controledossier open",
+    "wording": "Gecontroleerd tegen de gedocumenteerde ERP-API's.",
+    "empty": {
+      "title": "Nog geen controle",
+      "body": "Start een controle om leveranciers en facturen in elke entiteit van de groep te lezen."
+    },
+    "links": {
+      "title": "Leveranciers om te bevestigen",
+      "intro": "Sayla stelt records voor met hetzelfde btw-nummer of dezelfde bankrekening. Een persoon bevestigt.",
+      "none": "Niets te bevestigen.",
+      "confirm": "Zelfde leverancier",
+      "reject": "Niet dezelfde",
+      "reason": "Waarom niet dezelfde?",
+      "rejectConfirm": "Opslaan"
+    },
+    "basis": {
+      "manual": "Met de hand gekoppeld",
+      "tax_id": "Zelfde btw-nummer",
+      "bank_hash": "Zelfde bankrekening",
+      "email": "Zelfde e-maildomein en naam",
+      "code": "Zelfde code",
+      "unknown": "Anders"
+    },
+    "linkStatus": {
+      "suggested": "Te bevestigen",
+      "confirmed": "Bevestigd",
+      "rejected": "Niet dezelfde",
+      "unknown": "Anders"
+    },
+    "status": {
+      "running": "Bezig met lezen",
+      "succeeded": "Klaar",
+      "partial": "Klaar, enkele gegevens ontbreken",
+      "failed": "Mislukt",
+      "unknown": "Onbekend"
+    },
+    "age": {
+      "asOf": "gegevens van {when}",
+      "reading": "lezen…",
+      "reason": {
+        "entity_paused": "Entiteit gepauzeerd",
+        "connection_inactive": "Koppeling uit",
+        "not_supported": "Niet beschikbaar",
+        "row_ceiling": "Te veel regels, alleen het eerste deel",
+        "page_limit": "Leeslimiet bereikt, alleen het eerste deel",
+        "read_failed": "Kon niet lezen",
+        "unknown": "Ontbreekt"
+      }
+    },
+    "error": {
+      "notFound": "Niet gevonden.",
+      "forbidden": "Je hebt hier geen toegang toe.",
+      "unknown": "Er ging iets mis. Probeer het opnieuw."
+    }
+  },
+  "groupClose": {
+    "title": "Groepsafsluiting",
+    "intro": "Is het maandpakket klaar? Sayla leest het grootboek van elke entiteit tot het einde van de periode, telt elke rekening op en zet die op uw groepsrekeningschema. Sayla verandert nooit iets in een ERP.",
+    "label": "Managementpakket; geen gecontroleerde consolidatie. Bedragen blijven in de valuta van elke entiteit en worden nooit omgerekend.",
+    "packTitle": "Groepspakket · {date}",
+    "resultLabel": "Groepspakket",
+    "entitiesLabel": "Entiteiten",
+    "running": "Het grootboek van elke entiteit wordt gelezen. Deze pagina werkt zichzelf bij.",
+    "ready": "Het pakket is klaar: elke entiteit is binnen, in balans en gekoppeld.",
+    "stale": "Een grootboek is veranderd nadat dit pakket is gelezen. Stel het opnieuw op.",
+    "notReady": "Nog niet klaar: {n} entiteiten vragen aandacht.",
+    "openCases": "Voor deze periode staan nog {n} intercompany-verschillen open.",
+    "openCasesLink": "Intercompany openen",
+    "unmapped": "Nog niet gekoppeld",
+    "wording": "Gecontroleerd tegen de gedocumenteerde ERP-API's.",
+    "form": {
+      "periodEnd": "Einde periode",
+      "prepare": "Pakket opstellen",
+      "preparing": "Bezig met starten…"
+    },
+    "status": {
+      "collecting": "Niet klaar",
+      "ready": "Klaar",
+      "stale": "Verouderd",
+      "unknown": "Onbekend"
+    },
+    "entity": {
+      "fetched": "Binnen",
+      "missing": "Ontbreekt",
+      "unbalanced": "Niet in balans",
+      "unmapped": "Rekeningen te koppelen",
+      "unknown": "Onbekend"
+    },
+    "totals": {
+      "title": "Proefbalans van de groep",
+      "account": "Groepsrekening",
+      "currency": "Valuta",
+      "debit": "Debet",
+      "credit": "Credit",
+      "csv": "CSV downloaden",
+      "hint": "Per groepsrekening en valuta. Een entiteit die niet in balans is, staat hierboven en telt hier niet mee."
+    },
+    "eliminations": {
+      "title": "Te elimineren intercompany",
+      "none": "Geen overeenkomende intercompany-saldi voor deze periode. Voer eerst een intercompany-controle uit.",
+      "hint": "Een lijst uit de intercompany-controle (alleen overeenkomende saldi). Sayla boekt niets."
+    },
+    "map": {
+      "intro": "Deze rekeningen hebben een saldo maar nog geen groepsrekening:",
+      "choose": "Kies een groepsrekening",
+      "noChart": "Voeg eerst hieronder uw groepsrekeningschema toe.",
+      "save": "Koppeling opslaan",
+      "saved": "Opgeslagen. Stel het pakket opnieuw op om dit te gebruiken."
+    },
+    "chart": {
+      "title": "Groepsrekeningschema ({n} rekeningen)",
+      "intro": "De rekeningen waarop de groep rapporteert. De rekeningen van elke entiteit vallen onder een van deze.",
+      "code": "Code",
+      "name": "Naam",
+      "class": "Soort",
+      "remove": "Verwijderen",
+      "add": "Rekening toevoegen",
+      "save": "Schema opslaan",
+      "saved": "Opgeslagen."
+    },
+    "class": {
+      "asset": "Activa",
+      "liability": "Schulden",
+      "equity": "Eigen vermogen",
+      "income": "Opbrengsten",
+      "expense": "Kosten",
+      "unknown": "Overig"
+    },
+    "age": {
+      "asOf": "gegevens van {when}",
+      "reading": "bezig met lezen…",
+      "reason": {
+        "entity_paused": "Entiteit gepauzeerd",
+        "connection_inactive": "Koppeling uit",
+        "not_supported": "Geen grootboek in dit ERP",
+        "row_ceiling": "Te veel regels, niet volledig gelezen",
+        "page_limit": "Leeslimiet bereikt, niet volledig gelezen",
+        "read_failed": "Kon niet lezen",
+        "unknown": "Ontbreekt"
+      }
+    },
+    "empty": {
+      "title": "Voeg eerst uw groepsentiteiten toe",
+      "body": "Vertel Sayla welk ERP-bedrijf welke juridische entiteit van de groep is.",
+      "action": "Groepsentiteiten instellen"
+    },
+    "error": {
+      "notFound": "Dit is niet gevonden.",
+      "forbidden": "U hebt hier geen toegang toe.",
+      "unknown": "Er ging iets mis. Probeer het opnieuw."
+    }
+  },
+  "creditExposure": {
+    "title": "Groepskrediet",
+    "intro": "Eén kredietlimiet per groepsklant, tegenover wat de klant in elk ERP openstaat. Sayla leest; het wijzigt nooit een limiet in een ERP.",
+    "check": "Controleer openstaand nu",
+    "checking": "Starten…",
+    "needConfirmed": "Bevestig eerst de records van deze klant in elk ERP (Groepsklanten).",
+    "resultLabel": "Openstaand",
+    "perCurrency": "Openstaand per valuta",
+    "running": "Elk ERP wordt gelezen. Deze pagina werkt zichzelf bij.",
+    "nothing": "Geen open facturen of orders, en geen limiet ingesteld.",
+    "exposure": "Open {amount} {currency}",
+    "limit": "groepslimiet {amount} {currency}",
+    "entities": "Per entiteit",
+    "open": "facturen {invoices} · orders {orders}",
+    "stale": "Niet actueel: laatst gelezen cijfers",
+    "erpLimit": "limiet in het ERP {amount}",
+    "wording": "Gecontroleerd tegen de gedocumenteerde ERP-API's. Totalen per valuta; er wordt niets omgerekend.",
+    "state": {
+      "over": "Boven de limiet",
+      "within": "Binnen de limiet",
+      "unknown": "Nog niet zeker",
+      "no_limit": "Geen groepslimiet"
+    },
+    "limits": {
+      "title": "Groepskredietlimiet",
+      "intro": "Alleen in Sayla bewaard. Eén limiet per valuta; er gaat niets naar de ERP's.",
+      "none": "Geen limiet ingesteld.",
+      "currency": "Valuta",
+      "amount": "Limiet",
+      "decimals": "Decimalen",
+      "add": "Valuta toevoegen",
+      "remove": "Verwijderen",
+      "save": "Limieten opslaan",
+      "saving": "Opslaan…",
+      "saved": "Limieten opgeslagen.",
+      "invalid": "Vul een valuta en een gewoon bedrag in, met niet meer decimalen dan ingesteld."
+    },
+    "status": {
+      "running": "Lezen",
+      "succeeded": "Klaar",
+      "partial": "Klaar, er ontbreken gegevens",
+      "failed": "Mislukt",
+      "unknown": "Onbekend"
+    },
+    "error": {
+      "notFound": "Dit is niet gevonden.",
+      "forbidden": "Je hebt hier geen toegang toe.",
+      "unknown": "Er ging iets mis. Probeer het opnieuw."
+    },
+    "age": {
+      "asOf": "gegevens van {when}",
+      "reading": "lezen…",
+      "reason": {
+        "entity_paused": "Entiteit gepauzeerd",
+        "connection_inactive": "Koppeling uit",
+        "not_supported": "Niet beschikbaar",
+        "row_ceiling": "Te veel regels, alleen het eerste deel",
+        "page_limit": "Leeslimiet bereikt, alleen het eerste deel",
+        "read_failed": "Kon niet lezen",
+        "unknown": "Ontbreekt"
       }
     }
   }

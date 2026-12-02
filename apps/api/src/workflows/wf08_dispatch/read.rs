@@ -32,6 +32,7 @@ pub const MOVE_CAP: usize = 200;
 
 const ORDER_FIELDS: &[&str] = &[
     "name",
+    "partner_id",
     "state",
     "commitment_date",
     "expected_date",
@@ -172,6 +173,7 @@ pub async fn order(
 
     let mut records = Vec::with_capacity(1 + pickings.len() + moves.len() + stock.len());
     let mut head = rec("sales_order", so)?;
+    head.parent_ext_id = m2o(&so["partner_id"]);
     head.event_at = odoo_ts(&so["commitment_date"]).or_else(|| odoo_ts(&so["expected_date"]));
     records.push(head);
     for p in &pickings {
@@ -242,6 +244,7 @@ pub async fn netsuite_order(
     }
     let mut records = Vec::with_capacity(1 + lines.len());
     let mut head = rec_ns("sales_order", id.clone(), &so);
+    head.parent_ext_id = so["entity"].get("id").and_then(id_text);
     head.raw = json!({"tranId": so["tranId"], "shipDate": so["shipDate"], "status": so["status"]});
     // shortcut: the ship date as midnight UTC; use the workspace zone if it ever shows a day off.
     head.event_at = ns_date(&so["shipDate"])
@@ -396,6 +399,7 @@ pub async fn zoho_order(
     let head_loc = zi::num::id(&so["location_id"]);
     let mut records = Vec::with_capacity(1 + 2 * lines.len());
     let mut head = rec_ns("sales_order", id.clone(), &so);
+    head.parent_ext_id = zi::num::id(&so["customer_id"]);
     head.raw = json!({"salesorder_number": so["salesorder_number"],
                       "shipment_date": so["shipment_date"], "status": so["status"]});
     head.state = so["status"].as_str().map(str::to_ascii_lowercase);
