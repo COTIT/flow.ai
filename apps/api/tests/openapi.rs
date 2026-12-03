@@ -2479,6 +2479,12 @@ fn every_wf02_matching_operation_is_documented() {
             "200",
         ),
         (
+            "/review-cases/{case}/callbacks",
+            "post",
+            "review_cases_callbacks_create",
+            "201",
+        ),
+        (
             "/integrations/pairs/{pair}/tolerances",
             "get",
             "integrations_tolerances_get",

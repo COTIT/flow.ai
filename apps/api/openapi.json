@@ -4835,6 +4835,51 @@
         },
         "type": "object"
       },
+      "CallbackCreated": {
+        "description": "The recorded call-back.",
+        "properties": {
+          "callback_id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "callback_id"
+        ],
+        "type": "object"
+      },
+      "CallbackInput": {
+        "description": "A call to the vendor on the number from the previous master data (never the number in the change request).",
+        "properties": {
+          "called_at": {
+            "description": "When the call took place (RFC 3339); not in the future.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "contact_name": {
+            "description": "Who answered at the vendor.",
+            "maxLength": 200,
+            "type": "string"
+          },
+          "note": {
+            "maxLength": 2000,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "outcome": {
+            "example": "confirmed",
+            "type": "string"
+          }
+        },
+        "required": [
+          "called_at",
+          "contact_name",
+          "outcome"
+        ],
+        "type": "object"
+      },
       "CancelPayload": {
         "description": "POST /purchase-orders/{id}/cancel payload.",
         "properties": {
@@ -12780,6 +12825,18 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/BuyerResource"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "Envelope_CallbackCreated": {
+        "description": "Success body: the result under `data`.",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/CallbackCreated"
           }
         },
         "required": [
@@ -149982,7 +150039,7 @@
                 }
               }
             },
-            "description": "Missing `integration.view`"
+            "description": "Missing `integration.view`, or `integration.reconcile` for a `wf18_bank_change` filter"
           },
           "404": {
             "content": {
@@ -150216,6 +150273,203 @@
         ]
       }
     },
+    "/workspace/{workspace}/review-cases/{case}/callbacks": {
+      "post": {
+        "description": "WF-18 cases only. Records who was called, when, and what they said, on the number from the vendor's previous master data. Closing the case (decide `accept`) needs a confirming call-back recorded by another person. Bank numbers are never sent or returned.",
+        "operationId": "review_cases_callbacks_create",
+        "parameters": [
+          {
+            "description": "Workspace id",
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Case id",
+            "in": "path",
+            "name": "case",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "1 to 255 visible characters; a retry replays the first answer.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CallbackInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_CallbackCreated"
+                }
+              }
+            },
+            "description": "Recorded"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Malformed optional assistant action headers"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing `integration.reconcile`"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Unknown or foreign case, or not a bank-detail change case"
+          },
+          "408": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Request body arrived too slowly"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "`review_case_already_decided`"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Request body too large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorBody"
+                }
+              }
+            },
+            "description": "Bad time, contact, outcome or note"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Busy or timed out; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Record a call-back on a bank-detail change case",
+        "tags": [
+          "review_cases"
+        ]
+      }
+    },
     "/workspace/{workspace}/review-cases/{case}/decide": {
       "post": {
         "description": "Refused with `snapshot_stale` when the source record changed after the check the person saw, or cannot be read now.",
@@ -150303,7 +150557,7 @@
                 }
               }
             },
-            "description": "Missing `integration.reconcile`"
+            "description": "Missing `integration.reconcile`, or `four_eyes_required` (WF-18: the only confirming call-back is the decider's own)"
           },
           "404": {
             "content": {
@@ -150333,7 +150587,7 @@
                 }
               }
             },
-            "description": "`snapshot_stale` or `review_case_already_decided`"
+            "description": "`snapshot_stale`, `review_case_already_decided`, or `callback_required` (WF-18 accept without a confirming call-back)"
           },
           "413": {
             "content": {

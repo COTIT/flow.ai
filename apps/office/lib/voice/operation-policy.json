@@ -26051,7 +26051,7 @@
     "method": "GET",
     "path": "/workspace/{workspace}/review-cases",
     "disposition": "execute",
-    "reason": "WF-02/WF-04 review cases for Flow voice: what a person must look at; read-only",
+    "reason": "WF-02/WF-04 review cases for Flow voice: what a person must look at; read-only; WF-18 bank-change cases (last 4 only) are listed only for callers with integration.reconcile",
     "authorization": {
       "schemes": [
         "bearer"
@@ -26162,6 +26162,37 @@
       "decision",
       "reason"
     ]
+  },
+  "review_cases_callbacks_create": {
+    "method": "POST",
+    "path": "/workspace/{workspace}/review-cases/{case}/callbacks",
+    "disposition": "internal",
+    "reason": "WF-18 bank-detail change call-back: native Office use only; not an assistant tool (bank changes never go through voice beyond the last 4 characters).",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": ["integration.reconcile"],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": ["Internal: Office bank-change screen; WF-18 cases only, open only, append-only"],
+      "authority": [
+        "apps/api/src/workflows/wf18_bank_change/handlers.rs#create",
+        "apps/api/src/workflows/wf18_bank_change/service.rs"
+      ]
+    },
+    "effects": ["record"],
+    "risk": "write",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
   },
   "workflows_replenishment_list": {
     "method": "GET",

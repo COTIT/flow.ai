@@ -47,6 +47,7 @@
     "./intercompany": "./src/intercompany.ts",
     "./customer-view": "./src/customer-view.ts",
     "./group-close": "./src/group-close.ts",
+    "./bank-changes": "./src/bank-changes.ts",
     "./vendor-dedupe": "./src/vendor-dedupe.ts",
     "./in-transit": "./src/in-transit.ts",
     "./credit-exposure": "./src/credit-exposure.ts",

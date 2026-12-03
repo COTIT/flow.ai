@@ -1350,6 +1350,72 @@
       "unknown": "Er ging iets mis. Probeer het opnieuw."
     }
   },
+  "bankChanges": {
+    "title": "Wijzigingen bankgegevens",
+    "intro": "De bankgegevens van een leverancier zijn gewijzigd in een van de ERP's van de groep. Bel de leverancier terug voordat iemand naar de nieuwe rekening betaalt. Sayla leest alleen; het wijzigt nooit bankgegevens of betalingen.",
+    "hint": "Elke nacht vergelijkt Sayla elke bankrekening van een leverancier met de vorige keer. Alleen de laatste 4 tekens worden bewaard en getoond. Bel de leverancier op het nummer uit de eerdere stamgegevens, nooit op het nummer uit het wijzigingsverzoek.",
+    "listLabel": "Wijzigingen bankgegevens",
+    "openCount": "{n} wijzigingen in bankgegevens wachten op een terugbelcontrole.",
+    "doNotPay": "Betaal niet naar een gewijzigde rekening voordat iemand anders de wijziging met een bevestigend terugbelgesprek heeft gesloten.",
+    "allClosed": "Alle wijzigingen in bankgegevens zijn gesloten.",
+    "change": "In {entity} zijn de laatste 4 tekens gewijzigd van {before} naar {after}.",
+    "othersLabel": "Dezelfde leverancier in andere entiteiten",
+    "other": "{entity} heeft nog een rekening die eindigt op {last4}.",
+    "noOthers": "Geen andere entiteit is aan deze leverancier gekoppeld.",
+    "seen": "Gezien {when}",
+    "unknownEntity": "Onbekende entiteit",
+    "wording": "Gecontroleerd tegen de gedocumenteerde ERP-API's.",
+    "empty": {
+      "title": "Geen wijzigingen in bankgegevens",
+      "body": "Sayla leest elke nacht de bankrekeningen van leveranciers. Een wijziging in een entiteit verschijnt hier."
+    },
+    "status": {
+      "open": "Terugbellen nodig",
+      "awaiting_correction": "Correctie gevraagd",
+      "accepted": "Gesloten",
+      "resolved_verified": "Gesloten",
+      "superseded": "Niet meer van toepassing",
+      "unknown": "Anders"
+    },
+    "outcome": {
+      "confirmed": "leverancier bevestigde de wijziging",
+      "refused": "leverancier heeft dit niet gewijzigd",
+      "no_answer": "geen antwoord",
+      "unknown": "anders"
+    },
+    "callbacks": {
+      "title": "Terugbelgesprekken",
+      "none": "Nog geen terugbelgesprek vastgelegd.",
+      "line": "{who} belde {contact} op {when}: {outcome}.",
+      "someone": "Iemand",
+      "form": "Terugbelgesprek vastleggen",
+      "rule": "Gebruik het telefoonnummer uit de eerdere stamgegevens van de leverancier.",
+      "calledAt": "Gebeld op",
+      "contact": "Wie nam op",
+      "outcome": "Uitkomst",
+      "note": "Notitie (optioneel, geen rekeningnummers)",
+      "save": "Terugbelgesprek vastleggen",
+      "saving": "Opslaan…",
+      "saved": "Terugbelgesprek vastgelegd."
+    },
+    "close": {
+      "button": "Deze wijziging sluiten",
+      "title": "Deze wijziging in bankgegevens sluiten?",
+      "body": "Sluiten vraagt een bevestigend terugbelgesprek dat iemand anders heeft vastgelegd. Sayla wijzigt niets in het ERP.",
+      "confirm": "Wijziging sluiten",
+      "cancel": "Annuleren",
+      "reason": "Bevestigd door terugbellen op het nummer uit de eerdere stamgegevens."
+    },
+    "error": {
+      "callback_required": "Leg eerst een bevestigend terugbelgesprek door iemand anders vast voordat je deze zaak sluit.",
+      "four_eyes_required": "Iemand anders moet deze zaak sluiten.",
+      "review_case_already_decided": "Deze wijziging is al gesloten.",
+      "snapshot_stale": "De bankrekening is opnieuw gewijzigd. Laad opnieuw en controleer voordat je sluit.",
+      "notFound": "Dit is niet gevonden.",
+      "forbidden": "Je hebt het recht om af te stemmen nodig om wijzigingen in bankgegevens te zien.",
+      "unknown": "Er ging iets mis. Probeer het opnieuw."
+    }
+  },
   "groupClose": {
     "title": "Groepsafsluiting",
     "intro": "Is het maandpakket klaar? Sayla leest het grootboek van elke entiteit tot het einde van de periode, telt elke rekening op en zet die op uw groepsrekeningschema. Sayla verandert nooit iets in een ERP.",

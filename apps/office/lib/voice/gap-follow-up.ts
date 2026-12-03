@@ -63,6 +63,7 @@ export const ROUTE_SEGMENTS = new Set([
   "accounts",
   "app-keys",
   "approvals",
+  "bank-changes",
   "banking",
   "cash",
   "categories",

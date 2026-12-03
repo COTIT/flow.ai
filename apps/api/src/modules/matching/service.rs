@@ -18,7 +18,7 @@ use crate::{
     error::AppError,
     http::{
         list::{Page, Paginated},
-        workspace::WorkspaceAccess,
+        workspace::{NOT_ALLOWED, WorkspaceAccess},
     },
     idempotency::{self, Actor, Answer, Key},
     integrations::{
@@ -29,6 +29,7 @@ use crate::{
     workflows::{
         wf02_match,
         wf05_report::read::{ReadError, unreadable},
+        wf18_bank_change,
     },
 };
 
@@ -204,20 +205,27 @@ fn case(r: CaseRow) -> ReviewCase {
 }
 
 /// GET one review case; 404 for an unknown, malformed or foreign id.
-pub async fn case_one(state: &AppState, ws: Uuid, id: &str) -> Result<ReviewCase, AppError> {
+/// `bank`: the caller holds `integration.reconcile` (WF-18 cases are hidden otherwise, §16.6).
+pub async fn case_one(
+    state: &AppState,
+    ws: Uuid,
+    id: &str,
+    bank: bool,
+) -> Result<ReviewCase, AppError> {
     let id = parse(id)?;
-    repo::cases(&state.db, ws, Some(id), None, None, 1, 0)
+    repo::cases(&state.db, ws, Some(id), None, None, 1, 0, bank)
         .await?
         .pop()
         .map(case)
         .ok_or(AppError::NotFound)
 }
 
-/// GET review cases.
+/// GET review cases. `bank`: as [`case_one`]; a WF-18 filter without it is 403.
 pub async fn cases(
     state: &AppState,
     ws: Uuid,
     q: CaseListQuery,
+    bank: bool,
 ) -> Result<Paginated<ReviewCase>, AppError> {
     let key = q
         .workflow_key
@@ -229,6 +237,9 @@ pub async fn cases(
             "workflow_key",
             "The selected workflow key is invalid.",
         ));
+    }
+    if key == Some(wf18_bank_change::WORKFLOW_KEY) && !bank {
+        return Err(AppError::Forbidden(NOT_ALLOWED));
     }
     let status = q.status.as_deref().map(str::trim).filter(|s| !s.is_empty());
     if status.is_some_and(|s| !CASE_STATUSES.contains(&s)) {
@@ -243,6 +254,7 @@ pub async fn cases(
         status,
         page.size.min(MAX_PAGE),
         page.offset(),
+        bank,
     )
     .await?;
     let total = rows.first().map_or(0, |r| r.total);
@@ -347,6 +359,9 @@ pub async fn decide(
         _ => None,
     };
     check(&src, input.snapshot_seen, now)?;
+    if src.workflow_key == wf18_bank_change::WORKFLOW_KEY && input.decision == "accept" {
+        wf18_bank_change::service::check_accept(&state.db, ws, id, access.user_id).await?;
+    }
     let mut tx = state.db.begin().await?;
     if !repo::decide(
         &mut tx,
@@ -368,7 +383,7 @@ pub async fn decide(
             _ => stale(),
         });
     }
-    let row = repo::cases(&mut *tx, ws, Some(id), None, None, 1, 0)
+    let row = repo::cases(&mut *tx, ws, Some(id), None, None, 1, 0, true)
         .await?
         .pop()
         .ok_or(AppError::NotFound)?;
