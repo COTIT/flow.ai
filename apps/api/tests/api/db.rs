@@ -160,7 +160,7 @@ async fn wave2_downs_revert_in_any_order(pool: PgPool) {
             wf12, wf10, wf17, wf14, wf16, wf15, wf13, wf19, wf20, wf11, wf18, wf22, wf21, wf09,
         ],
         [
-            wf10, wf12, wf22, wf21, wf14, wf17, wf13, wf19, wf15, wf11, wf16, wf18, wf20, wf09,
+            wf10, wf12, wf22, wf21, wf14, wf17, wf13, wf19, wf15, wf20, wf11, wf16, wf18, wf09,
         ],
     ] {
         let mut conn = pool.acquire().await.unwrap();
