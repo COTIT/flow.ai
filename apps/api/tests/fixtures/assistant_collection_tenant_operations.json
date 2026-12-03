@@ -132,6 +132,7 @@
     "workflows_vendor_dedupe_runs_create",
     "workflows_close_packs_create",
     "workflows_credit_exposure_runs_create",
-    "workflows_in_transit_runs_create"
+    "workflows_in_transit_runs_create",
+    "workflows_access_review_runs_create"
   ]
 }

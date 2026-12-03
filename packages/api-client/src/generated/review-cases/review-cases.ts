@@ -57,6 +57,7 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
 };
 
 /**
+ * Access review cases (`wf19_access_review`) show only to callers with `integration.manage`.
  * @summary List review cases
  */
 export const reviewCasesList = (

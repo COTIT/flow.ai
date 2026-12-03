@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Wave 2 V3d, WF-19 access review across ERPs (migration `20261205040000_wf19_access_review`, contracts §16, `docs/api/access-review.md`):
+  - `GET/POST /group/access-rights` (`integration.manage`): rights by label with their ERP groups per entity, conflict rules naming two rights; full replace; open cases of a removed rule are superseded;
+  - `POST/GET /workflows/access-review/runs` + job `wf19_run` (`group:<workspace>`): one read run per entity of users × groups (`user_grant`: Odoo 19 `res.users.group_ids`, ERPNext `User` + `Has Role`, Zoho `users.user_role`, NetSuite employee roles UNVERIFIED and labelled `documented contract only`, W2-L12);
+  - `parties/scan.rs suggest_persons`: person links by e-mail domain + name in SQL, never auto-confirmed;
+  - `access_review_lines` in one `INSERT … SELECT` over confirmed persons' active grants; one `access_conflict` case per person and rule, resolved when a later full run no longer shows it. No ERP writes.
+  - `review_cases` list / get / decide show `wf19_access_review` cases only with `integration.manage` (403 on that filter without it).
+
 - Wave 2 V3a, WF-13 intercompany invoice → draft mirror bill (migration `20261205010000_wf13_ic_bill`, contracts §16, `docs/api/ic-bills.md`):
   - `ic_bill_proposals` built by SQL function `wf13_ic_bill_build` from a read run: lines with pair mappings (`product`, `uom`, new `account` entity, `currency`), untaxed amount copied exactly, blocked reasons `unmapped:<entity>:<id>`, `amount_not_exact`, `credit_note` (D-W11: listed, never mirrored); a rescan keeps an unchanged proposal (`wf13_ic_bill_source_key`), supersedes a changed or gone one, never re-proposes a done one;
   - job `wf13_scan` (every 15 min, fan-out per active pair, `wf13:<pair>`): per entity route declared both ways (Y1), posted customer invoices to the IC partner (Odoo, ERPNext, NetSuite SuiteQL, Zoho; Office not readable);

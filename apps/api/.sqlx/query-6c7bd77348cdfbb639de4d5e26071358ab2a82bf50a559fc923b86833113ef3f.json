@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO review_cases (workspace_id, workflow_key, group_run_id, entity_id, subject_ref,\n               reason, read_run_id, evidence)\n           SELECT $1, 'wf19_access_review', $2, first.entity_id,\n                  'access:' || a.person_party_id || ':' || a.rule_id, 'access_conflict', first.read_run_id,\n                  jsonb_build_object('record_ids', to_jsonb(a.record_ids),\n                      'summary', concat_ws(' · ', p.label, r.label),\n                      'entity_count', cardinality(a.entity_ids))\n           FROM access_review_lines a\n           JOIN group_parties p ON p.workspace_id = a.workspace_id AND p.id = a.person_party_id\n           JOIN access_conflict_rules r ON r.workspace_id = a.workspace_id AND r.id = a.rule_id\n           CROSS JOIN LATERAL (\n               SELECT s.entity_id, s.read_run_id\n               FROM group_run_sources s\n               JOIN group_entities e ON e.workspace_id = s.workspace_id AND e.id = s.entity_id\n               WHERE s.workspace_id = $1 AND s.group_run_id = $2 AND s.entity_id = ANY (a.entity_ids)\n                 AND s.read_run_id IS NOT NULL\n               ORDER BY e.legal_name, e.id LIMIT 1) first\n           WHERE a.workspace_id = $1 AND a.group_run_id = $2\n           ON CONFLICT (workspace_id, workflow_key, subject_ref, reason)\n               WHERE status IN ('open', 'awaiting_correction') DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "6c7bd77348cdfbb639de4d5e26071358ab2a82bf50a559fc923b86833113ef3f"
+}

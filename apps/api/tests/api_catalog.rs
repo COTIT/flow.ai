@@ -156,5 +156,7 @@ mod wf14_schema;
 mod wf14_vendor_dedupe;
 #[path = "api/wf17_credit_exposure.rs"]
 mod wf17_credit_exposure;
+#[path = "api/wf19_access_review.rs"]
+mod wf19_access_review;
 #[path = "api/workflows.rs"]
 mod workflows;

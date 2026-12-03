@@ -123,6 +123,8 @@ pub const WF13_RECONCILE: &str = "wf13_reconcile";
 pub const WF14_RUN: &str = "wf14_run";
 /// WF-17: one credit exposure group run; dedupe on the group run id, no concurrency key (W-28).
 pub const WF17_RUN: &str = "wf17_run";
+/// WF-19: one access review group run; dedupe on the group run id, `group:<ws>` concurrency.
+pub const WF19_RUN: &str = "wf19_run";
 
 /// Every kind this build can run; the claim never takes another.
 pub const KINDS: &[&str] = &[
@@ -173,6 +175,7 @@ pub const KINDS: &[&str] = &[
     WF13_RECONCILE,
     WF14_RUN,
     WF17_RUN,
+    WF19_RUN,
 ];
 
 /// One sweep chunk outside the rail (tests, load tests): see `stock::repo::seed_chunk`.
@@ -394,6 +397,7 @@ pub async fn dispatch(ctx: &Ctx, job: Claimed) -> Result<Step, AppError> {
         }
         WF14_RUN => return crate::workflows::wf14_vendor_dedupe::run(ctx, &job).await,
         WF17_RUN => return crate::workflows::wf17_credit_exposure::run(ctx, &job).await,
+        WF19_RUN => return crate::workflows::wf19_access_review::run(ctx, &job).await,
         // The claim only takes `KINDS`, so this means a kind was listed without an arm.
         other => {
             return Err(AppError::Internal(format!(

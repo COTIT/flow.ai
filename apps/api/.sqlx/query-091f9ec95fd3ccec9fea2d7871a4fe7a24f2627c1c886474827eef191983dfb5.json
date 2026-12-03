@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO access_rights (workspace_id, label)\n         SELECT $1, x FROM unnest($2::text[]) AS x\n         ON CONFLICT (workspace_id, lower(label)) DO UPDATE SET label = excluded.label, updated_at = now()",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "091f9ec95fd3ccec9fea2d7871a4fe7a24f2627c1c886474827eef191983dfb5"
+}

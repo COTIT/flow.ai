@@ -174,7 +174,8 @@ pub struct CaseRow {
     pub total: i64,
 }
 
-/// Cases newest first (or the one case `id`).
+/// Cases newest first (or the one case `id`); cases of the `hidden` workflow keys never show.
+#[allow(clippy::too_many_arguments)]
 pub async fn cases(
     db: impl PgExecutor<'_>,
     ws: Uuid,
@@ -183,6 +184,7 @@ pub async fn cases(
     status: Option<&str>,
     limit: i64,
     offset: i64,
+    hidden: &[&str],
 ) -> Result<Vec<CaseRow>, sqlx::Error> {
     sqlx::query_as!(
         CaseRow,
@@ -236,9 +238,11 @@ pub async fn cases(
                        FROM group_parties p
                        WHERE p.workspace_id = rc.workspace_id
                          AND p.id::text = split_part(rc.subject_ref, ':', 2))
+                   WHEN 'wf19_access_review' THEN rc.evidence->>'summary'
                END AS title) t ON true
            WHERE rc.workspace_id = $1 AND ($2::uuid IS NULL OR rc.id = $2)
              AND ($3::text IS NULL OR rc.workflow_key = $3) AND ($4::text IS NULL OR rc.status = $4)
+             AND rc.workflow_key <> ALL ($7::text[])
            ORDER BY rc.updated_at DESC, rc.id
            LIMIT $5 OFFSET $6"#,
         ws,
@@ -247,6 +251,7 @@ pub async fn cases(
         status,
         limit,
         offset,
+        hidden as &[&str],
     )
     .fetch_all(db)
     .await

@@ -2234,5 +2234,23 @@
     "en": ["approve", "intercompany", "invoice", "draft", "bill", "send"],
     "nl": ["goedkeuring", "intercompany", "factuur", "concept", "versturen"],
     "sw": ["idhini", "ndani", "kundi", "ankara", "rasimu", "bili", "tuma"]
+  },
+  "workflows_access_review_runs_create": {
+    "en": [
+      "access",
+      "rights",
+      "roles",
+      "review",
+      "conflict",
+      "permissions",
+      "who"
+    ],
+    "nl": ["toegang", "rechten", "rollen", "controle", "botsende"],
+    "sw": ["ruhusa", "majukumu", "ukaguzi", "kagua", "zinazogongana"]
+  },
+  "workflows_access_review_runs_get": {
+    "en": ["access", "review", "rights", "conflicts", "permissions"],
+    "nl": ["toegangscontrole", "rechten", "botsende"],
+    "sw": ["ukaguzi", "ruhusa", "zinazogongana"]
   }
 }

@@ -28324,5 +28324,164 @@
       "target_entity_id",
       "amount"
     ]
+  },
+  "workflows_access_review_runs_create": {
+    "method": "POST",
+    "path": "/workspace/{workspace}/workflows/access-review/runs",
+    "disposition": "execute",
+    "reason": "WF-19 access review: reads users and their groups or roles in every entity (read-only, saves only a Sayla run row); suggests person links for a person to confirm and opens a review case per confirmed person holding two rights that must not go together; never changes an ERP; quantities and amounts come from the API (computed in SQL), never from the assistant",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": ["integration.manage"],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [],
+      "authority": [
+        "apps/api/src/workflows/wf19_access_review/handlers.rs#create",
+        "apps/api/src/workflows/wf19_access_review/mod.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "workflows_access_review_runs_get": {
+    "method": "GET",
+    "path": "/workspace/{workspace}/workflows/access-review/runs/{group_run}",
+    "disposition": "execute",
+    "reason": "WF-19 access review answer: each entity's data age, person links waiting for a person and conflicting rights with their review cases; NetSuite roles labelled as documented contract only; quantities and amounts come from the API (computed in SQL), never from the assistant",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": ["integration.manage"],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [],
+      "authority": [
+        "apps/api/src/workflows/wf19_access_review/handlers.rs#get",
+        "apps/api/src/workflows/wf19_access_review/mod.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "workflows_access_review_runs_list": {
+    "method": "GET",
+    "path": "/workspace/{workspace}/workflows/access-review/runs",
+    "disposition": "internal",
+    "reason": "WF-19 access review route: native Office use only; not an assistant tool.",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": ["integration.manage"],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": ["Internal: Office history panel"],
+      "authority": [
+        "apps/api/src/workflows/wf19_access_review/handlers.rs#list",
+        "apps/api/src/workflows/wf19_access_review/mod.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "group_access_rights_get": {
+    "method": "GET",
+    "path": "/workspace/{workspace}/group/access-rights",
+    "disposition": "internal",
+    "reason": "Internal: rights and conflict rules are read on the Office access review screen next to the form that edits them",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": ["integration.manage"],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [
+        "Internal: rights and conflict rules are set on the Office access review screen; native Office use only"
+      ],
+      "authority": [
+        "apps/api/src/workflows/wf19_access_review/handlers.rs#rights",
+        "apps/api/src/workflows/wf19_access_review/service.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "group_access_rights_update": {
+    "method": "POST",
+    "path": "/workspace/{workspace}/group/access-rights",
+    "disposition": "internal",
+    "reason": "Internal: rights and conflict rules are saved on the Office access review screen; kept in Sayla only, never pushed to an ERP",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": ["integration.manage"],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [
+        "Internal: rights and conflict rules are set on the Office access review screen; native Office use only"
+      ],
+      "authority": [
+        "apps/api/src/workflows/wf19_access_review/handlers.rs#update_rights",
+        "apps/api/src/workflows/wf19_access_review/service.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "high",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
   }
 }

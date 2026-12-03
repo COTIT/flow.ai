@@ -8,7 +8,7 @@
 
 export type ReviewCasesListParams = {
 /**
- * `wf02_match` or `wf04_stock`.
+ * One of the review case workflow keys (`wf02_match`, `wf04_stock`, … `wf19_access_review`).
  */
 workflow_key?: string;
 status?: string;

@@ -1678,5 +1678,89 @@
       "forbidden": "You don't have rights to do this.",
       "unknown": "Something went wrong. Try again."
     }
+  },
+  "accessReview": {
+    "title": "Access review",
+    "intro": "People who hold two rights that must not go together, in one ERP or across several. Sayla reads users and roles; it never changes any ERP.",
+    "hint": "Sayla reads the users and their groups or roles in each entity. A person shows up here when a confirmed person holds both rights of a rule below through active users.",
+    "check": "Review access",
+    "checking": "Starting…",
+    "history": "Recent reviews",
+    "resultLabel": "Review result",
+    "running": "Reading each ERP. This page updates by itself.",
+    "clean": "Nobody holds two rights that must not go together.",
+    "conflicts": "{n} people hold rights that must not go together. Each one has a review case.",
+    "noChange": "Ask the system owner to remove one of the rights. Sayla changes nothing.",
+    "toConfirm": "{n} user records to confirm below. Only confirmed people are reviewed.",
+    "nsUnverified": "NetSuite roles are read as the documentation describes; this read is not proven on a live account yet.",
+    "lines": "People with conflicting rights",
+    "grant": "{entity} · group {group} · user {user}",
+    "caseOpen": "Review case open",
+    "wording": "Checked against the documented ERP APIs.",
+    "empty": {
+      "title": "No review yet",
+      "body": "Set up the rights below, then start a review to read users and roles in every entity of the group."
+    },
+    "links": {
+      "title": "People to confirm",
+      "intro": "Sayla suggests users with the same e-mail domain and name in two ERPs. A person confirms.",
+      "none": "Nothing to confirm.",
+      "confirm": "Same person",
+      "reject": "Not the same",
+      "reason": "Why not the same?",
+      "rejectConfirm": "Save"
+    },
+    "rights": {
+      "title": "Rights and rules",
+      "intro": "Name each right and the ERP groups or roles that give it in each entity. Then name the pairs of rights one person must not hold.",
+      "label": "Right",
+      "entity": "Entity",
+      "group": "Group or role id",
+      "addGroup": "Add group",
+      "add": "Add right",
+      "remove": "Remove",
+      "save": "Save rights",
+      "saving": "Saving…",
+      "saved": "Rights saved."
+    },
+    "rules": {
+      "title": "Rights one person must not hold together",
+      "right_a": "First right",
+      "right_b": "Second right",
+      "label": "Rule name",
+      "add": "Add rule",
+      "remove": "Remove"
+    },
+    "linkStatus": {
+      "suggested": "To confirm",
+      "confirmed": "Confirmed",
+      "rejected": "Not the same",
+      "unknown": "Other"
+    },
+    "status": {
+      "running": "Reading",
+      "succeeded": "Done",
+      "partial": "Done, some data missing",
+      "failed": "Failed",
+      "unknown": "Unknown"
+    },
+    "age": {
+      "asOf": "data as of {when}",
+      "reading": "reading…",
+      "reason": {
+        "entity_paused": "Entity paused",
+        "connection_inactive": "Connection off",
+        "not_supported": "Not available",
+        "row_ceiling": "Too many lines, first part only",
+        "page_limit": "Read limit reached, first part only",
+        "read_failed": "Could not read",
+        "unknown": "Missing"
+      }
+    },
+    "error": {
+      "notFound": "This was not found.",
+      "forbidden": "You do not have access to this.",
+      "unknown": "Something went wrong. Try again."
+    }
   }
 }

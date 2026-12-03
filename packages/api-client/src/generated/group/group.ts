@@ -25,11 +25,13 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AccessRightsInput,
   AccountMapsInput,
   CounterpartiesInput,
   CreditLimitsInput,
   DecideInput,
   EntitiesInput,
+  EnvelopeAccessRights,
   EnvelopeLinkCreated,
   EnvelopeParty,
   EnvelopePartyCreated,
@@ -75,6 +77,167 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
 };
 
 /**
+ * @summary Which ERP groups give which right, and which rights one person must not hold together
+ */
+export const groupAccessRightsGet = (
+    workspace: string,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeAccessRights>(
+      {url: `/workspace/${workspace}/group/access-rights`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getGroupAccessRightsGetQueryKey = (workspace: string,) => {
+    return [
+    `/workspace/${workspace}/group/access-rights`
+    ] as const;
+    }
+
+
+export const getGroupAccessRightsGetQueryOptions = <TData = Awaited<ReturnType<typeof groupAccessRightsGet>>, TError = ErrorType<MessageBody>>(workspace: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof groupAccessRightsGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGroupAccessRightsGetQueryKey(workspace);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof groupAccessRightsGet>>> = ({ signal }) => groupAccessRightsGet(workspace, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspace !== null && workspace !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof groupAccessRightsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GroupAccessRightsGetQueryResult = NonNullable<Awaited<ReturnType<typeof groupAccessRightsGet>>>
+export type GroupAccessRightsGetQueryError = ErrorType<MessageBody>
+
+
+export function useGroupAccessRightsGet<TData = Awaited<ReturnType<typeof groupAccessRightsGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof groupAccessRightsGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof groupAccessRightsGet>>,
+          TError,
+          Awaited<ReturnType<typeof groupAccessRightsGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGroupAccessRightsGet<TData = Awaited<ReturnType<typeof groupAccessRightsGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof groupAccessRightsGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof groupAccessRightsGet>>,
+          TError,
+          Awaited<ReturnType<typeof groupAccessRightsGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGroupAccessRightsGet<TData = Awaited<ReturnType<typeof groupAccessRightsGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof groupAccessRightsGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Which ERP groups give which right, and which rights one person must not hold together
+ */
+
+export function useGroupAccessRightsGet<TData = Awaited<ReturnType<typeof groupAccessRightsGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof groupAccessRightsGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGroupAccessRightsGetQueryOptions(workspace,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Full replace. Rights are kept by label (a kept label keeps its id); rules name two rights of the same body by label. Rights and rules left out are removed, and open cases of a removed rule are closed as superseded. Kept in Sayla only; nothing is written to an ERP.
+ * @summary Replace the rights and conflict rules
+ */
+export const groupAccessRightsUpdate = (
+    workspace: string,
+    accessRightsInput: BodyType<AccessRightsInput>,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<MessageBody>(
+      {url: `/workspace/${workspace}/group/access-rights`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: accessRightsInput, signal
+    },
+      options);
+    }
+
+
+
+
+export const getGroupAccessRightsUpdateMutationKey = () => ['groupAccessRightsUpdate'] as const;
+
+export const getGroupAccessRightsUpdateMutationOptions = <TError = ErrorType<MessageBody | UnprocessableBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof groupAccessRightsUpdate>>, TError,GroupAccessRightsUpdateMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof groupAccessRightsUpdate>>, TError,GroupAccessRightsUpdateMutationVariables, TContext> => {
+
+const mutationKey = getGroupAccessRightsUpdateMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof groupAccessRightsUpdate>>, GroupAccessRightsUpdateMutationVariables> = (props) => {
+          const {workspace,data} = props ?? {};
+
+          return  groupAccessRightsUpdate(workspace,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GroupAccessRightsUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof groupAccessRightsUpdate>>>
+    export type GroupAccessRightsUpdateMutationBody = BodyType<AccessRightsInput>
+    export type GroupAccessRightsUpdateMutationError = ErrorType<MessageBody | UnprocessableBody>
+    export type GroupAccessRightsUpdateMutationVariables = {workspace: string;data: BodyType<AccessRightsInput>}
+
+    /**
+ * @summary Replace the rights and conflict rules
+ */
+export const useGroupAccessRightsUpdate = <TError = ErrorType<MessageBody | UnprocessableBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof groupAccessRightsUpdate>>, TError,GroupAccessRightsUpdateMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof groupAccessRightsUpdate>>,
+        TError,
+        GroupAccessRightsUpdateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getGroupAccessRightsUpdateMutationOptions(options), queryClient);
+    }
+    /**
  * @summary The group chart of accounts
  */
 export const groupAccountsGet = (

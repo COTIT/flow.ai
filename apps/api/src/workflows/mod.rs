@@ -25,6 +25,7 @@ pub mod wf12_close_pack;
 pub mod wf13_ic_bill;
 pub mod wf14_vendor_dedupe;
 pub mod wf17_credit_exposure;
+pub mod wf19_access_review;
 
 #[cfg(test)]
 pub(crate) mod testkit;

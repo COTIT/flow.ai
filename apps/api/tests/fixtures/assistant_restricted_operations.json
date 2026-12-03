@@ -331,6 +331,8 @@
     "webhooks_get",
     "webhooks_list",
     "webhooks_update",
+    "workflows_access_review_runs_create",
+    "workflows_access_review_runs_get",
     "workflows_close_packs_create",
     "workflows_close_packs_get",
     "workflows_credit_exposure_runs_create",

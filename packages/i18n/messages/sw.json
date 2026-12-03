@@ -1678,5 +1678,89 @@
       "forbidden": "Huna haki ya kufanya hivi.",
       "unknown": "Kuna hitilafu. Jaribu tena."
     }
+  },
+  "accessReview": {
+    "title": "Ukaguzi wa ruhusa",
+    "intro": "Watu wenye ruhusa mbili zisizopaswa kwenda pamoja, katika ERP moja au kadhaa. Sayla husoma watumiaji na majukumu; haibadilishi ERP yoyote.",
+    "hint": "Sayla husoma watumiaji na vikundi au majukumu yao katika kila kampuni. Mtu huonekana hapa akiwa mtu aliyethibitishwa mwenye ruhusa zote mbili za kanuni iliyo hapa chini kupitia watumiaji walio hai.",
+    "check": "Kagua ruhusa",
+    "checking": "Inaanza…",
+    "history": "Ukaguzi wa karibuni",
+    "resultLabel": "Matokeo ya ukaguzi",
+    "running": "Inasoma kila ERP. Ukurasa huu unajisasisha wenyewe.",
+    "clean": "Hakuna mtu mwenye ruhusa mbili zisizopaswa kwenda pamoja.",
+    "conflicts": "Watu {n} wana ruhusa zisizopaswa kwenda pamoja. Kila mmoja ana kesi ya ukaguzi.",
+    "noChange": "Mwombe mmiliki wa mfumo aondoe moja ya ruhusa. Sayla haibadilishi chochote.",
+    "toConfirm": "Watumiaji {n} wa kuthibitisha hapa chini. Ni watu waliothibitishwa tu wanaokaguliwa.",
+    "nsUnverified": "Majukumu ya NetSuite yanasomwa kama nyaraka zinavyoeleza; usomaji huu bado haujathibitishwa kwenye akaunti hai.",
+    "lines": "Watu wenye ruhusa zinazogongana",
+    "grant": "{entity} · kikundi {group} · mtumiaji {user}",
+    "caseOpen": "Kesi ya ukaguzi iko wazi",
+    "wording": "Imekaguliwa dhidi ya API za ERP zilizoandikwa.",
+    "empty": {
+      "title": "Bado hakuna ukaguzi",
+      "body": "Weka ruhusa hapa chini, kisha anza ukaguzi kusoma watumiaji na majukumu katika kila kampuni ya kundi."
+    },
+    "links": {
+      "title": "Watu wa kuthibitisha",
+      "intro": "Sayla hupendekeza watumiaji wenye kikoa cha barua pepe na jina sawa katika ERP mbili. Mtu anathibitisha.",
+      "none": "Hakuna cha kuthibitisha.",
+      "confirm": "Mtu yule yule",
+      "reject": "Si yule yule",
+      "reason": "Kwa nini si yule yule?",
+      "rejectConfirm": "Hifadhi"
+    },
+    "rights": {
+      "title": "Ruhusa na kanuni",
+      "intro": "Taja kila ruhusa na vikundi au majukumu ya ERP yanayoitoa katika kila kampuni. Kisha taja jozi za ruhusa ambazo mtu mmoja hapaswi kuwa nazo pamoja.",
+      "label": "Ruhusa",
+      "entity": "Kampuni",
+      "group": "Kitambulisho cha kikundi au jukumu",
+      "addGroup": "Ongeza kikundi",
+      "add": "Ongeza ruhusa",
+      "remove": "Ondoa",
+      "save": "Hifadhi ruhusa",
+      "saving": "Inahifadhi…",
+      "saved": "Ruhusa zimehifadhiwa."
+    },
+    "rules": {
+      "title": "Ruhusa ambazo mtu mmoja hapaswi kuwa nazo pamoja",
+      "right_a": "Ruhusa ya kwanza",
+      "right_b": "Ruhusa ya pili",
+      "label": "Jina la kanuni",
+      "add": "Ongeza kanuni",
+      "remove": "Ondoa"
+    },
+    "linkStatus": {
+      "suggested": "Ya kuthibitisha",
+      "confirmed": "Imethibitishwa",
+      "rejected": "Si yule yule",
+      "unknown": "Nyingine"
+    },
+    "status": {
+      "running": "Inasoma",
+      "succeeded": "Imekamilika",
+      "partial": "Imekamilika, data fulani haipo",
+      "failed": "Imeshindwa",
+      "unknown": "Haijulikani"
+    },
+    "age": {
+      "asOf": "data ya {when}",
+      "reading": "inasoma…",
+      "reason": {
+        "entity_paused": "Kampuni imesitishwa",
+        "connection_inactive": "Muunganisho umezimwa",
+        "not_supported": "Haipatikani",
+        "row_ceiling": "Mistari mingi mno, sehemu ya kwanza tu",
+        "page_limit": "Kikomo cha kusoma kimefikiwa, sehemu ya kwanza tu",
+        "read_failed": "Imeshindwa kusoma",
+        "unknown": "Haipo"
+      }
+    },
+    "error": {
+      "notFound": "Haikupatikana.",
+      "forbidden": "Huna ruhusa ya kuona hiki.",
+      "unknown": "Kuna hitilafu. Jaribu tena."
+    }
   }
 }

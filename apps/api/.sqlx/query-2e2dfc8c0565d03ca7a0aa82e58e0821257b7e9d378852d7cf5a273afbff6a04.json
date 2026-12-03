@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH moved AS (\n               UPDATE review_cases rc SET status = 'superseded', updated_at = now()\n               WHERE rc.workspace_id = $1 AND rc.workflow_key = 'wf19_access_review'\n                 AND rc.status IN ('open', 'awaiting_correction')\n                 AND NOT EXISTS (SELECT 1 FROM access_conflict_rules r WHERE r.workspace_id = $1\n                                 AND r.id::text = split_part(rc.subject_ref, ':', 3))\n               RETURNING rc.id)\n           INSERT INTO review_case_decisions (workspace_id, case_id, decision, actor_kind)\n           SELECT $1, id, 'supersede', 'system' FROM moved",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "2e2dfc8c0565d03ca7a0aa82e58e0821257b7e9d378852d7cf5a273afbff6a04"
+}

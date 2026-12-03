@@ -129,8 +129,8 @@ async fn wave2_downs_revert_in_any_order(pool: PgPool) {
     migrator.run(&pool).await.unwrap();
 
     // WF-09 owns group runs (dropped last); WF-10 and WF-17 reference WF-11's parties; WF-13
-    // references WF-09's entities.
-    let (wf09, wf11, wf10, wf12, wf14, wf17, wf13) = (
+    // references WF-09's entities; WF-19 references WF-09's entities and WF-11's parties.
+    let (wf09, wf11, wf10, wf12, wf14, wf17, wf13, wf19) = (
         20261203010000,
         20261203020000,
         20261204010000,
@@ -138,12 +138,13 @@ async fn wave2_downs_revert_in_any_order(pool: PgPool) {
         20261204030000,
         20261204040000,
         20261205010000,
+        20261205040000,
     );
     for order in [
-        [wf17, wf14, wf13, wf12, wf10, wf11, wf09],
-        [wf13, wf14, wf17, wf10, wf12, wf11, wf09],
-        [wf12, wf10, wf17, wf14, wf11, wf13, wf09],
-        [wf10, wf12, wf14, wf17, wf13, wf11, wf09],
+        [wf19, wf17, wf14, wf13, wf12, wf10, wf11, wf09],
+        [wf13, wf14, wf19, wf17, wf10, wf12, wf11, wf09],
+        [wf12, wf10, wf17, wf14, wf13, wf19, wf11, wf09],
+        [wf10, wf12, wf14, wf17, wf13, wf19, wf11, wf09],
     ] {
         let mut conn = pool.acquire().await.unwrap();
         for version in order {

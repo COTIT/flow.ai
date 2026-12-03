@@ -1678,5 +1678,89 @@
       "forbidden": "Je hebt geen rechten om dit te doen.",
       "unknown": "Er ging iets mis. Probeer het opnieuw."
     }
+  },
+  "accessReview": {
+    "title": "Toegangscontrole",
+    "intro": "Mensen met twee rechten die niet samen mogen, in één ERP of verspreid over meerdere. Sayla leest gebruikers en rollen; het wijzigt nooit een ERP.",
+    "hint": "Sayla leest de gebruikers en hun groepen of rollen in elke entiteit. Iemand verschijnt hier als een bevestigde persoon via actieve gebruikers beide rechten van een regel hieronder heeft.",
+    "check": "Toegang controleren",
+    "checking": "Starten…",
+    "history": "Recente controles",
+    "resultLabel": "Resultaat",
+    "running": "Elk ERP wordt gelezen. Deze pagina werkt zichzelf bij.",
+    "clean": "Niemand heeft twee rechten die niet samen mogen.",
+    "conflicts": "{n} mensen hebben rechten die niet samen mogen. Elk heeft een controlezaak.",
+    "noChange": "Vraag de systeembeheerder om een van de rechten weg te halen. Sayla wijzigt niets.",
+    "toConfirm": "{n} gebruikers om hieronder te bevestigen. Alleen bevestigde personen worden gecontroleerd.",
+    "nsUnverified": "NetSuite-rollen worden gelezen zoals de documentatie beschrijft; dit is nog niet bewezen op een live account.",
+    "lines": "Mensen met botsende rechten",
+    "grant": "{entity} · groep {group} · gebruiker {user}",
+    "caseOpen": "Controlezaak open",
+    "wording": "Gecontroleerd tegen de gedocumenteerde ERP-API's.",
+    "empty": {
+      "title": "Nog geen controle",
+      "body": "Stel hieronder de rechten in en start een controle om gebruikers en rollen in elke entiteit te lezen."
+    },
+    "links": {
+      "title": "Personen om te bevestigen",
+      "intro": "Sayla stelt gebruikers voor met hetzelfde e-maildomein en dezelfde naam in twee ERP's. Een persoon bevestigt.",
+      "none": "Niets te bevestigen.",
+      "confirm": "Zelfde persoon",
+      "reject": "Niet dezelfde",
+      "reason": "Waarom niet dezelfde?",
+      "rejectConfirm": "Opslaan"
+    },
+    "rights": {
+      "title": "Rechten en regels",
+      "intro": "Geef elk recht een naam en de ERP-groepen of rollen die het geven per entiteit. Geef daarna de paren rechten die één persoon niet samen mag hebben.",
+      "label": "Recht",
+      "entity": "Entiteit",
+      "group": "Groep- of rol-id",
+      "addGroup": "Groep toevoegen",
+      "add": "Recht toevoegen",
+      "remove": "Verwijderen",
+      "save": "Rechten opslaan",
+      "saving": "Opslaan…",
+      "saved": "Rechten opgeslagen."
+    },
+    "rules": {
+      "title": "Rechten die één persoon niet samen mag hebben",
+      "right_a": "Eerste recht",
+      "right_b": "Tweede recht",
+      "label": "Naam van de regel",
+      "add": "Regel toevoegen",
+      "remove": "Verwijderen"
+    },
+    "linkStatus": {
+      "suggested": "Te bevestigen",
+      "confirmed": "Bevestigd",
+      "rejected": "Niet dezelfde",
+      "unknown": "Anders"
+    },
+    "status": {
+      "running": "Bezig met lezen",
+      "succeeded": "Klaar",
+      "partial": "Klaar, enkele gegevens ontbreken",
+      "failed": "Mislukt",
+      "unknown": "Onbekend"
+    },
+    "age": {
+      "asOf": "gegevens van {when}",
+      "reading": "lezen…",
+      "reason": {
+        "entity_paused": "Entiteit gepauzeerd",
+        "connection_inactive": "Koppeling uit",
+        "not_supported": "Niet beschikbaar",
+        "row_ceiling": "Te veel regels, alleen het eerste deel",
+        "page_limit": "Leeslimiet bereikt, alleen het eerste deel",
+        "read_failed": "Kon niet lezen",
+        "unknown": "Ontbreekt"
+      }
+    },
+    "error": {
+      "notFound": "Niet gevonden.",
+      "forbidden": "Je hebt hier geen toegang toe.",
+      "unknown": "Er ging iets mis. Probeer het opnieuw."
+    }
   }
 }

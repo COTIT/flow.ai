@@ -1788,5 +1788,28 @@
   },
   "workflows_ic_bills_scan": {
     "officeOnlyBecause": "Intercompany invoices are read on a schedule or from the Office intercompany bills screen; the assistant never starts the scan."
+  },
+  "workflows_access_review_runs_create": {
+    "ask": {
+      "en": ["review access rights across our ERPs"],
+      "nl": ["controleer de toegang en rechten in onze ERP's"],
+      "sw": ["kagua ruhusa na majukumu katika ERP zetu"]
+    }
+  },
+  "workflows_access_review_runs_get": {
+    "ask": {
+      "en": ["show the access review result"],
+      "nl": ["toon de toegangscontrole van de rechten"],
+      "sw": ["onyesha ukaguzi wa ruhusa zinazogongana"]
+    }
+  },
+  "workflows_access_review_runs_list": {
+    "officeOnlyBecause": "Access review history is listed on the Office screen; the assistant starts one review and reads one run at a time."
+  },
+  "group_access_rights_get": {
+    "officeOnlyBecause": "Rights and conflict rules are read on the Office access review screen next to the form that edits them."
+  },
+  "group_access_rights_update": {
+    "officeOnlyBecause": "Rights and conflict rules are saved on the Office access review screen by a person with integration rights; the assistant never changes a rule."
   }
 }
