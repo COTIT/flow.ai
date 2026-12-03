@@ -320,8 +320,9 @@ function keyboardSteps(
       await page
         .evaluate(
           () =>
-            ((window as unknown as { focusBefore?: Element | null }).focusBefore =
-              document.activeElement)
+            ((
+              window as unknown as { focusBefore?: Element | null }
+            ).focusBefore = document.activeElement)
         )
         .catch(() => {})
       const before = await page
@@ -337,7 +338,11 @@ function keyboardSteps(
         .catch(() => {})
       const space = step.name === "Space on what has focus"
       const scrollTop = () =>
-        page.evaluate(() => document.querySelector("[data-flow-scroll]")?.scrollTop ?? window.scrollY)
+        page.evaluate(
+          () =>
+            document.querySelector("[data-flow-scroll]")?.scrollTop ??
+            window.scrollY
+        )
       const previousScroll = space ? await scrollTop() : null
       await step.run()
       await page.waitForTimeout(120) // let React settle focus moves
@@ -353,14 +358,40 @@ function keyboardSteps(
       const stayed = await page
         .evaluate(
           () =>
-            (window as unknown as { focusBefore?: Element | null }).focusBefore ===
-            document.activeElement
+            (window as unknown as { focusBefore?: Element | null })
+              .focusBefore === document.activeElement
         )
         .catch(() => false)
       const scrolled =
         /^(Home \/ End|arrows|Page ?(Up|Down))/.test(step.name) ||
         (space && stayed && previousScroll !== (await scrollTop()))
-      away = scrolled || (away && stayed)
+      // Seed 2010020692: End scrolled the focused workspace menu away, Space opened it (its list
+      // opens at the menu, out of view) and Enter chose and went back to it. Focus that stays on
+      // the scrolled-away control or in the popup it controls moves no view (arrows in the list
+      // keep the menu as that control).
+      const held = await page
+        .evaluate(() => {
+          const from = (window as unknown as { awayFrom?: Element | null })
+            .awayFrom
+          const popup = document.getElementById(
+            from?.getAttribute("aria-controls") ?? ""
+          )
+          return (
+            !!from &&
+            (from === document.activeElement ||
+              !!popup?.contains(document.activeElement))
+          )
+        })
+        .catch(() => false)
+      away = scrolled || (away && (stayed || held))
+      if (scrolled && !held)
+        await page
+          .evaluate(
+            () =>
+              ((window as unknown as { awayFrom?: Element | null }).awayFrom =
+                document.activeElement)
+          )
+          .catch(() => {})
       await expectKeyboardSane(page, before, persona.trail, {
         bodyOk: gone || tabbing || wasBody,
         noIndicator,
@@ -596,7 +627,11 @@ test("probe: the first Tab lands on a visible control, and the whole page is rea
     page.getByRole("link", { name: d.hint.explore }),
     page.getByRole("region", { name: sc.yourFlow }).getByRole("link").first(),
     // Orb-first home's dock holds the suggestions (the message box opens with the conversation).
-    page.getByRole("region", { name: shell.dock }).getByRole("list").getByRole("button").first(),
+    page
+      .getByRole("region", { name: shell.dock })
+      .getByRole("list")
+      .getByRole("button")
+      .first(),
   ])
     expect(
       await tabTo(page, target, { max: 120 }),
@@ -775,6 +810,8 @@ test("probe: choosing a product by keyboard (clarify)", async ({
   await setup(page, api)
   await page.goto("/")
   await startText(page)
+  // "Type instead" focuses the composer a frame after the call connects: keys sent sooner are lost.
+  await expect(page.getByLabel(v.message)).toBeFocused()
   await page.keyboard.type("Update the honey stock.")
   await page.keyboard.press("Enter")
   await expect(page.getByRole("log", { name: v.transcript })).toContainText(

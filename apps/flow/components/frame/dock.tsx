@@ -353,10 +353,15 @@ export function Dock({ phase }: { phase: SessionPhase["phase"] }) {
             type="button"
             variant="outline"
             size="icon"
-            className="min-h-11 min-w-11"
+            className="min-h-11 min-w-11 aria-disabled:opacity-50"
             aria-label={t("shell.switchVoice")}
-            disabled={voice.busy || Boolean(voice.review)}
-            onClick={() => void voice.upgrade()}
+            // Held while a line is sent or a review waits, yet focusable: a send that starts
+            // while it has focus (a held line, sent when the answer lands) must not drop it.
+            aria-disabled={voice.busy || held || undefined}
+            disabled={voice.upgrading}
+            onClick={() => {
+              if (!voice.busy && !held) void voice.upgrade()
+            }}
           >
             <Mic aria-hidden />
           </Button>
