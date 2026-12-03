@@ -123,6 +123,8 @@ pub const WF13_RECONCILE: &str = "wf13_reconcile";
 pub const WF14_RUN: &str = "wf14_run";
 /// WF-17: one credit exposure group run; dedupe on the group run id, no concurrency key (W-28).
 pub const WF17_RUN: &str = "wf17_run";
+/// WF-18: one bank-change group run per workspace; system fan-out daily 04:00 UTC (dedupe `wf18_run:daily`).
+pub const WF18_RUN: &str = "wf18_run";
 
 /// Every kind this build can run; the claim never takes another.
 pub const KINDS: &[&str] = &[
@@ -173,13 +175,14 @@ pub const KINDS: &[&str] = &[
     WF13_RECONCILE,
     WF14_RUN,
     WF17_RUN,
+    WF18_RUN,
 ];
 
 /// One sweep chunk outside the rail (tests, load tests): see `stock::repo::seed_chunk`.
 pub use crate::modules::stock::repo::seed_chunk;
 
 /// Recurring jobs.
-pub static SCHEDULES: [Schedule; 21] = [
+pub static SCHEDULES: [Schedule; 22] = [
     Schedule {
         name: WF01_TICK,
         kind: WF01_TICK,
@@ -279,6 +282,11 @@ pub static SCHEDULES: [Schedule; 21] = [
         name: WF14_RUN,
         kind: WF14_RUN,
         every: Every::DailyAt { hour: 3, minute: 0 },
+    },
+    Schedule {
+        name: WF18_RUN,
+        kind: WF18_RUN,
+        every: Every::DailyAt { hour: 4, minute: 0 },
     },
     Schedule {
         name: WF10_RUN,
@@ -394,6 +402,7 @@ pub async fn dispatch(ctx: &Ctx, job: Claimed) -> Result<Step, AppError> {
         }
         WF14_RUN => return crate::workflows::wf14_vendor_dedupe::run(ctx, &job).await,
         WF17_RUN => return crate::workflows::wf17_credit_exposure::run(ctx, &job).await,
+        WF18_RUN => return crate::workflows::wf18_bank_change::run(ctx, &job).await,
         // The claim only takes `KINDS`, so this means a kind was listed without an arm.
         other => {
             return Err(AppError::Internal(format!(

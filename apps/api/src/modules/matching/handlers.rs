@@ -109,7 +109,7 @@ pub async fn rerun(
     params(("workspace" = Uuid, Path, description = "Workspace id"), CaseListQuery),
     responses(
         (status = 200, body = Paginated<ReviewCase>, description = "One page, newest first"),
-        (status = 403, body = MessageBody, description = "Missing `integration.view`"),
+        (status = 403, body = MessageBody, description = "Missing `integration.view`, or `integration.reconcile` for a `wf18_bank_change` filter"),
         (status = 404, body = MessageBody, description = "Unknown workspace, or caller not a member"),
         (status = 422, body = ValidationErrorBody, description = "Unknown workflow key or status"),
     ),
@@ -120,7 +120,10 @@ pub async fn cases(
     access: Can<IntegrationView>,
     Query(q): Query<CaseListQuery>,
 ) -> Result<Json<Paginated<ReviewCase>>, AppError> {
-    Ok(Json(service::cases(&state, access.workspace_id, q).await?))
+    let bank = access.allows("integration.reconcile");
+    Ok(Json(
+        service::cases(&state, access.workspace_id, q, bank).await?,
+    ))
 }
 
 /// GET /review-cases/{case}.
@@ -141,7 +144,13 @@ pub async fn case_one(
     Path((_, id)): Path<(String, String)>,
 ) -> Result<Data<ReviewCase>, AppError> {
     Ok(Data(
-        service::case_one(&state, access.workspace_id, &id).await?,
+        service::case_one(
+            &state,
+            access.workspace_id,
+            &id,
+            access.allows("integration.reconcile"),
+        )
+        .await?,
     ))
 }
 
@@ -157,9 +166,9 @@ pub async fn case_one(
     request_body = CaseDecideRequest,
     responses(
         (status = 200, body = Envelope<ReviewCase>, description = "Decided"),
-        (status = 403, body = MessageBody, description = "Missing `integration.reconcile`"),
+        (status = 403, body = MessageBody, description = "Missing `integration.reconcile`, or `four_eyes_required` (WF-18: the only confirming call-back is the decider's own)"),
         (status = 404, body = MessageBody, description = "Unknown or foreign case"),
-        (status = 409, body = MessageBody, description = "`snapshot_stale` or `review_case_already_decided`"),
+        (status = 409, body = MessageBody, description = "`snapshot_stale`, `review_case_already_decided`, or `callback_required` (WF-18 accept without a confirming call-back)"),
         (status = 422, body = ValidationErrorBody, description = "Bad decision, reason or snapshot"),
     ),
     security(("bearer" = []))

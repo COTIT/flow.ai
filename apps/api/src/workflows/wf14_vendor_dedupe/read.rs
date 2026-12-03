@@ -115,9 +115,8 @@ fn push(got: &mut Got, b: Option<(NewRecord, Bank)>) {
 
 // ---------- Odoo (G5 `res.partner`, A-Q2 `res.partner.bank`, G6 `account.move.ref`) ----------
 
-/// Odoo vendors (`supplier_rank > 0`), their bank records, company `scope`'s vendor bills.
-pub async fn odoo(c: &odoo::Client, scope: &str, lim: &Limits) -> Result<Got, ProviderError> {
-    let co: i64 = scope.parse().map_err(|_| unreadable("company id"))?;
+/// Odoo vendors (`supplier_rank > 0`) and their bank records (WF-14, WF-18); rows not counted yet.
+pub async fn odoo_banks(c: &odoo::Client, lim: &Limits) -> Result<Got, ProviderError> {
     let mut t = Tally::default();
     let partners = odoo_rows(
         c,
@@ -148,6 +147,38 @@ pub async fn odoo(c: &odoo::Client, scope: &str, lim: &Limits) -> Result<Got, Pr
         )
         .await?
     };
+    let mut got = Got::default();
+    for r in &partners {
+        let id = r["id"].as_i64().ok_or_else(|| unreadable("partner id"))?;
+        let vat = text(&r["vat"]).filter(|v| v.trim() != "/");
+        got.f
+            .records
+            .push(vendor(id.to_string(), text(&r["name"]), vat));
+    }
+    for r in &banks {
+        let id = r["id"].as_i64().ok_or_else(|| unreadable("bank id"))?;
+        let Some(partner) = m2o(&r["partner_id"]) else {
+            continue;
+        };
+        let b = bank(
+            id.to_string(),
+            partner,
+            r["acc_number"].as_str(),
+            r["bank_id"].get(1).and_then(text),
+            r["currency_id"].get(1).and_then(text),
+            r["active"].as_bool().unwrap_or(true),
+        );
+        push(&mut got, b);
+    }
+    got.f.tally = t;
+    Ok(got)
+}
+
+/// Odoo vendors, their bank records, company `scope`'s vendor bills.
+pub async fn odoo(c: &odoo::Client, scope: &str, lim: &Limits) -> Result<Got, ProviderError> {
+    let co: i64 = scope.parse().map_err(|_| unreadable("company id"))?;
+    let mut got = odoo_banks(c, lim).await?;
+    let mut t = std::mem::take(&mut got.f.tally);
     let bills = odoo_rows(
         c,
         "account.move",
@@ -174,29 +205,6 @@ pub async fn odoo(c: &odoo::Client, scope: &str, lim: &Limits) -> Result<Got, Pr
         .filter_map(|r| r["currency_id"].get(0).and_then(Value::as_i64))
         .collect();
     let names = currency_names(c, cur, lim, &mut t).await?;
-    let mut got = Got::default();
-    for r in &partners {
-        let id = r["id"].as_i64().ok_or_else(|| unreadable("partner id"))?;
-        let vat = text(&r["vat"]).filter(|v| v.trim() != "/");
-        got.f
-            .records
-            .push(vendor(id.to_string(), text(&r["name"]), vat));
-    }
-    for r in &banks {
-        let id = r["id"].as_i64().ok_or_else(|| unreadable("bank id"))?;
-        let Some(partner) = m2o(&r["partner_id"]) else {
-            continue;
-        };
-        let b = bank(
-            id.to_string(),
-            partner,
-            r["acc_number"].as_str(),
-            r["bank_id"].get(1).and_then(text),
-            r["currency_id"].get(1).and_then(text),
-            r["active"].as_bool().unwrap_or(true),
-        );
-        push(&mut got, b);
-    }
     for r in &bills {
         let id = r["id"].as_i64().ok_or_else(|| unreadable("bill id"))?;
         got.f.records.push(bill(
@@ -229,8 +237,8 @@ fn docstatus(v: &Value) -> Option<String> {
     )
 }
 
-/// ERPNext suppliers, supplier bank accounts, company `scope`'s purchase invoices.
-pub async fn erpnext(c: &erpnext::Client, scope: &str, lim: &Limits) -> Result<Got, ProviderError> {
+/// ERPNext suppliers and supplier bank accounts (WF-14, WF-18); rows not counted yet.
+pub async fn erpnext_banks(c: &erpnext::Client, lim: &Limits) -> Result<Got, ProviderError> {
     let mut got = Got::default();
     let sup = c
         .pages(
@@ -280,6 +288,12 @@ pub async fn erpnext(c: &erpnext::Client, scope: &str, lim: &Limits) -> Result<G
         );
         push(&mut got, b);
     }
+    Ok(got)
+}
+
+/// ERPNext suppliers, supplier bank accounts, company `scope`'s purchase invoices.
+pub async fn erpnext(c: &erpnext::Client, scope: &str, lim: &Limits) -> Result<Got, ProviderError> {
+    let mut got = erpnext_banks(c, lim).await?;
     let pis = c
         .pages(
             "Purchase Invoice",

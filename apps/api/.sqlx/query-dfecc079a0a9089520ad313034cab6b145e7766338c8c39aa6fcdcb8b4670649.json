@@ -1,10 +1,21 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT rc.status, rc.read_run_id,\n                  coalesce(p.source_connection_id, ge.connection_id) AS \"connection_id!\",\n                  po.ext_id AS \"po_ext_id?\", po.source_modified_at AS \"po_modified_at?\"\n           FROM review_cases rc\n           -- wave 1 rests on a pair, wave 2 on the acting entity (one anchor, §16.6)\n           LEFT JOIN integration_pairs p ON p.workspace_id = rc.workspace_id AND p.id = rc.pair_id\n           LEFT JOIN group_entities ge ON ge.workspace_id = rc.workspace_id AND ge.id = rc.entity_id\n           LEFT JOIN ext_records po ON po.workspace_id = rc.workspace_id AND po.read_run_id = $3\n                AND po.kind = 'purchase_order'\n           WHERE rc.workspace_id = $1 AND rc.id = $2",
+  "query": "SELECT rc.workflow_key, rc.status, rc.read_run_id,\n                  coalesce(p.source_connection_id, ge.connection_id) AS \"connection_id!\",\n                  po.ext_id AS \"po_ext_id?\", po.source_modified_at AS \"po_modified_at?\"\n           FROM review_cases rc\n           -- wave 1 rests on a pair, wave 2 on the acting entity (one anchor, §16.6)\n           LEFT JOIN integration_pairs p ON p.workspace_id = rc.workspace_id AND p.id = rc.pair_id\n           LEFT JOIN group_entities ge ON ge.workspace_id = rc.workspace_id AND ge.id = rc.entity_id\n           LEFT JOIN ext_records po ON po.workspace_id = rc.workspace_id AND po.read_run_id = $3\n                AND po.kind = 'purchase_order'\n           WHERE rc.workspace_id = $1 AND rc.id = $2",
   "describe": {
     "columns": [
       {
         "ordinal": 0,
+        "name": "workflow_key",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "review_cases",
+            "name": "workflow_key"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
         "name": "status",
         "type_info": "Text",
         "origin": {
@@ -15,7 +26,7 @@
         }
       },
       {
-        "ordinal": 1,
+        "ordinal": 2,
         "name": "read_run_id",
         "type_info": "Uuid",
         "origin": {
@@ -26,13 +37,13 @@
         }
       },
       {
-        "ordinal": 2,
+        "ordinal": 3,
         "name": "connection_id!",
         "type_info": "Uuid",
         "origin": "Expression"
       },
       {
-        "ordinal": 3,
+        "ordinal": 4,
         "name": "po_ext_id?",
         "type_info": "Text",
         "origin": {
@@ -43,7 +54,7 @@
         }
       },
       {
-        "ordinal": 4,
+        "ordinal": 5,
         "name": "po_modified_at?",
         "type_info": "Timestamptz",
         "origin": {
@@ -64,10 +75,11 @@
     "nullable": [
       false,
       false,
+      false,
       null,
       true,
       true
     ]
   },
-  "hash": "057c5cab4f79da5ca94a1e5b3c24659838bfe77eb2d1b3a6af2abd3e947e8710"
+  "hash": "dfecc079a0a9089520ad313034cab6b145e7766338c8c39aa6fcdcb8b4670649"
 }

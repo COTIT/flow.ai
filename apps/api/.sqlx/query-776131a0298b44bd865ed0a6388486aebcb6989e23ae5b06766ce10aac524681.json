@@ -1,0 +1,34 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO bank_change_callbacks (workspace_id, case_id, recorded_by, called_at,\n             number_source, contact_name, outcome, note)\n         VALUES ($1, $2, $3, $4, 'previous_master_data', $5, $6, $7) RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "bank_change_callbacks",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Timestamptz",
+        "Text",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "776131a0298b44bd865ed0a6388486aebcb6989e23ae5b06766ce10aac524681"
+}

@@ -1350,6 +1350,72 @@
       "unknown": "Something went wrong. Try again."
     }
   },
+  "bankChanges": {
+    "title": "Bank detail changes",
+    "intro": "A vendor's bank details changed in one of the group's ERPs. Call the vendor back before anyone pays to the new account. Sayla reads; it never changes bank details or payments.",
+    "hint": "Every night Sayla compares each vendor bank record with the last time it read it. Only the last 4 characters are kept and shown. Call the vendor on the number in the vendor's previous master data, never the number in the change request.",
+    "listLabel": "Bank detail changes",
+    "openCount": "{n} bank detail changes need a call-back.",
+    "doNotPay": "Do not pay to a changed account until another person has closed its change with a confirming call-back.",
+    "allClosed": "Every bank detail change is closed.",
+    "change": "In {entity}, the last 4 characters changed from {before} to {after}.",
+    "othersLabel": "Same vendor in other entities",
+    "other": "{entity} still holds an account ending {last4}.",
+    "noOthers": "No other entity is linked to this vendor.",
+    "seen": "Seen {when}",
+    "unknownEntity": "Unknown entity",
+    "wording": "Checked against the documented ERP APIs.",
+    "empty": {
+      "title": "No bank detail changes",
+      "body": "Sayla reads vendor bank records every night. A change in any entity shows up here."
+    },
+    "status": {
+      "open": "Call-back needed",
+      "awaiting_correction": "Correction asked",
+      "accepted": "Closed",
+      "resolved_verified": "Closed",
+      "superseded": "No longer applies",
+      "unknown": "Other"
+    },
+    "outcome": {
+      "confirmed": "vendor confirmed the change",
+      "refused": "vendor did not make this change",
+      "no_answer": "no answer",
+      "unknown": "other"
+    },
+    "callbacks": {
+      "title": "Call-backs",
+      "none": "No call-back recorded yet.",
+      "line": "{who} called {contact} on {when}: {outcome}.",
+      "someone": "Someone",
+      "form": "Record a call-back",
+      "rule": "Use the phone number from the vendor's previous master data.",
+      "calledAt": "Called at",
+      "contact": "Who answered",
+      "outcome": "Outcome",
+      "note": "Note (optional, no account numbers)",
+      "save": "Record call-back",
+      "saving": "Saving…",
+      "saved": "Call-back recorded."
+    },
+    "close": {
+      "button": "Close this change",
+      "title": "Close this bank detail change?",
+      "body": "Closing needs a confirming call-back recorded by another person. Sayla changes nothing in the ERP.",
+      "confirm": "Close change",
+      "cancel": "Cancel",
+      "reason": "Confirmed by call-back on the previous master data number."
+    },
+    "error": {
+      "callback_required": "Record a confirming call-back by another person before closing this case.",
+      "four_eyes_required": "Another person must close this case.",
+      "review_case_already_decided": "This change was already closed.",
+      "snapshot_stale": "The bank record changed again. Reload and check it before closing.",
+      "notFound": "This was not found.",
+      "forbidden": "You need the reconcile permission to see bank detail changes.",
+      "unknown": "Something went wrong. Try again."
+    }
+  },
   "groupClose": {
     "title": "Group close",
     "intro": "Is the month-end pack ready? Sayla reads every entity's ledger up to the period end, sums each account and rolls it into your group chart. It never changes any ERP.",

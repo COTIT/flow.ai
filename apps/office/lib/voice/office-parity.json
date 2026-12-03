@@ -1516,6 +1516,9 @@
       "sw": ["kubali tofauti ya kesi hii"]
     }
   },
+  "review_cases_callbacks_create": {
+    "officeOnlyBecause": "A bank-detail change call-back is recorded on the Office bank-changes screen by the person who made the call; bank changes never go through voice beyond the last 4 characters."
+  },
   "workflows_replenishment_list": {
     "officeOnlyBecause": "Replenishment proposals are checked, acknowledged and sent for approval on the Office replenishment screen, where the person sees Odoo's numbers and the estimate; WF-06 routes are not assistant tools."
   },

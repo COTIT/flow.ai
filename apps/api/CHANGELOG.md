@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Wave 2 V3c, WF-18 vendor bank-detail change control (migration `20261205030000_wf18_bank_change`, contracts §16, `docs/api/bank-changes.md`):
+  - job `wf18_run` (daily 04:00 UTC fan-out, `group:<workspace>`): one read run per entity of vendors and vendor bank records with WF-14's reads (Odoo, ERPNext; NetSuite, Zoho and Office `not_supported`), stored masked in `vendor_bank_snapshots` (Y7);
+  - SQL change detection: a record's hash differs from its previous snapshot, or a new record on a known vendor holds a number it never held; first snapshot opens nothing. One `bank_details_changed` case each with last 4 before / after and the other entities' last 4 for the same group vendor; never auto-resolved;
+  - `POST /review-cases/{case}/callbacks` (WF-18 cases only, `integration.reconcile`, append-only `bank_change_callbacks`, number always from the previous master data); `review_cases_decide` `accept` on WF-18 needs a confirming call-back by another person (409 `callback_required`, 403 `four_eyes_required`);
+  - WF-18 cases are listed and readable only with `integration.reconcile`; their evidence carries the call-backs.
+  - WF-14 `read::odoo_banks` / `erpnext_banks` split out of the bill reads (same calls, same order).
+
 - Wave 2 V3a, WF-13 intercompany invoice → draft mirror bill (migration `20261205010000_wf13_ic_bill`, contracts §16, `docs/api/ic-bills.md`):
   - `ic_bill_proposals` built by SQL function `wf13_ic_bill_build` from a read run: lines with pair mappings (`product`, `uom`, new `account` entity, `currency`), untaxed amount copied exactly, blocked reasons `unmapped:<entity>:<id>`, `amount_not_exact`, `credit_note` (D-W11: listed, never mirrored); a rescan keeps an unchanged proposal (`wf13_ic_bill_source_key`), supersedes a changed or gone one, never re-proposes a done one;
   - job `wf13_scan` (every 15 min, fan-out per active pair, `wf13:<pair>`): per entity route declared both ways (Y1), posted customer invoices to the IC partner (Odoo, ERPNext, NetSuite SuiteQL, Zoho; Office not readable);

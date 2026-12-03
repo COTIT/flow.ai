@@ -156,5 +156,9 @@ mod wf14_schema;
 mod wf14_vendor_dedupe;
 #[path = "api/wf17_credit_exposure.rs"]
 mod wf17_credit_exposure;
+#[path = "api/wf18_bank_change.rs"]
+mod wf18_bank_change;
+#[path = "api/wf18_schema.rs"]
+mod wf18_schema;
 #[path = "api/workflows.rs"]
 mod workflows;
