@@ -146,8 +146,14 @@ test("a posted intercompany invoice proposes a draft bill; unmapped lines and cr
     source_id: "4",
     target_id: "BEANS-25",
   })
-  await page.getByRole("button", { name: "Read invoices now" }).click()
+  // A scan still running from before the mapping absorbs a click (one live scan per pair), so ask again each try.
   await expect(async () => {
+    await Promise.all([
+      page.waitForResponse(
+        (r) => r.url().includes("/workflows/ic-bills/scan") && r.ok()
+      ),
+      page.getByRole("button", { name: "Read invoices now" }).click(),
+    ])
     await page.reload()
     await expect(inv).toContainText("Writing to ERPNext is not verified yet", {
       timeout: 2_000,
