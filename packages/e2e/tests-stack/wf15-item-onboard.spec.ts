@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process"
 import type { APIRequestContext } from "@playwright/test"
 
 import {
+  allowLater,
   apiAs,
   container,
   cred,
@@ -57,6 +58,13 @@ async function status(
   return r.status()
 }
 
+// The deliberate refusal hits a URL with ids made at run time: allowed, exactly, just before it.
+const late = allowLater()
+test.use({
+  // eslint-disable-next-line no-empty-pattern -- Playwright reads fixture deps from the pattern
+  allow: async ({}, use) => use(late.allow),
+})
+
 test("propose a new item, another person approves, Sayla creates it once in Office", async ({
   page,
   request,
@@ -103,6 +111,13 @@ test("propose a new item, another person approves, Sayla creates it once in Offi
   await expect(card.getByText("Ready")).toBeVisible()
 
   // Nobody else can approve yet: the refusal reads as a sentence.
+  const [draft] = await api.get<{ id: string }[]>(
+    api.ws("/workflows/item-onboarding")
+  )
+  late.add(
+    `${urls.office}/v1${api.ws(`/workflows/item-onboarding/${draft!.id}/submit`)}`,
+    422
+  )
   await card.getByRole("button", { name: "Send for approval" }).click()
   await page
     .getByRole("alertdialog")

@@ -1,6 +1,7 @@
 import type { APIRequestContext } from "@playwright/test"
 
 import {
+  allowLater,
   apiAs,
   cred,
   expect,
@@ -88,6 +89,13 @@ async function call(
   }
 }
 
+// The deliberate refusal hits a URL with ids made at run time: allowed, exactly, just before it.
+const late = allowLater()
+test.use({
+  // eslint-disable-next-line no-empty-pattern -- Playwright reads fixture deps from the pattern
+  allow: async ({}, use) => use(late.allow),
+})
+
 test("a vendor's bank details change in one ERP; a call-back by another person closes it", async ({
   page,
   request,
@@ -165,6 +173,13 @@ test("a vendor's bank details change in one ERP; a call-back by another person c
   await form.getByRole("button", { name: "Record call-back" }).click()
   expect((await recorded).status()).toBe(201)
   await expect(card.getByText(/called Juma at Kilimo on/)).toBeVisible()
+  const [mine] = await api.get<{ id: string }[]>(
+    api.ws("/review-cases?workflow_key=wf18_bank_change")
+  )
+  late.add(
+    `${urls.office}/v1${api.ws(`/review-cases/${mine!.id}/decide`)}`,
+    403
+  )
   await card.getByRole("button", { name: "Close this change" }).click()
   const refused = page.waitForResponse((r) => r.url().includes("/decide"))
   await page

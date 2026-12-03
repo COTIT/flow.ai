@@ -8,6 +8,8 @@ import { test as base, expect, type Locator, type Page } from "@playwright/test"
  *   build (React logs a caught render error with a stack of hashed chunk names); opt-in, per test
  * - failures: one URL whose request is expected to fail (e.g. a dropped connection)
  * e.g. `test.use({ allow: { responses: [{ url: "/b/ZZZZZZZZZZ", status: 404 }] } })`.
+ * `responses` is read as each response arrives: a test may push an exact URL it only learns at
+ * run time (see `allowLater` in ./stack).
  * (An object, not an array: test.use reads an array as `[value, options]`.)
  */
 export type Allow = {
@@ -39,12 +41,11 @@ const injectedChunk = (page: Page, text: string) => {
 
 /** Records a page's problems (console errors, page errors, failed or >= 400 requests). */
 export function watchProblems(page: Page, allow: Allow, baseURL?: string) {
-  const allowed = (allow.responses ?? []).map((a) => ({
-    href: new URL(a.url, baseURL).href,
-    status: a.status,
-  }))
+  // Read at each response, so a test can add an exact URL once a run-time id exists.
   const isAllowed = (url: string, status: number) =>
-    allowed.some((a) => a.href === url && a.status === status)
+    (allow.responses ?? []).some(
+      (a) => new URL(a.url, baseURL).href === url && a.status === status
+    )
   const problems: string[] = []
 
   page.on("response", (r) => {
