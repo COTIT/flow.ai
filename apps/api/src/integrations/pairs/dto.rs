@@ -164,6 +164,7 @@ impl Validate for PairInput {
                         | "wf06_replenish"
                         | "wf07_custom"
                         | "wf08_dispatch"
+                        | "wf13_ic_bill"
                 ),
                 "The selected workflow key is invalid.",
             );

@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE ic_bill_proposals SET status = 'failed', updated_at = now()\n         WHERE workspace_id = $1 AND execution_id = $2 AND status = 'executing'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "af5b06a223e20c3a0eea545e9246deae977a507dee5662052c978f53c6ca898c"
+}

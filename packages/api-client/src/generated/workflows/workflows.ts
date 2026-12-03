@@ -39,6 +39,7 @@ import type {
   EnvelopeCustomerViewRunCreated,
   EnvelopeDispatchPlan,
   EnvelopeExecutionResource,
+  EnvelopeIcProposal,
   EnvelopeIcReconRun,
   EnvelopeIcReconRunCreated,
   EnvelopeInTransitRun,
@@ -57,6 +58,8 @@ import type {
   EnvelopeWorkflowDefinition,
   EnvelopeWorkflowRun,
   EnvelopeWorkflowTestRun,
+  IcBillScanRequest,
+  IcBillSubmitRequest,
   IcReconRunRequest,
   InTransitRunRequest,
   IncidentResolveRequest,
@@ -64,6 +67,7 @@ import type {
   PaginatedCustomerViewRunSummary,
   PaginatedDispatchPlan,
   PaginatedExecutionResource,
+  PaginatedIcProposal,
   PaginatedIcReconRunSummary,
   PaginatedInTransitRunSummary,
   PaginatedIncidentResource,
@@ -87,6 +91,7 @@ import type {
   WorkflowsDefinitionsListParams,
   WorkflowsDispatchListParams,
   WorkflowsExecutionsListParams,
+  WorkflowsIcBillsListParams,
   WorkflowsIcReconRunsGetParams,
   WorkflowsIcReconRunsListParams,
   WorkflowsInTransitRunsGetParams,
@@ -2044,6 +2049,345 @@ export const useWorkflowsExecutionsRetry = <TError = ErrorType<MessageBody | Val
         TContext
       > => {
       return useMutation(getWorkflowsExecutionsRetryMutationOptions(options), queryClient);
+    }
+    /**
+ * One proposal per posted intercompany invoice: the draft bill Sayla would create in the other entity. Credit notes are listed, never mirrored.
+ * @summary List intercompany bill proposals
+ */
+export const workflowsIcBillsList = (
+    workspace: string,
+    params?: WorkflowsIcBillsListParams,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<PaginatedIcProposal>(
+      {url: `/workspace/${workspace}/workflows/ic-bills`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+
+
+
+
+export const getWorkflowsIcBillsListQueryKey = (workspace: string,
+    params?: WorkflowsIcBillsListParams,) => {
+    return [
+    `/workspace/${workspace}/workflows/ic-bills`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getWorkflowsIcBillsListQueryOptions = <TData = Awaited<ReturnType<typeof workflowsIcBillsList>>, TError = ErrorType<MessageBody | ValidationErrorBody>>(workspace: string,
+    params?: WorkflowsIcBillsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsIcBillsList>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getWorkflowsIcBillsListQueryKey(workspace,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof workflowsIcBillsList>>> = ({ signal }) => workflowsIcBillsList(workspace,params, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspace !== null && workspace !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof workflowsIcBillsList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type WorkflowsIcBillsListQueryResult = NonNullable<Awaited<ReturnType<typeof workflowsIcBillsList>>>
+export type WorkflowsIcBillsListQueryError = ErrorType<MessageBody | ValidationErrorBody>
+
+
+export function useWorkflowsIcBillsList<TData = Awaited<ReturnType<typeof workflowsIcBillsList>>, TError = ErrorType<MessageBody | ValidationErrorBody>>(
+ workspace: string,
+    params: undefined |  WorkflowsIcBillsListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsIcBillsList>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof workflowsIcBillsList>>,
+          TError,
+          Awaited<ReturnType<typeof workflowsIcBillsList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWorkflowsIcBillsList<TData = Awaited<ReturnType<typeof workflowsIcBillsList>>, TError = ErrorType<MessageBody | ValidationErrorBody>>(
+ workspace: string,
+    params?: WorkflowsIcBillsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsIcBillsList>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof workflowsIcBillsList>>,
+          TError,
+          Awaited<ReturnType<typeof workflowsIcBillsList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWorkflowsIcBillsList<TData = Awaited<ReturnType<typeof workflowsIcBillsList>>, TError = ErrorType<MessageBody | ValidationErrorBody>>(
+ workspace: string,
+    params?: WorkflowsIcBillsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsIcBillsList>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary List intercompany bill proposals
+ */
+
+export function useWorkflowsIcBillsList<TData = Awaited<ReturnType<typeof workflowsIcBillsList>>, TError = ErrorType<MessageBody | ValidationErrorBody>>(
+ workspace: string,
+    params?: WorkflowsIcBillsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsIcBillsList>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getWorkflowsIcBillsListQueryOptions(workspace,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * @summary Read intercompany invoices now
+ */
+export const workflowsIcBillsScan = (
+    workspace: string,
+    icBillScanRequest: BodyType<IcBillScanRequest>,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<MessageBody>(
+      {url: `/workspace/${workspace}/workflows/ic-bills/scan`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: icBillScanRequest, signal
+    },
+      options);
+    }
+
+
+
+
+export const getWorkflowsIcBillsScanMutationKey = () => ['workflowsIcBillsScan'] as const;
+
+export const getWorkflowsIcBillsScanMutationOptions = <TError = ErrorType<MessageBody | UnprocessableBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof workflowsIcBillsScan>>, TError,WorkflowsIcBillsScanMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof workflowsIcBillsScan>>, TError,WorkflowsIcBillsScanMutationVariables, TContext> => {
+
+const mutationKey = getWorkflowsIcBillsScanMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof workflowsIcBillsScan>>, WorkflowsIcBillsScanMutationVariables> = (props) => {
+          const {workspace,data} = props ?? {};
+
+          return  workflowsIcBillsScan(workspace,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type WorkflowsIcBillsScanMutationResult = NonNullable<Awaited<ReturnType<typeof workflowsIcBillsScan>>>
+    export type WorkflowsIcBillsScanMutationBody = BodyType<IcBillScanRequest>
+    export type WorkflowsIcBillsScanMutationError = ErrorType<MessageBody | UnprocessableBody>
+    export type WorkflowsIcBillsScanMutationVariables = {workspace: string;data: BodyType<IcBillScanRequest>}
+
+    /**
+ * @summary Read intercompany invoices now
+ */
+export const useWorkflowsIcBillsScan = <TError = ErrorType<MessageBody | UnprocessableBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof workflowsIcBillsScan>>, TError,WorkflowsIcBillsScanMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof workflowsIcBillsScan>>,
+        TError,
+        WorkflowsIcBillsScanMutationVariables,
+        TContext
+      > => {
+      return useMutation(getWorkflowsIcBillsScanMutationOptions(options), queryClient);
+    }
+    /**
+ * Lines, mapped ids, the untaxed amount copied exactly, the live gate of the target, and the execution once approved.
+ * @summary One intercompany invoice and the draft bill Sayla proposes for it
+ */
+export const workflowsIcBillsGet = (
+    workspace: string,
+    proposal: string,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeIcProposal>(
+      {url: `/workspace/${workspace}/workflows/ic-bills/${proposal}`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getWorkflowsIcBillsGetQueryKey = (workspace: string,
+    proposal: string,) => {
+    return [
+    `/workspace/${workspace}/workflows/ic-bills/${proposal}`
+    ] as const;
+    }
+
+
+export const getWorkflowsIcBillsGetQueryOptions = <TData = Awaited<ReturnType<typeof workflowsIcBillsGet>>, TError = ErrorType<MessageBody>>(workspace: string,
+    proposal: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsIcBillsGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getWorkflowsIcBillsGetQueryKey(workspace,proposal);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof workflowsIcBillsGet>>> = ({ signal }) => workflowsIcBillsGet(workspace,proposal, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspace !== null && workspace !== undefined && proposal !== null && proposal !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof workflowsIcBillsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type WorkflowsIcBillsGetQueryResult = NonNullable<Awaited<ReturnType<typeof workflowsIcBillsGet>>>
+export type WorkflowsIcBillsGetQueryError = ErrorType<MessageBody>
+
+
+export function useWorkflowsIcBillsGet<TData = Awaited<ReturnType<typeof workflowsIcBillsGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    proposal: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsIcBillsGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof workflowsIcBillsGet>>,
+          TError,
+          Awaited<ReturnType<typeof workflowsIcBillsGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWorkflowsIcBillsGet<TData = Awaited<ReturnType<typeof workflowsIcBillsGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    proposal: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsIcBillsGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof workflowsIcBillsGet>>,
+          TError,
+          Awaited<ReturnType<typeof workflowsIcBillsGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWorkflowsIcBillsGet<TData = Awaited<ReturnType<typeof workflowsIcBillsGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    proposal: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsIcBillsGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary One intercompany invoice and the draft bill Sayla proposes for it
+ */
+
+export function useWorkflowsIcBillsGet<TData = Awaited<ReturnType<typeof workflowsIcBillsGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    proposal: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsIcBillsGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getWorkflowsIcBillsGetQueryOptions(workspace,proposal,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Repeat the target entity and amount shown. The ERP is untouched until another person approves; then Sayla creates one draft bill (never posted).
+ * @summary Ask another person to approve a draft bill in the other entity
+ */
+export const workflowsIcBillsSubmit = (
+    workspace: string,
+    proposal: string,
+    icBillSubmitRequest: BodyType<IcBillSubmitRequest>,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeIcProposal>(
+      {url: `/workspace/${workspace}/workflows/ic-bills/${proposal}/submit`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: icBillSubmitRequest, signal
+    },
+      options);
+    }
+
+
+
+
+export const getWorkflowsIcBillsSubmitMutationKey = () => ['workflowsIcBillsSubmit'] as const;
+
+export const getWorkflowsIcBillsSubmitMutationOptions = <TError = ErrorType<MessageBody | UnprocessableBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof workflowsIcBillsSubmit>>, TError,WorkflowsIcBillsSubmitMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof workflowsIcBillsSubmit>>, TError,WorkflowsIcBillsSubmitMutationVariables, TContext> => {
+
+const mutationKey = getWorkflowsIcBillsSubmitMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof workflowsIcBillsSubmit>>, WorkflowsIcBillsSubmitMutationVariables> = (props) => {
+          const {workspace,proposal,data} = props ?? {};
+
+          return  workflowsIcBillsSubmit(workspace,proposal,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type WorkflowsIcBillsSubmitMutationResult = NonNullable<Awaited<ReturnType<typeof workflowsIcBillsSubmit>>>
+    export type WorkflowsIcBillsSubmitMutationBody = BodyType<IcBillSubmitRequest>
+    export type WorkflowsIcBillsSubmitMutationError = ErrorType<MessageBody | UnprocessableBody>
+    export type WorkflowsIcBillsSubmitMutationVariables = {workspace: string;proposal: string;data: BodyType<IcBillSubmitRequest>}
+
+    /**
+ * @summary Ask another person to approve a draft bill in the other entity
+ */
+export const useWorkflowsIcBillsSubmit = <TError = ErrorType<MessageBody | UnprocessableBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof workflowsIcBillsSubmit>>, TError,WorkflowsIcBillsSubmitMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof workflowsIcBillsSubmit>>,
+        TError,
+        WorkflowsIcBillsSubmitMutationVariables,
+        TContext
+      > => {
+      return useMutation(getWorkflowsIcBillsSubmitMutationOptions(options), queryClient);
     }
     /**
  * @summary Intercompany checks, newest first

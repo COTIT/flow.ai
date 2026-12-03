@@ -1,0 +1,106 @@
+"use client"
+
+import * as React from "react"
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+
+import { useSession } from "./auth"
+import { integrationsPairsList } from "./generated/integrations/integrations"
+import {
+  workflowsIcBillsList,
+  workflowsIcBillsScan,
+  workflowsIcBillsSubmit,
+} from "./generated/workflows/workflows"
+import { useIdempotencyKey } from "./idempotency"
+
+/**
+ * Intercompany bills (WF-13, contracts §16.11): proposals, scan now, submit for approval. Amounts
+ * come from the API (SQL); these only fetch and send. Callers pass their view type
+ * (@verzo/ui integrations/ic-bills-types).
+ */
+
+type List<T> = { data: T[]; meta: { last_page: number; total: number } }
+type Pair = { id: string; workflow_key: string; status: string }
+const ROOT = ["ic-bills"] as const
+const as = <T>(p: Promise<unknown>) => p as Promise<T>
+
+/** The intercompany bills screen (Office): filter, scan, submit. */
+export function useIcBillsScreen<T>() {
+  const ws = useSession((s) => s.workspaceId) ?? ""
+  const client = useQueryClient()
+  const key = useIdempotencyKey()
+  const [status, setStatus] = React.useState<string | null>(null)
+  const [page, setPage] = React.useState(1)
+  const [done, setDone] = React.useState<"submitted" | "scanQueued" | null>(
+    null
+  )
+  const pairs = useQuery({
+    queryKey: [...ROOT, ws, "pairs"],
+    enabled: Boolean(ws),
+    queryFn: async ({ signal }) => {
+      const r = await as<List<Pair>>(
+        integrationsPairsList(ws, undefined, undefined, signal)
+      )
+      const data = r.data
+        .filter(
+          (p) => p.workflow_key === "wf13_ic_bill" && p.status === "active"
+        )
+        .map((p, i) => ({ id: p.id, label: String(i + 1) }))
+      return { data }
+    },
+  })
+  const params = { ...(status ? { status } : {}), page: String(page) }
+  const list = useQuery({
+    queryKey: [...ROOT, ws, "list", params],
+    enabled: Boolean(ws),
+    queryFn: ({ signal }) =>
+      as<List<T>>(workflowsIcBillsList(ws, params, undefined, signal)),
+  })
+  const refresh = () => client.invalidateQueries({ queryKey: [...ROOT, ws] })
+  const scan = useMutation({
+    mutationFn: (pair: string) => workflowsIcBillsScan(ws, { pair_id: pair }),
+    onSuccess: () => setDone("scanQueued"),
+  })
+  const submit = useMutation({
+    mutationFn: (v: { id: string; target_entity_id: string; amount: string }) =>
+      workflowsIcBillsSubmit(
+        ws,
+        v.id,
+        { target_entity_id: v.target_entity_id, amount: v.amount },
+        key.request
+      ),
+    onSuccess: () => setDone("submitted"),
+    onSettled: (_d, error) => {
+      key.settle(error)
+      return refresh()
+    },
+  })
+  const reset = () => {
+    setDone(null)
+    scan.reset()
+    submit.reset()
+  }
+  return {
+    pairs,
+    status,
+    setStatus: (s: string | null) => {
+      setStatus(s)
+      setPage(1)
+      reset()
+    },
+    page,
+    setPage,
+    list,
+    scanning: scan.isPending,
+    submitting: submit.isPending ? (submit.variables?.id ?? null) : null,
+    error: scan.error ?? submit.error,
+    done,
+    scan: (pair: string) => {
+      reset()
+      scan.mutate(pair)
+    },
+    submit: (v: { id: string; target_entity_id: string; amount: string }) => {
+      reset()
+      submit.mutate(v)
+    },
+  }
+}
