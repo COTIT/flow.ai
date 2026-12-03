@@ -31,6 +31,7 @@ pub mod wf17_credit_exposure;
 pub mod wf18_bank_change;
 pub mod wf19_access_review;
 pub mod wf20_group_ar;
+pub mod wf21_fx_rates;
 
 #[cfg(test)]
 pub(crate) mod testkit;

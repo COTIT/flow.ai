@@ -96,6 +96,7 @@
     "bankChanges": "Wijzigingen bankgegevens",
     "groupCredit": "Groepskrediet",
     "groupAccess": "Toegangscontrole",
+    "groupFxRates": "Wisselkoersen",
     "icBills": "Intercompany-facturen",
     "icOrders": "Intercompany-orders",
     "groupInTransit": "Onderweg",

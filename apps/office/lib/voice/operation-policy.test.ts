@@ -635,14 +635,14 @@ describe("reviewed operation coverage", () => {
       )
     )
     expect(operationManifest.map((op) => op.id).sort()).toEqual(ids.sort())
-    expect(operationManifest).toHaveLength(854)
-    expect(tools).toHaveLength(503)
+    expect(operationManifest).toHaveLength(859)
+    expect(tools).toHaveLength(505)
     expect(
       operationManifest.filter((op) => op.disposition === "secure_ui")
     ).toHaveLength(15)
     expect(
       operationManifest.filter((op) => op.disposition === "internal")
-    ).toHaveLength(281)
+    ).toHaveLength(284)
     expect(new Set(operationManifest.map((op) => op.id)).size).toBe(ids.length)
     expect(
       operationManifest.every((op) => op.authorization.authority.length > 0)
@@ -790,6 +790,9 @@ describe("reviewed operation coverage", () => {
       "workflows_group_ar_runs_create",
       "workflows_group_ar_runs_get",
       "workflows_group_ar_statement_get",
+      // WF-21 (contracts §16.14): reads every entity's exchange rates for one date, stores a Sayla run.
+      "workflows_fx_rates_runs_create",
+      "workflows_fx_rates_runs_get",
       // WF-13 (contracts §16.14): reads one proposal; submit only asks another person to approve a draft bill.
       "workflows_ic_bills_get",
       "workflows_ic_bills_submit",
@@ -805,8 +808,8 @@ describe("reviewed operation coverage", () => {
     const rest = erp().filter(
       (op) => !(op.id in erpReads) && !flowVoice.has(op.id)
     )
-    expect(erp()).toHaveLength(258)
-    expect(rest).toHaveLength(184)
+    expect(erp()).toHaveLength(261)
+    expect(rest).toHaveLength(185)
     for (const op of rest) {
       expect(op.disposition, op.id).toBe("internal")
       expect(

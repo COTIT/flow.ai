@@ -40,8 +40,10 @@ import type {
   EnvelopeVecCounterparty,
   EnvelopeVecCreditLimit,
   EnvelopeVecEntity,
+  EnvelopeVecFxTolerance,
   EnvelopeVecGroupAccount,
   EnvelopeVecInTransitRule,
+  FxTolerancesInput,
   GroupAccountsInput,
   GroupPartiesSearchParams,
   InTransitRulesInput,
@@ -1063,6 +1065,167 @@ export const useGroupItemTemplateUpdate = <TError = ErrorType<MessageBody | Unpr
         TContext
       > => {
       return useMutation(getGroupItemTemplateUpdateMutationOptions(options), queryClient);
+    }
+    /**
+ * @summary How far our entities' exchange rates may differ, per currency pair
+ */
+export const groupFxTolerancesGet = (
+    workspace: string,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeVecFxTolerance>(
+      {url: `/workspace/${workspace}/group/fx-tolerances`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getGroupFxTolerancesGetQueryKey = (workspace: string,) => {
+    return [
+    `/workspace/${workspace}/group/fx-tolerances`
+    ] as const;
+    }
+
+
+export const getGroupFxTolerancesGetQueryOptions = <TData = Awaited<ReturnType<typeof groupFxTolerancesGet>>, TError = ErrorType<MessageBody>>(workspace: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof groupFxTolerancesGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGroupFxTolerancesGetQueryKey(workspace);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof groupFxTolerancesGet>>> = ({ signal }) => groupFxTolerancesGet(workspace, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspace !== null && workspace !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof groupFxTolerancesGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GroupFxTolerancesGetQueryResult = NonNullable<Awaited<ReturnType<typeof groupFxTolerancesGet>>>
+export type GroupFxTolerancesGetQueryError = ErrorType<MessageBody>
+
+
+export function useGroupFxTolerancesGet<TData = Awaited<ReturnType<typeof groupFxTolerancesGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof groupFxTolerancesGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof groupFxTolerancesGet>>,
+          TError,
+          Awaited<ReturnType<typeof groupFxTolerancesGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGroupFxTolerancesGet<TData = Awaited<ReturnType<typeof groupFxTolerancesGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof groupFxTolerancesGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof groupFxTolerancesGet>>,
+          TError,
+          Awaited<ReturnType<typeof groupFxTolerancesGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGroupFxTolerancesGet<TData = Awaited<ReturnType<typeof groupFxTolerancesGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof groupFxTolerancesGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary How far our entities' exchange rates may differ, per currency pair
+ */
+
+export function useGroupFxTolerancesGet<TData = Awaited<ReturnType<typeof groupFxTolerancesGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof groupFxTolerancesGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGroupFxTolerancesGetQueryOptions(workspace,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Full replace by pair; pairs left out are removed. A tolerance is the highest spread allowed, in percent of the lowest rate (0 to 100). Kept in Sayla only; no rate is written to an ERP.
+ * @summary Replace the exchange-rate tolerances
+ */
+export const groupFxTolerancesUpdate = (
+    workspace: string,
+    fxTolerancesInput: BodyType<FxTolerancesInput>,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<MessageBody>(
+      {url: `/workspace/${workspace}/group/fx-tolerances`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: fxTolerancesInput, signal
+    },
+      options);
+    }
+
+
+
+
+export const getGroupFxTolerancesUpdateMutationKey = () => ['groupFxTolerancesUpdate'] as const;
+
+export const getGroupFxTolerancesUpdateMutationOptions = <TError = ErrorType<MessageBody | UnprocessableBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof groupFxTolerancesUpdate>>, TError,GroupFxTolerancesUpdateMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof groupFxTolerancesUpdate>>, TError,GroupFxTolerancesUpdateMutationVariables, TContext> => {
+
+const mutationKey = getGroupFxTolerancesUpdateMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof groupFxTolerancesUpdate>>, GroupFxTolerancesUpdateMutationVariables> = (props) => {
+          const {workspace,data} = props ?? {};
+
+          return  groupFxTolerancesUpdate(workspace,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GroupFxTolerancesUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof groupFxTolerancesUpdate>>>
+    export type GroupFxTolerancesUpdateMutationBody = BodyType<FxTolerancesInput>
+    export type GroupFxTolerancesUpdateMutationError = ErrorType<MessageBody | UnprocessableBody>
+    export type GroupFxTolerancesUpdateMutationVariables = {workspace: string;data: BodyType<FxTolerancesInput>}
+
+    /**
+ * @summary Replace the exchange-rate tolerances
+ */
+export const useGroupFxTolerancesUpdate = <TError = ErrorType<MessageBody | UnprocessableBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof groupFxTolerancesUpdate>>, TError,GroupFxTolerancesUpdateMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof groupFxTolerancesUpdate>>,
+        TError,
+        GroupFxTolerancesUpdateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getGroupFxTolerancesUpdateMutationOptions(options), queryClient);
     }
     /**
  * @summary Which entity ships to which, and how the receipt names the shipment

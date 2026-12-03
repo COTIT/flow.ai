@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM fx_tolerances\n         WHERE workspace_id = $1\n           AND (base_ref, quote_ref) NOT IN (SELECT * FROM unnest($2::text[], $3::text[]))",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "TextArray",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "26cf23ff583c306be10a102fcb05aaba0c428dd439f0628cd98b8821734ce1f5"
+}

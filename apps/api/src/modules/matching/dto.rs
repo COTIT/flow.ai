@@ -28,7 +28,7 @@ pub const CASE_STATUSES: [&str; 5] = [
     "resolved_verified",
     "superseded",
 ];
-pub const CASE_KEYS: [&str; 8] = [
+pub const CASE_KEYS: [&str; 9] = [
     "wf02_match",
     "wf04_stock",
     "wf09_ic_recon",
@@ -37,6 +37,7 @@ pub const CASE_KEYS: [&str; 8] = [
     "wf18_bank_change",
     "wf19_access_review",
     "wf20_group_ar",
+    "wf21_fx_rates",
 ];
 const REASON_MAX: usize = 2000;
 const MAX_TOLERANCES: usize = 50;

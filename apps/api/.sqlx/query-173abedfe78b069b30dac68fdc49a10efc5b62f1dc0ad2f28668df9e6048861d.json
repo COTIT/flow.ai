@@ -1,0 +1,62 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT l.base_ref, l.quote_ref,\n                  CASE WHEN count(l.rate) >= 2\n                       THEN trim_scale(round((max(l.rate) - min(l.rate)) * 100 / min(l.rate), 4))::text\n                  END AS spread_pct,\n                  CASE WHEN bool_or(l.state = 'differs') THEN 'differs'\n                       WHEN bool_or(l.state = 'missing') THEN 'missing'\n                       WHEN bool_or(l.state = 'within_tolerance') THEN 'within_tolerance'\n                       ELSE 'equal' END AS \"state!\",\n                  (SELECT rc.id FROM review_cases rc\n                   WHERE rc.workspace_id = $1 AND rc.workflow_key = 'wf21_fx_rates'\n                     AND rc.subject_ref = 'fx:' || l.base_ref || '/' || l.quote_ref || ':' || l.rate_date\n                   ORDER BY rc.created_at DESC LIMIT 1) AS case_id\n           FROM fx_rate_lines l\n           WHERE l.workspace_id = $1 AND l.group_run_id = $2\n           GROUP BY l.base_ref, l.quote_ref, l.rate_date\n           ORDER BY bool_or(l.state = 'differs') DESC, bool_or(l.state = 'missing') DESC,\n                    l.base_ref, l.quote_ref\n           LIMIT 200",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "base_ref",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "fx_rate_lines",
+            "name": "base_ref"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "quote_ref",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "fx_rate_lines",
+            "name": "quote_ref"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "spread_pct",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "state!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "case_id",
+        "type_info": "Uuid",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "173abedfe78b069b30dac68fdc49a10efc5b62f1dc0ad2f28668df9e6048861d"
+}

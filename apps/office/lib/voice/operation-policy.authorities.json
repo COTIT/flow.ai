@@ -19,7 +19,7 @@
   "apps/api/src/integrations/pairs/service.rs": "69372af8dc3481d696a82c275fe46ce0fa27713dbc6eb63b56b019ab7458262a",
   "apps/api/src/integrations/parties/handlers.rs": "9df8d5c980301b7530bb9d305b52bd9d8d75e29787c9940efd73160ca3309fd1",
   "apps/api/src/integrations/parties/service.rs": "6811afc5e111859d5d9738a1848f2045aed16aeccd1239ed701e901a3dae069a",
-  "apps/api/src/jobs/kinds.rs": "03e58f9a74203e4d55b2677cd4c2d81fb556566acaeddca0332ec18b75ba293c",
+  "apps/api/src/jobs/kinds.rs": "39f5b2b7fe564779046107683bc4afb70e914807ea68358ab20235934811b4cf",
   "apps/api/src/lib.rs": "b750c3d363847052ed10ddd50dbebf3d40f660bfd27aa89e79caf154b8ca3292",
   "apps/api/src/main.rs": "6a77065573c3d9cb2c6a00298f512d204f6a04641aa8d18fc0763e7b48936654",
   "apps/api/src/modules/accounting/banking.rs": "f24fd369baef7a06f97276465b43cbc25cc11f73f0353855eefe91765d3c5127",
@@ -304,7 +304,7 @@
   "apps/api/src/modules/workspaces/handlers.rs": "9766a5f326a08ba1db481f15cfa6a6e00cdc8446f98761a5cdcac7fa5edf4297",
   "apps/api/src/modules/workspaces/service.rs": "6b8b6c901d71387f37a1c0eadbf237fd4d97b17953e48a512bbf36aaf74909f6",
   "apps/api/src/money.rs": "ec8929ded1c344ea115e88323e3d348017948219920c361d066deb656d5c3b1f",
-  "apps/api/src/openapi.rs": "d3f6518eb00e2531325aa83719bd3e26fb2aa6edbe5cd94105063ba78765159d",
+  "apps/api/src/openapi.rs": "0965d2063e8dec963d4343883be02706d3870726e1028ed57394ace31271b677",
   "apps/api/src/workflows/handlers.rs": "43baa9dd4cbc943125315620056a2c73b360fef1b5cd20363d580e5d06dfbeba",
   "apps/api/src/workflows/service.rs": "a4594f620b8c5ff42ab91cca15faafece32214c3471ea7ba21efa906cbbd76df",
   "apps/api/src/workflows/wf08_dispatch/mod.rs": "e38e8312c7689aa0e49e40651085c24392070e86837bbc7f009e62765cf0e358",
@@ -343,5 +343,8 @@
   "apps/api/src/workflows/wf19_access_review/mod.rs": "416f1aa9db42c631f6073c6712823689e0f8b518f6d14f8632913c9a7f728333",
   "apps/api/src/workflows/wf19_access_review/service.rs": "89f43f27f880660b995e73e982b0c1b603ad607403f0f73dcfa3783ec646dcb4",
   "apps/api/src/workflows/wf20_group_ar/handlers.rs": "59c3fd67a8c8064636a9ee72b4c58a267eb1436ff8c28497fcf8ecdc104a9a41",
-  "apps/api/src/workflows/wf20_group_ar/service.rs": "0c0438fc2a0111420a73d6b1076a040adadc1fadd4191067f5ca6ce23cc2c0c9"
+  "apps/api/src/workflows/wf20_group_ar/service.rs": "0c0438fc2a0111420a73d6b1076a040adadc1fadd4191067f5ca6ce23cc2c0c9",
+  "apps/api/src/workflows/wf21_fx_rates/handlers.rs": "e1a05482425533a43e322546a013d04d469d3b6afc6211e064c2d27620ffbfaf",
+  "apps/api/src/workflows/wf21_fx_rates/mod.rs": "f050c30607217912a2e970611d6094d6190fb2ec58681a80533dbbff07bf84a2",
+  "apps/api/src/workflows/wf21_fx_rates/service.rs": "b2527009fb47610b581d81f8b8a6f6ed5a9dd6821c62e306b7ece27dcae8084b"
 }

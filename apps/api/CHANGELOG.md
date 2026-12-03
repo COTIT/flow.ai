@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Wave 2 V4c, WF-21 exchange-rate consistency across ERPs (migration `20261206030000_wf21_fx_rates`, contracts §16, `docs/api/fx-rates.md`):
+  - `fx_tolerances`, `fx_rate_lines`; `ext_records.kind` += `currency_rate`; purpose, group run, case keys += `wf21_fx_rates`; reason += `fx_rate_differs` (OR-widen, down cuts only its own terms; added to `wave2_downs_revert_in_any_order`).
+  - `GET/POST /group/fx-tolerances` (view / manage): tolerance per pair in percent, full replace; no row = exact.
+  - `POST/GET /workflows/fx-rates/runs` + job `wf21_run` (`group:<workspace>`): one read run per entity of the rates dated `rate_date` (Odoo `res.currency.rate`, ERPNext `Currency Exchange`, Zoho currencies, NetSuite `currencyRate` documented contract only), stored as read; SQL normalises to "1 base = rate quote" (inverse = `1 / rate`), compares against the tolerance and opens one `fx_rate_differs` case per pair and date; missing rates listed, not cased. No ERP writes.
+  - `review_cases` accept `workflow_key=wf21_fx_rates` (title = pair and date).
+
 - Wave 2 V4b, WF-20 group receivables (migration `20261206020000_wf20_group_ar`, contracts §16, `docs/api/group-receivables.md`):
   - `POST/GET /workflows/group-ar/runs` + job `wf20_run` (`group:<workspace>`): one read run per entity of confirmed group customers' open invoices and unapplied payments (`ext_records.kind` += `payment`; Odoo, NetSuite, Zoho unapplied fields documented contract only, ERPNext `unallocated_amount` verified, G9);
   - `group_ar_matches` in one `INSERT … SELECT`: unapplied payment in one entity = open invoice of the same group customer in another, same currency; one `payment_other_entity` case per single match (ambiguous listed, never picked), resolved when a later full run no longer shows it. No ERP writes, no journal (D-W18);

@@ -13949,6 +13949,30 @@
         ],
         "type": "object"
       },
+      "Envelope_FxRatesRun": {
+        "description": "Success body: the result under `data`.",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/FxRatesRun"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "Envelope_FxRatesRunCreated": {
+        "description": "Success body: the result under `data`.",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/FxRatesRunCreated"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
       "Envelope_GeneralLedgerResource": {
         "description": "Success body: the result under `data`.",
         "properties": {
@@ -16559,6 +16583,21 @@
         ],
         "type": "object"
       },
+      "Envelope_Vec_FxTolerance": {
+        "description": "Success body: the result under `data`.",
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/FxTolerance"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
       "Envelope_Vec_GroupAccount": {
         "description": "Success body: the result under `data`.",
         "properties": {
@@ -18824,6 +18863,270 @@
           "workspace_id",
           "signal"
         ],
+        "type": "object"
+      },
+      "FxEntityRate": {
+        "description": "One entity's rate of a pair, normalised to \"1 base = rate quote\".",
+        "properties": {
+          "entity_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "rate": {
+            "description": "Null = the entity's ERP has no rate for this pair on the date.",
+            "example": "129.87",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "state": {
+            "description": "`equal`, `within_tolerance`, `differs` or `missing`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entity_id",
+          "rate",
+          "state"
+        ],
+        "type": "object"
+      },
+      "FxPairInput": {
+        "description": "One currency pair to compare: \"1 base = rate quote\".",
+        "properties": {
+          "base_ref": {
+            "example": "USD",
+            "maxLength": 64,
+            "type": "string"
+          },
+          "quote_ref": {
+            "example": "KES",
+            "maxLength": 64,
+            "type": "string"
+          }
+        },
+        "required": [
+          "base_ref",
+          "quote_ref"
+        ],
+        "type": "object"
+      },
+      "FxRatePair": {
+        "description": "One currency pair across the entities.",
+        "properties": {
+          "base_ref": {
+            "example": "USD",
+            "type": "string"
+          },
+          "case_id": {
+            "description": "The latest review case of this pair and date, if one was opened.",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "quote_ref": {
+            "example": "KES",
+            "type": "string"
+          },
+          "rates": {
+            "items": {
+              "$ref": "#/components/schemas/FxEntityRate"
+            },
+            "type": "array"
+          },
+          "spread_pct": {
+            "description": "(highest − lowest) / lowest × 100, rounded to 4 places; null with fewer than two rates.",
+            "example": "0.8",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "state": {
+            "description": "`differs` (beyond tolerance), `missing` (an entity has no rate), `within_tolerance` or `equal`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "base_ref",
+          "quote_ref",
+          "spread_pct",
+          "state",
+          "rates",
+          "case_id"
+        ],
+        "type": "object"
+      },
+      "FxRatesRun": {
+        "description": "One exchange-rate check (WF-21); shown while running too.",
+        "properties": {
+          "group_run_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "pairs": {
+            "description": "Differing pairs first, then missing, then the rest.",
+            "items": {
+              "$ref": "#/components/schemas/FxRatePair"
+            },
+            "type": "array"
+          },
+          "rate_date": {
+            "format": "date",
+            "type": "string"
+          },
+          "sources": {
+            "description": "Each entity's data age and why it is missing, if it is.",
+            "items": {
+              "$ref": "#/components/schemas/GroupRunSource"
+            },
+            "type": "array"
+          },
+          "status": {
+            "description": "`running`, `succeeded`, `partial` or `failed`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "group_run_id",
+          "status",
+          "rate_date",
+          "sources",
+          "pairs"
+        ],
+        "type": "object"
+      },
+      "FxRatesRunCreated": {
+        "description": "The rate check answering this request.",
+        "properties": {
+          "group_run_id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "group_run_id"
+        ],
+        "type": "object"
+      },
+      "FxRatesRunRequest": {
+        "properties": {
+          "pairs": {
+            "description": "Pairs to compare; none = the tolerance pairs plus every pair an entity has a rate for.",
+            "items": {
+              "$ref": "#/components/schemas/FxPairInput"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "rate_date": {
+            "description": "The rate date `YYYY-MM-DD` (e.g. a month end).",
+            "format": "date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rate_date"
+        ],
+        "type": "object"
+      },
+      "FxRatesRunSummary": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "differs": {
+            "description": "Pairs beyond tolerance.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "group_run_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "rate_date": {
+            "format": "date",
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "group_run_id",
+          "status",
+          "rate_date",
+          "differs",
+          "created_at"
+        ],
+        "type": "object"
+      },
+      "FxTolerance": {
+        "description": "How far the entities' rates of one pair may spread; no row = they must be equal.",
+        "properties": {
+          "base_ref": {
+            "example": "USD",
+            "type": "string"
+          },
+          "quote_ref": {
+            "example": "KES",
+            "type": "string"
+          },
+          "tolerance_pct": {
+            "description": "Highest allowed spread, in percent of the lowest rate.",
+            "example": "0.5",
+            "type": "string"
+          }
+        },
+        "required": [
+          "base_ref",
+          "quote_ref",
+          "tolerance_pct"
+        ],
+        "type": "object"
+      },
+      "FxToleranceInput": {
+        "properties": {
+          "base_ref": {
+            "maxLength": 64,
+            "type": "string"
+          },
+          "quote_ref": {
+            "maxLength": 64,
+            "type": "string"
+          },
+          "tolerance_pct": {
+            "description": "Decimal string or number, 0 to 100.",
+            "example": "0.5",
+            "type": "string"
+          }
+        },
+        "required": [
+          "base_ref",
+          "quote_ref",
+          "tolerance_pct"
+        ],
+        "type": "object"
+      },
+      "FxTolerancesInput": {
+        "description": "Full replace of the workspace's rate tolerances; pairs left out are removed.",
+        "properties": {
+          "tolerances": {
+            "items": {
+              "$ref": "#/components/schemas/FxToleranceInput"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
         "type": "object"
       },
       "GapInput": {
@@ -28451,6 +28754,25 @@
           "data": {
             "items": {
               "$ref": "#/components/schemas/FileResource"
+            },
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "type": "object"
+      },
+      "Paginated_FxRatesRunSummary": {
+        "description": "One page of results plus paging details.",
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/FxRatesRunSummary"
             },
             "type": "array"
           },
@@ -112886,6 +113208,313 @@
         ]
       }
     },
+    "/workspace/{workspace}/group/fx-tolerances": {
+      "get": {
+        "operationId": "group_fx_tolerances_get",
+        "parameters": [
+          {
+            "description": "Workspace id",
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_Vec_FxTolerance"
+                }
+              }
+            },
+            "description": "The tolerances; a pair without one must match exactly"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Malformed optional assistant action headers"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing `integration.view`"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Unknown workspace"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Optional assistant action approval unavailable, changed, expired or consumed"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Busy or timed out; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "How far our entities' exchange rates may differ, per currency pair",
+        "tags": [
+          "group"
+        ]
+      },
+      "post": {
+        "description": "Full replace by pair; pairs left out are removed. A tolerance is the highest spread allowed, in percent of the lowest rate (0 to 100). Kept in Sayla only; no rate is written to an ERP.",
+        "operationId": "group_fx_tolerances_update",
+        "parameters": [
+          {
+            "description": "Workspace id",
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FxTolerancesInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Saved"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Malformed optional assistant action headers"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing `integration.manage`"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Unknown workspace"
+          },
+          "408": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Request body arrived too slowly"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Optional assistant action approval unavailable, changed, expired or consumed"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Request body too large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableBody"
+                }
+              }
+            },
+            "description": "Invalid pairs or tolerances, or a pair listed twice"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Busy or timed out; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Replace the exchange-rate tolerances",
+        "tags": [
+          "group"
+        ]
+      }
+    },
     "/workspace/{workspace}/group/in-transit-rules": {
       "get": {
         "operationId": "group_in_transit_rules_get",
@@ -188000,6 +188629,487 @@
           }
         ],
         "summary": "Retry a blocked run after a fix",
+        "tags": [
+          "workflows"
+        ]
+      }
+    },
+    "/workspace/{workspace}/workflows/fx-rates/runs": {
+      "get": {
+        "operationId": "workflows_fx_rates_runs_list",
+        "parameters": [
+          {
+            "description": "Workspace id",
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Paginated_FxRatesRunSummary"
+                }
+              }
+            },
+            "description": "One page of runs"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Malformed optional assistant action headers"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing `integration.view`"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Unknown workspace"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Optional assistant action approval unavailable, changed, expired or consumed"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Busy or timed out; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Exchange-rate checks, newest first",
+        "tags": [
+          "workflows"
+        ]
+      },
+      "post": {
+        "description": "Reads each entity's exchange rates dated that day (reads only, one read per entity). The server turns every rate into \"1 base = rate quote\", compares the entities per pair against the group tolerance, and opens one review case per pair beyond it. A missing rate is listed, not cased. Sayla never picks or writes a rate. A second request for the same question while one runs answers with that run.",
+        "operationId": "workflows_fx_rates_runs_create",
+        "parameters": [
+          {
+            "description": "Workspace id",
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "1 to 255 visible characters; a retry replays the first answer.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FxRatesRunRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_FxRatesRunCreated"
+                }
+              }
+            },
+            "description": "The run started (or the one already running)"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Malformed optional assistant action headers"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing `integration.view`"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Unknown workspace"
+          },
+          "408": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Request body arrived too slowly"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Optional assistant action approval unavailable, changed, expired or consumed"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Request body too large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableBody"
+                }
+              }
+            },
+            "description": "Invalid date or pairs"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Busy or timed out; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Do our ERPs use the same exchange rates? Start a rate check for one date",
+        "tags": [
+          "workflows"
+        ]
+      }
+    },
+    "/workspace/{workspace}/workflows/fx-rates/runs/{group_run}": {
+      "get": {
+        "operationId": "workflows_fx_rates_runs_get",
+        "parameters": [
+          {
+            "description": "Workspace id",
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Group run id",
+            "in": "path",
+            "name": "group_run",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_FxRatesRun"
+                }
+              }
+            },
+            "description": "The run (also while running)"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Malformed optional assistant action headers"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing `integration.view`"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Unknown or foreign run"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Optional assistant action approval unavailable, changed, expired or consumed"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Busy or timed out; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "One rate check: each entity's data age and its rate per currency pair",
         "tags": [
           "workflows"
         ]

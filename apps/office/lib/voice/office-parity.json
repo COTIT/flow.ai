@@ -1865,5 +1865,28 @@
       "nl": ["wat is het rekeningoverzicht van Duka Bora in de groep"],
       "sw": ["Duka Bora anadaiwa kiasi gani katika kundi"]
     }
+  },
+  "workflows_fx_rates_runs_create": {
+    "ask": {
+      "en": ["check our exchange rates across the ERPs for month end"],
+      "nl": ["controleer onze wisselkoersen in alle ERP's voor het maandeinde"],
+      "sw": ["kagua viwango vyetu vya ubadilishaji katika ERP zote mwisho wa mwezi"]
+    }
+  },
+  "workflows_fx_rates_runs_get": {
+    "ask": {
+      "en": ["show the exchange rate check result"],
+      "nl": ["toon het resultaat van de wisselkoerscontrole"],
+      "sw": ["onyesha matokeo ya ukaguzi wa viwango vya ubadilishaji"]
+    }
+  },
+  "workflows_fx_rates_runs_list": {
+    "officeOnlyBecause": "Exchange-rate check history is listed on the Office screen; the assistant starts one check and reads one run at a time."
+  },
+  "group_fx_tolerances_get": {
+    "officeOnlyBecause": "Exchange-rate tolerances are read on the Office exchange rates screen next to the form that edits them."
+  },
+  "group_fx_tolerances_update": {
+    "officeOnlyBecause": "Exchange-rate tolerances are saved on the Office exchange rates screen by a person with integration rights; the assistant never changes a tolerance."
   }
 }

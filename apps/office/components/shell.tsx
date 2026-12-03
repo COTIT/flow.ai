@@ -231,6 +231,12 @@ const items: Item[] = [
     icon: KeyRound,
   },
   {
+    href: "/integrations/fx-rates",
+    match: "/integrations/fx-rates",
+    label: "nav.groupFxRates",
+    icon: ArrowLeftRight,
+  },
+  {
     href: "/integrations/ic-bills",
     match: "/integrations/ic-bills",
     label: "nav.icBills",

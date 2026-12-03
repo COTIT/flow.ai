@@ -2292,5 +2292,22 @@
     "en": ["statement", "owes", "across", "ageing", "aging", "overdue", "group", "customer"],
     "nl": ["overzicht", "rekeningoverzicht", "ouderdom", "achterstallig", "groep", "klant"],
     "sw": ["taarifa", "deni", "anadaiwa", "kiasi", "kundi", "zilizochelewa", "mteja"]
+  },
+  "workflows_fx_rates_runs_create": {
+    "en": ["exchange", "rate", "rates", "currency", "fx", "compare", "check"],
+    "nl": ["wisselkoers", "koersen", "valuta", "vergelijk", "controleer"],
+    "sw": ["kiwango", "viwango", "ubadilishaji", "sarafu", "linganisha", "kagua"]
+  },
+  "workflows_fx_rates_runs_get": {
+    "en": ["exchange", "rates", "result", "currency", "differ"],
+    "nl": [
+      "wisselkoersen",
+      "wisselkoerscontrole",
+      "koerscontrole",
+      "resultaat",
+      "valuta",
+      "afwijking"
+    ],
+    "sw": ["viwango", "ubadilishaji", "matokeo", "ukaguzi", "sarafu", "tofauti"]
   }
 }

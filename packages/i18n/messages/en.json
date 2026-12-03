@@ -2053,5 +2053,75 @@
         "unknown": "Missing"
       }
     }
+  },
+  "fxRates": {
+    "title": "Exchange rates",
+    "intro": "Do all ERPs of the group use the same exchange rate per currency pair on a date? Sayla reads the rates; it never picks or changes one.",
+    "hint": "Sayla reads each entity's exchange rates dated this day and compares them per currency pair.",
+    "rateDate": "Rate date",
+    "check": "Check rates",
+    "checking": "Starting…",
+    "history": "Recent checks",
+    "resultLabel": "Rate check result",
+    "resultFor": "Rates on {date}",
+    "running": "Reading each ERP. This page updates by itself.",
+    "clean": "Every pair agrees within its tolerance.",
+    "noRates": "No exchange rates found for this date.",
+    "differs": "{n} currency pairs differ beyond the tolerance. Each one has a review case.",
+    "noChange": "Correct the rate in the ERP that is wrong. Sayla changes nothing.",
+    "pairs": "Rates per currency pair",
+    "pairLabel": "1 {base} in {quote}",
+    "spread": "Spread {pct} %",
+    "missingRate": "No rate for this date",
+    "caseOpen": "Review case open",
+    "wording": "Checked against the documented ERP APIs.",
+    "empty": {
+      "title": "No rate check yet",
+      "body": "Pick a date and check the rates of every entity of the group."
+    },
+    "state": {
+      "equal": "Same",
+      "within_tolerance": "Within tolerance",
+      "differs": "Differs",
+      "missing": "Rate missing",
+      "unknown": "Other"
+    },
+    "tol": {
+      "title": "Tolerances",
+      "intro": "How far the entities' rates of a pair may spread, in percent of the lowest. A pair without a tolerance must match exactly.",
+      "base": "Base currency",
+      "quote": "Quote currency",
+      "pct": "Tolerance %",
+      "add": "Add pair",
+      "remove": "Remove",
+      "save": "Save tolerances",
+      "saving": "Saving…",
+      "saved": "Tolerances saved."
+    },
+    "status": {
+      "running": "Reading",
+      "succeeded": "Done",
+      "partial": "Done, some data missing",
+      "failed": "Failed",
+      "unknown": "Unknown"
+    },
+    "age": {
+      "asOf": "data as of {when}",
+      "reading": "reading…",
+      "reason": {
+        "entity_paused": "Entity paused",
+        "connection_inactive": "Connection off",
+        "not_supported": "Not available",
+        "row_ceiling": "Too many lines, first part only",
+        "page_limit": "Read limit reached, first part only",
+        "read_failed": "Could not read",
+        "unknown": "Missing"
+      }
+    },
+    "error": {
+      "notFound": "This was not found.",
+      "forbidden": "You do not have access to this.",
+      "unknown": "Something went wrong. Try again."
+    }
   }
 }

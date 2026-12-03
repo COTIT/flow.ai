@@ -130,9 +130,9 @@ async fn wave2_downs_revert_in_any_order(pool: PgPool) {
 
     // WF-09 owns group runs (dropped last); WF-10, WF-15 and WF-17 reference WF-11's parties;
     // WF-13 references WF-09's entities; WF-19 references WF-09's entities and WF-11's parties;
-    // WF-18 only widens lists (any order); WF-16 references WF-09's entities; WF-20 references
-    // WF-09's group runs and WF-11's parties.
-    let (wf09, wf11, wf10, wf12, wf14, wf17, wf13, wf15, wf18, wf19, wf16, wf20) = (
+    // WF-18 only widens lists (any order); WF-16 and WF-21 reference WF-09's entities; WF-20
+    // references WF-09's group runs and WF-11's parties.
+    let (wf09, wf11, wf10, wf12, wf14, wf17, wf13, wf15, wf18, wf19, wf16, wf20, wf21) = (
         20261203010000,
         20261203020000,
         20261204010000,
@@ -145,19 +145,20 @@ async fn wave2_downs_revert_in_any_order(pool: PgPool) {
         20261205040000,
         20261206010000,
         20261206020000,
+        20261206030000,
     );
     for order in [
         [
-            wf20, wf16, wf19, wf18, wf17, wf15, wf14, wf13, wf12, wf10, wf11, wf09,
+            wf21, wf20, wf16, wf19, wf18, wf17, wf15, wf14, wf13, wf12, wf10, wf11, wf09,
         ],
         [
-            wf13, wf14, wf19, wf17, wf20, wf15, wf18, wf10, wf12, wf11, wf16, wf09,
+            wf13, wf14, wf19, wf21, wf17, wf20, wf15, wf18, wf10, wf12, wf11, wf16, wf09,
         ],
         [
-            wf12, wf10, wf17, wf14, wf16, wf15, wf13, wf19, wf20, wf11, wf18, wf09,
+            wf12, wf10, wf17, wf14, wf16, wf15, wf13, wf19, wf20, wf11, wf18, wf21, wf09,
         ],
         [
-            wf10, wf12, wf14, wf17, wf13, wf19, wf15, wf11, wf16, wf18, wf20, wf09,
+            wf10, wf12, wf21, wf14, wf17, wf13, wf19, wf15, wf11, wf16, wf18, wf20, wf09,
         ],
     ] {
         let mut conn = pool.acquire().await.unwrap();
