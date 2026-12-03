@@ -327,7 +327,17 @@ pub async fn create(
         reasons: &reasons,
         user: access.user_id,
     };
-    let id = repo::insert(&mut *tx, ws, &new).await?;
+    // Two creates at the same moment both pass the check above; the one-open index decides.
+    let id = match repo::insert(&mut *tx, ws, &new).await {
+        Ok(id) => id,
+        Err(sqlx::Error::Database(e)) if e.constraint() == Some("return_proposals_one_open") => {
+            return Err(field(
+                "invoice_ext_id",
+                "Another return of this invoice was saved at the same moment. Reload and check it.",
+            ));
+        }
+        Err(e) => return Err(e.into()),
+    };
     let answer = answer(&mut tx, ws, id, 201).await?;
     idempotency::finish(&mut tx, ws, key.as_ref(), &answer).await?;
     tx.commit().await?;

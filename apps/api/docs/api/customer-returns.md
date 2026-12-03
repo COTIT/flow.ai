@@ -21,7 +21,7 @@ Paths are under `/v1/workspace/{workspace}`.
   - `amount` = the sum of the line amounts.
 - The stock ERP's item id comes from the confirmed group item links (Y2); when both entities share one connection the id is the same. In the stock ERP the selling entity is the partner from the counterparty row (stock entity → selling entity).
 - Blocked (status `blocked`, never submittable): `unmapped:item:<source id>`, `counterparty_not_set`, `connection_inactive:<entity>`, `provider_not_supported:<entity>` (Sayla Office).
-- A draft or blocked return of the same invoice becomes `superseded`. While one is waiting for approval or running, a second is 422 on `invoice_ext_id`.
+- A draft or blocked return of the same invoice becomes `superseded`. While one is waiting for approval or running, a second is 422 on `invoice_ext_id`. Two creates at the same moment: one draft, the other 422 on `invoice_ext_id` (the one-open index decides), never a 500.
 
 ## Submit and approve
 

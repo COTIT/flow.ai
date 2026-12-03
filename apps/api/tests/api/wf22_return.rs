@@ -3,9 +3,12 @@
 //! another approver), four-eyes and the one-execution approve, cross-workspace 404. The ERP
 //! writes and the receipt → credit dependency are covered by the engine tests.
 
+use std::{sync::Arc, time::Duration};
+
 use axum::http::{Method, StatusCode};
 use serde_json::{Value, json};
 use sqlx::PgPool;
+use tokio::sync::Barrier;
 use verzo_360_api::{build_app, integrations::Runtime, mail::Mailer};
 
 use crate::common::{self, Api, member_with, send_raw};
@@ -378,4 +381,71 @@ async fn wf22_other_workspace_refused(pool: PgPool) {
     let bob = member_with(&w.api.app, &w.api.pool, &w.api.ws, "bob@example.com", &[]).await;
     let (s, _) = w.api.call(Method::GET, "", None, &bob).await;
     assert_eq!(s, StatusCode::FORBIDDEN);
+}
+
+/// Two creates for the same invoice at the same moment: one draft, one readable refusal, never
+/// a 500. A table lock holds both just before their insert, so they overlap for sure.
+#[sqlx::test]
+async fn wf22_two_creates_at_once_one_draft_one_refusal(pool: PgPool) {
+    let w = w(pool).await;
+    let lines = json!([{"invoice_line_ext_id": "10421", "qty": "10"}]);
+    let uri = format!("/v1/workspace/{}/workflows/returns", w.api.ws);
+    let mut hold = w.api.pool.begin().await.unwrap();
+    sqlx::query("LOCK TABLE return_proposal_steps IN SHARE MODE")
+        .execute(&mut *hold)
+        .await
+        .unwrap();
+    let gate = Arc::new(Barrier::new(2));
+    let mut tasks = vec![];
+    for _ in 0..2 {
+        let (app, gate, uri) = (w.api.app.clone(), gate.clone(), uri.clone());
+        let (token, body) = (w.api.owner.clone(), w.body(&w.stock, lines.clone()));
+        tasks.push(tokio::spawn(async move {
+            gate.wait().await;
+            send_raw(&app, Method::POST, &uri, Some(body), Some(&token), &[]).await
+        }));
+    }
+    // Both have read the invoice and passed the open-return check once both wait for the lock.
+    let mut tries = 0;
+    loop {
+        let waiting: i64 = sqlx::query_scalar(
+            "SELECT count(*) FROM pg_locks l JOIN pg_class c ON c.oid = l.relation
+             WHERE c.relname = 'return_proposal_steps' AND NOT l.granted
+               AND l.database = (SELECT oid FROM pg_database WHERE datname = current_database())",
+        )
+        .fetch_one(&w.api.pool)
+        .await
+        .unwrap();
+        if waiting == 2 {
+            break;
+        }
+        tries += 1;
+        assert!(tries < 500, "the two creates never reached the insert");
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    hold.commit().await.unwrap();
+    let mut answers = vec![];
+    for t in tasks {
+        let (status, bytes) = t.await.unwrap();
+        let body: Value = serde_json::from_slice(&bytes).unwrap_or(Value::Null);
+        answers.push((status, body));
+    }
+    answers.sort_by_key(|a| a.0);
+    assert_eq!(answers[0].0, StatusCode::CREATED, "{}", answers[0].1);
+    assert_eq!(answers[0].1["data"]["status"], "draft");
+    assert_eq!(
+        answers[1].0,
+        StatusCode::UNPROCESSABLE_ENTITY,
+        "{}",
+        answers[1].1
+    );
+    assert_eq!(
+        answers[1].1["errors"]["invoice_ext_id"][0],
+        "Another return of this invoice was saved at the same moment. Reload and check it."
+    );
+    assert_eq!(
+        w.count("SELECT count(*) FROM return_proposals WHERE workspace_id = $1::uuid")
+            .await,
+        1
+    );
 }
