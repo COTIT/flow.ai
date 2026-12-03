@@ -1990,5 +1990,68 @@
       "forbidden": "Je hebt hier geen toegang toe.",
       "unknown": "Er ging iets mis. Probeer het opnieuw."
     }
+  },
+  "groupReceivables": {
+    "title": "Groepsdebiteuren",
+    "intro": "Klantbetalingen die één entiteit ontving maar die waarschijnlijk bij een factuur van een andere entiteit horen, en één overzicht per groepsklant. Sayla leest alleen; het boekt nooit een memoriaal in een ERP.",
+    "check": "Betalingen nu controleren",
+    "checking": "Bezig met starten…",
+    "read": "Nu inlezen",
+    "running": "Elke ERP wordt gelezen. Deze pagina werkt zichzelf bij.",
+    "resultLabel": "Betalingscontrole",
+    "matches": "Betalingen om te bekijken",
+    "noMatches": "Geen betaling past bij een openstaande factuur van een andere entiteit.",
+    "payment": "Betaling {label}: {amount} {currency} niet toegewezen, ontvangen door {entity}",
+    "probably": "Waarschijnlijk voor factuur {label} van {entity}",
+    "candidates": "Mogelijke facturen",
+    "candidate": "{entity} · factuur {label}",
+    "single": "Eén factuur past",
+    "ambiguous": "Meerdere facturen passen",
+    "caseOpen": "Controlezaak open",
+    "unappliedLabel": "Van sommige ERP's wordt het niet-toegewezen bedrag gelezen zoals de documentatie het beschrijft; dit is nog niet bewezen op een live account.",
+    "customers": "Overzichten per groepsklant",
+    "statement": "Overzicht",
+    "asOf": "Ouderdom per {date}",
+    "noStatement": "Nog geen overzicht. Lees nu in om openstaande facturen van elke entiteit op te halen.",
+    "nothingOpen": "Niets openstaand voor deze klant.",
+    "needConfirmed": "Bevestig eerst de records van deze klant in elke ERP (Groepsklanten).",
+    "perCurrency": "Openstaande facturen per valuta",
+    "total": "Openstaand {amount} {currency}",
+    "bucket": {
+      "0-30": "0–30 dagen",
+      "31-60": "31–60 dagen",
+      "61-90": "61–90 dagen",
+      "91+": "Meer dan 90 dagen"
+    },
+    "items": "Openstaande facturen",
+    "due": "vervalt {date}",
+    "dated": "gedateerd {date}",
+    "daysPast": "{days} dagen over de vervaldatum",
+    "wording": "Gecontroleerd tegen de gedocumenteerde ERP-API's. Totalen per valuta; er wordt geen valuta omgerekend.",
+    "error": {
+      "notFound": "Dit is niet gevonden.",
+      "forbidden": "Je hebt hier geen toegang toe.",
+      "unknown": "Er ging iets mis. Probeer het opnieuw."
+    },
+    "status": {
+      "running": "Lezen",
+      "succeeded": "Klaar",
+      "partial": "Klaar, er ontbreken gegevens",
+      "failed": "Mislukt",
+      "unknown": "Onbekend"
+    },
+    "age": {
+      "asOf": "gegevens van {when}",
+      "reading": "lezen…",
+      "reason": {
+        "entity_paused": "Entiteit gepauzeerd",
+        "connection_inactive": "Koppeling uit",
+        "not_supported": "Niet beschikbaar",
+        "row_ceiling": "Te veel regels, alleen het eerste deel",
+        "page_limit": "Leeslimiet bereikt, alleen het eerste deel",
+        "read_failed": "Kon niet lezen",
+        "unknown": "Ontbreekt"
+      }
+    }
   }
 }

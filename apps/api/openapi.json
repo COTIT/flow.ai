@@ -13961,6 +13961,42 @@
         ],
         "type": "object"
       },
+      "Envelope_GroupArRun": {
+        "description": "Success body: the result under `data`.",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/GroupArRun"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "Envelope_GroupArRunCreated": {
+        "description": "Success body: the result under `data`.",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/GroupArRunCreated"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "Envelope_GroupArStatement": {
+        "description": "Success body: the result under `data`.",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/GroupArStatement"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
       "Envelope_GroupCreated": {
         "description": "Success body: the result under `data`.",
         "properties": {
@@ -19156,6 +19192,371 @@
             ]
           }
         },
+        "type": "object"
+      },
+      "GroupArBuckets": {
+        "description": "Open amounts per ageing bucket (days past due, or past the invoice date without a due date).",
+        "properties": {
+          "0-30": {
+            "example": "1160.50",
+            "type": "string"
+          },
+          "31-60": {
+            "example": "0",
+            "type": "string"
+          },
+          "61-90": {
+            "example": "500.00",
+            "type": "string"
+          },
+          "91+": {
+            "example": "0",
+            "type": "string"
+          }
+        },
+        "required": [
+          "0-30",
+          "31-60",
+          "61-90",
+          "91+"
+        ],
+        "type": "object"
+      },
+      "GroupArCurrency": {
+        "description": "The statement in one currency.",
+        "properties": {
+          "buckets": {
+            "$ref": "#/components/schemas/GroupArBuckets"
+          },
+          "currency_ref": {
+            "example": "KES",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/GroupArItem"
+            },
+            "type": "array"
+          },
+          "total": {
+            "example": "1660.50",
+            "type": "string"
+          }
+        },
+        "required": [
+          "currency_ref",
+          "buckets",
+          "total",
+          "items"
+        ],
+        "type": "object"
+      },
+      "GroupArInvoice": {
+        "description": "An open invoice of the same group customer in another entity.",
+        "properties": {
+          "entity_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "ext_id": {
+            "example": "ACC-SINV-2026-00001",
+            "type": "string"
+          },
+          "label": {
+            "example": "ACC-SINV-2026-00001",
+            "type": "string"
+          },
+          "open": {
+            "description": "Open amount as read.",
+            "example": "500.00",
+            "type": "string"
+          },
+          "record_id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entity_id",
+          "record_id",
+          "ext_id",
+          "label",
+          "open"
+        ],
+        "type": "object"
+      },
+      "GroupArItem": {
+        "description": "One open invoice on the statement.",
+        "properties": {
+          "days": {
+            "description": "Days past due (negative = not due yet).",
+            "example": 12,
+            "format": "int32",
+            "type": "integer"
+          },
+          "doc_date": {
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "due_date": {
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "entity_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "ext_id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "open": {
+            "example": "1160.50",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entity_id",
+          "ext_id",
+          "label",
+          "doc_date",
+          "due_date",
+          "open",
+          "days"
+        ],
+        "type": "object"
+      },
+      "GroupArMatch": {
+        "description": "One payment that probably belongs to another entity's invoice.",
+        "properties": {
+          "case_id": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "invoices": {
+            "items": {
+              "$ref": "#/components/schemas/GroupArInvoice"
+            },
+            "type": "array"
+          },
+          "party_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "party_label": {
+            "example": "Duka Bora",
+            "type": "string"
+          },
+          "payment": {
+            "$ref": "#/components/schemas/GroupArPayment"
+          },
+          "state": {
+            "description": "`single` (one invoice, a review case is open) or `ambiguous` (several; listed, no case).",
+            "example": "single",
+            "type": "string"
+          }
+        },
+        "required": [
+          "party_id",
+          "party_label",
+          "payment",
+          "invoices",
+          "state",
+          "case_id"
+        ],
+        "type": "object"
+      },
+      "GroupArPayment": {
+        "description": "The unapplied customer payment of a match.",
+        "properties": {
+          "amount": {
+            "description": "Payment total as read.",
+            "example": "500.00",
+            "type": "string"
+          },
+          "currency_ref": {
+            "example": "KES",
+            "type": "string"
+          },
+          "entity_id": {
+            "description": "Entity that received the payment.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "ext_id": {
+            "example": "11",
+            "type": "string"
+          },
+          "label": {
+            "example": "PBNK1/2026/00011",
+            "type": "string"
+          },
+          "record_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "unapplied": {
+            "description": "Not applied to any invoice yet, as read (G9).",
+            "example": "500.00",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entity_id",
+          "record_id",
+          "ext_id",
+          "label",
+          "amount",
+          "unapplied",
+          "currency_ref"
+        ],
+        "type": "object"
+      },
+      "GroupArRun": {
+        "description": "One group receivables run (WF-20); shown while running too.",
+        "properties": {
+          "as_of": {
+            "description": "Ageing date asked for; null = today.",
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "group_run_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "matches": {
+            "items": {
+              "$ref": "#/components/schemas/GroupArMatch"
+            },
+            "type": "array"
+          },
+          "party_id": {
+            "description": "The group customer asked about; null = every group customer.",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sources": {
+            "description": "Each entity's data age and why it is missing, if it is.",
+            "items": {
+              "$ref": "#/components/schemas/GroupRunSource"
+            },
+            "type": "array"
+          },
+          "status": {
+            "description": "`running`, `succeeded`, `partial` or `failed`.",
+            "type": "string"
+          },
+          "unapplied_label": {
+            "description": "\"documented contract only\" while an entity's unapplied-amount read is not proven live (G9).",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "group_run_id",
+          "status",
+          "party_id",
+          "as_of",
+          "sources",
+          "unapplied_label",
+          "matches"
+        ],
+        "type": "object"
+      },
+      "GroupArRunCreated": {
+        "description": "The group receivables run answering this request.",
+        "properties": {
+          "group_run_id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "group_run_id"
+        ],
+        "type": "object"
+      },
+      "GroupArRunRequest": {
+        "description": "POST run body: one group customer, or every confirmed group customer when absent.",
+        "properties": {
+          "as_of": {
+            "description": "Ageing date, `YYYY-MM-DD`; absent = the day the statement is read.",
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "party_id": {
+            "description": "Group customer to check; absent = every group customer.",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "GroupArStatement": {
+        "description": "One group customer's statement: open invoices of every entity, aged per currency.",
+        "properties": {
+          "as_of": {
+            "description": "Ageing date used.",
+            "format": "date",
+            "type": "string"
+          },
+          "group_run_id": {
+            "description": "The finished run the statement is read from; null = no finished run yet.",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "party": {
+            "$ref": "#/components/schemas/Party"
+          },
+          "per_currency": {
+            "items": {
+              "$ref": "#/components/schemas/GroupArCurrency"
+            },
+            "type": "array"
+          },
+          "sources": {
+            "description": "Each entity's data age in that run.",
+            "items": {
+              "$ref": "#/components/schemas/GroupRunSource"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "party",
+          "as_of",
+          "group_run_id",
+          "sources",
+          "per_currency"
+        ],
         "type": "object"
       },
       "GroupCreated": {
@@ -42134,13 +42535,14 @@
         "type": "string"
       },
       "ScheduledReportKind": {
-        "description": "Report mailed: `sales_summary` (sales of the past day, 7 days or month; needs `order.list`), `attention` (today's to-do, sections by your permissions), `overdue_invoices` (needs `invoice.list`; only sent when something is overdue), `stock` (sold out or at/below the low-stock threshold; needs `stock.list`; only sent when something is low), `cross_erp_exceptions` (your saved Odoo/NetSuite report definitions: unmatched and ambiguous counts of each latest run; needs `integration.view`; only sent when something is unmatched or ambiguous).",
+        "description": "Report mailed: `sales_summary` (sales of the past day, 7 days or month; needs `order.list`), `attention` (today's to-do, sections by your permissions), `overdue_invoices` (needs `invoice.list`; only sent when something is overdue), `stock` (sold out or at/below the low-stock threshold; needs `stock.list`; only sent when something is low), `cross_erp_exceptions` (your saved Odoo/NetSuite report definitions: unmatched and ambiguous counts of each latest run; needs `integration.view`; only sent when something is unmatched or ambiguous), `group_customer_statement` (each group customer's open invoices across every entity, total and past due per currency; needs `integration.view`; only sent when something is open; each mail also starts a fresh read for the next one).",
         "enum": [
           "sales_summary",
           "attention",
           "overdue_invoices",
           "stock",
-          "cross_erp_exceptions"
+          "cross_erp_exceptions",
+          "group_customer_statement"
         ],
         "type": "string"
       },
@@ -151301,7 +151703,7 @@
             }
           },
           {
-            "description": "One of the review case workflow keys (`wf02_match`, `wf04_stock`, … `wf19_access_review`).",
+            "description": "One of the review case workflow keys (`wf02_match`, `wf04_stock`, … `wf20_group_ar`).",
             "in": "query",
             "name": "workflow_key",
             "required": false,
@@ -187598,6 +188000,501 @@
           }
         ],
         "summary": "Retry a blocked run after a fix",
+        "tags": [
+          "workflows"
+        ]
+      }
+    },
+    "/workspace/{workspace}/workflows/group-ar/runs": {
+      "post": {
+        "description": "Reads open invoices and unapplied customer payments of confirmed group customers in every entity (reads only, one read per entity). An unapplied payment whose amount equals an open invoice of the same group customer in another entity, same currency, opens a review case. Sayla books no journal. A second request while one runs answers with that run.",
+        "operationId": "workflows_group_ar_runs_create",
+        "parameters": [
+          {
+            "description": "Workspace id",
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "1 to 255 visible characters; a retry replays the first answer.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GroupArRunRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_GroupArRunCreated"
+                }
+              }
+            },
+            "description": "The run started (or the one already running)"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Malformed optional assistant action headers"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing `integration.view`"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Unknown or foreign party, or not a customer"
+          },
+          "408": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Request body arrived too slowly"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Optional assistant action approval unavailable, changed, expired or consumed"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Request body too large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableBody"
+                }
+              }
+            },
+            "description": "Invalid party id or date"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Busy or timed out; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Did a customer pay one entity for another entity's invoice? Start a group receivables check",
+        "tags": [
+          "workflows"
+        ]
+      }
+    },
+    "/workspace/{workspace}/workflows/group-ar/runs/{group_run}": {
+      "get": {
+        "operationId": "workflows_group_ar_runs_get",
+        "parameters": [
+          {
+            "description": "Workspace id",
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Group run id",
+            "in": "path",
+            "name": "group_run",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_GroupArRun"
+                }
+              }
+            },
+            "description": "The run (also while running)"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Malformed optional assistant action headers"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing `integration.view`"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Unknown or foreign run"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Optional assistant action approval unavailable, changed, expired or consumed"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Busy or timed out; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "One group receivables check: each entity's data age and payments that probably belong to another entity's invoice",
+        "tags": [
+          "workflows"
+        ]
+      }
+    },
+    "/workspace/{workspace}/workflows/group-ar/statements/{party}": {
+      "get": {
+        "description": "From the latest finished group receivables run that covers the customer. Ageing buckets 0-30, 31-60, 61-90 and 91+ days past the due date (the invoice date when there is none), summed in SQL per currency; never converted.",
+        "operationId": "workflows_group_ar_statement_get",
+        "parameters": [
+          {
+            "description": "Workspace id",
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Group customer id",
+            "in": "path",
+            "name": "party",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Ageing date `YYYY-MM-DD`; default the run's date, else today.",
+            "in": "query",
+            "name": "as_of",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_GroupArStatement"
+                }
+              }
+            },
+            "description": "The statement; empty with `group_run_id` null before the first finished run"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Malformed optional assistant action headers"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing `integration.view`"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Unknown or foreign party, or not a customer"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Optional assistant action approval unavailable, changed, expired or consumed"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableBody"
+                }
+              }
+            },
+            "description": "Invalid `as_of` date"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Busy or timed out; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "One group customer's statement: open invoices of every entity, aged per currency",
         "tags": [
           "workflows"
         ]

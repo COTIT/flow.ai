@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH d AS (\n               SELECT r.id, r.kind, upper(r.currency_ref) AS cur, r.amount, r.qty, s.entity_id, l.party_id\n               FROM group_run_sources s\n               JOIN ext_records r ON r.workspace_id = s.workspace_id AND r.read_run_id = s.read_run_id\n                    AND r.kind IN ('invoice', 'payment')\n               JOIN group_party_links l ON l.workspace_id = s.workspace_id AND l.entity_id = s.entity_id\n                    AND l.kind = 'customer' AND l.status = 'confirmed' AND l.ext_id = r.parent_ext_id\n               WHERE s.workspace_id = $1 AND s.group_run_id = $2 AND s.read_run_id IS NOT NULL\n                 AND r.currency_ref IS NOT NULL AND ($3::uuid IS NULL OR l.party_id = $3))\n           INSERT INTO group_ar_matches (workspace_id, group_run_id, payment_record_id,\n               invoice_record_ids, customer_party_id, state)\n           SELECT $1, $2, p.id, array_agg(i.id ORDER BY i.id), p.party_id,\n                  CASE WHEN count(*) > 1 THEN 'ambiguous' ELSE 'single' END\n           FROM d p\n           JOIN d i ON i.kind = 'invoice' AND i.party_id = p.party_id AND i.entity_id <> p.entity_id\n                AND i.cur = p.cur AND i.amount = p.qty\n           WHERE p.kind = 'payment' AND p.qty > 0\n           GROUP BY p.id, p.party_id\n           ON CONFLICT DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "4d14a9b5bfe98736c17846a2622b0da7656c0c4ff5d49ea34afcd5195fa70357"
+}

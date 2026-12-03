@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Wave 2 V4b, WF-20 group receivables (migration `20261206020000_wf20_group_ar`, contracts §16, `docs/api/group-receivables.md`):
+  - `POST/GET /workflows/group-ar/runs` + job `wf20_run` (`group:<workspace>`): one read run per entity of confirmed group customers' open invoices and unapplied payments (`ext_records.kind` += `payment`; Odoo, NetSuite, Zoho unapplied fields documented contract only, ERPNext `unallocated_amount` verified, G9);
+  - `group_ar_matches` in one `INSERT … SELECT`: unapplied payment in one entity = open invoice of the same group customer in another, same currency; one `payment_other_entity` case per single match (ambiguous listed, never picked), resolved when a later full run no longer shows it. No ERP writes, no journal (D-W18);
+  - `GET /workflows/group-ar/statements/{party}?as_of=`: open items per entity and currency, ageing buckets 0-30 / 31-60 / 61-90 / 91+ in SQL;
+  - `scheduled_reports.report` += `group_customer_statement` (mail per customer and currency; each slot queues a fresh run); review case key `wf20_group_ar`.
+
 - Wave 2 V4a, WF-16 intercompany order mirror, buyer PO → seller draft SO (migration `20261206010000_wf16_ic_order`, contracts §16, `docs/api/ic-orders.md`):
   - `ic_order_proposals` (WF-13 shape) built by SQL function `wf16_ic_order_build` from confirmed `purchase_order` / `purchase_order_line` records: pair mappings (`product`, `uom`, `currency`), PO price and untaxed amount copied exactly (D-W15); a changed PO supersedes its open proposal (`wf16_ic_order_source_key`);
   - job `wf16_scan` (every 15 min, fan-out per active pair, `wf16:<pair>`): confirmed POs of each buyer entity to its IC vendor (Odoo, ERPNext, NetSuite SuiteQL, Zoho; RFQs and drafts skipped);

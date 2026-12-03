@@ -1990,5 +1990,68 @@
       "forbidden": "Huna ruhusa ya kuona hiki.",
       "unknown": "Kuna hitilafu. Jaribu tena."
     }
+  },
+  "groupReceivables": {
+    "title": "Madeni ya wateja wa kundi",
+    "intro": "Malipo ya wateja ambayo kampuni moja ilipokea lakini huenda ni ya ankara ya kampuni nyingine, na taarifa moja kwa kila mteja wa kundi. Sayla husoma tu; haiandiki jarida lolote kwenye ERP.",
+    "check": "Kagua malipo sasa",
+    "checking": "Inaanza…",
+    "read": "Soma sasa",
+    "running": "Inasoma kila ERP. Ukurasa huu utajisasisha.",
+    "resultLabel": "Ukaguzi wa malipo",
+    "matches": "Malipo ya kuangalia",
+    "noMatches": "Hakuna malipo yanayolingana na ankara wazi ya kampuni nyingine.",
+    "payment": "Malipo {label}: {amount} {currency} hayajatumika, yamepokelewa na {entity}",
+    "probably": "Huenda ni ya ankara {label} ya {entity}",
+    "candidates": "Ankara zinazowezekana",
+    "candidate": "{entity} · ankara {label}",
+    "single": "Ankara moja inalingana",
+    "ambiguous": "Ankara kadhaa zinalingana",
+    "caseOpen": "Kesi ya ukaguzi iko wazi",
+    "unappliedLabel": "Kwa baadhi ya ERP, kiasi kisichotumika kinasomwa kama nyaraka zinavyoeleza; bado hakijathibitishwa kwenye akaunti halisi.",
+    "customers": "Taarifa kwa kila mteja wa kundi",
+    "statement": "Taarifa",
+    "asOf": "Umri hadi {date}",
+    "noStatement": "Bado hakuna taarifa. Soma sasa ili kukusanya ankara wazi za kila kampuni.",
+    "nothingOpen": "Hakuna kilicho wazi kwa mteja huyu.",
+    "needConfirmed": "Thibitisha kwanza rekodi za mteja huyu kwenye kila ERP (Wateja wa kundi).",
+    "perCurrency": "Ankara wazi kwa kila sarafu",
+    "total": "Wazi {amount} {currency}",
+    "bucket": {
+      "0-30": "Siku 0–30",
+      "31-60": "Siku 31–60",
+      "61-90": "Siku 61–90",
+      "91+": "Zaidi ya siku 90"
+    },
+    "items": "Ankara wazi",
+    "due": "inadaiwa {date}",
+    "dated": "ya tarehe {date}",
+    "daysPast": "siku {days} baada ya tarehe ya kulipa",
+    "wording": "Imekaguliwa dhidi ya API za ERP zilizoandikwa. Jumla ni kwa kila sarafu; hakuna sarafu inayobadilishwa.",
+    "error": {
+      "notFound": "Hii haikupatikana.",
+      "forbidden": "Huna ruhusa ya kuona hii.",
+      "unknown": "Kuna hitilafu. Jaribu tena."
+    },
+    "status": {
+      "running": "Inasoma",
+      "succeeded": "Imekamilika",
+      "partial": "Imekamilika, data fulani haipo",
+      "failed": "Imeshindwa",
+      "unknown": "Haijulikani"
+    },
+    "age": {
+      "asOf": "data ya {when}",
+      "reading": "inasoma…",
+      "reason": {
+        "entity_paused": "Kampuni imesitishwa",
+        "connection_inactive": "Muunganisho umezimwa",
+        "not_supported": "Haipatikani",
+        "row_ceiling": "Mistari mingi mno, sehemu ya kwanza tu",
+        "page_limit": "Kikomo cha kusoma kimefikiwa, sehemu ya kwanza tu",
+        "read_failed": "Imeshindwa kusoma",
+        "unknown": "Haipo"
+      }
+    }
   }
 }

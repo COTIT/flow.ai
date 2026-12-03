@@ -1844,5 +1844,26 @@
   },
   "workflows_ic_orders_scan": {
     "officeOnlyBecause": "Intercompany purchase orders are read on a schedule or from the Office intercompany orders screen; the assistant never starts the scan."
+  },
+  "workflows_group_ar_runs_create": {
+    "ask": {
+      "en": ["did Duka Bora pay the wrong company"],
+      "nl": ["heeft Duka Bora het verkeerde bedrijf betaald"],
+      "sw": ["je Duka Bora alilipa kampuni isiyo sahihi"]
+    }
+  },
+  "workflows_group_ar_runs_get": {
+    "ask": {
+      "en": ["show the group receivables check result"],
+      "nl": ["toon het resultaat van de debiteurencontrole"],
+      "sw": ["onyesha matokeo ya ukaguzi wa madeni"]
+    }
+  },
+  "workflows_group_ar_statement_get": {
+    "ask": {
+      "en": ["what does Duka Bora owe across the group"],
+      "nl": ["wat is het rekeningoverzicht van Duka Bora in de groep"],
+      "sw": ["Duka Bora anadaiwa kiasi gani katika kundi"]
+    }
   }
 }
