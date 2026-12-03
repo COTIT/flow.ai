@@ -309,3 +309,58 @@ test("P9-6: Shift+Tab from the dock reaches the orb only where it can be seen (h
   })
   expect(onScreen, "the focused orb is off screen").toBe(true)
 })
+
+// Seed 796778807 (keyboard persona at 200% zoom): Tab scrolled home's sideways suggestion row to
+// its last pill; browser Back to a scene re-ranked the pills, the focused one moved to the front
+// and the row kept its scroll, so focus sat off screen to the left.
+test.describe("P9-7: 200% zoom", () => {
+  test.use({ viewport: { width: 640, height: 400 }, deviceScaleFactor: 2 })
+  test("a focused suggestion that moves when the pills re-rank stays in view", async ({
+    page,
+    api,
+  }) => {
+    void api
+    await fakeAgent(page)
+    await page.goto("/")
+    await startText(page)
+    await page.getByRole("button", { name: s.backHome }).first().click()
+    await page
+      .getByRole("region", { name: sc.yourFlow })
+      .getByRole("link", { name: /Stock/ })
+      .first()
+      .click()
+    await expect(page).toHaveURL(/\/scenes\/stock$/)
+    await page.getByRole("button", { name: s.backHome }).first().click()
+    await expect(page).toHaveURL(/\/$/)
+    // In the conversation the short-screen dock is one row: the pills share it with the message box.
+    await page.locator("[data-orb]").click()
+    await expect(page.getByLabel(v.message)).toBeVisible()
+    const pills = page
+      .getByRole("region", { name: s.dock })
+      .getByRole("list")
+      .getByRole("button")
+    await expect(pills).toHaveCount(3)
+    await page.keyboard.press("Tab")
+    await pills.last().focus()
+    const label = await pills.last().innerText()
+    await page.goBack()
+    await expect(page).toHaveURL(/\/scenes\/stock$/)
+    const focused = page.getByRole("button", { name: label, exact: true })
+    await expect(focused).toBeFocused()
+    // Inside the viewport and not clipped away by the row's sideways scroll.
+    await expect
+      .poll(() =>
+        focused.evaluate((el) => {
+          const r = el.getBoundingClientRect()
+          const row = el.closest("ul")!.getBoundingClientRect()
+          return (
+            r.left >= Math.max(0, row.left) - 1 &&
+            r.right <= Math.min(innerWidth, row.right) + 1 &&
+            r.top >= 0 &&
+            r.bottom <= innerHeight
+          )
+        })
+      )
+      .toBe(true)
+  })
+})

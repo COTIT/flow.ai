@@ -47,6 +47,13 @@ export function Pills({
         ?.closest("section")
         ?.querySelector<HTMLInputElement>("input:not([type=file])")
         ?.focus()
+    // A focused pill that stays may move in the re-ranked row: the sideways row keeps its scroll,
+    // so bring it back into view (200% zoom, seed 796778807).
+    else if (focused)
+      (document.activeElement as HTMLElement).scrollIntoView({
+        block: "nearest",
+        inline: "nearest",
+      })
     if (!gone.length) return
     setLeaving(gone)
     const timer = setTimeout(() => setLeaving([]), EXIT_MS)
