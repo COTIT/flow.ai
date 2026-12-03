@@ -25,12 +25,15 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AccessReviewRunRequest,
   AcknowledgeRequest,
   ClosePackRequest,
   CreditExposureRunInput,
   CustomerViewRunInput,
   DispatchCheckRequest,
   DispatchSubmitRequest,
+  EnvelopeAccessReviewRun,
+  EnvelopeAccessReviewRunCreated,
   EnvelopeClosePack,
   EnvelopeClosePackCreated,
   EnvelopeCreditExposure,
@@ -67,6 +70,7 @@ import type {
   ItemProposalInput,
   ItemSubmitInput,
   MessageBody,
+  PaginatedAccessReviewRunSummary,
   PaginatedCustomerViewRunSummary,
   PaginatedDispatchPlan,
   PaginatedExecutionResource,
@@ -91,6 +95,7 @@ import type {
   WorkflowCreateRequest,
   WorkflowReasonRequest,
   WorkflowValidateRequest,
+  WorkflowsAccessReviewRunsListParams,
   WorkflowsCustomerViewRunsListParams,
   WorkflowsDefinitionsListParams,
   WorkflowsDispatchListParams,
@@ -132,6 +137,274 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   }
   return result;
 };
+
+/**
+ * @summary Access reviews, newest first
+ */
+export const workflowsAccessReviewRunsList = (
+    workspace: string,
+    params?: WorkflowsAccessReviewRunsListParams,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<PaginatedAccessReviewRunSummary>(
+      {url: `/workspace/${workspace}/workflows/access-review/runs`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+
+
+
+
+export const getWorkflowsAccessReviewRunsListQueryKey = (workspace: string,
+    params?: WorkflowsAccessReviewRunsListParams,) => {
+    return [
+    `/workspace/${workspace}/workflows/access-review/runs`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getWorkflowsAccessReviewRunsListQueryOptions = <TData = Awaited<ReturnType<typeof workflowsAccessReviewRunsList>>, TError = ErrorType<MessageBody>>(workspace: string,
+    params?: WorkflowsAccessReviewRunsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsAccessReviewRunsList>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getWorkflowsAccessReviewRunsListQueryKey(workspace,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof workflowsAccessReviewRunsList>>> = ({ signal }) => workflowsAccessReviewRunsList(workspace,params, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspace !== null && workspace !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof workflowsAccessReviewRunsList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type WorkflowsAccessReviewRunsListQueryResult = NonNullable<Awaited<ReturnType<typeof workflowsAccessReviewRunsList>>>
+export type WorkflowsAccessReviewRunsListQueryError = ErrorType<MessageBody>
+
+
+export function useWorkflowsAccessReviewRunsList<TData = Awaited<ReturnType<typeof workflowsAccessReviewRunsList>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    params: undefined |  WorkflowsAccessReviewRunsListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsAccessReviewRunsList>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof workflowsAccessReviewRunsList>>,
+          TError,
+          Awaited<ReturnType<typeof workflowsAccessReviewRunsList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWorkflowsAccessReviewRunsList<TData = Awaited<ReturnType<typeof workflowsAccessReviewRunsList>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    params?: WorkflowsAccessReviewRunsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsAccessReviewRunsList>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof workflowsAccessReviewRunsList>>,
+          TError,
+          Awaited<ReturnType<typeof workflowsAccessReviewRunsList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWorkflowsAccessReviewRunsList<TData = Awaited<ReturnType<typeof workflowsAccessReviewRunsList>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    params?: WorkflowsAccessReviewRunsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsAccessReviewRunsList>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Access reviews, newest first
+ */
+
+export function useWorkflowsAccessReviewRunsList<TData = Awaited<ReturnType<typeof workflowsAccessReviewRunsList>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    params?: WorkflowsAccessReviewRunsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsAccessReviewRunsList>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getWorkflowsAccessReviewRunsListQueryOptions(workspace,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Reads every entity's users and their groups or roles (reads only, one read per entity). Suggests person links by equal e-mail domain and name for a person to confirm, and opens a review case for each confirmed person who holds both rights of a conflict rule through active users, in one ERP or several. Nothing is changed in any ERP. A second request while one runs answers with that run.
+ * @summary Who holds rights that must not go together? Start an access review
+ */
+export const workflowsAccessReviewRunsCreate = (
+    workspace: string,
+    accessReviewRunRequest: BodyType<AccessReviewRunRequest>,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeAccessReviewRunCreated>(
+      {url: `/workspace/${workspace}/workflows/access-review/runs`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: accessReviewRunRequest, signal
+    },
+      options);
+    }
+
+
+
+
+export const getWorkflowsAccessReviewRunsCreateMutationKey = () => ['workflowsAccessReviewRunsCreate'] as const;
+
+export const getWorkflowsAccessReviewRunsCreateMutationOptions = <TError = ErrorType<MessageBody | UnprocessableBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof workflowsAccessReviewRunsCreate>>, TError,WorkflowsAccessReviewRunsCreateMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof workflowsAccessReviewRunsCreate>>, TError,WorkflowsAccessReviewRunsCreateMutationVariables, TContext> => {
+
+const mutationKey = getWorkflowsAccessReviewRunsCreateMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof workflowsAccessReviewRunsCreate>>, WorkflowsAccessReviewRunsCreateMutationVariables> = (props) => {
+          const {workspace,data} = props ?? {};
+
+          return  workflowsAccessReviewRunsCreate(workspace,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type WorkflowsAccessReviewRunsCreateMutationResult = NonNullable<Awaited<ReturnType<typeof workflowsAccessReviewRunsCreate>>>
+    export type WorkflowsAccessReviewRunsCreateMutationBody = BodyType<AccessReviewRunRequest>
+    export type WorkflowsAccessReviewRunsCreateMutationError = ErrorType<MessageBody | UnprocessableBody>
+    export type WorkflowsAccessReviewRunsCreateMutationVariables = {workspace: string;data: BodyType<AccessReviewRunRequest>}
+
+    /**
+ * @summary Who holds rights that must not go together? Start an access review
+ */
+export const useWorkflowsAccessReviewRunsCreate = <TError = ErrorType<MessageBody | UnprocessableBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof workflowsAccessReviewRunsCreate>>, TError,WorkflowsAccessReviewRunsCreateMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof workflowsAccessReviewRunsCreate>>,
+        TError,
+        WorkflowsAccessReviewRunsCreateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getWorkflowsAccessReviewRunsCreateMutationOptions(options), queryClient);
+    }
+    /**
+ * @summary One access review: each entity's data age, people to link, conflicting rights
+ */
+export const workflowsAccessReviewRunsGet = (
+    workspace: string,
+    groupRun: string,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeAccessReviewRun>(
+      {url: `/workspace/${workspace}/workflows/access-review/runs/${groupRun}`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getWorkflowsAccessReviewRunsGetQueryKey = (workspace: string,
+    groupRun: string,) => {
+    return [
+    `/workspace/${workspace}/workflows/access-review/runs/${groupRun}`
+    ] as const;
+    }
+
+
+export const getWorkflowsAccessReviewRunsGetQueryOptions = <TData = Awaited<ReturnType<typeof workflowsAccessReviewRunsGet>>, TError = ErrorType<MessageBody>>(workspace: string,
+    groupRun: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsAccessReviewRunsGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getWorkflowsAccessReviewRunsGetQueryKey(workspace,groupRun);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof workflowsAccessReviewRunsGet>>> = ({ signal }) => workflowsAccessReviewRunsGet(workspace,groupRun, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspace !== null && workspace !== undefined && groupRun !== null && groupRun !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof workflowsAccessReviewRunsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type WorkflowsAccessReviewRunsGetQueryResult = NonNullable<Awaited<ReturnType<typeof workflowsAccessReviewRunsGet>>>
+export type WorkflowsAccessReviewRunsGetQueryError = ErrorType<MessageBody>
+
+
+export function useWorkflowsAccessReviewRunsGet<TData = Awaited<ReturnType<typeof workflowsAccessReviewRunsGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    groupRun: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsAccessReviewRunsGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof workflowsAccessReviewRunsGet>>,
+          TError,
+          Awaited<ReturnType<typeof workflowsAccessReviewRunsGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWorkflowsAccessReviewRunsGet<TData = Awaited<ReturnType<typeof workflowsAccessReviewRunsGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    groupRun: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsAccessReviewRunsGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof workflowsAccessReviewRunsGet>>,
+          TError,
+          Awaited<ReturnType<typeof workflowsAccessReviewRunsGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWorkflowsAccessReviewRunsGet<TData = Awaited<ReturnType<typeof workflowsAccessReviewRunsGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    groupRun: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsAccessReviewRunsGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary One access review: each entity's data age, people to link, conflicting rights
+ */
+
+export function useWorkflowsAccessReviewRunsGet<TData = Awaited<ReturnType<typeof workflowsAccessReviewRunsGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    groupRun: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsAccessReviewRunsGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getWorkflowsAccessReviewRunsGetQueryOptions(workspace,groupRun,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
 
 /**
  * Reads every active entity's posted ledger up to the period end (reads only, one read per entity) and builds a management pack: each entity's trial balance, unmapped accounts, a group trial balance per group account and currency (no conversion) and the intercompany eliminations from WF-09 as a list. Sayla posts nothing. A second request for the same period while one is collecting answers with that pack.

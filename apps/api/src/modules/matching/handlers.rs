@@ -106,10 +106,11 @@ pub async fn rerun(
 #[utoipa::path(
     get, path = "/workspace/{workspace}/review-cases", tag = "review_cases",
     operation_id = "review_cases_list", summary = "List review cases",
+    description = "Access review cases (`wf19_access_review`) show only to callers with `integration.manage`.",
     params(("workspace" = Uuid, Path, description = "Workspace id"), CaseListQuery),
     responses(
         (status = 200, body = Paginated<ReviewCase>, description = "One page, newest first"),
-        (status = 403, body = MessageBody, description = "Missing `integration.view`, or `integration.reconcile` for a `wf18_bank_change` filter"),
+        (status = 403, body = MessageBody, description = "Missing `integration.view`, or a `workflow_key` filter the caller may not see (`wf18_bank_change` needs `integration.reconcile`, `wf19_access_review` needs `integration.manage`)"),
         (status = 404, body = MessageBody, description = "Unknown workspace, or caller not a member"),
         (status = 422, body = ValidationErrorBody, description = "Unknown workflow key or status"),
     ),
@@ -120,10 +121,7 @@ pub async fn cases(
     access: Can<IntegrationView>,
     Query(q): Query<CaseListQuery>,
 ) -> Result<Json<Paginated<ReviewCase>>, AppError> {
-    let bank = access.allows("integration.reconcile");
-    Ok(Json(
-        service::cases(&state, access.workspace_id, q, bank).await?,
-    ))
+    Ok(Json(service::cases(&state, &access, q).await?))
 }
 
 /// GET /review-cases/{case}.
@@ -143,15 +141,7 @@ pub async fn case_one(
     access: Can<IntegrationView>,
     Path((_, id)): Path<(String, String)>,
 ) -> Result<Data<ReviewCase>, AppError> {
-    Ok(Data(
-        service::case_one(
-            &state,
-            access.workspace_id,
-            &id,
-            access.allows("integration.reconcile"),
-        )
-        .await?,
-    ))
+    Ok(Data(service::case_one(&state, &access, &id).await?))
 }
 
 /// POST /review-cases/{case}/decide.

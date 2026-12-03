@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM access_conflict_rules WHERE workspace_id = $1 AND id <> ALL ($2::uuid[])",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "33ed6a6759023f17530857df64904f708c049d5d0b806a3e368258f892c6e236"
+}

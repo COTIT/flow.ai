@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH g AS (\n               SELECT l.party_id, ag.right_id, x.id AS record_id, s.entity_id\n               FROM group_run_sources s\n               JOIN ext_records x ON x.workspace_id = s.workspace_id AND x.read_run_id = s.read_run_id\n                    AND x.kind = 'user_grant' AND x.state = 'active'\n               JOIN access_right_grants ag ON ag.workspace_id = s.workspace_id AND ag.entity_id = s.entity_id\n                    AND ag.grant_ext_id = substr(x.ext_id, char_length(x.parent_ext_id) + 2)\n               JOIN group_party_links l ON l.workspace_id = s.workspace_id AND l.kind = 'person'\n                    AND l.status = 'confirmed' AND l.entity_id = s.entity_id AND l.ext_id = x.parent_ext_id\n               WHERE s.workspace_id = $1 AND s.group_run_id = $2 AND s.read_run_id IS NOT NULL)\n           INSERT INTO access_review_lines (workspace_id, group_run_id, person_party_id, rule_id,\n               record_ids, entity_ids)\n           SELECT $1, $2, g.party_id, r.id, array_agg(DISTINCT g.record_id), array_agg(DISTINCT g.entity_id)\n           FROM access_conflict_rules r\n           JOIN g ON g.right_id IN (r.right_a_id, r.right_b_id)\n           WHERE r.workspace_id = $1\n           GROUP BY g.party_id, r.id\n           HAVING count(DISTINCT g.right_id) = 2\n           ON CONFLICT DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e60cd39cf00b2c216fcc11b8dc51907ec00a71652ce9bde9872cfb776c1df464"
+}

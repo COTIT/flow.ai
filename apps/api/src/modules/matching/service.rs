@@ -18,7 +18,7 @@ use crate::{
     error::AppError,
     http::{
         list::{Page, Paginated},
-        workspace::{NOT_ALLOWED, WorkspaceAccess},
+        workspace::WorkspaceAccess,
     },
     idempotency::{self, Actor, Answer, Key},
     integrations::{
@@ -204,29 +204,51 @@ fn case(r: CaseRow) -> ReviewCase {
     }
 }
 
-/// GET one review case; 404 for an unknown, malformed or foreign id.
-/// `bank`: the caller holds `integration.reconcile` (WF-18 cases are hidden otherwise, §16.6).
-pub async fn case_one(
-    state: &AppState,
-    ws: Uuid,
-    id: &str,
-    bank: bool,
-) -> Result<ReviewCase, AppError> {
-    let id = parse(id)?;
-    repo::cases(&state.db, ws, Some(id), None, None, 1, 0, bank)
-        .await?
-        .pop()
-        .map(case)
-        .ok_or(AppError::NotFound)
+/// Workflow keys whose cases `access` may not see (§16.6: WF-18 needs `integration.reconcile`,
+/// WF-19 `integration.manage`).
+pub fn hidden_keys(access: &WorkspaceAccess) -> Vec<&'static str> {
+    let mut out = vec![];
+    if !access.allows("integration.reconcile") {
+        out.push(wf18_bank_change::WORKFLOW_KEY);
+    }
+    if !access.allows("integration.manage") {
+        out.push("wf19_access_review");
+    }
+    out
 }
 
-/// GET review cases. `bank`: as [`case_one`]; a WF-18 filter without it is 403.
+/// GET one review case; 404 for an unknown, malformed, foreign or hidden id.
+pub async fn case_one(
+    state: &AppState,
+    access: &WorkspaceAccess,
+    id: &str,
+) -> Result<ReviewCase, AppError> {
+    let id = parse(id)?;
+    let ws = access.workspace_id;
+    repo::cases(
+        &state.db,
+        ws,
+        Some(id),
+        None,
+        None,
+        1,
+        0,
+        &hidden_keys(access),
+    )
+    .await?
+    .pop()
+    .map(case)
+    .ok_or(AppError::NotFound)
+}
+
+/// GET review cases; a filter on a key the caller may not see is 403.
 pub async fn cases(
     state: &AppState,
-    ws: Uuid,
+    access: &WorkspaceAccess,
     q: CaseListQuery,
-    bank: bool,
 ) -> Result<Paginated<ReviewCase>, AppError> {
+    let ws = access.workspace_id;
+    let hidden = hidden_keys(access);
     let key = q
         .workflow_key
         .as_deref()
@@ -238,12 +260,14 @@ pub async fn cases(
             "The selected workflow key is invalid.",
         ));
     }
-    if key == Some(wf18_bank_change::WORKFLOW_KEY) && !bank {
-        return Err(AppError::Forbidden(NOT_ALLOWED));
-    }
     let status = q.status.as_deref().map(str::trim).filter(|s| !s.is_empty());
     if status.is_some_and(|s| !CASE_STATUSES.contains(&s)) {
         return Err(AppError::field("status", "The selected status is invalid."));
+    }
+    if key.is_some_and(|k| hidden.contains(&k)) {
+        return Err(AppError::Forbidden(
+            "You do not have permission to see these cases.",
+        ));
     }
     let page = Page::parse(q.page.as_deref(), q.page_size.as_deref());
     let rows = repo::cases(
@@ -254,7 +278,7 @@ pub async fn cases(
         status,
         page.size.min(MAX_PAGE),
         page.offset(),
-        bank,
+        &hidden,
     )
     .await?;
     let total = rows.first().map_or(0, |r| r.total);
@@ -383,10 +407,20 @@ pub async fn decide(
             _ => stale(),
         });
     }
-    let row = repo::cases(&mut *tx, ws, Some(id), None, None, 1, 0, true)
-        .await?
-        .pop()
-        .ok_or(AppError::NotFound)?;
+    // a hidden case is 404 here too; the error rolls the decision back
+    let row = repo::cases(
+        &mut *tx,
+        ws,
+        Some(id),
+        None,
+        None,
+        1,
+        0,
+        &hidden_keys(access),
+    )
+    .await?
+    .pop()
+    .ok_or(AppError::NotFound)?;
     let body = serde_json::to_vec(&json!({ "data": case(row) }))
         .map_err(|e| AppError::Internal(e.to_string()))?;
     let answer = Answer { status: 200, body };

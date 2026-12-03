@@ -164,5 +164,7 @@ mod wf17_credit_exposure;
 mod wf18_bank_change;
 #[path = "api/wf18_schema.rs"]
 mod wf18_schema;
+#[path = "api/wf19_access_review.rs"]
+mod wf19_access_review;
 #[path = "api/workflows.rs"]
 mod workflows;

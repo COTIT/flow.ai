@@ -225,6 +225,12 @@ const items: Item[] = [
     icon: CreditCard,
   },
   {
+    href: "/integrations/access",
+    match: "/integrations/access",
+    label: "nav.groupAccess",
+    icon: KeyRound,
+  },
+  {
     href: "/integrations/ic-bills",
     match: "/integrations/ic-bills",
     label: "nav.icBills",

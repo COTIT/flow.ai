@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT x.id AS \"id!\" FROM unnest($2::uuid[]) AS x(id)\n           WHERE NOT EXISTS (SELECT 1 FROM group_entities e WHERE e.workspace_id = $1 AND e.id = x.id)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Uuid",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "e069b87a07671d78942050d4910c780c56aaf6231a06deb924e6c75489095e73"
+}

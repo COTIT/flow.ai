@@ -174,8 +174,8 @@ pub struct CaseRow {
     pub total: i64,
 }
 
-/// Cases newest first (or the one case `id`). WF-18 bank-change cases only when `bank` (callers
-/// with `integration.reconcile`, §16.6); their evidence carries the call-backs.
+/// Cases newest first (or the one case `id`); cases of the `hidden` workflow keys never show.
+/// WF-18 bank-change evidence carries the call-backs.
 #[allow(clippy::too_many_arguments)]
 pub async fn cases(
     db: impl PgExecutor<'_>,
@@ -185,7 +185,7 @@ pub async fn cases(
     status: Option<&str>,
     limit: i64,
     offset: i64,
-    bank: bool,
+    hidden: &[&str],
 ) -> Result<Vec<CaseRow>, sqlx::Error> {
     sqlx::query_as!(
         CaseRow,
@@ -252,10 +252,11 @@ pub async fn cases(
                        SELECT concat_ws(' · ', rc.evidence->>'vendor_label', e.legal_name)
                        FROM group_entities e
                        WHERE e.workspace_id = rc.workspace_id AND e.id = rc.entity_id)
+                   WHEN 'wf19_access_review' THEN rc.evidence->>'summary'
                END AS title) t ON true
            WHERE rc.workspace_id = $1 AND ($2::uuid IS NULL OR rc.id = $2)
              AND ($3::text IS NULL OR rc.workflow_key = $3) AND ($4::text IS NULL OR rc.status = $4)
-             AND ($7::bool OR rc.workflow_key <> 'wf18_bank_change')
+             AND rc.workflow_key <> ALL ($7::text[])
            ORDER BY rc.updated_at DESC, rc.id
            LIMIT $5 OFFSET $6"#,
         ws,
@@ -264,7 +265,7 @@ pub async fn cases(
         status,
         limit,
         offset,
-        bank,
+        hidden as &[&str],
     )
     .fetch_all(db)
     .await

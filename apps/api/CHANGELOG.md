@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Wave 2 V3d, WF-19 access review across ERPs (migration `20261205040000_wf19_access_review`, contracts §16, `docs/api/access-review.md`):
+  - `GET/POST /group/access-rights` (`integration.manage`): rights by label with their ERP groups per entity, conflict rules naming two rights; full replace; open cases of a removed rule are superseded;
+  - `POST/GET /workflows/access-review/runs` + job `wf19_run` (`group:<workspace>`): one read run per entity of users × groups (`user_grant`: Odoo 19 `res.users.group_ids`, ERPNext `User` + `Has Role`, Zoho `users.user_role`, NetSuite employee roles UNVERIFIED and labelled `documented contract only`, W2-L12);
+  - `parties/scan.rs suggest_persons`: person links by e-mail domain + name in SQL, never auto-confirmed;
+  - `access_review_lines` in one `INSERT … SELECT` over confirmed persons' active grants; one `access_conflict` case per person and rule, resolved when a later full run no longer shows it. No ERP writes.
+  - `review_cases` list / get / decide show `wf19_access_review` cases only with `integration.manage` (403 on that filter without it).
+
 - Wave 2 V3b, WF-15 new item onboarding into every ERP (migration `20261205020000_wf15_item_onboard`, contracts §16.9-§16.15, `docs/api/item-onboarding.md`):
   - Y6 on the shared tables: `workflow_executions.target_entity_id` + `target_step`, one execution per `(request, target, step)` (`UNIQUE NULLS NOT DISTINCT`, wave-1 rows keep one per request); `approval_requests.pair_id` nullable only for `wf15_item_onboard` (`approval_requests_pair_required`); `workflows/fanout.rs` gives the approve's execution its first target and inserts one per other target in the same transaction; expectations and the sweep resolve a target entity's connection. The approvals list summarises a request's first execution and shows `pair_id: null`.
   - `GET/POST /group/entities/{entity}/item-template` (code rule, unit, group, tax; no prices), `POST/GET /workflows/item-onboarding[/{proposal}]` and `…/{proposal}/submit`: fields resolved per entity, a dry-run read per target (`missing_field:<name>`, `connection_inactive`, `code_not_unique` block that target; an existing code is shown and later linked), submit checks the confirmation, gate W2-L10 for ERP targets and another approver.

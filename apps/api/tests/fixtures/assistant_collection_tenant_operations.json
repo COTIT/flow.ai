@@ -133,6 +133,7 @@
     "workflows_close_packs_create",
     "workflows_credit_exposure_runs_create",
     "workflows_in_transit_runs_create",
-    "workflows_item_onboarding_create"
+    "workflows_item_onboarding_create",
+    "workflows_access_review_runs_create"
   ]
 }

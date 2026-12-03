@@ -59,6 +59,7 @@ export async function readGapCookie(value = "") {
 /** Static Office page segments (app router folders); anything else becomes `[id]`. */
 export const ROUTE_SEGMENTS = new Set([
   "accept-invitation",
+  "access",
   "accounting",
   "accounts",
   "app-keys",
