@@ -162,7 +162,10 @@ export function ApprovalsScreen({
                     : s.done === "approved" &&
                         request?.workflow_key === "wf15_item_onboard"
                       ? "done.approvedItem"
-                      : `done.${s.done}`,
+                      : s.done === "approved" &&
+                          request?.workflow_key === "wf22_return"
+                        ? "done.approvedReturn"
+                        : `done.${s.done}`,
                 { system: systemName(t, request?.target_provider) }
               )}
             />

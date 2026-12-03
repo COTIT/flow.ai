@@ -60,6 +60,7 @@
     "./stock-checks": "./src/stock-checks.ts",
     "./replenishment": "./src/replenishment.ts",
     "./item-onboarding": "./src/item-onboarding.ts",
+    "./customer-returns": "./src/customer-returns.ts",
     "./orchestration": "./src/orchestration.ts"
   }
 }

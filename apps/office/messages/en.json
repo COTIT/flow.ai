@@ -108,7 +108,8 @@
     "stockChecks": "Inventory check",
     "workflows": "Order workflows",
     "groupItems": "New items",
-    "groupReceivables": "Group receivables"
+    "groupReceivables": "Group receivables",
+    "groupReturns": "Customer returns"
   },
   "pager": {
     "summary": "{from}–{to} of {total}",

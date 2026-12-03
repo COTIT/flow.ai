@@ -1,0 +1,31 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO workflow_executions (workspace_id, approval_request_id, workflow_key,\n             correlation_id, status, target_entity_id, target_step)\n         SELECT e.workspace_id, e.approval_request_id, e.workflow_key,\n             'vz-' || replace(gen_random_uuid()::text, '-', ''), 'queued', $3, $4\n         FROM workflow_executions e\n         WHERE e.workspace_id = $1 AND e.id = $2\n         ON CONFLICT DO NOTHING\n         RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "workflow_executions",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "0405dbddf96b3c43e173045db6e962c8bcc796459095aedb8cfda649b78eb02d"
+}

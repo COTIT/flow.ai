@@ -34,6 +34,7 @@ mod tests;
 pub mod wf13;
 pub mod wf15;
 pub mod wf16;
+pub mod wf22;
 
 /// The one sealed secret (contracts §13.1).
 pub const SECRET_NAME: &str = "api_secret";

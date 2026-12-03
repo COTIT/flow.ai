@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE return_proposal_steps SET status = 'executing', updated_at = now()\n         WHERE workspace_id = $1 AND execution_id = $2 AND status = 'failed'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "5c6d2474160e0e2f5bfba31e32afc97237d3361128c358d25cefcb7225640be7"
+}

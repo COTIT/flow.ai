@@ -9,6 +9,7 @@ mod source;
 mod tests;
 pub mod wf15;
 pub mod wf16;
+pub mod wf22;
 
 pub use client::Client;
 pub(crate) use source::ELIGIBLE;

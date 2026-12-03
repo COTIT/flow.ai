@@ -249,6 +249,12 @@ const items: Item[] = [
     icon: ArrowLeftRight,
   },
   {
+    href: "/integrations/returns",
+    match: "/integrations/returns",
+    label: "nav.groupReturns",
+    icon: Undo2,
+  },
+  {
     href: "/integrations/in-transit",
     match: "/integrations/in-transit",
     label: "nav.groupInTransit",

@@ -108,7 +108,8 @@
     "stockChecks": "Ukaguzi wa stoku",
     "workflows": "Mitiririko ya oda",
     "groupItems": "Bidhaa mpya",
-    "groupReceivables": "Madeni ya kundi"
+    "groupReceivables": "Madeni ya kundi",
+    "groupReturns": "Marejesho ya wateja"
   },
   "pager": {
     "summary": "{from}–{to} kati ya {total}",

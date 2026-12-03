@@ -172,5 +172,7 @@ mod wf19_access_review;
 mod wf20_group_ar;
 #[path = "api/wf21_fx_rates.rs"]
 mod wf21_fx_rates;
+#[path = "api/wf22_return.rs"]
+mod wf22_return;
 #[path = "api/workflows.rs"]
 mod workflows;

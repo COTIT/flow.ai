@@ -119,6 +119,7 @@ export const ROUTE_SEGMENTS = new Set([
   "receipts",
   "registers",
   "reports",
+  "returns",
   "runs",
   "sales",
   "sales-returns",

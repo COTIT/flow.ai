@@ -256,7 +256,8 @@
       "replenishmentUnnamed": "Aanvulvoorstel",
       "replenishNote": "Odoo-bestelregel: min {min}, max {max}, prognose {forecast}. De kosten zijn een schatting; na goedkeuring maakt Odoo de offerteaanvraag en volgt de inkoopgoedkeuring zoals gewoonlijk.",
       "item": "Nieuw artikel {name} in {n} ERP's",
-      "itemUnnamed": "Nieuw artikel"
+      "itemUnnamed": "Nieuw artikel",
+      "returnUnnamed": "Klantretour"
     },
     "execution": {
       "title": "{system}-order",
@@ -294,7 +295,8 @@
       "rejected": "Afgewezen.",
       "returned": "Teruggestuurd.",
       "acted": "Opgeslagen.",
-      "approvedItem": "Goedgekeurd. Sayla maakt het artikel één keer aan in elk ERP."
+      "approvedItem": "Goedgekeurd. Sayla maakt het artikel één keer aan in elk ERP.",
+      "approvedReturn": "Goedgekeurd. Sayla maakt eerst de retourontvangst; de creditnota volgt zodra de goederen ontvangen zijn."
     },
     "settings": {
       "title": "Koppelingen met systemen",
@@ -2120,6 +2122,107 @@
     },
     "error": {
       "notFound": "Niet gevonden.",
+      "forbidden": "Je hebt hier geen toegang toe.",
+      "unknown": "Er ging iets mis. Probeer het opnieuw."
+    }
+  },
+  "customerReturns": {
+    "title": "Klantretouren",
+    "intro": "Een klant stuurt goederen van een factuur terug. Met één goedkeuring maakt Sayla de retourontvangst waar de voorraad ligt en, zodra de goederen binnen zijn, de creditnota waar verkocht is.",
+    "wording": "Gecontroleerd tegen de gedocumenteerde ERP-API's.",
+    "order": "De creditnota wordt pas gemaakt nadat het voorraad-ERP de goederen als ontvangen toont. Geen goederen, geen creditnota.",
+    "formLabel": "Nieuwe retour",
+    "sale": "Verkocht door",
+    "stock": "Goederen gaan terug naar",
+    "choose": "Kies een entiteit",
+    "invoice": "Factuurnummer",
+    "returned": "Wat komt terug",
+    "itemLabel": "Artikel of factuurregel {n}",
+    "itemHint": "Artikelnaam of -code",
+    "qtyLabel": "Aantal {n}",
+    "qtyHint": "Aantal",
+    "addLine": "Nog een artikel toevoegen",
+    "noEntities": "Een retour heeft twee actieve entiteiten nodig: één die verkocht heeft en één die de voorraad houdt. Voeg ze eerst toe in de integratie-instellingen.",
+    "create": "Factuur controleren en concept opslaan",
+    "checking": "Factuur wordt gelezen…",
+    "listTitle": "Retouren",
+    "listLabel": "Retourvoorstellen",
+    "cardTitle": "Retour van factuur {invoice}",
+    "route": "Verkocht door {sale}, goederen terug naar {stock}",
+    "lines": "Geretourneerde regels",
+    "line": "{item}: {qty} van {invoiced}",
+    "itemUnnamed": "Artikel",
+    "money": "{currency} {amount}",
+    "credit": "Totaal creditnota {currency} {amount}",
+    "steps": "Stappen",
+    "waitsForGoods": "Wacht tot de retourontvangst de goederen als ontvangen toont.",
+    "noGoods": "De retourontvangst is mislukt of gestopt, dus onder deze goedkeuring wordt geen creditnota gemaakt. Zijn de goederen toch terug, maak de creditnota dan met de hand in het verkopende ERP.",
+    "gate": "Schrijven naar {erp} is nog niet geverifieerd. Het kan worden verstuurd zodra de live-controle slaagt.",
+    "submit": "Ter goedkeuring sturen",
+    "confirmTitle": "De retour van factuur {invoice} ter goedkeuring sturen?",
+    "confirmBody": "Eerst keurt iemand anders goed. Daarna maakt Sayla de retourontvangst in {stock}. De creditnota van {currency} {amount} in {sale} volgt pas nadat de goederen ontvangen zijn.",
+    "confirm": "Ter goedkeuring sturen",
+    "cancel": "Annuleren",
+    "waiting": "Wacht op goedkeuring door iemand anders.",
+    "openApprovals": "Goedkeuringen openen",
+    "loading": "Retouren laden",
+    "loadError": "Retouren konden niet worden geladen.",
+    "retry": "Opnieuw proberen",
+    "empty": "Nog geen retour",
+    "emptyHint": "Vul het formulier hierboven in wanneer een klant goederen terugstuurt.",
+    "page": "Pagina {page} van {last}",
+    "previous": "Vorige",
+    "next": "Volgende",
+    "done": {
+      "created": "Concept opgeslagen. Controleer de regels en de creditnota hieronder en stuur het dan ter goedkeuring.",
+      "submitted": "Ter goedkeuring verstuurd."
+    },
+    "status": {
+      "draft": "Concept",
+      "blocked": "Geblokkeerd",
+      "pending_approval": "Wacht op goedkeuring",
+      "approved": "Goedgekeurd",
+      "executing": "Bezig",
+      "done": "Klaar",
+      "partially_done": "Goederen terug, geen creditnota",
+      "failed": "Mislukt",
+      "rejected": "Afgewezen",
+      "superseded": "Vervangen",
+      "unknown": "Overig"
+    },
+    "step": {
+      "return_receipt": "Retourontvangst",
+      "credit_note": "Creditnota",
+      "unknown": "Stap"
+    },
+    "stepStatus": {
+      "pending": "Klaar om te sturen",
+      "waiting": "Wacht op de goederen",
+      "executing": "Bezig",
+      "done": "Klaar",
+      "linked": "Gekoppeld aan bestaande",
+      "failed": "Mislukt",
+      "skipped": "Niet gemaakt",
+      "unknown": "Overig"
+    },
+    "reason": {
+      "unmapped": "Een artikel op deze factuur is niet gekoppeld aan het ERP van de voorraadentiteit. Koppel het artikel eerst tussen de twee entiteiten.",
+      "counterparty_not_set": "De verkopende entiteit is niet ingesteld als relatie in de boeken van de voorraadentiteit. Stel dit eerst in bij de groepsinstellingen.",
+      "connection_inactive": "Sayla kon een van de twee ERP-verbindingen niet gebruiken. Controleer die in de integratie-instellingen.",
+      "provider_not_supported": "Retouren kunnen nog niet naar Sayla Office worden geschreven.",
+      "unknown": "Deze retour kan nog niet worden verstuurd."
+    },
+    "provider": {
+      "odoo": "Odoo",
+      "netsuite": "NetSuite",
+      "erpnext": "ERPNext",
+      "zoho_inventory": "Zoho Inventory",
+      "office": "Sayla Office",
+      "unknown": "ERP"
+    },
+    "error": {
+      "changed": "Dit voorstel is gewijzigd. Laad opnieuw en controleer het nog eens.",
+      "notFound": "Dit is niet gevonden.",
       "forbidden": "Je hebt hier geen toegang toe.",
       "unknown": "Er ging iets mis. Probeer het opnieuw."
     }

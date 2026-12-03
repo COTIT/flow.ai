@@ -1888,5 +1888,22 @@
   },
   "group_fx_tolerances_update": {
     "officeOnlyBecause": "Exchange-rate tolerances are saved on the Office exchange rates screen by a person with integration rights; the assistant never changes a tolerance."
+  },
+  "workflows_returns_create": {
+    "ask": {
+      "en": ["customer returns 10 bags from invoice 1042"],
+      "nl": ["klant retourneert 10 zakken van factuur 1042"],
+      "sw": ["mteja anarudisha mifuko 10 ya ankara 1042"]
+    }
+  },
+  "workflows_returns_submit": {
+    "ask": {
+      "en": ["send the customer return for approval"],
+      "nl": ["stuur de klantretour ter goedkeuring"],
+      "sw": ["tuma marejesho ya mteja kwa idhini"]
+    }
+  },
+  "workflows_returns_list": {
+    "officeOnlyBecause": "Customer return proposals are listed on the Office returns screen; the assistant reads one proposal at a time."
   }
 }

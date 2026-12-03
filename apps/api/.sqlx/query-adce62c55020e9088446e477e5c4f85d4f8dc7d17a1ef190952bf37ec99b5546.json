@@ -1,0 +1,128 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH h AS (\n               SELECT r.ext_id, r.parent_ext_id AS customer, r.currency_ref,\n                      coalesce((r.raw->>'decimals')::smallint, 2::smallint) AS dec,\n                      coalesce(nullif(r.raw->>'name', ''), r.ext_id) AS label\n               FROM ext_records r\n               WHERE r.workspace_id = $1 AND r.read_run_id = $2 AND r.kind = 'invoice'\n               ORDER BY r.id LIMIT 1),\n           il AS (\n               SELECT r.ext_id, r.item_ref, r.uom_ref, r.raw->>'label' AS label,\n                      abs(r.qty) AS invoiced,\n                      CASE WHEN r.raw->>'price_unit' ~ '^[0-9]+(\\.[0-9]+)?$'\n                           THEN (r.raw->>'price_unit')::numeric\n                           WHEN abs(r.qty) > 0 THEN abs(r.amount) / abs(r.qty) END AS unit\n               FROM ext_records r, h\n               WHERE r.workspace_id = $1 AND r.read_run_id = $2 AND r.kind = 'invoice_line'\n                 AND r.parent_ext_id = h.ext_id AND r.item_ref IS NOT NULL),\n           q AS (SELECT * FROM unnest($3::text[], $4::numeric[]) WITH ORDINALITY AS q (ref, qty, n)),\n           m AS (\n               SELECT q.n, q.qty, il.*, count(il.ext_id) OVER (PARTITION BY q.n) AS hits\n               FROM q LEFT JOIN il ON il.ext_id = q.ref\n                    OR (NOT EXISTS (SELECT 1 FROM il x WHERE x.ext_id = q.ref)\n                        AND lower(q.ref) IN (lower(il.item_ref), lower(il.label)))),\n           l AS (\n               SELECT m.*, h.dec,\n                      count(*) OVER (PARTITION BY m.ext_id) AS uses,\n                      m.invoiced - coalesce((\n                          SELECT sum((x->>'qty')::numeric)\n                          FROM return_proposals p, jsonb_array_elements(p.lines) x\n                          WHERE p.workspace_id = $1 AND p.sale_entity_id = $5\n                            AND p.invoice_ext_id = h.ext_id\n                            AND p.status IN ('pending_approval', 'approved', 'executing', 'done',\n                                             'partially_done')\n                            AND x->>'invoice_line_ext_id' = m.ext_id), 0) AS left_qty,\n                      CASE WHEN $7 THEN m.item_ref ELSE (\n                          SELECT b.ext_id\n                          FROM group_party_links a\n                          JOIN group_party_links b ON b.workspace_id = a.workspace_id\n                               AND b.party_id = a.party_id AND b.kind = 'item'\n                               AND b.entity_id = $6 AND b.status = 'confirmed'\n                          WHERE a.workspace_id = $1 AND a.kind = 'item' AND a.entity_id = $5\n                            AND a.status = 'confirmed' AND a.ext_id = m.item_ref\n                          ORDER BY b.id LIMIT 1) END AS item_t\n               FROM m, h WHERE m.hits = 1),\n           priced AS (\n               SELECT l.*, coalesce(round(l.qty * l.unit, l.dec), 0) AS amount FROM l),\n           partner AS (\n               SELECT partner_ext_id FROM group_entity_counterparties\n               WHERE workspace_id = $1 AND entity_id = $6 AND counterparty_entity_id = $5)\n           SELECT h.ext_id AS \"invoice_ext_id!\", h.label AS \"invoice_label!\",\n                  h.customer AS customer_ext_id,\n                  (SELECT partner_ext_id FROM partner) AS stock_partner_ext_id,\n                  h.currency_ref, h.dec AS \"currency_decimals!\",\n                  coalesce((SELECT sum(amount) FROM priced), 0) AS \"amount!\",\n                  coalesce((SELECT jsonb_agg(jsonb_build_object(\n                                'invoice_line_ext_id', ext_id,\n                                'item', jsonb_build_object('source_id', item_ref,\n                                                           'target_id', item_t, 'label', label),\n                                'uom', uom_ref, 'qty', qty::text, 'invoiced_qty', invoiced::text,\n                                'price_unit', unit::text,\n                                'amount', amount::text) ORDER BY n)\n                            FROM priced), '[]') AS \"lines!\",\n                  coalesce((SELECT array_agg(DISTINCT n::int) FROM m WHERE hits = 0), '{}') AS \"unknown!\",\n                  coalesce((SELECT array_agg(DISTINCT n::int) FROM m WHERE hits > 1), '{}') AS \"ambiguous!\",\n                  coalesce((SELECT array_agg(n::int) FROM l\n                            WHERE invoiced IS NULL OR qty > left_qty), '{}') AS \"over!\",\n                  coalesce((SELECT array_agg(n::int) FROM l WHERE uses > 1), '{}') AS \"twice!\",\n                  coalesce((SELECT array_agg(DISTINCT 'unmapped:item:' || item_ref) FROM l\n                            WHERE item_t IS NULL), '{}')\n                      || CASE WHEN EXISTS (SELECT 1 FROM partner) THEN '{}'::text[]\n                              ELSE ARRAY['counterparty_not_set'] END AS \"reasons!\"\n           FROM h",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "invoice_ext_id!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ext_records",
+            "name": "ext_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "invoice_label!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "customer_ext_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ext_records",
+            "name": "parent_ext_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "stock_partner_ext_id",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "currency_ref",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ext_records",
+            "name": "currency_ref"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "currency_decimals!",
+        "type_info": "Int2",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "amount!",
+        "type_info": "Numeric",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "lines!",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 8,
+        "name": "unknown!",
+        "type_info": "Int4Array",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 9,
+        "name": "ambiguous!",
+        "type_info": "Int4Array",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 10,
+        "name": "over!",
+        "type_info": "Int4Array",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 11,
+        "name": "twice!",
+        "type_info": "Int4Array",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 12,
+        "name": "reasons!",
+        "type_info": "TextArray",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "TextArray",
+        "NumericArray",
+        "Uuid",
+        "Uuid",
+        "Bool"
+      ]
+    },
+    "nullable": [
+      false,
+      null,
+      true,
+      null,
+      true,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "adce62c55020e9088446e477e5c4f85d4f8dc7d17a1ef190952bf37ec99b5546"
+}

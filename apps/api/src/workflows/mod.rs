@@ -32,6 +32,7 @@ pub mod wf18_bank_change;
 pub mod wf19_access_review;
 pub mod wf20_group_ar;
 pub mod wf21_fx_rates;
+pub mod wf22_return;
 
 #[cfg(test)]
 pub(crate) mod testkit;

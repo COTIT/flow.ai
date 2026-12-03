@@ -76,7 +76,8 @@ export function PurchaseApprovalCard({
   const s =
     request.workflow_key === "wf06_replenish" ||
     request.workflow_key === "wf08_dispatch" ||
-    request.workflow_key === "wf15_item_onboard"
+    request.workflow_key === "wf15_item_onboard" ||
+    request.workflow_key === "wf22_return"
       ? undefined
       : request.snapshot
   const rp = replenishment(request)
@@ -438,6 +439,14 @@ export function orderName(r: ApprovalRequestView, t: Translate) {
     return p?.label
       ? t("card.item", { name: p.label, n: p.targets?.length ?? 0 })
       : t("card.itemUnnamed")
+  }
+  // list rows carry no snapshot: the invoice number shows on the opened card only
+  if (r.workflow_key === "wf22_return") {
+    const invoice = (
+      r.snapshot as unknown as
+        { proposal?: { invoice_label?: string } } | undefined
+    )?.proposal?.invoice_label
+    return invoice ? t("card.return", { invoice }) : t("card.returnUnnamed")
   }
   // list rows carry no snapshot: the product name shows on the opened card only
   if (r.workflow_key === "wf06_replenish") {

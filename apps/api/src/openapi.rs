@@ -240,6 +240,7 @@ pub(crate) fn private() -> OpenApiRouter<AppState> {
         .merge(crate::workflows::wf19_access_review::routes::private())
         .merge(crate::workflows::wf20_group_ar::routes::private())
         .merge(crate::workflows::wf21_fx_rates::routes::private())
+        .merge(crate::workflows::wf22_return::routes::private())
         .merge(crate::modules::matching::routes::private())
         .merge(crate::modules::stock_checks::routes::private())
         .merge(crate::modules::replenishment::routes::private())

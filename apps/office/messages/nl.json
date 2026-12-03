@@ -108,7 +108,8 @@
     "stockChecks": "Voorraadcontrole",
     "workflows": "Orderworkflows",
     "groupItems": "Nieuwe artikelen",
-    "groupReceivables": "Groepsdebiteuren"
+    "groupReceivables": "Groepsdebiteuren",
+    "groupReturns": "Klantretouren"
   },
   "pager": {
     "summary": "{from}–{to} van {total}",
