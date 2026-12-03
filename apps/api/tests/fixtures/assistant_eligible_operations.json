@@ -500,6 +500,8 @@
     "workflows_dispatch_check",
     "workflows_dispatch_get",
     "workflows_dispatch_submit",
+    "workflows_fx_rates_runs_create",
+    "workflows_fx_rates_runs_get",
     "workflows_ic_bills_get",
     "workflows_ic_bills_submit",
     "workflows_ic_orders_get",

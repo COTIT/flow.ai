@@ -253,6 +253,7 @@ pub async fn cases(
                        FROM group_entities e
                        WHERE e.workspace_id = rc.workspace_id AND e.id = rc.entity_id)
                    WHEN 'wf19_access_review' THEN rc.evidence->>'summary'
+                   WHEN 'wf21_fx_rates' THEN rc.evidence->>'summary'
                END AS title) t ON true
            WHERE rc.workspace_id = $1 AND ($2::uuid IS NULL OR rc.id = $2)
              AND ($3::text IS NULL OR rc.workflow_key = $3) AND ($4::text IS NULL OR rc.status = $4)

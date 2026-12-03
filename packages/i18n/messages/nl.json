@@ -1990,5 +1990,75 @@
       "forbidden": "Je hebt hier geen toegang toe.",
       "unknown": "Er ging iets mis. Probeer het opnieuw."
     }
+  },
+  "fxRates": {
+    "title": "Wisselkoersen",
+    "intro": "Gebruiken alle ERP's van de groep dezelfde koers per valutapaar op een datum? Sayla leest de koersen; het kiest of wijzigt er nooit een.",
+    "hint": "Sayla leest de wisselkoersen van elke entiteit op deze dag en vergelijkt ze per valutapaar.",
+    "rateDate": "Koersdatum",
+    "check": "Koersen controleren",
+    "checking": "Starten…",
+    "history": "Recente controles",
+    "resultLabel": "Resultaat koerscontrole",
+    "resultFor": "Koersen op {date}",
+    "running": "Elk ERP wordt gelezen. Deze pagina werkt zichzelf bij.",
+    "clean": "Elk paar klopt binnen de tolerantie.",
+    "noRates": "Geen wisselkoersen gevonden voor deze datum.",
+    "differs": "{n} valutaparen wijken meer af dan de tolerantie. Elk heeft een controlezaak.",
+    "noChange": "Corrigeer de koers in het ERP dat fout is. Sayla wijzigt niets.",
+    "pairs": "Koersen per valutapaar",
+    "pairLabel": "1 {base} in {quote}",
+    "spread": "Spreiding {pct} %",
+    "missingRate": "Geen koers op deze datum",
+    "caseOpen": "Controlezaak open",
+    "wording": "Gecontroleerd tegen de gedocumenteerde ERP-API's.",
+    "empty": {
+      "title": "Nog geen koerscontrole",
+      "body": "Kies een datum en controleer de koersen van elke entiteit van de groep."
+    },
+    "state": {
+      "equal": "Gelijk",
+      "within_tolerance": "Binnen tolerantie",
+      "differs": "Wijkt af",
+      "missing": "Koers ontbreekt",
+      "unknown": "Anders"
+    },
+    "tol": {
+      "title": "Toleranties",
+      "intro": "Hoeveel de koersen van een paar mogen verschillen, in procent van de laagste. Een paar zonder tolerantie moet precies gelijk zijn.",
+      "base": "Basisvaluta",
+      "quote": "Tegenvaluta",
+      "pct": "Tolerantie %",
+      "add": "Paar toevoegen",
+      "remove": "Verwijderen",
+      "save": "Toleranties opslaan",
+      "saving": "Opslaan…",
+      "saved": "Toleranties opgeslagen."
+    },
+    "status": {
+      "running": "Bezig met lezen",
+      "succeeded": "Klaar",
+      "partial": "Klaar, enkele gegevens ontbreken",
+      "failed": "Mislukt",
+      "unknown": "Onbekend"
+    },
+    "age": {
+      "asOf": "gegevens van {when}",
+      "reading": "lezen…",
+      "reason": {
+        "entity_paused": "Entiteit gepauzeerd",
+        "connection_inactive": "Koppeling uit",
+        "not_supported": "Niet beschikbaar",
+        "row_ceiling": "Te veel regels, alleen het eerste deel",
+        "page_limit": "Leeslimiet bereikt, alleen het eerste deel",
+        "read_failed": "Kon niet lezen",
+        "unknown": "Ontbreekt"
+      }
+    },
+    "error": {
+      "notFound": "Niet gevonden.",
+      "forbidden": "Je hebt hier geen toegang toe.",
+      "unknown": "Er ging iets mis. Probeer het opnieuw."
+    }
   }
 }

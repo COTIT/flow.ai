@@ -137,6 +137,8 @@ pub const WF17_RUN: &str = "wf17_run";
 pub const WF18_RUN: &str = "wf18_run";
 /// WF-19: one access review group run; dedupe on the group run id, `group:<ws>` concurrency.
 pub const WF19_RUN: &str = "wf19_run";
+/// WF-21: one exchange-rate group run; dedupe on the group run id, `group:<ws>` concurrency.
+pub const WF21_RUN: &str = "wf21_run";
 
 /// Every kind this build can run; the claim never takes another.
 pub const KINDS: &[&str] = &[
@@ -194,6 +196,7 @@ pub const KINDS: &[&str] = &[
     WF17_RUN,
     WF18_RUN,
     WF19_RUN,
+    WF21_RUN,
 ];
 
 /// One sweep chunk outside the rail (tests, load tests): see `stock::repo::seed_chunk`.
@@ -435,6 +438,7 @@ pub async fn dispatch(ctx: &Ctx, job: Claimed) -> Result<Step, AppError> {
             return crate::workflows::wf16_ic_order::execute::run(ctx, &job).await;
         }
         WF19_RUN => return crate::workflows::wf19_access_review::run(ctx, &job).await,
+        WF21_RUN => return crate::workflows::wf21_fx_rates::run(ctx, &job).await,
         // The claim only takes `KINDS`, so this means a kind was listed without an arm.
         other => {
             return Err(AppError::Internal(format!(

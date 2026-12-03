@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Wave 2 V4c, WF-21 exchange-rate consistency across ERPs (migration `20261206030000_wf21_fx_rates`, contracts §16, `docs/api/fx-rates.md`):
+  - `fx_tolerances`, `fx_rate_lines`; `ext_records.kind` += `currency_rate`; purpose, group run, case keys += `wf21_fx_rates`; reason += `fx_rate_differs` (OR-widen, down cuts only its own terms; added to `wave2_downs_revert_in_any_order`).
+  - `GET/POST /group/fx-tolerances` (view / manage): tolerance per pair in percent, full replace; no row = exact.
+  - `POST/GET /workflows/fx-rates/runs` + job `wf21_run` (`group:<workspace>`): one read run per entity of the rates dated `rate_date` (Odoo `res.currency.rate`, ERPNext `Currency Exchange`, Zoho currencies, NetSuite `currencyRate` documented contract only), stored as read; SQL normalises to "1 base = rate quote" (inverse = `1 / rate`), compares against the tolerance and opens one `fx_rate_differs` case per pair and date; missing rates listed, not cased. No ERP writes.
+  - `review_cases` accept `workflow_key=wf21_fx_rates` (title = pair and date).
+
 - Wave 2 V4a, WF-16 intercompany order mirror, buyer PO → seller draft SO (migration `20261206010000_wf16_ic_order`, contracts §16, `docs/api/ic-orders.md`):
   - `ic_order_proposals` (WF-13 shape) built by SQL function `wf16_ic_order_build` from confirmed `purchase_order` / `purchase_order_line` records: pair mappings (`product`, `uom`, `currency`), PO price and untaxed amount copied exactly (D-W15); a changed PO supersedes its open proposal (`wf16_ic_order_source_key`);
   - job `wf16_scan` (every 15 min, fan-out per active pair, `wf16:<pair>`): confirmed POs of each buyer entity to its IC vendor (Odoo, ERPNext, NetSuite SuiteQL, Zoho; RFQs and drafts skipped);

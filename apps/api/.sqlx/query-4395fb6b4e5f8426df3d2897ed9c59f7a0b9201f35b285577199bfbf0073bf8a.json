@@ -1,0 +1,72 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT l.base_ref, l.quote_ref, l.entity_id, trim_scale(l.rate)::text AS rate, l.state\n           FROM fx_rate_lines l\n           JOIN group_entities e ON e.workspace_id = l.workspace_id AND e.id = l.entity_id\n           WHERE l.workspace_id = $1 AND l.group_run_id = $2\n           ORDER BY l.base_ref, l.quote_ref, e.legal_name, e.id\n           LIMIT 10000",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "base_ref",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "fx_rate_lines",
+            "name": "base_ref"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "quote_ref",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "fx_rate_lines",
+            "name": "quote_ref"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "entity_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "fx_rate_lines",
+            "name": "entity_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "rate",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "state",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "fx_rate_lines",
+            "name": "state"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      null,
+      false
+    ]
+  },
+  "hash": "4395fb6b4e5f8426df3d2897ed9c59f7a0b9201f35b285577199bfbf0073bf8a"
+}

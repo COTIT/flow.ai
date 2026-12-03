@@ -42,6 +42,8 @@ import type {
   EnvelopeCustomerViewRunCreated,
   EnvelopeDispatchPlan,
   EnvelopeExecutionResource,
+  EnvelopeFxRatesRun,
+  EnvelopeFxRatesRunCreated,
   EnvelopeIcProposal,
   EnvelopeIcReconRun,
   EnvelopeIcReconRunCreated,
@@ -62,6 +64,7 @@ import type {
   EnvelopeWorkflowDefinition,
   EnvelopeWorkflowRun,
   EnvelopeWorkflowTestRun,
+  FxRatesRunRequest,
   IcBillScanRequest,
   IcBillSubmitRequest,
   IcOrderScanRequest,
@@ -76,6 +79,7 @@ import type {
   PaginatedCustomerViewRunSummary,
   PaginatedDispatchPlan,
   PaginatedExecutionResource,
+  PaginatedFxRatesRunSummary,
   PaginatedIcProposal,
   PaginatedIcReconRunSummary,
   PaginatedInTransitRunSummary,
@@ -102,6 +106,7 @@ import type {
   WorkflowsDefinitionsListParams,
   WorkflowsDispatchListParams,
   WorkflowsExecutionsListParams,
+  WorkflowsFxRatesRunsListParams,
   WorkflowsIcBillsListParams,
   WorkflowsIcOrdersListParams,
   WorkflowsIcReconRunsGetParams,
@@ -2332,6 +2337,274 @@ export const useWorkflowsExecutionsRetry = <TError = ErrorType<MessageBody | Val
       return useMutation(getWorkflowsExecutionsRetryMutationOptions(options), queryClient);
     }
     /**
+ * @summary Exchange-rate checks, newest first
+ */
+export const workflowsFxRatesRunsList = (
+    workspace: string,
+    params?: WorkflowsFxRatesRunsListParams,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<PaginatedFxRatesRunSummary>(
+      {url: `/workspace/${workspace}/workflows/fx-rates/runs`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+
+
+
+
+export const getWorkflowsFxRatesRunsListQueryKey = (workspace: string,
+    params?: WorkflowsFxRatesRunsListParams,) => {
+    return [
+    `/workspace/${workspace}/workflows/fx-rates/runs`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getWorkflowsFxRatesRunsListQueryOptions = <TData = Awaited<ReturnType<typeof workflowsFxRatesRunsList>>, TError = ErrorType<MessageBody>>(workspace: string,
+    params?: WorkflowsFxRatesRunsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsFxRatesRunsList>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getWorkflowsFxRatesRunsListQueryKey(workspace,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof workflowsFxRatesRunsList>>> = ({ signal }) => workflowsFxRatesRunsList(workspace,params, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspace !== null && workspace !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof workflowsFxRatesRunsList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type WorkflowsFxRatesRunsListQueryResult = NonNullable<Awaited<ReturnType<typeof workflowsFxRatesRunsList>>>
+export type WorkflowsFxRatesRunsListQueryError = ErrorType<MessageBody>
+
+
+export function useWorkflowsFxRatesRunsList<TData = Awaited<ReturnType<typeof workflowsFxRatesRunsList>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    params: undefined |  WorkflowsFxRatesRunsListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsFxRatesRunsList>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof workflowsFxRatesRunsList>>,
+          TError,
+          Awaited<ReturnType<typeof workflowsFxRatesRunsList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWorkflowsFxRatesRunsList<TData = Awaited<ReturnType<typeof workflowsFxRatesRunsList>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    params?: WorkflowsFxRatesRunsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsFxRatesRunsList>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof workflowsFxRatesRunsList>>,
+          TError,
+          Awaited<ReturnType<typeof workflowsFxRatesRunsList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWorkflowsFxRatesRunsList<TData = Awaited<ReturnType<typeof workflowsFxRatesRunsList>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    params?: WorkflowsFxRatesRunsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsFxRatesRunsList>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Exchange-rate checks, newest first
+ */
+
+export function useWorkflowsFxRatesRunsList<TData = Awaited<ReturnType<typeof workflowsFxRatesRunsList>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    params?: WorkflowsFxRatesRunsListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsFxRatesRunsList>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getWorkflowsFxRatesRunsListQueryOptions(workspace,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Reads each entity's exchange rates dated that day (reads only, one read per entity). The server turns every rate into "1 base = rate quote", compares the entities per pair against the group tolerance, and opens one review case per pair beyond it. A missing rate is listed, not cased. Sayla never picks or writes a rate. A second request for the same question while one runs answers with that run.
+ * @summary Do our ERPs use the same exchange rates? Start a rate check for one date
+ */
+export const workflowsFxRatesRunsCreate = (
+    workspace: string,
+    fxRatesRunRequest: BodyType<FxRatesRunRequest>,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeFxRatesRunCreated>(
+      {url: `/workspace/${workspace}/workflows/fx-rates/runs`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: fxRatesRunRequest, signal
+    },
+      options);
+    }
+
+
+
+
+export const getWorkflowsFxRatesRunsCreateMutationKey = () => ['workflowsFxRatesRunsCreate'] as const;
+
+export const getWorkflowsFxRatesRunsCreateMutationOptions = <TError = ErrorType<MessageBody | UnprocessableBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof workflowsFxRatesRunsCreate>>, TError,WorkflowsFxRatesRunsCreateMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof workflowsFxRatesRunsCreate>>, TError,WorkflowsFxRatesRunsCreateMutationVariables, TContext> => {
+
+const mutationKey = getWorkflowsFxRatesRunsCreateMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof workflowsFxRatesRunsCreate>>, WorkflowsFxRatesRunsCreateMutationVariables> = (props) => {
+          const {workspace,data} = props ?? {};
+
+          return  workflowsFxRatesRunsCreate(workspace,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type WorkflowsFxRatesRunsCreateMutationResult = NonNullable<Awaited<ReturnType<typeof workflowsFxRatesRunsCreate>>>
+    export type WorkflowsFxRatesRunsCreateMutationBody = BodyType<FxRatesRunRequest>
+    export type WorkflowsFxRatesRunsCreateMutationError = ErrorType<MessageBody | UnprocessableBody>
+    export type WorkflowsFxRatesRunsCreateMutationVariables = {workspace: string;data: BodyType<FxRatesRunRequest>}
+
+    /**
+ * @summary Do our ERPs use the same exchange rates? Start a rate check for one date
+ */
+export const useWorkflowsFxRatesRunsCreate = <TError = ErrorType<MessageBody | UnprocessableBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof workflowsFxRatesRunsCreate>>, TError,WorkflowsFxRatesRunsCreateMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof workflowsFxRatesRunsCreate>>,
+        TError,
+        WorkflowsFxRatesRunsCreateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getWorkflowsFxRatesRunsCreateMutationOptions(options), queryClient);
+    }
+    /**
+ * @summary One rate check: each entity's data age and its rate per currency pair
+ */
+export const workflowsFxRatesRunsGet = (
+    workspace: string,
+    groupRun: string,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeFxRatesRun>(
+      {url: `/workspace/${workspace}/workflows/fx-rates/runs/${groupRun}`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getWorkflowsFxRatesRunsGetQueryKey = (workspace: string,
+    groupRun: string,) => {
+    return [
+    `/workspace/${workspace}/workflows/fx-rates/runs/${groupRun}`
+    ] as const;
+    }
+
+
+export const getWorkflowsFxRatesRunsGetQueryOptions = <TData = Awaited<ReturnType<typeof workflowsFxRatesRunsGet>>, TError = ErrorType<MessageBody>>(workspace: string,
+    groupRun: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsFxRatesRunsGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getWorkflowsFxRatesRunsGetQueryKey(workspace,groupRun);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof workflowsFxRatesRunsGet>>> = ({ signal }) => workflowsFxRatesRunsGet(workspace,groupRun, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspace !== null && workspace !== undefined && groupRun !== null && groupRun !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof workflowsFxRatesRunsGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type WorkflowsFxRatesRunsGetQueryResult = NonNullable<Awaited<ReturnType<typeof workflowsFxRatesRunsGet>>>
+export type WorkflowsFxRatesRunsGetQueryError = ErrorType<MessageBody>
+
+
+export function useWorkflowsFxRatesRunsGet<TData = Awaited<ReturnType<typeof workflowsFxRatesRunsGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    groupRun: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsFxRatesRunsGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof workflowsFxRatesRunsGet>>,
+          TError,
+          Awaited<ReturnType<typeof workflowsFxRatesRunsGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWorkflowsFxRatesRunsGet<TData = Awaited<ReturnType<typeof workflowsFxRatesRunsGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    groupRun: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsFxRatesRunsGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof workflowsFxRatesRunsGet>>,
+          TError,
+          Awaited<ReturnType<typeof workflowsFxRatesRunsGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWorkflowsFxRatesRunsGet<TData = Awaited<ReturnType<typeof workflowsFxRatesRunsGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    groupRun: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsFxRatesRunsGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary One rate check: each entity's data age and its rate per currency pair
+ */
+
+export function useWorkflowsFxRatesRunsGet<TData = Awaited<ReturnType<typeof workflowsFxRatesRunsGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    groupRun: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsFxRatesRunsGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getWorkflowsFxRatesRunsGetQueryOptions(workspace,groupRun,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
  * One proposal per posted intercompany invoice: the draft bill Sayla would create in the other entity. Credit notes are listed, never mirrored.
  * @summary List intercompany bill proposals
  */

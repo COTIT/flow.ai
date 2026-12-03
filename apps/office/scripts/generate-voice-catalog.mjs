@@ -73,6 +73,8 @@ export function buildCatalog(spec, policies) {
     "workflows_credit_exposure_runs_create",
     // WF-19 (contracts §16.14): reads users and roles in every entity, stores a Sayla run.
     "workflows_access_review_runs_create",
+    // WF-21 (contracts §16.14): reads every entity's exchange rates for one date, stores a Sayla run.
+    "workflows_fx_rates_runs_create",
   ])
   const security = (requirements) =>
     (requirements ?? [])

@@ -168,5 +168,7 @@ mod wf18_bank_change;
 mod wf18_schema;
 #[path = "api/wf19_access_review.rs"]
 mod wf19_access_review;
+#[path = "api/wf21_fx_rates.rs"]
+mod wf21_fx_rates;
 #[path = "api/workflows.rs"]
 mod workflows;

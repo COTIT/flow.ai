@@ -1990,5 +1990,75 @@
       "forbidden": "Huna ruhusa ya kuona hiki.",
       "unknown": "Kuna hitilafu. Jaribu tena."
     }
+  },
+  "fxRates": {
+    "title": "Viwango vya ubadilishaji",
+    "intro": "Je, ERP zote za kundi zinatumia kiwango kimoja kwa kila jozi ya sarafu siku moja? Sayla inasoma viwango; haichagui wala kubadilisha kiwango.",
+    "hint": "Sayla inasoma viwango vya ubadilishaji vya kila kampuni vya siku hii na kuvilinganisha kwa kila jozi ya sarafu.",
+    "rateDate": "Tarehe ya kiwango",
+    "check": "Kagua viwango",
+    "checking": "Inaanza…",
+    "history": "Ukaguzi wa karibuni",
+    "resultLabel": "Matokeo ya ukaguzi wa viwango",
+    "resultFor": "Viwango vya {date}",
+    "running": "Inasoma kila ERP. Ukurasa huu unajisasisha wenyewe.",
+    "clean": "Kila jozi inakubaliana ndani ya kiwango kinachoruhusiwa.",
+    "noRates": "Hakuna viwango vya ubadilishaji vya tarehe hii.",
+    "differs": "Jozi {n} za sarafu zinatofautiana zaidi ya kiwango kinachoruhusiwa. Kila moja ina kesi ya ukaguzi.",
+    "noChange": "Sahihisha kiwango katika ERP iliyokosea. Sayla haibadilishi chochote.",
+    "pairs": "Viwango kwa kila jozi ya sarafu",
+    "pairLabel": "1 {base} kwa {quote}",
+    "spread": "Tofauti {pct} %",
+    "missingRate": "Hakuna kiwango cha tarehe hii",
+    "caseOpen": "Kesi ya ukaguzi iko wazi",
+    "wording": "Imekaguliwa dhidi ya API za ERP zilizoandikwa.",
+    "empty": {
+      "title": "Bado hakuna ukaguzi wa viwango",
+      "body": "Chagua tarehe na ukague viwango vya kila kampuni ya kundi."
+    },
+    "state": {
+      "equal": "Sawa",
+      "within_tolerance": "Ndani ya kiwango",
+      "differs": "Inatofautiana",
+      "missing": "Kiwango hakipo",
+      "unknown": "Nyingine"
+    },
+    "tol": {
+      "title": "Viwango vinavyoruhusiwa",
+      "intro": "Kiasi ambacho viwango vya jozi vinaweza kutofautiana, kwa asilimia ya kiwango cha chini. Jozi isiyo na kiwango kinachoruhusiwa lazima ilingane kabisa.",
+      "base": "Sarafu ya msingi",
+      "quote": "Sarafu ya bei",
+      "pct": "Kinachoruhusiwa %",
+      "add": "Ongeza jozi",
+      "remove": "Ondoa",
+      "save": "Hifadhi",
+      "saving": "Inahifadhi…",
+      "saved": "Imehifadhiwa."
+    },
+    "status": {
+      "running": "Inasoma",
+      "succeeded": "Imekamilika",
+      "partial": "Imekamilika, data fulani haipo",
+      "failed": "Imeshindwa",
+      "unknown": "Haijulikani"
+    },
+    "age": {
+      "asOf": "data ya {when}",
+      "reading": "inasoma…",
+      "reason": {
+        "entity_paused": "Kampuni imesitishwa",
+        "connection_inactive": "Muunganisho umezimwa",
+        "not_supported": "Haipatikani",
+        "row_ceiling": "Mistari mingi mno, sehemu ya kwanza tu",
+        "page_limit": "Kikomo cha kusoma kimefikiwa, sehemu ya kwanza tu",
+        "read_failed": "Imeshindwa kusoma",
+        "unknown": "Haipo"
+      }
+    },
+    "error": {
+      "notFound": "Haikupatikana.",
+      "forbidden": "Huna ruhusa ya kuona hiki.",
+      "unknown": "Kuna hitilafu. Jaribu tena."
+    }
   }
 }

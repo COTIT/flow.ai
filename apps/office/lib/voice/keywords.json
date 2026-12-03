@@ -2277,5 +2277,22 @@
     "en": ["approve", "intercompany", "draft", "sales", "mirror", "send"],
     "nl": ["goedkeuring", "intercompany", "conceptverkooporder", "verkooporder", "stuur", "versturen"],
     "sw": ["idhini", "ndani", "kundi", "rasimu", "mauzo", "tuma"]
+  },
+  "workflows_fx_rates_runs_create": {
+    "en": ["exchange", "rate", "rates", "currency", "fx", "compare", "check"],
+    "nl": ["wisselkoers", "koersen", "valuta", "vergelijk", "controleer"],
+    "sw": ["kiwango", "viwango", "ubadilishaji", "sarafu", "linganisha", "kagua"]
+  },
+  "workflows_fx_rates_runs_get": {
+    "en": ["exchange", "rates", "result", "currency", "differ"],
+    "nl": [
+      "wisselkoersen",
+      "wisselkoerscontrole",
+      "koerscontrole",
+      "resultaat",
+      "valuta",
+      "afwijking"
+    ],
+    "sw": ["viwango", "ubadilishaji", "matokeo", "ukaguzi", "sarafu", "tofauti"]
   }
 }
