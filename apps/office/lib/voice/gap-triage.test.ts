@@ -100,7 +100,8 @@ describe("classify", () => {
   })
 })
 
-describe("checkProposal", () => {
+// Probe replay is CPU-bound (~1s alone, 6s while parallel builds run): 5s default flakes under load.
+describe("checkProposal", { timeout: 20_000 }, () => {
   it("accepts words that bring the operation into the top three", () => {
     expect(
       checkProposal(

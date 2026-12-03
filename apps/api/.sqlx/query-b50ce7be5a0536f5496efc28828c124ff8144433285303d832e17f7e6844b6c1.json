@@ -1,0 +1,65 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT s.id AS source_entity_id, s.scope_ref AS source_scope,\n                t.id AS target_entity_id, cs.partner_ext_id AS partner\n         FROM integration_pairs p\n         JOIN group_entities s ON s.workspace_id = p.workspace_id\n              AND s.connection_id = p.source_connection_id AND s.status = 'active'\n         JOIN group_entities t ON t.workspace_id = p.workspace_id\n              AND t.connection_id = p.target_connection_id AND t.status = 'active' AND t.id <> s.id\n         JOIN group_entity_counterparties cs ON cs.workspace_id = p.workspace_id\n              AND cs.entity_id = s.id AND cs.counterparty_entity_id = t.id\n         JOIN group_entity_counterparties ct ON ct.workspace_id = p.workspace_id\n              AND ct.entity_id = t.id AND ct.counterparty_entity_id = s.id\n         WHERE p.workspace_id = $1 AND p.id = $2\n         ORDER BY s.id, t.id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "source_entity_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "group_entities",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "source_scope",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "group_entities",
+            "name": "scope_ref"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "target_entity_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "group_entities",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "partner",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "group_entity_counterparties",
+            "name": "partner_ext_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "b50ce7be5a0536f5496efc28828c124ff8144433285303d832e17f7e6844b6c1"
+}

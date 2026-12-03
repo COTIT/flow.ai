@@ -1605,5 +1605,78 @@
       "forbidden": "You do not have access to this.",
       "unknown": "Something went wrong. Try again."
     }
+  },
+  "icBills": {
+    "title": "Intercompany bills",
+    "intro": "A posted invoice between two of your entities becomes one draft bill in the other entity after another person approves. The bill stays a draft; your accountant posts it.",
+    "invoice": "Invoice {label}",
+    "route": "From {from} to {to} ({erp})",
+    "amount": "{amount} {currency} before tax",
+    "linesLabel": "Invoice lines",
+    "mappedTo": "becomes {id}",
+    "notMapped": "not mapped yet",
+    "line": "{qty} × {price} = {subtotal}",
+    "asOf": "Invoice read {when}",
+    "blockedTitle": "This bill can't be sent yet",
+    "reason": {
+      "unmapped": "Map the {entity} {id} to the other entity first.",
+      "credit_note": "This is a credit note. Sayla lists it but does not copy it; key it by hand.",
+      "amount_not_exact": "The amount has more decimals than the currency allows.",
+      "counterparty_not_set": "Set up how these two entities appear in each other's books first.",
+      "currency_not_allowed": "The other entity does not take this currency.",
+      "unknown": "Something on this invoice needs a look."
+    },
+    "entity": {
+      "item": "item",
+      "uom": "unit",
+      "account": "account",
+      "currency": "currency",
+      "unknown": "value"
+    },
+    "handOffTitle": "Key this bill by hand in {erp}",
+    "handOff": "Sayla does not write bills to {erp} yet. Use the lines above to key the draft bill.",
+    "gateTitle": "Writing to {erp} is not verified yet",
+    "gate": "Sayla checked this against the documented {erp} API only. Until a live test passes, key the draft bill by hand.",
+    "submit": "Send for approval",
+    "confirmTitle": "Send this bill for approval?",
+    "confirmText": "Another person approves first. Then Sayla creates one draft bill of {amount} {currency} for {to} in {erp}.",
+    "cancel": "Cancel",
+    "waiting": "Waiting for another person to approve",
+    "billCreated": "Draft bill {id} created in {erp}",
+    "status": {
+      "draft": "Ready to send",
+      "blocked": "Needs attention",
+      "pending_approval": "Waiting for approval",
+      "approved": "Approved",
+      "executing": "Creating the draft bill",
+      "done": "Draft bill created",
+      "failed": "Failed",
+      "rejected": "Rejected",
+      "superseded": "Replaced",
+      "unknown": "Other"
+    },
+    "filter": "Show",
+    "all": "All",
+    "scan": "Read invoices now",
+    "scanPair": "Read invoices now (link {n})",
+    "done": {
+      "submitted": "Sent for approval.",
+      "scanQueued": "Sayla is reading the invoices. This page updates when you reload."
+    },
+    "noPair": "No intercompany bill link is active. Set one up in integration settings.",
+    "retry": "Try again",
+    "listLabel": "Intercompany invoices",
+    "empty": "No intercompany invoices yet",
+    "emptyHint": "Posted invoices between your entities show up here after the next read.",
+    "page": "Page {page} of {last}",
+    "previous": "Previous",
+    "next": "Next",
+    "unknownEntity": "Unknown entity",
+    "error": {
+      "changed": "This proposal changed. Reload and check it again.",
+      "notFound": "This proposal no longer exists.",
+      "forbidden": "You don't have rights to do this.",
+      "unknown": "Something went wrong. Try again."
+    }
   }
 }

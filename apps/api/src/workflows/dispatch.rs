@@ -65,6 +65,15 @@ pub async fn enqueue_execution(
             .await?;
             Ok(())
         }
+        "wf13_ic_bill" => {
+            crate::workflows::wf13_ic_bill::approved(tx, ws, execution_id).await?;
+            jobs::enqueue(
+                tx,
+                &crate::workflows::wf13_ic_bill::execute::job(ws, execution_id),
+            )
+            .await?;
+            Ok(())
+        }
         other => Err(AppError::Internal(format!("unknown workflow_key {other}"))),
     }
 }

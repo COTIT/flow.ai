@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Wave 2 V3a, WF-13 intercompany invoice → draft mirror bill (migration `20261205010000_wf13_ic_bill`, contracts §16, `docs/api/ic-bills.md`):
+  - `ic_bill_proposals` built by SQL function `wf13_ic_bill_build` from a read run: lines with pair mappings (`product`, `uom`, new `account` entity, `currency`), untaxed amount copied exactly, blocked reasons `unmapped:<entity>:<id>`, `amount_not_exact`, `credit_note` (D-W11: listed, never mirrored); a rescan keeps an unchanged proposal (`wf13_ic_bill_source_key`), supersedes a changed or gone one, never re-proposes a done one;
+  - job `wf13_scan` (every 15 min, fan-out per active pair, `wf13:<pair>`): per entity route declared both ways (Y1), posted customer invoices to the IC partner (Odoo, ERPNext, NetSuite SuiteQL, Zoho; Office not readable);
+  - `GET /workflows/ic-bills[/{proposal}]`, `POST …/scan` (422 `counterparty_not_set`), `POST …/{proposal}/submit` (body repeats target and amount, 409 `proposal_state_changed`, 422 `gate_not_passed` / `no_eligible_approver`); approval `wf13:<id>`, `integration.approve`, amount in minor units in SQL;
+  - `wf13_execute` / `wf13_reconcile`: W1 at-most-once create of one **draft** bill (D-W12) with the correlation id (NetSuite `vendorBill` `externalId`, ERPNext Purchase Invoice `verzo_correlation_id`, Zoho `bills` `reference_number`), an existing one is linked, read-back compares the untaxed total in SQL; X4 expectation; Odoo and Sayla Office targets hand-off only. Every write is gated (W2-L5..L8 open) and tested against doc-copied fakes.
+  - `integration_pairs` accepts `wf13_ic_bill` with any two group ERPs or one connection on both sides.
+
 - Down migrations of WF-08 (`20261201230000`), WF-09, WF-11, WF-14 and WF-17 cut only their own OR term out of each shared list instead of restoring the definition kept in the constraint comment (gone once a sibling's down re-created the constraint: "syntax error at end of input"). WF-08's down puts back the Office WF-06 single-system list. Up files unchanged (sqlx checksums only the `.up.sql`). Test `wave2_downs_revert_in_any_order`.
 
 - Wave 2 V2a, WF-10 intercompany in-transit tracker (migration `20261204010000_wf10_in_transit`, contracts §16, `docs/api/in-transit.md`):

@@ -11,7 +11,7 @@ use crate::{
 };
 
 pub const ENTITIES: &[&str] = &[
-    "company", "currency", "location", "product", "uom", "user", "vendor",
+    "account", "company", "currency", "location", "product", "uom", "user", "vendor",
 ];
 
 #[derive(Serialize, ToSchema)]

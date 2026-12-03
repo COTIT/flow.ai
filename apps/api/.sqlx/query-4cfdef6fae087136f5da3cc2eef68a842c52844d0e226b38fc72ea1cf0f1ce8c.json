@@ -1,0 +1,329 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT p.id, p.pair_id, p.source_entity_id, p.target_entity_id, p.source_record_ext_id,\n                  h.raw->>'name' AS source_label, tc.provider AS target_provider, p.status,\n                  p.blocked_reasons, p.lines, p.currency_ref, p.amount::text AS \"amount!\",\n                  p.approval_request_id, p.result_ext_id, rr.finished_at AS \"as_of?\",\n                  p.created_at, p.updated_at,\n                  e.id AS \"e_id?\", e.status AS \"e_status?\", e.phase AS \"e_phase?\",\n                  e.reason AS e_reason, e.resolution AS e_resolution,\n                  e.error_class AS e_error_class, e.error_detail AS e_error_detail,\n                  e.target_ref AS e_target_ref, e.updated_at AS \"e_updated_at?\",\n                  count(*) OVER () AS \"total!\"\n           FROM ic_bill_proposals p\n           JOIN group_entities te ON te.workspace_id = p.workspace_id AND te.id = p.target_entity_id\n           JOIN integration_connections tc ON tc.workspace_id = te.workspace_id\n                AND tc.id = te.connection_id\n           LEFT JOIN ext_read_runs rr ON rr.workspace_id = p.workspace_id\n                AND rr.id = p.source_read_run_id\n           LEFT JOIN ext_records h ON h.workspace_id = p.workspace_id\n                AND h.read_run_id = p.source_read_run_id AND h.kind = 'invoice'\n                AND h.ext_id = p.source_record_ext_id\n           LEFT JOIN workflow_executions e ON e.workspace_id = p.workspace_id AND e.id = p.execution_id\n           WHERE p.workspace_id = $1 AND ($2::uuid IS NULL OR p.id = $2)\n             AND ($3::text IS NULL OR p.status = $3)\n           ORDER BY p.updated_at DESC, p.id DESC\n           LIMIT $4 OFFSET $5",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "ic_bill_proposals",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "pair_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "ic_bill_proposals",
+            "name": "pair_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "source_entity_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "ic_bill_proposals",
+            "name": "source_entity_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "target_entity_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "ic_bill_proposals",
+            "name": "target_entity_id"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "source_record_ext_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ic_bill_proposals",
+            "name": "source_record_ext_id"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "source_label",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "target_provider",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "integration_connections",
+            "name": "provider"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ic_bill_proposals",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "blocked_reasons",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "ic_bill_proposals",
+            "name": "blocked_reasons"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "lines",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "ic_bill_proposals",
+            "name": "lines"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "currency_ref",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ic_bill_proposals",
+            "name": "currency_ref"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "amount!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 12,
+        "name": "approval_request_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "ic_bill_proposals",
+            "name": "approval_request_id"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "result_ext_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ic_bill_proposals",
+            "name": "result_ext_id"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "as_of?",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "ext_read_runs",
+            "name": "finished_at"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "ic_bill_proposals",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "ic_bill_proposals",
+            "name": "updated_at"
+          }
+        }
+      },
+      {
+        "ordinal": 17,
+        "name": "e_id?",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "workflow_executions",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 18,
+        "name": "e_status?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workflow_executions",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 19,
+        "name": "e_phase?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workflow_executions",
+            "name": "phase"
+          }
+        }
+      },
+      {
+        "ordinal": 20,
+        "name": "e_reason",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workflow_executions",
+            "name": "reason"
+          }
+        }
+      },
+      {
+        "ordinal": 21,
+        "name": "e_resolution",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workflow_executions",
+            "name": "resolution"
+          }
+        }
+      },
+      {
+        "ordinal": 22,
+        "name": "e_error_class",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workflow_executions",
+            "name": "error_class"
+          }
+        }
+      },
+      {
+        "ordinal": 23,
+        "name": "e_error_detail",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workflow_executions",
+            "name": "error_detail"
+          }
+        }
+      },
+      {
+        "ordinal": 24,
+        "name": "e_target_ref",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workflow_executions",
+            "name": "target_ref"
+          }
+        }
+      },
+      {
+        "ordinal": 25,
+        "name": "e_updated_at?",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "workflow_executions",
+            "name": "updated_at"
+          }
+        }
+      },
+      {
+        "ordinal": 26,
+        "name": "total!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false,
+      null
+    ]
+  },
+  "hash": "4cfdef6fae087136f5da3cc2eef68a842c52844d0e226b38fc72ea1cf0f1ce8c"
+}

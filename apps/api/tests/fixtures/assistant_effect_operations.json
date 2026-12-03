@@ -240,6 +240,7 @@
     "webhooks_update",
     "workflows_definitions_create",
     "workflows_dispatch_submit",
+    "workflows_ic_bills_submit",
     "workflows_incidents_resolve",
     "workflows_incidents_verify",
     "workspaces_update"

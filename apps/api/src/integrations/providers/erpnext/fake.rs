@@ -348,9 +348,11 @@ fn answer(
                     ),
                 );
             }
-            if doc["items"]
-                .as_array()
-                .is_some_and(|i| i.iter().any(|l| l["schedule_date"].is_null()))
+            // Required By is a Purchase Order rule; a Purchase Invoice has none.
+            if *doctype == "Purchase Order"
+                && doc["items"]
+                    .as_array()
+                    .is_some_and(|i| i.iter().any(|l| l["schedule_date"].is_null()))
             {
                 return json_reply(
                     417,
@@ -361,7 +363,24 @@ fn answer(
             let name = format!("PUR-ORD-2026-9{:04}", s.inserted);
             doc["name"] = json!(name);
             doc["docstatus"] = json!(0);
-            doc["net_total"] = json!(0.0);
+            // A Purchase Invoice reads back its untaxed total (`net_total`, exact for the WF-13
+            // tests); a Purchase Order keeps the L-run shape.
+            doc["net_total"] = if *doctype == "Purchase Invoice" {
+                let d = |v: &Value| {
+                    v.to_string()
+                        .trim_matches('"')
+                        .parse::<rust_decimal::Decimal>()
+                };
+                let total: rust_decimal::Decimal = doc["items"]
+                    .as_array()
+                    .into_iter()
+                    .flatten()
+                    .map(|l| d(&l["qty"]).unwrap_or_default() * d(&l["rate"]).unwrap_or_default())
+                    .sum();
+                serde_json::from_str(&total.normalize().to_string()).unwrap_or_default()
+            } else {
+                json!(0.0)
+            };
             doc["total_taxes_and_charges"] = json!(0.0);
             if let Some(items) = doc["items"].as_array_mut() {
                 for (i, l) in items.iter_mut().enumerate() {

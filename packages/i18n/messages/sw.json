@@ -1605,5 +1605,78 @@
       "forbidden": "Huna ruhusa ya kuona hiki.",
       "unknown": "Kuna hitilafu. Jaribu tena."
     }
+  },
+  "icBills": {
+    "title": "Ankara za ndani ya kundi",
+    "intro": "Ankara iliyochapishwa kati ya kampuni zako mbili inakuwa rasimu moja ya bili kwenye kampuni nyingine baada ya mtu mwingine kuidhinisha. Bili inabaki rasimu; mhasibu wako ndiye anayeichapisha.",
+    "invoice": "Ankara {label}",
+    "route": "Kutoka {from} kwenda {to} ({erp})",
+    "amount": "{amount} {currency} kabla ya kodi",
+    "linesLabel": "Mistari ya ankara",
+    "mappedTo": "inakuwa {id}",
+    "notMapped": "bado haijaunganishwa",
+    "line": "{qty} × {price} = {subtotal}",
+    "asOf": "Ankara ilisomwa {when}",
+    "blockedTitle": "Bili hii bado haiwezi kutumwa",
+    "reason": {
+      "unmapped": "Unganisha kwanza {entity} {id} na kampuni nyingine.",
+      "credit_note": "Hii ni hati ya kurejesha. Sayla inaionyesha lakini haiinakili; iingize kwa mkono.",
+      "amount_not_exact": "Kiasi kina desimali zaidi ya zinazoruhusiwa na sarafu.",
+      "counterparty_not_set": "Weka kwanza jinsi kampuni hizi mbili zinavyoonekana kwenye vitabu vya kila mmoja.",
+      "currency_not_allowed": "Kampuni nyingine haikubali sarafu hii.",
+      "unknown": "Kitu kwenye ankara hii kinahitaji kuangaliwa."
+    },
+    "entity": {
+      "item": "bidhaa",
+      "uom": "kipimo",
+      "account": "akaunti",
+      "currency": "sarafu",
+      "unknown": "thamani"
+    },
+    "handOffTitle": "Ingiza bili hii kwa mkono kwenye {erp}",
+    "handOff": "Sayla bado haiandiki bili kwenye {erp}. Tumia mistari hapo juu kuingiza rasimu ya bili.",
+    "gateTitle": "Kuandika kwenye {erp} bado hakujathibitishwa",
+    "gate": "Sayla imekagua hili dhidi ya API ya {erp} iliyoandikwa tu. Hadi jaribio la moja kwa moja lipite, ingiza rasimu ya bili kwa mkono.",
+    "submit": "Tuma kwa idhini",
+    "confirmTitle": "Tuma bili hii kwa idhini?",
+    "confirmText": "Mtu mwingine anaidhinisha kwanza. Kisha Sayla inaunda rasimu moja ya bili ya {amount} {currency} kwa {to} kwenye {erp}.",
+    "cancel": "Ghairi",
+    "waiting": "Inasubiri mtu mwingine aidhinishe",
+    "billCreated": "Rasimu ya bili {id} imeundwa kwenye {erp}",
+    "status": {
+      "draft": "Tayari kutumwa",
+      "blocked": "Inahitaji uangalizi",
+      "pending_approval": "Inasubiri idhini",
+      "approved": "Imeidhinishwa",
+      "executing": "Inaunda rasimu ya bili",
+      "done": "Rasimu ya bili imeundwa",
+      "failed": "Imeshindwa",
+      "rejected": "Imekataliwa",
+      "superseded": "Imebadilishwa",
+      "unknown": "Nyingine"
+    },
+    "filter": "Onyesha",
+    "all": "Zote",
+    "scan": "Soma ankara sasa",
+    "scanPair": "Soma ankara sasa (kiungo {n})",
+    "done": {
+      "submitted": "Imetumwa kwa idhini.",
+      "scanQueued": "Sayla inasoma ankara. Pakia upya ukurasa kuona hali mpya."
+    },
+    "noPair": "Hakuna kiungo cha bili za ndani ya kundi kinachofanya kazi. Weka kimoja kwenye mipangilio ya miunganisho.",
+    "retry": "Jaribu tena",
+    "listLabel": "Ankara za ndani ya kundi",
+    "empty": "Bado hakuna ankara za ndani ya kundi",
+    "emptyHint": "Ankara zilizochapishwa kati ya kampuni zako zinaonekana hapa baada ya usomaji unaofuata.",
+    "page": "Ukurasa {page} wa {last}",
+    "previous": "Iliyotangulia",
+    "next": "Inayofuata",
+    "unknownEntity": "Kampuni isiyojulikana",
+    "error": {
+      "changed": "Pendekezo hili limebadilika. Pakia upya na ulikague tena.",
+      "notFound": "Pendekezo hili halipo tena.",
+      "forbidden": "Huna haki ya kufanya hivi.",
+      "unknown": "Kuna hitilafu. Jaribu tena."
+    }
   }
 }

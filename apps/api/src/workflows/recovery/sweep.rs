@@ -113,7 +113,10 @@ pub async fn check(
         return Ok(Checked::Late);
     }
     expectations::checked(db, r.workspace_id, r.id, spend).await?;
-    if r.workflow_key == crate::workflows::wf06_replenish::WORKFLOW_KEY {
+    // WF-13 too: `wf13_reconcile` owns the target reads.
+    if r.workflow_key == crate::workflows::wf06_replenish::WORKFLOW_KEY
+        || r.workflow_key == crate::workflows::wf13_ic_bill::WORKFLOW_KEY
+    {
         return wf06_late(db, r, exec).await;
     }
     let invoice = r.target_kind == "invoice";

@@ -50,6 +50,7 @@
     "./vendor-dedupe": "./src/vendor-dedupe.ts",
     "./in-transit": "./src/in-transit.ts",
     "./credit-exposure": "./src/credit-exposure.ts",
+    "./ic-bills": "./src/ic-bills.ts",
     "./matching": "./src/matching.ts",
     "./stock-checks": "./src/stock-checks.ts",
     "./replenishment": "./src/replenishment.ts",
