@@ -357,6 +357,8 @@ pub async fn decide(
         wf06_replenish::declined(&mut tx, ws, id).await?;
     } else if facts.workflow_key == crate::workflows::wf08_dispatch::WORKFLOW_KEY {
         crate::workflows::wf08_dispatch::repo::reject(&mut tx, ws, id).await?;
+    } else if facts.workflow_key == crate::workflows::wf13_ic_bill::WORKFLOW_KEY {
+        crate::workflows::wf13_ic_bill::declined(&mut tx, ws, id).await?;
     }
     let payload = json!({ "decision": decision.as_str(), "permission_used": permission_used });
     events::record(
@@ -414,6 +416,7 @@ pub async fn resubmit(
         || !matches!(facts.status.as_str(), "rejected" | "returned")
         || facts.workflow_key == wf06_replenish::WORKFLOW_KEY
         || facts.workflow_key == crate::workflows::wf08_dispatch::WORKFLOW_KEY
+        || facts.workflow_key == crate::workflows::wf13_ic_bill::WORKFLOW_KEY
     {
         return Err(not());
     }

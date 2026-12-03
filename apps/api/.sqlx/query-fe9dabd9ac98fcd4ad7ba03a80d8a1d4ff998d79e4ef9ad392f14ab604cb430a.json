@@ -1,0 +1,50 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT p.status, tc.provider AS target_provider,\n                  (p.target_entity_id = $3 AND p.amount = $4::text::numeric) AS \"same!\"\n           FROM ic_bill_proposals p\n           JOIN group_entities te ON te.workspace_id = p.workspace_id AND te.id = p.target_entity_id\n           JOIN integration_connections tc ON tc.workspace_id = te.workspace_id\n                AND tc.id = te.connection_id\n           WHERE p.workspace_id = $1 AND p.id = $2\n           FOR UPDATE OF p",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "ic_bill_proposals",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "target_provider",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "integration_connections",
+            "name": "provider"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "same!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "fe9dabd9ac98fcd4ad7ba03a80d8a1d4ff998d79e4ef9ad392f14ab604cb430a"
+}

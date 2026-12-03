@@ -453,6 +453,11 @@ pub async fn resolve(
         if e.workflow_key == wf06_replenish::WORKFLOW_KEY && m.to == "resolved_manual" {
             wf06_replenish::execute::closed_by_hand(&mut *tx, ws, id).await?;
         }
+        if e.workflow_key == crate::workflows::wf13_ic_bill::WORKFLOW_KEY
+            && m.to == "resolved_manual"
+        {
+            crate::workflows::wf13_ic_bill::closed_by_hand(&mut *tx, ws, id).await?;
+        }
     }
     if action == "allow_retry" {
         dispatch::enqueue_execution(&mut tx, ws, &e.workflow_key, id).await?;

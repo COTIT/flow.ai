@@ -2224,5 +2224,15 @@
     "en": ["transit", "shipments", "result", "check"],
     "nl": ["onderweg", "zendingen", "resultaat", "controle"],
     "sw": ["njiani", "mizigo", "matokeo", "ukaguzi"]
+  },
+  "workflows_ic_bills_get": {
+    "en": ["intercompany", "bill", "invoice", "show", "draft"],
+    "nl": ["intercompany", "factuur", "inkoopfactuur", "toon", "concept"],
+    "sw": ["ndani", "kundi", "bili", "ankara", "onyesha", "rasimu"]
+  },
+  "workflows_ic_bills_submit": {
+    "en": ["approve", "intercompany", "invoice", "draft", "bill", "send"],
+    "nl": ["goedkeuring", "intercompany", "factuur", "concept", "versturen"],
+    "sw": ["idhini", "ndani", "kundi", "ankara", "rasimu", "bili", "tuma"]
   }
 }

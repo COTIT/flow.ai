@@ -1775,5 +1775,18 @@
   },
   "workflows_in_transit_runs_list": {
     "officeOnlyBecause": "In-transit check history is listed on the Office screen; the assistant starts one check and reads one run at a time."
+  },
+  "workflows_ic_bills_submit": {
+    "ask": {
+      "en": ["approve HQ's invoice 2231 as a draft bill"],
+      "nl": ["stuur factuur 2231 van HQ als conceptfactuur ter goedkeuring"],
+      "sw": ["tuma ankara 2231 ya HQ kama rasimu ya bili kwa idhini"]
+    }
+  },
+  "workflows_ic_bills_list": {
+    "officeOnlyBecause": "Intercompany bill proposals are listed on the Office intercompany bills screen; the assistant reads one proposal at a time."
+  },
+  "workflows_ic_bills_scan": {
+    "officeOnlyBecause": "Intercompany invoices are read on a schedule or from the Office intercompany bills screen; the assistant never starts the scan."
   }
 }

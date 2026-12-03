@@ -118,7 +118,9 @@ pub async fn create(
     let mut r = Rules::default();
     // A Zoho Inventory source makes a single-system pair: its target is its source (§12.8).
     let provider = source_provider(state, ws, input.source.as_deref()).await;
-    let single = provider.as_deref() == Some("zoho_inventory");
+    // WF-13: any two group ERPs, or one connection holding both entities (contracts §16.11).
+    let ic = input.workflow_key == "wf13_ic_bill";
+    let single = !ic && provider.as_deref() == Some("zoho_inventory");
     // An Office source of an Office-only workflow is its own target too (§15.9).
     let alone = provider.as_deref() == Some("office")
         && OFFICE_ALONE.contains(&input.workflow_key.as_str());
@@ -127,7 +129,10 @@ pub async fn create(
     // Sayla Office takes either WF-01 or WF-04 side (contracts §15.5, §15.8); other workflows stay
     // Odoo → NetSuite.
     let office = ["wf01_purchase", "wf04_stock"].contains(&input.workflow_key.as_str());
-    let (sources, targets): (&[&str], &[&str]) = if single {
+    const GROUP: &[&str] = &["odoo", "netsuite", "erpnext", "zoho_inventory", "office"];
+    let (sources, targets): (&[&str], &[&str]) = if ic {
+        (GROUP, GROUP)
+    } else if single {
         (&["zoho_inventory"], &[])
     } else if alone {
         (&["office"], &["office"])
@@ -223,7 +228,7 @@ pub async fn create(
         );
     }
     let config = check_config(&config, &mut r);
-    if !single && !alone && !dispatch && source.is_some() && source == target {
+    if !single && !alone && !dispatch && !ic && source.is_some() && source == target {
         r.add(
             "target_connection_id",
             "The target connection must differ from the source.",

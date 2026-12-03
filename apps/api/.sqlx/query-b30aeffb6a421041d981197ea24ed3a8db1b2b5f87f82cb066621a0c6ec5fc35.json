@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE ic_bill_proposals p\n         SET lines = n.lines, blocked_reasons = n.reasons, source_read_run_id = $5,\n             status = CASE WHEN cardinality(n.reasons) > 0 THEN 'blocked' ELSE 'draft' END,\n             updated_at = now()\n         FROM wf13_ic_bill_build($1, $5, $2, $6) n\n         WHERE p.workspace_id = $1 AND p.pair_id = $2 AND p.source_entity_id = $3\n           AND p.target_entity_id = $4 AND p.status IN ('draft', 'blocked')\n           AND n.ext_id = p.source_record_ext_id",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "b30aeffb6a421041d981197ea24ed3a8db1b2b5f87f82cb066621a0c6ec5fc35"
+}

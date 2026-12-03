@@ -1605,5 +1605,78 @@
       "forbidden": "Je hebt hier geen toegang toe.",
       "unknown": "Er ging iets mis. Probeer het opnieuw."
     }
+  },
+  "icBills": {
+    "title": "Intercompany-facturen",
+    "intro": "Een geboekte factuur tussen twee van je entiteiten wordt één conceptinkoopfactuur in de andere entiteit nadat iemand anders goedkeurt. De factuur blijft een concept; je boekhouder boekt hem.",
+    "invoice": "Factuur {label}",
+    "route": "Van {from} naar {to} ({erp})",
+    "amount": "{amount} {currency} exclusief btw",
+    "linesLabel": "Factuurregels",
+    "mappedTo": "wordt {id}",
+    "notMapped": "nog niet gekoppeld",
+    "line": "{qty} × {price} = {subtotal}",
+    "asOf": "Factuur gelezen {when}",
+    "blockedTitle": "Deze factuur kan nog niet worden verstuurd",
+    "reason": {
+      "unmapped": "Koppel eerst {entity} {id} aan de andere entiteit.",
+      "credit_note": "Dit is een creditnota. Sayla toont hem maar kopieert hem niet; voer hem met de hand in.",
+      "amount_not_exact": "Het bedrag heeft meer decimalen dan de valuta toestaat.",
+      "counterparty_not_set": "Leg eerst vast hoe deze twee entiteiten in elkaars boeken staan.",
+      "currency_not_allowed": "De andere entiteit accepteert deze valuta niet.",
+      "unknown": "Iets op deze factuur vraagt aandacht."
+    },
+    "entity": {
+      "item": "artikel",
+      "uom": "eenheid",
+      "account": "rekening",
+      "currency": "valuta",
+      "unknown": "waarde"
+    },
+    "handOffTitle": "Voer deze factuur met de hand in {erp} in",
+    "handOff": "Sayla schrijft nog geen facturen naar {erp}. Gebruik de regels hierboven om de conceptfactuur in te voeren.",
+    "gateTitle": "Schrijven naar {erp} is nog niet geverifieerd",
+    "gate": "Sayla heeft dit alleen tegen de gedocumenteerde {erp}-API gecontroleerd. Voer de conceptfactuur met de hand in tot een live test slaagt.",
+    "submit": "Ter goedkeuring versturen",
+    "confirmTitle": "Deze factuur ter goedkeuring versturen?",
+    "confirmText": "Iemand anders keurt eerst goed. Daarna maakt Sayla één conceptfactuur van {amount} {currency} voor {to} in {erp}.",
+    "cancel": "Annuleren",
+    "waiting": "Wacht op goedkeuring door iemand anders",
+    "billCreated": "Conceptfactuur {id} gemaakt in {erp}",
+    "status": {
+      "draft": "Klaar om te versturen",
+      "blocked": "Vraagt aandacht",
+      "pending_approval": "Wacht op goedkeuring",
+      "approved": "Goedgekeurd",
+      "executing": "Conceptfactuur wordt gemaakt",
+      "done": "Conceptfactuur gemaakt",
+      "failed": "Mislukt",
+      "rejected": "Afgewezen",
+      "superseded": "Vervangen",
+      "unknown": "Anders"
+    },
+    "filter": "Toon",
+    "all": "Alle",
+    "scan": "Facturen nu lezen",
+    "scanPair": "Facturen nu lezen (koppeling {n})",
+    "done": {
+      "submitted": "Ter goedkeuring verstuurd.",
+      "scanQueued": "Sayla leest de facturen. Herlaad de pagina voor de nieuwe stand."
+    },
+    "noPair": "Er is geen actieve koppeling voor intercompany-facturen. Stel er een in bij de integratie-instellingen.",
+    "retry": "Opnieuw proberen",
+    "listLabel": "Intercompany-facturen",
+    "empty": "Nog geen intercompany-facturen",
+    "emptyHint": "Geboekte facturen tussen je entiteiten verschijnen hier na de volgende leesronde.",
+    "page": "Pagina {page} van {last}",
+    "previous": "Vorige",
+    "next": "Volgende",
+    "unknownEntity": "Onbekende entiteit",
+    "error": {
+      "changed": "Dit voorstel is gewijzigd. Herlaad en controleer het opnieuw.",
+      "notFound": "Dit voorstel bestaat niet meer.",
+      "forbidden": "Je hebt geen rechten om dit te doen.",
+      "unknown": "Er ging iets mis. Probeer het opnieuw."
+    }
   }
 }
