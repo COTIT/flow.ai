@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT s.entity_id FROM return_proposal_steps s\n         JOIN return_proposals p ON p.workspace_id = s.workspace_id AND p.id = s.proposal_id\n         WHERE s.workspace_id = $1 AND p.approval_request_id = $2 AND s.step = 'return_receipt'\n           AND s.status = 'pending'",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "entity_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "return_proposal_steps",
+            "name": "entity_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "6e3273a8bb37988da8b17a3bafdc6253113554085a5cd12d037af8420e94e855"
+}

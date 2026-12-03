@@ -134,6 +134,9 @@
     "workflows_credit_exposure_runs_create",
     "workflows_in_transit_runs_create",
     "workflows_item_onboarding_create",
-    "workflows_access_review_runs_create"
+    "workflows_access_review_runs_create",
+    "workflows_group_ar_runs_create",
+    "workflows_fx_rates_runs_create",
+    "workflows_returns_create"
   ]
 }

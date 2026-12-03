@@ -256,7 +256,8 @@
       "replenishmentUnnamed": "Pendekezo la kujaza",
       "replenishNote": "Kanuni ya kuagiza ya Odoo: chini {min}, juu {max}, utabiri {forecast}. Gharama ni makadirio; baada ya idhini Odoo huandaa ombi la bei na idhini ya ununuzi hufuata kama kawaida.",
       "item": "Bidhaa mpya {name} katika ERP {n}",
-      "itemUnnamed": "Bidhaa mpya"
+      "itemUnnamed": "Bidhaa mpya",
+      "returnUnnamed": "Marejesho ya mteja"
     },
     "execution": {
       "title": "Oda ya {system}",
@@ -294,7 +295,8 @@
       "rejected": "Imekataliwa.",
       "returned": "Imerudishwa.",
       "acted": "Imehifadhiwa.",
-      "approvedItem": "Imeidhinishwa. Sayla itaunda bidhaa mara moja katika kila ERP."
+      "approvedItem": "Imeidhinishwa. Sayla itaunda bidhaa mara moja katika kila ERP.",
+      "approvedReturn": "Imeidhinishwa. Sayla inaunda kwanza stakabadhi ya marejesho; hati ya mkopo inafuata bidhaa zikishapokelewa."
     },
     "settings": {
       "title": "Miunganisho ya mifumo",
@@ -1989,6 +1991,240 @@
       "notFound": "Haikupatikana.",
       "forbidden": "Huna ruhusa ya kuona hiki.",
       "unknown": "Kuna hitilafu. Jaribu tena."
+    }
+  },
+  "groupReceivables": {
+    "title": "Madeni ya wateja wa kundi",
+    "intro": "Malipo ya wateja ambayo kampuni moja ilipokea lakini huenda ni ya ankara ya kampuni nyingine, na taarifa moja kwa kila mteja wa kundi. Sayla husoma tu; haiandiki jarida lolote kwenye ERP.",
+    "check": "Kagua malipo sasa",
+    "checking": "Inaanza…",
+    "read": "Soma sasa",
+    "running": "Inasoma kila ERP. Ukurasa huu utajisasisha.",
+    "resultLabel": "Ukaguzi wa malipo",
+    "matches": "Malipo ya kuangalia",
+    "noMatches": "Hakuna malipo yanayolingana na ankara wazi ya kampuni nyingine.",
+    "payment": "Malipo {label}: {amount} {currency} hayajatumika, yamepokelewa na {entity}",
+    "probably": "Huenda ni ya ankara {label} ya {entity}",
+    "candidates": "Ankara zinazowezekana",
+    "candidate": "{entity} · ankara {label}",
+    "single": "Ankara moja inalingana",
+    "ambiguous": "Ankara kadhaa zinalingana",
+    "caseOpen": "Kesi ya ukaguzi iko wazi",
+    "unappliedLabel": "Kwa baadhi ya ERP, kiasi kisichotumika kinasomwa kama nyaraka zinavyoeleza; bado hakijathibitishwa kwenye akaunti halisi.",
+    "customers": "Taarifa kwa kila mteja wa kundi",
+    "statement": "Taarifa",
+    "asOf": "Umri hadi {date}",
+    "noStatement": "Bado hakuna taarifa. Soma sasa ili kukusanya ankara wazi za kila kampuni.",
+    "nothingOpen": "Hakuna kilicho wazi kwa mteja huyu.",
+    "needConfirmed": "Thibitisha kwanza rekodi za mteja huyu kwenye kila ERP (Wateja wa kundi).",
+    "perCurrency": "Ankara wazi kwa kila sarafu",
+    "total": "Wazi {amount} {currency}",
+    "bucket": {
+      "0-30": "Siku 0–30",
+      "31-60": "Siku 31–60",
+      "61-90": "Siku 61–90",
+      "91+": "Zaidi ya siku 90"
+    },
+    "items": "Ankara wazi",
+    "due": "inadaiwa {date}",
+    "dated": "ya tarehe {date}",
+    "daysPast": "siku {days} baada ya tarehe ya kulipa",
+    "wording": "Imekaguliwa dhidi ya API za ERP zilizoandikwa. Jumla ni kwa kila sarafu; hakuna sarafu inayobadilishwa.",
+    "error": {
+      "notFound": "Hii haikupatikana.",
+      "forbidden": "Huna ruhusa ya kuona hii.",
+      "unknown": "Kuna hitilafu. Jaribu tena."
+    },
+    "status": {
+      "running": "Inasoma",
+      "succeeded": "Imekamilika",
+      "partial": "Imekamilika, data fulani haipo",
+      "failed": "Imeshindwa",
+      "unknown": "Haijulikani"
+    },
+    "age": {
+      "asOf": "data ya {when}",
+      "reading": "inasoma…",
+      "reason": {
+        "entity_paused": "Kampuni imesitishwa",
+        "connection_inactive": "Muunganisho umezimwa",
+        "not_supported": "Haipatikani",
+        "row_ceiling": "Mistari mingi mno, sehemu ya kwanza tu",
+        "page_limit": "Kikomo cha kusoma kimefikiwa, sehemu ya kwanza tu",
+        "read_failed": "Imeshindwa kusoma",
+        "unknown": "Haipo"
+      }
+    }
+  },
+  "fxRates": {
+    "title": "Viwango vya ubadilishaji",
+    "intro": "Je, ERP zote za kundi zinatumia kiwango kimoja kwa kila jozi ya sarafu siku moja? Sayla inasoma viwango; haichagui wala kubadilisha kiwango.",
+    "hint": "Sayla inasoma viwango vya ubadilishaji vya kila kampuni vya siku hii na kuvilinganisha kwa kila jozi ya sarafu.",
+    "rateDate": "Tarehe ya kiwango",
+    "check": "Kagua viwango",
+    "checking": "Inaanza…",
+    "history": "Ukaguzi wa karibuni",
+    "resultLabel": "Matokeo ya ukaguzi wa viwango",
+    "resultFor": "Viwango vya {date}",
+    "running": "Inasoma kila ERP. Ukurasa huu unajisasisha wenyewe.",
+    "clean": "Kila jozi inakubaliana ndani ya kiwango kinachoruhusiwa.",
+    "noRates": "Hakuna viwango vya ubadilishaji vya tarehe hii.",
+    "differs": "Jozi {n} za sarafu zinatofautiana zaidi ya kiwango kinachoruhusiwa. Kila moja ina kesi ya ukaguzi.",
+    "noChange": "Sahihisha kiwango katika ERP iliyokosea. Sayla haibadilishi chochote.",
+    "pairs": "Viwango kwa kila jozi ya sarafu",
+    "pairLabel": "1 {base} kwa {quote}",
+    "spread": "Tofauti {pct} %",
+    "missingRate": "Hakuna kiwango cha tarehe hii",
+    "caseOpen": "Kesi ya ukaguzi iko wazi",
+    "wording": "Imekaguliwa dhidi ya API za ERP zilizoandikwa.",
+    "empty": {
+      "title": "Bado hakuna ukaguzi wa viwango",
+      "body": "Chagua tarehe na ukague viwango vya kila kampuni ya kundi."
+    },
+    "state": {
+      "equal": "Sawa",
+      "within_tolerance": "Ndani ya kiwango",
+      "differs": "Inatofautiana",
+      "missing": "Kiwango hakipo",
+      "unknown": "Nyingine"
+    },
+    "tol": {
+      "title": "Viwango vinavyoruhusiwa",
+      "intro": "Kiasi ambacho viwango vya jozi vinaweza kutofautiana, kwa asilimia ya kiwango cha chini. Jozi isiyo na kiwango kinachoruhusiwa lazima ilingane kabisa.",
+      "base": "Sarafu ya msingi",
+      "quote": "Sarafu ya bei",
+      "pct": "Kinachoruhusiwa %",
+      "add": "Ongeza jozi",
+      "remove": "Ondoa",
+      "save": "Hifadhi",
+      "saving": "Inahifadhi…",
+      "saved": "Imehifadhiwa."
+    },
+    "status": {
+      "running": "Inasoma",
+      "succeeded": "Imekamilika",
+      "partial": "Imekamilika, data fulani haipo",
+      "failed": "Imeshindwa",
+      "unknown": "Haijulikani"
+    },
+    "age": {
+      "asOf": "data ya {when}",
+      "reading": "inasoma…",
+      "reason": {
+        "entity_paused": "Kampuni imesitishwa",
+        "connection_inactive": "Muunganisho umezimwa",
+        "not_supported": "Haipatikani",
+        "row_ceiling": "Mistari mingi mno, sehemu ya kwanza tu",
+        "page_limit": "Kikomo cha kusoma kimefikiwa, sehemu ya kwanza tu",
+        "read_failed": "Imeshindwa kusoma",
+        "unknown": "Haipo"
+      }
+    },
+    "error": {
+      "notFound": "Haikupatikana.",
+      "forbidden": "Huna ruhusa ya kuona hiki.",
+      "unknown": "Kuna hitilafu. Jaribu tena."
+    }
+  },
+  "customerReturns": {
+    "title": "Marejesho ya wateja",
+    "intro": "Mteja anarudisha bidhaa za ankara. Kwa idhini moja Sayla inaunda stakabadhi ya marejesho pale hisa ilipo na, bidhaa zikishapokelewa, hati ya mkopo pale mauzo yalipofanyika.",
+    "wording": "Imekaguliwa dhidi ya API za ERP zilizoandikwa.",
+    "order": "Hati ya mkopo huundwa tu baada ya ERP ya hisa kuonyesha bidhaa zimepokelewa. Hakuna bidhaa, hakuna mkopo.",
+    "formLabel": "Marejesho mapya",
+    "sale": "Imeuzwa na",
+    "stock": "Bidhaa zinarudi kwa",
+    "choose": "Chagua kampuni",
+    "invoice": "Namba ya ankara",
+    "returned": "Kinachorudi",
+    "itemLabel": "Bidhaa au mstari wa ankara {n}",
+    "itemHint": "Jina au msimbo wa bidhaa",
+    "qtyLabel": "Kiasi {n}",
+    "qtyHint": "Kiasi",
+    "addLine": "Ongeza bidhaa nyingine",
+    "noEntities": "Marejesho yanahitaji kampuni mbili hai: iliyouza na inayoshikilia hisa. Ziongeze kwanza kwenye mipangilio ya miunganisho.",
+    "create": "Kagua ankara na hifadhi rasimu",
+    "checking": "Inasoma ankara…",
+    "listTitle": "Marejesho",
+    "listLabel": "Mapendekezo ya marejesho",
+    "cardTitle": "Marejesho ya ankara {invoice}",
+    "route": "Imeuzwa na {sale}, bidhaa zinarudi kwa {stock}",
+    "lines": "Mistari iliyorudishwa",
+    "line": "{item}: {qty} kati ya {invoiced}",
+    "itemUnnamed": "Bidhaa",
+    "money": "{currency} {amount}",
+    "credit": "Jumla ya hati ya mkopo {currency} {amount}",
+    "steps": "Hatua",
+    "waitsForGoods": "Inasubiri stakabadhi ya marejesho ionyeshe bidhaa zimepokelewa.",
+    "noGoods": "Stakabadhi ya marejesho imeshindwa au imesimamishwa, kwa hiyo hati ya mkopo haiundwi chini ya idhini hii. Ikiwa bidhaa zilirudi, unda hati ya mkopo kwa mkono kwenye ERP inayouza.",
+    "gate": "Kuandika kwenye {erp} bado hakujathibitishwa. Inaweza kutumwa ukaguzi wa moja kwa moja ukifaulu.",
+    "submit": "Tuma kwa idhini",
+    "confirmTitle": "Tuma marejesho ya ankara {invoice} kwa idhini?",
+    "confirmBody": "Mtu mwingine anaidhinisha kwanza. Kisha Sayla inaunda stakabadhi ya marejesho katika {stock}. Hati ya mkopo ya {currency} {amount} katika {sale} inafuata tu baada ya bidhaa kupokelewa.",
+    "confirm": "Tuma kwa idhini",
+    "cancel": "Ghairi",
+    "waiting": "Inasubiri mtu mwingine aidhinishe.",
+    "openApprovals": "Fungua idhini",
+    "loading": "Inapakia marejesho",
+    "loadError": "Marejesho hayakuweza kupakiwa.",
+    "retry": "Jaribu tena",
+    "empty": "Bado hakuna marejesho",
+    "emptyHint": "Jaza fomu hapo juu mteja anaporudisha bidhaa.",
+    "page": "Ukurasa {page} kati ya {last}",
+    "previous": "Uliopita",
+    "next": "Unaofuata",
+    "done": {
+      "created": "Rasimu imehifadhiwa. Kagua mistari na mkopo hapa chini, kisha itume kwa idhini.",
+      "submitted": "Imetumwa kwa idhini."
+    },
+    "status": {
+      "draft": "Rasimu",
+      "blocked": "Imezuiwa",
+      "pending_approval": "Inasubiri idhini",
+      "approved": "Imeidhinishwa",
+      "executing": "Inaendelea",
+      "done": "Imekamilika",
+      "partially_done": "Bidhaa zimerudi, hakuna hati ya mkopo",
+      "failed": "Imeshindwa",
+      "rejected": "Imekataliwa",
+      "superseded": "Imebadilishwa",
+      "unknown": "Nyingine"
+    },
+    "step": {
+      "return_receipt": "Stakabadhi ya marejesho",
+      "credit_note": "Hati ya mkopo",
+      "unknown": "Hatua"
+    },
+    "stepStatus": {
+      "pending": "Tayari",
+      "waiting": "Inasubiri bidhaa",
+      "executing": "Inaendelea",
+      "done": "Imekamilika",
+      "linked": "Imeunganishwa na iliyopo",
+      "failed": "Imeshindwa",
+      "skipped": "Haijaundwa",
+      "unknown": "Nyingine"
+    },
+    "reason": {
+      "unmapped": "Bidhaa kwenye ankara hii haijaunganishwa na ERP ya kampuni ya hisa. Unganisha bidhaa kati ya kampuni hizo mbili kwanza.",
+      "counterparty_not_set": "Kampuni inayouza haijawekwa kama mshirika kwenye vitabu vya kampuni ya hisa. Weka hili kwanza kwenye mipangilio ya kundi.",
+      "connection_inactive": "Sayla haikuweza kutumia mojawapo ya miunganisho miwili ya ERP. Ikague kwenye mipangilio ya miunganisho.",
+      "provider_not_supported": "Marejesho bado hayawezi kuandikwa kwenye Sayla Office.",
+      "unknown": "Marejesho haya bado hayawezi kutumwa."
+    },
+    "provider": {
+      "odoo": "Odoo",
+      "netsuite": "NetSuite",
+      "erpnext": "ERPNext",
+      "zoho_inventory": "Zoho Inventory",
+      "office": "Sayla Office",
+      "unknown": "ERP"
+    },
+    "error": {
+      "changed": "Pendekezo hili limebadilika. Pakia upya na ukague tena.",
+      "notFound": "Hili halikupatikana.",
+      "forbidden": "Huna ruhusa ya hili.",
+      "unknown": "Hitilafu imetokea. Jaribu tena."
     }
   }
 }

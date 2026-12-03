@@ -87,8 +87,9 @@ guarded("T37: the agent-task approval scene is unchanged", () => {
   expect(blob("components/task/approval-scene.tsx")).toBe(
     "7a960b7ebf4bf6f00c452675e036429fef803205"
   )
+  // Re-pinned after the reviewed keyboard fix: "Switch to voice" stays focusable while busy (P9-4d).
   expect(blob("components/frame/dock.tsx")).toBe(
-    "1e18cdc0f5ef1eea78a0918849fa3ca5f564af7f"
+    "5759a6cdbe2693cfb566d3daa93467119476b6cb"
   )
 })
 

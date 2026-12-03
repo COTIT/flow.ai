@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+- Wave 2 V5, WF-22 customer return when sale and stock sit apart (migration `20261207010000_wf22_return`, contracts §16, `docs/api/customer-returns.md`):
+  - `return_proposals` + `return_proposal_steps`; `POST/GET /workflows/returns[/{proposal}]`, `POST …/{proposal}/submit`. Create reads the posted invoice from the selling ERP and builds the proposal in SQL: quantity left per line (invoiced minus earlier returns), line credit = quantity × invoiced price rounded to the currency, total; more than is left is a 422; a missing item link or counterparty blocks the draft;
+  - one approval (no pair, four eyes, gate W2-L13), two executions (Y6): approve starts only the return receipt in the stock ERP; the credit note's execution is inserted in the transaction that verifies the receipt (read back by correlation id, quantity equal in SQL, goods booked in). A failed or blocked receipt skips the credit note for good (D-W20);
+  - jobs `wf22_execute` / `wf22_reconcile`: W1 at-most-once per step, X4 expectation, existing document linked. NetSuite `returnAuthorization` / `creditMemo`, ERPNext return Delivery Note / Sales Invoice, Zoho `salesreturns` / `creditnotes`, Odoo `stock.return.picking` wizard / `out_refund`; all doc-copied, writes gated (W2-L13 open);
+  - `fanout::add` (one more execution on a request, at most once per target and step).
+
+- Wave 2 V4c, WF-21 exchange-rate consistency across ERPs (migration `20261206030000_wf21_fx_rates`, contracts §16, `docs/api/fx-rates.md`):
+  - `fx_tolerances`, `fx_rate_lines`; `ext_records.kind` += `currency_rate`; purpose, group run, case keys += `wf21_fx_rates`; reason += `fx_rate_differs` (OR-widen, down cuts only its own terms; added to `wave2_downs_revert_in_any_order`).
+  - `GET/POST /group/fx-tolerances` (view / manage): tolerance per pair in percent, full replace; no row = exact.
+  - `POST/GET /workflows/fx-rates/runs` + job `wf21_run` (`group:<workspace>`): one read run per entity of the rates dated `rate_date` (Odoo `res.currency.rate`, ERPNext `Currency Exchange`, Zoho currencies, NetSuite `currencyRate` documented contract only), stored as read; SQL normalises to "1 base = rate quote" (inverse = `1 / rate`), compares against the tolerance and opens one `fx_rate_differs` case per pair and date; missing rates listed, not cased. No ERP writes.
+  - `review_cases` accept `workflow_key=wf21_fx_rates` (title = pair and date).
+
+- Wave 2 V4b, WF-20 group receivables (migration `20261206020000_wf20_group_ar`, contracts §16, `docs/api/group-receivables.md`):
+  - `POST/GET /workflows/group-ar/runs` + job `wf20_run` (`group:<workspace>`): one read run per entity of confirmed group customers' open invoices and unapplied payments (`ext_records.kind` += `payment`; Odoo, NetSuite, Zoho unapplied fields documented contract only, ERPNext `unallocated_amount` verified, G9);
+  - `group_ar_matches` in one `INSERT … SELECT`: unapplied payment in one entity = open invoice of the same group customer in another, same currency; one `payment_other_entity` case per single match (ambiguous listed, never picked), resolved when a later full run no longer shows it. No ERP writes, no journal (D-W18);
+  - `GET /workflows/group-ar/statements/{party}?as_of=`: open items per entity and currency, ageing buckets 0-30 / 31-60 / 61-90 / 91+ in SQL;
+  - `scheduled_reports.report` += `group_customer_statement` (mail per customer and currency; each slot queues a fresh run); review case key `wf20_group_ar`.
+
 - Wave 2 V4a, WF-16 intercompany order mirror, buyer PO → seller draft SO (migration `20261206010000_wf16_ic_order`, contracts §16, `docs/api/ic-orders.md`):
   - `ic_order_proposals` (WF-13 shape) built by SQL function `wf16_ic_order_build` from confirmed `purchase_order` / `purchase_order_line` records: pair mappings (`product`, `uom`, `currency`), PO price and untaxed amount copied exactly (D-W15); a changed PO supersedes its open proposal (`wf16_ic_order_source_key`);
   - job `wf16_scan` (every 15 min, fan-out per active pair, `wf16:<pair>`): confirmed POs of each buyer entity to its IC vendor (Odoo, ERPNext, NetSuite SuiteQL, Zoho; RFQs and drafts skipped);

@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE return_proposals p\n         SET status = CASE WHEN x.good = 2 THEN 'done'\n                           WHEN x.live THEN p.status\n                           WHEN x.good > 0 THEN 'partially_done'\n                           ELSE 'failed' END,\n             updated_at = now()\n         FROM (SELECT count(*) FILTER (WHERE status IN ('done', 'linked')) AS good,\n                      coalesce(bool_or(status IN ('executing', 'waiting')), false) AS live\n               FROM return_proposal_steps WHERE workspace_id = $1 AND proposal_id = $2) x\n         WHERE p.workspace_id = $1 AND p.id = $2\n           AND p.status IN ('executing', 'partially_done', 'failed')",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a4afd6dba0fa83a3e94e113de0bd421a0105957e03caffb613a654d5101cf21b"
+}

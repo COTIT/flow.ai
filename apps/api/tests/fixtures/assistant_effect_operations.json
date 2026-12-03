@@ -246,6 +246,8 @@
     "workflows_incidents_verify",
     "workflows_item_onboarding_create",
     "workflows_item_onboarding_submit",
+    "workflows_returns_create",
+    "workflows_returns_submit",
     "workspaces_update"
   ]
 }

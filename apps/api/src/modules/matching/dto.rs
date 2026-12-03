@@ -28,7 +28,7 @@ pub const CASE_STATUSES: [&str; 5] = [
     "resolved_verified",
     "superseded",
 ];
-pub const CASE_KEYS: [&str; 7] = [
+pub const CASE_KEYS: [&str; 9] = [
     "wf02_match",
     "wf04_stock",
     "wf09_ic_recon",
@@ -36,6 +36,8 @@ pub const CASE_KEYS: [&str; 7] = [
     "wf14_vendor_dedupe",
     "wf18_bank_change",
     "wf19_access_review",
+    "wf20_group_ar",
+    "wf21_fx_rates",
 ];
 const REASON_MAX: usize = 2000;
 const MAX_TOLERANCES: usize = 50;
@@ -54,7 +56,7 @@ pub struct MatchListQuery {
 #[derive(Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
 pub struct CaseListQuery {
-    /// One of the review case workflow keys (`wf02_match`, `wf04_stock`, … `wf19_access_review`).
+    /// One of the review case workflow keys (`wf02_match`, `wf04_stock`, … `wf20_group_ar`).
     pub workflow_key: Option<String>,
     pub status: Option<String>,
     pub page: Option<String>,

@@ -131,12 +131,20 @@ pub const WF16_SCAN: &str = "wf16_scan";
 pub const WF16_EXECUTE: &str = "wf16_execute";
 /// WF-16: read-only reconcile by correlation id; dedupe `wf16_reconcile:<execution>`.
 pub const WF16_RECONCILE: &str = "wf16_reconcile";
+/// WF-22: one return receipt or credit note per step execution (`wf22_return::execute`).
+pub const WF22_EXECUTE: &str = "wf22_execute";
+/// WF-22: read-only reconcile (also the wait for the goods); dedupe `wf22_reconcile:<execution>`.
+pub const WF22_RECONCILE: &str = "wf22_reconcile";
 /// WF-17: one credit exposure group run; dedupe on the group run id, no concurrency key (W-28).
 pub const WF17_RUN: &str = "wf17_run";
 /// WF-18: one bank-change group run per workspace; system fan-out daily 04:00 UTC (dedupe `wf18_run:daily`).
 pub const WF18_RUN: &str = "wf18_run";
 /// WF-19: one access review group run; dedupe on the group run id, `group:<ws>` concurrency.
 pub const WF19_RUN: &str = "wf19_run";
+/// WF-20: one group receivables run; dedupe on the group run id, `group:<ws>` concurrency.
+pub const WF20_RUN: &str = "wf20_run";
+/// WF-21: one exchange-rate group run; dedupe on the group run id, `group:<ws>` concurrency.
+pub const WF21_RUN: &str = "wf21_run";
 
 /// Every kind this build can run; the claim never takes another.
 pub const KINDS: &[&str] = &[
@@ -191,9 +199,13 @@ pub const KINDS: &[&str] = &[
     WF16_SCAN,
     WF16_EXECUTE,
     WF16_RECONCILE,
+    WF22_EXECUTE,
+    WF22_RECONCILE,
     WF17_RUN,
     WF18_RUN,
     WF19_RUN,
+    WF20_RUN,
+    WF21_RUN,
 ];
 
 /// One sweep chunk outside the rail (tests, load tests): see `stock::repo::seed_chunk`.
@@ -435,6 +447,12 @@ pub async fn dispatch(ctx: &Ctx, job: Claimed) -> Result<Step, AppError> {
             return crate::workflows::wf16_ic_order::execute::run(ctx, &job).await;
         }
         WF19_RUN => return crate::workflows::wf19_access_review::run(ctx, &job).await,
+        WF20_RUN => return crate::workflows::wf20_group_ar::run(ctx, &job).await,
+        WF21_RUN => return crate::workflows::wf21_fx_rates::run(ctx, &job).await,
+        WF22_EXECUTE => return crate::workflows::wf22_return::execute::run(ctx, &job).await,
+        WF22_RECONCILE => {
+            return crate::workflows::wf22_return::execute::run_reconcile(ctx, &job).await;
+        }
         // The claim only takes `KINDS`, so this means a kind was listed without an arm.
         other => {
             return Err(AppError::Internal(format!(

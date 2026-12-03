@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT entity_id FROM return_proposal_steps\n         WHERE workspace_id = $1 AND proposal_id = $2 AND step = 'credit_note' AND status = 'waiting'\n         FOR UPDATE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "entity_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "return_proposal_steps",
+            "name": "entity_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "08ef6e78b4c02a809fbbee1d376c3c9b2258163757c54b9a8b534a55dd7c4674"
+}

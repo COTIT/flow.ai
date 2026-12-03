@@ -71,8 +71,12 @@ export function buildCatalog(spec, policies) {
     "workflows_vendor_dedupe_runs_create",
     // WF-17 (contracts §16.14): reads one customer's open invoices and orders in every entity, stores a Sayla run.
     "workflows_credit_exposure_runs_create",
+    // WF-20 (contracts §16.14): reads open invoices and unapplied payments in every entity, stores a Sayla run.
+    "workflows_group_ar_runs_create",
     // WF-19 (contracts §16.14): reads users and roles in every entity, stores a Sayla run.
     "workflows_access_review_runs_create",
+    // WF-21 (contracts §16.14): reads every entity's exchange rates for one date, stores a Sayla run.
+    "workflows_fx_rates_runs_create",
   ])
   const security = (requirements) =>
     (requirements ?? [])

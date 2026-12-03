@@ -1,0 +1,41 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH p AS (\n               INSERT INTO return_proposals (workspace_id, sale_entity_id, stock_entity_id,\n                   invoice_ext_id, invoice_label, customer_ext_id, stock_partner_ext_id,\n                   source_read_run_id, lines, currency_ref, currency_decimals, amount, status,\n                   blocked_reasons, requested_by)\n               VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12,\n                   CASE WHEN cardinality($13::text[]) > 0 THEN 'blocked' ELSE 'draft' END, $13, $14)\n               RETURNING id),\n           s AS (\n               INSERT INTO return_proposal_steps (workspace_id, proposal_id, step, entity_id, status)\n               SELECT $1, p.id, v.step, v.entity, v.status\n               FROM p, (VALUES ('return_receipt', $3::uuid, 'pending'),\n                               ('credit_note', $2::uuid, 'waiting')) v (step, entity, status))\n           SELECT id AS \"id!\" FROM p",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "return_proposals",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Uuid",
+        "Jsonb",
+        "Text",
+        "Int2",
+        "Numeric",
+        "TextArray",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "b26e96d560aaefb355c0a222b2b375c316f2f7ab8c37dbeef8cf2572e417784e"
+}

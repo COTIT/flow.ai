@@ -2277,5 +2277,52 @@
     "en": ["approve", "intercompany", "draft", "sales", "mirror", "send"],
     "nl": ["goedkeuring", "intercompany", "conceptverkooporder", "verkooporder", "stuur", "versturen"],
     "sw": ["idhini", "ndani", "kundi", "rasimu", "mauzo", "tuma"]
+  },
+  "workflows_group_ar_runs_create": {
+    "en": ["paid", "payment", "wrong", "entity", "receivables", "unapplied", "customer"],
+    "nl": ["betaling", "betaald", "verkeerde", "entiteit", "debiteuren", "klant"],
+    "sw": ["malipo", "amelipa", "alilipa", "kampuni", "sahihi", "nyingine", "madeni", "mteja"]
+  },
+  "workflows_group_ar_runs_get": {
+    "en": ["receivables", "payments", "result", "unapplied"],
+    "nl": ["debiteuren", "betalingen", "resultaat", "debiteurencontrole"],
+    "sw": ["madeni", "malipo", "matokeo", "onyesha", "ukaguzi"]
+  },
+  "workflows_group_ar_statement_get": {
+    "en": ["statement", "owes", "across", "ageing", "aging", "overdue", "group", "customer"],
+    "nl": ["overzicht", "rekeningoverzicht", "ouderdom", "achterstallig", "groep", "klant"],
+    "sw": ["taarifa", "deni", "anadaiwa", "kiasi", "kundi", "zilizochelewa", "mteja"]
+  },
+  "workflows_fx_rates_runs_create": {
+    "en": ["exchange", "rate", "rates", "currency", "fx", "compare", "check"],
+    "nl": ["wisselkoers", "koersen", "valuta", "vergelijk", "controleer"],
+    "sw": ["kiwango", "viwango", "ubadilishaji", "sarafu", "linganisha", "kagua"]
+  },
+  "workflows_fx_rates_runs_get": {
+    "en": ["exchange", "rates", "result", "currency", "differ"],
+    "nl": [
+      "wisselkoersen",
+      "wisselkoerscontrole",
+      "koerscontrole",
+      "resultaat",
+      "valuta",
+      "afwijking"
+    ],
+    "sw": ["viwango", "ubadilishaji", "matokeo", "ukaguzi", "sarafu", "tofauti"]
+  },
+  "workflows_returns_create": {
+    "en": ["customer", "return", "returns", "returned", "invoice", "credit", "goods", "back"],
+    "nl": ["klant", "retour", "retourneert", "factuur", "creditnota", "goederen", "terug"],
+    "sw": ["mteja", "marejesho", "anarudisha", "ankara", "mkopo", "bidhaa"]
+  },
+  "workflows_returns_get": {
+    "en": ["return", "proposal", "show", "status", "credit", "receipt"],
+    "nl": ["retour", "voorstel", "toon", "status", "creditnota"],
+    "sw": ["marejesho", "pendekezo", "onyesha", "hali", "mkopo"]
+  },
+  "workflows_returns_submit": {
+    "en": ["send", "return", "approval", "proposal", "submit", "credit"],
+    "nl": ["stuur", "retour", "goedkeuring", "voorstel"],
+    "sw": ["tuma", "marejesho", "idhini", "pendekezo"]
   }
 }

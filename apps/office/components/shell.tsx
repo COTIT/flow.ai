@@ -231,6 +231,12 @@ const items: Item[] = [
     icon: KeyRound,
   },
   {
+    href: "/integrations/fx-rates",
+    match: "/integrations/fx-rates",
+    label: "nav.groupFxRates",
+    icon: ArrowLeftRight,
+  },
+  {
     href: "/integrations/ic-bills",
     match: "/integrations/ic-bills",
     label: "nav.icBills",
@@ -241,6 +247,12 @@ const items: Item[] = [
     match: "/integrations/ic-orders",
     label: "nav.icOrders",
     icon: ArrowLeftRight,
+  },
+  {
+    href: "/integrations/returns",
+    match: "/integrations/returns",
+    label: "nav.groupReturns",
+    icon: Undo2,
   },
   {
     href: "/integrations/in-transit",
@@ -259,6 +271,12 @@ const items: Item[] = [
     match: "/finance/group-close",
     label: "nav.groupClose",
     icon: BookCheck,
+  },
+  {
+    href: "/finance/group-receivables",
+    match: "/finance/group-receivables",
+    label: "nav.groupReceivables",
+    icon: Receipt,
   },
   {
     href: "/integrations/workflows",

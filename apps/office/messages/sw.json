@@ -96,6 +96,7 @@
     "bankChanges": "Mabadiliko ya taarifa za benki",
     "groupCredit": "Mkopo wa kundi",
     "groupAccess": "Ukaguzi wa ruhusa",
+    "groupFxRates": "Viwango vya ubadilishaji",
     "icBills": "Ankara za ndani ya kundi",
     "icOrders": "Oda za ndani ya kundi",
     "groupInTransit": "Njiani",
@@ -106,7 +107,9 @@
     "purchaseReturns": "Marejesho ya manunuzi",
     "stockChecks": "Ukaguzi wa stoku",
     "workflows": "Mitiririko ya oda",
-    "groupItems": "Bidhaa mpya"
+    "groupItems": "Bidhaa mpya",
+    "groupReceivables": "Madeni ya kundi",
+    "groupReturns": "Marejesho ya wateja"
   },
   "pager": {
     "summary": "{from}–{to} kati ya {total}",
@@ -1073,7 +1076,8 @@
       "attention": "Orodha ya kazi",
       "overdue_invoices": "Ankara zilizochelewa",
       "stock": "Hisa ndogo",
-      "cross_erp_exceptions": "Tofauti za Odoo na NetSuite"
+      "cross_erp_exceptions": "Tofauti za Odoo na NetSuite",
+      "group_customer_statement": "Taarifa za wateja wa kundi"
     },
     "every": {
       "daily": "Kila siku karibu {time}",

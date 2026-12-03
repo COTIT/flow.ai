@@ -1,0 +1,67 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT g.id, g.status, (g.params->>'party_id')::uuid AS party_id, g.as_of,\n                  EXISTS (SELECT 1 FROM group_run_sources s\n                          JOIN group_entities e ON e.workspace_id = s.workspace_id AND e.id = s.entity_id\n                          JOIN integration_connections c ON c.workspace_id = e.workspace_id\n                               AND c.id = e.connection_id\n                          WHERE s.workspace_id = g.workspace_id AND s.group_run_id = g.id\n                            AND s.status <> 'skipped'\n                            AND c.provider IN ('odoo', 'netsuite', 'zoho_inventory')) AS \"unproven!\"\n           FROM group_runs g\n           WHERE g.workspace_id = $1 AND g.id = $2 AND g.workflow_key = 'wf20_group_ar'",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "group_runs",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "group_runs",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "party_id",
+        "type_info": "Uuid",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "as_of",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "group_runs",
+            "name": "as_of"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "unproven!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null,
+      true,
+      null
+    ]
+  },
+  "hash": "bf42f0167fb92fc558163b3e82a76a6129b7f7511defe8ba77ada0a741a80624"
+}

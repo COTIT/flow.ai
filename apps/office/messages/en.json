@@ -96,6 +96,7 @@
     "bankChanges": "Bank detail changes",
     "groupCredit": "Group credit",
     "groupAccess": "Access review",
+    "groupFxRates": "Exchange rates",
     "icBills": "Intercompany bills",
     "icOrders": "Intercompany orders",
     "groupInTransit": "In transit",
@@ -106,7 +107,9 @@
     "purchaseReturns": "Purchase returns",
     "stockChecks": "Inventory check",
     "workflows": "Order workflows",
-    "groupItems": "New items"
+    "groupItems": "New items",
+    "groupReceivables": "Group receivables",
+    "groupReturns": "Customer returns"
   },
   "pager": {
     "summary": "{from}–{to} of {total}",
@@ -1073,7 +1076,8 @@
       "attention": "To-do list",
       "overdue_invoices": "Overdue invoices",
       "stock": "Low stock",
-      "cross_erp_exceptions": "Odoo and NetSuite exceptions"
+      "cross_erp_exceptions": "Odoo and NetSuite exceptions",
+      "group_customer_statement": "Group customer statements"
     },
     "every": {
       "daily": "Every day around {time}",

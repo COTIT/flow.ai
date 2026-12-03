@@ -87,6 +87,8 @@ pub async fn enqueue_execution(
         "wf15_item_onboard" => {
             crate::workflows::wf15_item_onboard::enqueue(tx, ws, execution_id).await
         }
+        // Y6 with a wait: approve starts the return receipt only; its verify starts the credit.
+        "wf22_return" => crate::workflows::wf22_return::enqueue(tx, ws, execution_id).await,
         other => Err(AppError::Internal(format!("unknown workflow_key {other}"))),
     }
 }

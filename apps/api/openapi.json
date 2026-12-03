@@ -13949,11 +13949,71 @@
         ],
         "type": "object"
       },
+      "Envelope_FxRatesRun": {
+        "description": "Success body: the result under `data`.",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/FxRatesRun"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "Envelope_FxRatesRunCreated": {
+        "description": "Success body: the result under `data`.",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/FxRatesRunCreated"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
       "Envelope_GeneralLedgerResource": {
         "description": "Success body: the result under `data`.",
         "properties": {
           "data": {
             "$ref": "#/components/schemas/GeneralLedgerResource"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "Envelope_GroupArRun": {
+        "description": "Success body: the result under `data`.",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/GroupArRun"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "Envelope_GroupArRunCreated": {
+        "description": "Success body: the result under `data`.",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/GroupArRunCreated"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "Envelope_GroupArStatement": {
+        "description": "Success body: the result under `data`.",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/GroupArStatement"
           }
         },
         "required": [
@@ -15407,6 +15467,18 @@
         ],
         "type": "object"
       },
+      "Envelope_ReturnProposal": {
+        "description": "Success body: the result under `data`.",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ReturnProposal"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
       "Envelope_ReturnReview": {
         "description": "Success body: the result under `data`.",
         "properties": {
@@ -16514,6 +16586,21 @@
           "data": {
             "items": {
               "$ref": "#/components/schemas/FlowScene"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "Envelope_Vec_FxTolerance": {
+        "description": "Success body: the result under `data`.",
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/FxTolerance"
             },
             "type": "array"
           }
@@ -18790,6 +18877,270 @@
         ],
         "type": "object"
       },
+      "FxEntityRate": {
+        "description": "One entity's rate of a pair, normalised to \"1 base = rate quote\".",
+        "properties": {
+          "entity_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "rate": {
+            "description": "Null = the entity's ERP has no rate for this pair on the date.",
+            "example": "129.87",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "state": {
+            "description": "`equal`, `within_tolerance`, `differs` or `missing`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entity_id",
+          "rate",
+          "state"
+        ],
+        "type": "object"
+      },
+      "FxPairInput": {
+        "description": "One currency pair to compare: \"1 base = rate quote\".",
+        "properties": {
+          "base_ref": {
+            "example": "USD",
+            "maxLength": 64,
+            "type": "string"
+          },
+          "quote_ref": {
+            "example": "KES",
+            "maxLength": 64,
+            "type": "string"
+          }
+        },
+        "required": [
+          "base_ref",
+          "quote_ref"
+        ],
+        "type": "object"
+      },
+      "FxRatePair": {
+        "description": "One currency pair across the entities.",
+        "properties": {
+          "base_ref": {
+            "example": "USD",
+            "type": "string"
+          },
+          "case_id": {
+            "description": "The latest review case of this pair and date, if one was opened.",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "quote_ref": {
+            "example": "KES",
+            "type": "string"
+          },
+          "rates": {
+            "items": {
+              "$ref": "#/components/schemas/FxEntityRate"
+            },
+            "type": "array"
+          },
+          "spread_pct": {
+            "description": "(highest − lowest) / lowest × 100, rounded to 4 places; null with fewer than two rates.",
+            "example": "0.8",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "state": {
+            "description": "`differs` (beyond tolerance), `missing` (an entity has no rate), `within_tolerance` or `equal`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "base_ref",
+          "quote_ref",
+          "spread_pct",
+          "state",
+          "rates",
+          "case_id"
+        ],
+        "type": "object"
+      },
+      "FxRatesRun": {
+        "description": "One exchange-rate check (WF-21); shown while running too.",
+        "properties": {
+          "group_run_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "pairs": {
+            "description": "Differing pairs first, then missing, then the rest.",
+            "items": {
+              "$ref": "#/components/schemas/FxRatePair"
+            },
+            "type": "array"
+          },
+          "rate_date": {
+            "format": "date",
+            "type": "string"
+          },
+          "sources": {
+            "description": "Each entity's data age and why it is missing, if it is.",
+            "items": {
+              "$ref": "#/components/schemas/GroupRunSource"
+            },
+            "type": "array"
+          },
+          "status": {
+            "description": "`running`, `succeeded`, `partial` or `failed`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "group_run_id",
+          "status",
+          "rate_date",
+          "sources",
+          "pairs"
+        ],
+        "type": "object"
+      },
+      "FxRatesRunCreated": {
+        "description": "The rate check answering this request.",
+        "properties": {
+          "group_run_id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "group_run_id"
+        ],
+        "type": "object"
+      },
+      "FxRatesRunRequest": {
+        "properties": {
+          "pairs": {
+            "description": "Pairs to compare; none = the tolerance pairs plus every pair an entity has a rate for.",
+            "items": {
+              "$ref": "#/components/schemas/FxPairInput"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "rate_date": {
+            "description": "The rate date `YYYY-MM-DD` (e.g. a month end).",
+            "format": "date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rate_date"
+        ],
+        "type": "object"
+      },
+      "FxRatesRunSummary": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "differs": {
+            "description": "Pairs beyond tolerance.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "group_run_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "rate_date": {
+            "format": "date",
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "group_run_id",
+          "status",
+          "rate_date",
+          "differs",
+          "created_at"
+        ],
+        "type": "object"
+      },
+      "FxTolerance": {
+        "description": "How far the entities' rates of one pair may spread; no row = they must be equal.",
+        "properties": {
+          "base_ref": {
+            "example": "USD",
+            "type": "string"
+          },
+          "quote_ref": {
+            "example": "KES",
+            "type": "string"
+          },
+          "tolerance_pct": {
+            "description": "Highest allowed spread, in percent of the lowest rate.",
+            "example": "0.5",
+            "type": "string"
+          }
+        },
+        "required": [
+          "base_ref",
+          "quote_ref",
+          "tolerance_pct"
+        ],
+        "type": "object"
+      },
+      "FxToleranceInput": {
+        "properties": {
+          "base_ref": {
+            "maxLength": 64,
+            "type": "string"
+          },
+          "quote_ref": {
+            "maxLength": 64,
+            "type": "string"
+          },
+          "tolerance_pct": {
+            "description": "Decimal string or number, 0 to 100.",
+            "example": "0.5",
+            "type": "string"
+          }
+        },
+        "required": [
+          "base_ref",
+          "quote_ref",
+          "tolerance_pct"
+        ],
+        "type": "object"
+      },
+      "FxTolerancesInput": {
+        "description": "Full replace of the workspace's rate tolerances; pairs left out are removed.",
+        "properties": {
+          "tolerances": {
+            "items": {
+              "$ref": "#/components/schemas/FxToleranceInput"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
       "GapInput": {
         "additionalProperties": false,
         "description": "One failed or abandoned voice request; redacted catalog words, never transcripts or record data.",
@@ -19156,6 +19507,371 @@
             ]
           }
         },
+        "type": "object"
+      },
+      "GroupArBuckets": {
+        "description": "Open amounts per ageing bucket (days past due, or past the invoice date without a due date).",
+        "properties": {
+          "0-30": {
+            "example": "1160.50",
+            "type": "string"
+          },
+          "31-60": {
+            "example": "0",
+            "type": "string"
+          },
+          "61-90": {
+            "example": "500.00",
+            "type": "string"
+          },
+          "91+": {
+            "example": "0",
+            "type": "string"
+          }
+        },
+        "required": [
+          "0-30",
+          "31-60",
+          "61-90",
+          "91+"
+        ],
+        "type": "object"
+      },
+      "GroupArCurrency": {
+        "description": "The statement in one currency.",
+        "properties": {
+          "buckets": {
+            "$ref": "#/components/schemas/GroupArBuckets"
+          },
+          "currency_ref": {
+            "example": "KES",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/GroupArItem"
+            },
+            "type": "array"
+          },
+          "total": {
+            "example": "1660.50",
+            "type": "string"
+          }
+        },
+        "required": [
+          "currency_ref",
+          "buckets",
+          "total",
+          "items"
+        ],
+        "type": "object"
+      },
+      "GroupArInvoice": {
+        "description": "An open invoice of the same group customer in another entity.",
+        "properties": {
+          "entity_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "ext_id": {
+            "example": "ACC-SINV-2026-00001",
+            "type": "string"
+          },
+          "label": {
+            "example": "ACC-SINV-2026-00001",
+            "type": "string"
+          },
+          "open": {
+            "description": "Open amount as read.",
+            "example": "500.00",
+            "type": "string"
+          },
+          "record_id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entity_id",
+          "record_id",
+          "ext_id",
+          "label",
+          "open"
+        ],
+        "type": "object"
+      },
+      "GroupArItem": {
+        "description": "One open invoice on the statement.",
+        "properties": {
+          "days": {
+            "description": "Days past due (negative = not due yet).",
+            "example": 12,
+            "format": "int32",
+            "type": "integer"
+          },
+          "doc_date": {
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "due_date": {
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "entity_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "ext_id": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "open": {
+            "example": "1160.50",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entity_id",
+          "ext_id",
+          "label",
+          "doc_date",
+          "due_date",
+          "open",
+          "days"
+        ],
+        "type": "object"
+      },
+      "GroupArMatch": {
+        "description": "One payment that probably belongs to another entity's invoice.",
+        "properties": {
+          "case_id": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "invoices": {
+            "items": {
+              "$ref": "#/components/schemas/GroupArInvoice"
+            },
+            "type": "array"
+          },
+          "party_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "party_label": {
+            "example": "Duka Bora",
+            "type": "string"
+          },
+          "payment": {
+            "$ref": "#/components/schemas/GroupArPayment"
+          },
+          "state": {
+            "description": "`single` (one invoice, a review case is open) or `ambiguous` (several; listed, no case).",
+            "example": "single",
+            "type": "string"
+          }
+        },
+        "required": [
+          "party_id",
+          "party_label",
+          "payment",
+          "invoices",
+          "state",
+          "case_id"
+        ],
+        "type": "object"
+      },
+      "GroupArPayment": {
+        "description": "The unapplied customer payment of a match.",
+        "properties": {
+          "amount": {
+            "description": "Payment total as read.",
+            "example": "500.00",
+            "type": "string"
+          },
+          "currency_ref": {
+            "example": "KES",
+            "type": "string"
+          },
+          "entity_id": {
+            "description": "Entity that received the payment.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "ext_id": {
+            "example": "11",
+            "type": "string"
+          },
+          "label": {
+            "example": "PBNK1/2026/00011",
+            "type": "string"
+          },
+          "record_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "unapplied": {
+            "description": "Not applied to any invoice yet, as read (G9).",
+            "example": "500.00",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entity_id",
+          "record_id",
+          "ext_id",
+          "label",
+          "amount",
+          "unapplied",
+          "currency_ref"
+        ],
+        "type": "object"
+      },
+      "GroupArRun": {
+        "description": "One group receivables run (WF-20); shown while running too.",
+        "properties": {
+          "as_of": {
+            "description": "Ageing date asked for; null = today.",
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "group_run_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "matches": {
+            "items": {
+              "$ref": "#/components/schemas/GroupArMatch"
+            },
+            "type": "array"
+          },
+          "party_id": {
+            "description": "The group customer asked about; null = every group customer.",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sources": {
+            "description": "Each entity's data age and why it is missing, if it is.",
+            "items": {
+              "$ref": "#/components/schemas/GroupRunSource"
+            },
+            "type": "array"
+          },
+          "status": {
+            "description": "`running`, `succeeded`, `partial` or `failed`.",
+            "type": "string"
+          },
+          "unapplied_label": {
+            "description": "\"documented contract only\" while an entity's unapplied-amount read is not proven live (G9).",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "group_run_id",
+          "status",
+          "party_id",
+          "as_of",
+          "sources",
+          "unapplied_label",
+          "matches"
+        ],
+        "type": "object"
+      },
+      "GroupArRunCreated": {
+        "description": "The group receivables run answering this request.",
+        "properties": {
+          "group_run_id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "group_run_id"
+        ],
+        "type": "object"
+      },
+      "GroupArRunRequest": {
+        "description": "POST run body: one group customer, or every confirmed group customer when absent.",
+        "properties": {
+          "as_of": {
+            "description": "Ageing date, `YYYY-MM-DD`; absent = the day the statement is read.",
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "party_id": {
+            "description": "Group customer to check; absent = every group customer.",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "GroupArStatement": {
+        "description": "One group customer's statement: open invoices of every entity, aged per currency.",
+        "properties": {
+          "as_of": {
+            "description": "Ageing date used.",
+            "format": "date",
+            "type": "string"
+          },
+          "group_run_id": {
+            "description": "The finished run the statement is read from; null = no finished run yet.",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "party": {
+            "$ref": "#/components/schemas/Party"
+          },
+          "per_currency": {
+            "items": {
+              "$ref": "#/components/schemas/GroupArCurrency"
+            },
+            "type": "array"
+          },
+          "sources": {
+            "description": "Each entity's data age in that run.",
+            "items": {
+              "$ref": "#/components/schemas/GroupRunSource"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "party",
+          "as_of",
+          "group_run_id",
+          "sources",
+          "per_currency"
+        ],
         "type": "object"
       },
       "GroupCreated": {
@@ -28063,6 +28779,25 @@
         ],
         "type": "object"
       },
+      "Paginated_FxRatesRunSummary": {
+        "description": "One page of results plus paging details.",
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/FxRatesRunSummary"
+            },
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "type": "object"
+      },
       "Paginated_HarvestAvailableResource": {
         "description": "One page of results plus paging details.",
         "properties": {
@@ -29016,6 +29751,25 @@
           "data": {
             "items": {
               "$ref": "#/components/schemas/ReplenishProposal"
+            },
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "type": "object"
+      },
+      "Paginated_ReturnProposal": {
+        "description": "One page of results plus paging details.",
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/ReturnProposal"
             },
             "type": "array"
           },
@@ -39738,6 +40492,82 @@
         ],
         "type": "object"
       },
+      "ReturnLine": {
+        "description": "One returned invoice line. `item.target_id` is the item in the stock ERP (null while unmapped).",
+        "properties": {
+          "amount": {
+            "description": "Credit for this line: `qty` × the invoiced unit price, rounded to the currency's decimals.",
+            "example": "333.35",
+            "type": "string"
+          },
+          "invoice_line_ext_id": {
+            "type": "string"
+          },
+          "invoiced_qty": {
+            "description": "Quantity on the invoice line.",
+            "example": "30",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "item": {
+            "$ref": "#/components/schemas/MappedRef"
+          },
+          "price_unit": {
+            "description": "Invoiced unit price as read.",
+            "example": "33.335",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "qty": {
+            "example": "10",
+            "type": "string"
+          },
+          "uom": {
+            "description": "Unit as on the invoice.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "invoice_line_ext_id",
+          "item",
+          "uom",
+          "qty",
+          "invoiced_qty",
+          "price_unit",
+          "amount"
+        ],
+        "type": "object"
+      },
+      "ReturnLineInput": {
+        "description": "One returned line of the invoice.",
+        "properties": {
+          "invoice_line_ext_id": {
+            "description": "The invoice line: its id in the selling ERP, or the item's id or name on that invoice\nwhen exactly one line holds it.",
+            "example": "Maize 50kg",
+            "maxLength": 200,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "qty": {
+            "description": "Quantity coming back, above zero and at most what was invoiced and not yet returned.",
+            "example": "10",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
       "ReturnLinePayload": {
         "description": "One returned receipt line as sent.",
         "properties": {
@@ -40020,6 +40850,156 @@
         ],
         "type": "object"
       },
+      "ReturnProposal": {
+        "description": "One customer return: a return receipt in the stock entity's ERP and a credit note in the selling entity's ERP, under one approval.",
+        "properties": {
+          "amount": {
+            "description": "Credit total (untaxed), the sum of the line amounts.",
+            "example": "413.60",
+            "type": "string"
+          },
+          "approval_request_id": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "as_of": {
+            "description": "When the invoice was read.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "blocked_reasons": {
+            "description": "`unmapped` (entity `item`, the selling ERP's item id), `counterparty_not_set`,\n`connection_inactive`, `provider_not_supported`.",
+            "items": {
+              "$ref": "#/components/schemas/BlockedReason"
+            },
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "currency_ref": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "invoice_ext_id": {
+            "type": "string"
+          },
+          "invoice_label": {
+            "description": "Invoice number as read.",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/ReturnLine"
+            },
+            "type": "array"
+          },
+          "requested_by": {
+            "$ref": "#/components/schemas/Person"
+          },
+          "sale_entity_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "sale_entity_label": {
+            "type": "string"
+          },
+          "status": {
+            "description": "draft, blocked, pending_approval, approved, executing, done, partially_done, failed,\nrejected, superseded.",
+            "type": "string"
+          },
+          "steps": {
+            "description": "Receipt first, then the credit note.",
+            "items": {
+              "$ref": "#/components/schemas/ReturnStep"
+            },
+            "type": "array"
+          },
+          "stock_entity_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "stock_entity_label": {
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "sale_entity_id",
+          "sale_entity_label",
+          "stock_entity_id",
+          "stock_entity_label",
+          "invoice_ext_id",
+          "invoice_label",
+          "lines",
+          "currency_ref",
+          "amount",
+          "status",
+          "blocked_reasons",
+          "approval_request_id",
+          "requested_by",
+          "steps",
+          "as_of",
+          "created_at",
+          "updated_at"
+        ],
+        "type": "object"
+      },
+      "ReturnProposalInput": {
+        "description": "POST /workflows/returns.",
+        "properties": {
+          "invoice_ext_id": {
+            "description": "The posted customer invoice: its id or number in the selling ERP.",
+            "example": "1042",
+            "maxLength": 100,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lines": {
+            "description": "1 to 200 lines.",
+            "items": {
+              "$ref": "#/components/schemas/ReturnLineInput"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "sale_entity_id": {
+            "description": "The entity that sold and invoiced (gets the credit note).",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "stock_entity_id": {
+            "description": "The entity whose stock takes the goods back (gets the return receipt).",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
       "ReturnReverseBody": {
         "description": "Reversal of a posted return (§15): both components together in M5-A.",
         "properties": {
@@ -40194,6 +41174,78 @@
             "description": "Put the goods back on stock at the sale's warehouse (default false).",
             "type": [
               "boolean",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "ReturnStep": {
+        "description": "One of the two writes of a return.",
+        "properties": {
+          "entity_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "entity_label": {
+            "type": "string"
+          },
+          "execution": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ExecutionSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "gate": {
+            "$ref": "#/components/schemas/ItemGate"
+          },
+          "provider": {
+            "description": "`odoo`, `netsuite`, `erpnext`, `zoho_inventory` or `office`.",
+            "type": "string"
+          },
+          "result_ext_id": {
+            "description": "The document in that ERP once made or linked.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "description": "pending, waiting (the credit note, until the receipt is verified), executing, done,\nlinked (the ERP already held the document), failed, or skipped (the receipt failed: no\ncredit without goods).",
+            "type": "string"
+          },
+          "step": {
+            "description": "`return_receipt` (stock entity) or `credit_note` (selling entity).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "step",
+          "entity_id",
+          "entity_label",
+          "provider",
+          "status",
+          "gate",
+          "execution",
+          "result_ext_id"
+        ],
+        "type": "object"
+      },
+      "ReturnSubmitInput": {
+        "description": "POST …/{proposal}/submit: the caller repeats the two entities it saw (contracts §16.10 W-12).",
+        "properties": {
+          "target_entity_ids": {
+            "description": "The stock entity (return receipt) and the selling entity (credit note), in any order.",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": [
+              "array",
               "null"
             ]
           }
@@ -42134,13 +43186,14 @@
         "type": "string"
       },
       "ScheduledReportKind": {
-        "description": "Report mailed: `sales_summary` (sales of the past day, 7 days or month; needs `order.list`), `attention` (today's to-do, sections by your permissions), `overdue_invoices` (needs `invoice.list`; only sent when something is overdue), `stock` (sold out or at/below the low-stock threshold; needs `stock.list`; only sent when something is low), `cross_erp_exceptions` (your saved Odoo/NetSuite report definitions: unmatched and ambiguous counts of each latest run; needs `integration.view`; only sent when something is unmatched or ambiguous).",
+        "description": "Report mailed: `sales_summary` (sales of the past day, 7 days or month; needs `order.list`), `attention` (today's to-do, sections by your permissions), `overdue_invoices` (needs `invoice.list`; only sent when something is overdue), `stock` (sold out or at/below the low-stock threshold; needs `stock.list`; only sent when something is low), `cross_erp_exceptions` (your saved Odoo/NetSuite report definitions: unmatched and ambiguous counts of each latest run; needs `integration.view`; only sent when something is unmatched or ambiguous), `group_customer_statement` (each group customer's open invoices across every entity, total and past due per currency; needs `integration.view`; only sent when something is open; each mail also starts a fresh read for the next one).",
         "enum": [
           "sales_summary",
           "attention",
           "overdue_invoices",
           "stock",
-          "cross_erp_exceptions"
+          "cross_erp_exceptions",
+          "group_customer_statement"
         ],
         "type": "string"
       },
@@ -112484,6 +113537,313 @@
         ]
       }
     },
+    "/workspace/{workspace}/group/fx-tolerances": {
+      "get": {
+        "operationId": "group_fx_tolerances_get",
+        "parameters": [
+          {
+            "description": "Workspace id",
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_Vec_FxTolerance"
+                }
+              }
+            },
+            "description": "The tolerances; a pair without one must match exactly"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Malformed optional assistant action headers"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing `integration.view`"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Unknown workspace"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Optional assistant action approval unavailable, changed, expired or consumed"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Busy or timed out; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "How far our entities' exchange rates may differ, per currency pair",
+        "tags": [
+          "group"
+        ]
+      },
+      "post": {
+        "description": "Full replace by pair; pairs left out are removed. A tolerance is the highest spread allowed, in percent of the lowest rate (0 to 100). Kept in Sayla only; no rate is written to an ERP.",
+        "operationId": "group_fx_tolerances_update",
+        "parameters": [
+          {
+            "description": "Workspace id",
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FxTolerancesInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Saved"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Malformed optional assistant action headers"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing `integration.manage`"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Unknown workspace"
+          },
+          "408": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Request body arrived too slowly"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Optional assistant action approval unavailable, changed, expired or consumed"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Request body too large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableBody"
+                }
+              }
+            },
+            "description": "Invalid pairs or tolerances, or a pair listed twice"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Busy or timed out; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Replace the exchange-rate tolerances",
+        "tags": [
+          "group"
+        ]
+      }
+    },
     "/workspace/{workspace}/group/in-transit-rules": {
       "get": {
         "operationId": "group_in_transit_rules_get",
@@ -151301,7 +152661,7 @@
             }
           },
           {
-            "description": "One of the review case workflow keys (`wf02_match`, `wf04_stock`, … `wf19_access_review`).",
+            "description": "One of the review case workflow keys (`wf02_match`, `wf04_stock`, … `wf20_group_ar`).",
             "in": "query",
             "name": "workflow_key",
             "required": false,
@@ -187603,6 +188963,982 @@
         ]
       }
     },
+    "/workspace/{workspace}/workflows/fx-rates/runs": {
+      "get": {
+        "operationId": "workflows_fx_rates_runs_list",
+        "parameters": [
+          {
+            "description": "Workspace id",
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Paginated_FxRatesRunSummary"
+                }
+              }
+            },
+            "description": "One page of runs"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Malformed optional assistant action headers"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing `integration.view`"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Unknown workspace"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Optional assistant action approval unavailable, changed, expired or consumed"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Busy or timed out; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Exchange-rate checks, newest first",
+        "tags": [
+          "workflows"
+        ]
+      },
+      "post": {
+        "description": "Reads each entity's exchange rates dated that day (reads only, one read per entity). The server turns every rate into \"1 base = rate quote\", compares the entities per pair against the group tolerance, and opens one review case per pair beyond it. A missing rate is listed, not cased. Sayla never picks or writes a rate. A second request for the same question while one runs answers with that run.",
+        "operationId": "workflows_fx_rates_runs_create",
+        "parameters": [
+          {
+            "description": "Workspace id",
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "1 to 255 visible characters; a retry replays the first answer.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FxRatesRunRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_FxRatesRunCreated"
+                }
+              }
+            },
+            "description": "The run started (or the one already running)"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Malformed optional assistant action headers"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing `integration.view`"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Unknown workspace"
+          },
+          "408": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Request body arrived too slowly"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Optional assistant action approval unavailable, changed, expired or consumed"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Request body too large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableBody"
+                }
+              }
+            },
+            "description": "Invalid date or pairs"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Busy or timed out; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Do our ERPs use the same exchange rates? Start a rate check for one date",
+        "tags": [
+          "workflows"
+        ]
+      }
+    },
+    "/workspace/{workspace}/workflows/fx-rates/runs/{group_run}": {
+      "get": {
+        "operationId": "workflows_fx_rates_runs_get",
+        "parameters": [
+          {
+            "description": "Workspace id",
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Group run id",
+            "in": "path",
+            "name": "group_run",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_FxRatesRun"
+                }
+              }
+            },
+            "description": "The run (also while running)"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Malformed optional assistant action headers"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing `integration.view`"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Unknown or foreign run"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Optional assistant action approval unavailable, changed, expired or consumed"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Busy or timed out; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "One rate check: each entity's data age and its rate per currency pair",
+        "tags": [
+          "workflows"
+        ]
+      }
+    },
+    "/workspace/{workspace}/workflows/group-ar/runs": {
+      "post": {
+        "description": "Reads open invoices and unapplied customer payments of confirmed group customers in every entity (reads only, one read per entity). An unapplied payment whose amount equals an open invoice of the same group customer in another entity, same currency, opens a review case. Sayla books no journal. A second request while one runs answers with that run.",
+        "operationId": "workflows_group_ar_runs_create",
+        "parameters": [
+          {
+            "description": "Workspace id",
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "1 to 255 visible characters; a retry replays the first answer.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GroupArRunRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_GroupArRunCreated"
+                }
+              }
+            },
+            "description": "The run started (or the one already running)"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Malformed optional assistant action headers"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing `integration.view`"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Unknown or foreign party, or not a customer"
+          },
+          "408": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Request body arrived too slowly"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Optional assistant action approval unavailable, changed, expired or consumed"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Request body too large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableBody"
+                }
+              }
+            },
+            "description": "Invalid party id or date"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Busy or timed out; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Did a customer pay one entity for another entity's invoice? Start a group receivables check",
+        "tags": [
+          "workflows"
+        ]
+      }
+    },
+    "/workspace/{workspace}/workflows/group-ar/runs/{group_run}": {
+      "get": {
+        "operationId": "workflows_group_ar_runs_get",
+        "parameters": [
+          {
+            "description": "Workspace id",
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Group run id",
+            "in": "path",
+            "name": "group_run",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_GroupArRun"
+                }
+              }
+            },
+            "description": "The run (also while running)"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Malformed optional assistant action headers"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing `integration.view`"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Unknown or foreign run"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Optional assistant action approval unavailable, changed, expired or consumed"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Busy or timed out; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "One group receivables check: each entity's data age and payments that probably belong to another entity's invoice",
+        "tags": [
+          "workflows"
+        ]
+      }
+    },
+    "/workspace/{workspace}/workflows/group-ar/statements/{party}": {
+      "get": {
+        "description": "From the latest finished group receivables run that covers the customer. Ageing buckets 0-30, 31-60, 61-90 and 91+ days past the due date (the invoice date when there is none), summed in SQL per currency; never converted.",
+        "operationId": "workflows_group_ar_statement_get",
+        "parameters": [
+          {
+            "description": "Workspace id",
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Group customer id",
+            "in": "path",
+            "name": "party",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Ageing date `YYYY-MM-DD`; default the run's date, else today.",
+            "in": "query",
+            "name": "as_of",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_GroupArStatement"
+                }
+              }
+            },
+            "description": "The statement; empty with `group_run_id` null before the first finished run"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Malformed optional assistant action headers"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing `integration.view`"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Unknown or foreign party, or not a customer"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Optional assistant action approval unavailable, changed, expired or consumed"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableBody"
+                }
+              }
+            },
+            "description": "Invalid `as_of` date"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Busy or timed out; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "One group customer's statement: open invoices of every entity, aged per currency",
+        "tags": [
+          "workflows"
+        ]
+      }
+    },
     "/workspace/{workspace}/workflows/ic-bills": {
       "get": {
         "description": "One proposal per posted intercompany invoice: the draft bill Sayla would create in the other entity. Credit notes are listed, never mirrored.",
@@ -192517,6 +194853,701 @@
           }
         ],
         "summary": "Ask for approval of a proposal",
+        "tags": [
+          "workflows"
+        ]
+      }
+    },
+    "/workspace/{workspace}/workflows/returns": {
+      "get": {
+        "operationId": "workflows_returns_list",
+        "parameters": [
+          {
+            "description": "Workspace id",
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "One of the proposal statuses.",
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Paginated_ReturnProposal"
+                }
+              }
+            },
+            "description": "One page, newest first, with steps"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Malformed optional assistant action headers"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing `integration.view`"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Unknown workspace, or caller not a member"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Optional assistant action approval unavailable, changed, expired or consumed"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorBody"
+                }
+              }
+            },
+            "description": "Unknown status"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Busy or timed out; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List customer return proposals",
+        "tags": [
+          "workflows"
+        ]
+      },
+      "post": {
+        "description": "Saves a Sayla draft only; nothing is written to an ERP. Sayla reads the posted invoice from the selling entity's ERP and computes, in SQL, each line's credit (returned quantity times the invoiced unit price, rounded to the currency's decimals) and the total. A quantity above what was invoiced and not yet returned is refused. A missing item link, counterparty or usable connection blocks the draft. A draft or blocked return of the same invoice is superseded.",
+        "operationId": "workflows_returns_create",
+        "parameters": [
+          {
+            "description": "Workspace id",
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "1 to 255 visible characters; a retry replays the first answer.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReturnProposalInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_ReturnProposal"
+                }
+              }
+            },
+            "description": "The draft with its two steps"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Malformed optional assistant action headers"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing `integration.approve`"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Unknown or foreign entity"
+          },
+          "408": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Request body arrived too slowly"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Optional assistant action approval unavailable, changed, expired or consumed"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Request body too large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableBody"
+                }
+              }
+            },
+            "description": "Fields (unknown invoice or line, quantity above what is left to return), or `entity_not_active`"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Busy or timed out; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Propose a customer return: return receipt in the stock ERP, credit note in the selling ERP",
+        "tags": [
+          "workflows"
+        ]
+      }
+    },
+    "/workspace/{workspace}/workflows/returns/{proposal}": {
+      "get": {
+        "operationId": "workflows_returns_get",
+        "parameters": [
+          {
+            "description": "Workspace id",
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Proposal id",
+            "in": "path",
+            "name": "proposal",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_ReturnProposal"
+                }
+              }
+            },
+            "description": "The proposal"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Malformed optional assistant action headers"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing `integration.view`"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Unknown or foreign proposal"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Optional assistant action approval unavailable, changed, expired or consumed"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Busy or timed out; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "One customer return: lines, credit total, and each step's gate, execution and document",
+        "tags": [
+          "workflows"
+        ]
+      }
+    },
+    "/workspace/{workspace}/workflows/returns/{proposal}/submit": {
+      "post": {
+        "description": "The body repeats the two entities the caller saw. One approval request covers both writes. After another person approves, the stock ERP gets the return receipt (at most once); the selling ERP gets the credit note (at most once) only after that receipt is read back as received. A failed receipt means no credit note.",
+        "operationId": "workflows_returns_submit",
+        "parameters": [
+          {
+            "description": "Workspace id",
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Proposal id",
+            "in": "path",
+            "name": "proposal",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "1 to 255 visible characters; a retry replays the first answer.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReturnSubmitInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_ReturnProposal"
+                }
+              }
+            },
+            "description": "Waiting for approval"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Malformed optional assistant action headers"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing `integration.approve`"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Unknown or foreign proposal"
+          },
+          "408": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Request body arrived too slowly"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "`proposal_state_changed`: not a draft, or the entities differ"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Request body too large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableBody"
+                }
+              }
+            },
+            "description": "Fields, `gate_not_passed` or `no_eligible_approver`"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Busy or timed out; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Send a customer return for another person's approval",
         "tags": [
           "workflows"
         ]

@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT proposal_id FROM return_proposal_steps WHERE workspace_id = $1 AND execution_id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "proposal_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "return_proposal_steps",
+            "name": "proposal_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "196cdd8e116dbcee33f0e753517ae877ef871485cc1fb9bca7f8bd87fb8dd32e"
+}

@@ -1844,5 +1844,66 @@
   },
   "workflows_ic_orders_scan": {
     "officeOnlyBecause": "Intercompany purchase orders are read on a schedule or from the Office intercompany orders screen; the assistant never starts the scan."
+  },
+  "workflows_group_ar_runs_create": {
+    "ask": {
+      "en": ["did Duka Bora pay the wrong company"],
+      "nl": ["heeft Duka Bora het verkeerde bedrijf betaald"],
+      "sw": ["je Duka Bora alilipa kampuni isiyo sahihi"]
+    }
+  },
+  "workflows_group_ar_runs_get": {
+    "ask": {
+      "en": ["show the group receivables check result"],
+      "nl": ["toon het resultaat van de debiteurencontrole"],
+      "sw": ["onyesha matokeo ya ukaguzi wa madeni"]
+    }
+  },
+  "workflows_group_ar_statement_get": {
+    "ask": {
+      "en": ["what does Duka Bora owe across the group"],
+      "nl": ["wat is het rekeningoverzicht van Duka Bora in de groep"],
+      "sw": ["Duka Bora anadaiwa kiasi gani katika kundi"]
+    }
+  },
+  "workflows_fx_rates_runs_create": {
+    "ask": {
+      "en": ["check our exchange rates across the ERPs for month end"],
+      "nl": ["controleer onze wisselkoersen in alle ERP's voor het maandeinde"],
+      "sw": ["kagua viwango vyetu vya ubadilishaji katika ERP zote mwisho wa mwezi"]
+    }
+  },
+  "workflows_fx_rates_runs_get": {
+    "ask": {
+      "en": ["show the exchange rate check result"],
+      "nl": ["toon het resultaat van de wisselkoerscontrole"],
+      "sw": ["onyesha matokeo ya ukaguzi wa viwango vya ubadilishaji"]
+    }
+  },
+  "workflows_fx_rates_runs_list": {
+    "officeOnlyBecause": "Exchange-rate check history is listed on the Office screen; the assistant starts one check and reads one run at a time."
+  },
+  "group_fx_tolerances_get": {
+    "officeOnlyBecause": "Exchange-rate tolerances are read on the Office exchange rates screen next to the form that edits them."
+  },
+  "group_fx_tolerances_update": {
+    "officeOnlyBecause": "Exchange-rate tolerances are saved on the Office exchange rates screen by a person with integration rights; the assistant never changes a tolerance."
+  },
+  "workflows_returns_create": {
+    "ask": {
+      "en": ["customer returns 10 bags from invoice 1042"],
+      "nl": ["klant retourneert 10 zakken van factuur 1042"],
+      "sw": ["mteja anarudisha mifuko 10 ya ankara 1042"]
+    }
+  },
+  "workflows_returns_submit": {
+    "ask": {
+      "en": ["send the customer return for approval"],
+      "nl": ["stuur de klantretour ter goedkeuring"],
+      "sw": ["tuma marejesho ya mteja kwa idhini"]
+    }
+  },
+  "workflows_returns_list": {
+    "officeOnlyBecause": "Customer return proposals are listed on the Office returns screen; the assistant reads one proposal at a time."
   }
 }

@@ -28837,5 +28837,386 @@
       "target_entity_id",
       "amount"
     ]
+  },
+  "workflows_group_ar_runs_create": {
+    "method": "POST",
+    "path": "/workspace/{workspace}/workflows/group-ar/runs",
+    "disposition": "execute",
+    "reason": "WF-20 group receivables: reads confirmed group customers' open invoices and unapplied payments in every entity (read-only, saves only a Sayla run row) and flags a payment whose unapplied amount equals another entity's open invoice of the same customer, same currency, no conversion; Sayla books no journal; amounts come from the API (computed in SQL), never from the assistant",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": ["integration.view"],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [],
+      "authority": [
+        "apps/api/src/workflows/wf20_group_ar/handlers.rs#create",
+        "apps/api/src/workflows/wf20_group_ar/service.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "workflows_group_ar_runs_get": {
+    "method": "GET",
+    "path": "/workspace/{workspace}/workflows/group-ar/runs/{group_run}",
+    "disposition": "execute",
+    "reason": "WF-20 group receivables answer: each entity's data age and the payments that probably belong to another entity's invoice, with their review case; amounts come from the API (computed in SQL), never from the assistant",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": ["integration.view"],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [],
+      "authority": [
+        "apps/api/src/workflows/wf20_group_ar/handlers.rs#get",
+        "apps/api/src/workflows/wf20_group_ar/service.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "workflows_group_ar_statement_get": {
+    "method": "GET",
+    "path": "/workspace/{workspace}/workflows/group-ar/statements/{party}",
+    "disposition": "execute",
+    "reason": "WF-20 group statement: one group customer's open invoices in every entity, aged 0-30, 31-60, 61-90 and 91+ days per currency, never converted; quantities and amounts come from the API (computed in SQL), never from the assistant",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": ["integration.view"],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [],
+      "authority": [
+        "apps/api/src/workflows/wf20_group_ar/handlers.rs#statement",
+        "apps/api/src/workflows/wf20_group_ar/service.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "workflows_fx_rates_runs_create": {
+    "method": "POST",
+    "path": "/workspace/{workspace}/workflows/fx-rates/runs",
+    "disposition": "execute",
+    "reason": "WF-21 exchange-rate check: reads every entity's exchange rates for one date (read-only, saves only a Sayla run row); compares them per currency pair against the group tolerance and opens a review case per pair beyond it; never picks or writes a rate; quantities and amounts come from the API (computed in SQL), never from the assistant",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": ["integration.view"],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [],
+      "authority": [
+        "apps/api/src/workflows/wf21_fx_rates/handlers.rs#create",
+        "apps/api/src/workflows/wf21_fx_rates/mod.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "workflows_fx_rates_runs_get": {
+    "method": "GET",
+    "path": "/workspace/{workspace}/workflows/fx-rates/runs/{group_run}",
+    "disposition": "execute",
+    "reason": "WF-21 exchange-rate answer: each entity's data age and its rate per currency pair, normalised and compared in SQL, with missing rates listed and review cases for pairs beyond tolerance; quantities and amounts come from the API (computed in SQL), never from the assistant",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": ["integration.view"],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [],
+      "authority": [
+        "apps/api/src/workflows/wf21_fx_rates/handlers.rs#get",
+        "apps/api/src/workflows/wf21_fx_rates/mod.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "workflows_fx_rates_runs_list": {
+    "method": "GET",
+    "path": "/workspace/{workspace}/workflows/fx-rates/runs",
+    "disposition": "internal",
+    "reason": "WF-21 exchange-rate route: native Office use only; not an assistant tool.",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": ["integration.view"],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": ["Internal: Office history panel"],
+      "authority": [
+        "apps/api/src/workflows/wf21_fx_rates/handlers.rs#list",
+        "apps/api/src/workflows/wf21_fx_rates/mod.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "group_fx_tolerances_get": {
+    "method": "GET",
+    "path": "/workspace/{workspace}/group/fx-tolerances",
+    "disposition": "internal",
+    "reason": "Internal: exchange-rate tolerances are read on the Office exchange rates screen next to the form that edits them",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": ["integration.view"],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [
+        "Internal: tolerances are set on the Office exchange rates screen; native Office use only"
+      ],
+      "authority": [
+        "apps/api/src/workflows/wf21_fx_rates/handlers.rs#tolerances",
+        "apps/api/src/workflows/wf21_fx_rates/service.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "group_fx_tolerances_update": {
+    "method": "POST",
+    "path": "/workspace/{workspace}/group/fx-tolerances",
+    "disposition": "internal",
+    "reason": "Internal: exchange-rate tolerances are saved on the Office exchange rates screen; kept in Sayla only, never pushed to an ERP",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": ["integration.manage"],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [
+        "Internal: tolerances are set on the Office exchange rates screen; native Office use only"
+      ],
+      "authority": [
+        "apps/api/src/workflows/wf21_fx_rates/handlers.rs#update_tolerances",
+        "apps/api/src/workflows/wf21_fx_rates/service.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "high",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "workflows_returns_create": {
+    "method": "POST",
+    "path": "/workspace/{workspace}/workflows/returns",
+    "disposition": "execute",
+    "reason": "WF-22 customer return: saves a Sayla draft only (return receipt in the stock ERP, credit note in the selling ERP); nothing is written to an ERP; quantities and amounts come from the API (computed in SQL from the invoice as read), never from the assistant",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": ["integration.approve"],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [],
+      "authority": [
+        "apps/api/src/workflows/wf22_return/handlers.rs#create",
+        "apps/api/src/workflows/wf22_return/service.rs"
+      ]
+    },
+    "effects": ["record"],
+    "risk": "write",
+    "handoff": null,
+    "reconciliation": ["workflows_returns_get"],
+    "retry": {
+      "mode": "idempotency_key"
+    },
+    "confirmationFields": [
+      "invoice_ext_id",
+      "lines"
+    ]
+  },
+  "workflows_returns_list": {
+    "method": "GET",
+    "path": "/workspace/{workspace}/workflows/returns",
+    "disposition": "internal",
+    "reason": "Internal: WF-22 customer return proposal list is read on the Office returns screen; the assistant reads one proposal by id",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": ["integration.view"],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [
+        "Internal: WF-22 customer return list is not an assistant tool; native Office use only"
+      ],
+      "authority": [
+        "apps/api/src/workflows/wf22_return/handlers.rs#list",
+        "apps/api/src/workflows/wf22_return/service.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "workflows_returns_get": {
+    "method": "GET",
+    "path": "/workspace/{workspace}/workflows/returns/{proposal}",
+    "disposition": "execute",
+    "reason": "WF-22 customer return: reads one proposal with its lines, credit total and each step's gate and execution; quantities and amounts come from the API (computed in SQL), never from the assistant; backend rechecks integration.view",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": ["integration.view"],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [],
+      "authority": [
+        "apps/api/src/workflows/wf22_return/handlers.rs#get",
+        "apps/api/src/workflows/wf22_return/service.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "workflows_returns_submit": {
+    "method": "POST",
+    "path": "/workspace/{workspace}/workflows/returns/{proposal}/submit",
+    "disposition": "execute",
+    "reason": "WF-22 customer return: sends the proposal for another person's approval; the ERP writes run only after that approval, each at most once, the credit note only after the return receipt is verified received; quantities and amounts come from the API (computed in SQL), never from the assistant",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": ["integration.approve"],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [],
+      "authority": [
+        "apps/api/src/workflows/wf22_return/handlers.rs#submit",
+        "apps/api/src/workflows/wf22_return/service.rs"
+      ]
+    },
+    "effects": ["record"],
+    "risk": "write",
+    "handoff": null,
+    "reconciliation": ["workflows_returns_get"],
+    "retry": {
+      "mode": "idempotency_key"
+    },
+    "confirmationFields": ["target_entity_ids"]
   }
 }
