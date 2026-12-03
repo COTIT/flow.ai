@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- Down migrations of WF-08 (`20261201230000`), WF-09, WF-11, WF-14 and WF-17 cut only their own OR term out of each shared list instead of restoring the definition kept in the constraint comment (gone once a sibling's down re-created the constraint: "syntax error at end of input"). WF-08's down puts back the Office WF-06 single-system list. Up files unchanged (sqlx checksums only the `.up.sql`). Test `wave2_downs_revert_in_any_order`.
+
+- Wave 2 V2a, WF-10 intercompany in-transit tracker (migration `20261204010000_wf10_in_transit`, contracts §16, `docs/api/in-transit.md`):
+  - `GET/POST /group/in-transit-rules`: one rule per direction (`ref_template`, `erpnext_reference`, `sayla_link`; window default 7 days, D-W07); full replace; 422 unless both entities name each other as counterparties;
+  - `POST/GET /workflows/in-transit/runs` (`entity_id`?, `as_of` cut-off) + job `wf10_run` (daily 05:00 UTC fan-out, `group:<workspace>`): one read run per entity of done shipments to and receipts from its intercompany partners (Odoo pickings and moves, ERPNext delivery notes and purchase receipts, NetSuite SuiteQL with UNVERIFIED columns; Zoho and Office `not_supported`);
+  - `in_transit_lines` in one `INSERT … SELECT`: link by rule, item match by confirmed group item (or same id on one connection), shipped / received / open quantities, days to the cut-off and state (`open`, `partly_received`, `received`, `over_received`, `unlinked`, `ambiguous`) all SQL; one `in_transit_late` / `in_transit_over_received` case per shipment on the receiving entity, resolved when a later full run no longer shows it; no receipt write (D-W06). Tested against doc-copied fakes; gate W2-L4 open.
+  - The down migration cuts only WF-10's own OR terms, so it reverts in any order.
+
 - Wave 2 V2d, WF-17 group credit exposure check (migration `20261204040000_wf17_credit_exposure`, contracts §16, `docs/api/credit-exposure.md`):
   - `GET/POST /group/parties/{party}/credit-limits`: group limit per customer and currency in `group_credit_limits` (`limit_minor`, Sayla only, D-W16); full replace, 422 for a non-customer party;
   - `POST/GET /workflows/credit-exposure/runs` + job `wf17_run` (no concurrency key): one read run per entity of the party's open invoices and open orders (Odoo, ERPNext, NetSuite, Zoho; Office `not_supported`) plus the ERP's own limit for display;

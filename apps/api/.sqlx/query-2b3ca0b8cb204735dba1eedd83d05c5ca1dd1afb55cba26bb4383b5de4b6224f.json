@@ -1,0 +1,32 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT (ea.id IS NOT NULL AND eb.id IS NOT NULL) AS \"known!\",\n                  (ca.id IS NOT NULL AND cb.id IS NOT NULL) AS \"declared!\"\n           FROM unnest($2::uuid[], $3::uuid[]) WITH ORDINALITY AS x(a, b, i)\n           LEFT JOIN group_entities ea ON ea.workspace_id = $1 AND ea.id = x.a\n           LEFT JOIN group_entities eb ON eb.workspace_id = $1 AND eb.id = x.b\n           LEFT JOIN group_entity_counterparties ca ON ca.workspace_id = $1 AND ca.entity_id = x.a\n                AND ca.counterparty_entity_id = x.b\n           LEFT JOIN group_entity_counterparties cb ON cb.workspace_id = $1 AND cb.entity_id = x.b\n                AND cb.counterparty_entity_id = x.a\n           ORDER BY x.i",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "known!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "declared!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "UuidArray",
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "2b3ca0b8cb204735dba1eedd83d05c5ca1dd1afb55cba26bb4383b5de4b6224f"
+}

@@ -1,0 +1,80 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT g.id AS group_run_id, g.status, g.as_of AS \"as_of!\",\n                  (SELECT count(*) FROM in_transit_lines l\n                   JOIN in_transit_rules ru ON ru.workspace_id = l.workspace_id AND ru.id = l.rule_id\n                   WHERE l.workspace_id = g.workspace_id AND l.group_run_id = g.id\n                     AND l.state IN ('open', 'partly_received')\n                     AND l.days_in_transit > ru.window_days) AS \"late!\",\n                  g.created_at, count(*) OVER () AS \"total!\"\n           FROM group_runs g\n           WHERE g.workspace_id = $1 AND g.workflow_key = 'wf10_in_transit'\n           ORDER BY g.created_at DESC, g.id DESC\n           LIMIT $2 OFFSET $3",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "group_run_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "group_runs",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "group_runs",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "as_of!",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "group_runs",
+            "name": "as_of"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "late!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "group_runs",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "total!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      null,
+      false,
+      null
+    ]
+  },
+  "hash": "373a3883fb83bfabd638e29c8377cd492a7f5e45a340b08ed2041dbfdf31854a"
+}

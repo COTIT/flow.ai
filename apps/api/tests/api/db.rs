@@ -94,6 +94,74 @@ async fn migrations_fill_an_empty_database(pool: PgPool) {
     );
 }
 
+/// Every CHECK constraint, as Postgres prints it.
+async fn check_defs(pool: &PgPool) -> Vec<(String, String, String)> {
+    sqlx::query_as(
+        "SELECT conrelid::regclass::text, conname::text, pg_get_constraintdef(oid) FROM pg_constraint
+         WHERE contype = 'c' AND connamespace = 'public'::regnamespace ORDER BY 1, 2",
+    )
+    .fetch_all(pool)
+    .await
+    .unwrap()
+}
+
+/// Wave-2 down migrations (shared lists widened by OR) each cut only their own values, so they
+/// revert in any order the table dependencies allow, leave every list exactly as before wave 2,
+/// and apply again afterwards. Then sqlx's own LIFO undo goes back past WF-08 (lists as before
+/// it) and up again.
+#[sqlx::test(migrations = false)]
+async fn wave2_downs_revert_in_any_order(pool: PgPool) {
+    use sqlx::migrate::Migrate;
+    let migrator = sqlx::migrate!();
+    // The gate and CI pre-migrate template1, so this database may start fully migrated.
+    sqlx::raw_sql(
+        "DROP EXTENSION IF EXISTS pg_trgm CASCADE;
+         DROP SCHEMA IF EXISTS assistant_checkpoint CASCADE;
+         DROP SCHEMA public CASCADE; CREATE SCHEMA public;",
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+    migrator.run_to(20261201220000, &pool).await.unwrap();
+    let before_wf08 = check_defs(&pool).await;
+    migrator.run_to(20261202020000, &pool).await.unwrap();
+    let before_wave2 = check_defs(&pool).await;
+    migrator.run(&pool).await.unwrap();
+
+    // WF-09 owns group runs (dropped last); WF-10 and WF-17 reference WF-11's parties.
+    let (wf09, wf11, wf10, wf12, wf14, wf17) = (
+        20261203010000,
+        20261203020000,
+        20261204010000,
+        20261204020000,
+        20261204030000,
+        20261204040000,
+    );
+    for order in [
+        [wf17, wf14, wf12, wf10, wf11, wf09],
+        [wf14, wf17, wf10, wf12, wf11, wf09],
+        [wf12, wf10, wf17, wf14, wf11, wf09],
+        [wf10, wf12, wf14, wf17, wf11, wf09],
+    ] {
+        let mut conn = pool.acquire().await.unwrap();
+        for version in order {
+            let down = migrator
+                .iter()
+                .find(|m| m.version == version && m.migration_type.is_down_migration())
+                .unwrap();
+            conn.revert("_sqlx_migrations", down)
+                .await
+                .unwrap_or_else(|e| panic!("{order:?} revert {version}: {e}"));
+        }
+        assert_eq!(check_defs(&pool).await, before_wave2, "{order:?}");
+        migrator.run(&pool).await.unwrap();
+    }
+
+    migrator.undo(&pool, 20261201220000).await.unwrap();
+    assert_eq!(check_defs(&pool).await, before_wf08);
+    migrator.run(&pool).await.unwrap();
+}
+
 /// Workspace A's numbering lock is held elsewhere: twelve A creates (more than sqlx's old
 /// default pool of 10) give up with 503 inside the 5s lock timeout, while workspace B's
 /// create goes straight through.

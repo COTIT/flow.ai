@@ -2,15 +2,17 @@
 DROP TABLE group_party_links;
 DROP TABLE group_parties;
 
-CREATE FUNCTION wf11_customer_view_restore(tbl text, con text) RETURNS void LANGUAGE plpgsql AS $$
-DECLARE prev text;
+-- Cuts only our own OR term out of each widened list, whatever siblings OR-ed on before or after
+-- (revert order never matters; the up's constraint comment is gone once a sibling re-creates it).
+CREATE FUNCTION wf11_customer_view_cut(tbl text, con text, term text) RETURNS void LANGUAGE plpgsql AS $$
+DECLARE def text;
 BEGIN
-    SELECT substring(obj_description(c.oid, 'pg_constraint') FROM '^wf11_customer_view prev: (.*)$') INTO STRICT prev
+    SELECT replace(pg_get_constraintdef(c.oid), ' OR (' || term || ')', '') INTO STRICT def
     FROM pg_constraint c WHERE c.conrelid = tbl::regclass AND c.conname = con;
-    EXECUTE format('ALTER TABLE %I DROP CONSTRAINT %I, ADD CONSTRAINT %I %s', tbl, con, con, prev);
+    EXECUTE format('ALTER TABLE %I DROP CONSTRAINT %I, ADD CONSTRAINT %I %s', tbl, con, con, def);
 END
 $$;
-SELECT wf11_customer_view_restore('group_runs', 'group_runs_workflow_key_check');
-SELECT wf11_customer_view_restore('ext_read_runs', 'ext_read_runs_purpose_check');
-SELECT wf11_customer_view_restore('ext_records', 'ext_records_kind_check');
-DROP FUNCTION wf11_customer_view_restore(text, text);
+SELECT wf11_customer_view_cut('group_runs', 'group_runs_workflow_key_check', 'workflow_key = ''wf11_customer_view''::text');
+SELECT wf11_customer_view_cut('ext_read_runs', 'ext_read_runs_purpose_check', 'purpose = ''wf11_customer_view''::text');
+SELECT wf11_customer_view_cut('ext_records', 'ext_records_kind_check', 'kind = ''partner''::text');
+DROP FUNCTION wf11_customer_view_cut(text, text, text);

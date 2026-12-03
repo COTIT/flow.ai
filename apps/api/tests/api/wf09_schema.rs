@@ -142,8 +142,9 @@ async fn wf09_kinds_purpose_and_reasons_accepted(pool: PgPool) {
             "{r}"
         );
     }
+    // A reason no workflow adds stays refused (WF-10 legitimately adds `in_transit_late`).
     assert_eq!(
-        code(case(&pool, &w, None, Some(g), run, "in_transit_late").await),
+        code(case(&pool, &w, None, Some(g), run, "not_a_reason").await),
         CHECK
     );
 }

@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO review_cases (workspace_id, workflow_key, group_run_id, entity_id, subject_ref,\n               reason, read_run_id, evidence)\n           SELECT $1, 'wf10_in_transit', $2, ru.counterparty_entity_id,\n                  'transit:' || ru.entity_id || ':' || h.ext_id, c.reason, sb.read_run_id,\n                  jsonb_build_object('shipment', h.raw->>'name', 'ship_entity_id', ru.entity_id,\n                      'line_ids', jsonb_agg(l.id ORDER BY l.id),\n                      'summary', concat_ws(' · ', ea.legal_name, coalesce(h.raw->>'name', h.ext_id)))\n           FROM in_transit_lines l\n           JOIN in_transit_rules ru ON ru.workspace_id = l.workspace_id AND ru.id = l.rule_id\n           CROSS JOIN LATERAL (\n               SELECT CASE WHEN l.state = 'over_received' THEN 'in_transit_over_received'\n                           WHEN l.state IN ('open', 'partly_received')\n                                AND l.days_in_transit > ru.window_days THEN 'in_transit_late' END AS reason) c\n           JOIN ext_records m ON m.workspace_id = l.workspace_id AND m.id = l.ship_record_id\n           JOIN ext_records h ON h.workspace_id = m.workspace_id AND h.read_run_id = m.read_run_id\n                AND h.kind = 'delivery' AND h.ext_id = m.parent_ext_id\n           JOIN group_run_sources sb ON sb.workspace_id = l.workspace_id AND sb.group_run_id = l.group_run_id\n                AND sb.entity_id = ru.counterparty_entity_id\n           JOIN group_entities ea ON ea.workspace_id = ru.workspace_id AND ea.id = ru.entity_id\n           WHERE l.workspace_id = $1 AND l.group_run_id = $2 AND c.reason IS NOT NULL\n             AND sb.read_run_id IS NOT NULL\n           GROUP BY ru.counterparty_entity_id, ru.entity_id, h.ext_id, h.raw, c.reason, sb.read_run_id,\n                    ea.legal_name\n           ON CONFLICT (workspace_id, workflow_key, subject_ref, reason)\n               WHERE status IN ('open', 'awaiting_correction') DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "58579c06ee4595ac0396f60b190586a1be3288db24e9c6ad43fdc911bfc497ea"
+}

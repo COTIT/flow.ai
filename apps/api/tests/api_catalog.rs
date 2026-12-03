@@ -134,6 +134,10 @@ mod wf08_schema;
 mod wf09_ic_recon;
 #[path = "api/wf09_schema.rs"]
 mod wf09_schema;
+#[path = "api/wf10_in_transit.rs"]
+mod wf10_in_transit;
+#[path = "api/wf10_schema.rs"]
+mod wf10_schema;
 #[path = "api/wf11_customer_view.rs"]
 mod wf11_customer_view;
 #[path = "api/wf11_parties.rs"]

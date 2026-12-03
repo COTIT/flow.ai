@@ -1509,5 +1509,101 @@
         "unknown": "Missing"
       }
     }
+  },
+  "inTransit": {
+    "title": "In transit",
+    "intro": "Stock one group entity shipped to another and the other has not booked in yet. Sayla reads; it never books a receipt in any ERP.",
+    "hint": "Sayla reads each entity's shipments to and receipts from the other group entities, links them by your rule and counts what is still on the way as of the date you choose.",
+    "checkTitle": "Check what is on the way",
+    "entity": "Entity",
+    "allEntities": "All entities",
+    "asOf": "As of",
+    "check": "Check now",
+    "checking": "Starting…",
+    "history": "Recent checks",
+    "resultLabel": "In transit",
+    "resultTitle": "In transit on {date}",
+    "running": "Reading each ERP. This page updates by itself.",
+    "late": "{n} lines are late. Each late shipment has a review case on the receiving entity.",
+    "noWrite": "Book the receipt in the receiving ERP, or ask the shipping entity what happened. Sayla books nothing.",
+    "onTime": "Nothing is past its transit window.",
+    "nothing": "No shipments between these entities in this period.",
+    "unlinkedHint": "{n} lines cannot be linked to a receipt with this rule. Set a reference template so the receipt names the shipment.",
+    "filter": "Show lines",
+    "all": "All · {n}",
+    "lines": "Shipped lines",
+    "route": "{from} → {to} · shipped {date}",
+    "qty": "Shipped {shipped} · received {received} · open {open}",
+    "days": "{n} days in transit",
+    "lateBadge": "Late",
+    "caseOpen": "Review case open",
+    "unmapped": "Not linked to a group item: received quantities cannot be counted.",
+    "unknownEntity": "Unknown entity",
+    "wording": "Checked against the documented ERP APIs.",
+    "empty": {
+      "title": "No check yet",
+      "body": "Save a rule, then check what is on the way between the entities."
+    },
+    "noEntities": {
+      "title": "Add two entities first",
+      "body": "In-transit checks need at least two group entities. Add them in group settings."
+    },
+    "rules": {
+      "title": "Who ships to whom",
+      "intro": "One line per direction. The receiving entity must name the shipment on its receipt; without a shared reference every shipment stays unlinked.",
+      "none": "No rule yet.",
+      "from": "Shipped by",
+      "to": "Received by",
+      "link": "How the receipt names the shipment",
+      "template": "Receipt reference",
+      "window": "Days on the way",
+      "remove": "Remove",
+      "add": "Add a direction",
+      "save": "Save rules",
+      "saving": "Saving…",
+      "saved": "Rules saved.",
+      "invalid": "Check each line: two different entities, 1 to 365 days, and a reference that contains '{shipment}'.",
+      "saylaLink": "Linked by Sayla works only for orders Sayla created. Until then those shipments show as unlinked."
+    },
+    "linkRule": {
+      "ref_template": "Reference contains the shipment number",
+      "erpnext_reference": "ERPNext inter-company reference",
+      "sayla_link": "Linked by Sayla",
+      "unknown": "Other"
+    },
+    "state": {
+      "open": "Not received",
+      "partly_received": "Partly received",
+      "received": "Received",
+      "over_received": "More received than shipped",
+      "unlinked": "Cannot link",
+      "ambiguous": "Several receipts",
+      "unknown": "Other"
+    },
+    "status": {
+      "running": "Reading",
+      "succeeded": "Done",
+      "partial": "Done, some data missing",
+      "failed": "Failed",
+      "unknown": "Unknown"
+    },
+    "age": {
+      "asOf": "data as of {when}",
+      "reading": "reading…",
+      "reason": {
+        "entity_paused": "Entity paused",
+        "connection_inactive": "Connection off",
+        "not_supported": "Not available",
+        "row_ceiling": "Too many lines, first part only",
+        "page_limit": "Read limit reached, first part only",
+        "read_failed": "Could not read",
+        "unknown": "Missing"
+      }
+    },
+    "error": {
+      "notFound": "This was not found.",
+      "forbidden": "You do not have access to this.",
+      "unknown": "Something went wrong. Try again."
+    }
   }
 }
