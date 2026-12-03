@@ -236,6 +236,7 @@ pub(crate) fn private() -> OpenApiRouter<AppState> {
         .merge(crate::workflows::wf15_item_onboard::routes::private())
         .merge(crate::workflows::wf17_credit_exposure::routes::private())
         .merge(crate::workflows::wf18_bank_change::routes::private())
+        .merge(crate::workflows::wf19_access_review::routes::private())
         .merge(crate::modules::matching::routes::private())
         .merge(crate::modules::stock_checks::routes::private())
         .merge(crate::modules::replenishment::routes::private())

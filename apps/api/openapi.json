@@ -1,6 +1,339 @@
 {
   "components": {
     "schemas": {
+      "AccessGrantInput": {
+        "properties": {
+          "entity_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "grant_ext_id": {
+            "maxLength": 100,
+            "type": "string"
+          }
+        },
+        "required": [
+          "entity_id",
+          "grant_ext_id"
+        ],
+        "type": "object"
+      },
+      "AccessGrantRef": {
+        "description": "One ERP group or role of one entity.",
+        "properties": {
+          "entity_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "grant_ext_id": {
+            "description": "Odoo group id, ERPNext role, Zoho role or NetSuite role id.",
+            "example": "12",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entity_id",
+          "grant_ext_id"
+        ],
+        "type": "object"
+      },
+      "AccessReviewGrant": {
+        "description": "One grant behind a conflict line.",
+        "properties": {
+          "entity_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "grant_ext_id": {
+            "description": "The ERP group or role.",
+            "type": "string"
+          },
+          "user_ext_id": {
+            "description": "The user id in that ERP.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entity_id",
+          "grant_ext_id",
+          "user_ext_id"
+        ],
+        "type": "object"
+      },
+      "AccessReviewLine": {
+        "description": "One person holding both rights of a rule.",
+        "properties": {
+          "case_id": {
+            "description": "The review case of this conflict (latest), if one was opened.",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "grants": {
+            "items": {
+              "$ref": "#/components/schemas/AccessReviewGrant"
+            },
+            "type": "array"
+          },
+          "person_label": {
+            "type": "string"
+          },
+          "person_party_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "rule_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "rule_label": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "person_party_id",
+          "person_label",
+          "rule_id",
+          "rule_label",
+          "grants",
+          "case_id"
+        ],
+        "type": "object"
+      },
+      "AccessReviewRun": {
+        "description": "One access review (WF-19); shown while running too.",
+        "properties": {
+          "group_run_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "lines": {
+            "description": "Up to 500 conflicts of confirmed persons.",
+            "items": {
+              "$ref": "#/components/schemas/AccessReviewLine"
+            },
+            "type": "array"
+          },
+          "ns_roles_label": {
+            "description": "`documented contract only` when a NetSuite entity is in the group: its roles read is not\nproven on a live account yet (W2-L12).",
+            "example": "documented contract only",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sources": {
+            "description": "Each entity's data age and why it is missing, if it is.",
+            "items": {
+              "$ref": "#/components/schemas/GroupRunSource"
+            },
+            "type": "array"
+          },
+          "status": {
+            "description": "`running`, `succeeded`, `partial` or `failed`.",
+            "type": "string"
+          },
+          "suggested_links": {
+            "description": "Person links suggested (same e-mail domain and name) and waiting for a person.",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "group_run_id",
+          "status",
+          "sources",
+          "ns_roles_label",
+          "suggested_links",
+          "lines"
+        ],
+        "type": "object"
+      },
+      "AccessReviewRunCreated": {
+        "description": "The access review run answering this request.",
+        "properties": {
+          "group_run_id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "group_run_id"
+        ],
+        "type": "object"
+      },
+      "AccessReviewRunRequest": {
+        "description": "POST run body: empty (every entity of the workspace is read).",
+        "type": "object"
+      },
+      "AccessReviewRunSummary": {
+        "properties": {
+          "conflicts": {
+            "description": "Conflicts found.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "group_run_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "group_run_id",
+          "status",
+          "conflicts",
+          "created_at"
+        ],
+        "type": "object"
+      },
+      "AccessRight": {
+        "description": "A business right the group names, and the ERP groups that give it.",
+        "properties": {
+          "grants": {
+            "items": {
+              "$ref": "#/components/schemas/AccessGrantRef"
+            },
+            "type": "array"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "label": {
+            "example": "Creates vendors",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "grants"
+        ],
+        "type": "object"
+      },
+      "AccessRightInput": {
+        "properties": {
+          "grants": {
+            "items": {
+              "$ref": "#/components/schemas/AccessGrantInput"
+            },
+            "type": "array"
+          },
+          "label": {
+            "description": "Unique in the group, case ignored; a kept label keeps its id.",
+            "maxLength": 200,
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "grants"
+        ],
+        "type": "object"
+      },
+      "AccessRights": {
+        "description": "The group's rights and conflict rules.",
+        "properties": {
+          "rights": {
+            "items": {
+              "$ref": "#/components/schemas/AccessRight"
+            },
+            "type": "array"
+          },
+          "rules": {
+            "items": {
+              "$ref": "#/components/schemas/AccessRule"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "rights",
+          "rules"
+        ],
+        "type": "object"
+      },
+      "AccessRightsInput": {
+        "description": "Full replace of the group's rights and conflict rules; anything left out is removed (open\ncases of a removed rule are superseded).",
+        "properties": {
+          "rights": {
+            "items": {
+              "$ref": "#/components/schemas/AccessRightInput"
+            },
+            "type": "array"
+          },
+          "rules": {
+            "items": {
+              "$ref": "#/components/schemas/AccessRuleInput"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "rights",
+          "rules"
+        ],
+        "type": "object"
+      },
+      "AccessRule": {
+        "description": "Two rights one person must not hold together.",
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "label": {
+            "example": "Creates vendors and approves payments",
+            "type": "string"
+          },
+          "right_a_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "right_b_id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "right_a_id",
+          "right_b_id",
+          "label"
+        ],
+        "type": "object"
+      },
+      "AccessRuleInput": {
+        "properties": {
+          "label": {
+            "maxLength": 200,
+            "type": "string"
+          },
+          "right_a": {
+            "description": "Label of a right in the same body.",
+            "type": "string"
+          },
+          "right_b": {
+            "description": "Label of another right in the same body.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "right_a",
+          "right_b",
+          "label"
+        ],
+        "type": "object"
+      },
       "AccountMap": {
         "description": "One entity account mapped to a group account.",
         "properties": {
@@ -12544,6 +12877,42 @@
           "correction_id",
           "reason",
           "created_at"
+        ],
+        "type": "object"
+      },
+      "Envelope_AccessReviewRun": {
+        "description": "Success body: the result under `data`.",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/AccessReviewRun"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "Envelope_AccessReviewRunCreated": {
+        "description": "Success body: the result under `data`.",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/AccessReviewRunCreated"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "Envelope_AccessRights": {
+        "description": "Success body: the result under `data`.",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/AccessRights"
+          }
+        },
+        "required": [
+          "data"
         ],
         "type": "object"
       },
@@ -27024,6 +27393,25 @@
           "units",
           "raw_kg",
           "warehouse_id"
+        ],
+        "type": "object"
+      },
+      "Paginated_AccessReviewRunSummary": {
+        "description": "One page of results plus paging details.",
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/AccessReviewRunSummary"
+            },
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
         ],
         "type": "object"
       },
@@ -110162,6 +110550,313 @@
         ]
       }
     },
+    "/workspace/{workspace}/group/access-rights": {
+      "get": {
+        "operationId": "group_access_rights_get",
+        "parameters": [
+          {
+            "description": "Workspace id",
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_AccessRights"
+                }
+              }
+            },
+            "description": "Rights and conflict rules"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Malformed optional assistant action headers"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing `integration.manage`"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Unknown workspace"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Optional assistant action approval unavailable, changed, expired or consumed"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Busy or timed out; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Which ERP groups give which right, and which rights one person must not hold together",
+        "tags": [
+          "group"
+        ]
+      },
+      "post": {
+        "description": "Full replace. Rights are kept by label (a kept label keeps its id); rules name two rights of the same body by label. Rights and rules left out are removed, and open cases of a removed rule are closed as superseded. Kept in Sayla only; nothing is written to an ERP.",
+        "operationId": "group_access_rights_update",
+        "parameters": [
+          {
+            "description": "Workspace id",
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccessRightsInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Saved"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Malformed optional assistant action headers"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing `integration.manage`"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Unknown workspace"
+          },
+          "408": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Request body arrived too slowly"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Optional assistant action approval unavailable, changed, expired or consumed"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Request body too large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableBody"
+                }
+              }
+            },
+            "description": "Invalid rights or rules, or an entity of another group"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Busy or timed out; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Replace the rights and conflict rules",
+        "tags": [
+          "group"
+        ]
+      }
+    },
     "/workspace/{workspace}/group/accounts": {
       "get": {
         "operationId": "group_accounts_get",
@@ -150556,6 +151251,7 @@
     },
     "/workspace/{workspace}/review-cases": {
       "get": {
+        "description": "Access review cases (`wf19_access_review`) show only to callers with `integration.manage`.",
         "operationId": "review_cases_list",
         "parameters": [
           {
@@ -150569,7 +151265,7 @@
             }
           },
           {
-            "description": "`wf02_match` or `wf04_stock`.",
+            "description": "One of the review case workflow keys (`wf02_match`, `wf04_stock`, … `wf19_access_review`).",
             "in": "query",
             "name": "workflow_key",
             "required": false,
@@ -150641,7 +151337,7 @@
                 }
               }
             },
-            "description": "Missing `integration.view`, or `integration.reconcile` for a `wf18_bank_change` filter"
+            "description": "Missing `integration.view`, or a `workflow_key` filter the caller may not see (`wf18_bank_change` needs `integration.reconcile`, `wf19_access_review` needs `integration.manage`)"
           },
           "404": {
             "content": {
@@ -182540,6 +183236,487 @@
         "summary": "List a webhook endpoint's deliveries: why a webhook failed (status, attempts, last error)",
         "tags": [
           "webhooks"
+        ]
+      }
+    },
+    "/workspace/{workspace}/workflows/access-review/runs": {
+      "get": {
+        "operationId": "workflows_access_review_runs_list",
+        "parameters": [
+          {
+            "description": "Workspace id",
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Paginated_AccessReviewRunSummary"
+                }
+              }
+            },
+            "description": "One page of runs"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Malformed optional assistant action headers"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing `integration.manage`"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Unknown workspace"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Optional assistant action approval unavailable, changed, expired or consumed"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Busy or timed out; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Access reviews, newest first",
+        "tags": [
+          "workflows"
+        ]
+      },
+      "post": {
+        "description": "Reads every entity's users and their groups or roles (reads only, one read per entity). Suggests person links by equal e-mail domain and name for a person to confirm, and opens a review case for each confirmed person who holds both rights of a conflict rule through active users, in one ERP or several. Nothing is changed in any ERP. A second request while one runs answers with that run.",
+        "operationId": "workflows_access_review_runs_create",
+        "parameters": [
+          {
+            "description": "Workspace id",
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "1 to 255 visible characters; a retry replays the first answer.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccessReviewRunRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_AccessReviewRunCreated"
+                }
+              }
+            },
+            "description": "The run started (or the one already running)"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Malformed optional assistant action headers"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing `integration.manage`"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Unknown workspace"
+          },
+          "408": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Request body arrived too slowly"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Optional assistant action approval unavailable, changed, expired or consumed"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Request body too large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableBody"
+                }
+              }
+            },
+            "description": "Body is not an object"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Busy or timed out; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Who holds rights that must not go together? Start an access review",
+        "tags": [
+          "workflows"
+        ]
+      }
+    },
+    "/workspace/{workspace}/workflows/access-review/runs/{group_run}": {
+      "get": {
+        "operationId": "workflows_access_review_runs_get",
+        "parameters": [
+          {
+            "description": "Workspace id",
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Group run id",
+            "in": "path",
+            "name": "group_run",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_AccessReviewRun"
+                }
+              }
+            },
+            "description": "The run (also while running)"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Malformed optional assistant action headers"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing `integration.manage`"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Unknown or foreign run"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Optional assistant action approval unavailable, changed, expired or consumed"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Busy or timed out; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "One access review: each entity's data age, people to link, conflicting rights",
+        "tags": [
+          "workflows"
         ]
       }
     },
