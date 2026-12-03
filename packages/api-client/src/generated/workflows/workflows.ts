@@ -64,6 +64,8 @@ import type {
   EnvelopeWorkflowTestRun,
   IcBillScanRequest,
   IcBillSubmitRequest,
+  IcOrderScanRequest,
+  IcOrderSubmitRequest,
   IcReconRunRequest,
   InTransitRunRequest,
   IncidentResolveRequest,
@@ -101,6 +103,7 @@ import type {
   WorkflowsDispatchListParams,
   WorkflowsExecutionsListParams,
   WorkflowsIcBillsListParams,
+  WorkflowsIcOrdersListParams,
   WorkflowsIcReconRunsGetParams,
   WorkflowsIcReconRunsListParams,
   WorkflowsInTransitRunsGetParams,
@@ -2666,6 +2669,345 @@ export const useWorkflowsIcBillsSubmit = <TError = ErrorType<MessageBody | Unpro
         TContext
       > => {
       return useMutation(getWorkflowsIcBillsSubmitMutationOptions(options), queryClient);
+    }
+    /**
+ * One proposal per confirmed purchase order to an intercompany vendor: the draft sales order Sayla would create in the seller entity at the purchase order's price.
+ * @summary List intercompany order proposals
+ */
+export const workflowsIcOrdersList = (
+    workspace: string,
+    params?: WorkflowsIcOrdersListParams,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<PaginatedIcProposal>(
+      {url: `/workspace/${workspace}/workflows/ic-orders`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+
+
+
+
+export const getWorkflowsIcOrdersListQueryKey = (workspace: string,
+    params?: WorkflowsIcOrdersListParams,) => {
+    return [
+    `/workspace/${workspace}/workflows/ic-orders`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getWorkflowsIcOrdersListQueryOptions = <TData = Awaited<ReturnType<typeof workflowsIcOrdersList>>, TError = ErrorType<MessageBody | ValidationErrorBody>>(workspace: string,
+    params?: WorkflowsIcOrdersListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsIcOrdersList>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getWorkflowsIcOrdersListQueryKey(workspace,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof workflowsIcOrdersList>>> = ({ signal }) => workflowsIcOrdersList(workspace,params, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspace !== null && workspace !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof workflowsIcOrdersList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type WorkflowsIcOrdersListQueryResult = NonNullable<Awaited<ReturnType<typeof workflowsIcOrdersList>>>
+export type WorkflowsIcOrdersListQueryError = ErrorType<MessageBody | ValidationErrorBody>
+
+
+export function useWorkflowsIcOrdersList<TData = Awaited<ReturnType<typeof workflowsIcOrdersList>>, TError = ErrorType<MessageBody | ValidationErrorBody>>(
+ workspace: string,
+    params: undefined |  WorkflowsIcOrdersListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsIcOrdersList>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof workflowsIcOrdersList>>,
+          TError,
+          Awaited<ReturnType<typeof workflowsIcOrdersList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWorkflowsIcOrdersList<TData = Awaited<ReturnType<typeof workflowsIcOrdersList>>, TError = ErrorType<MessageBody | ValidationErrorBody>>(
+ workspace: string,
+    params?: WorkflowsIcOrdersListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsIcOrdersList>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof workflowsIcOrdersList>>,
+          TError,
+          Awaited<ReturnType<typeof workflowsIcOrdersList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWorkflowsIcOrdersList<TData = Awaited<ReturnType<typeof workflowsIcOrdersList>>, TError = ErrorType<MessageBody | ValidationErrorBody>>(
+ workspace: string,
+    params?: WorkflowsIcOrdersListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsIcOrdersList>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary List intercompany order proposals
+ */
+
+export function useWorkflowsIcOrdersList<TData = Awaited<ReturnType<typeof workflowsIcOrdersList>>, TError = ErrorType<MessageBody | ValidationErrorBody>>(
+ workspace: string,
+    params?: WorkflowsIcOrdersListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsIcOrdersList>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getWorkflowsIcOrdersListQueryOptions(workspace,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * @summary Read intercompany purchase orders now
+ */
+export const workflowsIcOrdersScan = (
+    workspace: string,
+    icOrderScanRequest: BodyType<IcOrderScanRequest>,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<MessageBody>(
+      {url: `/workspace/${workspace}/workflows/ic-orders/scan`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: icOrderScanRequest, signal
+    },
+      options);
+    }
+
+
+
+
+export const getWorkflowsIcOrdersScanMutationKey = () => ['workflowsIcOrdersScan'] as const;
+
+export const getWorkflowsIcOrdersScanMutationOptions = <TError = ErrorType<MessageBody | UnprocessableBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof workflowsIcOrdersScan>>, TError,WorkflowsIcOrdersScanMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof workflowsIcOrdersScan>>, TError,WorkflowsIcOrdersScanMutationVariables, TContext> => {
+
+const mutationKey = getWorkflowsIcOrdersScanMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof workflowsIcOrdersScan>>, WorkflowsIcOrdersScanMutationVariables> = (props) => {
+          const {workspace,data} = props ?? {};
+
+          return  workflowsIcOrdersScan(workspace,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type WorkflowsIcOrdersScanMutationResult = NonNullable<Awaited<ReturnType<typeof workflowsIcOrdersScan>>>
+    export type WorkflowsIcOrdersScanMutationBody = BodyType<IcOrderScanRequest>
+    export type WorkflowsIcOrdersScanMutationError = ErrorType<MessageBody | UnprocessableBody>
+    export type WorkflowsIcOrdersScanMutationVariables = {workspace: string;data: BodyType<IcOrderScanRequest>}
+
+    /**
+ * @summary Read intercompany purchase orders now
+ */
+export const useWorkflowsIcOrdersScan = <TError = ErrorType<MessageBody | UnprocessableBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof workflowsIcOrdersScan>>, TError,WorkflowsIcOrdersScanMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof workflowsIcOrdersScan>>,
+        TError,
+        WorkflowsIcOrdersScanMutationVariables,
+        TContext
+      > => {
+      return useMutation(getWorkflowsIcOrdersScanMutationOptions(options), queryClient);
+    }
+    /**
+ * Lines, mapped ids, the untaxed amount copied exactly from the purchase order, the live gate of the seller's ERP, and the execution once approved.
+ * @summary One intercompany purchase order and the draft sales order Sayla proposes for it
+ */
+export const workflowsIcOrdersGet = (
+    workspace: string,
+    proposal: string,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeIcProposal>(
+      {url: `/workspace/${workspace}/workflows/ic-orders/${proposal}`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getWorkflowsIcOrdersGetQueryKey = (workspace: string,
+    proposal: string,) => {
+    return [
+    `/workspace/${workspace}/workflows/ic-orders/${proposal}`
+    ] as const;
+    }
+
+
+export const getWorkflowsIcOrdersGetQueryOptions = <TData = Awaited<ReturnType<typeof workflowsIcOrdersGet>>, TError = ErrorType<MessageBody>>(workspace: string,
+    proposal: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsIcOrdersGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getWorkflowsIcOrdersGetQueryKey(workspace,proposal);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof workflowsIcOrdersGet>>> = ({ signal }) => workflowsIcOrdersGet(workspace,proposal, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspace !== null && workspace !== undefined && proposal !== null && proposal !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof workflowsIcOrdersGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type WorkflowsIcOrdersGetQueryResult = NonNullable<Awaited<ReturnType<typeof workflowsIcOrdersGet>>>
+export type WorkflowsIcOrdersGetQueryError = ErrorType<MessageBody>
+
+
+export function useWorkflowsIcOrdersGet<TData = Awaited<ReturnType<typeof workflowsIcOrdersGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    proposal: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsIcOrdersGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof workflowsIcOrdersGet>>,
+          TError,
+          Awaited<ReturnType<typeof workflowsIcOrdersGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWorkflowsIcOrdersGet<TData = Awaited<ReturnType<typeof workflowsIcOrdersGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    proposal: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsIcOrdersGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof workflowsIcOrdersGet>>,
+          TError,
+          Awaited<ReturnType<typeof workflowsIcOrdersGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWorkflowsIcOrdersGet<TData = Awaited<ReturnType<typeof workflowsIcOrdersGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    proposal: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsIcOrdersGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary One intercompany purchase order and the draft sales order Sayla proposes for it
+ */
+
+export function useWorkflowsIcOrdersGet<TData = Awaited<ReturnType<typeof workflowsIcOrdersGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    proposal: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsIcOrdersGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getWorkflowsIcOrdersGetQueryOptions(workspace,proposal,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Repeat the target entity and amount shown. The ERP is untouched until another person approves; then Sayla creates one draft sales order (never confirmed).
+ * @summary Ask another person to approve a draft sales order in the seller entity
+ */
+export const workflowsIcOrdersSubmit = (
+    workspace: string,
+    proposal: string,
+    icOrderSubmitRequest: BodyType<IcOrderSubmitRequest>,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeIcProposal>(
+      {url: `/workspace/${workspace}/workflows/ic-orders/${proposal}/submit`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: icOrderSubmitRequest, signal
+    },
+      options);
+    }
+
+
+
+
+export const getWorkflowsIcOrdersSubmitMutationKey = () => ['workflowsIcOrdersSubmit'] as const;
+
+export const getWorkflowsIcOrdersSubmitMutationOptions = <TError = ErrorType<MessageBody | UnprocessableBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof workflowsIcOrdersSubmit>>, TError,WorkflowsIcOrdersSubmitMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof workflowsIcOrdersSubmit>>, TError,WorkflowsIcOrdersSubmitMutationVariables, TContext> => {
+
+const mutationKey = getWorkflowsIcOrdersSubmitMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof workflowsIcOrdersSubmit>>, WorkflowsIcOrdersSubmitMutationVariables> = (props) => {
+          const {workspace,proposal,data} = props ?? {};
+
+          return  workflowsIcOrdersSubmit(workspace,proposal,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type WorkflowsIcOrdersSubmitMutationResult = NonNullable<Awaited<ReturnType<typeof workflowsIcOrdersSubmit>>>
+    export type WorkflowsIcOrdersSubmitMutationBody = BodyType<IcOrderSubmitRequest>
+    export type WorkflowsIcOrdersSubmitMutationError = ErrorType<MessageBody | UnprocessableBody>
+    export type WorkflowsIcOrdersSubmitMutationVariables = {workspace: string;proposal: string;data: BodyType<IcOrderSubmitRequest>}
+
+    /**
+ * @summary Ask another person to approve a draft sales order in the seller entity
+ */
+export const useWorkflowsIcOrdersSubmit = <TError = ErrorType<MessageBody | UnprocessableBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof workflowsIcOrdersSubmit>>, TError,WorkflowsIcOrdersSubmitMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof workflowsIcOrdersSubmit>>,
+        TError,
+        WorkflowsIcOrdersSubmitMutationVariables,
+        TContext
+      > => {
+      return useMutation(getWorkflowsIcOrdersSubmitMutationOptions(options), queryClient);
     }
     /**
  * @summary Intercompany checks, newest first

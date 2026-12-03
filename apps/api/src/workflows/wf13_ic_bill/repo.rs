@@ -9,7 +9,7 @@ use uuid::Uuid;
 
 use crate::error::AppError;
 
-/// A `wf13_ic_bill` pair.
+/// A `wf13_ic_bill` or `wf16_ic_order` pair.
 pub struct Pair {
     pub id: Uuid,
     pub workspace_id: Uuid,
@@ -17,24 +17,34 @@ pub struct Pair {
     pub active: bool,
 }
 
-/// Pair `id` of `ws`.
-pub async fn pair(db: impl PgExecutor<'_>, ws: Uuid, id: Uuid) -> Result<Option<Pair>, AppError> {
+/// Pair `id` of `ws` with workflow `key` (WF-13, WF-16).
+pub async fn pair(
+    db: impl PgExecutor<'_>,
+    ws: Uuid,
+    id: Uuid,
+    key: &str,
+) -> Result<Option<Pair>, AppError> {
     Ok(sqlx::query_as!(
         Pair,
         r#"SELECT id, workspace_id, source_connection_id, status = 'active' AS "active!"
-           FROM integration_pairs WHERE workspace_id = $1 AND id = $2 AND workflow_key = 'wf13_ic_bill'"#,
+           FROM integration_pairs WHERE workspace_id = $1 AND id = $2 AND workflow_key = $3"#,
         ws,
         id,
+        key,
     )
     .fetch_optional(db)
     .await?)
 }
 
-/// `(workspace, pair)` of every active WF-13 pair (system fan-out).
-pub async fn active_pairs(db: impl PgExecutor<'_>) -> Result<Vec<(Uuid, Uuid)>, AppError> {
+/// `(workspace, pair)` of every active pair with workflow `key` (system fan-out).
+pub async fn active_pairs(
+    db: impl PgExecutor<'_>,
+    key: &str,
+) -> Result<Vec<(Uuid, Uuid)>, AppError> {
     Ok(sqlx::query!(
         "SELECT workspace_id, id FROM integration_pairs
-         WHERE workflow_key = 'wf13_ic_bill' AND status = 'active' ORDER BY id"
+         WHERE workflow_key = $1 AND status = 'active' ORDER BY id",
+        key
     )
     .fetch_all(db)
     .await?
@@ -43,7 +53,7 @@ pub async fn active_pairs(db: impl PgExecutor<'_>) -> Result<Vec<(Uuid, Uuid)>, 
     .collect())
 }
 
-/// Invoice side entity → bill side entity, both active, declared both ways (Y1).
+/// Source side entity → target side entity, both active, declared both ways (Y1).
 pub struct Route {
     pub source_entity_id: Uuid,
     pub source_scope: String,
@@ -306,11 +316,12 @@ pub async fn submit(
     .await?)
 }
 
-/// True when `pair` is a WF-13 pair of `ws` with at least one route.
+/// True when `pair` is a pair of `ws` with workflow `key` and at least one route.
 pub async fn pair_routed(
     db: impl PgExecutor<'_>,
     ws: Uuid,
     pair: Uuid,
+    key: &str,
 ) -> Result<Option<bool>, AppError> {
     Ok(sqlx::query_scalar!(
         r#"SELECT EXISTS (
@@ -324,9 +335,10 @@ pub async fn pair_routed(
              WHERE s.workspace_id = p.workspace_id AND s.connection_id = p.source_connection_id)
            AS "routed!"
            FROM integration_pairs p
-           WHERE p.workspace_id = $1 AND p.id = $2 AND p.workflow_key = 'wf13_ic_bill'"#,
+           WHERE p.workspace_id = $1 AND p.id = $2 AND p.workflow_key = $3"#,
         ws,
         pair,
+        key,
     )
     .fetch_optional(db)
     .await?)

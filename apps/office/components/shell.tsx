@@ -237,6 +237,12 @@ const items: Item[] = [
     icon: Receipt,
   },
   {
+    href: "/integrations/ic-orders",
+    match: "/integrations/ic-orders",
+    label: "nav.icOrders",
+    icon: ArrowLeftRight,
+  },
+  {
     href: "/integrations/in-transit",
     match: "/integrations/in-transit",
     label: "nav.groupInTransit",

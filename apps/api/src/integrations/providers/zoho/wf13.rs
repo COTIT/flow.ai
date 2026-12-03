@@ -48,19 +48,12 @@ pub fn bill(v: &Value) -> Option<Bill> {
 impl Client {
     /// The bill with `reference_number = eid` (UNVERIFIED filter; a miss is no proof).
     pub async fn wf13_find(&self, eid: &str) -> Result<Option<Bill>, ProviderError> {
-        let v = self.get_json("bills", &[("reference_number", eid)]).await?;
-        let hits: Vec<&Value> = v["bills"]
-            .as_array()
-            .into_iter()
-            .flatten()
-            .filter(|b| b["reference_number"].as_str() == Some(eid))
-            .collect();
+        let hits = self
+            .ids_where("bills", "reference_number", eid, "bill_id")
+            .await?;
         match hits.as_slice() {
             [] => Ok(None),
-            [one] => match num::id(&one["bill_id"]) {
-                Some(id) => self.wf13_read(&id).await.map(Some),
-                None => Err(errors::unreadable("bill id")),
-            },
+            [one] => self.wf13_read(one).await.map(Some),
             many => Err(errors::err(
                 ErrorClass::Conflict,
                 format!("{} bills share reference {eid}.", many.len()),
@@ -70,10 +63,43 @@ impl Client {
         }
     }
 
-    /// One POST, never retried here (a 401 before Zoho handled it is resent once).
+    /// Ids (`id_field`) of `module` rows whose `field` equals `eid`, filtered by Zoho and checked
+    /// again here (WF-13, WF-16).
+    pub(crate) async fn ids_where(
+        &self,
+        module: &str,
+        field: &str,
+        eid: &str,
+        id_field: &str,
+    ) -> Result<Vec<String>, ProviderError> {
+        let v = self.get_json(module, &[(field, eid)]).await?;
+        v[module]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter(|b| b[field].as_str() == Some(eid))
+            .map(|b| num::id(&b[id_field]).ok_or_else(|| errors::unreadable(id_field)))
+            .collect()
+    }
+
+    /// One POST, never retried here.
     pub async fn wf13_create(&self, b: &NewBill) -> CreateOutcome {
-        let url = self.url("bills", &[]);
-        let body = payload(b).to_string();
+        self.post_once("bills", &[], &payload(b), "bill", "bill_id")
+            .await
+    }
+
+    /// One POST of `body` to `module` (WF-13, WF-16), never retried here (a 401 before Zoho
+    /// handled it is resent once). The new id is `reply[node][id_field]`.
+    pub(crate) async fn post_once(
+        &self,
+        module: &str,
+        query: &[(&str, &str)],
+        body: &Value,
+        node: &str,
+        id_field: &str,
+    ) -> CreateOutcome {
+        let url = self.url(module, query);
+        let body = body.to_string();
         let mut retried = false;
         loop {
             let token = match self.token().await {
@@ -116,11 +142,11 @@ impl Client {
             }
             return match status {
                 200 | 201 if reply["code"].as_i64() == Some(0) => {
-                    match num::id(&reply["bill"]["bill_id"]) {
+                    match num::id(&reply[node][id_field]) {
                         Some(id) => CreateOutcome::Created { id, location: None },
                         None => CreateOutcome::Ambiguous(errors::err(
                             ErrorClass::Ambiguous,
-                            "Zoho answered without a readable bill id.",
+                            format!("Zoho answered without a readable {node} id."),
                             None,
                             Some(status),
                         )),

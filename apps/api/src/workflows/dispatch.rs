@@ -75,6 +75,15 @@ pub async fn enqueue_execution(
             Ok(())
         }
         // Y6: approve fans out one execution per target; a retry re-opens its own target.
+        "wf16_ic_order" => {
+            crate::workflows::wf16_ic_order::approved(tx, ws, execution_id).await?;
+            jobs::enqueue(
+                tx,
+                &crate::workflows::wf16_ic_order::execute::job(ws, execution_id),
+            )
+            .await?;
+            Ok(())
+        }
         "wf15_item_onboard" => {
             crate::workflows::wf15_item_onboard::enqueue(tx, ws, execution_id).await
         }

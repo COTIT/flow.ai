@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id, workspace_id, source_connection_id, status = 'active' AS \"active!\"\n           FROM integration_pairs WHERE workspace_id = $1 AND id = $2 AND workflow_key = 'wf13_ic_bill'",
+  "query": "SELECT id, workspace_id, source_connection_id, status = 'active' AS \"active!\"\n           FROM integration_pairs WHERE workspace_id = $1 AND id = $2 AND workflow_key = $3",
   "describe": {
     "columns": [
       {
@@ -46,7 +46,8 @@
     "parameters": {
       "Left": [
         "Uuid",
-        "Uuid"
+        "Uuid",
+        "Text"
       ]
     },
     "nullable": [
@@ -56,5 +57,5 @@
       null
     ]
   },
-  "hash": "f0ea02b7770c26624c5893788120798dd0a37ceb3a1eb018759a5a62233b8c93"
+  "hash": "f89ee91f9886af612bc7a47dcceb0ac3fef156daf27ede7e59b6f3ff2691cd43"
 }

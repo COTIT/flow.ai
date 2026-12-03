@@ -1748,6 +1748,77 @@
       "unknown": "Something went wrong. Try again."
     }
   },
+  "icOrders": {
+    "title": "Intercompany orders",
+    "intro": "A confirmed purchase order from one of your entities to another becomes one draft sales order in the selling entity, at the purchase order's price, after another person approves. The order stays a draft; the seller confirms it.",
+    "invoice": "Purchase order {label}",
+    "route": "From {from} to {to} ({erp})",
+    "amount": "{amount} {currency} before tax",
+    "linesLabel": "Purchase order lines",
+    "mappedTo": "becomes {id}",
+    "notMapped": "not mapped yet",
+    "line": "{qty} × {price} = {subtotal}",
+    "asOf": "Purchase order read {when}",
+    "blockedTitle": "This order can't be sent yet",
+    "reason": {
+      "unmapped": "Map the {entity} {id} to the other entity first.",
+      "amount_not_exact": "The amount has more decimals than the currency allows.",
+      "counterparty_not_set": "Set up how these two entities appear in each other's books first.",
+      "currency_not_allowed": "The other entity does not take this currency.",
+      "unknown": "Something on this purchase order needs a look."
+    },
+    "entity": {
+      "item": "item",
+      "uom": "unit",
+      "currency": "currency",
+      "unknown": "value"
+    },
+    "handOffTitle": "Key this order by hand in {erp}",
+    "handOff": "Sayla does not write sales orders to {erp} yet. Use the lines above to key the draft sales order.",
+    "gateTitle": "Writing to {erp} is not verified yet",
+    "gate": "Sayla checked this against the documented {erp} API only. Until a live test passes, key the draft sales order by hand.",
+    "submit": "Send for approval",
+    "confirmTitle": "Send this order for approval?",
+    "confirmText": "Another person approves first. Then Sayla creates one draft sales order of {amount} {currency} for {to} in {erp}.",
+    "cancel": "Cancel",
+    "waiting": "Waiting for another person to approve",
+    "billCreated": "Draft sales order {id} created in {erp}",
+    "status": {
+      "draft": "Ready to send",
+      "blocked": "Needs attention",
+      "pending_approval": "Waiting for approval",
+      "approved": "Approved",
+      "executing": "Creating the draft sales order",
+      "done": "Draft sales order created",
+      "failed": "Failed",
+      "rejected": "Rejected",
+      "superseded": "Replaced",
+      "unknown": "Other"
+    },
+    "filter": "Show",
+    "all": "All",
+    "scan": "Read purchase orders now",
+    "scanPair": "Read purchase orders now (link {n})",
+    "done": {
+      "submitted": "Sent for approval.",
+      "scanQueued": "Sayla is reading the purchase orders. This page updates when you reload."
+    },
+    "noPair": "No intercompany order link is active. Set one up in integration settings.",
+    "retry": "Try again",
+    "listLabel": "Intercompany purchase orders",
+    "empty": "No intercompany purchase orders yet",
+    "emptyHint": "Confirmed purchase orders between your entities show up here after the next read.",
+    "page": "Page {page} of {last}",
+    "previous": "Previous",
+    "next": "Next",
+    "unknownEntity": "Unknown entity",
+    "error": {
+      "changed": "This proposal changed. Reload and check it again.",
+      "notFound": "This proposal no longer exists.",
+      "forbidden": "You don't have rights to do this.",
+      "unknown": "Something went wrong. Try again."
+    }
+  },
   "itemOnboarding": {
     "title": "New items",
     "intro": "Create one new item in every ERP of the group with one approval. Each ERP gets its own code from its template; Sayla links the records afterwards.",

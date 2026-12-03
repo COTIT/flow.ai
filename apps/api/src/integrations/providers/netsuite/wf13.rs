@@ -14,11 +14,11 @@ use crate::{
 /// `approvalStatus` id of "Pending Approval".
 const PENDING_APPROVAL: &str = "1";
 
-fn digits(s: &str) -> bool {
+pub(super) fn digits(s: &str) -> bool {
     !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit())
 }
 
-fn invalid(what: &str) -> ProviderError {
+pub(super) fn invalid(what: &str) -> ProviderError {
     errors::err(
         ErrorClass::Validation,
         format!("{what} must be a NetSuite internal id."),
@@ -67,22 +67,7 @@ pub fn bill(id: &str, v: &Value) -> Bill {
 impl Client {
     /// The vendor bill with `externalId = eid` (PARTIAL N2: a miss is no proof of absence).
     pub async fn wf13_find(&self, eid: &str) -> Result<Option<Bill>, ProviderError> {
-        if !eid.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-') {
-            return Err(invalid("External id"));
-        }
-        let path = format!("{RECORD_PATH}/vendorBill?q=externalId%20IS%20%22{eid}%22");
-        let found = match self.get_json(&path).await {
-            Ok(v) => v,
-            Err(e) if e.class == ErrorClass::NotFound => return Ok(None),
-            Err(e) => return Err(e),
-        };
-        let ids: Vec<&str> = found["items"]
-            .as_array()
-            .into_iter()
-            .flatten()
-            .filter_map(|i| i["id"].as_str())
-            .collect();
-        match ids.as_slice() {
+        match self.ids_by_external_id("vendorBill", eid).await?.as_slice() {
             [] => Ok(None),
             [one] => self.wf13_read(one).await.map(Some),
             many => Err(errors::err(
@@ -94,12 +79,40 @@ impl Client {
         }
     }
 
+    /// Ids of `record` rows whose `externalId` is `eid` (WF-13, WF-16).
+    pub(crate) async fn ids_by_external_id(
+        &self,
+        record: &str,
+        eid: &str,
+    ) -> Result<Vec<String>, ProviderError> {
+        if !eid.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-') {
+            return Err(invalid("External id"));
+        }
+        let path = format!("{RECORD_PATH}/{record}?q=externalId%20IS%20%22{eid}%22");
+        let found = match self.get_json(&path).await {
+            Ok(v) => v,
+            Err(e) if e.class == ErrorClass::NotFound => return Ok(vec![]),
+            Err(e) => return Err(e),
+        };
+        Ok(found["items"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|i| i["id"].as_str().map(str::to_owned))
+            .collect())
+    }
+
     /// One POST, never retried here.
     pub async fn wf13_create(&self, b: &NewBill) -> CreateOutcome {
-        let body = match payload(b) {
-            Ok(v) => v.to_string(),
-            Err(e) => return CreateOutcome::Rejected(e),
-        };
+        match payload(b) {
+            Ok(v) => self.post_record("vendorBill", &v).await,
+            Err(e) => CreateOutcome::Rejected(e),
+        }
+    }
+
+    /// One POST of `body` to `record` (WF-13, WF-16): 204 + Location = created; 4xx = not
+    /// created; else it may be.
+    pub(crate) async fn post_record(&self, record: &str, body: &Value) -> CreateOutcome {
         let token = match self.token().await {
             Ok(t) => t,
             Err(e) => return CreateOutcome::Rejected(errors::for_read(e)),
@@ -107,12 +120,12 @@ impl Client {
         let req = self
             .rest(
                 reqwest::Method::POST,
-                &format!("{RECORD_PATH}/vendorBill"),
+                &format!("{RECORD_PATH}/{record}"),
                 &token,
             )
             .header("Content-Type", "application/json")
             .header("X-NetSuite-PropertyNameValidation", "error")
-            .body(body);
+            .body(body.to_string());
         let reply = match self.send(req).await {
             Ok(r) => r,
             Err(e) if e.class == ErrorClass::Ambiguous => return CreateOutcome::Ambiguous(e),
@@ -125,11 +138,11 @@ impl Client {
                     .get("location")
                     .and_then(|h| h.to_str().ok())
                     .map(str::to_owned);
-                match location.as_deref().and_then(created_id_of) {
+                match location.as_deref().and_then(|l| created_id_of(l, record)) {
                     Some(id) => CreateOutcome::Created { id, location },
                     None => CreateOutcome::Ambiguous(errors::err(
                         ErrorClass::Ambiguous,
-                        "NetSuite answered 204 without a readable vendor bill Location.",
+                        format!("NetSuite answered 204 without a readable {record} Location."),
                         None,
                         Some(204),
                     )),
@@ -161,10 +174,10 @@ impl Client {
     }
 }
 
-/// Id from a `…/vendorBill/<id>` Location.
-fn created_id_of(location: &str) -> Option<String> {
+/// Id from a `…/<record>/<id>` Location.
+fn created_id_of(location: &str, record: &str) -> Option<String> {
     let (head, id) = location.rsplit_once('/')?;
-    (head.ends_with("/vendorBill") && digits(id)).then(|| id.to_owned())
+    (head.strip_suffix(record)?.ends_with('/') && digits(id)).then(|| id.to_owned())
 }
 
 #[cfg(test)]
@@ -200,10 +213,17 @@ mod tests {
     #[test]
     fn location_and_draft_read_back() {
         assert_eq!(
-            created_id_of("https://x/services/rest/record/v1/vendorBill/88").as_deref(),
+            created_id_of(
+                "https://x/services/rest/record/v1/vendorBill/88",
+                "vendorBill"
+            )
+            .as_deref(),
             Some("88")
         );
-        assert_eq!(created_id_of("https://x/record/v1/purchaseOrder/88"), None);
+        assert_eq!(
+            created_id_of("https://x/record/v1/purchaseOrder/88", "vendorBill"),
+            None
+        );
         let b = bill(
             "88",
             &json!({"approvalStatus": {"id": "1"}, "subtotal": 160.5}),

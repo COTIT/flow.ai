@@ -103,7 +103,10 @@ async fn world(pool: PgPool) -> W {
         .await
         .unwrap();
     }
-    let pair = repo::pair(&pool, k.ws, pair_id).await.unwrap().unwrap();
+    let pair = repo::pair(&pool, k.ws, pair_id, super::WORKFLOW_KEY)
+        .await
+        .unwrap()
+        .unwrap();
     let (base, erp) = fake::start().await;
     erp.lock()
         .unwrap()

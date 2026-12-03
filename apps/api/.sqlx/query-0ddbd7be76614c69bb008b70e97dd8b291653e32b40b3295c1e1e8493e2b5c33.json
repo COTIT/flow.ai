@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT workspace_id, id FROM integration_pairs\n         WHERE workflow_key = 'wf13_ic_bill' AND status = 'active' ORDER BY id",
+  "query": "SELECT workspace_id, id FROM integration_pairs\n         WHERE workflow_key = $1 AND status = 'active' ORDER BY id",
   "describe": {
     "columns": [
       {
@@ -27,12 +27,14 @@
       }
     ],
     "parameters": {
-      "Left": []
+      "Left": [
+        "Text"
+      ]
     },
     "nullable": [
       false,
       false
     ]
   },
-  "hash": "b49e63de7378f302fe24141696b70d445ce09d372db629728fe199d3d87320c2"
+  "hash": "0ddbd7be76614c69bb008b70e97dd8b291653e32b40b3295c1e1e8493e2b5c33"
 }

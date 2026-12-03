@@ -458,6 +458,11 @@ pub async fn resolve(
         {
             crate::workflows::wf13_ic_bill::closed_by_hand(&mut *tx, ws, id).await?;
         }
+        if e.workflow_key == crate::workflows::wf16_ic_order::WORKFLOW_KEY
+            && m.to == "resolved_manual"
+        {
+            crate::workflows::wf16_ic_order::closed_by_hand(&mut *tx, ws, id).await?;
+        }
         // WF-15: a target closed by hand stays `failed`; its proposal rolls up (§16.10).
         if e.workflow_key == crate::workflows::wf15_item_onboard::WORKFLOW_KEY {
             crate::workflows::wf15_item_onboard::repo::sync_for_execution(&mut tx, ws, id).await?;

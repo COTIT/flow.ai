@@ -68,7 +68,7 @@ pub fn scan_job(ws: Uuid, pair: Uuid) -> NewJob {
 /// `wf13_scan`: as a system job, one workspace job per active pair; as a pair job, read and propose.
 pub async fn scan(ctx: &Ctx, job: &Claimed) -> Result<Step, AppError> {
     let Some(ws) = job.workspace_id else {
-        let pairs = repo::active_pairs(&ctx.db).await?;
+        let pairs = repo::active_pairs(&ctx.db, WORKFLOW_KEY).await?;
         let mut tx = ctx.db.begin().await?;
         for (ws, pair) in &pairs {
             jobs::enqueue(&mut tx, &scan_job(*ws, *pair)).await?;
@@ -82,7 +82,7 @@ pub async fn scan(ctx: &Ctx, job: &Claimed) -> Result<Step, AppError> {
         .and_then(Value::as_str)
         .and_then(|s| Uuid::parse_str(s).ok())
         .ok_or_else(|| AppError::Internal("wf13 job without pair_id".into()))?;
-    let Some(pair) = repo::pair(&ctx.db, ws, pair_id).await? else {
+    let Some(pair) = repo::pair(&ctx.db, ws, pair_id, WORKFLOW_KEY).await? else {
         return Ok(Step::Done);
     };
     if !pair.active {

@@ -49,9 +49,21 @@ fn bill(doc: &Value) -> Result<Bill, ProviderError> {
 impl Client {
     /// The Purchase Invoice carrying `eid` in the correlation field.
     pub async fn wf13_find(&self, eid: &str) -> Result<Option<Bill>, ProviderError> {
+        match self.name_by_correlation(DOCTYPE, eid).await? {
+            Some(name) => self.wf13_read(&name).await.map(Some),
+            None => Ok(None),
+        }
+    }
+
+    /// Name of the `doctype` document carrying `eid` in the correlation field (WF-13, WF-16).
+    pub(crate) async fn name_by_correlation(
+        &self,
+        doctype: &str,
+        eid: &str,
+    ) -> Result<Option<String>, ProviderError> {
         let rows = self
             .list(
-                DOCTYPE,
+                doctype,
                 &json!(["name"]),
                 &json!([[FIELD, "=", eid]]),
                 "modified desc",
@@ -59,20 +71,23 @@ impl Client {
                 2,
             )
             .await?;
-        let Some(name) = rows.first().and_then(|r| num::name(&r["name"])) else {
-            return Ok(None);
-        };
-        self.wf13_read(&name).await.map(Some)
+        Ok(rows.first().and_then(|r| num::name(&r["name"])))
     }
 
-    /// One insert, never submitted. A unique hit on the field is `Conflict` (reconcile finds it).
+    /// One insert, never submitted.
     pub async fn wf13_create(&self, b: &NewBill) -> CreateOutcome {
+        self.insert_draft(DOCTYPE, &payload(b)).await
+    }
+
+    /// One draft insert of `body` as `doctype` (WF-13, WF-16), never submitted. A unique hit on
+    /// the correlation field is `Conflict` (reconcile finds it).
+    pub(crate) async fn insert_draft(&self, doctype: &str, body: &Value) -> CreateOutcome {
         let sent = self
             .raw(
                 reqwest::Method::POST,
-                &resource_path(DOCTYPE, None),
+                &resource_path(doctype, None),
                 &[],
-                Some(("application/json", payload(b).to_string())),
+                Some(("application/json", body.to_string())),
             )
             .await;
         let (status, bytes) = match sent {

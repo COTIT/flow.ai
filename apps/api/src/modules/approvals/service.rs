@@ -361,6 +361,8 @@ pub async fn decide(
         crate::workflows::wf13_ic_bill::declined(&mut tx, ws, id).await?;
     } else if facts.workflow_key == crate::workflows::wf15_item_onboard::WORKFLOW_KEY {
         crate::workflows::wf15_item_onboard::declined(&mut tx, ws, id).await?;
+    } else if facts.workflow_key == crate::workflows::wf16_ic_order::WORKFLOW_KEY {
+        crate::workflows::wf16_ic_order::declined(&mut tx, ws, id).await?;
     }
     let payload = json!({ "decision": decision.as_str(), "permission_used": permission_used });
     events::record(
@@ -420,6 +422,7 @@ pub async fn resubmit(
         || facts.workflow_key == crate::workflows::wf08_dispatch::WORKFLOW_KEY
         || facts.workflow_key == crate::workflows::wf13_ic_bill::WORKFLOW_KEY
         || facts.workflow_key == crate::workflows::wf15_item_onboard::WORKFLOW_KEY
+        || facts.workflow_key == crate::workflows::wf16_ic_order::WORKFLOW_KEY
     {
         return Err(not());
     }

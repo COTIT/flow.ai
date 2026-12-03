@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO ic_order_proposals (workspace_id, pair_id, source_entity_id, target_entity_id,\n             source_record_ext_id, source_read_run_id, lines, currency_ref, currency_decimals,\n             amount, status, blocked_reasons)\n         SELECT $1, $2, $3, $4, n.ext_id, $5, n.lines, n.currency_ref, n.currency_decimals, n.amount,\n                CASE WHEN cardinality(n.reasons) > 0 THEN 'blocked' ELSE 'draft' END, n.reasons\n         FROM wf16_ic_order_build($1, $5, $2, $6) n\n         WHERE NOT EXISTS (\n             SELECT 1 FROM ic_order_proposals p\n             WHERE p.workspace_id = $1 AND p.source_entity_id = $3\n               AND p.source_record_ext_id = n.ext_id\n               AND (p.status IN ('draft', 'blocked', 'pending_approval', 'approved', 'executing', 'done')\n                    OR (p.status IN ('rejected', 'failed')\n                        AND wf16_ic_order_source_key(p.lines, p.amount, p.currency_ref)\n                          = wf16_ic_order_source_key(n.lines, n.amount, n.currency_ref))))\n         ON CONFLICT DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "57c8409e3057fbbf445d1ddebcf1c04a5181718765b074348172abc159c7d67e"
+}
