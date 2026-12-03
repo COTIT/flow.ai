@@ -113,6 +113,15 @@ async fn check_defs(pool: &PgPool) -> Vec<(String, String, String)> {
 async fn wave2_downs_revert_in_any_order(pool: PgPool) {
     use sqlx::migrate::Migrate;
     let migrator = sqlx::migrate!();
+    // The gate and CI pre-migrate template1, so this database may start fully migrated.
+    sqlx::raw_sql(
+        "DROP EXTENSION IF EXISTS pg_trgm CASCADE;
+         DROP SCHEMA IF EXISTS assistant_checkpoint CASCADE;
+         DROP SCHEMA public CASCADE; CREATE SCHEMA public;",
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
     migrator.run_to(20261201220000, &pool).await.unwrap();
     let before_wf08 = check_defs(&pool).await;
     migrator.run_to(20261202020000, &pool).await.unwrap();
