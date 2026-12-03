@@ -247,4 +247,19 @@ export const stackAllow = {
  * default). Allowed URLs must be absolute here (there is no baseURL).
  */
 export const test = guarded.extend({ allow: stackAllow })
+
+/**
+ * For a test whose deliberate refusal hits a URL with an id made at run time:
+ * `const late = allowLater()`, `test.use({ allow: late.allow })`, then `late.add(url, status)`
+ * just before the refused request. Still exact URLs only.
+ */
+export function allowLater() {
+  const responses = [...stackAllow.responses]
+  return {
+    allow: { ...stackAllow, responses } satisfies Allow,
+    add: (url: string, status: number) => {
+      responses.push({ url, status })
+    },
+  }
+}
 export { expect }

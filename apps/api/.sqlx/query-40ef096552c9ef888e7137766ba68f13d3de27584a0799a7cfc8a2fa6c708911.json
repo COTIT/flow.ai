@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT coalesce(ge.connection_id, p.target_connection_id)\n         FROM workflow_executions e\n         JOIN approval_requests q ON q.workspace_id = e.workspace_id AND q.id = e.approval_request_id\n         LEFT JOIN integration_pairs p ON p.workspace_id = q.workspace_id AND p.id = q.pair_id\n         LEFT JOIN group_entities ge ON ge.workspace_id = e.workspace_id AND ge.id = e.target_entity_id\n         WHERE e.workspace_id = $1 AND e.id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "coalesce",
+        "type_info": "Uuid",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "40ef096552c9ef888e7137766ba68f13d3de27584a0799a7cfc8a2fa6c708911"
+}

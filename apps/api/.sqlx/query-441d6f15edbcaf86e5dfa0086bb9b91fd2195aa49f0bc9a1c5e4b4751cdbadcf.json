@@ -1,0 +1,221 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT t.proposal_id, t.entity_id, g.legal_name AS entity_label, c.provider, t.fields,\n                  t.status, t.blocked_reasons, t.result_ext_id, t.execution_id,\n                  e.status AS \"execution_status?\", e.phase AS \"execution_phase?\",\n                  e.reason AS \"execution_reason?\", e.resolution AS \"execution_resolution?\",\n                  e.error_class AS \"execution_error_class?\",\n                  e.error_detail AS \"execution_error_detail?\",\n                  e.target_ref AS \"execution_target_ref?\", e.updated_at AS \"execution_updated_at?\"\n           FROM item_proposal_targets t\n           JOIN group_entities g ON g.workspace_id = t.workspace_id AND g.id = t.entity_id\n           JOIN integration_connections c ON c.workspace_id = g.workspace_id AND c.id = g.connection_id\n           LEFT JOIN workflow_executions e ON e.workspace_id = t.workspace_id AND e.id = t.execution_id\n           WHERE t.workspace_id = $1 AND t.proposal_id = ANY($2)\n           ORDER BY t.proposal_id, g.legal_name, t.entity_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "proposal_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "item_proposal_targets",
+            "name": "proposal_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "entity_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "item_proposal_targets",
+            "name": "entity_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "entity_label",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "group_entities",
+            "name": "legal_name"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "provider",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "integration_connections",
+            "name": "provider"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "fields",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "item_proposal_targets",
+            "name": "fields"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "item_proposal_targets",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "blocked_reasons",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "item_proposal_targets",
+            "name": "blocked_reasons"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "result_ext_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "item_proposal_targets",
+            "name": "result_ext_id"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "execution_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "item_proposal_targets",
+            "name": "execution_id"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "execution_status?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workflow_executions",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "execution_phase?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workflow_executions",
+            "name": "phase"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "execution_reason?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workflow_executions",
+            "name": "reason"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "execution_resolution?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workflow_executions",
+            "name": "resolution"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "execution_error_class?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workflow_executions",
+            "name": "error_class"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "execution_error_detail?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workflow_executions",
+            "name": "error_detail"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "execution_target_ref?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workflow_executions",
+            "name": "target_ref"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "execution_updated_at?",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "workflow_executions",
+            "name": "updated_at"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      true,
+      false
+    ]
+  },
+  "hash": "441d6f15edbcaf86e5dfa0086bb9b91fd2195aa49f0bc9a1c5e4b4751cdbadcf"
+}

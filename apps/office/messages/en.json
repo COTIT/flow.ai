@@ -93,6 +93,7 @@
     "groupClose": "Group close",
     "groupCustomers": "Group customers",
     "groupVendors": "Group vendors",
+    "bankChanges": "Bank detail changes",
     "groupCredit": "Group credit",
     "icBills": "Intercompany bills",
     "groupInTransit": "In transit",
@@ -102,7 +103,8 @@
     "supplierPayments": "Supplier payments",
     "purchaseReturns": "Purchase returns",
     "stockChecks": "Inventory check",
-    "workflows": "Order workflows"
+    "workflows": "Order workflows",
+    "groupItems": "New items"
   },
   "pager": {
     "summary": "{from}–{to} of {total}",

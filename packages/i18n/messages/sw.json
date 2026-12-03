@@ -254,7 +254,9 @@
       "estimate": "Gharama ya makadirio",
       "replenishment": "Pendekezo la kujaza: {name}",
       "replenishmentUnnamed": "Pendekezo la kujaza",
-      "replenishNote": "Kanuni ya kuagiza ya Odoo: chini {min}, juu {max}, utabiri {forecast}. Gharama ni makadirio; baada ya idhini Odoo huandaa ombi la bei na idhini ya ununuzi hufuata kama kawaida."
+      "replenishNote": "Kanuni ya kuagiza ya Odoo: chini {min}, juu {max}, utabiri {forecast}. Gharama ni makadirio; baada ya idhini Odoo huandaa ombi la bei na idhini ya ununuzi hufuata kama kawaida.",
+      "item": "Bidhaa mpya {name} katika ERP {n}",
+      "itemUnnamed": "Bidhaa mpya"
     },
     "execution": {
       "title": "Oda ya {system}",
@@ -291,7 +293,8 @@
       "approvedDispatch": "Imeidhinishwa. Sayla itaandaa oda kwenye Odoo.",
       "rejected": "Imekataliwa.",
       "returned": "Imerudishwa.",
-      "acted": "Imehifadhiwa."
+      "acted": "Imehifadhiwa.",
+      "approvedItem": "Imeidhinishwa. Sayla itaunda bidhaa mara moja katika kila ERP."
     },
     "settings": {
       "title": "Miunganisho ya mifumo",
@@ -1350,6 +1353,72 @@
       "unknown": "Kuna hitilafu. Jaribu tena."
     }
   },
+  "bankChanges": {
+    "title": "Mabadiliko ya taarifa za benki",
+    "intro": "Taarifa za benki za msambazaji zimebadilika katika mojawapo ya ERP za kundi. Mpigie msambazaji kabla mtu yeyote hajalipa kwenye akaunti mpya. Sayla husoma tu; haibadilishi taarifa za benki wala malipo.",
+    "hint": "Kila usiku Sayla hulinganisha kila akaunti ya benki ya msambazaji na mara iliyopita. Herufi 4 za mwisho pekee ndizo huhifadhiwa na kuonyeshwa. Mpigie msambazaji kwa namba iliyo kwenye taarifa zake za awali, kamwe si namba iliyo kwenye ombi la mabadiliko.",
+    "listLabel": "Mabadiliko ya taarifa za benki",
+    "openCount": "Mabadiliko {n} ya taarifa za benki yanahitaji simu ya uthibitisho.",
+    "doNotPay": "Usilipe kwenye akaunti iliyobadilishwa hadi mtu mwingine afunge mabadiliko kwa simu ya uthibitisho.",
+    "allClosed": "Mabadiliko yote ya taarifa za benki yamefungwa.",
+    "change": "Katika {entity}, herufi 4 za mwisho zimebadilika kutoka {before} kuwa {after}.",
+    "othersLabel": "Msambazaji huyo katika kampuni nyingine",
+    "other": "{entity} bado ina akaunti inayoishia {last4}.",
+    "noOthers": "Hakuna kampuni nyingine iliyounganishwa na msambazaji huyu.",
+    "seen": "Imeonekana {when}",
+    "unknownEntity": "Kampuni isiyojulikana",
+    "wording": "Imekaguliwa dhidi ya API za ERP zilizoandikwa.",
+    "empty": {
+      "title": "Hakuna mabadiliko ya taarifa za benki",
+      "body": "Sayla husoma akaunti za benki za wasambazaji kila usiku. Mabadiliko katika kampuni yoyote huonekana hapa."
+    },
+    "status": {
+      "open": "Simu inahitajika",
+      "awaiting_correction": "Marekebisho yameombwa",
+      "accepted": "Imefungwa",
+      "resolved_verified": "Imefungwa",
+      "superseded": "Haitumiki tena",
+      "unknown": "Nyingine"
+    },
+    "outcome": {
+      "confirmed": "msambazaji amethibitisha mabadiliko",
+      "refused": "msambazaji hakufanya mabadiliko haya",
+      "no_answer": "hakuna jibu",
+      "unknown": "nyingine"
+    },
+    "callbacks": {
+      "title": "Simu za uthibitisho",
+      "none": "Bado hakuna simu iliyorekodiwa.",
+      "line": "{who} alimpigia {contact} tarehe {when}: {outcome}.",
+      "someone": "Mtu",
+      "form": "Rekodi simu ya uthibitisho",
+      "rule": "Tumia namba ya simu iliyo kwenye taarifa za awali za msambazaji.",
+      "calledAt": "Alipigiwa saa",
+      "contact": "Aliyepokea",
+      "outcome": "Matokeo",
+      "note": "Maelezo (si lazima, bila namba za akaunti)",
+      "save": "Rekodi simu",
+      "saving": "Inahifadhi…",
+      "saved": "Simu imerekodiwa."
+    },
+    "close": {
+      "button": "Funga mabadiliko haya",
+      "title": "Funga mabadiliko haya ya taarifa za benki?",
+      "body": "Kufunga kunahitaji simu ya uthibitisho iliyorekodiwa na mtu mwingine. Sayla haibadilishi chochote kwenye ERP.",
+      "confirm": "Funga mabadiliko",
+      "cancel": "Ghairi",
+      "reason": "Imethibitishwa kwa simu kwenye namba ya taarifa za awali."
+    },
+    "error": {
+      "callback_required": "Rekodi simu ya uthibitisho na mtu mwingine kabla ya kufunga kesi hii.",
+      "four_eyes_required": "Mtu mwingine lazima afunge kesi hii.",
+      "review_case_already_decided": "Mabadiliko haya yameshafungwa.",
+      "snapshot_stale": "Akaunti ya benki imebadilika tena. Pakia upya na ukague kabla ya kufunga.",
+      "notFound": "Hii haikupatikana.",
+      "forbidden": "Unahitaji ruhusa ya kulinganisha ili kuona mabadiliko ya taarifa za benki.",
+      "unknown": "Kuna hitilafu. Jaribu tena."
+    }
+  },
   "groupClose": {
     "title": "Kufunga kundi",
     "intro": "Je, kifurushi cha mwisho wa mwezi kiko tayari? Sayla inasoma leja ya kila kampuni hadi mwisho wa kipindi, inajumlisha kila akaunti na kuiweka kwenye chati ya kundi lako. Haibadilishi ERP yoyote.",
@@ -1676,6 +1745,94 @@
       "changed": "Pendekezo hili limebadilika. Pakia upya na ulikague tena.",
       "notFound": "Pendekezo hili halipo tena.",
       "forbidden": "Huna haki ya kufanya hivi.",
+      "unknown": "Kuna hitilafu. Jaribu tena."
+    }
+  },
+  "itemOnboarding": {
+    "title": "Bidhaa mpya",
+    "intro": "Unda bidhaa mpya katika kila ERP ya kundi kwa idhini moja. Kila ERP inapata msimbo wake kutoka kiolezo chake; Sayla huunganisha rekodi baadaye.",
+    "wording": "Imekaguliwa dhidi ya API za ERP zilizoandikwa.",
+    "noPrices": "Bei haziwekwi hapa kamwe. Ziongeze katika kila ERP bidhaa ikishakuwepo.",
+    "formLabel": "Bidhaa mpya",
+    "name": "Jina la bidhaa",
+    "codeLabel": "Msimbo wa bidhaa",
+    "uom": "Kipimo (si lazima)",
+    "entities": "Iunde katika",
+    "noEntities": "Hakuna kampuni hai bado. Ongeza kampuni za kundi katika mipangilio ya miunganisho kwanza.",
+    "create": "Kagua na uhifadhi rasimu",
+    "checking": "Inakagua kila ERP…",
+    "listTitle": "Mapendekezo ya bidhaa",
+    "listLabel": "Mapendekezo ya bidhaa",
+    "targets": "Kampuni",
+    "code": "Msimbo {code}",
+    "willLink": "Msimbo huu tayari upo katika {erp}. Sayla itauunganisha, haitauunda tena.",
+    "gate": "Kuandika katika {erp} bado hakujathibitishwa. Inaweza kutumwa ukaguzi wa moja kwa moja ukifaulu.",
+    "submit": "Tuma kwa idhini",
+    "confirmTitle": "Tuma {label} kwa idhini?",
+    "confirmBody": "Mtu mwingine anaidhinisha kwanza. Kisha Sayla inaunda bidhaa mara moja katika: {entities}.",
+    "confirm": "Tuma kwa idhini",
+    "cancel": "Ghairi",
+    "waiting": "Inasubiri mtu mwingine aidhinishe.",
+    "openApprovals": "Fungua idhini",
+    "loading": "Inapakia mapendekezo ya bidhaa",
+    "loadError": "Mapendekezo ya bidhaa hayakuweza kupakiwa.",
+    "retry": "Jaribu tena",
+    "empty": "Hakuna pendekezo la bidhaa bado",
+    "emptyHint": "Jaza fomu hapo juu kupendekeza bidhaa mpya kwa ERP kadhaa.",
+    "page": "Ukurasa {page} wa {last}",
+    "previous": "Iliyotangulia",
+    "next": "Inayofuata",
+    "done": {
+      "created": "Rasimu imehifadhiwa. Kagua kila kampuni hapa chini, kisha uitume kwa idhini.",
+      "submitted": "Imetumwa kwa idhini."
+    },
+    "status": {
+      "draft": "Rasimu",
+      "blocked": "Imezuiwa",
+      "pending_approval": "Inasubiri idhini",
+      "approved": "Imeidhinishwa",
+      "executing": "Inaundwa",
+      "done": "Imekamilika",
+      "partially_done": "Imekamilika kwa sehemu",
+      "failed": "Imeshindwa",
+      "rejected": "Imekataliwa",
+      "unknown": "Nyingine"
+    },
+    "target": {
+      "pending": "Tayari",
+      "blocked": "Imezuiwa",
+      "executing": "Inaundwa",
+      "done": "Imeundwa",
+      "linked": "Imeunganishwa na iliyopo",
+      "failed": "Imeshindwa",
+      "unknown": "Nyingine"
+    },
+    "reason": {
+      "missing_field": "{erp} inahitaji {field}. Iongeze katika kiolezo cha bidhaa cha kampuni hii.",
+      "connection_inactive": "Sayla haikuweza kutumia muunganisho huu wa {erp}. Uangalie katika mipangilio ya miunganisho.",
+      "code_not_unique": "{erp} ina zaidi ya bidhaa moja yenye msimbo huu. Rekebisha katika {erp} kwanza.",
+      "unknown": "Kampuni hii haiwezi kupokea bidhaa bado."
+    },
+    "field": {
+      "name": "jina",
+      "code": "msimbo",
+      "uom": "kipimo",
+      "category": "kundi la bidhaa",
+      "tax": "kodi",
+      "unknown": "thamani"
+    },
+    "provider": {
+      "odoo": "Odoo",
+      "netsuite": "NetSuite",
+      "erpnext": "ERPNext",
+      "zoho_inventory": "Zoho Inventory",
+      "office": "Sayla Office",
+      "unknown": "ERP"
+    },
+    "error": {
+      "changed": "Pendekezo hili limebadilika. Pakia upya na ulikague tena.",
+      "notFound": "Hili halikupatikana.",
+      "forbidden": "Huna ruhusa ya hili.",
       "unknown": "Kuna hitilafu. Jaribu tena."
     }
   }

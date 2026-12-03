@@ -93,6 +93,7 @@
     "groupClose": "Kufunga kundi",
     "groupCustomers": "Wateja wa kundi",
     "groupVendors": "Wasambazaji wa kundi",
+    "bankChanges": "Mabadiliko ya taarifa za benki",
     "groupCredit": "Mkopo wa kundi",
     "icBills": "Ankara za ndani ya kundi",
     "groupInTransit": "Njiani",
@@ -102,7 +103,8 @@
     "supplierPayments": "Malipo kwa wasambazaji",
     "purchaseReturns": "Marejesho ya manunuzi",
     "stockChecks": "Ukaguzi wa stoku",
-    "workflows": "Mitiririko ya oda"
+    "workflows": "Mitiririko ya oda",
+    "groupItems": "Bidhaa mpya"
   },
   "pager": {
     "summary": "{from}–{to} kati ya {total}",

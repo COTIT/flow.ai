@@ -254,7 +254,9 @@
       "estimate": "Geschatte kosten",
       "replenishment": "Aanvulvoorstel: {name}",
       "replenishmentUnnamed": "Aanvulvoorstel",
-      "replenishNote": "Odoo-bestelregel: min {min}, max {max}, prognose {forecast}. De kosten zijn een schatting; na goedkeuring maakt Odoo de offerteaanvraag en volgt de inkoopgoedkeuring zoals gewoonlijk."
+      "replenishNote": "Odoo-bestelregel: min {min}, max {max}, prognose {forecast}. De kosten zijn een schatting; na goedkeuring maakt Odoo de offerteaanvraag en volgt de inkoopgoedkeuring zoals gewoonlijk.",
+      "item": "Nieuw artikel {name} in {n} ERP's",
+      "itemUnnamed": "Nieuw artikel"
     },
     "execution": {
       "title": "{system}-order",
@@ -291,7 +293,8 @@
       "approvedDispatch": "Goedgekeurd. Sayla zet de order klaar in Odoo.",
       "rejected": "Afgewezen.",
       "returned": "Teruggestuurd.",
-      "acted": "Opgeslagen."
+      "acted": "Opgeslagen.",
+      "approvedItem": "Goedgekeurd. Sayla maakt het artikel één keer aan in elk ERP."
     },
     "settings": {
       "title": "Koppelingen met systemen",
@@ -1350,6 +1353,72 @@
       "unknown": "Er ging iets mis. Probeer het opnieuw."
     }
   },
+  "bankChanges": {
+    "title": "Wijzigingen bankgegevens",
+    "intro": "De bankgegevens van een leverancier zijn gewijzigd in een van de ERP's van de groep. Bel de leverancier terug voordat iemand naar de nieuwe rekening betaalt. Sayla leest alleen; het wijzigt nooit bankgegevens of betalingen.",
+    "hint": "Elke nacht vergelijkt Sayla elke bankrekening van een leverancier met de vorige keer. Alleen de laatste 4 tekens worden bewaard en getoond. Bel de leverancier op het nummer uit de eerdere stamgegevens, nooit op het nummer uit het wijzigingsverzoek.",
+    "listLabel": "Wijzigingen bankgegevens",
+    "openCount": "{n} wijzigingen in bankgegevens wachten op een terugbelcontrole.",
+    "doNotPay": "Betaal niet naar een gewijzigde rekening voordat iemand anders de wijziging met een bevestigend terugbelgesprek heeft gesloten.",
+    "allClosed": "Alle wijzigingen in bankgegevens zijn gesloten.",
+    "change": "In {entity} zijn de laatste 4 tekens gewijzigd van {before} naar {after}.",
+    "othersLabel": "Dezelfde leverancier in andere entiteiten",
+    "other": "{entity} heeft nog een rekening die eindigt op {last4}.",
+    "noOthers": "Geen andere entiteit is aan deze leverancier gekoppeld.",
+    "seen": "Gezien {when}",
+    "unknownEntity": "Onbekende entiteit",
+    "wording": "Gecontroleerd tegen de gedocumenteerde ERP-API's.",
+    "empty": {
+      "title": "Geen wijzigingen in bankgegevens",
+      "body": "Sayla leest elke nacht de bankrekeningen van leveranciers. Een wijziging in een entiteit verschijnt hier."
+    },
+    "status": {
+      "open": "Terugbellen nodig",
+      "awaiting_correction": "Correctie gevraagd",
+      "accepted": "Gesloten",
+      "resolved_verified": "Gesloten",
+      "superseded": "Niet meer van toepassing",
+      "unknown": "Anders"
+    },
+    "outcome": {
+      "confirmed": "leverancier bevestigde de wijziging",
+      "refused": "leverancier heeft dit niet gewijzigd",
+      "no_answer": "geen antwoord",
+      "unknown": "anders"
+    },
+    "callbacks": {
+      "title": "Terugbelgesprekken",
+      "none": "Nog geen terugbelgesprek vastgelegd.",
+      "line": "{who} belde {contact} op {when}: {outcome}.",
+      "someone": "Iemand",
+      "form": "Terugbelgesprek vastleggen",
+      "rule": "Gebruik het telefoonnummer uit de eerdere stamgegevens van de leverancier.",
+      "calledAt": "Gebeld op",
+      "contact": "Wie nam op",
+      "outcome": "Uitkomst",
+      "note": "Notitie (optioneel, geen rekeningnummers)",
+      "save": "Terugbelgesprek vastleggen",
+      "saving": "Opslaan…",
+      "saved": "Terugbelgesprek vastgelegd."
+    },
+    "close": {
+      "button": "Deze wijziging sluiten",
+      "title": "Deze wijziging in bankgegevens sluiten?",
+      "body": "Sluiten vraagt een bevestigend terugbelgesprek dat iemand anders heeft vastgelegd. Sayla wijzigt niets in het ERP.",
+      "confirm": "Wijziging sluiten",
+      "cancel": "Annuleren",
+      "reason": "Bevestigd door terugbellen op het nummer uit de eerdere stamgegevens."
+    },
+    "error": {
+      "callback_required": "Leg eerst een bevestigend terugbelgesprek door iemand anders vast voordat je deze zaak sluit.",
+      "four_eyes_required": "Iemand anders moet deze zaak sluiten.",
+      "review_case_already_decided": "Deze wijziging is al gesloten.",
+      "snapshot_stale": "De bankrekening is opnieuw gewijzigd. Laad opnieuw en controleer voordat je sluit.",
+      "notFound": "Dit is niet gevonden.",
+      "forbidden": "Je hebt het recht om af te stemmen nodig om wijzigingen in bankgegevens te zien.",
+      "unknown": "Er ging iets mis. Probeer het opnieuw."
+    }
+  },
   "groupClose": {
     "title": "Groepsafsluiting",
     "intro": "Is het maandpakket klaar? Sayla leest het grootboek van elke entiteit tot het einde van de periode, telt elke rekening op en zet die op uw groepsrekeningschema. Sayla verandert nooit iets in een ERP.",
@@ -1676,6 +1745,94 @@
       "changed": "Dit voorstel is gewijzigd. Herlaad en controleer het opnieuw.",
       "notFound": "Dit voorstel bestaat niet meer.",
       "forbidden": "Je hebt geen rechten om dit te doen.",
+      "unknown": "Er ging iets mis. Probeer het opnieuw."
+    }
+  },
+  "itemOnboarding": {
+    "title": "Nieuwe artikelen",
+    "intro": "Maak een nieuw artikel aan in elk ERP van de groep, met één goedkeuring. Elk ERP krijgt zijn eigen code uit zijn sjabloon; Sayla koppelt de records daarna.",
+    "wording": "Gecontroleerd tegen de gedocumenteerde ERP-API's.",
+    "noPrices": "Prijzen worden hier nooit gezet. Voeg ze in elk ERP toe zodra het artikel bestaat.",
+    "formLabel": "Nieuw artikel",
+    "name": "Artikelnaam",
+    "codeLabel": "Artikelcode",
+    "uom": "Eenheid (optioneel)",
+    "entities": "Aanmaken in",
+    "noEntities": "Nog geen actieve entiteit. Voeg eerst de entiteiten van de groep toe in de koppelingsinstellingen.",
+    "create": "Controleren en concept opslaan",
+    "checking": "Elk ERP wordt gecontroleerd…",
+    "listTitle": "Artikelvoorstellen",
+    "listLabel": "Artikelvoorstellen",
+    "targets": "Entiteiten",
+    "code": "Code {code}",
+    "willLink": "Deze code staat al in {erp}. Sayla koppelt hem en maakt hem niet opnieuw aan.",
+    "gate": "Schrijven naar {erp} is nog niet geverifieerd. Het kan worden verstuurd zodra de live controle slaagt.",
+    "submit": "Ter goedkeuring sturen",
+    "confirmTitle": "{label} ter goedkeuring sturen?",
+    "confirmBody": "Eerst keurt iemand anders het goed. Dan maakt Sayla het artikel één keer aan in: {entities}.",
+    "confirm": "Ter goedkeuring sturen",
+    "cancel": "Annuleren",
+    "waiting": "Wacht op goedkeuring door iemand anders.",
+    "openApprovals": "Goedkeuringen openen",
+    "loading": "Artikelvoorstellen laden",
+    "loadError": "Artikelvoorstellen konden niet worden geladen.",
+    "retry": "Opnieuw proberen",
+    "empty": "Nog geen artikelvoorstel",
+    "emptyHint": "Vul het formulier hierboven in om een nieuw artikel voor meerdere ERP's voor te stellen.",
+    "page": "Pagina {page} van {last}",
+    "previous": "Vorige",
+    "next": "Volgende",
+    "done": {
+      "created": "Concept opgeslagen. Controleer elke entiteit hieronder en stuur het dan ter goedkeuring.",
+      "submitted": "Ter goedkeuring verstuurd."
+    },
+    "status": {
+      "draft": "Concept",
+      "blocked": "Geblokkeerd",
+      "pending_approval": "Wacht op goedkeuring",
+      "approved": "Goedgekeurd",
+      "executing": "Wordt aangemaakt",
+      "done": "Klaar",
+      "partially_done": "Deels klaar",
+      "failed": "Mislukt",
+      "rejected": "Afgewezen",
+      "unknown": "Anders"
+    },
+    "target": {
+      "pending": "Klaar om te sturen",
+      "blocked": "Geblokkeerd",
+      "executing": "Wordt aangemaakt",
+      "done": "Aangemaakt",
+      "linked": "Gekoppeld aan bestaand",
+      "failed": "Mislukt",
+      "unknown": "Anders"
+    },
+    "reason": {
+      "missing_field": "{erp} heeft een {field} nodig. Voeg die toe aan het artikelsjabloon van deze entiteit.",
+      "connection_inactive": "Sayla kon deze {erp}-koppeling niet gebruiken. Controleer hem in de koppelingsinstellingen.",
+      "code_not_unique": "{erp} heeft meer dan één artikel met deze code. Los dat eerst op in {erp}.",
+      "unknown": "Deze entiteit kan het artikel nog niet aannemen."
+    },
+    "field": {
+      "name": "naam",
+      "code": "code",
+      "uom": "eenheid",
+      "category": "artikelgroep",
+      "tax": "btw",
+      "unknown": "waarde"
+    },
+    "provider": {
+      "odoo": "Odoo",
+      "netsuite": "NetSuite",
+      "erpnext": "ERPNext",
+      "zoho_inventory": "Zoho Inventory",
+      "office": "Sayla Office",
+      "unknown": "ERP"
+    },
+    "error": {
+      "changed": "Dit voorstel is gewijzigd. Laad opnieuw en controleer het nogmaals.",
+      "notFound": "Dit is niet gevonden.",
+      "forbidden": "Je hebt hier geen toegang toe.",
       "unknown": "Er ging iets mis. Probeer het opnieuw."
     }
   }

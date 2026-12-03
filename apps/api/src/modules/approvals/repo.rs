@@ -9,7 +9,8 @@ use uuid::Uuid;
 pub struct RequestRow {
     pub id: Uuid,
     pub workflow_key: String,
-    pub pair_id: Uuid,
+    /// None for WF-15 (targets are group entities, §16.9).
+    pub pair_id: Option<Uuid>,
     pub subject_ref: String,
     pub revision: i32,
     pub fingerprint: String,
@@ -90,7 +91,10 @@ pub async fn list(
            LEFT JOIN users ru ON ru.id = r.requester_user_id
            LEFT JOIN approval_decisions d ON d.request_id = r.id
            LEFT JOIN users du ON du.id = d.actor_user_id
-           LEFT JOIN workflow_executions e ON e.approval_request_id = r.id
+           -- Y6: a request may have one execution per target; the first one is summarised.
+           LEFT JOIN LATERAL (SELECT x.* FROM workflow_executions x
+                              WHERE x.workspace_id = r.workspace_id AND x.approval_request_id = r.id
+                              ORDER BY x.id LIMIT 1) e ON true
            LEFT JOIN integration_pairs p ON p.workspace_id = r.workspace_id AND p.id = r.pair_id
            LEFT JOIN integration_connections tc
                   ON tc.workspace_id = p.workspace_id AND tc.id = p.target_connection_id

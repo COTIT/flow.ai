@@ -207,6 +207,18 @@ const items: Item[] = [
     icon: Users,
   },
   {
+    href: "/integrations/bank-changes",
+    match: "/integrations/bank-changes",
+    label: "nav.bankChanges",
+    icon: Banknote,
+  },
+  {
+    href: "/integrations/items",
+    match: "/integrations/items",
+    label: "nav.groupItems",
+    icon: PackagePlus,
+  },
+  {
     href: "/integrations/credit",
     match: "/integrations/credit",
     label: "nav.groupCredit",

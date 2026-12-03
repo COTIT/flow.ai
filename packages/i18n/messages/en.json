@@ -254,7 +254,9 @@
       "estimate": "Estimated cost",
       "replenishment": "Replenishment proposal: {name}",
       "replenishmentUnnamed": "Replenishment proposal",
-      "replenishNote": "Odoo reorder rule: min {min}, max {max}, forecast {forecast}. The cost is an estimate; after approval Odoo drafts the request for quotation and the purchase approval follows as usual."
+      "replenishNote": "Odoo reorder rule: min {min}, max {max}, forecast {forecast}. The cost is an estimate; after approval Odoo drafts the request for quotation and the purchase approval follows as usual.",
+      "item": "New item {name} in {n} ERPs",
+      "itemUnnamed": "New item"
     },
     "execution": {
       "title": "{system} order",
@@ -291,7 +293,8 @@
       "approvedDispatch": "Approved. Sayla will prepare the order in Odoo.",
       "rejected": "Rejected.",
       "returned": "Sent back.",
-      "acted": "Saved."
+      "acted": "Saved.",
+      "approvedItem": "Approved. Sayla will create the item once in each ERP."
     },
     "settings": {
       "title": "Integrations",
@@ -1350,6 +1353,72 @@
       "unknown": "Something went wrong. Try again."
     }
   },
+  "bankChanges": {
+    "title": "Bank detail changes",
+    "intro": "A vendor's bank details changed in one of the group's ERPs. Call the vendor back before anyone pays to the new account. Sayla reads; it never changes bank details or payments.",
+    "hint": "Every night Sayla compares each vendor bank record with the last time it read it. Only the last 4 characters are kept and shown. Call the vendor on the number in the vendor's previous master data, never the number in the change request.",
+    "listLabel": "Bank detail changes",
+    "openCount": "{n} bank detail changes need a call-back.",
+    "doNotPay": "Do not pay to a changed account until another person has closed its change with a confirming call-back.",
+    "allClosed": "Every bank detail change is closed.",
+    "change": "In {entity}, the last 4 characters changed from {before} to {after}.",
+    "othersLabel": "Same vendor in other entities",
+    "other": "{entity} still holds an account ending {last4}.",
+    "noOthers": "No other entity is linked to this vendor.",
+    "seen": "Seen {when}",
+    "unknownEntity": "Unknown entity",
+    "wording": "Checked against the documented ERP APIs.",
+    "empty": {
+      "title": "No bank detail changes",
+      "body": "Sayla reads vendor bank records every night. A change in any entity shows up here."
+    },
+    "status": {
+      "open": "Call-back needed",
+      "awaiting_correction": "Correction asked",
+      "accepted": "Closed",
+      "resolved_verified": "Closed",
+      "superseded": "No longer applies",
+      "unknown": "Other"
+    },
+    "outcome": {
+      "confirmed": "vendor confirmed the change",
+      "refused": "vendor did not make this change",
+      "no_answer": "no answer",
+      "unknown": "other"
+    },
+    "callbacks": {
+      "title": "Call-backs",
+      "none": "No call-back recorded yet.",
+      "line": "{who} called {contact} on {when}: {outcome}.",
+      "someone": "Someone",
+      "form": "Record a call-back",
+      "rule": "Use the phone number from the vendor's previous master data.",
+      "calledAt": "Called at",
+      "contact": "Who answered",
+      "outcome": "Outcome",
+      "note": "Note (optional, no account numbers)",
+      "save": "Record call-back",
+      "saving": "Saving…",
+      "saved": "Call-back recorded."
+    },
+    "close": {
+      "button": "Close this change",
+      "title": "Close this bank detail change?",
+      "body": "Closing needs a confirming call-back recorded by another person. Sayla changes nothing in the ERP.",
+      "confirm": "Close change",
+      "cancel": "Cancel",
+      "reason": "Confirmed by call-back on the previous master data number."
+    },
+    "error": {
+      "callback_required": "Record a confirming call-back by another person before closing this case.",
+      "four_eyes_required": "Another person must close this case.",
+      "review_case_already_decided": "This change was already closed.",
+      "snapshot_stale": "The bank record changed again. Reload and check it before closing.",
+      "notFound": "This was not found.",
+      "forbidden": "You need the reconcile permission to see bank detail changes.",
+      "unknown": "Something went wrong. Try again."
+    }
+  },
   "groupClose": {
     "title": "Group close",
     "intro": "Is the month-end pack ready? Sayla reads every entity's ledger up to the period end, sums each account and rolls it into your group chart. It never changes any ERP.",
@@ -1676,6 +1745,94 @@
       "changed": "This proposal changed. Reload and check it again.",
       "notFound": "This proposal no longer exists.",
       "forbidden": "You don't have rights to do this.",
+      "unknown": "Something went wrong. Try again."
+    }
+  },
+  "itemOnboarding": {
+    "title": "New items",
+    "intro": "Create one new item in every ERP of the group with one approval. Each ERP gets its own code from its template; Sayla links the records afterwards.",
+    "wording": "Checked against the documented ERP APIs.",
+    "noPrices": "Prices are never set here. Add them in each ERP after the item exists.",
+    "formLabel": "New item",
+    "name": "Item name",
+    "codeLabel": "Item code",
+    "uom": "Unit (optional)",
+    "entities": "Create it in",
+    "noEntities": "No active entity yet. Add the group's entities in integration settings first.",
+    "create": "Check and save draft",
+    "checking": "Checking each ERP…",
+    "listTitle": "Item proposals",
+    "listLabel": "Item proposals",
+    "targets": "Entities",
+    "code": "Code {code}",
+    "willLink": "This code is already in {erp}. Sayla will link it, not create it again.",
+    "gate": "Writing to {erp} is not verified yet. It can be sent once the live check passes.",
+    "submit": "Send for approval",
+    "confirmTitle": "Send {label} for approval?",
+    "confirmBody": "Another person approves first. Then Sayla creates the item once in: {entities}.",
+    "confirm": "Send for approval",
+    "cancel": "Cancel",
+    "waiting": "Waiting for another person to approve.",
+    "openApprovals": "Open approvals",
+    "loading": "Loading item proposals",
+    "loadError": "Item proposals could not be loaded.",
+    "retry": "Try again",
+    "empty": "No item proposal yet",
+    "emptyHint": "Fill in the form above to propose a new item for several ERPs.",
+    "page": "Page {page} of {last}",
+    "previous": "Previous",
+    "next": "Next",
+    "done": {
+      "created": "Draft saved. Check each entity below, then send it for approval.",
+      "submitted": "Sent for approval."
+    },
+    "status": {
+      "draft": "Draft",
+      "blocked": "Blocked",
+      "pending_approval": "Waiting for approval",
+      "approved": "Approved",
+      "executing": "Creating",
+      "done": "Done",
+      "partially_done": "Partly done",
+      "failed": "Failed",
+      "rejected": "Rejected",
+      "unknown": "Other"
+    },
+    "target": {
+      "pending": "Ready",
+      "blocked": "Blocked",
+      "executing": "Creating",
+      "done": "Created",
+      "linked": "Linked to existing",
+      "failed": "Failed",
+      "unknown": "Other"
+    },
+    "reason": {
+      "missing_field": "{erp} needs the {field}. Add it to this entity's item template.",
+      "connection_inactive": "Sayla could not use this {erp} connection. Check it in integration settings.",
+      "code_not_unique": "{erp} has more than one item with this code. Fix it in {erp} first.",
+      "unknown": "This entity cannot take the item yet."
+    },
+    "field": {
+      "name": "name",
+      "code": "code",
+      "uom": "unit",
+      "category": "item group",
+      "tax": "tax",
+      "unknown": "value"
+    },
+    "provider": {
+      "odoo": "Odoo",
+      "netsuite": "NetSuite",
+      "erpnext": "ERPNext",
+      "zoho_inventory": "Zoho Inventory",
+      "office": "Sayla Office",
+      "unknown": "ERP"
+    },
+    "error": {
+      "changed": "This proposal changed. Reload and check it again.",
+      "notFound": "This was not found.",
+      "forbidden": "You do not have access to this.",
       "unknown": "Something went wrong. Try again."
     }
   }

@@ -30,6 +30,7 @@ import type {
   CreditLimitsInput,
   DecideInput,
   EntitiesInput,
+  EnvelopeItemTemplate,
   EnvelopeLinkCreated,
   EnvelopeParty,
   EnvelopePartyCreated,
@@ -42,6 +43,7 @@ import type {
   GroupAccountsInput,
   GroupPartiesSearchParams,
   InTransitRulesInput,
+  ItemTemplateInput,
   LinkInput,
   MessageBody,
   PaginatedParty,
@@ -729,6 +731,175 @@ export const useGroupCounterpartiesUpdate = <TError = ErrorType<MessageBody | Un
         TContext
       > => {
       return useMutation(getGroupCounterpartiesUpdateMutationOptions(options), queryClient);
+    }
+    /**
+ * @summary An entity's item defaults
+ */
+export const groupItemTemplateGet = (
+    workspace: string,
+    entity: string,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeItemTemplate>(
+      {url: `/workspace/${workspace}/group/entities/${entity}/item-template`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getGroupItemTemplateGetQueryKey = (workspace: string,
+    entity: string,) => {
+    return [
+    `/workspace/${workspace}/group/entities/${entity}/item-template`
+    ] as const;
+    }
+
+
+export const getGroupItemTemplateGetQueryOptions = <TData = Awaited<ReturnType<typeof groupItemTemplateGet>>, TError = ErrorType<MessageBody>>(workspace: string,
+    entity: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof groupItemTemplateGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGroupItemTemplateGetQueryKey(workspace,entity);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof groupItemTemplateGet>>> = ({ signal }) => groupItemTemplateGet(workspace,entity, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspace !== null && workspace !== undefined && entity !== null && entity !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof groupItemTemplateGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type GroupItemTemplateGetQueryResult = NonNullable<Awaited<ReturnType<typeof groupItemTemplateGet>>>
+export type GroupItemTemplateGetQueryError = ErrorType<MessageBody>
+
+
+export function useGroupItemTemplateGet<TData = Awaited<ReturnType<typeof groupItemTemplateGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    entity: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof groupItemTemplateGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof groupItemTemplateGet>>,
+          TError,
+          Awaited<ReturnType<typeof groupItemTemplateGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGroupItemTemplateGet<TData = Awaited<ReturnType<typeof groupItemTemplateGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    entity: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof groupItemTemplateGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof groupItemTemplateGet>>,
+          TError,
+          Awaited<ReturnType<typeof groupItemTemplateGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useGroupItemTemplateGet<TData = Awaited<ReturnType<typeof groupItemTemplateGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    entity: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof groupItemTemplateGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary An entity's item defaults
+ */
+
+export function useGroupItemTemplateGet<TData = Awaited<ReturnType<typeof groupItemTemplateGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    entity: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof groupItemTemplateGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getGroupItemTemplateGetQueryOptions(workspace,entity,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * `code_rule` (with `{code}`), `uom`, `category`, `tax`, as that ERP takes them. No prices.
+ * @summary Replace an entity's item defaults
+ */
+export const groupItemTemplateUpdate = (
+    workspace: string,
+    entity: string,
+    itemTemplateInput: BodyType<ItemTemplateInput>,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<MessageBody>(
+      {url: `/workspace/${workspace}/group/entities/${entity}/item-template`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: itemTemplateInput, signal
+    },
+      options);
+    }
+
+
+
+
+export const getGroupItemTemplateUpdateMutationKey = () => ['groupItemTemplateUpdate'] as const;
+
+export const getGroupItemTemplateUpdateMutationOptions = <TError = ErrorType<MessageBody | UnprocessableBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof groupItemTemplateUpdate>>, TError,GroupItemTemplateUpdateMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof groupItemTemplateUpdate>>, TError,GroupItemTemplateUpdateMutationVariables, TContext> => {
+
+const mutationKey = getGroupItemTemplateUpdateMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof groupItemTemplateUpdate>>, GroupItemTemplateUpdateMutationVariables> = (props) => {
+          const {workspace,entity,data} = props ?? {};
+
+          return  groupItemTemplateUpdate(workspace,entity,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type GroupItemTemplateUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof groupItemTemplateUpdate>>>
+    export type GroupItemTemplateUpdateMutationBody = BodyType<ItemTemplateInput>
+    export type GroupItemTemplateUpdateMutationError = ErrorType<MessageBody | UnprocessableBody>
+    export type GroupItemTemplateUpdateMutationVariables = {workspace: string;entity: string;data: BodyType<ItemTemplateInput>}
+
+    /**
+ * @summary Replace an entity's item defaults
+ */
+export const useGroupItemTemplateUpdate = <TError = ErrorType<MessageBody | UnprocessableBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof groupItemTemplateUpdate>>, TError,GroupItemTemplateUpdateMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof groupItemTemplateUpdate>>,
+        TError,
+        GroupItemTemplateUpdateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getGroupItemTemplateUpdateMutationOptions(options), queryClient);
     }
     /**
  * @summary Which entity ships to which, and how the receipt names the shipment

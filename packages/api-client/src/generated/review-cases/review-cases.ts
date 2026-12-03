@@ -25,7 +25,9 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  CallbackInput,
   CaseDecideRequest,
+  EnvelopeCallbackCreated,
   EnvelopeReviewCase,
   MessageBody,
   PaginatedReviewCase,
@@ -256,6 +258,76 @@ export function useReviewCasesGet<TData = Awaited<ReturnType<typeof reviewCasesG
 
 
 /**
+ * WF-18 cases only. Records who was called, when, and what they said, on the number from the vendor's previous master data. Closing the case (decide `accept`) needs a confirming call-back recorded by another person. Bank numbers are never sent or returned.
+ * @summary Record a call-back on a bank-detail change case
+ */
+export const reviewCasesCallbacksCreate = (
+    workspace: string,
+    _case: string,
+    callbackInput: BodyType<CallbackInput>,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeCallbackCreated>(
+      {url: `/workspace/${workspace}/review-cases/${_case}/callbacks`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: callbackInput, signal
+    },
+      options);
+    }
+
+
+
+
+export const getReviewCasesCallbacksCreateMutationKey = () => ['reviewCasesCallbacksCreate'] as const;
+
+export const getReviewCasesCallbacksCreateMutationOptions = <TError = ErrorType<MessageBody | ValidationErrorBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewCasesCallbacksCreate>>, TError,ReviewCasesCallbacksCreateMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof reviewCasesCallbacksCreate>>, TError,ReviewCasesCallbacksCreateMutationVariables, TContext> => {
+
+const mutationKey = getReviewCasesCallbacksCreateMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof reviewCasesCallbacksCreate>>, ReviewCasesCallbacksCreateMutationVariables> = (props) => {
+          const {workspace,_case,data} = props ?? {};
+
+          return  reviewCasesCallbacksCreate(workspace,_case,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ReviewCasesCallbacksCreateMutationResult = NonNullable<Awaited<ReturnType<typeof reviewCasesCallbacksCreate>>>
+    export type ReviewCasesCallbacksCreateMutationBody = BodyType<CallbackInput>
+    export type ReviewCasesCallbacksCreateMutationError = ErrorType<MessageBody | ValidationErrorBody>
+    export type ReviewCasesCallbacksCreateMutationVariables = {workspace: string;_case: string;data: BodyType<CallbackInput>}
+
+    /**
+ * @summary Record a call-back on a bank-detail change case
+ */
+export const useReviewCasesCallbacksCreate = <TError = ErrorType<MessageBody | ValidationErrorBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof reviewCasesCallbacksCreate>>, TError,ReviewCasesCallbacksCreateMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof reviewCasesCallbacksCreate>>,
+        TError,
+        ReviewCasesCallbacksCreateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getReviewCasesCallbacksCreateMutationOptions(options), queryClient);
+    }
+    /**
  * Refused with `snapshot_stale` when the source record changed after the check the person saw, or cannot be read now.
  * @summary Accept a variance or request a correction
  */

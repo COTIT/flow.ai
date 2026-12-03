@@ -1,0 +1,32 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT coalesce(bool_or(recorded_by <> $3), false) AS \"others!\",\n                  coalesce(bool_or(recorded_by = $3), false) AS \"own!\"\n           FROM bank_change_callbacks\n           WHERE workspace_id = $1 AND case_id = $2 AND outcome = 'confirmed'",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "others!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "own!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "0f26aefa2eafc7a6436ff71a521db1e9fbd54d9983dadbabecc3129588892f92"
+}

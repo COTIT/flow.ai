@@ -29,7 +29,11 @@ export interface ApprovalRequestResource {
   /** @nullable */
   invalidated_reason?: string | null;
   open_incidents: IncidentRef[];
-  pair_id: string;
+  /**
+     * None for WF-15 item onboarding (targets are group entities, contracts §16.9).
+     * @nullable
+     */
+  pair_id?: string | null;
   requester?: Person | null;
   /** @nullable */
   required_permission?: string | null;

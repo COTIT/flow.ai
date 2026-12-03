@@ -174,7 +174,9 @@ pub struct CaseRow {
     pub total: i64,
 }
 
-/// Cases newest first (or the one case `id`).
+/// Cases newest first (or the one case `id`). WF-18 bank-change cases only when `bank` (callers
+/// with `integration.reconcile`, §16.6); their evidence carries the call-backs.
+#[allow(clippy::too_many_arguments)]
 pub async fn cases(
     db: impl PgExecutor<'_>,
     ws: Uuid,
@@ -183,11 +185,21 @@ pub async fn cases(
     status: Option<&str>,
     limit: i64,
     offset: i64,
+    bank: bool,
 ) -> Result<Vec<CaseRow>, sqlx::Error> {
     sqlx::query_as!(
         CaseRow,
         r#"SELECT rc.id, rc.workflow_key, rc.pair_id, rc.group_run_id, rc.entity_id, rc.subject_ref, rc.reason, rc.status,
-                  rc.read_run_id, coalesce(rr.finished_at, rr.started_at) AS "as_of!", rc.evidence,
+                  rc.read_run_id, coalesce(rr.finished_at, rr.started_at) AS "as_of!",
+                  CASE WHEN rc.workflow_key = 'wf18_bank_change' THEN rc.evidence || jsonb_build_object(
+                      'callbacks', coalesce((SELECT jsonb_agg(jsonb_build_object(
+                                     'recorded_by', jsonb_build_object('user_id', cb.recorded_by,
+                                         'name', nullif(trim(concat_ws(' ', cu.first_name, cu.last_name)), '')),
+                                     'called_at', cb.called_at, 'contact_name', cb.contact_name,
+                                     'outcome', cb.outcome) ORDER BY cb.created_at)
+                                 FROM bank_change_callbacks cb JOIN users cu ON cu.id = cb.recorded_by
+                                 WHERE cb.workspace_id = rc.workspace_id AND cb.case_id = rc.id), '[]'))
+                       ELSE rc.evidence END AS "evidence!",
                   coalesce((SELECT jsonb_agg(jsonb_build_object('decision', d.decision,
                                 'actor_kind', d.actor_kind, 'user_id', d.actor_user_id,
                                 'name', nullif(trim(concat_ws(' ', u.first_name, u.last_name)), ''),
@@ -236,9 +248,14 @@ pub async fn cases(
                        FROM group_parties p
                        WHERE p.workspace_id = rc.workspace_id
                          AND p.id::text = split_part(rc.subject_ref, ':', 2))
+                   WHEN 'wf18_bank_change' THEN (
+                       SELECT concat_ws(' · ', rc.evidence->>'vendor_label', e.legal_name)
+                       FROM group_entities e
+                       WHERE e.workspace_id = rc.workspace_id AND e.id = rc.entity_id)
                END AS title) t ON true
            WHERE rc.workspace_id = $1 AND ($2::uuid IS NULL OR rc.id = $2)
              AND ($3::text IS NULL OR rc.workflow_key = $3) AND ($4::text IS NULL OR rc.status = $4)
+             AND ($7::bool OR rc.workflow_key <> 'wf18_bank_change')
            ORDER BY rc.updated_at DESC, rc.id
            LIMIT $5 OFFSET $6"#,
         ws,
@@ -247,6 +264,7 @@ pub async fn cases(
         status,
         limit,
         offset,
+        bank,
     )
     .fetch_all(db)
     .await
@@ -255,6 +273,7 @@ pub async fn cases(
 /// What decide needs to check a case against its source.
 #[derive(Debug)]
 pub struct CaseSource {
+    pub workflow_key: String,
     pub status: String,
     pub read_run_id: Uuid,
     pub connection_id: Uuid,
@@ -271,7 +290,7 @@ pub async fn case_source(
 ) -> Result<Option<CaseSource>, sqlx::Error> {
     sqlx::query_as!(
         CaseSource,
-        r#"SELECT rc.status, rc.read_run_id,
+        r#"SELECT rc.workflow_key, rc.status, rc.read_run_id,
                   coalesce(p.source_connection_id, ge.connection_id) AS "connection_id!",
                   po.ext_id AS "po_ext_id?", po.source_modified_at AS "po_modified_at?"
            FROM review_cases rc

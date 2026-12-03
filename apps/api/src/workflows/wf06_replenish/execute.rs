@@ -296,7 +296,8 @@ pub async fn execute(
     after_call(db, j, &e, attempt, reply, c, before).await
 }
 
-pub(super) fn conn_reason(status: &str) -> Option<&'static str> {
+/// Block reason of a connection status, None when it may be used (WF-06, WF-15).
+pub(crate) fn conn_reason(status: &str) -> Option<&'static str> {
     match status {
         "active" | "degraded" => None,
         "unauthorized" => Some("connection_unauthorized"),
@@ -307,7 +308,20 @@ pub(super) fn conn_reason(status: &str) -> Option<&'static str> {
 
 /// D8 (as WF-01): the approver is still an active member holding the request's permission.
 pub(super) async fn approver_holds(db: &PgPool, ws: Uuid, e: &Loaded) -> Result<bool, AppError> {
-    let (Some(user), Some(perm)) = (e.decided_by, e.required_permission.as_deref()) else {
+    let Some(user) = e.decided_by else {
+        return Ok(false);
+    };
+    approver_holds_as(db, ws, user, e.required_permission.as_deref()).await
+}
+
+/// D8: `user` is still an active member holding `perm` (WF-06, WF-15).
+pub(crate) async fn approver_holds_as(
+    db: &PgPool,
+    ws: Uuid,
+    user: Uuid,
+    perm: Option<&str>,
+) -> Result<bool, AppError> {
+    let Some(perm) = perm else {
         return Ok(false);
     };
     Ok(sqlx::query_scalar!(

@@ -93,6 +93,7 @@
     "groupClose": "Groepsafsluiting",
     "groupCustomers": "Groepsklanten",
     "groupVendors": "Groepsleveranciers",
+    "bankChanges": "Wijzigingen bankgegevens",
     "groupCredit": "Groepskrediet",
     "icBills": "Intercompany-facturen",
     "groupInTransit": "Onderweg",
@@ -102,7 +103,8 @@
     "supplierPayments": "Leveranciersbetalingen",
     "purchaseReturns": "Inkoopretouren",
     "stockChecks": "Voorraadcontrole",
-    "workflows": "Orderworkflows"
+    "workflows": "Orderworkflows",
+    "groupItems": "Nieuwe artikelen"
   },
   "pager": {
     "summary": "{from}–{to} van {total}",

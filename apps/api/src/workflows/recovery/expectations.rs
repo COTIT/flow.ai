@@ -130,12 +130,15 @@ async fn refs(tx: &mut PgConnection, r: &Row) -> Result<IncidentRefs, AppError> 
         return Ok(IncidentRefs::default());
     };
     let x = sqlx::query!(
+        // Y6 (§16.9): an execution with a target entity writes to that entity's connection.
         "SELECT e.approval_request_id, q.pair_id,
-                CASE WHEN e.workflow_key = 'wf06_replenish' THEN p.source_connection_id
-                     ELSE p.target_connection_id END AS \"connection_id!\"
+                coalesce(ge.connection_id,
+                         CASE WHEN e.workflow_key = 'wf06_replenish' THEN p.source_connection_id
+                              ELSE p.target_connection_id END) AS \"connection_id!\"
          FROM workflow_executions e
          JOIN approval_requests q ON q.workspace_id = e.workspace_id AND q.id = e.approval_request_id
-         JOIN integration_pairs p ON p.workspace_id = q.workspace_id AND p.id = q.pair_id
+         LEFT JOIN integration_pairs p ON p.workspace_id = q.workspace_id AND p.id = q.pair_id
+         LEFT JOIN group_entities ge ON ge.workspace_id = e.workspace_id AND ge.id = e.target_entity_id
          WHERE e.workspace_id = $1 AND e.id = $2",
         r.workspace_id,
         e,
@@ -143,7 +146,7 @@ async fn refs(tx: &mut PgConnection, r: &Row) -> Result<IncidentRefs, AppError> 
     .fetch_one(&mut *tx)
     .await?;
     Ok(IncidentRefs {
-        pair_id: Some(x.pair_id),
+        pair_id: x.pair_id,
         connection_id: Some(x.connection_id),
         approval_request_id: Some(x.approval_request_id),
         execution_id: Some(e),

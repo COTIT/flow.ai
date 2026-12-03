@@ -75,7 +75,8 @@ export function PurchaseApprovalCard({
   // The WF-01 snapshot shape; WF-06 and WF-08 requests carry their own (WF-08 has no money).
   const s =
     request.workflow_key === "wf06_replenish" ||
-    request.workflow_key === "wf08_dispatch"
+    request.workflow_key === "wf08_dispatch" ||
+    request.workflow_key === "wf15_item_onboard"
       ? undefined
       : request.snapshot
   const rp = replenishment(request)
@@ -111,7 +112,7 @@ export function PurchaseApprovalCard({
             <IncidentBadge key={i.id} kind={i.kind} status="open" t={t} />
           ))}
         </div>
-        {request.workflow_key === "wf08_dispatch" ? null : (
+        {noAmount(request.workflow_key) ? null : (
           <p className="text-2xl font-semibold tabular-nums">
             {money(s?.amount_total_minor ?? request.amount.minor)}
           </p>
@@ -422,8 +423,22 @@ function dispatch(r: ApprovalRequestView): DispatchSnapshot | undefined {
     ?.dispatch
 }
 
+/** WF-08 and WF-15 requests carry no money (amount 0, `XXX`). */
+export const noAmount = (key: string) =>
+  key === "wf08_dispatch" || key === "wf15_item_onboard"
+
 /** "Odoo order P00018", from the snapshot name or the subject's last segment. */
 export function orderName(r: ApprovalRequestView, t: Translate) {
+  // list rows carry no snapshot: the item name shows on the opened card only
+  if (r.workflow_key === "wf15_item_onboard") {
+    const p = (
+      r.snapshot as unknown as
+        { proposal?: { label?: string; targets?: unknown[] } } | undefined
+    )?.proposal
+    return p?.label
+      ? t("card.item", { name: p.label, n: p.targets?.length ?? 0 })
+      : t("card.itemUnnamed")
+  }
   // list rows carry no snapshot: the product name shows on the opened card only
   if (r.workflow_key === "wf06_replenish") {
     const product = replenishment(r)?.product
