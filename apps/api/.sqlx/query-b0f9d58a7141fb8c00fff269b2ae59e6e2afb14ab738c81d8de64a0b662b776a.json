@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT workflow_key, pair_id, subject_ref, fingerprint, amount_minor, currency_ref,\n             currency_decimals, requester_user_id\n         FROM approval_requests WHERE workspace_id = $1 AND id = $2 AND status = 'blocked' FOR UPDATE",
+  "query": "SELECT workflow_key, pair_id AS \"pair_id!\", subject_ref, fingerprint, amount_minor,\n             currency_ref, currency_decimals, requester_user_id\n         FROM approval_requests WHERE workspace_id = $1 AND id = $2 AND status = 'blocked' FOR UPDATE",
   "describe": {
     "columns": [
       {
@@ -16,7 +16,7 @@
       },
       {
         "ordinal": 1,
-        "name": "pair_id",
+        "name": "pair_id!",
         "type_info": "Uuid",
         "origin": {
           "Table": {
@@ -100,7 +100,7 @@
     },
     "nullable": [
       false,
-      false,
+      true,
       false,
       false,
       false,
@@ -109,5 +109,5 @@
       true
     ]
   },
-  "hash": "eee17986388c6ab387f514622fe10164b429a33106439966c2b9d244cc7dd152"
+  "hash": "b0f9d58a7141fb8c00fff269b2ae59e6e2afb14ab738c81d8de64a0b662b776a"
 }

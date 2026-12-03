@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO integration_mappings (workspace_id, pair_id, entity, source_id, target_id,\n             source_label, target_label, created_by)\n         SELECT $1, pr.id, 'product', a.result_ext_id, b.result_ext_id, p.label, p.label, $4\n         FROM item_proposal_targets a\n         JOIN item_proposal_targets b ON b.workspace_id = a.workspace_id\n              AND b.proposal_id = a.proposal_id AND b.entity_id <> a.entity_id\n         JOIN item_proposals p ON p.workspace_id = a.workspace_id AND p.id = a.proposal_id\n         JOIN group_entities ea ON ea.workspace_id = a.workspace_id AND ea.id = a.entity_id\n         JOIN group_entities eb ON eb.workspace_id = b.workspace_id AND eb.id = b.entity_id\n         JOIN integration_pairs pr ON pr.workspace_id = a.workspace_id\n              AND pr.source_connection_id = ea.connection_id AND pr.target_connection_id = eb.connection_id\n              AND ea.connection_id <> eb.connection_id\n         WHERE a.workspace_id = $1 AND a.proposal_id = $2\n           AND a.status IN ('done', 'linked') AND b.status IN ('done', 'linked')\n           AND $3 IN (a.entity_id, b.entity_id)\n         ON CONFLICT DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a675801906c1101449f9d0a1b869a99c5d99e921cd14b27d9c91e821d2f068cc"
+}

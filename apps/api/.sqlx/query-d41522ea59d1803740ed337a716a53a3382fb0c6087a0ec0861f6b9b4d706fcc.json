@@ -1,0 +1,142 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT p.id, p.label, p.fields, p.status, p.approval_request_id, p.requested_by,\n                  u.first_name || ' ' || u.last_name AS \"requester_name!\", p.item_party_id,\n                  p.created_at, p.updated_at, count(*) OVER () AS \"total!\"\n           FROM item_proposals p\n           JOIN users u ON u.id = p.requested_by\n           WHERE p.workspace_id = $1 AND ($2::uuid IS NULL OR p.id = $2)\n             AND ($3::text IS NULL OR p.status = $3)\n           ORDER BY p.id DESC LIMIT $4 OFFSET $5",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "item_proposals",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "label",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "item_proposals",
+            "name": "label"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "fields",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "item_proposals",
+            "name": "fields"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "item_proposals",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "approval_request_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "item_proposals",
+            "name": "approval_request_id"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "requested_by",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "item_proposals",
+            "name": "requested_by"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "requester_name!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "item_party_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "item_proposals",
+            "name": "item_party_id"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "item_proposals",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "item_proposals",
+            "name": "updated_at"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "total!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      null,
+      true,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "d41522ea59d1803740ed337a716a53a3382fb0c6087a0ec0861f6b9b4d706fcc"
+}

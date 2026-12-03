@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE item_proposals p\n         SET status = CASE\n                 WHEN NOT bool_or_live AND NOT bool_or_failed THEN 'done'\n                 WHEN bool_or_live THEN p.status\n                 WHEN bool_or_good THEN 'partially_done'\n                 ELSE 'failed' END,\n             updated_at = now()\n         FROM (SELECT coalesce(bool_or(status = 'executing'), false) AS bool_or_live,\n                      coalesce(bool_or(status = 'failed'), false) AS bool_or_failed,\n                      coalesce(bool_or(status IN ('done', 'linked')), false) AS bool_or_good\n               FROM item_proposal_targets\n               WHERE workspace_id = $1 AND proposal_id = $2 AND execution_id IS NOT NULL) x\n         WHERE p.workspace_id = $1 AND p.id = $2\n           AND p.status IN ('executing', 'partially_done', 'failed')",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "0b410f40d0798bdde4479e87646ccb3cdea21c8feb0b7c1a946a52d5519cbc16"
+}

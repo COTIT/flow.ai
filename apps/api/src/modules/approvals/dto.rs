@@ -247,7 +247,8 @@ pub struct IncidentRef {
 pub struct ApprovalRequestResource {
     pub id: Uuid,
     pub workflow_key: String,
-    pub pair_id: Uuid,
+    /// None for WF-15 item onboarding (targets are group entities, contracts §16.9).
+    pub pair_id: Option<Uuid>,
     pub subject_ref: String,
     pub revision: i32,
     pub fingerprint: String,

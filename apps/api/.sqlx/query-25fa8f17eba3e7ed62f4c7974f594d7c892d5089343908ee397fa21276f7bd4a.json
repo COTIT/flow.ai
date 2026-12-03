@@ -1,0 +1,31 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO workflow_executions (workspace_id, approval_request_id, workflow_key,\n                 correlation_id, status, target_entity_id, target_step)\n             SELECT e.workspace_id, e.approval_request_id, e.workflow_key,\n                 'vz-' || replace(gen_random_uuid()::text, '-', ''), 'queued', t.id, $4\n             FROM workflow_executions e\n             CROSS JOIN unnest($3::uuid[]) WITH ORDINALITY AS t (id, n)\n             WHERE e.workspace_id = $1 AND e.id = $2\n             ORDER BY t.n\n             RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "workflow_executions",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "UuidArray",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "25fa8f17eba3e7ed62f4c7974f594d7c892d5089343908ee397fa21276f7bd4a"
+}

@@ -49,19 +49,21 @@ pub async fn run(ctx: &Ctx) -> Result<Step, AppError> {
     Ok(Step::Done)
 }
 
-/// Target connection of a WF-01 expectation: the execution's pair.
+/// Target connection of an expectation: the execution's target entity (Y6), else its pair.
 async fn target_of(db: &PgPool, r: &Row) -> Result<Option<uuid::Uuid>, AppError> {
     Ok(sqlx::query_scalar!(
-        "SELECT p.target_connection_id
+        "SELECT coalesce(ge.connection_id, p.target_connection_id)
          FROM workflow_executions e
          JOIN approval_requests q ON q.workspace_id = e.workspace_id AND q.id = e.approval_request_id
-         JOIN integration_pairs p ON p.workspace_id = q.workspace_id AND p.id = q.pair_id
+         LEFT JOIN integration_pairs p ON p.workspace_id = q.workspace_id AND p.id = q.pair_id
+         LEFT JOIN group_entities ge ON ge.workspace_id = e.workspace_id AND ge.id = e.target_entity_id
          WHERE e.workspace_id = $1 AND e.id = $2",
         r.workspace_id,
         r.execution_id,
     )
     .fetch_optional(db)
-    .await?)
+    .await?
+    .flatten())
 }
 
 /// One sweep with one sink (tests). Stops at the first `Busy`.
@@ -113,9 +115,10 @@ pub async fn check(
         return Ok(Checked::Late);
     }
     expectations::checked(db, r.workspace_id, r.id, spend).await?;
-    // WF-13 too: `wf13_reconcile` owns the target reads.
+    // WF-06, WF-13 and WF-15 reconcile jobs own their target reads; past due only turns `late`.
     if r.workflow_key == crate::workflows::wf06_replenish::WORKFLOW_KEY
         || r.workflow_key == crate::workflows::wf13_ic_bill::WORKFLOW_KEY
+        || r.workflow_key == crate::workflows::wf15_item_onboard::WORKFLOW_KEY
     {
         return wf06_late(db, r, exec).await;
     }

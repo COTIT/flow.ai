@@ -121,6 +121,10 @@ pub const WF13_EXECUTE: &str = "wf13_execute";
 pub const WF13_RECONCILE: &str = "wf13_reconcile";
 /// WF-14: one vendor dedupe group run; system fan-out daily 03:00 UTC (dedupe `wf14_run:daily`).
 pub const WF14_RUN: &str = "wf14_run";
+/// WF-15: one item create per target execution (`wf15_item_onboard::execute`); dedupe = execution.
+pub const WF15_EXECUTE: &str = "wf15_execute";
+/// WF-15: read-only reconcile of an unclear item create; dedupe `wf15_reconcile:<execution>`.
+pub const WF15_RECONCILE: &str = "wf15_reconcile";
 /// WF-17: one credit exposure group run; dedupe on the group run id, no concurrency key (W-28).
 pub const WF17_RUN: &str = "wf17_run";
 /// WF-18: one bank-change group run per workspace; system fan-out daily 04:00 UTC (dedupe `wf18_run:daily`).
@@ -174,6 +178,8 @@ pub const KINDS: &[&str] = &[
     WF13_EXECUTE,
     WF13_RECONCILE,
     WF14_RUN,
+    WF15_EXECUTE,
+    WF15_RECONCILE,
     WF17_RUN,
     WF18_RUN,
 ];
@@ -403,6 +409,10 @@ pub async fn dispatch(ctx: &Ctx, job: Claimed) -> Result<Step, AppError> {
         WF14_RUN => return crate::workflows::wf14_vendor_dedupe::run(ctx, &job).await,
         WF17_RUN => return crate::workflows::wf17_credit_exposure::run(ctx, &job).await,
         WF18_RUN => return crate::workflows::wf18_bank_change::run(ctx, &job).await,
+        WF15_EXECUTE => return crate::workflows::wf15_item_onboard::execute::run(ctx, &job).await,
+        WF15_RECONCILE => {
+            return crate::workflows::wf15_item_onboard::execute::run_reconcile(ctx, &job).await;
+        }
         // The claim only takes `KINDS`, so this means a kind was listed without an arm.
         other => {
             return Err(AppError::Internal(format!(

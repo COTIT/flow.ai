@@ -74,6 +74,10 @@ pub async fn enqueue_execution(
             .await?;
             Ok(())
         }
+        // Y6: approve fans out one execution per target; a retry re-opens its own target.
+        "wf15_item_onboard" => {
+            crate::workflows::wf15_item_onboard::enqueue(tx, ws, execution_id).await
+        }
         other => Err(AppError::Internal(format!("unknown workflow_key {other}"))),
     }
 }

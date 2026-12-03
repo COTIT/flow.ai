@@ -213,6 +213,12 @@ const items: Item[] = [
     icon: Banknote,
   },
   {
+    href: "/integrations/items",
+    match: "/integrations/items",
+    label: "nav.groupItems",
+    icon: PackagePlus,
+  },
+  {
     href: "/integrations/credit",
     match: "/integrations/credit",
     label: "nav.groupCredit",

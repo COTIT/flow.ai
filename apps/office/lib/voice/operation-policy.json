@@ -28355,5 +28355,200 @@
       "target_entity_id",
       "amount"
     ]
+  },
+  "workflows_item_onboarding_create": {
+    "method": "POST",
+    "path": "/workspace/{workspace}/workflows/item-onboarding",
+    "disposition": "execute",
+    "reason": "WF-15 new item onboarding: saves a Sayla draft only (one target per entity, a dry-run read of each ERP); nothing is written to an ERP; codes come from each entity's template in the API, never from the assistant; prices are never set",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": ["integration.approve"],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [],
+      "authority": [
+        "apps/api/src/workflows/wf15_item_onboard/handlers.rs#create",
+        "apps/api/src/workflows/wf15_item_onboard/service.rs"
+      ]
+    },
+    "effects": ["record"],
+    "risk": "write",
+    "handoff": null,
+    "reconciliation": ["workflows_item_onboarding_get"],
+    "retry": {
+      "mode": "idempotency_key"
+    },
+    "confirmationFields": [
+      "label",
+      "target_entity_ids"
+    ]
+  },
+  "workflows_item_onboarding_list": {
+    "method": "GET",
+    "path": "/workspace/{workspace}/workflows/item-onboarding",
+    "disposition": "internal",
+    "reason": "Internal: WF-15 new item onboarding proposal list is read on the Office items screen; the assistant reads one proposal by id",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": ["integration.view"],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [
+        "Internal: WF-15 new item onboarding list is not an assistant tool; native Office use only"
+      ],
+      "authority": [
+        "apps/api/src/workflows/wf15_item_onboard/handlers.rs#list",
+        "apps/api/src/workflows/wf15_item_onboard/service.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "workflows_item_onboarding_get": {
+    "method": "GET",
+    "path": "/workspace/{workspace}/workflows/item-onboarding/{proposal}",
+    "disposition": "execute",
+    "reason": "WF-15 new item onboarding: reads one proposal with each entity's target, gate and execution; backend rechecks integration.view",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": ["integration.view"],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [],
+      "authority": [
+        "apps/api/src/workflows/wf15_item_onboard/handlers.rs#get",
+        "apps/api/src/workflows/wf15_item_onboard/service.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "workflows_item_onboarding_submit": {
+    "method": "POST",
+    "path": "/workspace/{workspace}/workflows/item-onboarding/{proposal}/submit",
+    "disposition": "execute",
+    "reason": "WF-15 new item onboarding: sends the proposal for another person's approval; the ERP creates run only after that approval, at most once per entity",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": ["integration.approve"],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [],
+      "authority": [
+        "apps/api/src/workflows/wf15_item_onboard/handlers.rs#submit",
+        "apps/api/src/workflows/wf15_item_onboard/service.rs"
+      ]
+    },
+    "effects": ["record"],
+    "risk": "write",
+    "handoff": null,
+    "reconciliation": ["workflows_item_onboarding_get"],
+    "retry": {
+      "mode": "idempotency_key"
+    },
+    "confirmationFields": ["target_entity_ids"]
+  },
+  "group_item_template_get": {
+    "method": "GET",
+    "path": "/workspace/{workspace}/group/entities/{entity}/item-template",
+    "disposition": "internal",
+    "reason": "Internal: WF-15 new item onboarding item templates are read on the Office settings screen next to the form that edits them",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": ["integration.view"],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [
+        "Internal: WF-15 new item onboarding templates are not assistant tools; native Office use only"
+      ],
+      "authority": [
+        "apps/api/src/workflows/wf15_item_onboard/handlers.rs#template",
+        "apps/api/src/workflows/wf15_item_onboard/service.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "group_item_template_update": {
+    "method": "POST",
+    "path": "/workspace/{workspace}/group/entities/{entity}/item-template",
+    "disposition": "internal",
+    "reason": "Internal: WF-15 new item onboarding item templates are saved by a person with integration.manage; the assistant never changes a template",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": ["integration.manage"],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [
+        "Internal: WF-15 new item onboarding templates are not assistant tools; native Office use only"
+      ],
+      "authority": [
+        "apps/api/src/workflows/wf15_item_onboard/handlers.rs#save_template",
+        "apps/api/src/workflows/wf15_item_onboard/service.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "high",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
   }
 }

@@ -2234,5 +2234,20 @@
     "en": ["approve", "intercompany", "invoice", "draft", "bill", "send"],
     "nl": ["goedkeuring", "intercompany", "factuur", "concept", "versturen"],
     "sw": ["idhini", "ndani", "kundi", "ankara", "rasimu", "bili", "tuma"]
+  },
+  "workflows_item_onboarding_create": {
+    "en": ["create", "new", "item", "product", "every", "entities", "erp", "all"],
+    "nl": ["maak", "nieuw", "artikel", "product", "alle", "entiteiten"],
+    "sw": ["unda", "bidhaa", "mpya", "kampuni", "zote"]
+  },
+  "workflows_item_onboarding_get": {
+    "en": ["item", "proposal", "show", "status", "new"],
+    "nl": ["artikel", "voorstel", "toon", "status"],
+    "sw": ["bidhaa", "pendekezo", "onyesha", "hali"]
+  },
+  "workflows_item_onboarding_submit": {
+    "en": ["send", "item", "approval", "proposal", "submit"],
+    "nl": ["stuur", "artikel", "goedkeuring", "voorstel"],
+    "sw": ["tuma", "bidhaa", "idhini", "pendekezo"]
   }
 }

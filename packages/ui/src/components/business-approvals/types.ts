@@ -97,7 +97,8 @@ export type Snapshot = {
 export type ApprovalRequestView = {
   id: string
   workflow_key: string
-  pair_id: string
+  /** null for WF-15 item onboarding (targets are group entities). */
+  pair_id: string | null
   subject_ref: string
   revision: number
   fingerprint: string

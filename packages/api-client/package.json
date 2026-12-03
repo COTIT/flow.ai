@@ -55,6 +55,7 @@
     "./matching": "./src/matching.ts",
     "./stock-checks": "./src/stock-checks.ts",
     "./replenishment": "./src/replenishment.ts",
+    "./item-onboarding": "./src/item-onboarding.ts",
     "./orchestration": "./src/orchestration.ts"
   }
 }

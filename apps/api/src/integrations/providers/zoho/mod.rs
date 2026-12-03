@@ -32,6 +32,7 @@ pub mod sink;
 #[cfg(test)]
 mod tests;
 pub mod wf13;
+pub mod wf15;
 
 /// Whole-call limit; reads only, so a slow call is retried later.
 const TIMEOUT: Duration = Duration::from_secs(30);

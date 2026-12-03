@@ -90,6 +90,7 @@ export const ROUTE_SEGMENTS = new Set([
   "intercompany",
   "invites",
   "invoices",
+  "items",
   "journals",
   "links",
   "login",
