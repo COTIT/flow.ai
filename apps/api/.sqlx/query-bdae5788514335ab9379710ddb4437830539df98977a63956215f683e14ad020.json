@@ -1,0 +1,33 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT CASE WHEN cardinality($3::text[]) > 0 THEN\n                    (SELECT sum(abs(q::numeric)) FROM unnest($3::text[]) q)\n                    = (SELECT sum((l->>'qty')::numeric) FROM jsonb_array_elements(p.lines) l) END AS qty,\n                abs($4::text::numeric) = p.amount AS amount\n         FROM return_proposals p WHERE p.workspace_id = $1 AND p.id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "qty",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "amount",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "TextArray",
+        "Text"
+      ]
+    },
+    "nullable": [
+      null,
+      null
+    ]
+  },
+  "hash": "bdae5788514335ab9379710ddb4437830539df98977a63956215f683e14ad020"
+}

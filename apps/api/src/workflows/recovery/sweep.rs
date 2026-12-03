@@ -120,6 +120,7 @@ pub async fn check(
         || r.workflow_key == crate::workflows::wf13_ic_bill::WORKFLOW_KEY
         || r.workflow_key == crate::workflows::wf15_item_onboard::WORKFLOW_KEY
         || r.workflow_key == crate::workflows::wf16_ic_order::WORKFLOW_KEY
+        || r.workflow_key == crate::workflows::wf22_return::WORKFLOW_KEY
     {
         return wf06_late(db, r, exec).await;
     }

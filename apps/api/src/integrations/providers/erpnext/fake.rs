@@ -364,8 +364,11 @@ fn answer(
             doc["name"] = json!(name);
             doc["docstatus"] = json!(0);
             // A Purchase Invoice / Sales Order reads back its untaxed total (`net_total`, exact for
-            // the WF-13 / WF-16 tests); a Purchase Order keeps the L-run shape.
-            doc["net_total"] = if matches!(*doctype, "Purchase Invoice" | "Sales Order") {
+            // the WF-13 / WF-16 / WF-22 tests); a Purchase Order keeps the L-run shape.
+            doc["net_total"] = if matches!(
+                *doctype,
+                "Purchase Invoice" | "Sales Order" | "Sales Invoice"
+            ) {
                 let d = |v: &Value| {
                     v.to_string()
                         .trim_matches('"')

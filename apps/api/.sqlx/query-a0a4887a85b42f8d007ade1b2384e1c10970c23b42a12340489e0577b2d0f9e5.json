@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE return_proposal_steps c SET status = 'skipped', updated_at = now()\n         FROM return_proposal_steps r\n         WHERE c.workspace_id = $1 AND c.proposal_id = $2 AND c.step = 'credit_note'\n           AND c.status = 'waiting' AND r.workspace_id = $1 AND r.proposal_id = $2\n           AND r.step = 'return_receipt' AND r.status = 'failed'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a0a4887a85b42f8d007ade1b2384e1c10970c23b42a12340489e0577b2d0f9e5"
+}

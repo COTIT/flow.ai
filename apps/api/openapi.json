@@ -15407,6 +15407,18 @@
         ],
         "type": "object"
       },
+      "Envelope_ReturnProposal": {
+        "description": "Success body: the result under `data`.",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ReturnProposal"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
       "Envelope_ReturnReview": {
         "description": "Success body: the result under `data`.",
         "properties": {
@@ -29029,6 +29041,25 @@
         ],
         "type": "object"
       },
+      "Paginated_ReturnProposal": {
+        "description": "One page of results plus paging details.",
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/ReturnProposal"
+            },
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "type": "object"
+      },
       "Paginated_ReviewCase": {
         "description": "One page of results plus paging details.",
         "properties": {
@@ -39738,6 +39769,82 @@
         ],
         "type": "object"
       },
+      "ReturnLine": {
+        "description": "One returned invoice line. `item.target_id` is the item in the stock ERP (null while unmapped).",
+        "properties": {
+          "amount": {
+            "description": "Credit for this line: `qty` × the invoiced unit price, rounded to the currency's decimals.",
+            "example": "333.35",
+            "type": "string"
+          },
+          "invoice_line_ext_id": {
+            "type": "string"
+          },
+          "invoiced_qty": {
+            "description": "Quantity on the invoice line.",
+            "example": "30",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "item": {
+            "$ref": "#/components/schemas/MappedRef"
+          },
+          "price_unit": {
+            "description": "Invoiced unit price as read.",
+            "example": "33.335",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "qty": {
+            "example": "10",
+            "type": "string"
+          },
+          "uom": {
+            "description": "Unit as on the invoice.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "invoice_line_ext_id",
+          "item",
+          "uom",
+          "qty",
+          "invoiced_qty",
+          "price_unit",
+          "amount"
+        ],
+        "type": "object"
+      },
+      "ReturnLineInput": {
+        "description": "One returned line of the invoice.",
+        "properties": {
+          "invoice_line_ext_id": {
+            "description": "The invoice line: its id in the selling ERP, or the item's id or name on that invoice\nwhen exactly one line holds it.",
+            "example": "Maize 50kg",
+            "maxLength": 200,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "qty": {
+            "description": "Quantity coming back, above zero and at most what was invoiced and not yet returned.",
+            "example": "10",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
       "ReturnLinePayload": {
         "description": "One returned receipt line as sent.",
         "properties": {
@@ -40020,6 +40127,156 @@
         ],
         "type": "object"
       },
+      "ReturnProposal": {
+        "description": "One customer return: a return receipt in the stock entity's ERP and a credit note in the selling entity's ERP, under one approval.",
+        "properties": {
+          "amount": {
+            "description": "Credit total (untaxed), the sum of the line amounts.",
+            "example": "413.60",
+            "type": "string"
+          },
+          "approval_request_id": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "as_of": {
+            "description": "When the invoice was read.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "blocked_reasons": {
+            "description": "`unmapped` (entity `item`, the selling ERP's item id), `counterparty_not_set`,\n`connection_inactive`, `provider_not_supported`.",
+            "items": {
+              "$ref": "#/components/schemas/BlockedReason"
+            },
+            "type": "array"
+          },
+          "created_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "currency_ref": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "invoice_ext_id": {
+            "type": "string"
+          },
+          "invoice_label": {
+            "description": "Invoice number as read.",
+            "type": "string"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/ReturnLine"
+            },
+            "type": "array"
+          },
+          "requested_by": {
+            "$ref": "#/components/schemas/Person"
+          },
+          "sale_entity_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "sale_entity_label": {
+            "type": "string"
+          },
+          "status": {
+            "description": "draft, blocked, pending_approval, approved, executing, done, partially_done, failed,\nrejected, superseded.",
+            "type": "string"
+          },
+          "steps": {
+            "description": "Receipt first, then the credit note.",
+            "items": {
+              "$ref": "#/components/schemas/ReturnStep"
+            },
+            "type": "array"
+          },
+          "stock_entity_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "stock_entity_label": {
+            "type": "string"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "sale_entity_id",
+          "sale_entity_label",
+          "stock_entity_id",
+          "stock_entity_label",
+          "invoice_ext_id",
+          "invoice_label",
+          "lines",
+          "currency_ref",
+          "amount",
+          "status",
+          "blocked_reasons",
+          "approval_request_id",
+          "requested_by",
+          "steps",
+          "as_of",
+          "created_at",
+          "updated_at"
+        ],
+        "type": "object"
+      },
+      "ReturnProposalInput": {
+        "description": "POST /workflows/returns.",
+        "properties": {
+          "invoice_ext_id": {
+            "description": "The posted customer invoice: its id or number in the selling ERP.",
+            "example": "1042",
+            "maxLength": 100,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lines": {
+            "description": "1 to 200 lines.",
+            "items": {
+              "$ref": "#/components/schemas/ReturnLineInput"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "sale_entity_id": {
+            "description": "The entity that sold and invoiced (gets the credit note).",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "stock_entity_id": {
+            "description": "The entity whose stock takes the goods back (gets the return receipt).",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
       "ReturnReverseBody": {
         "description": "Reversal of a posted return (§15): both components together in M5-A.",
         "properties": {
@@ -40194,6 +40451,78 @@
             "description": "Put the goods back on stock at the sale's warehouse (default false).",
             "type": [
               "boolean",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "ReturnStep": {
+        "description": "One of the two writes of a return.",
+        "properties": {
+          "entity_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "entity_label": {
+            "type": "string"
+          },
+          "execution": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ExecutionSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "gate": {
+            "$ref": "#/components/schemas/ItemGate"
+          },
+          "provider": {
+            "description": "`odoo`, `netsuite`, `erpnext`, `zoho_inventory` or `office`.",
+            "type": "string"
+          },
+          "result_ext_id": {
+            "description": "The document in that ERP once made or linked.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "description": "pending, waiting (the credit note, until the receipt is verified), executing, done,\nlinked (the ERP already held the document), failed, or skipped (the receipt failed: no\ncredit without goods).",
+            "type": "string"
+          },
+          "step": {
+            "description": "`return_receipt` (stock entity) or `credit_note` (selling entity).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "step",
+          "entity_id",
+          "entity_label",
+          "provider",
+          "status",
+          "gate",
+          "execution",
+          "result_ext_id"
+        ],
+        "type": "object"
+      },
+      "ReturnSubmitInput": {
+        "description": "POST …/{proposal}/submit: the caller repeats the two entities it saw (contracts §16.10 W-12).",
+        "properties": {
+          "target_entity_ids": {
+            "description": "The stock entity (return receipt) and the selling entity (credit note), in any order.",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": [
+              "array",
               "null"
             ]
           }
@@ -192517,6 +192846,701 @@
           }
         ],
         "summary": "Ask for approval of a proposal",
+        "tags": [
+          "workflows"
+        ]
+      }
+    },
+    "/workspace/{workspace}/workflows/returns": {
+      "get": {
+        "operationId": "workflows_returns_list",
+        "parameters": [
+          {
+            "description": "Workspace id",
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "One of the proposal statuses.",
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page_size",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Paginated_ReturnProposal"
+                }
+              }
+            },
+            "description": "One page, newest first, with steps"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Malformed optional assistant action headers"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing `integration.view`"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Unknown workspace, or caller not a member"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Optional assistant action approval unavailable, changed, expired or consumed"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorBody"
+                }
+              }
+            },
+            "description": "Unknown status"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Busy or timed out; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List customer return proposals",
+        "tags": [
+          "workflows"
+        ]
+      },
+      "post": {
+        "description": "Saves a Sayla draft only; nothing is written to an ERP. Sayla reads the posted invoice from the selling entity's ERP and computes, in SQL, each line's credit (returned quantity times the invoiced unit price, rounded to the currency's decimals) and the total. A quantity above what was invoiced and not yet returned is refused. A missing item link, counterparty or usable connection blocks the draft. A draft or blocked return of the same invoice is superseded.",
+        "operationId": "workflows_returns_create",
+        "parameters": [
+          {
+            "description": "Workspace id",
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "1 to 255 visible characters; a retry replays the first answer.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReturnProposalInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_ReturnProposal"
+                }
+              }
+            },
+            "description": "The draft with its two steps"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Malformed optional assistant action headers"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing `integration.approve`"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Unknown or foreign entity"
+          },
+          "408": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Request body arrived too slowly"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Optional assistant action approval unavailable, changed, expired or consumed"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Request body too large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableBody"
+                }
+              }
+            },
+            "description": "Fields (unknown invoice or line, quantity above what is left to return), or `entity_not_active`"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Busy or timed out; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Propose a customer return: return receipt in the stock ERP, credit note in the selling ERP",
+        "tags": [
+          "workflows"
+        ]
+      }
+    },
+    "/workspace/{workspace}/workflows/returns/{proposal}": {
+      "get": {
+        "operationId": "workflows_returns_get",
+        "parameters": [
+          {
+            "description": "Workspace id",
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Proposal id",
+            "in": "path",
+            "name": "proposal",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_ReturnProposal"
+                }
+              }
+            },
+            "description": "The proposal"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Malformed optional assistant action headers"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing `integration.view`"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Unknown or foreign proposal"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Optional assistant action approval unavailable, changed, expired or consumed"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Busy or timed out; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "One customer return: lines, credit total, and each step's gate, execution and document",
+        "tags": [
+          "workflows"
+        ]
+      }
+    },
+    "/workspace/{workspace}/workflows/returns/{proposal}/submit": {
+      "post": {
+        "description": "The body repeats the two entities the caller saw. One approval request covers both writes. After another person approves, the stock ERP gets the return receipt (at most once); the selling ERP gets the credit note (at most once) only after that receipt is read back as received. A failed receipt means no credit note.",
+        "operationId": "workflows_returns_submit",
+        "parameters": [
+          {
+            "description": "Workspace id",
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Proposal id",
+            "in": "path",
+            "name": "proposal",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "1 to 255 visible characters; a retry replays the first answer.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReturnSubmitInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_ReturnProposal"
+                }
+              }
+            },
+            "description": "Waiting for approval"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Malformed optional assistant action headers"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing `integration.approve`"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Unknown or foreign proposal"
+          },
+          "408": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Request body arrived too slowly"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "`proposal_state_changed`: not a draft, or the entities differ"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Request body too large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableBody"
+                }
+              }
+            },
+            "description": "Fields, `gate_not_passed` or `no_eligible_approver`"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Busy or timed out; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Send a customer return for another person's approval",
         "tags": [
           "workflows"
         ]

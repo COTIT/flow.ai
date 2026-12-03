@@ -2277,5 +2277,20 @@
     "en": ["approve", "intercompany", "draft", "sales", "mirror", "send"],
     "nl": ["goedkeuring", "intercompany", "conceptverkooporder", "verkooporder", "stuur", "versturen"],
     "sw": ["idhini", "ndani", "kundi", "rasimu", "mauzo", "tuma"]
+  },
+  "workflows_returns_create": {
+    "en": ["customer", "return", "returns", "returned", "invoice", "credit", "goods", "back"],
+    "nl": ["klant", "retour", "retourneert", "factuur", "creditnota", "goederen", "terug"],
+    "sw": ["mteja", "marejesho", "anarudisha", "ankara", "mkopo", "bidhaa"]
+  },
+  "workflows_returns_get": {
+    "en": ["return", "proposal", "show", "status", "credit", "receipt"],
+    "nl": ["retour", "voorstel", "toon", "status", "creditnota"],
+    "sw": ["marejesho", "pendekezo", "onyesha", "hali", "mkopo"]
+  },
+  "workflows_returns_submit": {
+    "en": ["send", "return", "approval", "proposal", "submit", "credit"],
+    "nl": ["stuur", "retour", "goedkeuring", "voorstel"],
+    "sw": ["tuma", "marejesho", "idhini", "pendekezo"]
   }
 }

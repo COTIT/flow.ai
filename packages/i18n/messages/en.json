@@ -235,7 +235,7 @@
       "invalidatedTitle": "This request no longer applies",
       "approve": "Approve",
       "reject": "Reject",
-      "return": "Send back",
+      "return": "Customer return, invoice {invoice}",
       "comment": "Comment",
       "commentOptional": "Comment (optional)",
       "commentNeeded": "Say why, so the requester knows what to change.",
@@ -256,7 +256,8 @@
       "replenishmentUnnamed": "Replenishment proposal",
       "replenishNote": "Odoo reorder rule: min {min}, max {max}, forecast {forecast}. The cost is an estimate; after approval Odoo drafts the request for quotation and the purchase approval follows as usual.",
       "item": "New item {name} in {n} ERPs",
-      "itemUnnamed": "New item"
+      "itemUnnamed": "New item",
+      "returnUnnamed": "Customer return"
     },
     "execution": {
       "title": "{system} order",
@@ -294,7 +295,8 @@
       "rejected": "Rejected.",
       "returned": "Sent back.",
       "acted": "Saved.",
-      "approvedItem": "Approved. Sayla will create the item once in each ERP."
+      "approvedItem": "Approved. Sayla will create the item once in each ERP.",
+      "approvedReturn": "Approved. Sayla makes the return receipt first; the credit note follows once the goods are received."
     },
     "settings": {
       "title": "Integrations",
@@ -1986,6 +1988,107 @@
       }
     },
     "error": {
+      "notFound": "This was not found.",
+      "forbidden": "You do not have access to this.",
+      "unknown": "Something went wrong. Try again."
+    }
+  },
+  "customerReturns": {
+    "title": "Customer returns",
+    "intro": "A customer sends goods back from an invoice. With one approval Sayla makes the return receipt where the stock sits and, once the goods are in, the credit note where the sale was made.",
+    "wording": "Checked against the documented ERP APIs.",
+    "order": "The credit note is only made after the stock ERP shows the goods received. No goods, no credit.",
+    "formLabel": "New return",
+    "sale": "Sold by",
+    "stock": "Goods go back to",
+    "choose": "Choose an entity",
+    "invoice": "Invoice number",
+    "returned": "What comes back",
+    "itemLabel": "Item or invoice line {n}",
+    "itemHint": "Item name or code",
+    "qtyLabel": "Quantity {n}",
+    "qtyHint": "Qty",
+    "addLine": "Add another item",
+    "noEntities": "A return needs two active entities: one that sold and one that holds the stock. Add them in integration settings first.",
+    "create": "Check invoice and save draft",
+    "checking": "Reading the invoice…",
+    "listTitle": "Returns",
+    "listLabel": "Return proposals",
+    "cardTitle": "Return from invoice {invoice}",
+    "route": "Sold by {sale}, goods back to {stock}",
+    "lines": "Returned lines",
+    "line": "{item}: {qty} of {invoiced}",
+    "itemUnnamed": "Item",
+    "money": "{currency} {amount}",
+    "credit": "Credit note total {currency} {amount}",
+    "steps": "Steps",
+    "waitsForGoods": "Waits until the return receipt shows the goods received.",
+    "noGoods": "The return receipt failed or was stopped, so no credit note is made under this approval. If the goods did come back, make the credit note in the selling ERP by hand.",
+    "gate": "Writing to {erp} is not verified yet. It can be sent once the live check passes.",
+    "submit": "Send for approval",
+    "confirmTitle": "Send the return from invoice {invoice} for approval?",
+    "confirmBody": "Another person approves first. Then Sayla makes the return receipt in {stock}. The credit note of {currency} {amount} in {sale} follows only after the goods are received.",
+    "confirm": "Send for approval",
+    "cancel": "Cancel",
+    "waiting": "Waiting for another person to approve.",
+    "openApprovals": "Open approvals",
+    "loading": "Loading returns",
+    "loadError": "Returns could not be loaded.",
+    "retry": "Try again",
+    "empty": "No return yet",
+    "emptyHint": "Fill in the form above when a customer sends goods back.",
+    "page": "Page {page} of {last}",
+    "previous": "Previous",
+    "next": "Next",
+    "done": {
+      "created": "Draft saved. Check the lines and the credit below, then send it for approval.",
+      "submitted": "Sent for approval."
+    },
+    "status": {
+      "draft": "Draft",
+      "blocked": "Blocked",
+      "pending_approval": "Waiting for approval",
+      "approved": "Approved",
+      "executing": "In progress",
+      "done": "Done",
+      "partially_done": "Goods back, no credit note",
+      "failed": "Failed",
+      "rejected": "Rejected",
+      "superseded": "Replaced",
+      "unknown": "Other"
+    },
+    "step": {
+      "return_receipt": "Return receipt",
+      "credit_note": "Credit note",
+      "unknown": "Step"
+    },
+    "stepStatus": {
+      "pending": "Ready",
+      "waiting": "Waits for the goods",
+      "executing": "In progress",
+      "done": "Done",
+      "linked": "Linked to existing",
+      "failed": "Failed",
+      "skipped": "Not made",
+      "unknown": "Other"
+    },
+    "reason": {
+      "unmapped": "An item on this invoice is not linked to the stock entity's ERP. Link the item between the two entities first.",
+      "counterparty_not_set": "The selling entity is not set up as a partner in the stock entity's books. Set this in group settings first.",
+      "connection_inactive": "Sayla could not use one of the two ERP connections. Check it in integration settings.",
+      "provider_not_supported": "Returns cannot be written to Sayla Office yet.",
+      "unknown": "This return cannot be sent yet."
+    },
+    "provider": {
+      "odoo": "Odoo",
+      "netsuite": "NetSuite",
+      "erpnext": "ERPNext",
+      "zoho_inventory": "Zoho Inventory",
+      "office": "Sayla Office",
+      "unknown": "ERP"
+    },
+    "error": {
+      "changed": "This proposal changed. Reload and check it again.",
       "notFound": "This was not found.",
       "forbidden": "You do not have access to this.",
       "unknown": "Something went wrong. Try again."

@@ -467,6 +467,10 @@ pub async fn resolve(
         if e.workflow_key == crate::workflows::wf15_item_onboard::WORKFLOW_KEY {
             crate::workflows::wf15_item_onboard::repo::sync_for_execution(&mut tx, ws, id).await?;
         }
+        // WF-22: a receipt closed by hand is `failed`, so its credit note is skipped (D-W20).
+        if e.workflow_key == crate::workflows::wf22_return::WORKFLOW_KEY {
+            crate::workflows::wf22_return::repo::sync_for_execution(&mut tx, ws, id).await?;
+        }
     }
     if action == "allow_retry" {
         dispatch::enqueue_execution(&mut tx, ws, &e.workflow_key, id).await?;

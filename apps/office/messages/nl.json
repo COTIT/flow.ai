@@ -106,7 +106,8 @@
     "purchaseReturns": "Inkoopretouren",
     "stockChecks": "Voorraadcontrole",
     "workflows": "Orderworkflows",
-    "groupItems": "Nieuwe artikelen"
+    "groupItems": "Nieuwe artikelen",
+    "groupReturns": "Klantretouren"
   },
   "pager": {
     "summary": "{from}–{to} van {total}",

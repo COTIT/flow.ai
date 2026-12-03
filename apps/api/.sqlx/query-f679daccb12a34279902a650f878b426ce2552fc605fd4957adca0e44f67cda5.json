@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH s AS (\n               SELECT p.amount, p.currency_ref, p.currency_decimals,\n                      jsonb_build_object('v', 1, 'proposal', jsonb_build_object(\n                          'id', p.id, 'sale_entity_id', p.sale_entity_id,\n                          'sale_entity_label', se.legal_name,\n                          'stock_entity_id', p.stock_entity_id, 'stock_entity_label', st.legal_name,\n                          'invoice_ext_id', p.invoice_ext_id, 'invoice_label', p.invoice_label,\n                          'lines', p.lines, 'currency_ref', p.currency_ref,\n                          'amount', p.amount::text)) AS snapshot\n               FROM return_proposals p\n               JOIN group_entities se ON se.workspace_id = p.workspace_id AND se.id = p.sale_entity_id\n               JOIN group_entities st ON st.workspace_id = p.workspace_id AND st.id = p.stock_entity_id\n               WHERE p.workspace_id = $1 AND p.id = $2),\n           r AS (\n               INSERT INTO approval_requests (workspace_id, workflow_key, subject_ref, revision,\n                   fingerprint, snapshot, amount_minor, currency_ref, currency_decimals,\n                   required_permission, requester_user_id, status)\n               SELECT $1, 'wf22_return', 'wf22:' || $2::text, 1,\n                   encode(sha256(convert_to(s.snapshot::text, 'UTF8')), 'hex'), s.snapshot,\n                   round(s.amount * power(10::numeric, s.currency_decimals))::bigint,\n                   s.currency_ref, s.currency_decimals, 'integration.approve', $3, 'pending'\n               FROM s\n               ON CONFLICT DO NOTHING\n               RETURNING id)\n           UPDATE return_proposals p SET status = 'pending_approval', approval_request_id = r.id,\n               updated_at = now()\n           FROM r WHERE p.workspace_id = $1 AND p.id = $2\n           RETURNING r.id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "approval_requests",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "f679daccb12a34279902a650f878b426ce2552fc605fd4957adca0e44f67cda5"
+}

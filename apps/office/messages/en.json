@@ -106,7 +106,8 @@
     "purchaseReturns": "Purchase returns",
     "stockChecks": "Inventory check",
     "workflows": "Order workflows",
-    "groupItems": "New items"
+    "groupItems": "New items",
+    "groupReturns": "Customer returns"
   },
   "pager": {
     "summary": "{from}–{to} of {total}",

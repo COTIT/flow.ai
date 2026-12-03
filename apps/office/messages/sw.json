@@ -106,7 +106,8 @@
     "purchaseReturns": "Marejesho ya manunuzi",
     "stockChecks": "Ukaguzi wa stoku",
     "workflows": "Mitiririko ya oda",
-    "groupItems": "Bidhaa mpya"
+    "groupItems": "Bidhaa mpya",
+    "groupReturns": "Marejesho ya wateja"
   },
   "pager": {
     "summary": "{from}–{to} kati ya {total}",

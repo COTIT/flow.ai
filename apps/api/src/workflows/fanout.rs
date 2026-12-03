@@ -57,3 +57,31 @@ pub async fn assign(
     );
     Ok(ids)
 }
+
+/// One more `queued` execution on the request of execution `from`, for `entity` and `step`: a
+/// step that may only start once another has finished (WF-22 credit note after its receipt).
+/// None when the request already has that execution, so it is made at most once.
+pub async fn add(
+    tx: &mut PgConnection,
+    ws: Uuid,
+    from: Uuid,
+    entity: Uuid,
+    step: &str,
+) -> Result<Option<Uuid>, AppError> {
+    Ok(sqlx::query_scalar!(
+        "INSERT INTO workflow_executions (workspace_id, approval_request_id, workflow_key,
+             correlation_id, status, target_entity_id, target_step)
+         SELECT e.workspace_id, e.approval_request_id, e.workflow_key,
+             'vz-' || replace(gen_random_uuid()::text, '-', ''), 'queued', $3, $4
+         FROM workflow_executions e
+         WHERE e.workspace_id = $1 AND e.id = $2
+         ON CONFLICT DO NOTHING
+         RETURNING id",
+        ws,
+        from,
+        entity,
+        step,
+    )
+    .fetch_optional(&mut *tx)
+    .await?)
+}
