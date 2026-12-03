@@ -45,6 +45,7 @@ import type {
   EnvelopeInTransitRunCreated,
   EnvelopeIncidentDetail,
   EnvelopeIncidentResource,
+  EnvelopeItemProposal,
   EnvelopeMatchDetail,
   EnvelopeProposalSubmitted,
   EnvelopeReplenishProposal,
@@ -60,6 +61,8 @@ import type {
   IcReconRunRequest,
   InTransitRunRequest,
   IncidentResolveRequest,
+  ItemProposalInput,
+  ItemSubmitInput,
   MessageBody,
   PaginatedCustomerViewRunSummary,
   PaginatedDispatchPlan,
@@ -67,6 +70,7 @@ import type {
   PaginatedIcReconRunSummary,
   PaginatedInTransitRunSummary,
   PaginatedIncidentResource,
+  PaginatedItemProposal,
   PaginatedMatchSummary,
   PaginatedReplenishProposal,
   PaginatedStockCheck,
@@ -92,6 +96,7 @@ import type {
   WorkflowsInTransitRunsGetParams,
   WorkflowsInTransitRunsListParams,
   WorkflowsIncidentsListParams,
+  WorkflowsItemOnboardingListParams,
   WorkflowsMatchesListParams,
   WorkflowsReplenishmentListParams,
   WorkflowsRunsListParams,
@@ -2933,6 +2938,344 @@ export const useWorkflowsIncidentsVerify = <TError = ErrorType<MessageBody>,
         TContext
       > => {
       return useMutation(getWorkflowsIncidentsVerifyMutationOptions(options), queryClient);
+    }
+    /**
+ * @summary List item onboarding proposals
+ */
+export const workflowsItemOnboardingList = (
+    workspace: string,
+    params?: WorkflowsItemOnboardingListParams,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<PaginatedItemProposal>(
+      {url: `/workspace/${workspace}/workflows/item-onboarding`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+
+
+
+
+export const getWorkflowsItemOnboardingListQueryKey = (workspace: string,
+    params?: WorkflowsItemOnboardingListParams,) => {
+    return [
+    `/workspace/${workspace}/workflows/item-onboarding`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getWorkflowsItemOnboardingListQueryOptions = <TData = Awaited<ReturnType<typeof workflowsItemOnboardingList>>, TError = ErrorType<MessageBody | ValidationErrorBody>>(workspace: string,
+    params?: WorkflowsItemOnboardingListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsItemOnboardingList>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getWorkflowsItemOnboardingListQueryKey(workspace,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof workflowsItemOnboardingList>>> = ({ signal }) => workflowsItemOnboardingList(workspace,params, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspace !== null && workspace !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof workflowsItemOnboardingList>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type WorkflowsItemOnboardingListQueryResult = NonNullable<Awaited<ReturnType<typeof workflowsItemOnboardingList>>>
+export type WorkflowsItemOnboardingListQueryError = ErrorType<MessageBody | ValidationErrorBody>
+
+
+export function useWorkflowsItemOnboardingList<TData = Awaited<ReturnType<typeof workflowsItemOnboardingList>>, TError = ErrorType<MessageBody | ValidationErrorBody>>(
+ workspace: string,
+    params: undefined |  WorkflowsItemOnboardingListParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsItemOnboardingList>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof workflowsItemOnboardingList>>,
+          TError,
+          Awaited<ReturnType<typeof workflowsItemOnboardingList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWorkflowsItemOnboardingList<TData = Awaited<ReturnType<typeof workflowsItemOnboardingList>>, TError = ErrorType<MessageBody | ValidationErrorBody>>(
+ workspace: string,
+    params?: WorkflowsItemOnboardingListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsItemOnboardingList>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof workflowsItemOnboardingList>>,
+          TError,
+          Awaited<ReturnType<typeof workflowsItemOnboardingList>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWorkflowsItemOnboardingList<TData = Awaited<ReturnType<typeof workflowsItemOnboardingList>>, TError = ErrorType<MessageBody | ValidationErrorBody>>(
+ workspace: string,
+    params?: WorkflowsItemOnboardingListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsItemOnboardingList>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary List item onboarding proposals
+ */
+
+export function useWorkflowsItemOnboardingList<TData = Awaited<ReturnType<typeof workflowsItemOnboardingList>>, TError = ErrorType<MessageBody | ValidationErrorBody>>(
+ workspace: string,
+    params?: WorkflowsItemOnboardingListParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsItemOnboardingList>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getWorkflowsItemOnboardingListQueryOptions(workspace,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Saves a Sayla draft only; nothing is written to an ERP. Fields are resolved per entity from its item template, then each target gets a dry-run read: a missing required field or an unusable connection blocks that target, and an item code already in the ERP is shown and will be linked, not created. Prices are never set.
+ * @summary Propose one new item for several ERPs
+ */
+export const workflowsItemOnboardingCreate = (
+    workspace: string,
+    itemProposalInput: BodyType<ItemProposalInput>,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeItemProposal>(
+      {url: `/workspace/${workspace}/workflows/item-onboarding`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: itemProposalInput, signal
+    },
+      options);
+    }
+
+
+
+
+export const getWorkflowsItemOnboardingCreateMutationKey = () => ['workflowsItemOnboardingCreate'] as const;
+
+export const getWorkflowsItemOnboardingCreateMutationOptions = <TError = ErrorType<MessageBody | UnprocessableBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof workflowsItemOnboardingCreate>>, TError,WorkflowsItemOnboardingCreateMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof workflowsItemOnboardingCreate>>, TError,WorkflowsItemOnboardingCreateMutationVariables, TContext> => {
+
+const mutationKey = getWorkflowsItemOnboardingCreateMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof workflowsItemOnboardingCreate>>, WorkflowsItemOnboardingCreateMutationVariables> = (props) => {
+          const {workspace,data} = props ?? {};
+
+          return  workflowsItemOnboardingCreate(workspace,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type WorkflowsItemOnboardingCreateMutationResult = NonNullable<Awaited<ReturnType<typeof workflowsItemOnboardingCreate>>>
+    export type WorkflowsItemOnboardingCreateMutationBody = BodyType<ItemProposalInput>
+    export type WorkflowsItemOnboardingCreateMutationError = ErrorType<MessageBody | UnprocessableBody>
+    export type WorkflowsItemOnboardingCreateMutationVariables = {workspace: string;data: BodyType<ItemProposalInput>}
+
+    /**
+ * @summary Propose one new item for several ERPs
+ */
+export const useWorkflowsItemOnboardingCreate = <TError = ErrorType<MessageBody | UnprocessableBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof workflowsItemOnboardingCreate>>, TError,WorkflowsItemOnboardingCreateMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof workflowsItemOnboardingCreate>>,
+        TError,
+        WorkflowsItemOnboardingCreateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getWorkflowsItemOnboardingCreateMutationOptions(options), queryClient);
+    }
+    /**
+ * @summary One item proposal: each entity's target, gate, execution and record
+ */
+export const workflowsItemOnboardingGet = (
+    workspace: string,
+    proposal: string,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeItemProposal>(
+      {url: `/workspace/${workspace}/workflows/item-onboarding/${proposal}`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getWorkflowsItemOnboardingGetQueryKey = (workspace: string,
+    proposal: string,) => {
+    return [
+    `/workspace/${workspace}/workflows/item-onboarding/${proposal}`
+    ] as const;
+    }
+
+
+export const getWorkflowsItemOnboardingGetQueryOptions = <TData = Awaited<ReturnType<typeof workflowsItemOnboardingGet>>, TError = ErrorType<MessageBody>>(workspace: string,
+    proposal: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsItemOnboardingGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getWorkflowsItemOnboardingGetQueryKey(workspace,proposal);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof workflowsItemOnboardingGet>>> = ({ signal }) => workflowsItemOnboardingGet(workspace,proposal, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspace !== null && workspace !== undefined && proposal !== null && proposal !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof workflowsItemOnboardingGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type WorkflowsItemOnboardingGetQueryResult = NonNullable<Awaited<ReturnType<typeof workflowsItemOnboardingGet>>>
+export type WorkflowsItemOnboardingGetQueryError = ErrorType<MessageBody>
+
+
+export function useWorkflowsItemOnboardingGet<TData = Awaited<ReturnType<typeof workflowsItemOnboardingGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    proposal: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsItemOnboardingGet>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof workflowsItemOnboardingGet>>,
+          TError,
+          Awaited<ReturnType<typeof workflowsItemOnboardingGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWorkflowsItemOnboardingGet<TData = Awaited<ReturnType<typeof workflowsItemOnboardingGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    proposal: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsItemOnboardingGet>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof workflowsItemOnboardingGet>>,
+          TError,
+          Awaited<ReturnType<typeof workflowsItemOnboardingGet>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useWorkflowsItemOnboardingGet<TData = Awaited<ReturnType<typeof workflowsItemOnboardingGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    proposal: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsItemOnboardingGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary One item proposal: each entity's target, gate, execution and record
+ */
+
+export function useWorkflowsItemOnboardingGet<TData = Awaited<ReturnType<typeof workflowsItemOnboardingGet>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    proposal: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof workflowsItemOnboardingGet>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getWorkflowsItemOnboardingGetQueryOptions(workspace,proposal,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * The body repeats the entities the caller saw (every target not blocked). One approval request covers all of them; after another person approves, each entity's ERP gets one create, at most once.
+ * @summary Send an item proposal for another person's approval
+ */
+export const workflowsItemOnboardingSubmit = (
+    workspace: string,
+    proposal: string,
+    itemSubmitInput: BodyType<ItemSubmitInput>,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeItemProposal>(
+      {url: `/workspace/${workspace}/workflows/item-onboarding/${proposal}/submit`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: itemSubmitInput, signal
+    },
+      options);
+    }
+
+
+
+
+export const getWorkflowsItemOnboardingSubmitMutationKey = () => ['workflowsItemOnboardingSubmit'] as const;
+
+export const getWorkflowsItemOnboardingSubmitMutationOptions = <TError = ErrorType<MessageBody | UnprocessableBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof workflowsItemOnboardingSubmit>>, TError,WorkflowsItemOnboardingSubmitMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof workflowsItemOnboardingSubmit>>, TError,WorkflowsItemOnboardingSubmitMutationVariables, TContext> => {
+
+const mutationKey = getWorkflowsItemOnboardingSubmitMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof workflowsItemOnboardingSubmit>>, WorkflowsItemOnboardingSubmitMutationVariables> = (props) => {
+          const {workspace,proposal,data} = props ?? {};
+
+          return  workflowsItemOnboardingSubmit(workspace,proposal,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type WorkflowsItemOnboardingSubmitMutationResult = NonNullable<Awaited<ReturnType<typeof workflowsItemOnboardingSubmit>>>
+    export type WorkflowsItemOnboardingSubmitMutationBody = BodyType<ItemSubmitInput>
+    export type WorkflowsItemOnboardingSubmitMutationError = ErrorType<MessageBody | UnprocessableBody>
+    export type WorkflowsItemOnboardingSubmitMutationVariables = {workspace: string;proposal: string;data: BodyType<ItemSubmitInput>}
+
+    /**
+ * @summary Send an item proposal for another person's approval
+ */
+export const useWorkflowsItemOnboardingSubmit = <TError = ErrorType<MessageBody | UnprocessableBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof workflowsItemOnboardingSubmit>>, TError,WorkflowsItemOnboardingSubmitMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof workflowsItemOnboardingSubmit>>,
+        TError,
+        WorkflowsItemOnboardingSubmitMutationVariables,
+        TContext
+      > => {
+      return useMutation(getWorkflowsItemOnboardingSubmitMutationOptions(options), queryClient);
     }
     /**
  * Latest comparison per purchase order; read-only. A failed read shows `unverifiable`.

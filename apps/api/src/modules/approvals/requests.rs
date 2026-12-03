@@ -216,9 +216,9 @@ pub async fn unblock(
     id: Uuid,
 ) -> Result<Option<String>, AppError> {
     let Some(row) = sqlx::query!(
-        "SELECT workflow_key, pair_id, subject_ref, fingerprint, amount_minor, currency_ref,
-             currency_decimals, requester_user_id
-         FROM approval_requests WHERE workspace_id = $1 AND id = $2 AND status = 'blocked' FOR UPDATE",
+        r#"SELECT workflow_key, pair_id AS "pair_id!", subject_ref, fingerprint, amount_minor,
+             currency_ref, currency_decimals, requester_user_id
+         FROM approval_requests WHERE workspace_id = $1 AND id = $2 AND status = 'blocked' FOR UPDATE"#,
         ws,
         id,
     )
@@ -260,10 +260,10 @@ pub async fn set_blocked(
     reasons: Vec<String>,
 ) -> Result<bool, AppError> {
     let Some(row) = sqlx::query!(
-        "SELECT workflow_key, pair_id, subject_ref, fingerprint, amount_minor, currency_ref,
-             currency_decimals, requester_user_id
+        r#"SELECT workflow_key, pair_id AS "pair_id!", subject_ref, fingerprint, amount_minor,
+             currency_ref, currency_decimals, requester_user_id
          FROM approval_requests WHERE workspace_id = $1 AND id = $2 AND status IN ('blocked', 'pending')
-         FOR UPDATE",
+         FOR UPDATE"#,
         ws,
         id,
     )

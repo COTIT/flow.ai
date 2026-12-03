@@ -152,6 +152,10 @@ mod wf12_schema;
 mod wf14_schema;
 #[path = "api/wf14_vendor_dedupe.rs"]
 mod wf14_vendor_dedupe;
+#[path = "api/wf15_item_onboard.rs"]
+mod wf15_item_onboard;
+#[path = "api/wf15_schema.rs"]
+mod wf15_schema;
 #[path = "api/wf17_credit_exposure.rs"]
 mod wf17_credit_exposure;
 #[path = "api/workflows.rs"]

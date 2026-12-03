@@ -31,6 +31,7 @@ pub mod sink;
 pub mod source;
 #[cfg(test)]
 mod tests;
+pub mod wf15;
 
 /// The one sealed secret (contracts §13.1).
 pub const SECRET_NAME: &str = "api_secret";

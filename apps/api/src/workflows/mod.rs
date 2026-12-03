@@ -5,6 +5,7 @@ pub mod dispatch;
 mod dto;
 pub mod events;
 pub mod executions;
+pub mod fanout;
 mod handlers;
 pub mod incidents;
 pub mod recovery;
@@ -23,6 +24,7 @@ pub mod wf10_in_transit;
 pub mod wf11_customer_view;
 pub mod wf12_close_pack;
 pub mod wf14_vendor_dedupe;
+pub mod wf15_item_onboard;
 pub mod wf17_credit_exposure;
 
 #[cfg(test)]

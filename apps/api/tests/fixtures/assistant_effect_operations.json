@@ -242,6 +242,8 @@
     "workflows_dispatch_submit",
     "workflows_incidents_resolve",
     "workflows_incidents_verify",
+    "workflows_item_onboarding_create",
+    "workflows_item_onboarding_submit",
     "workspaces_update"
   ]
 }

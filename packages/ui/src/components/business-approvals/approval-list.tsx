@@ -6,7 +6,7 @@ import { formatMoney } from "../../lib/money"
 import { Badge } from "../badge"
 import { EmptyState } from "../empty-state"
 import { label, systemName } from "./labels"
-import { orderName } from "./purchase-approval-card"
+import { noAmount, orderName } from "./purchase-approval-card"
 import type { ApprovalRequestView, Translate } from "./types"
 
 /** Requests as a list to pick from; the picked one is marked for readers too. */
@@ -43,7 +43,7 @@ export function ApprovalList({
           >
             <span className="flex w-full flex-wrap items-center justify-between gap-2">
               <span className="font-medium">{orderName(r, t)}</span>
-              {r.workflow_key === "wf08_dispatch" ? null : (
+              {noAmount(r.workflow_key) ? null : (
                 <span className="font-medium tabular-nums">
                   {formatMoney(
                     r.amount.minor,

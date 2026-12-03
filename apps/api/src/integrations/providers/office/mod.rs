@@ -2,6 +2,7 @@
 //! database, only `modules::<m>::port` calls. One connection per workspace, no secret.
 
 pub mod wf01;
+pub mod wf15;
 
 use sqlx::PgPool;
 use uuid::Uuid;

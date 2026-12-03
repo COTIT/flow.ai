@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Wave 2 V3b, WF-15 new item onboarding into every ERP (migration `20261205020000_wf15_item_onboard`, contracts §16.9-§16.15, `docs/api/item-onboarding.md`):
+  - Y6 on the shared tables: `workflow_executions.target_entity_id` + `target_step`, one execution per `(request, target, step)` (`UNIQUE NULLS NOT DISTINCT`, wave-1 rows keep one per request); `approval_requests.pair_id` nullable only for `wf15_item_onboard` (`approval_requests_pair_required`); `workflows/fanout.rs` gives the approve's execution its first target and inserts one per other target in the same transaction; expectations and the sweep resolve a target entity's connection. The approvals list summarises a request's first execution and shows `pair_id: null`.
+  - `GET/POST /group/entities/{entity}/item-template` (code rule, unit, group, tax; no prices), `POST/GET /workflows/item-onboarding[/{proposal}]` and `…/{proposal}/submit`: fields resolved per entity, a dry-run read per target (`missing_field:<name>`, `connection_inactive`, `code_not_unique` block that target; an existing code is shown and later linked), submit checks the confirmation, gate W2-L10 for ERP targets and another approver.
+  - Jobs `wf15_execute` / `wf15_reconcile`: W1 at most one create per target (Odoo `product.template`, NetSuite `inventoryItem` with `externalId`, Zoho `items`, ERPNext `Item`, Office products port in one transaction), X4 expectation per execution, read-back verify, then a confirmed Y2 `item` link (`code`, decided by the approver) and pair `product` mappings. Proposal rolls up to `done`, `partially_done` or `failed`; a retried execution re-opens only its own target. Tested against documented-contract fakes; gate W2-L10 open.
+
 - Down migrations of WF-08 (`20261201230000`), WF-09, WF-11, WF-14 and WF-17 cut only their own OR term out of each shared list instead of restoring the definition kept in the constraint comment (gone once a sibling's down re-created the constraint: "syntax error at end of input"). WF-08's down puts back the Office WF-06 single-system list. Up files unchanged (sqlx checksums only the `.up.sql`). Test `wave2_downs_revert_in_any_order`.
 
 - Wave 2 V2a, WF-10 intercompany in-transit tracker (migration `20261204010000_wf10_in_transit`, contracts §16, `docs/api/in-transit.md`):

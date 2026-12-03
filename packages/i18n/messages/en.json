@@ -254,7 +254,9 @@
       "estimate": "Estimated cost",
       "replenishment": "Replenishment proposal: {name}",
       "replenishmentUnnamed": "Replenishment proposal",
-      "replenishNote": "Odoo reorder rule: min {min}, max {max}, forecast {forecast}. The cost is an estimate; after approval Odoo drafts the request for quotation and the purchase approval follows as usual."
+      "replenishNote": "Odoo reorder rule: min {min}, max {max}, forecast {forecast}. The cost is an estimate; after approval Odoo drafts the request for quotation and the purchase approval follows as usual.",
+      "item": "New item {name} in {n} ERPs",
+      "itemUnnamed": "New item"
     },
     "execution": {
       "title": "{system} order",
@@ -291,7 +293,8 @@
       "approvedDispatch": "Approved. Sayla will prepare the order in Odoo.",
       "rejected": "Rejected.",
       "returned": "Sent back.",
-      "acted": "Saved."
+      "acted": "Saved.",
+      "approvedItem": "Approved. Sayla will create the item once in each ERP."
     },
     "settings": {
       "title": "Integrations",
@@ -1601,6 +1604,94 @@
       }
     },
     "error": {
+      "notFound": "This was not found.",
+      "forbidden": "You do not have access to this.",
+      "unknown": "Something went wrong. Try again."
+    }
+  },
+  "itemOnboarding": {
+    "title": "New items",
+    "intro": "Create one new item in every ERP of the group with one approval. Each ERP gets its own code from its template; Sayla links the records afterwards.",
+    "wording": "Checked against the documented ERP APIs.",
+    "noPrices": "Prices are never set here. Add them in each ERP after the item exists.",
+    "formLabel": "New item",
+    "name": "Item name",
+    "codeLabel": "Item code",
+    "uom": "Unit (optional)",
+    "entities": "Create it in",
+    "noEntities": "No active entity yet. Add the group's entities in integration settings first.",
+    "create": "Check and save draft",
+    "checking": "Checking each ERP…",
+    "listTitle": "Item proposals",
+    "listLabel": "Item proposals",
+    "targets": "Entities",
+    "code": "Code {code}",
+    "willLink": "This code is already in {erp}. Sayla will link it, not create it again.",
+    "gate": "Writing to {erp} is not verified yet. It can be sent once the live check passes.",
+    "submit": "Send for approval",
+    "confirmTitle": "Send {label} for approval?",
+    "confirmBody": "Another person approves first. Then Sayla creates the item once in: {entities}.",
+    "confirm": "Send for approval",
+    "cancel": "Cancel",
+    "waiting": "Waiting for another person to approve.",
+    "openApprovals": "Open approvals",
+    "loading": "Loading item proposals",
+    "loadError": "Item proposals could not be loaded.",
+    "retry": "Try again",
+    "empty": "No item proposal yet",
+    "emptyHint": "Fill in the form above to propose a new item for several ERPs.",
+    "page": "Page {page} of {last}",
+    "previous": "Previous",
+    "next": "Next",
+    "done": {
+      "created": "Draft saved. Check each entity below, then send it for approval.",
+      "submitted": "Sent for approval."
+    },
+    "status": {
+      "draft": "Draft",
+      "blocked": "Blocked",
+      "pending_approval": "Waiting for approval",
+      "approved": "Approved",
+      "executing": "Creating",
+      "done": "Done",
+      "partially_done": "Partly done",
+      "failed": "Failed",
+      "rejected": "Rejected",
+      "unknown": "Other"
+    },
+    "target": {
+      "pending": "Ready",
+      "blocked": "Blocked",
+      "executing": "Creating",
+      "done": "Created",
+      "linked": "Linked to existing",
+      "failed": "Failed",
+      "unknown": "Other"
+    },
+    "reason": {
+      "missing_field": "{erp} needs the {field}. Add it to this entity's item template.",
+      "connection_inactive": "Sayla could not use this {erp} connection. Check it in integration settings.",
+      "code_not_unique": "{erp} has more than one item with this code. Fix it in {erp} first.",
+      "unknown": "This entity cannot take the item yet."
+    },
+    "field": {
+      "name": "name",
+      "code": "code",
+      "uom": "unit",
+      "category": "item group",
+      "tax": "tax",
+      "unknown": "value"
+    },
+    "provider": {
+      "odoo": "Odoo",
+      "netsuite": "NetSuite",
+      "erpnext": "ERPNext",
+      "zoho_inventory": "Zoho Inventory",
+      "office": "Sayla Office",
+      "unknown": "ERP"
+    },
+    "error": {
+      "changed": "This proposal changed. Reload and check it again.",
       "notFound": "This was not found.",
       "forbidden": "You do not have access to this.",
       "unknown": "Something went wrong. Try again."

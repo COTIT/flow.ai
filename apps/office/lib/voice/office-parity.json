@@ -1775,5 +1775,22 @@
   },
   "workflows_in_transit_runs_list": {
     "officeOnlyBecause": "In-transit check history is listed on the Office screen; the assistant starts one check and reads one run at a time."
+  },
+  "workflows_item_onboarding_create": {
+    "ask": {
+      "en": ["create item maize flour 2 kg in all entities"],
+      "nl": ["maak artikel maismeel 2 kg aan in alle entiteiten"],
+      "sw": ["unda bidhaa unga wa mahindi kilo 2 katika kampuni zote"]
+    }
+  },
+  "workflows_item_onboarding_submit": {
+    "ask": {
+      "en": ["send the new item for approval"],
+      "nl": ["stuur het nieuwe artikel ter goedkeuring"],
+      "sw": ["tuma bidhaa mpya kwa idhini"]
+    }
+  },
+  "workflows_item_onboarding_list": {
+    "officeOnlyBecause": "Item proposals are listed on the Office items screen; the assistant reads one proposal at a time."
   }
 }
