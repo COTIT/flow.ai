@@ -105,7 +105,8 @@
     "purchaseReturns": "Marejesho ya manunuzi",
     "stockChecks": "Ukaguzi wa stoku",
     "workflows": "Mitiririko ya oda",
-    "groupItems": "Bidhaa mpya"
+    "groupItems": "Bidhaa mpya",
+    "groupReceivables": "Madeni ya kundi"
   },
   "pager": {
     "summary": "{from}–{to} kati ya {total}",
@@ -1072,7 +1073,8 @@
       "attention": "Orodha ya kazi",
       "overdue_invoices": "Ankara zilizochelewa",
       "stock": "Hisa ndogo",
-      "cross_erp_exceptions": "Tofauti za Odoo na NetSuite"
+      "cross_erp_exceptions": "Tofauti za Odoo na NetSuite",
+      "group_customer_statement": "Taarifa za wateja wa kundi"
     },
     "every": {
       "daily": "Kila siku karibu {time}",

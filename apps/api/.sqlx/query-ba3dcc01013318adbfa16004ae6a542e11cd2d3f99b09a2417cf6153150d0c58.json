@@ -1,0 +1,41 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, as_of FROM group_runs\n           WHERE workspace_id = $1 AND workflow_key = 'wf20_group_ar' AND status IN ('succeeded', 'partial')\n             AND (params->>'party_id' IS NULL OR params->>'party_id' = $2::uuid::text)\n           ORDER BY created_at DESC, id DESC LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "group_runs",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "as_of",
+        "type_info": "Date",
+        "origin": {
+          "Table": {
+            "table": "group_runs",
+            "name": "as_of"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      true
+    ]
+  },
+  "hash": "ba3dcc01013318adbfa16004ae6a542e11cd2d3f99b09a2417cf6153150d0c58"
+}

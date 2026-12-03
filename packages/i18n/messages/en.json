@@ -1919,5 +1919,68 @@
       "forbidden": "You do not have access to this.",
       "unknown": "Something went wrong. Try again."
     }
+  },
+  "groupReceivables": {
+    "title": "Group receivables",
+    "intro": "Customer payments one entity received that probably belong to another entity's invoice, and one statement per group customer. Sayla reads; it never books a journal in any ERP.",
+    "check": "Check payments now",
+    "checking": "Starting…",
+    "read": "Read now",
+    "running": "Reading each ERP. This page updates by itself.",
+    "resultLabel": "Payment check",
+    "matches": "Payments to look at",
+    "noMatches": "No payment matches another entity's open invoice.",
+    "payment": "Payment {label}: {amount} {currency} not applied, received by {entity}",
+    "probably": "Probably for {entity}'s invoice {label}",
+    "candidates": "Possible invoices",
+    "candidate": "{entity} · invoice {label}",
+    "single": "One invoice matches",
+    "ambiguous": "Several invoices match",
+    "caseOpen": "Review case open",
+    "unappliedLabel": "Some ERPs' unapplied amounts are read as their documentation describes; this read is not proven on a live account yet.",
+    "customers": "Statements per group customer",
+    "statement": "Statement",
+    "asOf": "Aged as of {date}",
+    "noStatement": "No statement yet. Read now to collect open invoices from every entity.",
+    "nothingOpen": "Nothing open for this customer.",
+    "needConfirmed": "Confirm this customer's records in each ERP first (Group customers).",
+    "perCurrency": "Open invoices per currency",
+    "total": "Open {amount} {currency}",
+    "bucket": {
+      "0-30": "0–30 days",
+      "31-60": "31–60 days",
+      "61-90": "61–90 days",
+      "91+": "Over 90 days"
+    },
+    "items": "Open invoices",
+    "due": "due {date}",
+    "dated": "dated {date}",
+    "daysPast": "{days} days past due",
+    "wording": "Checked against the documented ERP APIs. Totals are per currency; no currency is converted.",
+    "error": {
+      "notFound": "This was not found.",
+      "forbidden": "You do not have access to this.",
+      "unknown": "Something went wrong. Try again."
+    },
+    "status": {
+      "running": "Reading",
+      "succeeded": "Done",
+      "partial": "Done, some data missing",
+      "failed": "Failed",
+      "unknown": "Unknown"
+    },
+    "age": {
+      "asOf": "data as of {when}",
+      "reading": "reading…",
+      "reason": {
+        "entity_paused": "Entity paused",
+        "connection_inactive": "Connection off",
+        "not_supported": "Not available",
+        "row_ceiling": "Too many lines, first part only",
+        "page_limit": "Read limit reached, first part only",
+        "read_failed": "Could not read",
+        "unknown": "Missing"
+      }
+    }
   }
 }

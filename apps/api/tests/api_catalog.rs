@@ -166,5 +166,7 @@ mod wf18_bank_change;
 mod wf18_schema;
 #[path = "api/wf19_access_review.rs"]
 mod wf19_access_review;
+#[path = "api/wf20_group_ar.rs"]
+mod wf20_group_ar;
 #[path = "api/workflows.rs"]
 mod workflows;

@@ -105,7 +105,8 @@
     "purchaseReturns": "Inkoopretouren",
     "stockChecks": "Voorraadcontrole",
     "workflows": "Orderworkflows",
-    "groupItems": "Nieuwe artikelen"
+    "groupItems": "Nieuwe artikelen",
+    "groupReceivables": "Groepsdebiteuren"
   },
   "pager": {
     "summary": "{from}–{to} van {total}",
@@ -1072,7 +1073,8 @@
       "attention": "Takenlijst",
       "overdue_invoices": "Achterstallige facturen",
       "stock": "Lage voorraad",
-      "cross_erp_exceptions": "Odoo- en NetSuite-uitzonderingen"
+      "cross_erp_exceptions": "Odoo- en NetSuite-uitzonderingen",
+      "group_customer_statement": "Overzichten groepsklanten"
     },
     "every": {
       "daily": "Elke dag rond {time}",

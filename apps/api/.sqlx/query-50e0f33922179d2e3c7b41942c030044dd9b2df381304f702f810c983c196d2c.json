@@ -1,0 +1,74 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT m.customer_party_id AS party_id, gp.label AS party_label, m.state,\n                  jsonb_build_object('entity_id', sp.entity_id, 'record_id', p.id, 'ext_id', p.ext_id,\n                      'label', coalesce(p.raw->>'name', p.ext_id), 'amount', coalesce(p.amount, p.qty)::text,\n                      'unapplied', p.qty::text, 'currency_ref', p.currency_ref) AS \"payment!\",\n                  (SELECT jsonb_agg(jsonb_build_object('entity_id', si.entity_id, 'record_id', i.id,\n                              'ext_id', i.ext_id, 'label', coalesce(i.raw->>'name', i.ext_id),\n                              'open', i.amount::text) ORDER BY i.ext_id)\n                   FROM ext_records i\n                   JOIN group_run_sources si ON si.workspace_id = i.workspace_id\n                        AND si.group_run_id = m.group_run_id AND si.read_run_id = i.read_run_id\n                   WHERE i.workspace_id = m.workspace_id AND i.id = ANY (m.invoice_record_ids)) AS \"invoices!\",\n                  (SELECT rc.id FROM review_cases rc\n                   WHERE rc.workspace_id = m.workspace_id AND rc.workflow_key = 'wf20_group_ar'\n                     AND rc.subject_ref = 'pay:' || sp.entity_id || ':' || p.ext_id\n                   ORDER BY rc.created_at DESC LIMIT 1) AS case_id\n           FROM group_ar_matches m\n           JOIN group_parties gp ON gp.workspace_id = m.workspace_id AND gp.id = m.customer_party_id\n           JOIN ext_records p ON p.workspace_id = m.workspace_id AND p.id = m.payment_record_id\n           JOIN group_run_sources sp ON sp.workspace_id = m.workspace_id AND sp.group_run_id = m.group_run_id\n                AND sp.read_run_id = p.read_run_id\n           WHERE m.workspace_id = $1 AND m.group_run_id = $2\n           ORDER BY gp.label, p.ext_id\n           LIMIT 500",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "party_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "group_ar_matches",
+            "name": "customer_party_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "party_label",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "group_parties",
+            "name": "label"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "state",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "group_ar_matches",
+            "name": "state"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "payment!",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "invoices!",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "case_id",
+        "type_info": "Uuid",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "50e0f33922179d2e3c7b41942c030044dd9b2df381304f702f810c983c196d2c"
+}

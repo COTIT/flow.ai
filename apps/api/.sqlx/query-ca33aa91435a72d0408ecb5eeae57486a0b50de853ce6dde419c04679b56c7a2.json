@@ -1,0 +1,56 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH g AS (SELECT id, coalesce(as_of, current_date) AS d, coalesce(finished_at, created_at) AS t\n                      FROM group_runs\n                      WHERE workspace_id = $1 AND workflow_key = 'wf20_group_ar' AND status IN ('succeeded', 'partial')\n                        AND params->>'party_id' IS NULL\n                      ORDER BY created_at DESC, id DESC LIMIT 1),\n                it AS (SELECT l.party_id, upper(r.currency_ref) AS cur, r.amount,\n                              g.d - coalesce((r.raw->>'due_date')::date, r.doc_date, g.d) AS days, g.t\n                       FROM g\n                       JOIN group_run_sources s ON s.workspace_id = $1 AND s.group_run_id = g.id\n                       JOIN ext_records r ON r.workspace_id = $1 AND r.read_run_id = s.read_run_id\n                            AND r.kind = 'invoice'\n                       JOIN group_party_links l ON l.workspace_id = $1 AND l.entity_id = s.entity_id\n                            AND l.kind = 'customer' AND l.status = 'confirmed' AND l.ext_id = r.parent_ext_id\n                       WHERE r.amount > 0 AND r.currency_ref IS NOT NULL)\n           SELECT p.label AS party_label, it.cur AS \"currency_ref!\", sum(it.amount)::text AS \"total!\",\n                  coalesce(sum(it.amount) FILTER (WHERE it.days > 0), 0)::text AS \"overdue!\",\n                  max(it.t) AS \"as_of!\"\n           FROM it JOIN group_parties p ON p.workspace_id = $1 AND p.id = it.party_id\n           GROUP BY p.label, p.id, it.cur\n           ORDER BY coalesce(sum(it.amount) FILTER (WHERE it.days > 0), 0) DESC, p.label, it.cur\n           LIMIT 50",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "party_label",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "group_parties",
+            "name": "label"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "currency_ref!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "total!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "overdue!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "as_of!",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "ca33aa91435a72d0408ecb5eeae57486a0b50de853ce6dde419c04679b56c7a2"
+}

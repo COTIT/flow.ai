@@ -32,6 +32,7 @@ pub fn title(report: &str) -> &'static str {
         "attention" => "To-do",
         "overdue_invoices" => "Overdue invoices",
         "cross_erp_exceptions" => "Odoo and NetSuite exceptions",
+        "group_customer_statement" => "Group customer statements",
         _ => "Low stock",
     }
 }
@@ -93,6 +94,9 @@ pub async fn build(
                 tracing::warn!(error = %e, schedule = %due.id, "cross report refresh not queued");
             }
             text
+        }
+        "group_customer_statement" => {
+            crate::workflows::wf20_group_ar::mail_text(db, ws, due.user_id).await?
         }
         _ => stock(db, ws).await?,
     };

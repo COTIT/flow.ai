@@ -28709,5 +28709,98 @@
       "mode": "reconcile_only"
     },
     "confirmationFields": []
+  },
+  "workflows_group_ar_runs_create": {
+    "method": "POST",
+    "path": "/workspace/{workspace}/workflows/group-ar/runs",
+    "disposition": "execute",
+    "reason": "WF-20 group receivables: reads confirmed group customers' open invoices and unapplied payments in every entity (read-only, saves only a Sayla run row) and flags a payment whose unapplied amount equals another entity's open invoice of the same customer, same currency, no conversion; Sayla books no journal; amounts come from the API (computed in SQL), never from the assistant",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": ["integration.view"],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [],
+      "authority": [
+        "apps/api/src/workflows/wf20_group_ar/handlers.rs#create",
+        "apps/api/src/workflows/wf20_group_ar/service.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "workflows_group_ar_runs_get": {
+    "method": "GET",
+    "path": "/workspace/{workspace}/workflows/group-ar/runs/{group_run}",
+    "disposition": "execute",
+    "reason": "WF-20 group receivables answer: each entity's data age and the payments that probably belong to another entity's invoice, with their review case; amounts come from the API (computed in SQL), never from the assistant",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": ["integration.view"],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [],
+      "authority": [
+        "apps/api/src/workflows/wf20_group_ar/handlers.rs#get",
+        "apps/api/src/workflows/wf20_group_ar/service.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "workflows_group_ar_statement_get": {
+    "method": "GET",
+    "path": "/workspace/{workspace}/workflows/group-ar/statements/{party}",
+    "disposition": "execute",
+    "reason": "WF-20 group statement: one group customer's open invoices in every entity, aged 0-30, 31-60, 61-90 and 91+ days per currency, never converted; quantities and amounts come from the API (computed in SQL), never from the assistant",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": ["integration.view"],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [],
+      "authority": [
+        "apps/api/src/workflows/wf20_group_ar/handlers.rs#statement",
+        "apps/api/src/workflows/wf20_group_ar/service.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
   }
 }

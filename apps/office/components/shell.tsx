@@ -255,6 +255,12 @@ const items: Item[] = [
     icon: BookCheck,
   },
   {
+    href: "/finance/group-receivables",
+    match: "/finance/group-receivables",
+    label: "nav.groupReceivables",
+    icon: Receipt,
+  },
+  {
     href: "/integrations/workflows",
     match: "/integrations/workflows",
     label: "nav.workflows",

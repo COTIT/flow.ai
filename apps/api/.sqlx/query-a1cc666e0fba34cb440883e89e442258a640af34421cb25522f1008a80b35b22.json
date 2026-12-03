@@ -1,0 +1,68 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH it AS (\n               SELECT s.entity_id, r.ext_id, coalesce(r.raw->>'name', r.ext_id) AS label, r.doc_date,\n                      (r.raw->>'due_date')::date AS due_date, upper(r.currency_ref) AS cur, r.amount,\n                      $4::date - coalesce((r.raw->>'due_date')::date, r.doc_date, $4::date) AS days\n               FROM group_run_sources s\n               JOIN ext_records r ON r.workspace_id = s.workspace_id AND r.read_run_id = s.read_run_id\n                    AND r.kind = 'invoice'\n               WHERE s.workspace_id = $1 AND s.group_run_id = $2 AND r.amount > 0\n                 AND r.currency_ref IS NOT NULL AND (r.doc_date IS NULL OR r.doc_date <= $4::date)\n                 AND EXISTS (SELECT 1 FROM group_party_links l WHERE l.workspace_id = $1\n                             AND l.party_id = $3 AND l.entity_id = s.entity_id AND l.kind = 'customer'\n                             AND l.status = 'confirmed' AND l.ext_id = r.parent_ext_id))\n           SELECT cur AS \"currency_ref!\",\n                  coalesce(sum(amount) FILTER (WHERE days <= 30), 0)::text AS \"b0!\",\n                  coalesce(sum(amount) FILTER (WHERE days BETWEEN 31 AND 60), 0)::text AS \"b31!\",\n                  coalesce(sum(amount) FILTER (WHERE days BETWEEN 61 AND 90), 0)::text AS \"b61!\",\n                  coalesce(sum(amount) FILTER (WHERE days > 90), 0)::text AS \"b91!\",\n                  sum(amount)::text AS \"total!\",\n                  jsonb_agg(jsonb_build_object('entity_id', entity_id, 'ext_id', ext_id, 'label', label,\n                      'doc_date', doc_date, 'due_date', due_date, 'open', amount::text, 'days', days)\n                      ORDER BY days DESC, label) AS \"items!\"\n           FROM it GROUP BY cur ORDER BY cur",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "currency_ref!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "b0!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "b31!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "b61!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "b91!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "total!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "items!",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Date"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "a1cc666e0fba34cb440883e89e442258a640af34421cb25522f1008a80b35b22"
+}

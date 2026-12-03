@@ -51,6 +51,7 @@
     "./vendor-dedupe": "./src/vendor-dedupe.ts",
     "./in-transit": "./src/in-transit.ts",
     "./credit-exposure": "./src/credit-exposure.ts",
+    "./group-receivables": "./src/group-receivables.ts",
     "./access-review": "./src/access-review.ts",
     "./ic-bills": "./src/ic-bills.ts",
     "./matching": "./src/matching.ts",

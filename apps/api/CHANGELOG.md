@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Wave 2 V4b, WF-20 group receivables (migration `20261206020000_wf20_group_ar`, contracts §16, `docs/api/group-receivables.md`):
+  - `POST/GET /workflows/group-ar/runs` + job `wf20_run` (`group:<workspace>`): one read run per entity of confirmed group customers' open invoices and unapplied payments (`ext_records.kind` += `payment`; Odoo, NetSuite, Zoho unapplied fields documented contract only, ERPNext `unallocated_amount` verified, G9);
+  - `group_ar_matches` in one `INSERT … SELECT`: unapplied payment in one entity = open invoice of the same group customer in another, same currency; one `payment_other_entity` case per single match (ambiguous listed, never picked), resolved when a later full run no longer shows it. No ERP writes, no journal (D-W18);
+  - `GET /workflows/group-ar/statements/{party}?as_of=`: open items per entity and currency, ageing buckets 0-30 / 31-60 / 61-90 / 91+ in SQL;
+  - `scheduled_reports.report` += `group_customer_statement` (mail per customer and currency; each slot queues a fresh run); review case key `wf20_group_ar`.
+
 - Wave 2 V3d, WF-19 access review across ERPs (migration `20261205040000_wf19_access_review`, contracts §16, `docs/api/access-review.md`):
   - `GET/POST /group/access-rights` (`integration.manage`): rights by label with their ERP groups per entity, conflict rules naming two rights; full replace; open cases of a removed rule are superseded;
   - `POST/GET /workflows/access-review/runs` + job `wf19_run` (`group:<workspace>`): one read run per entity of users × groups (`user_grant`: Odoo 19 `res.users.group_ids`, ERPNext `User` + `Has Role`, Zoho `users.user_role`, NetSuite employee roles UNVERIFIED and labelled `documented contract only`, W2-L12);

@@ -386,12 +386,12 @@ async fn wf05_other_workspace_refused(pool: PgPool) {
     assert_eq!(s, StatusCode::FORBIDDEN);
 }
 
-fn job_state(pool: &PgPool) -> (AppState, Outbox) {
+pub(crate) fn job_state(pool: &PgPool) -> (AppState, Outbox) {
     let (mailer, outbox) = Mailer::capture();
     (common::state(pool.clone(), mailer), outbox)
 }
 
-async fn run_reports(state: &AppState) {
+pub(crate) async fn run_reports(state: &AppState) {
     let ctx = kinds::Ctx {
         invoice_state: Some(state.clone()),
         assistant_api_key: None,
@@ -414,14 +414,14 @@ async fn run_reports(state: &AppState) {
     kinds::dispatch(&ctx, job).await.unwrap();
 }
 
-async fn outcomes(pool: &PgPool) -> Vec<String> {
+pub(crate) async fn outcomes(pool: &PgPool) -> Vec<String> {
     sqlx::query_scalar("SELECT outcome FROM scheduled_report_runs ORDER BY ran_at, id")
         .fetch_all(pool)
         .await
         .unwrap()
 }
 
-async fn make_due(pool: &PgPool) {
+pub(crate) async fn make_due(pool: &PgPool) {
     sqlx::query("UPDATE scheduled_reports SET next_run_at = now() - interval '1 minute'")
         .execute(pool)
         .await
