@@ -1,0 +1,20 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE ic_order_proposals p SET status = 'superseded', updated_at = now()\n         WHERE p.workspace_id = $1 AND p.pair_id = $2 AND p.source_entity_id = $3\n           AND p.target_entity_id = $4 AND p.status IN ('draft', 'blocked', 'pending_approval')\n           AND NOT EXISTS (SELECT 1 FROM wf16_ic_order_build($1, $5, $2, $6) n\n                           WHERE n.ext_id = p.source_record_ext_id\n                             AND wf16_ic_order_source_key(n.lines, n.amount, n.currency_ref)\n                               = wf16_ic_order_source_key(p.lines, p.amount, p.currency_ref))\n           AND ($7 OR EXISTS (SELECT 1 FROM wf16_ic_order_build($1, $5, $2, $6) n\n                              WHERE n.ext_id = p.source_record_ext_id))",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "51b5b4efb176d1bc2e0b8a898cdf49002e8f6d1975193c7fd756dabe102a5f61"
+}

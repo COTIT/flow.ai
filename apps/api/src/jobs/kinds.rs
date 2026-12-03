@@ -125,6 +125,12 @@ pub const WF14_RUN: &str = "wf14_run";
 pub const WF15_EXECUTE: &str = "wf15_execute";
 /// WF-15: read-only reconcile of an unclear item create; dedupe `wf15_reconcile:<execution>`.
 pub const WF15_RECONCILE: &str = "wf15_reconcile";
+/// WF-16: read confirmed IC purchase orders of one pair into sales order proposals; fan-out every 15 min.
+pub const WF16_SCAN: &str = "wf16_scan";
+/// WF-16: one approved draft sales order (`wf16_ic_order::execute`); dedupe on the execution id.
+pub const WF16_EXECUTE: &str = "wf16_execute";
+/// WF-16: read-only reconcile by correlation id; dedupe `wf16_reconcile:<execution>`.
+pub const WF16_RECONCILE: &str = "wf16_reconcile";
 /// WF-17: one credit exposure group run; dedupe on the group run id, no concurrency key (W-28).
 pub const WF17_RUN: &str = "wf17_run";
 /// WF-18: one bank-change group run per workspace; system fan-out daily 04:00 UTC (dedupe `wf18_run:daily`).
@@ -182,6 +188,9 @@ pub const KINDS: &[&str] = &[
     WF14_RUN,
     WF15_EXECUTE,
     WF15_RECONCILE,
+    WF16_SCAN,
+    WF16_EXECUTE,
+    WF16_RECONCILE,
     WF17_RUN,
     WF18_RUN,
     WF19_RUN,
@@ -191,7 +200,7 @@ pub const KINDS: &[&str] = &[
 pub use crate::modules::stock::repo::seed_chunk;
 
 /// Recurring jobs.
-pub static SCHEDULES: [Schedule; 22] = [
+pub static SCHEDULES: [Schedule; 23] = [
     Schedule {
         name: WF01_TICK,
         kind: WF01_TICK,
@@ -280,6 +289,11 @@ pub static SCHEDULES: [Schedule; 22] = [
     Schedule {
         name: WF13_SCAN,
         kind: WF13_SCAN,
+        every: Every::Minutes(15),
+    },
+    Schedule {
+        name: WF16_SCAN,
+        kind: WF16_SCAN,
         every: Every::Minutes(15),
     },
     Schedule {
@@ -415,6 +429,10 @@ pub async fn dispatch(ctx: &Ctx, job: Claimed) -> Result<Step, AppError> {
         WF15_EXECUTE => return crate::workflows::wf15_item_onboard::execute::run(ctx, &job).await,
         WF15_RECONCILE => {
             return crate::workflows::wf15_item_onboard::execute::run_reconcile(ctx, &job).await;
+        }
+        WF16_SCAN => return crate::workflows::wf16_ic_order::scan(ctx, &job).await,
+        WF16_EXECUTE | WF16_RECONCILE => {
+            return crate::workflows::wf16_ic_order::execute::run(ctx, &job).await;
         }
         WF19_RUN => return crate::workflows::wf19_access_review::run(ctx, &job).await,
         // The claim only takes `KINDS`, so this means a kind was listed without an arm.

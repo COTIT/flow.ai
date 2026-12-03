@@ -78,6 +78,8 @@ function Proposal({
   entity,
   submitting,
   onSubmit,
+  handOffErps,
+  testId,
 }: {
   p: IcProposalView
   t: Translate
@@ -86,10 +88,12 @@ function Proposal({
   entity(id: string): string
   submitting: boolean
   onSubmit(p: IcProposalView): void
+  handOffErps: string[]
+  testId: string
 }) {
   const id = React.useId()
   const erp = ERP[p.target_provider] ?? p.target_provider
-  const handOff = p.target_provider === "odoo" || p.target_provider === "office"
+  const handOff = handOffErps.includes(p.target_provider)
   const asOf = p.as_of
     ? new Intl.DateTimeFormat(locale, {
         dateStyle: "medium",
@@ -101,7 +105,7 @@ function Proposal({
   return (
     <li
       className="flex flex-col gap-4 rounded-lg border p-4"
-      data-testid="ic-bill"
+      data-testid={testId}
       aria-labelledby={`${id}-title`}
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
@@ -214,7 +218,9 @@ function Proposal({
 /**
  * Intercompany bills (WF-13): one card per posted intercompany invoice with the draft bill Sayla
  * proposes in the other entity. Credit notes are listed, never mirrored; the bill stays a draft.
- * Display only: rules and amounts live in the API.
+ * Intercompany orders (WF-16) reuse it with their own messages: one card per confirmed purchase
+ * order with the draft sales order Sayla proposes in the seller entity. Display only: rules and
+ * amounts live in the API.
  */
 export function IcBillsScreen({
   s,
@@ -222,6 +228,8 @@ export function IcBillsScreen({
   tx,
   locale,
   entity,
+  handOffErps = ["odoo", "office"],
+  testId = "ic-bill",
 }: {
   s: {
     pairs: Query<{ data: { id: string; label: string }[] }>
@@ -243,6 +251,10 @@ export function IcBillsScreen({
   locale: string
   /** Entity name for an id. */
   entity(id: string): string
+  /** Targets Sayla never writes to (the person keys the document by hand). */
+  handOffErps?: string[]
+  /** `data-testid` of each card. */
+  testId?: string
 }) {
   const filterId = React.useId()
   const items = s.list.data?.data ?? []
@@ -320,6 +332,8 @@ export function IcBillsScreen({
                 locale={locale}
                 entity={entity}
                 submitting={s.submitting === p.id}
+                handOffErps={handOffErps}
+                testId={testId}
                 onSubmit={(v) =>
                   s.submit({
                     id: v.id,

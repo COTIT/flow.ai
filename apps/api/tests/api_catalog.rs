@@ -158,6 +158,8 @@ mod wf14_vendor_dedupe;
 mod wf15_item_onboard;
 #[path = "api/wf15_schema.rs"]
 mod wf15_schema;
+#[path = "api/wf16_ic_order.rs"]
+mod wf16_ic_order;
 #[path = "api/wf17_credit_exposure.rs"]
 mod wf17_credit_exposure;
 #[path = "api/wf18_bank_change.rs"]

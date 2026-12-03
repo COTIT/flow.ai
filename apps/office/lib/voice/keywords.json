@@ -2267,5 +2267,15 @@
     "en": ["access", "review", "rights", "conflicts", "permissions"],
     "nl": ["toegangscontrole", "rechten", "botsende"],
     "sw": ["ukaguzi", "ruhusa", "zinazogongana"]
+  },
+  "workflows_ic_orders_get": {
+    "en": ["intercompany", "mirror", "sales", "draft", "proposal"],
+    "nl": ["intercompany", "spiegel", "verkooporder", "concept", "voorstel"],
+    "sw": ["ndani", "kundi", "mauzo", "rasimu", "pendekezo"]
+  },
+  "workflows_ic_orders_submit": {
+    "en": ["approve", "intercompany", "draft", "sales", "mirror", "send"],
+    "nl": ["goedkeuring", "intercompany", "conceptverkooporder", "verkooporder", "stuur", "versturen"],
+    "sw": ["idhini", "ndani", "kundi", "rasimu", "mauzo", "tuma"]
   }
 }

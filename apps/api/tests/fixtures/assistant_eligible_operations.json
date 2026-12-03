@@ -502,6 +502,8 @@
     "workflows_dispatch_submit",
     "workflows_ic_bills_get",
     "workflows_ic_bills_submit",
+    "workflows_ic_orders_get",
+    "workflows_ic_orders_submit",
     "workflows_ic_recon_runs_create",
     "workflows_ic_recon_runs_get",
     "workflows_in_transit_runs_create",

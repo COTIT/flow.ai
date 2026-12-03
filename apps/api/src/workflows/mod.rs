@@ -26,6 +26,7 @@ pub mod wf12_close_pack;
 pub mod wf13_ic_bill;
 pub mod wf14_vendor_dedupe;
 pub mod wf15_item_onboard;
+pub mod wf16_ic_order;
 pub mod wf17_credit_exposure;
 pub mod wf18_bank_change;
 pub mod wf19_access_review;

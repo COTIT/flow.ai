@@ -1748,6 +1748,77 @@
       "unknown": "Kuna hitilafu. Jaribu tena."
     }
   },
+  "icOrders": {
+    "title": "Oda za ndani ya kundi",
+    "intro": "Oda ya ununuzi iliyothibitishwa kutoka kampuni yako moja kwenda nyingine inakuwa rasimu moja ya oda ya mauzo kwenye kampuni inayouza, kwa bei ya oda ya ununuzi, baada ya mtu mwingine kuidhinisha. Oda inabaki rasimu; muuzaji ndiye anayeithibitisha.",
+    "invoice": "Oda ya ununuzi {label}",
+    "route": "Kutoka {from} kwenda {to} ({erp})",
+    "amount": "{amount} {currency} kabla ya kodi",
+    "linesLabel": "Mistari ya oda ya ununuzi",
+    "mappedTo": "inakuwa {id}",
+    "notMapped": "bado haijaunganishwa",
+    "line": "{qty} × {price} = {subtotal}",
+    "asOf": "Oda ya ununuzi ilisomwa {when}",
+    "blockedTitle": "Oda hii bado haiwezi kutumwa",
+    "reason": {
+      "unmapped": "Unganisha kwanza {entity} {id} na kampuni nyingine.",
+      "amount_not_exact": "Kiasi kina desimali zaidi ya zinazoruhusiwa na sarafu.",
+      "counterparty_not_set": "Weka kwanza jinsi kampuni hizi mbili zinavyoonekana kwenye vitabu vya kila mmoja.",
+      "currency_not_allowed": "Kampuni nyingine haikubali sarafu hii.",
+      "unknown": "Kitu kwenye oda hii ya ununuzi kinahitaji kuangaliwa."
+    },
+    "entity": {
+      "item": "bidhaa",
+      "uom": "kipimo",
+      "currency": "sarafu",
+      "unknown": "thamani"
+    },
+    "handOffTitle": "Ingiza oda hii kwa mkono kwenye {erp}",
+    "handOff": "Sayla bado haiandiki oda za mauzo kwenye {erp}. Tumia mistari hapo juu kuingiza rasimu ya oda ya mauzo.",
+    "gateTitle": "Kuandika kwenye {erp} bado hakujathibitishwa",
+    "gate": "Sayla imekagua hili dhidi ya API ya {erp} iliyoandikwa tu. Hadi jaribio la moja kwa moja lipite, ingiza rasimu ya oda ya mauzo kwa mkono.",
+    "submit": "Tuma kwa idhini",
+    "confirmTitle": "Tuma oda hii kwa idhini?",
+    "confirmText": "Mtu mwingine anaidhinisha kwanza. Kisha Sayla inaunda rasimu moja ya oda ya mauzo ya {amount} {currency} kwa {to} kwenye {erp}.",
+    "cancel": "Ghairi",
+    "waiting": "Inasubiri mtu mwingine aidhinishe",
+    "billCreated": "Rasimu ya oda ya mauzo {id} imeundwa kwenye {erp}",
+    "status": {
+      "draft": "Tayari kutumwa",
+      "blocked": "Inahitaji uangalizi",
+      "pending_approval": "Inasubiri idhini",
+      "approved": "Imeidhinishwa",
+      "executing": "Inaunda rasimu ya oda ya mauzo",
+      "done": "Rasimu ya oda ya mauzo imeundwa",
+      "failed": "Imeshindwa",
+      "rejected": "Imekataliwa",
+      "superseded": "Imebadilishwa",
+      "unknown": "Nyingine"
+    },
+    "filter": "Onyesha",
+    "all": "Zote",
+    "scan": "Soma oda za ununuzi sasa",
+    "scanPair": "Soma oda za ununuzi sasa (kiungo {n})",
+    "done": {
+      "submitted": "Imetumwa kwa idhini.",
+      "scanQueued": "Sayla inasoma oda za ununuzi. Pakia upya ukurasa kuona hali mpya."
+    },
+    "noPair": "Hakuna kiungo cha oda za ndani ya kundi kinachofanya kazi. Weka kimoja kwenye mipangilio ya miunganisho.",
+    "retry": "Jaribu tena",
+    "listLabel": "Oda za ununuzi za ndani ya kundi",
+    "empty": "Bado hakuna oda za ununuzi za ndani ya kundi",
+    "emptyHint": "Oda za ununuzi zilizothibitishwa kati ya kampuni zako zinaonekana hapa baada ya usomaji unaofuata.",
+    "page": "Ukurasa {page} wa {last}",
+    "previous": "Iliyotangulia",
+    "next": "Inayofuata",
+    "unknownEntity": "Kampuni isiyojulikana",
+    "error": {
+      "changed": "Pendekezo hili limebadilika. Pakia upya na ulikague tena.",
+      "notFound": "Pendekezo hili halipo tena.",
+      "forbidden": "Huna haki ya kufanya hivi.",
+      "unknown": "Kuna hitilafu. Jaribu tena."
+    }
+  },
   "itemOnboarding": {
     "title": "Bidhaa mpya",
     "intro": "Unda bidhaa mpya katika kila ERP ya kundi kwa idhini moja. Kila ERP inapata msimbo wake kutoka kiolezo chake; Sayla huunganisha rekodi baadaye.",

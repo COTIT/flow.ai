@@ -1831,5 +1831,18 @@
   },
   "group_access_rights_update": {
     "officeOnlyBecause": "Rights and conflict rules are saved on the Office access review screen by a person with integration rights; the assistant never changes a rule."
+  },
+  "workflows_ic_orders_submit": {
+    "ask": {
+      "en": ["approve manufacturing's purchase order P00041 as a draft sales order"],
+      "nl": ["stuur intercompany-inkooporder P00041 als conceptverkooporder ter goedkeuring"],
+      "sw": ["tuma oda ya ununuzi P00041 ya kiwanda kama rasimu ya oda ya mauzo kwa idhini"]
+    }
+  },
+  "workflows_ic_orders_list": {
+    "officeOnlyBecause": "Intercompany order proposals are listed on the Office intercompany orders screen; the assistant reads one proposal at a time."
+  },
+  "workflows_ic_orders_scan": {
+    "officeOnlyBecause": "Intercompany purchase orders are read on a schedule or from the Office intercompany orders screen; the assistant never starts the scan."
   }
 }

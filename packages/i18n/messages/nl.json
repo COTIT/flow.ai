@@ -1748,6 +1748,77 @@
       "unknown": "Er ging iets mis. Probeer het opnieuw."
     }
   },
+  "icOrders": {
+    "title": "Intercompany-orders",
+    "intro": "Een bevestigde inkooporder van een van je entiteiten aan een andere wordt één conceptverkooporder in de verkopende entiteit, tegen de prijs van de inkooporder, nadat iemand anders goedkeurt. De order blijft een concept; de verkoper bevestigt hem.",
+    "invoice": "Inkooporder {label}",
+    "route": "Van {from} naar {to} ({erp})",
+    "amount": "{amount} {currency} exclusief btw",
+    "linesLabel": "Inkooporderregels",
+    "mappedTo": "wordt {id}",
+    "notMapped": "nog niet gekoppeld",
+    "line": "{qty} × {price} = {subtotal}",
+    "asOf": "Inkooporder gelezen {when}",
+    "blockedTitle": "Deze order kan nog niet worden verstuurd",
+    "reason": {
+      "unmapped": "Koppel eerst {entity} {id} aan de andere entiteit.",
+      "amount_not_exact": "Het bedrag heeft meer decimalen dan de valuta toestaat.",
+      "counterparty_not_set": "Leg eerst vast hoe deze twee entiteiten in elkaars boeken staan.",
+      "currency_not_allowed": "De andere entiteit accepteert deze valuta niet.",
+      "unknown": "Iets op deze inkooporder vraagt aandacht."
+    },
+    "entity": {
+      "item": "artikel",
+      "uom": "eenheid",
+      "currency": "valuta",
+      "unknown": "waarde"
+    },
+    "handOffTitle": "Voer deze order met de hand in {erp} in",
+    "handOff": "Sayla schrijft nog geen verkooporders naar {erp}. Gebruik de regels hierboven om de conceptverkooporder in te voeren.",
+    "gateTitle": "Schrijven naar {erp} is nog niet geverifieerd",
+    "gate": "Sayla heeft dit alleen tegen de gedocumenteerde {erp}-API gecontroleerd. Voer de conceptverkooporder met de hand in tot een live test slaagt.",
+    "submit": "Ter goedkeuring versturen",
+    "confirmTitle": "Deze order ter goedkeuring versturen?",
+    "confirmText": "Iemand anders keurt eerst goed. Daarna maakt Sayla één conceptverkooporder van {amount} {currency} voor {to} in {erp}.",
+    "cancel": "Annuleren",
+    "waiting": "Wacht op goedkeuring door iemand anders",
+    "billCreated": "Conceptverkooporder {id} gemaakt in {erp}",
+    "status": {
+      "draft": "Klaar om te versturen",
+      "blocked": "Vraagt aandacht",
+      "pending_approval": "Wacht op goedkeuring",
+      "approved": "Goedgekeurd",
+      "executing": "Conceptverkooporder wordt gemaakt",
+      "done": "Conceptverkooporder gemaakt",
+      "failed": "Mislukt",
+      "rejected": "Afgewezen",
+      "superseded": "Vervangen",
+      "unknown": "Anders"
+    },
+    "filter": "Toon",
+    "all": "Alle",
+    "scan": "Inkooporders nu lezen",
+    "scanPair": "Inkooporders nu lezen (koppeling {n})",
+    "done": {
+      "submitted": "Ter goedkeuring verstuurd.",
+      "scanQueued": "Sayla leest de inkooporders. Herlaad de pagina voor de nieuwe stand."
+    },
+    "noPair": "Er is geen actieve koppeling voor intercompany-orders. Stel er een in bij de integratie-instellingen.",
+    "retry": "Opnieuw proberen",
+    "listLabel": "Intercompany-inkooporders",
+    "empty": "Nog geen intercompany-inkooporders",
+    "emptyHint": "Bevestigde inkooporders tussen je entiteiten verschijnen hier na de volgende leesronde.",
+    "page": "Pagina {page} van {last}",
+    "previous": "Vorige",
+    "next": "Volgende",
+    "unknownEntity": "Onbekende entiteit",
+    "error": {
+      "changed": "Dit voorstel is gewijzigd. Herlaad en controleer het opnieuw.",
+      "notFound": "Dit voorstel bestaat niet meer.",
+      "forbidden": "Je hebt geen rechten om dit te doen.",
+      "unknown": "Er ging iets mis. Probeer het opnieuw."
+    }
+  },
   "itemOnboarding": {
     "title": "Nieuwe artikelen",
     "intro": "Maak een nieuw artikel aan in elk ERP van de groep, met één goedkeuring. Elk ERP krijgt zijn eigen code uit zijn sjabloon; Sayla koppelt de records daarna.",

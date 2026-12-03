@@ -8,6 +8,7 @@ mod source;
 #[cfg(test)]
 mod tests;
 pub mod wf15;
+pub mod wf16;
 
 pub use client::Client;
 pub(crate) use source::ELIGIBLE;

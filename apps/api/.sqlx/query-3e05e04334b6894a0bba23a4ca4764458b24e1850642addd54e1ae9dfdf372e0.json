@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE ic_order_proposals SET status = $3, result_ext_id = coalesce($4, result_ext_id),\n             updated_at = now()\n         WHERE workspace_id = $1 AND id = $2 AND status = 'executing'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "3e05e04334b6894a0bba23a4ca4764458b24e1850642addd54e1ae9dfdf372e0"
+}

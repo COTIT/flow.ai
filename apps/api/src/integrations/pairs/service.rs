@@ -118,8 +118,8 @@ pub async fn create(
     let mut r = Rules::default();
     // A Zoho Inventory source makes a single-system pair: its target is its source (§12.8).
     let provider = source_provider(state, ws, input.source.as_deref()).await;
-    // WF-13: any two group ERPs, or one connection holding both entities (contracts §16.11).
-    let ic = input.workflow_key == "wf13_ic_bill";
+    // WF-13, WF-16: any two group ERPs, or one connection holding both entities (contracts §16.11).
+    let ic = ["wf13_ic_bill", "wf16_ic_order"].contains(&input.workflow_key.as_str());
     let single = !ic && provider.as_deref() == Some("zoho_inventory");
     // An Office source of an Office-only workflow is its own target too (§15.9).
     let alone = provider.as_deref() == Some("office")

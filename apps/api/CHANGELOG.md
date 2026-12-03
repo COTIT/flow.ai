@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Wave 2 V4a, WF-16 intercompany order mirror, buyer PO → seller draft SO (migration `20261206010000_wf16_ic_order`, contracts §16, `docs/api/ic-orders.md`):
+  - `ic_order_proposals` (WF-13 shape) built by SQL function `wf16_ic_order_build` from confirmed `purchase_order` / `purchase_order_line` records: pair mappings (`product`, `uom`, `currency`), PO price and untaxed amount copied exactly (D-W15); a changed PO supersedes its open proposal (`wf16_ic_order_source_key`);
+  - job `wf16_scan` (every 15 min, fan-out per active pair, `wf16:<pair>`): confirmed POs of each buyer entity to its IC vendor (Odoo, ERPNext, NetSuite SuiteQL, Zoho; RFQs and drafts skipped);
+  - `GET /workflows/ic-orders[/{proposal}]`, `POST …/scan`, `POST …/{proposal}/submit` (same checks as ic-bills, gate W2-L11); approval `wf16:<id>`;
+  - `wf16_execute` / `wf16_reconcile`: W1 at-most-once create of one **draft** sales order (NetSuite `salesOrder` `externalId`, ERPNext Sales Order `verzo_correlation_id`, Zoho `salesorders` `salesorder_number`, Odoo `sale.order` `client_order_ref`), existing one linked, read-back in SQL, X4 expectation, PO → SO `external_links` row; Sayla Office hand-off only. Writes gated (W2-L11 open), tested against doc-copied fakes.
+  - WF-13 shares its pair/route queries, `IcProposal` mapping and provider create/find helpers (NetSuite `post_record`, ERPNext `insert_draft`, Zoho `post_once`) with WF-16; behaviour unchanged.
+
 - Wave 2 V3d, WF-19 access review across ERPs (migration `20261205040000_wf19_access_review`, contracts §16, `docs/api/access-review.md`):
   - `GET/POST /group/access-rights` (`integration.manage`): rights by label with their ERP groups per entity, conflict rules naming two rights; full replace; open cases of a removed rule are superseded;
   - `POST/GET /workflows/access-review/runs` + job `wf19_run` (`group:<workspace>`): one read run per entity of users × groups (`user_grant`: Odoo 19 `res.users.group_ids`, ERPNext `User` + `Has Role`, Zoho `users.user_role`, NetSuite employee roles UNVERIFIED and labelled `documented contract only`, W2-L12);

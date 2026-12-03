@@ -26,11 +26,13 @@ use crate::{
 
 const MAX_PAGE: i64 = 200;
 
-fn parse(id: &str) -> Result<Uuid, AppError> {
+/// Path id; a bad one is 404.
+pub fn parse(id: &str) -> Result<Uuid, AppError> {
     Uuid::parse_str(id).map_err(|_| AppError::NotFound)
 }
 
-fn reason(status: StatusCode, code: &'static str, message: String) -> AppError {
+/// A readable refusal with a code.
+pub fn reason(status: StatusCode, code: &'static str, message: String) -> AppError {
     AppError::Reason {
         status,
         code,
@@ -38,7 +40,8 @@ fn reason(status: StatusCode, code: &'static str, message: String) -> AppError {
     }
 }
 
-fn erp_name(provider: &str) -> &'static str {
+/// Readable ERP name of a provider key.
+pub fn erp_name(provider: &str) -> &'static str {
     match provider {
         "netsuite" => "NetSuite",
         "erpnext" => "ERPNext",
@@ -48,7 +51,8 @@ fn erp_name(provider: &str) -> &'static str {
     }
 }
 
-fn proposal(r: Row) -> IcProposal {
+/// Listed row → body; `gate_of` names the live gate of the target (WF-13, WF-16).
+pub fn proposal(r: Row, gate_of: fn(&str) -> (&'static str, bool)) -> IcProposal {
     let execution = match (r.e_id, r.e_status, r.e_phase, r.e_updated_at) {
         (Some(id), Some(status), Some(phase), Some(updated_at)) => Some(ExecutionSummary {
             id,
@@ -117,7 +121,7 @@ pub async fn list(
     .await?;
     let total = rows.first().map_or(0, |r| r.total);
     Ok(Paginated::new(
-        rows.into_iter().map(proposal).collect(),
+        rows.into_iter().map(|r| proposal(r, gate_of)).collect(),
         total,
         page,
     ))
@@ -129,13 +133,13 @@ pub async fn get(state: &AppState, ws: Uuid, id: &str) -> Result<IcProposal, App
     repo::list(&state.db, ws, Some(id), None, 1, 0)
         .await?
         .pop()
-        .map(proposal)
+        .map(|r| proposal(r, gate_of))
         .ok_or(AppError::NotFound)
 }
 
 /// POST scan: queue the pair's scan (deduped while one is queued).
 pub async fn scan(state: &AppState, ws: Uuid, pair: Uuid) -> Result<(), AppError> {
-    match repo::pair_routed(&state.db, ws, pair).await? {
+    match repo::pair_routed(&state.db, ws, pair, super::WORKFLOW_KEY).await? {
         None => return Err(AppError::NotFound),
         Some(false) => {
             return Err(reason(
@@ -218,7 +222,7 @@ pub async fn submit(
     let res = repo::list(&mut *tx, ws, Some(id), None, 1, 0)
         .await?
         .pop()
-        .map(proposal)
+        .map(|r| proposal(r, gate_of))
         .ok_or(AppError::NotFound)?;
     let answer = Answer {
         status: 200,

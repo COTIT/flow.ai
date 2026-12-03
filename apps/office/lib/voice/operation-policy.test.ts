@@ -635,14 +635,14 @@ describe("reviewed operation coverage", () => {
       )
     )
     expect(operationManifest.map((op) => op.id).sort()).toEqual(ids.sort())
-    expect(operationManifest).toHaveLength(847)
-    expect(tools).toHaveLength(498)
+    expect(operationManifest).toHaveLength(851)
+    expect(tools).toHaveLength(500)
     expect(
       operationManifest.filter((op) => op.disposition === "secure_ui")
     ).toHaveLength(15)
     expect(
       operationManifest.filter((op) => op.disposition === "internal")
-    ).toHaveLength(279)
+    ).toHaveLength(281)
     expect(new Set(operationManifest.map((op) => op.id)).size).toBe(ids.length)
     expect(
       operationManifest.every((op) => op.authorization.authority.length > 0)
@@ -794,12 +794,15 @@ describe("reviewed operation coverage", () => {
       "workflows_item_onboarding_create",
       "workflows_item_onboarding_get",
       "workflows_item_onboarding_submit",
+      // WF-16 (contracts §16.14): reads one proposal; submit only asks another person to approve a draft sales order.
+      "workflows_ic_orders_get",
+      "workflows_ic_orders_submit",
     ])
     const rest = erp().filter(
       (op) => !(op.id in erpReads) && !flowVoice.has(op.id)
     )
-    expect(erp()).toHaveLength(251)
-    expect(rest).toHaveLength(182)
+    expect(erp()).toHaveLength(255)
+    expect(rest).toHaveLength(184)
     for (const op of rest) {
       expect(op.disposition, op.id).toBe("internal")
       expect(
