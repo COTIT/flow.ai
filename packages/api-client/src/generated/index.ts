@@ -47,6 +47,7 @@ export * from './invoices/invoices';
 export * from './legacy-return-costs/legacy-return-costs';
 export * from './lots/lots';
 export * from './messages/messages';
+export * from './nav-prefs/nav-prefs';
 export * from './orders/orders';
 export * from './payments/payments';
 export * from './pdf-templates/pdf-templates';
