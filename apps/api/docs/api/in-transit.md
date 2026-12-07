@@ -10,7 +10,7 @@ Contracts §16.2, §16.6, §16.7, §16.11, §16.12, §16.14. Read-only: nothing 
 | POST | `/v1/workspace/{workspace}/group/in-transit-rules` | `integration.manage` | `{"rules":[{"entity_id","counterparty_entity_id","link_rule","template"?,"window_days"?}]}` full replace | `{"message":"ok"}` | 422 |
 
 - One rule per direction: `entity_id` ships, `counterparty_entity_id` receives (cases open there). At most 100; a direction listed twice, the same entity on both sides, an unknown `link_rule` → 422.
-- `link_rule`: `ref_template` (the receipt's reference names the shipment; `template` 1..200 characters with `{shipment}`, required here and refused elsewhere), `erpnext_reference` (ERPNext `inter_company_reference` on either document; both entities must be ERPNext), `sayla_link` (Sayla's own link when WF-16 created the order; links nothing until WF-16 ships).
+- `link_rule`: `ref_template` (the receipt's reference names the shipment; `template` 1..200 characters with `{shipment}`, required here and refused elsewhere), `erpnext_reference` (ERPNext `inter_company_reference` on either document; both entities must be ERPNext), `sayla_link` (the PO → SO link WF-16 recorded when it created the seller's sales order).
 - `window_days` 1..365, default 7.
 - 422 `rules.<i>.entity_id` when an entity is not this workspace's; 422 `rules.<i>.counterparty_entity_id` when the two entities do not name each other as counterparties both ways (`/group/entities/{entity}/counterparties`): the partner ids are how each ERP knows the other.
 - Directions left out are removed with their past lines.
@@ -32,11 +32,13 @@ Contracts §16.2, §16.6, §16.7, §16.11, §16.12, §16.14. Read-only: nothing 
 
 Window: the 180 days up to the cut-off. Shipments to the partner ids the entity's counterparties name (`out`), receipts from them (`in`).
 
-| ERP | Shipments (`delivery` + `delivery_move`) | Receipts (`receipt` + `receipt_line`) | Reference |
-|---|---|---|---|
-| Odoo | `stock.picking` outgoing, done, company, `partner_id child_of` partner, `date_done` in window; `stock.move` done, `quantity` | same, incoming | receipt `origin` |
-| ERPNext | `Delivery Note` submitted, not a return, `customer`, company; read whole for `items` (`stock_qty`) | `Purchase Receipt` same, `supplier`; `received_stock_qty` | `supplier_delivery_note`; `inter_company_reference` on both |
-| NetSuite | SuiteQL `ItemShip` lines of the subsidiary and partners (`ABS(quantity)`) | `ItemRcpt` lines | `memo` |
+| ERP | Shipments (`delivery` + `delivery_move`) | Receipts (`receipt` + `receipt_line`) | Reference | Order (`sayla_link`) |
+|---|---|---|---|---|
+| Odoo | `stock.picking` outgoing, done, company, `partner_id child_of` partner, `date_done` in window; `stock.move` done, `quantity` | same, incoming | receipt `origin` | shipment `sale_id`, receipt `purchase_id` (record ids; a picking of several orders carries its first); asked only when a `sayla_link` rule ships / receives through the entity, so a database without `sale_stock` / `purchase_stock` still reads for other rules |
+| ERPNext | `Delivery Note` submitted, not a return, `customer`, company; read whole for `items` (`stock_qty`) | `Purchase Receipt` same, `supplier`; `received_stock_qty` | `supplier_delivery_note`; `inter_company_reference` on both | items' `against_sales_order` / `purchase_order` (names); several orders on one document = none |
+| NetSuite | SuiteQL `ItemShip` lines of the subsidiary and partners (`ABS(quantity)`) | `ItemRcpt` lines | `memo` | `createdfrom` (internal id) |
+
+Header raw: `name`, `ref`, `icr`, `order` (in the id form WF-16 writes to `external_links`: `target_id` for the sales order, `source_id` for the purchase order).
 
 NetSuite type codes and columns are UNVERIFIED until gate W2-L4; intercompany transfer orders are not read yet. ERPNext `inter_company_reference` per A-Q4 (gate E-L13). Zoho packages and receives are not read (plan PARTIAL, Z-L7).
 
@@ -44,7 +46,7 @@ NetSuite type codes and columns are UNVERIFIED until gate W2-L4; intercompany tr
 
 Per rule whose two entities were read (`succeeded` or `partial`), each shipped line dated on or before the cut-off:
 
-- Linked receipts (dated on or before the cut-off, from the declared partner): `ref_template` = the receipt reference contains the template with the shipment number as a whole word; `erpnext_reference` = the receipt's reference names the delivery note or the reverse.
+- Linked receipts (dated on or before the cut-off, from the declared partner): `ref_template` = the receipt reference contains the template with the shipment number as a whole word; `erpnext_reference` = the receipt's reference names the delivery note or the reverse; `sayla_link` = an `external_links` row of this workspace, `state = linked`, `source_model = purchase_order`, from the receiving entity's connection (`source_id` = the receipt's `order`) to the shipping entity's (`target_id` = the shipment's `order`). A shipment with no `order` is `unlinked`; a link still `pending` or in `conflict` links nothing (`open`).
 - Received = sum of the linked receipt's lines of the same item: a confirmed group item (Y2 `item` links) or, on one connection, the same item id. No group item → listed with `item_party_id = null`, nothing counted.
 - `open_qty = greatest(shipped − received, 0)`; `days_in_transit` = cut-off − shipped date.
 - State: `unlinked` (the rule cannot link this shipment), `ambiguous` (two or more receipts name it: listed with their ids, nothing counted), `open` (nothing received), `partly_received`, `received`, `over_received`.

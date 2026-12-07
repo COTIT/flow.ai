@@ -3,7 +3,9 @@
 //! with their lines. Records: `delivery` + `delivery_move`, `receipt` + `receipt_line`; the
 //! header's `parent_ext_id` is the declared counterparty partner, the line's is its header. Raw
 //! keeps only `name`, `ref` (free reference a template is matched against), `icr` (ERPNext
-//! `inter_company_reference`) and the item label. Linking and quantities happen in SQL.
+//! `inter_company_reference`), `order` (shipment: its sales order; receipt: its purchase order;
+//! ids in WF-16's `external_links` form, for `sayla_link`) and the item label. Linking and
+//! quantities happen in SQL.
 
 use crate::{
     error::AppError,
@@ -29,28 +31,36 @@ use serde_json::{Value, json};
 pub const LOOKBACK_DAYS: u64 = 180;
 
 /// What one entity reads: shipments to `out` partners, receipts from `inn` partners (partner ids
-/// as the entity's ERP knows them), dated `from..=to`.
+/// as the entity's ERP knows them), dated `from..=to`. `sayla_out` / `sayla_in`: a `sayla_link`
+/// rule ships / receives through this entity, so Odoo reads the picking's order field (needs
+/// `sale_stock` / `purchase_stock`; left out otherwise so a plain stock database still reads).
 #[derive(Debug, Clone)]
 pub struct Want {
     pub out: Vec<String>,
     pub inn: Vec<String>,
     pub from: NaiveDate,
     pub to: NaiveDate,
+    pub sayla_out: bool,
+    pub sayla_in: bool,
 }
 
 impl Want {
-    /// The read window ending at `as_of`.
+    /// The read window ending at `as_of`, no order fields.
     pub fn new(out: Vec<String>, inn: Vec<String>, as_of: NaiveDate) -> Self {
         Self {
             out,
             inn,
             from: as_of - Days::new(LOOKBACK_DAYS),
             to: as_of,
+            sayla_out: false,
+            sayla_in: false,
         }
     }
 }
 
-/// Shipment (`out` = true) or receipt header.
+/// Shipment (`out` = true) or receipt header; `order` = the sales (shipment) or purchase
+/// (receipt) order it came from.
+#[allow(clippy::too_many_arguments)]
 pub fn head(
     out: bool,
     ext_id: String,
@@ -59,12 +69,20 @@ pub fn head(
     date: Option<NaiveDate>,
     r#ref: Option<String>,
     icr: Option<String>,
+    order: Option<String>,
 ) -> NewRecord {
     let mut r = blank(if out { "delivery" } else { "receipt" }, ext_id);
     r.parent_ext_id = Some(partner.to_owned());
     r.doc_date = date;
-    r.raw = json!({ "name": name, "ref": r#ref, "icr": icr });
+    r.raw = json!({ "name": name, "ref": r#ref, "icr": icr, "order": order });
     r
+}
+
+/// The one order all lines point at; none when no line or several orders.
+// shortcut: a document spanning several orders carries none (`sayla_link` leaves it unlinked); upgrade to per-line links when a group needs it.
+fn one_order(mut ids: impl Iterator<Item = String>) -> Option<String> {
+    let first = ids.next()?;
+    ids.all(|o| o == first).then_some(first)
 }
 
 /// Shipped (`out` = true) or received line of header `parent`.
@@ -124,7 +142,16 @@ pub async fn odoo(
     let mut t = Tally::default();
     let mut records = Vec::new();
     let mut picks: Vec<(bool, i64)> = Vec::new();
-    for (out, code, partners) in [(true, "outgoing", &w.out), (false, "incoming", &w.inn)] {
+    // facts odoo-19-ops: `sale_id` (sale_stock, stored = first move's SO), `purchase_id`
+    // (purchase_stock, related = first move's PO).
+    // shortcut: a picking merging several orders carries its first one; upgrade by reading moves' `sale_line_id` / `purchase_line_id` orders.
+    for (out, code, order, sayla, partners) in [
+        (true, "outgoing", "sale_id", w.sayla_out, &w.out),
+        (false, "incoming", "purchase_id", w.sayla_in, &w.inn),
+    ] {
+        let fields = ["name", "partner_id", "date_done", "origin", order];
+        // order field only for a `sayla_link` rule: absent unless sale_stock / purchase_stock
+        let fields = if sayla { &fields[..] } else { &fields[..4] };
         for p in partners {
             let pid: i64 = p.parse().map_err(|_| unreadable("partner id"))?;
             let rows = odoo_rows(
@@ -138,7 +165,7 @@ pub async fn odoo(
                     ["date_done", ">=", lo],
                     ["date_done", "<", hi]
                 ]),
-                &["name", "partner_id", "date_done", "origin"],
+                fields,
                 lim,
                 &mut t,
             )
@@ -154,6 +181,7 @@ pub async fn odoo(
                     ns_date(&r["date_done"]),
                     text(&r["origin"]),
                     None,
+                    m2o(&r[order]),
                 ));
             }
         }
@@ -238,6 +266,13 @@ pub async fn erpnext(
             } else {
                 text(&d["supplier_delivery_note"])
             };
+            let items = d["items"].as_array().map(Vec::as_slice).unwrap_or_default();
+            // item fields: DN `against_sales_order` (facts §11.7), PR `purchase_order` (§11.3)
+            let of = if out {
+                "against_sales_order"
+            } else {
+                "purchase_order"
+            };
             f.records.push(head(
                 out,
                 name.clone(),
@@ -246,8 +281,9 @@ pub async fn erpnext(
                 ns_date(&d["posting_date"]),
                 r#ref,
                 text(&d["inter_company_reference"]),
+                one_order(items.iter().filter_map(|it| text(&it[of]))),
             ));
-            for it in d["items"].as_array().into_iter().flatten() {
+            for it in items {
                 let Some(row_id) = text(&it["name"]) else {
                     continue;
                 };
@@ -308,6 +344,7 @@ pub async fn netsuite(
                     ns_suiteql_date(&r["trandate"]),
                     text(&r["memo"]),
                     None,
+                    id_text(&r["created_from"]),
                 ));
             }
             let ln = id_text(&r["line"]).unwrap_or_default();
@@ -350,14 +387,18 @@ mod tests {
             NaiveDate::from_ymd_opt(2026, 11, 20),
             Some("WH/OUT/00021".into()),
             None,
+            Some("PUR-ORD-1".into()),
         );
         assert_eq!(
             (h.kind, h.parent_ext_id.as_deref()),
             ("receipt", Some("SUP-RETAIL"))
         );
-        assert_eq!(h.raw["ref"], "WH/OUT/00021");
+        assert_eq!(
+            (&h.raw["ref"], &h.raw["order"]),
+            (&json!("WH/OUT/00021"), &json!("PUR-ORD-1"))
+        );
         let keys: Vec<_> = h.raw.as_object().unwrap().keys().cloned().collect();
-        assert_eq!(keys, ["icr", "name", "ref"]);
+        assert_eq!(keys, ["icr", "name", "order", "ref"]);
         let l = line(
             true,
             "7".into(),
@@ -371,6 +412,14 @@ mod tests {
             ("delivery_move", Some(Decimal::from_str("10.5").unwrap()))
         );
         assert_eq!(l.raw, json!({"item": "Maize"}));
+    }
+
+    #[test]
+    fn wf10_one_order_or_none() {
+        let o = |v: &[&str]| one_order(v.iter().map(|s| (*s).to_owned()));
+        assert_eq!(o(&["SO-1", "SO-1"]), Some("SO-1".into()));
+        assert_eq!(o(&["SO-1", "SO-2"]), None);
+        assert_eq!(o(&[]), None);
     }
 
     #[test]
