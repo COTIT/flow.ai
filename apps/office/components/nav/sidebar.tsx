@@ -119,7 +119,10 @@ export function Sidebar({
     else setPending(href)
   }
 
-  const link = (item: Item, extra: Partial<React.ComponentProps<typeof NavLink>> = {}) => (
+  const link = (
+    item: Item,
+    extra: Partial<React.ComponentProps<typeof NavLink>> = {}
+  ) => (
     <NavLink
       item={hrefFor(item, pathname)}
       current={item.href === current}
@@ -134,7 +137,10 @@ export function Sidebar({
 
   const drilled = seen.main
     .concat(seen.end)
-    .find((n): n is Extract<NavNode, { kind: "group" }> => n.kind === "group" && n.id === drill)
+    .find(
+      (n): n is Extract<NavNode, { kind: "group" }> =>
+        n.kind === "group" && n.id === drill
+    )
 
   const groupRow = (node: Extract<NavNode, { kind: "group" }>) => {
     const isActive = groupHas(node, current)
@@ -178,7 +184,10 @@ export function Sidebar({
         <ChevronRight
           aria-hidden="true"
           strokeWidth={1.75}
-          className={cn("size-4 shrink-0 text-muted-foreground", !total && "ml-auto")}
+          className={cn(
+            "size-4 shrink-0 text-muted-foreground",
+            !total && "ml-auto"
+          )}
         />
       </button>
     )
@@ -192,7 +201,9 @@ export function Sidebar({
     )
 
   const searching = query.trim() !== ""
-  const activeId = results.length ? `${listId}-${Math.min(active, results.length - 1)}` : undefined
+  const activeId = results.length
+    ? `${listId}-${Math.min(active, results.length - 1)}`
+    : undefined
 
   return (
     <nav
@@ -214,7 +225,11 @@ export function Sidebar({
         activeId={activeId}
         listId={listId}
         onMove={(step) =>
-          setActive((a) => (Math.min(a, results.length - 1) + step + results.length) % results.length)
+          setActive(
+            (a) =>
+              (Math.min(a, results.length - 1) + step + results.length) %
+              results.length
+          )
         }
         onOpen={() => {
           if (activeId) document.getElementById(activeId)?.click()
@@ -227,7 +242,10 @@ export function Sidebar({
           results={results}
           listId={listId}
           renderItem={(item: FlatItem, i) =>
-            link(item, { id: `${listId}-${i}`, active: i === Math.min(active, results.length - 1) })
+            link(item, {
+              id: `${listId}-${i}`,
+              active: i === Math.min(active, results.length - 1),
+            })
           }
         />
       ) : drilled ? (
@@ -238,11 +256,19 @@ export function Sidebar({
             autoFocus
             className={cn(rowClass, "text-muted-foreground")}
           >
-            <ChevronLeft aria-hidden="true" strokeWidth={1.75} className="size-5 shrink-0" />
+            <ChevronLeft
+              aria-hidden="true"
+              strokeWidth={1.75}
+              className="size-5 shrink-0"
+            />
             {t("navx.back")}
           </button>
           <p className="px-3 text-lg font-semibold">{t(drilled.label)}</p>
-          <GroupColumns group={drilled} stacked renderItem={(item) => link(item)} />
+          <GroupColumns
+            group={drilled}
+            stacked
+            renderItem={(item) => link(item)}
+          />
         </div>
       ) : (
         <>
@@ -254,7 +280,11 @@ export function Sidebar({
               ))
             ) : (
               <p className="flex h-9 items-center gap-2 px-3 text-[13px] text-muted-foreground">
-                <Pin aria-hidden="true" strokeWidth={1.75} className="size-4 shrink-0" />
+                <Pin
+                  aria-hidden="true"
+                  strokeWidth={1.75}
+                  className="size-4 shrink-0"
+                />
                 {t("navx.pinHint")}
               </p>
             )}
@@ -270,8 +300,13 @@ export function Sidebar({
           />
 
           {shownRecent.length ? (
-            <section aria-labelledby={`${listId}-recent`} className="flex flex-col">
-              <NavHeading id={`${listId}-recent`}>{t("navx.recent")}</NavHeading>
+            <section
+              aria-labelledby={`${listId}-recent`}
+              className="flex flex-col"
+            >
+              <NavHeading id={`${listId}-recent`}>
+                {t("navx.recent")}
+              </NavHeading>
               {shownRecent.map((h) => (
                 <React.Fragment key={h}>{link(byHref.get(h)!)}</React.Fragment>
               ))}
@@ -310,7 +345,7 @@ function ReplacePin({
   const t = useTranslations()
   return (
     <AlertDialog open={!!page} onOpenChange={(open) => !open && onCancel()}>
-      <AlertDialogContent className="glass-strong gap-3 rounded-[20px] p-5 data-[size=default]:max-w-[360px] data-[size=default]:sm:max-w-[360px]">
+      <AlertDialogContent className="gap-3 rounded-[20px] glass-strong p-5 data-[size=default]:max-w-[360px] data-[size=default]:sm:max-w-[360px]">
         <AlertDialogHeader>
           <AlertDialogTitle className="text-lg font-semibold">
             {t("navx.replaceTitle")}
@@ -328,7 +363,11 @@ function ReplacePin({
               aria-label={t("navx.replace", { page: t(p.label) })}
               className="h-11 justify-start gap-3 rounded-xl px-3 text-[15px]"
             >
-              <p.icon aria-hidden="true" strokeWidth={1.75} className="size-[18px] text-muted-foreground" />
+              <p.icon
+                aria-hidden="true"
+                strokeWidth={1.75}
+                className="size-[18px] text-muted-foreground"
+              />
               <span className="min-w-0 truncate">{t(p.label)}</span>
             </Button>
           ))}

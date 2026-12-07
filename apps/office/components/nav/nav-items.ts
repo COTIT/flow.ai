@@ -63,7 +63,8 @@ export type NavGroup = {
   columns: NavColumn[]
 }
 
-export type NavNode = { kind: "link"; item: Item } | ({ kind: "group" } & NavGroup)
+export type NavNode =
+  { kind: "link"; item: Item } | ({ kind: "group" } & NavGroup)
 
 export type NavTree = {
   /** Side-by-side tiles under Recent. */
@@ -88,10 +89,7 @@ const group = (
 ): NavNode => ({ kind: "group", id, label, icon, columns })
 
 export const navTree: NavTree = {
-  start: [
-    i("/", "nav.overview", LayoutGrid),
-    i("/voice", "nav.voice", Mic),
-  ],
+  start: [i("/", "nav.overview", LayoutGrid), i("/voice", "nav.voice", Mic)],
   main: [
     group("sell", "navx.sell", Store, [
       {
@@ -190,7 +188,11 @@ export const navTree: NavTree = {
           i("/settings/payments", "nav.paymentSettings", CreditCard),
           i("/settings/storefront", "nav.storefront", Globe),
           i("/settings/imports", "nav.imports", FileUp),
-          i("/settings/scheduled-reports", "nav.scheduledReports", CalendarClock),
+          i(
+            "/settings/scheduled-reports",
+            "nav.scheduledReports",
+            CalendarClock
+          ),
         ],
       },
       {
@@ -275,17 +277,18 @@ export const fold = (s: string) =>
   s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
 
 /** Pages whose label, section or column contains every word typed. Label matches come first. */
-export function searchPages<T extends { label: string; section?: string; column?: string }>(
-  items: T[],
-  query: string,
-  t: (key: string) => string
-): T[] {
+export function searchPages<
+  T extends { label: string; section?: string; column?: string },
+>(items: T[], query: string, t: (key: string) => string): T[] {
   const words = fold(query).split(/\s+/).filter(Boolean)
   if (!words.length) return []
   const scored = items.flatMap((x) => {
     const label = fold(t(x.label))
     const where = fold(
-      [x.section, x.column].filter(Boolean).map((k) => t(k!)).join(" ")
+      [x.section, x.column]
+        .filter(Boolean)
+        .map((k) => t(k!))
+        .join(" ")
     )
     if (!words.every((w) => label.includes(w) || where.includes(w))) return []
     const score = words.filter((w) => label.includes(w)).length

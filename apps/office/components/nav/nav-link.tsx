@@ -89,11 +89,18 @@ export function NavLink({
         className={cn(
           rowClass,
           // The pin only takes room while it shows, so labels keep their full width at rest.
-          onPin && (pinAlways ? "pr-11" : "group-focus-within/row:pr-11 group-hover/row:pr-11 pointer-coarse:pr-11"),
+          onPin &&
+            (pinAlways
+              ? "pr-11"
+              : "group-focus-within/row:pr-11 group-hover/row:pr-11 pointer-coarse:pr-11"),
           "data-active:bg-(--glass-subtle) data-active:ring-2 data-active:ring-ring/60 data-active:ring-inset"
         )}
       >
-        <item.icon aria-hidden="true" strokeWidth={1.75} className={iconClass} />
+        <item.icon
+          aria-hidden="true"
+          strokeWidth={1.75}
+          className={iconClass}
+        />
         <span className="min-w-0 truncate">{label}</span>
         <CountPill value={count} />
       </Link>
@@ -104,7 +111,7 @@ export function NavLink({
           aria-label={t(pinned ? "navx.unpin" : "navx.pin", { page: label })}
           aria-pressed={pinned}
           className={cn(
-            "absolute top-1/2 right-1 inline-flex size-9 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground outline-none hover:bg-(--glass-subtle) hover:text-foreground focus-visible:opacity-100 focus-visible:ring-3 focus-visible:ring-ring max-md:size-11 max-md:right-0",
+            "absolute top-1/2 right-1 inline-flex size-9 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground outline-none hover:bg-(--glass-subtle) hover:text-foreground focus-visible:opacity-100 focus-visible:ring-3 focus-visible:ring-ring max-md:right-0 max-md:size-11",
             current && "text-primary-foreground hover:text-primary-foreground",
             pinAlways
               ? "opacity-100"

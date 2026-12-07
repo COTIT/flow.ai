@@ -41,7 +41,7 @@ function PopoverContent({
           initialFocus={initialFocus}
           finalFocus={finalFocus}
           className={cn(
-            "z-50 origin-(--transform-origin) rounded-2xl border bg-popover p-3 text-popover-foreground shadow-lg outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 motion-reduce:animate-none",
+            "z-50 origin-(--transform-origin) rounded-2xl border bg-popover p-3 text-popover-foreground shadow-lg outline-none motion-reduce:animate-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
             className
           )}
           {...props}

@@ -24,7 +24,9 @@ const t = (key: string) =>
 describe("navTree", () => {
   it("holds every page of the old flat menu exactly once", () => {
     const shell = readFileSync(new URL("../shell.tsx", import.meta.url), "utf8")
-    const old = [...shell.matchAll(/^\s+href: "([^"]+)",?$|\{ href: "([^"]+)"/gm)]
+    const old = [
+      ...shell.matchAll(/^\s+href: "([^"]+)",?$|\{ href: "([^"]+)"/gm),
+    ]
       .map((m) => m[1] ?? m[2])
       // The flat list only: stop at the first `items` consumer.
       .slice(0, 49)

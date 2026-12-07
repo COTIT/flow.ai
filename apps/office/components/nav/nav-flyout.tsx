@@ -12,7 +12,13 @@ import {
 import { cn } from "@verzo/ui/lib/utils"
 
 import type { Item, NavGroup } from "./nav-items"
-import { CountPill, NavHeading, iconClass, rowClass, type Counts } from "./nav-link"
+import {
+  CountPill,
+  NavHeading,
+  iconClass,
+  rowClass,
+  type Counts,
+} from "./nav-link"
 
 /** A group's badge: the sum of its pages' counts. */
 export const groupCount = (group: NavGroup, counts: Counts) =>
@@ -22,15 +28,27 @@ export const groupCount = (group: NavGroup, counts: Counts) =>
 
 /** Arrow keys inside a flyout: up/down through a column, left/right across columns. */
 function moveFocus(e: React.KeyboardEvent<HTMLElement>, close: () => void) {
-  if (!["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key))
-    return
-  const cols = [...e.currentTarget.querySelectorAll<HTMLElement>("[data-nav-col]")].map(
-    (c) => [...c.querySelectorAll<HTMLElement>("[data-nav-link]")]
+  if (
+    ![
+      "ArrowUp",
+      "ArrowDown",
+      "ArrowLeft",
+      "ArrowRight",
+      "Home",
+      "End",
+    ].includes(e.key)
   )
+    return
+  const cols = [
+    ...e.currentTarget.querySelectorAll<HTMLElement>("[data-nav-col]"),
+  ].map((c) => [...c.querySelectorAll<HTMLElement>("[data-nav-link]")])
   const all = cols.flat()
   const at = all.indexOf(document.activeElement as HTMLElement)
-  const col = cols.findIndex((c) => c.includes(document.activeElement as HTMLElement))
-  const row = col >= 0 ? cols[col]!.indexOf(document.activeElement as HTMLElement) : -1
+  const col = cols.findIndex((c) =>
+    c.includes(document.activeElement as HTMLElement)
+  )
+  const row =
+    col >= 0 ? cols[col]!.indexOf(document.activeElement as HTMLElement) : -1
   let next: HTMLElement | undefined
   if (e.key === "ArrowDown") next = all[(at + 1) % all.length]
   else if (e.key === "ArrowUp") next = all[(at - 1 + all.length) % all.length]
@@ -71,7 +89,9 @@ export function GroupColumns({
     <div
       className={cn(
         "grid gap-x-4 gap-y-3",
-        !stacked && many && "grid-cols-2 xl:grid-flow-col xl:auto-cols-[minmax(212px,1fr)] xl:grid-cols-none",
+        !stacked &&
+          many &&
+          "grid-cols-2 xl:auto-cols-[minmax(212px,1fr)] xl:grid-flow-col xl:grid-cols-none",
         !stacked && !many && "w-[240px]"
       )}
     >
@@ -80,7 +100,10 @@ export function GroupColumns({
           key={col.heading ?? i}
           data-nav-col=""
           aria-label={col.heading ? t(col.heading) : undefined}
-          className={cn("flex min-w-[212px] flex-col gap-0.5", stacked && "min-w-0")}
+          className={cn(
+            "flex min-w-[212px] flex-col gap-0.5",
+            stacked && "min-w-0"
+          )}
         >
           {col.heading ? <NavHeading>{t(col.heading)}</NavHeading> : null}
           {col.items.map((item) => (
@@ -129,7 +152,7 @@ export function NavFlyout({
         }}
         className={cn(
           rowClass,
-          "data-popup-open:bg-(--glass-subtle) data-current:bg-(--glass-subtle) data-current:font-semibold data-current:ring-1 data-current:ring-(--hair-2)"
+          "data-current:bg-(--glass-subtle) data-current:font-semibold data-current:ring-1 data-current:ring-(--hair-2) data-popup-open:bg-(--glass-subtle)"
         )}
       >
         <group.icon
@@ -142,7 +165,10 @@ export function NavFlyout({
         <ChevronRight
           aria-hidden="true"
           strokeWidth={1.75}
-          className={cn("size-4 shrink-0 text-muted-foreground", !total && "ml-auto")}
+          className={cn(
+            "size-4 shrink-0 text-muted-foreground",
+            !total && "ml-auto"
+          )}
         />
       </PopoverTrigger>
       <PopoverContent
@@ -153,10 +179,13 @@ export function NavFlyout({
         collisionPadding={16}
         aria-label={label}
         onKeyDown={(e) => moveFocus(e, close)}
-        className="glass-strong max-w-[calc(100vw-300px)] rounded-[20px] p-3"
+        className="max-w-[calc(100vw-300px)] rounded-[20px] glass-strong p-3"
       >
         <p className="px-3 pt-1 pb-2 text-base font-semibold">{label}</p>
-        <GroupColumns group={group} renderItem={(item) => renderItem(item, close)} />
+        <GroupColumns
+          group={group}
+          renderItem={(item) => renderItem(item, close)}
+        />
       </PopoverContent>
     </Popover>
   )

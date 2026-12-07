@@ -9,6 +9,8 @@ import { Input } from "@verzo/ui/components/input"
 
 import type { FlatItem } from "./nav-items"
 
+const noop = () => () => {}
+
 /** "Find a page…": Cmd/Ctrl+K focuses it, Esc clears it, arrows pick a result, Enter opens it. */
 export function NavSearchBox({
   query,
@@ -29,12 +31,20 @@ export function NavSearchBox({
 }) {
   const t = useTranslations()
   const ref = React.useRef<HTMLInputElement>(null)
-  const [mac, setMac] = React.useState(false)
+  // The server draws "Ctrl K"; a Mac swaps in "⌘K" after hydration.
+  const mac = React.useSyncExternalStore(
+    noop,
+    () => /Mac|iPhone|iPad/.test(navigator.platform),
+    () => false
+  )
   React.useEffect(() => {
-    setMac(/Mac|iPhone|iPad/.test(navigator.platform))
     const onKey = (e: KeyboardEvent) => {
       // Both sidebars (desktop aside, phone sheet) may be mounted: only the visible one takes it.
-      if (e.key.toLowerCase() === "k" && (e.metaKey || e.ctrlKey) && ref.current?.offsetParent) {
+      if (
+        e.key.toLowerCase() === "k" &&
+        (e.metaKey || e.ctrlKey) &&
+        ref.current?.offsetParent
+      ) {
         e.preventDefault()
         ref.current.focus()
         ref.current.select()
@@ -105,13 +115,20 @@ export function NavSearchResults({
         {t("navx.results", { count: results.length })}
       </p>
       {results.length ? (
-        <ul id={listId} aria-label={t("navx.find")} className="flex min-h-0 flex-col gap-0.5 overflow-y-auto">
+        <ul
+          id={listId}
+          aria-label={t("navx.find")}
+          className="flex min-h-0 flex-col gap-0.5 overflow-y-auto"
+        >
           {results.map((item, i) => (
             <li key={item.href} className="flex flex-col">
               {renderItem(item, i)}
               {item.section ? (
                 <span className="pb-1 pl-[42px] text-xs text-muted-foreground">
-                  {[item.section, item.column].filter(Boolean).map((k) => t(k!)).join(" · ")}
+                  {[item.section, item.column]
+                    .filter(Boolean)
+                    .map((k) => t(k!))
+                    .join(" · ")}
                 </span>
               ) : null}
             </li>
