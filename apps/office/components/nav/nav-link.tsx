@@ -108,7 +108,6 @@ export function NavLink({
         <button
           type="button"
           onClick={onPin}
-          aria-label={t(pinned ? "navx.unpin" : "navx.pin", { page: label })}
           aria-pressed={pinned}
           className={cn(
             "absolute top-1/2 right-1 inline-flex size-9 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground outline-none hover:bg-(--glass-subtle) hover:text-foreground focus-visible:opacity-100 focus-visible:ring-3 focus-visible:ring-ring max-md:right-0 max-md:size-11",
@@ -118,6 +117,10 @@ export function NavLink({
               : "opacity-0 group-focus-within/row:opacity-100 group-hover/row:opacity-100 pointer-coarse:opacity-100"
           )}
         >
+          {/* Named by hidden text, not aria-label: getByLabel("To") must not find "Pin Inventory check". */}
+          <span className="sr-only">
+            {t(pinned ? "navx.unpin" : "navx.pin", { page: label })}
+          </span>
           {pinned ? (
             <PinOff aria-hidden="true" className="size-4" strokeWidth={1.75} />
           ) : (
