@@ -1,3 +1,4 @@
+import { expectNavItem } from "../../src/nav"
 import { expectNoRawValues } from "../../src/test"
 import { apiAs, cred, expect, loginOffice, test, urls } from "../../src/stack"
 
@@ -62,16 +63,9 @@ test("office menu and pages for a member without office rights: only what they m
     )
 
   await loginOffice(page, officer)
-  if ((page.viewportSize()?.width ?? 0) < 768)
-    await page.getByRole("button", { name: "Open menu" }).click()
-  const nav = page.getByRole("navigation", { name: "Main menu" })
-  await expect(nav.getByRole("link", { name: "Batches" })).toBeVisible()
+  await expectNavItem(page, "Batches")
   for (const [, right, menu] of gated)
-    if (menu)
-      await expect(
-        nav.getByRole("link", { name: menu, exact: true }),
-        menu
-      ).toHaveCount(may(right) ? 1 : 0)
+    if (menu) await expectNavItem(page, menu, may(right))
   await page.keyboard.press("Escape")
 
   const refused = gated.filter(([, right]) => !may(right))

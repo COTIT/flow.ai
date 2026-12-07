@@ -8,7 +8,7 @@ import {
   r5,
   r6,
 } from "../business-approvals/fixtures"
-import { emptyOverview, expect, expectFits, openMenu, test } from "./fake-api"
+import { emptyOverview, expect, expectFits, goTo, test } from "./fake-api"
 
 // Sample data from contracts.md §5.7 (mocked API, C5). Approval and NetSuite order are separate.
 
@@ -21,8 +21,7 @@ test("approves a request: fingerprint and Idempotency-Key sent, order queued apa
   approvalsApi(api)
   emptyOverview(api)
   await page.goto("/")
-  await openMenu(page)
-  await page.getByRole("link", { name: "Purchase approvals" }).click()
+  await goTo(page, "Purchase approvals")
   await expect(
     page.getByRole("heading", { name: "Purchase approvals", level: 1 })
   ).toBeVisible()

@@ -4,7 +4,7 @@ import {
   emptyOverview,
   expect,
   expectFits,
-  openMenu,
+  goTo,
   test,
   type FakeApi,
 } from "./fake-api"
@@ -142,8 +142,7 @@ test("lists sync problems by category, shows the sentence and timeline, Check no
   incidentsApi(api)
   emptyOverview(api)
   await page.goto("/")
-  await openMenu(page)
-  await page.getByRole("link", { name: "Sync problems" }).click()
+  await goTo(page, "Sync problems")
   await expect(
     page.getByRole("heading", { name: "Sync problems", level: 1 })
   ).toBeVisible()

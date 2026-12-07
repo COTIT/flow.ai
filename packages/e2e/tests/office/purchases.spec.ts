@@ -1,5 +1,5 @@
 import { expectNoRawValues } from "../../src/test"
-import { expect, expectFits, me, openMenu, paged, test, type FakeApi } from "./fake-api"
+import { expect, expectFits, expectNavItem, me, openMenu, paged, test, type FakeApi } from "./fake-api"
 
 const EUR = { id: "cur-eur", code: "EUR", decimals: 2 }
 const allow = [/\bPO-\d+\b/, /\bGR-\d+\b/]
@@ -182,10 +182,7 @@ test.describe("a member without purchase rights", () => {
     api.on("GET", "/workspace/:ws/products", () => paged([]))
     await page.goto("/purchases")
     await expect(page.getByText(/don.t have access|no access/i).first()).toBeVisible()
-    await openMenu(page)
-    await expect(
-      page.getByRole("navigation", { name: "Main menu" }).getByRole("link", { name: "Purchases" })
-    ).toHaveCount(0)
+    await expectNavItem(page, "Purchases", false)
   })
 })
 

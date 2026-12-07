@@ -4,7 +4,7 @@ import {
   expectFits,
   emptyOverview,
   me,
-  openMenu,
+  goTo,
   paged,
   test,
   WS,
@@ -152,11 +152,7 @@ test("opened from the invoices page, invoice suggestions come first", async ({
   api.on("GET", "/workspace/:ws/invoices", () => paged([]))
   await conversation(page)
   await page.goto("/invoices")
-  await openMenu(page)
-  await page
-    .getByRole("navigation", { name: "Main menu" })
-    .getByRole("link", { name: en.nav.voice, exact: true })
-    .click()
+  await goTo(page, en.nav.voice)
   await expect(page).toHaveURL(/\/voice\?from=%2Finvoices$/)
   await expect(chips(page).first()).toBeVisible()
   expect(invoiceLabels).toContain(await chips(page).first().textContent())
