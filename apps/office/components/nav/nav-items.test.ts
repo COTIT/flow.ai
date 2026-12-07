@@ -23,13 +23,58 @@ const t = (key: string) =>
 
 describe("navTree", () => {
   it("holds every page of the old flat menu exactly once", () => {
-    const shell = readFileSync(new URL("../shell.tsx", import.meta.url), "utf8")
+    // The 49 pages of the old flat menu (shell.tsx before the redesign).
     const old = [
-      ...shell.matchAll(/^\s+href: "([^"]+)",?$|\{ href: "([^"]+)"/gm),
+      "/",
+      "/voice",
+      "/products",
+      "/products/categories",
+      "/stock",
+      "/orders",
+      "/invoices",
+      "/payments",
+      "/sales-returns",
+      "/purchases",
+      "/supplier-bills",
+      "/supplier-payments",
+      "/purchase-returns",
+      "/approvals/purchases",
+      "/integrations/incidents",
+      "/integrations/matching",
+      "/integrations/stock",
+      "/integrations/replenishment",
+      "/integrations/dispatch",
+      "/customers/group",
+      "/integrations/vendors",
+      "/integrations/bank-changes",
+      "/integrations/items",
+      "/integrations/credit",
+      "/integrations/access",
+      "/integrations/fx-rates",
+      "/integrations/ic-bills",
+      "/integrations/ic-orders",
+      "/integrations/returns",
+      "/integrations/in-transit",
+      "/integrations/intercompany",
+      "/finance/group-close",
+      "/finance/group-receivables",
+      "/integrations/workflows",
+      "/reports/cross",
+      "/lots",
+      "/supply/links",
+      "/till/registers",
+      "/accounting/journals",
+      "/settings/scheduled-reports",
+      "/settings/imports",
+      "/settings/taxes",
+      "/settings/storefront",
+      "/settings/app-keys",
+      "/settings/payments",
+      "/settings/webhooks",
+      "/settings/integrations",
+      "/settings/invites",
+      "/settings/members",
     ]
-      .map((m) => m[1] ?? m[2])
-      // The flat list only: stop at the first `items` consumer.
-      .slice(0, 49)
     expect(old).toHaveLength(49)
     const hrefs = flatten(navTree).map((x) => x.href)
     expect(hrefs).toHaveLength(49)
