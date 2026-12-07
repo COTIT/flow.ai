@@ -235,6 +235,28 @@ test("a clean check says so; a running check waits", async ({ page, api }) => {
   ).toBeDisabled()
 })
 
+test("a check that is done before the first poll still refreshes the suppliers list", async ({
+  page,
+  api,
+}) => {
+  let started = false
+  vdApi(api)
+    .on("GET", "/workspace/:ws/group/parties", () =>
+      list(started ? [KILIMO] : [])
+    )
+    .on("POST", "/workspace/:ws/workflows/vendor-dedupe/runs", () => {
+      started = true
+      return { status: 202, body: { data: { group_run_id: "g2" } } }
+    })
+  await page.goto("/integrations/vendors")
+  const links = page.getByRole("region", { name: "Suppliers to confirm" })
+  await expect(links.getByText("Nothing to confirm.")).toBeVisible()
+
+  // the new run reads as finished on its very first fetch: it never shows "running"
+  await page.getByRole("button", { name: "Check suppliers and bills" }).click()
+  await expect(links.getByText("Kilimo Tools")).toBeVisible()
+})
+
 test("no check yet shows how to start", async ({ page, api }) => {
   vdApi(api).on("GET", "/workspace/:ws/workflows/vendor-dedupe/runs", () =>
     list([])
