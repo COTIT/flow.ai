@@ -88,8 +88,9 @@ export function NavLink({
         onClick={() => onNavigate?.(item.href)}
         className={cn(
           rowClass,
-          onPin && "pr-11",
-          "data-active:bg-(--glass-subtle) data-active:ring-2 data-active:ring-ring/60"
+          // The pin only takes room while it shows, so labels keep their full width at rest.
+          onPin && (pinAlways ? "pr-11" : "group-focus-within/row:pr-11 group-hover/row:pr-11 pointer-coarse:pr-11"),
+          "data-active:bg-(--glass-subtle) data-active:ring-2 data-active:ring-ring/60 data-active:ring-inset"
         )}
       >
         <item.icon aria-hidden="true" strokeWidth={1.75} className={iconClass} />

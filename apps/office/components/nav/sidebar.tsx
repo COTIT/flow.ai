@@ -310,7 +310,7 @@ function ReplacePin({
   const t = useTranslations()
   return (
     <AlertDialog open={!!page} onOpenChange={(open) => !open && onCancel()}>
-      <AlertDialogContent className="glass-strong gap-3 rounded-[20px] p-5 sm:max-w-[360px]">
+      <AlertDialogContent className="glass-strong gap-3 rounded-[20px] p-5 data-[size=default]:max-w-[360px] data-[size=default]:sm:max-w-[360px]">
         <AlertDialogHeader>
           <AlertDialogTitle className="text-lg font-semibold">
             {t("navx.replaceTitle")}
