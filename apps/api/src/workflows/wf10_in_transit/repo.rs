@@ -216,8 +216,9 @@ pub async fn pending(
 
 /// The run's lines: per rule whose two entities were read, each shipped line dated on or before
 /// the cut-off to the declared counterparty, its linked receipts (by the rule, dated on or before
-/// the cut-off), received quantity of the same item (confirmed group item, or same item id on
-/// one connection), open quantity and state. Zero links = `open` (nothing booked yet); a rule that
+/// the cut-off; `sayla_link` = WF-16's `linked` PO → SO row in `external_links` between the
+/// receipt's and the shipment's raw `order`), received quantity of the same item (confirmed group
+/// item, or same item id on one connection), open quantity and state. Zero links = `open` (nothing booked yet); a rule that
 /// cannot link this shipment = `unlinked`; two or more = `ambiguous` (listed, never picked).
 pub async fn fill_lines(tx: &mut PgConnection, ws: Uuid, run: &RunRow) -> Result<u64, sqlx::Error> {
     Ok(sqlx::query!(
@@ -225,7 +226,7 @@ pub async fn fill_lines(tx: &mut PgConnection, ws: Uuid, run: &RunRow) -> Result
                SELECT r.id AS rule_id, r.entity_id AS a, r.counterparty_entity_id AS b, r.link_rule,
                       r.template, sa.read_run_id AS ra, sb.read_run_id AS rb, ea.connection_id AS ca,
                       eb.connection_id AS cb, ga.partner_ext_id AS out_p, gb.partner_ext_id AS in_p,
-                      (r.link_rule = 'ref_template' OR (r.link_rule = 'erpnext_reference'
+                      (r.link_rule IN ('ref_template', 'sayla_link') OR (r.link_rule = 'erpnext_reference'
                           AND pa.provider = 'erpnext' AND pb.provider = 'erpnext')) AS linkable
                FROM in_transit_rules r
                JOIN group_run_sources sa ON sa.workspace_id = r.workspace_id AND sa.group_run_id = $2
@@ -243,8 +244,10 @@ pub async fn fill_lines(tx: &mut PgConnection, ws: Uuid, run: &RunRow) -> Result
                WHERE r.workspace_id = $1
                  AND ($4::uuid IS NULL OR $4 IN (r.entity_id, r.counterparty_entity_id))),
            ship AS (
-               SELECT ru.*, h.raw->>'name' AS h_name, h.raw->>'icr' AS h_icr, h.doc_date AS shipped_on,
-                      m.id AS mid, m.item_ref, m.qty, ru.linkable AND h.raw->>'name' IS NOT NULL AS can_link
+               SELECT ru.*, h.raw->>'name' AS h_name, h.raw->>'icr' AS h_icr,
+                      h.raw->>'order' AS h_order, h.doc_date AS shipped_on, m.id AS mid, m.item_ref, m.qty,
+                      ru.linkable AND h.raw->>(CASE ru.link_rule WHEN 'sayla_link' THEN 'order'
+                                                                 ELSE 'name' END) IS NOT NULL AS can_link
                FROM ru
                JOIN ext_records h ON h.workspace_id = $1 AND h.read_run_id = ru.ra AND h.kind = 'delivery'
                     AND h.parent_ext_id = ru.out_p AND h.doc_date <= $3
@@ -273,6 +276,13 @@ pub async fn fill_lines(tx: &mut PgConnection, ws: Uuid, run: &RunRow) -> Result
                  AND CASE s.link_rule
                          WHEN 'erpnext_reference' THEN r.raw->>'icr' = s.h_name
                                                        OR s.h_icr = r.raw->>'name'
+                         -- WF-16's PO (receiving connection) → SO (shipping connection) link
+                         WHEN 'sayla_link' THEN EXISTS (
+                             SELECT 1 FROM external_links x
+                             WHERE x.workspace_id = $1 AND x.source_connection_id = s.cb
+                               AND x.target_connection_id = s.ca AND x.state = 'linked'
+                               AND x.source_model = 'purchase_order'
+                               AND x.source_id = r.raw->>'order' AND x.target_id = s.h_order)
                          -- the reference names this shipment as a whole word
                          ELSE p.pos > 0 AND substr(t.hay, p.pos + length(t.needle), 1) !~ '[[:alnum:]]'
                               AND substr(t.hay, p.pos - 1, 1) !~ '[[:alnum:]]' END) l ON true
