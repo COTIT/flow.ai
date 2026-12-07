@@ -493,6 +493,20 @@ async fn wf08_concurrent_execute_one_call_each(pool: PgPool) {
         set.spawn(async move { t.run(exec).await });
     }
     while set.join_next().await.is_some() {}
+    // Test tokens hold no job lease, so each runner may take over mid-write; the taker hands the
+    // execution to wf08_reconcile (W1) and the owner's finish is fenced out. The rail runs that job.
+    let reconciles: i64 = sqlx::query_scalar(
+        "SELECT count(*) FROM jobs WHERE kind = 'wf08_reconcile' AND payload->>'execution_id' = $1::text",
+    )
+    .bind(exec)
+    .fetch_one(&t.pool)
+    .await
+    .unwrap();
+    if reconciles > 0 {
+        reconcile(&t.pool, &t.job(exec), Ok(&t.oc), &LIMITS)
+            .await
+            .unwrap();
+    }
     assert_eq!(t.writes().len(), 3, "{:?}", t.writes());
     assert_eq!(t.plan(plan).await.0.status, "done");
 }
