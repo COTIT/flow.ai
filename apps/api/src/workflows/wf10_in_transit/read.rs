@@ -31,23 +31,29 @@ use serde_json::{Value, json};
 pub const LOOKBACK_DAYS: u64 = 180;
 
 /// What one entity reads: shipments to `out` partners, receipts from `inn` partners (partner ids
-/// as the entity's ERP knows them), dated `from..=to`.
+/// as the entity's ERP knows them), dated `from..=to`. `sayla_out` / `sayla_in`: a `sayla_link`
+/// rule ships / receives through this entity, so Odoo reads the picking's order field (needs
+/// `sale_stock` / `purchase_stock`; left out otherwise so a plain stock database still reads).
 #[derive(Debug, Clone)]
 pub struct Want {
     pub out: Vec<String>,
     pub inn: Vec<String>,
     pub from: NaiveDate,
     pub to: NaiveDate,
+    pub sayla_out: bool,
+    pub sayla_in: bool,
 }
 
 impl Want {
-    /// The read window ending at `as_of`.
+    /// The read window ending at `as_of`, no order fields.
     pub fn new(out: Vec<String>, inn: Vec<String>, as_of: NaiveDate) -> Self {
         Self {
             out,
             inn,
             from: as_of - Days::new(LOOKBACK_DAYS),
             to: as_of,
+            sayla_out: false,
+            sayla_in: false,
         }
     }
 }
@@ -139,10 +145,13 @@ pub async fn odoo(
     // facts odoo-19-ops: `sale_id` (sale_stock, stored = first move's SO), `purchase_id`
     // (purchase_stock, related = first move's PO).
     // shortcut: a picking merging several orders carries its first one; upgrade by reading moves' `sale_line_id` / `purchase_line_id` orders.
-    for (out, code, order, partners) in [
-        (true, "outgoing", "sale_id", &w.out),
-        (false, "incoming", "purchase_id", &w.inn),
+    for (out, code, order, sayla, partners) in [
+        (true, "outgoing", "sale_id", w.sayla_out, &w.out),
+        (false, "incoming", "purchase_id", w.sayla_in, &w.inn),
     ] {
+        let fields = ["name", "partner_id", "date_done", "origin", order];
+        // order field only for a `sayla_link` rule: absent unless sale_stock / purchase_stock
+        let fields = if sayla { &fields[..] } else { &fields[..4] };
         for p in partners {
             let pid: i64 = p.parse().map_err(|_| unreadable("partner id"))?;
             let rows = odoo_rows(
@@ -156,7 +165,7 @@ pub async fn odoo(
                     ["date_done", ">=", lo],
                     ["date_done", "<", hi]
                 ]),
-                &["name", "partner_id", "date_done", "origin", order],
+                fields,
                 lim,
                 &mut t,
             )

@@ -168,7 +168,8 @@ pub async fn run(
 }
 
 /// One running source to read: its scope and the partner ids of its rules' counterparties (as
-/// its own ERP knows them), shipping (`out`) and receiving (`inn`).
+/// its own ERP knows them), shipping (`out`) and receiving (`inn`); `sayla_out` / `sayla_in` = one
+/// of those rules is `sayla_link`.
 #[derive(Debug)]
 pub struct Pending {
     pub entity_id: Uuid,
@@ -176,6 +177,8 @@ pub struct Pending {
     pub scope_ref: String,
     pub out: Vec<String>,
     pub inn: Vec<String>,
+    pub sayla_out: bool,
+    pub sayla_in: bool,
 }
 
 pub async fn pending(
@@ -201,7 +204,17 @@ pub async fn pending(
                                  AND gc.counterparty_entity_id = r.entity_id
                             WHERE r.workspace_id = $1 AND r.counterparty_entity_id = s.entity_id
                               AND ($3::uuid IS NULL OR $3 IN (r.entity_id, r.counterparty_entity_id))),
-                           '{}') AS "inn!"
+                           '{}') AS "inn!",
+                  EXISTS (SELECT 1 FROM in_transit_rules r
+                          WHERE r.workspace_id = $1 AND r.entity_id = s.entity_id
+                            AND r.link_rule = 'sayla_link'
+                            AND ($3::uuid IS NULL OR $3 IN (r.entity_id, r.counterparty_entity_id)))
+                      AS "sayla_out!",
+                  EXISTS (SELECT 1 FROM in_transit_rules r
+                          WHERE r.workspace_id = $1 AND r.counterparty_entity_id = s.entity_id
+                            AND r.link_rule = 'sayla_link'
+                            AND ($3::uuid IS NULL OR $3 IN (r.entity_id, r.counterparty_entity_id)))
+                      AS "sayla_in!"
            FROM group_run_sources s
            JOIN group_entities e ON e.workspace_id = s.workspace_id AND e.id = s.entity_id
            WHERE s.workspace_id = $1 AND s.group_run_id = $2 AND s.status = 'running'

@@ -114,7 +114,11 @@ pub async fn run(ctx: &Ctx, job: &Claimed) -> Result<Step, AppError> {
         return Ok(Step::Done);
     };
     for p in repo::pending(&ctx.db, ws, &run).await? {
-        let want = read::Want::new(p.out.clone(), p.inn.clone(), run.as_of);
+        let want = read::Want {
+            sayla_out: p.sayla_out,
+            sayla_in: p.sayla_in,
+            ..read::Want::new(p.out.clone(), p.inn.clone(), run.as_of)
+        };
         let got = match sources::client(ctx, ws, p.connection_id).await? {
             Ok(erp) => read::fetch(&erp, &p.scope_ref, &want).await?,
             Err(e) => Err(e),

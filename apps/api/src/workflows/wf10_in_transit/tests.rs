@@ -602,6 +602,36 @@ impl T {
     }
 }
 
+/// `(entity, sayla_out, sayla_in)` per source of a fresh run.
+async fn sayla_flags(t: &T) -> Vec<(Uuid, bool, bool)> {
+    let mut c = t.pool.acquire().await.unwrap();
+    let (gr, ..) = start(&mut c, t.ws, None, d(AS_OF), Some(t.user))
+        .await
+        .unwrap();
+    let run = repo::run(&t.pool, t.ws, gr).await.unwrap().unwrap();
+    let mut v: Vec<_> = repo::pending(&t.pool, t.ws, &run)
+        .await
+        .unwrap()
+        .into_iter()
+        .map(|p| (p.entity_id, p.sayla_out, p.sayla_in))
+        .collect();
+    v.sort();
+    v
+}
+
+#[sqlx::test]
+async fn wf10_order_fields_read_only_for_sayla_link(pool: PgPool) {
+    // the shipping side reads its SO, the receiving side its PO; other rules read neither
+    let t = t(pool.clone(), "w12", "sayla_link", None).await;
+    let mut want = vec![(t.a, true, false), (t.b, false, true)];
+    want.sort();
+    assert_eq!(sayla_flags(&t).await, want);
+    let r = self::t(pool, "w12r", "ref_template", Some("{shipment}")).await;
+    let mut want = vec![(r.a, false, false), (r.b, false, false)];
+    want.sort();
+    assert_eq!(sayla_flags(&r).await, want);
+}
+
 #[sqlx::test]
 async fn wf10_sayla_link_uses_wf16_links(pool: PgPool) {
     let t = t(pool.clone(), "w11", "sayla_link", None).await;
@@ -809,13 +839,36 @@ async fn wf10_no_writes(pool: PgPool) {
         calls.iter().all(|(m, _)| m.ends_with("/search_read")),
         "{calls:?}"
     );
-    // outgoing pickings read their sale order (`sale_id`)
     assert!(
         calls.iter().any(|(m, b)| m == "stock.picking/search_read"
-            && b["domain"].to_string().contains("child_of")
-            && b["fields"].to_string().contains("\"sale_id\"")),
+            && b["domain"].to_string().contains("child_of"))
+    );
+    // no `sayla_link` rule: no order fields asked (an Odoo without sale_stock still reads)
+    let orders = |calls: &[(String, serde_json::Value)], code: &str, f: &str| {
+        calls.iter().any(|(m, b)| {
+            m == "stock.picking/search_read"
+                && b["domain"].to_string().contains(code)
+                && b["fields"].to_string().contains(f)
+        })
+    };
+    assert!(!orders(&calls, "", "sale_id") && !orders(&calls, "", "purchase_id"));
+    // a `sayla_link` rule each way: outgoing reads `sale_id`, incoming `purchase_id`
+    let (oc, odoo) = fake_odoo::start().await;
+    let w = Want {
+        sayla_out: true,
+        sayla_in: true,
+        ..Want::new(vec!["9".into()], vec!["9".into()], d(AS_OF))
+    };
+    read::fetch(&Source::Odoo(oc), "1", &w)
+        .await
+        .unwrap()
+        .unwrap();
+    let calls = odoo.lock().unwrap().calls.clone();
+    assert!(
+        orders(&calls, "outgoing", "\"sale_id\"") && orders(&calls, "incoming", "\"purchase_id\""),
         "{calls:?}"
     );
+    assert!(!orders(&calls, "outgoing", "purchase_id") && !orders(&calls, "incoming", "sale_id"));
     assert!(ef::calls(&e).iter().all(|s| s.method == "GET"));
     // and the run itself writes only Sayla rows (no ERP call at all)
     let (_, st) = t.go(vec![], vec![]).await;

@@ -34,7 +34,7 @@ Window: the 180 days up to the cut-off. Shipments to the partner ids the entity'
 
 | ERP | Shipments (`delivery` + `delivery_move`) | Receipts (`receipt` + `receipt_line`) | Reference | Order (`sayla_link`) |
 |---|---|---|---|---|
-| Odoo | `stock.picking` outgoing, done, company, `partner_id child_of` partner, `date_done` in window; `stock.move` done, `quantity` | same, incoming | receipt `origin` | shipment `sale_id`, receipt `purchase_id` (record ids; a picking of several orders carries its first) |
+| Odoo | `stock.picking` outgoing, done, company, `partner_id child_of` partner, `date_done` in window; `stock.move` done, `quantity` | same, incoming | receipt `origin` | shipment `sale_id`, receipt `purchase_id` (record ids; a picking of several orders carries its first); asked only when a `sayla_link` rule ships / receives through the entity, so a database without `sale_stock` / `purchase_stock` still reads for other rules |
 | ERPNext | `Delivery Note` submitted, not a return, `customer`, company; read whole for `items` (`stock_qty`) | `Purchase Receipt` same, `supplier`; `received_stock_qty` | `supplier_delivery_note`; `inter_company_reference` on both | items' `against_sales_order` / `purchase_order` (names); several orders on one document = none |
 | NetSuite | SuiteQL `ItemShip` lines of the subsidiary and partners (`ABS(quantity)`) | `ItemRcpt` lines | `memo` | `createdfrom` (internal id) |
 
