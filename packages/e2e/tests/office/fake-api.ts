@@ -29,6 +29,16 @@ export class FakeApi {
     headers: Record<string, string>
   }[] = []
   private routes: { method: string; re: RegExp; handler: Handler }[] = []
+  /**
+   * The menu's pins and recent pages (GET/PUT/POST /workspace/:ws/me/nav…), with what was sent.
+   * Kept out of `calls`: every page records a visit, and "nothing was sent" checks are about the page.
+   */
+  readonly nav = {
+    pins: [] as string[],
+    recent: [] as string[],
+    pinsSent: [] as string[][],
+    visitsSent: [] as string[],
+  }
 
   on(method: string, path: string, handler: Handler) {
     const re = new RegExp(`^${path.replace(/:[a-z_]+/g, "([^/]+)")}$`)
@@ -49,6 +59,8 @@ export class FakeApi {
     const path = url.pathname.replace(/^\/v1/, "")
     const method = req.method()
     const body = req.postData() ? req.postDataJSON() : undefined
+    const nav = path.match(/^\/workspace\/[^/]+\/me\/nav(\/pins|\/visits)?$/)
+    if (nav) return route.fulfill(this.navReply(method, nav[1], body))
     this.calls.push({ method, path, body, headers: req.headers() })
     for (const r of this.routes) {
       const m = r.method === method && path.match(r.re)
@@ -69,6 +81,25 @@ export class FakeApi {
       })
     }
     return route.fulfill({ status: 501, body: `not faked: ${method} ${path}` })
+  }
+
+  private navReply(method: string, sub: string | undefined, body: unknown) {
+    const n = this.nav
+    if (method === "PUT" && sub === "/pins") {
+      n.pins = (body as { pins: string[] }).pins
+      n.pinsSent.push(n.pins)
+    } else if (method === "POST" && sub === "/visits") {
+      const { href } = body as { href: string }
+      n.visitsSent.push(href)
+      n.recent = [href, ...n.recent.filter((h) => h !== href)].slice(0, 8)
+    } else if (method !== "GET" || sub) {
+      return { status: 501, body: `not faked: ${method} me/nav${sub ?? ""}` }
+    }
+    return {
+      status: 200,
+      contentType: "application/json",
+      body: JSON.stringify({ data: { pins: n.pins, recent: n.recent } }),
+    }
   }
 }
 
@@ -157,7 +188,7 @@ export const test = base.extend<{ api: FakeApi }>({
   },
 })
 
-export { expectNavItem, goTo, openMenu } from "../../src/nav"
+export { expectNavItem, goTo, menu, openGroup, openMenu } from "../../src/nav"
 
 /** Picks `option` in the shadcn Select named `name` (a combobox button, not a native select). */
 export async function choose(page: Page, name: string, option: string) {

@@ -1,5 +1,5 @@
 import { expectNoRawValues } from "../../src/test"
-import { expect, expectFits, expectNavItem, me, openMenu, paged, test, type FakeApi } from "./fake-api"
+import { expect, expectFits, expectNavItem, me, openGroup, paged, test, type FakeApi } from "./fake-api"
 
 const EUR = { id: "cur-eur", code: "EUR", decimals: 2 }
 const allow = [/\bPO-\d+\b/, /\bGR-\d+\b/]
@@ -168,9 +168,8 @@ test("an empty list says so", async ({ page, api }) => {
 test("the menu shows Purchases under Buy", async ({ page, api }) => {
   purchasing(api, order())
   await page.goto("/purchases")
-  await openMenu(page)
-  const nav = page.getByRole("navigation", { name: "Main menu" })
-  await expect(nav.getByText("Buy")).toBeVisible()
+  const nav = await openGroup(page, "Buy")
+  await expect(nav.getByText("Buy", { exact: true })).toBeVisible()
   await expect(nav.getByRole("link", { name: "Purchases" })).toHaveAttribute("aria-current", "page")
 })
 

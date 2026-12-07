@@ -54,6 +54,13 @@ export const officeApi = (
   "GET /workspace/w1/sales-summary": {
     body: { data: { from: "", to: "", source: null, currencies: [] } },
   },
+  // The menu's pins and recent pages; every page records a visit.
+  ...Object.fromEntries(
+    ["GET /workspace/w1/me/nav", "POST /workspace/w1/me/nav/visits"].map((k) => [
+      k,
+      { body: { data: { pins: [], recent: [] } } },
+    ])
+  ),
   "GET /me/workspaces": {
     body: { data: [{ id: "w1", workspace_name: "ilundo-honey", display_name: "Ilundo Honey Co." }] },
   },

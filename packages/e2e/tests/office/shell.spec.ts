@@ -3,7 +3,17 @@ import {
   expectNoLayoutShift,
   expectTapTargets,
 } from "../../src/test"
-import { choose, expect, openMenu, paged, test, WS, WS2 } from "./fake-api"
+import {
+  choose,
+  expect,
+  menu,
+  openGroup,
+  openMenu,
+  paged,
+  test,
+  WS,
+  WS2,
+} from "./fake-api"
 
 const products = Array.from({ length: 120 }, (_, i) => ({
   id: `p-${i + 1}`,
@@ -30,10 +40,13 @@ test("the menu marks the current page; a list pages through meta", async ({
 }) => {
   await page.goto("/products")
   await openMenu(page)
+  // The group holding the page is marked, and inside it the page itself.
   await expect(
-    page
-      .getByRole("navigation", { name: "Main menu" })
-      .getByRole("link", { name: "Products" })
+    menu(page).getByRole("button", { name: "Products & stock" })
+  ).toHaveAttribute("data-current", "")
+  const group = await openGroup(page, "Products & stock")
+  await expect(
+    group.getByRole("link", { name: "Products", exact: true })
   ).toHaveAttribute("aria-current", "page")
   await page.keyboard.press("Escape")
   await expect(
@@ -123,14 +136,20 @@ test("the menu shows who is signed in, the open orders and the links to accept",
   )
   await page.goto("/products")
   await openMenu(page)
-  const nav = page.getByRole("navigation", { name: "Main menu" })
-  await expect(nav.getByRole("link", { name: "Orders 12" })).toBeVisible()
-  await expect(nav.getByRole("link", { name: "Supply 2" })).toBeVisible()
-  const links = api.callsTo("GET", `/workspace/${WS}/supply-links`)
-  expect(links.length).toBeGreaterThan(0)
+  // A group's badge sums its pages' counts; inside, each page shows its own.
+  const nav = menu(page)
+  await expect(nav.getByRole("button", { name: "Sell 12" })).toBeVisible()
+  await expect(
+    nav.getByRole("button", { name: "Products & stock 2" })
+  ).toBeVisible()
+  // Before drilling in: a phone's group panel has no user tile.
   await expect(
     page.getByText("Romeo Tester").locator("visible=true")
   ).toBeVisible()
+  const sell = await openGroup(page, "Sell")
+  await expect(sell.getByRole("link", { name: "Orders 12" })).toBeVisible()
+  const links = api.callsTo("GET", `/workspace/${WS}/supply-links`)
+  expect(links.length).toBeGreaterThan(0)
   const count = api.callsTo("GET", `/workspace/${WS}/orders`)[0]
   expect(count).toBeDefined()
 })
@@ -163,7 +182,8 @@ test("phone: the menu slides in, goes to a page and closes", async ({
   const nav = page.getByRole("navigation", { name: "Main menu" })
   await expect(nav).toBeVisible()
   await expectTapTargets(page, { within: "[data-slot=sheet-content]" })
-  await nav.getByRole("link", { name: "Stock" }).click()
+  await nav.getByRole("button", { name: "Products & stock" }).click()
+  await nav.getByRole("link", { name: "Stock", exact: true }).click()
   await expect(page).toHaveURL(/\/stock$/)
   await expect(nav).toBeHidden()
 })
