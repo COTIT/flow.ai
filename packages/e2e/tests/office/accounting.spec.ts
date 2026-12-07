@@ -205,7 +205,8 @@ test("the menu shows one Accounting entry with its sections as pills", async ({
     "aria-current",
     "page"
   )
-  await expect(nav.getByRole("link", { name: "Taxes" })).toBeVisible()
+  // Taxes moved to Settings, beside the other business settings.
+  await expect(nav.getByRole("button", { name: "Settings" })).toBeVisible()
   if ((page.viewportSize()?.width ?? 0) < 768)
     await page.keyboard.press("Escape")
   const sections = page.getByRole("navigation", { name: "Accounting sections" })

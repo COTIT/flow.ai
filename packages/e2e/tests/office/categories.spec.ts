@@ -4,7 +4,7 @@ import {
   expect,
   expectFits,
   type FakeApi,
-  openMenu,
+  openGroup,
   paged,
   test,
 } from "./fake-api"
@@ -61,7 +61,7 @@ const seed = (): Category[] => [
 ]
 
 test.describe("categories page", () => {
-  test("lists categories with their product counts, under Sell", async ({ page, api }) => {
+  test("lists categories with their product counts, under Products & stock", async ({ page, api }) => {
     categoryApi(api, seed())
     await page.goto("/products/categories")
     await expect(page.getByRole("heading", { name: "Categories" })).toBeVisible()
@@ -69,13 +69,12 @@ test.describe("categories page", () => {
     await expect(tea).toContainText("Loose leaf")
     await expect(tea).toContainText("3")
     await expect(page.getByText("2 categories")).toBeVisible()
-    await openMenu(page)
-    const nav = page.getByRole("navigation", { name: "Main menu" })
+    const nav = await openGroup(page, "Products & stock")
     await expect(nav.getByRole("link", { name: "Categories" })).toHaveAttribute(
       "aria-current",
       "page"
     )
-    await expect(nav.getByRole("link", { name: "Products" })).not.toHaveAttribute(
+    await expect(nav.getByRole("link", { name: "Products", exact: true })).not.toHaveAttribute(
       "aria-current",
       "page"
     )
