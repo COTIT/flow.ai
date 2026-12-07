@@ -142,13 +142,14 @@ test("the menu shows who is signed in, the open orders and the links to accept",
   await expect(
     nav.getByRole("button", { name: "Products & stock 2" })
   ).toBeVisible()
+  // Before drilling in: a phone's group panel has no user tile.
+  await expect(
+    page.getByText("Romeo Tester").locator("visible=true")
+  ).toBeVisible()
   const sell = await openGroup(page, "Sell")
   await expect(sell.getByRole("link", { name: "Orders 12" })).toBeVisible()
   const links = api.callsTo("GET", `/workspace/${WS}/supply-links`)
   expect(links.length).toBeGreaterThan(0)
-  await expect(
-    page.getByText("Romeo Tester").locator("visible=true")
-  ).toBeVisible()
   const count = api.callsTo("GET", `/workspace/${WS}/orders`)[0]
   expect(count).toBeDefined()
 })
