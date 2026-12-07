@@ -3,6 +3,7 @@ import {
   expect,
   expectFits,
   me,
+  expectNavItem,
   openMenu,
   paged,
   test,
@@ -239,10 +240,8 @@ test.describe("a member without accounting rights", () => {
     await expect(
       page.getByText(/don.t have access|no access/i).first()
     ).toBeVisible()
-    await openMenu(page)
-    const nav = page.getByRole("navigation", { name: "Main menu" })
-    await expect(nav.getByRole("link", { name: "Accounting" })).toHaveCount(0)
-    await expect(nav.getByRole("link", { name: "Taxes" })).toHaveCount(0)
+    await expectNavItem(page, "Accounting", false)
+    await expectNavItem(page, "Taxes", false)
   })
 
   test("a reader sees the chart but no add, edit or post buttons", async ({
