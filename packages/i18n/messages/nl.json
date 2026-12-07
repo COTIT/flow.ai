@@ -1634,7 +1634,7 @@
       "saving": "Bezig met opslaan…",
       "saved": "Regels opgeslagen.",
       "invalid": "Controleer elke regel: twee verschillende entiteiten, 1 tot 365 dagen en een referentie met '{shipment}'.",
-      "saylaLink": "Gekoppeld door Sayla werkt alleen voor orders die Sayla maakte. Tot dan blijven die zendingen ongekoppeld."
+      "saylaLink": "Gekoppeld door Sayla koppelt zendingen aan ontvangsten via de orders die Sayla maakte. Een zending zonder order staat op “Niet te koppelen”. Een zending waarvan Sayla de order niet maakte, blijft op “Niet ontvangen”."
     },
     "linkRule": {
       "ref_template": "Referentie bevat het zendingsnummer",
