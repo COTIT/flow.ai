@@ -1634,7 +1634,7 @@
       "saving": "Saving…",
       "saved": "Rules saved.",
       "invalid": "Check each line: two different entities, 1 to 365 days, and a reference that contains '{shipment}'.",
-      "saylaLink": "Linked by Sayla works only for orders Sayla created. Until then those shipments show as unlinked."
+      "saylaLink": "Linked by Sayla matches shipments to receipts through the orders Sayla created. A shipment with no order shows as “Cannot link”. One whose order Sayla did not create stays “Not received”."
     },
     "linkRule": {
       "ref_template": "Reference contains the shipment number",

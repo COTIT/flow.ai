@@ -1634,7 +1634,7 @@
       "saving": "Inahifadhi…",
       "saved": "Kanuni zimehifadhiwa.",
       "invalid": "Kagua kila mstari: kampuni mbili tofauti, siku 1 hadi 365, na marejeo yenye '{shipment}'.",
-      "saylaLink": "Kuunganishwa na Sayla kunafanya kazi kwa oda ambazo Sayla iliunda tu. Hadi hapo mizigo hiyo inaonekana bila kuunganishwa."
+      "saylaLink": "Kuunganishwa na Sayla kunaunganisha mizigo na upokeaji kupitia oda ambazo Sayla iliunda. Mzigo usio na oda unaonyesha “Haiwezi kuunganishwa”. Mzigo ambao oda yake haikuundwa na Sayla unabaki “Haijapokelewa”."
     },
     "linkRule": {
       "ref_template": "Marejeo yana namba ya mzigo",

@@ -136,6 +136,8 @@ pub fn read(provider: &str, want: &Want) -> Fetched {
                 want.to.checked_sub_days(Days::new(*back)),
                 r#ref.map(str::to_owned),
                 None,
+                // no WF-16 link in the fake stack: a `sayla_link` rule lists these as unlinked
+                None,
             ));
             for (lid, item, label, qty) in *lines {
                 records.push(line(

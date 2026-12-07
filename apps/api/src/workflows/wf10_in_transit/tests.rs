@@ -139,6 +139,7 @@ fn ship(id: &str, back_days: u64, lines: &[(&str, &str, &str)]) -> Vec<NewRecord
         Some(back(back_days)),
         None,
         None,
+        None,
     )];
     for (lid, item, qty) in lines {
         v.push(line(
@@ -162,6 +163,7 @@ fn rcpt(id: &str, date: NaiveDate, r#ref: &str, lines: &[(&str, &str, &str)]) ->
         Some(id.into()),
         Some(date),
         Some(r#ref.into()),
+        None,
         None,
     )];
     for (lid, item, qty) in lines {
@@ -562,13 +564,152 @@ async fn wf10_erpnext_inter_company_reference_links(pool: PgPool) {
     let rows = t.rows(gr).await;
     let s = state(&rows);
     assert!(s.iter().all(|r| r.3 == "unlinked"), "{s:?}");
-    // and a Sayla link rule links nothing until WF-16 records one
-    t.rule(t.a, t.b, "sayla_link", None, 7).await;
-    let (gr, _) = t.go(ship("21", 2, &[("2101", "17", "1")]), vec![]).await;
+}
+
+/// Header raw `order` set (the SO a shipment fulfils, the PO a receipt receives).
+fn ordered(mut v: Vec<NewRecord>, order: Option<&str>) -> Vec<NewRecord> {
+    v[0].raw["order"] = json!(order);
+    v
+}
+
+impl T {
+    /// Connection of entity `e`.
+    async fn conn(&self, e: Uuid) -> Uuid {
+        sqlx::query_scalar("SELECT connection_id FROM group_entities WHERE id = $1")
+            .bind(e)
+            .fetch_one(&self.pool)
+            .await
+            .unwrap()
+    }
+
+    /// A WF-16-shaped PO → SO link (as `wf16_ic_order::execute::succeed` writes it).
+    async fn link(&self, (src, po): (Uuid, &str), (tgt, so): (Uuid, &str), state: &str) {
+        sqlx::query(
+            "INSERT INTO external_links (workspace_id, correlation_id, source_connection_id,
+                 source_model, source_id, target_connection_id, target_type, target_id, state)
+             VALUES ($1, 'vz-' || replace(gen_random_uuid()::text, '-', ''), $2,
+                     'purchase_order', $3, $4, 'Sales Order', $5, $6)",
+        )
+        .bind(self.ws)
+        .bind(src)
+        .bind(po)
+        .bind(tgt)
+        .bind(so)
+        .bind(state)
+        .execute(&self.pool)
+        .await
+        .unwrap();
+    }
+}
+
+/// `(entity, sayla_out, sayla_in)` per source of a fresh run.
+async fn sayla_flags(t: &T) -> Vec<(Uuid, bool, bool)> {
+    let mut c = t.pool.acquire().await.unwrap();
+    let (gr, ..) = start(&mut c, t.ws, None, d(AS_OF), Some(t.user))
+        .await
+        .unwrap();
+    let run = repo::run(&t.pool, t.ws, gr).await.unwrap().unwrap();
+    let mut v: Vec<_> = repo::pending(&t.pool, t.ws, &run)
+        .await
+        .unwrap()
+        .into_iter()
+        .map(|p| (p.entity_id, p.sayla_out, p.sayla_in))
+        .collect();
+    v.sort();
+    v
+}
+
+#[sqlx::test]
+async fn wf10_order_fields_read_only_for_sayla_link(pool: PgPool) {
+    // the shipping side reads its SO, the receiving side its PO; other rules read neither
+    let t = t(pool.clone(), "w12", "sayla_link", None).await;
+    let mut want = vec![(t.a, true, false), (t.b, false, true)];
+    want.sort();
+    assert_eq!(sayla_flags(&t).await, want);
+    let r = self::t(pool, "w12r", "ref_template", Some("{shipment}")).await;
+    let mut want = vec![(r.a, false, false), (r.b, false, false)];
+    want.sort();
+    assert_eq!(sayla_flags(&r).await, want);
+}
+
+#[sqlx::test]
+async fn wf10_sayla_link_uses_wf16_links(pool: PgPool) {
+    let t = t(pool.clone(), "w11", "sayla_link", None).await;
+    let (ca, cb) = (t.conn(t.a).await, t.conn(t.b).await);
+    // buyer PO (receiving connection) → seller SO (shipping connection)
+    for (po, so, st) in [
+        ("PO-1", "SO-1", "linked"),
+        ("PO-2", "SO-2", "linked"),
+        ("PO-3", "SO-3", "linked"),
+        ("PO-4", "SO-4", "pending"),
+        ("PO-5", "SO-5", "conflict"),
+        ("PO-8", "SO-8", "linked"),
+    ] {
+        t.link((cb, po), (ca, so), st).await;
+    }
+    t.link((ca, "PO-6"), (cb, "SO-6"), "linked").await;
+    // another workspace's link for the same ids links nothing here
+    let other = self::t(pool, "w11x", "sayla_link", None).await;
+    let (oa, ob) = (other.conn(other.a).await, other.conn(other.b).await);
+    other.link((ob, "PO-7"), (oa, "SO-7"), "linked").await;
+    let s = |id: &str, so: Option<&str>, qty: &str| {
+        ordered(ship(id, 2, &[(&format!("{id}-1"), "17", qty)]), so)
+    };
+    let r = |id: &str, po: &str, qty: &str| {
+        ordered(
+            rcpt(id, back(1), "", &[(&format!("{id}-1"), "ITEM-001", qty)]),
+            Some(po),
+        )
+    };
+    let ra = [
+        s("1", Some("SO-1"), "10"),
+        s("2", Some("SO-2"), "5"),
+        s("3", Some("SO-3"), "4"),
+        s("4", Some("SO-4"), "4"),
+        s("5", Some("SO-5"), "4"),
+        s("6", Some("SO-6"), "4"),
+        s("7", Some("SO-7"), "4"),
+        s("8", Some("SO-8"), "4"),
+        s("9", None, "4"),
+    ]
+    .concat();
+    let rb = [
+        r("R1", "PO-1", "10"),
+        r("R2", "PO-2", "2"),
+        r("R4", "PO-4", "4"),
+        r("R5", "PO-5", "4"),
+        r("R6", "PO-6", "4"),
+        r("R7", "PO-7", "4"),
+        r("R8a", "PO-8", "1"),
+        r("R8b", "PO-8", "1"),
+        // its PO has no link: names no shipment
+        r("R9", "PO-9", "4"),
+    ]
+    .concat();
+    let (gr, st) = t.go(ra, rb).await;
+    assert_eq!(st, "succeeded");
+    let rows = t.rows(gr).await;
+    let mut got = state(&rows);
+    got.sort();
     assert_eq!(
-        state(&t.rows(gr).await),
-        [("WH/OUT/21", "0", "1", "unlinked")]
+        got,
+        [
+            ("WH/OUT/1", "10", "0", "received"),
+            ("WH/OUT/2", "2", "3", "partly_received"),
+            // linked, nothing received yet
+            ("WH/OUT/3", "0", "4", "open"),
+            // pending / conflict link, swapped connections, other workspace's link: no link
+            ("WH/OUT/4", "0", "4", "open"),
+            ("WH/OUT/5", "0", "4", "open"),
+            ("WH/OUT/6", "0", "4", "open"),
+            ("WH/OUT/7", "0", "4", "open"),
+            // two receipts of the linked PO: listed, never picked
+            ("WH/OUT/8", "0", "4", "ambiguous"),
+            // no order on the shipment: the rule cannot link it
+            ("WH/OUT/9", "0", "4", "unlinked")
+        ]
     );
+    assert_eq!(t.receipts(gr).await.iter().sum::<i32>(), 1 + 1 + 2);
 }
 
 #[sqlx::test]
@@ -665,7 +806,8 @@ async fn wf10_no_writes(pool: PgPool) {
         json!({"data": {"name": "MAT-PRE-1", "supplier": "SUP-RETAIL", "posting_date": "2026-11-29",
             "supplier_delivery_note": "WH/OUT/00021", "inter_company_reference": null,
             "items": [{"name": "a1b2c3d4e5", "item_code": "ITEM-001", "item_name": "Maize",
-                       "qty": 6.0, "received_stock_qty": 6.0, "stock_qty": 6.0}]}}),
+                       "qty": 6.0, "received_stock_qty": 6.0, "stock_qty": 6.0,
+                       "purchase_order": "PUR-ORD-1"}]}}),
     );
     let ec = ef::client(&base);
     let w = Want::new(vec!["9".into()], vec![], d(AS_OF));
@@ -689,6 +831,8 @@ async fn wf10_no_writes(pool: PgPool) {
         [("receipt", "MAT-PRE-1"), ("receipt_line", "a1b2c3d4e5")]
     );
     assert_eq!(got.records[0].raw["ref"], "WH/OUT/00021");
+    // the PO the receipt's items point at, in WF-16's `source_id` form (the PO name)
+    assert_eq!(got.records[0].raw["order"], "PUR-ORD-1");
     // read-only: Odoo search_read only, ERPNext GET only
     let calls = odoo.lock().unwrap().calls.clone();
     assert!(
@@ -699,6 +843,32 @@ async fn wf10_no_writes(pool: PgPool) {
         calls.iter().any(|(m, b)| m == "stock.picking/search_read"
             && b["domain"].to_string().contains("child_of"))
     );
+    // no `sayla_link` rule: no order fields asked (an Odoo without sale_stock still reads)
+    let orders = |calls: &[(String, serde_json::Value)], code: &str, f: &str| {
+        calls.iter().any(|(m, b)| {
+            m == "stock.picking/search_read"
+                && b["domain"].to_string().contains(code)
+                && b["fields"].to_string().contains(f)
+        })
+    };
+    assert!(!orders(&calls, "", "sale_id") && !orders(&calls, "", "purchase_id"));
+    // a `sayla_link` rule each way: outgoing reads `sale_id`, incoming `purchase_id`
+    let (oc, odoo) = fake_odoo::start().await;
+    let w = Want {
+        sayla_out: true,
+        sayla_in: true,
+        ..Want::new(vec!["9".into()], vec!["9".into()], d(AS_OF))
+    };
+    read::fetch(&Source::Odoo(oc), "1", &w)
+        .await
+        .unwrap()
+        .unwrap();
+    let calls = odoo.lock().unwrap().calls.clone();
+    assert!(
+        orders(&calls, "outgoing", "\"sale_id\"") && orders(&calls, "incoming", "\"purchase_id\""),
+        "{calls:?}"
+    );
+    assert!(!orders(&calls, "outgoing", "purchase_id") && !orders(&calls, "incoming", "sale_id"));
     assert!(ef::calls(&e).iter().all(|s| s.method == "GET"));
     // and the run itself writes only Sayla rows (no ERP call at all)
     let (_, st) = t.go(vec![], vec![]).await;
