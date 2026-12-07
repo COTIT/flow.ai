@@ -58,9 +58,11 @@ export function useVendorDedupeScreen<
     refetchInterval: (q) =>
       q.state.data?.data.status === "running" ? 2000 : false,
   })
-  const running = detail.data?.data.status === "running"
+  const status = detail.data?.data.status
+  // keyed on run + status: a run that finishes before the first poll never shows "running",
+  // so a running flag alone left the pre-run (empty) list on screen
   const vendors = useQuery({
-    queryKey: [...ROOT, ws, "vendors", running],
+    queryKey: [...ROOT, ws, "vendors", current, status],
     enabled: Boolean(ws),
     queryFn: ({ signal }) =>
       as<List<P>>(
