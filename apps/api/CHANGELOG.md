@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Office sidebar pins and recent pages, per user and workspace (migration `20261207020000_nav_prefs`, `docs/api/nav-prefs.md`): `GET /me/nav`, `PUT /me/nav/pins` (0-3 distinct in-app paths), `POST /me/nav/visits` (one upsert: newest first, deduped, 8 kept). Any active member, own row only.
+
 - Wave 2 V5, WF-22 customer return when sale and stock sit apart (migration `20261207010000_wf22_return`, contracts §16, `docs/api/customer-returns.md`):
   - `return_proposals` + `return_proposal_steps`; `POST/GET /workflows/returns[/{proposal}]`, `POST …/{proposal}/submit`. Create reads the posted invoice from the selling ERP and builds the proposal in SQL: quantity left per line (invoiced minus earlier returns), line credit = quantity × invoiced price rounded to the currency, total; more than is left is a 422; a missing item link or counterparty blocks the draft;
   - one approval (no pair, four eyes, gate W2-L13), two executions (Y6): approve starts only the return receipt in the stock ERP; the credit note's execution is inserted in the transaction that verifies the receipt (read back by correlation id, quantity equal in SQL, goods booked in). A failed or blocked receipt skips the credit note for good (D-W20);
