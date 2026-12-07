@@ -49,6 +49,8 @@ mod lots;
 mod me;
 #[path = "api/member_removal.rs"]
 mod member_removal;
+#[path = "api/nav_prefs.rs"]
+mod nav_prefs;
 #[path = "api/orders.rs"]
 mod orders;
 #[path = "api/permissions.rs"]

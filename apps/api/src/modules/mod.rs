@@ -52,6 +52,7 @@ pub mod invoices;
 pub mod lots;
 pub mod matching;
 pub mod messages;
+pub mod nav_prefs;
 pub mod orchestration;
 pub mod orders;
 pub mod payables;
