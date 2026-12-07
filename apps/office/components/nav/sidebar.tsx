@@ -1,10 +1,17 @@
 "use client"
 
 import * as React from "react"
-import Link from "next/link"
 import { useTranslations } from "next-intl"
 import { ChevronLeft, ChevronRight, Pin } from "lucide-react"
 
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@verzo/ui/components/alert-dialog"
 import { Button } from "@verzo/ui/components/button"
 import { Logo } from "@verzo/ui/components/logo"
 import { cn } from "@verzo/ui/lib/utils"
@@ -191,10 +198,10 @@ export function Sidebar({
     <nav
       aria-label={t("nav.label")}
       data-mode={mode}
-      className="flex min-h-0 flex-1 flex-col gap-3"
+      className="flex min-h-0 flex-1 flex-col gap-2.5"
     >
-      <div className="px-2 pt-0.5">
-        <Logo className="h-auto w-[140px]" />
+      <div className="px-2">
+        <Logo className="h-7 w-auto" />
       </div>
 
       <NavSearchBox
@@ -239,32 +246,31 @@ export function Sidebar({
         </div>
       ) : (
         <>
-          <section aria-labelledby={`${listId}-pins`} className="flex flex-col gap-0.5">
+          <section aria-labelledby={`${listId}-pins`} className="flex flex-col">
             <NavHeading id={`${listId}-pins`}>{t("navx.pinned")}</NavHeading>
-            {pending ? (
-              <ReplacePin
-                page={byHref.get(pending)!}
-                pins={shownPins.map((h) => byHref.get(h)!)}
-                onReplace={(old) => {
-                  onPin(shownPins.map((h) => (h === old ? pending : h)))
-                  setPending(null)
-                }}
-                onCancel={() => setPending(null)}
-              />
-            ) : shownPins.length ? (
+            {shownPins.length ? (
               shownPins.map((h) => (
                 <React.Fragment key={h}>{link(byHref.get(h)!)}</React.Fragment>
               ))
             ) : (
-              <p className="flex items-center gap-2 px-3 py-1.5 text-[13px] leading-snug text-muted-foreground">
+              <p className="flex h-9 items-center gap-2 px-3 text-[13px] text-muted-foreground">
                 <Pin aria-hidden="true" strokeWidth={1.75} className="size-4 shrink-0" />
                 {t("navx.pinHint")}
               </p>
             )}
           </section>
+          <ReplacePin
+            page={pending ? byHref.get(pending) : undefined}
+            pins={shownPins.map((h) => byHref.get(h)!)}
+            onReplace={(old) => {
+              onPin(shownPins.map((h) => (h === old ? pending! : h)))
+              setPending(null)
+            }}
+            onCancel={() => setPending(null)}
+          />
 
-          {shownRecent.length && !pending ? (
-            <section aria-labelledby={`${listId}-recent`} className="flex flex-col gap-0.5">
+          {shownRecent.length ? (
+            <section aria-labelledby={`${listId}-recent`} className="flex flex-col">
               <NavHeading id={`${listId}-recent`}>{t("navx.recent")}</NavHeading>
               {shownRecent.map((h) => (
                 <React.Fragment key={h}>{link(byHref.get(h)!)}</React.Fragment>
@@ -272,30 +278,14 @@ export function Sidebar({
             </section>
           ) : null}
 
-          <div className="flex flex-col gap-0.5 border-t border-(--hair) pt-3">
-            {seen.start.length ? (
-              <div className="grid grid-cols-2 gap-1 pb-0.5">
-                {seen.start.map((item) => {
-                  const it = hrefFor(item, pathname)
-                  return (
-                    <Link
-                      key={item.href}
-                      href={it.href}
-                      aria-current={item.href === current ? "page" : undefined}
-                      onClick={() => go(item.href)}
-                      className={cn(rowClass, "gap-2 px-2.5")}
-                    >
-                      <item.icon aria-hidden="true" strokeWidth={1.75} className={iconClass} />
-                      <span className="min-w-0 truncate">{t(item.label)}</span>
-                    </Link>
-                  )
-                })}
-              </div>
-            ) : null}
+          <div className="flex flex-col border-t border-(--hair) pt-2">
+            {seen.start.map((item) => (
+              <React.Fragment key={item.href}>{link(item)}</React.Fragment>
+            ))}
             {seen.main.map(node)}
           </div>
 
-          <div className="mt-auto flex flex-col gap-2">
+          <div className="mt-auto flex flex-col gap-1.5">
             {seen.end.map(node)}
             {footer}
           </div>
@@ -305,49 +295,48 @@ export function Sidebar({
   )
 }
 
-/** Shown in place of the pins when a fourth is asked for: pick one to swap out. */
+/** A fourth pin asks, in a dialog, which of the three it should replace. */
 function ReplacePin({
   page,
   pins,
   onReplace,
   onCancel,
 }: {
-  page: FlatItem
+  page?: FlatItem
   pins: FlatItem[]
   onReplace: (href: string) => void
   onCancel: () => void
 }) {
   const t = useTranslations()
-  const id = React.useId()
   return (
-    <div
-      role="group"
-      aria-labelledby={id}
-      onKeyDown={(e) => {
-        if (e.key === "Escape") onCancel()
-      }}
-      className="flex flex-col gap-1.5 rounded-2xl border border-(--hair-2) bg-(--glass-subtle) p-2.5"
-    >
-      <p id={id} className="px-1 text-[14px] leading-snug">
-        <b className="font-semibold">{t("navx.replaceTitle")}</b>{" "}
-        {t("navx.replaceBody", { page: t(page.label) })}
-      </p>
-      {pins.map((p, i) => (
-        <Button
-          key={p.href}
-          variant="outline"
-          autoFocus={i === 0}
-          onClick={() => onReplace(p.href)}
-          aria-label={t("navx.replace", { page: t(p.label) })}
-          className="h-10 justify-start gap-3 rounded-xl px-3 text-[15px] max-md:h-11"
-        >
-          <p.icon aria-hidden="true" strokeWidth={1.75} className="size-[18px] text-muted-foreground" />
-          <span className="min-w-0 truncate">{t(p.label)}</span>
-        </Button>
-      ))}
-      <Button variant="ghost" onClick={onCancel} className="h-10 max-md:h-11">
-        {t("actions.cancel")}
-      </Button>
-    </div>
+    <AlertDialog open={!!page} onOpenChange={(open) => !open && onCancel()}>
+      <AlertDialogContent className="glass-strong gap-3 rounded-[20px] p-5 sm:max-w-[360px]">
+        <AlertDialogHeader>
+          <AlertDialogTitle className="text-lg font-semibold">
+            {t("navx.replaceTitle")}
+          </AlertDialogTitle>
+          <AlertDialogDescription className="text-[15px]">
+            {page ? t("navx.replaceBody", { page: t(page.label) }) : null}
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <div className="flex flex-col gap-2">
+          {pins.map((p) => (
+            <Button
+              key={p.href}
+              variant="outline"
+              onClick={() => onReplace(p.href)}
+              aria-label={t("navx.replace", { page: t(p.label) })}
+              className="h-11 justify-start gap-3 rounded-xl px-3 text-[15px]"
+            >
+              <p.icon aria-hidden="true" strokeWidth={1.75} className="size-[18px] text-muted-foreground" />
+              <span className="min-w-0 truncate">{t(p.label)}</span>
+            </Button>
+          ))}
+        </div>
+        <AlertDialogCancel className="h-11 rounded-xl text-[15px]">
+          {t("actions.cancel")}
+        </AlertDialogCancel>
+      </AlertDialogContent>
+    </AlertDialog>
   )
 }

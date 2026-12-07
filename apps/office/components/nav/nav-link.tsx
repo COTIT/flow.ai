@@ -13,7 +13,7 @@ export type Counts = Partial<Record<NonNullable<Item["count"]>, number>>
 
 /** Row look shared by links and group buttons: 40px on a desktop, 44px on a phone. */
 export const rowClass =
-  "group/link flex h-10 w-full min-w-0 items-center gap-3 rounded-xl px-3 text-left text-[15px] font-medium text-foreground outline-none transition-colors hover:bg-(--glass-subtle) focus-visible:ring-3 focus-visible:ring-ring aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground aria-[current=page]:shadow-[0_8px_18px_-10px_rgb(28_27_24/60%)] motion-reduce:transition-none max-md:h-11"
+  "group/link flex h-10 w-full min-w-0 items-center gap-2.5 rounded-xl px-3 text-left text-[15px] font-medium text-foreground outline-none transition-colors hover:bg-(--glass-subtle) focus-visible:ring-3 focus-visible:ring-ring aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground aria-[current=page]:shadow-[0_8px_18px_-10px_rgb(28_27_24/60%)] motion-reduce:transition-none max-md:h-11"
 
 export const iconClass =
   "size-[18px] shrink-0 text-muted-foreground group-aria-[current=page]/link:text-gold dark:group-aria-[current=page]/link:text-primary-foreground"
@@ -38,7 +38,7 @@ export function NavHeading({
   return (
     <p
       id={id}
-      className="px-3 pt-1 pb-1 text-[11px] font-bold tracking-[0.08em] text-muted-foreground uppercase"
+      className="px-3 pb-0.5 text-[11px] leading-4 font-bold tracking-[0.08em] text-muted-foreground uppercase"
     >
       {children}
     </p>
