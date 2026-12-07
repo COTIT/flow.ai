@@ -1,0 +1,42 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO user_nav_prefs (workspace_id, user_id, recent) VALUES ($1, $2, ARRAY[$3::text])\n         ON CONFLICT (workspace_id, user_id) DO UPDATE\n             SET recent = (ARRAY[$3::text] || array_remove(user_nav_prefs.recent, $3::text))[1:8],\n                 updated_at = now()\n         RETURNING pins, recent",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "pins",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "user_nav_prefs",
+            "name": "pins"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "recent",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "user_nav_prefs",
+            "name": "recent"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "1becad35c6302b1237705b3edb19c28dba657623fda6ce56085ce2f1594af628"
+}

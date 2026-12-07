@@ -86,7 +86,10 @@ impl Validate for PinsBody {
             return None;
         };
         if items.len() > MAX_PINS {
-            r.add("pins", format!("The pins may not have more than {MAX_PINS} items."));
+            r.add(
+                "pins",
+                format!("The pins may not have more than {MAX_PINS} items."),
+            );
             return None;
         }
         let mut pins: Vec<String> = Vec::with_capacity(items.len());
@@ -94,7 +97,11 @@ impl Validate for PinsBody {
             let field = format!("pins.{i}");
             if let Some(h) = href(r, &field, item) {
                 let dup = pins.contains(&h);
-                r.check(&field, !dup, format!("The {field} field has a duplicate value."));
+                r.check(
+                    &field,
+                    !dup,
+                    format!("The {field} field has a duplicate value."),
+                );
                 pins.push(h);
             }
         }
@@ -122,7 +129,13 @@ mod tests {
 
     #[test]
     fn href_rule_matches_the_pattern() {
-        for ok in ["/", "/orders", "/stock/levels", "/a_b-c/9", &format!("/{}", "a".repeat(80))] {
+        for ok in [
+            "/",
+            "/orders",
+            "/stock/levels",
+            "/a_b-c/9",
+            &format!("/{}", "a".repeat(80)),
+        ] {
             assert!(is_href(ok), "{ok}");
         }
         for bad in [

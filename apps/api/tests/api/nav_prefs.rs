@@ -17,12 +17,26 @@ async fn get(app: &Router, ws: &str, token: &str) -> (StatusCode, Value) {
 
 async fn pin(app: &Router, ws: &str, token: &str, pins: Value) -> (StatusCode, Value) {
     let uri = format!("/v1/workspace/{ws}/me/nav/pins");
-    send(app, Method::PUT, &uri, Some(json!({ "pins": pins })), Some(token)).await
+    send(
+        app,
+        Method::PUT,
+        &uri,
+        Some(json!({ "pins": pins })),
+        Some(token),
+    )
+    .await
 }
 
 async fn visit(app: &Router, ws: &str, token: &str, href: &str) -> (StatusCode, Value) {
     let uri = format!("/v1/workspace/{ws}/me/nav/visits");
-    send(app, Method::POST, &uri, Some(json!({ "href": href })), Some(token)).await
+    send(
+        app,
+        Method::POST,
+        &uri,
+        Some(json!({ "href": href })),
+        Some(token),
+    )
+    .await
 }
 
 #[sqlx::test]
@@ -116,7 +130,10 @@ async fn visits_put_newest_first_dedupe_and_keep_eight(pool: PgPool) {
 
     let (status, res) = visit(&app, &ws, &token, "/p/1").await;
     assert_eq!(status, StatusCode::OK, "{res}");
-    assert_eq!(res["data"], json!({ "pins": ["/orders"], "recent": ["/p/1"] }));
+    assert_eq!(
+        res["data"],
+        json!({ "pins": ["/orders"], "recent": ["/p/1"] })
+    );
 
     for i in 2..=9 {
         visit(&app, &ws, &token, &format!("/p/{i}")).await;
@@ -125,7 +142,9 @@ async fn visits_put_newest_first_dedupe_and_keep_eight(pool: PgPool) {
 
     assert_eq!(
         res["data"]["recent"],
-        json!(["/p/5", "/p/9", "/p/8", "/p/7", "/p/6", "/p/4", "/p/3", "/p/2"])
+        json!([
+            "/p/5", "/p/9", "/p/8", "/p/7", "/p/6", "/p/4", "/p/3", "/p/2"
+        ])
     );
     let (_, res) = get(&app, &ws, &token).await;
     assert_eq!(res["data"]["recent"].as_array().unwrap().len(), 8);
@@ -167,7 +186,10 @@ async fn prefs_are_per_user_and_per_workspace(pool: PgPool) {
 
     pin(&app, &ws, &bob, json!(["/stock"])).await;
     let (_, res) = get(&app, &ws, &ada).await;
-    assert_eq!(res["data"], json!({ "pins": ["/orders"], "recent": ["/invoices"] }));
+    assert_eq!(
+        res["data"],
+        json!({ "pins": ["/orders"], "recent": ["/invoices"] })
+    );
 
     // Same user, other workspace: separate prefs.
     let (_, res) = get(&app, &bob_ws, &bob).await;

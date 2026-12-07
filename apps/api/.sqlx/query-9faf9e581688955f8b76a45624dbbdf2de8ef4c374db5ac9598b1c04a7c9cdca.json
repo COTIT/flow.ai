@@ -1,0 +1,41 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT pins, recent FROM user_nav_prefs WHERE workspace_id = $1 AND user_id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "pins",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "user_nav_prefs",
+            "name": "pins"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "recent",
+        "type_info": "TextArray",
+        "origin": {
+          "Table": {
+            "table": "user_nav_prefs",
+            "name": "recent"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "9faf9e581688955f8b76a45624dbbdf2de8ef4c374db5ac9598b1c04a7c9cdca"
+}
