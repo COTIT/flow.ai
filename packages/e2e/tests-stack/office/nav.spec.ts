@@ -7,8 +7,11 @@ test("a pinned page stays pinned after a reload and in a new browser", async ({
   page,
   browser,
   request,
-}) => {
-  const owner = cred("office (AFM)", "owner")
+}, info) => {
+  // One member per project: desktop and 375 px run at once, and pins are per user.
+  const owner = info.project.name.includes("mobile")
+    ? cred("office (RUAHA)", "admin")
+    : cred("office (AFM)", "owner")
   const api = await apiAs(request, owner)
   await api.put(api.ws("/me/nav/pins"), { pins: [] })
   try {
