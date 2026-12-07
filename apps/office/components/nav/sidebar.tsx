@@ -254,7 +254,7 @@ export function Sidebar({
             type="button"
             onClick={() => setDrill(null)}
             autoFocus
-            className={cn(rowClass, "text-muted-foreground")}
+            className={cn(rowClass, "shrink-0 text-muted-foreground")}
           >
             <ChevronLeft
               aria-hidden="true"
@@ -289,15 +289,6 @@ export function Sidebar({
               </p>
             )}
           </section>
-          <ReplacePin
-            page={pending ? byHref.get(pending) : undefined}
-            pins={shownPins.map((h) => byHref.get(h)!)}
-            onReplace={(old) => {
-              onPin(shownPins.map((h) => (h === old ? pending! : h)))
-              setPending(null)
-            }}
-            onCancel={() => setPending(null)}
-          />
 
           {shownRecent.length ? (
             <section
@@ -326,6 +317,16 @@ export function Sidebar({
           </div>
         </>
       )}
+      {/* Outside the views: a 4th pin can come from search or a phone group panel too. */}
+      <ReplacePin
+        page={pending ? byHref.get(pending) : undefined}
+        pins={shownPins.map((h) => byHref.get(h)!)}
+        onReplace={(old) => {
+          onPin(shownPins.map((h) => (h === old ? pending! : h)))
+          setPending(null)
+        }}
+        onCancel={() => setPending(null)}
+      />
     </nav>
   )
 }
