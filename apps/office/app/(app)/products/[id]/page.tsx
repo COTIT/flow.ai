@@ -75,6 +75,7 @@ import { allWarehouses, findWarehouse } from "@/lib/warehouses"
 import { ProductImages } from "./images"
 import { ProductPassportQr } from "./passport-qr"
 import { ProductSizes } from "./sizes"
+import { CachedImage } from "@/components/cached-image"
 
 type Named = { name?: string; bin_code?: string; bin_name?: string } | null
 
@@ -169,8 +170,9 @@ export default function ProductPage({
           className="inline-flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-[18px] border border-(--hair) bg-(--glass-subtle) text-muted-foreground"
         >
           {cover ? (
-            <img
+            <CachedImage
               src={cover}
+              size="full"
               alt=""
               referrerPolicy="no-referrer"
               className="size-full object-cover"

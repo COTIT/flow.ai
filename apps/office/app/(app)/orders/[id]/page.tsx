@@ -58,6 +58,7 @@ import { useIdempotencyKey } from "@/lib/idempotency"
 import { Done, LoadError, useDone } from "@/components/states"
 
 import { customerName, initials } from "../shared"
+import { CachedImage } from "@/components/cached-image"
 
 // Display order of the actions; which of them show comes only from the API's `allowed_actions`.
 const actionOrder: OrderAction[] = [
@@ -352,8 +353,9 @@ export default function OrderPage({
                         className="inline-flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-[10px] border border-(--hair) bg-(--glass-subtle) text-muted-foreground max-md:hidden"
                       >
                         {l.image ? (
-                          <img
+                          <CachedImage
                             src={l.image.url}
+                            size="thumb"
                             alt=""
                             referrerPolicy="no-referrer"
                             className="size-full object-cover"

@@ -9,11 +9,14 @@ export function contentSecurityPolicy(
     dev = false,
     frameAncestors = "'none'",
     imgSrc,
+    connectFiles = false,
     voice = false,
   }: {
     dev?: boolean
     frameAncestors?: string
     imgSrc?: string
+    /** Lets scripts fetch the same files origin (the office image cache reads bytes). */
+    connectFiles?: boolean
     voice?: boolean
   } = {}
 ): string {
@@ -25,7 +28,7 @@ export function contentSecurityPolicy(
     "style-src 'self' 'unsafe-inline'",
     `img-src 'self' blob: data:${files ? ` ${files}` : ""}`,
     "font-src 'self'",
-    `connect-src 'self'${voice ? " https://api.elevenlabs.io wss://api.elevenlabs.io" : ""}${dev ? " ws:" : ""}`,
+    `connect-src 'self'${connectFiles && files ? ` ${files}` : ""}${voice ? " https://api.elevenlabs.io wss://api.elevenlabs.io" : ""}${dev ? " ws:" : ""}`,
     // The app's own service worker (/sw.js); 'strict-dynamic' above would otherwise block it.
     `worker-src 'self'${voice ? " blob:" : ""}`,
     ...(voice ? ["media-src 'self' blob:"] : []),

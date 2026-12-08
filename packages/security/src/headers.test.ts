@@ -67,6 +67,22 @@ describe("contentSecurityPolicy", () => {
     ).toBe("img-src 'self' blob: data: https://s3.eu.example.com")
   })
 
+  it("lets scripts fetch that same origin only when asked (office image cache)", () => {
+    const imgSrc = "https://s3.eu.example.com"
+    expect(
+      directive(contentSecurityPolicy("n", { imgSrc, connectFiles: true }), "connect-src")
+    ).toBe("connect-src 'self' https://s3.eu.example.com")
+    expect(directive(contentSecurityPolicy("n", { imgSrc }), "connect-src")).toBe(
+      "connect-src 'self'"
+    )
+    expect(
+      directive(
+        contentSecurityPolicy("n", { imgSrc: "https://*.example.com", connectFiles: true }),
+        "connect-src"
+      )
+    ).toBe("connect-src 'self'")
+  })
+
   it.each([
     undefined,
     "",
