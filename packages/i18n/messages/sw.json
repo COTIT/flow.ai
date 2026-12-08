@@ -652,7 +652,8 @@
       "notFound": "Kipengee hiki hakikupatikana.",
       "forbidden": "Huna haki ya kufanya hivi.",
       "unknown": "Kuna hitilafu. Jaribu tena."
-    }
+    },
+    "say": "Oda zipi za ununuzi hazilingani?"
   },
   "stockChecks": {
     "title": "Ukaguzi wa stoku",
@@ -1194,7 +1195,8 @@
       "payable": "Akaunti ya wadai",
       "addCounterparty": "Ongeza upande mwingine"
     },
-    "resultLabel": "Matokeo"
+    "resultLabel": "Matokeo",
+    "say": "Kagua salio za ndani ya kundi za mwezi uliopita"
   },
   "customerView": {
     "title": "Mteja wa kundi",
@@ -1579,7 +1581,8 @@
         "read_failed": "Imeshindwa kusoma",
         "unknown": "Haipo"
       }
-    }
+    },
+    "say": "Kagua mkopo wa kundi wa mteja"
   },
   "inTransit": {
     "title": "Njiani",
@@ -1748,7 +1751,8 @@
       "notFound": "Pendekezo hili halipo tena.",
       "forbidden": "Huna haki ya kufanya hivi.",
       "unknown": "Kuna hitilafu. Jaribu tena."
-    }
+    },
+    "say": "Tuma ankara ya ndani ya kundi iidhinishwe"
   },
   "icOrders": {
     "title": "Oda za ndani ya kundi",
@@ -2124,7 +2128,8 @@
       "notFound": "Haikupatikana.",
       "forbidden": "Huna ruhusa ya kuona hiki.",
       "unknown": "Kuna hitilafu. Jaribu tena."
-    }
+    },
+    "say": "Kagua viwango vya ubadilishaji vya mwisho wa mwezi uliopita"
   },
   "customerReturns": {
     "title": "Marejesho ya wateja",
@@ -2226,5 +2231,9 @@
       "forbidden": "Huna ruhusa ya hili.",
       "unknown": "Hitilafu imetokea. Jaribu tena."
     }
+  },
+  "workflowFrame": {
+    "back": "Mitiririko yote",
+    "say": "Sema: “{phrase}”"
   }
 }
