@@ -22,7 +22,7 @@ export interface PersistentFormOptions {
   version?: string | null
 }
 
-type PersistentState = { key: string; ready: boolean; dirty: boolean; storageError: boolean; clientRef: string }
+type PersistentState = { key: string; ready: boolean; dirty: boolean; storageError: boolean; clientRef: string; touched?: boolean }
 
 const versioned = (version: string | null | undefined) => (version == null ? {} : { version })
 
@@ -145,5 +145,8 @@ export function usePersistentForm<T extends Record<string, string>>(
     setState({ key, ready: true, dirty: false, storageError: false, clientRef: newUuid() })
   }
 
-  return { ...form, field, values, finish, ...state, ready: state.key === key && state.ready }
+  /** A submit was tried: the screen's own checks may now show. Cleared by finish() (QA #7). */
+  const touch = () => setState(s => (s.touched ? s : { ...s, touched: true }))
+
+  return { ...form, field, values, finish, touch, ...state, touched: !!state.touched, ready: state.key === key && state.ready }
 }

@@ -207,6 +207,8 @@ export const DB_MESSAGE_RULES: DbMessageRule[] = [
   // Dispatch of a lot that may not leave (409 codes).
   fixed('dbError.lotRecalled', 'lot_recalled'),
   fixed('dbError.lotQuarantined', 'lot_quarantined'),
+  // Ops demand form (QA #19): the end date refused before the start.
+  fixed('dbError.windowEndBeforeStart', 'The window end must be a date after or equal to window start.'),
 ]
 
 /**

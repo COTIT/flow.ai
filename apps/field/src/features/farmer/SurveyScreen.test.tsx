@@ -426,6 +426,6 @@ describe('the draft', () => {
     await ready()
     fireEvent.click(screen.getByRole('radio', { name: 'Yes' }))
 
-    expect(screen.getByTestId('survey-form')).toHaveTextContent('Not yet submitted')
+    expect(screen.getByTestId('survey-form')).toHaveTextContent('Not saved yet')
   })
 })

@@ -14,7 +14,7 @@ vi.mock('@/features/ops/useDemand', () => ({
   useCreateDemand: () => ({ mutateAsync, reset: vi.fn(), isError: false, ...createState }),
 }))
 vi.mock('@/features/ops/surveys/useSurveyAdmin', () => ({
-  useCurrencies: () => ({ data: [{ id: 'c-tzs', code: 'TZS', decimals: 2, default_currency: true, active: true }] }),
+  useCurrencies: () => ({ data: [{ id: 'c-tzs', asset_type: 'tzs', decimals: 2, default_currency: true, active: true }] }),
 }))
 vi.mock('@tanstack/react-router', () => ({
   getRouteApi: () => ({ useSearch: () => ({}), useNavigate: () => vi.fn() }),
@@ -127,15 +127,20 @@ describe('the demand create form', () => {
   })
 
   // The required-field checks still run on the form's own submit, not only on
-  // a click.
+  // a click. QA #19: and the API is still asked, so its refusals of the other
+  // fields (the dates) arrive together with these, not one round at a time.
   test('and an empty form still reports what is missing', async () => {
+    mutateAsync.mockRejectedValue(new Error('refused'))
     render(<DemandListScreen />)
     await openCreate()
 
     fireEvent.submit(screen.getByTestId('demand-create-submit').closest('form')!)
 
     expect(screen.getByTestId('demand-buyer-error')).toBeInTheDocument()
-    expect(mutateAsync).not.toHaveBeenCalled()
+    expect(screen.getByTestId('demand-crop-error')).toBeInTheDocument()
+    expect(screen.getByTestId('demand-quantity-error')).toBeInTheDocument()
+    expect(mutateAsync).toHaveBeenCalledTimes(1)
+    await waitFor(() => expect(screen.getByTestId('demand-create-panel')).toBeInTheDocument())
   })
 
   test('a write in flight disables the control', async () => {
@@ -327,4 +332,52 @@ test('failed form options are an error with a retry, not empty pickers', async (
   expect(screen.getByTestId('demand-options-error')).toHaveTextContent('options failed')
   await userEvent.click(screen.getByTestId('error-retry'))
   expect(refetch).toHaveBeenCalled()
+})
+
+describe('Brenda’s findings on the demand form', () => {
+  // QA #19: the API refuses an end before the start; its message lands on the end date, in Swahili too.
+  test("the API's end-before-start refusal shows on the end date, beside the screen's own", async () => {
+    createState.error = {
+      isAxiosError: true,
+      response: { status: 422, data: { message: 'invalid', errors: {
+        crop_id: ['The crop id field is required.'],
+        window_end: ['The window end must be a date after or equal to window start.'],
+      } } },
+    } as unknown as Error
+    render(<DemandListScreen />)
+    await openCreate()
+
+    expect(await screen.findByTestId('demand-window-end-error')).toHaveTextContent('The end date must be on or after the start date.')
+    expect(screen.getByTestId('demand-crop-error')).toBeInTheDocument()
+    expect(screen.queryByTestId('demand-create-error')).not.toBeInTheDocument()
+  })
+
+  test('the end date hints at the start date, and nothing more', async () => {
+    render(<DemandListScreen />)
+    await openCreate()
+    fireEvent.change(screen.getByTestId('demand-window-start'), { target: { value: '2026-09-01' } })
+
+    expect(screen.getByTestId('demand-window-end')).toHaveAttribute('min', '2026-09-01')
+  })
+
+  // QA #7: a saved demand closes the form and says so; reopening it is clean.
+  test('a saved demand closes the form; reopening shows no "required"', async () => {
+    render(<DemandListScreen />)
+    await fill()
+    fireEvent.submit(screen.getByTestId('demand-create-submit').closest('form')!)
+
+    await waitFor(() => expect(screen.queryByTestId('demand-create-panel')).not.toBeInTheDocument())
+    await userEvent.click(screen.getByTestId('demand-create-open'))
+    expect(screen.queryByTestId('demand-buyer-error')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('demand-quantity-error')).not.toBeInTheDocument()
+  })
+
+  // QA #15: one Close; the price says which currency it is in.
+  test('one Close, and the price label names the currency', async () => {
+    render(<DemandListScreen />)
+    await openCreate()
+
+    expect(screen.getAllByRole('button', { name: /close/i })).toHaveLength(1)
+    expect(screen.getByLabelText('Indicative price per kg (TZS)')).toBe(screen.getByTestId('demand-price'))
+  })
 })

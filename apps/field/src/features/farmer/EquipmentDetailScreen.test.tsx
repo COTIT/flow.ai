@@ -98,8 +98,8 @@ describe('the request form as it arrives', () => {
     set('request-hours', '8')
 
     expect(useEstimatePreview).toHaveBeenLastCalledWith({ equipmentId: 'eq1', quantity: '1', hoursPerDay: '8', daysPerWeek: '5' })
-    expect(screen.getByTestId('estimate-kwh-day')).toHaveTextContent('120.000 kWh')
-    expect(screen.getByTestId('estimate-kwh-week')).toHaveTextContent('600.000 kWh')
+    expect(screen.getByTestId('estimate-kwh-day')).toHaveTextContent('120 kWh')
+    expect(screen.getByTestId('estimate-kwh-week')).toHaveTextContent('600 kWh')
   })
 
   test('a machine the API cannot estimate says so', () => {

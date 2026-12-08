@@ -39,6 +39,7 @@ import { validateVillageSearch } from '@/features/tower/towerSearch'
 import {
   formatArea,
   formatKg,
+  formatFactor,
   formatKw,
   formatKwh,
   formatPlainDate,
@@ -318,7 +319,7 @@ export function TowerScreen() {
                 <div className="flex flex-col gap-2" style={{ borderTop: '1px solid var(--rule)', paddingTop: 14 }}>
                   <Figure
                     label={t('tower.simultaneity')}
-                    value={String(energy.data.simultaneity_factor ?? '')}
+                    value={formatFactor(energy.data.simultaneity_factor)}
                     testId="tower-simultaneity"
                   />
                   <Figure

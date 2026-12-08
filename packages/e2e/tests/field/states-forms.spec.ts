@@ -165,13 +165,17 @@ test.describe("ops: a refused village", () => {
   })
 })
 
-test("ops: an added village says so, until the next edit", async ({ page }) => {
+test("ops: an added village closes the form and says so, until the form is opened again", async ({ page }) => {
   await openVillages(page, { status: 201, body: { data: mlowa } })
 
   await expect(page.getByTestId("village-row")).toHaveCount(2)
   await expect(success(page, "village-saved")).toContainText("Village added")
+  await expect(page.getByTestId("village-create-panel")).toHaveCount(0)
   await expectNoHorizontalScroll(page)
 
-  await page.getByTestId("village-name").fill("Ruaha")
+  // QA #7: the next village starts clean, with no "Required" from the last one.
+  await page.getByTestId("village-create-open").click()
   await expect(page.getByTestId("village-saved")).toHaveCount(0)
+  await expect(page.getByTestId("village-name")).toHaveValue("")
+  await expect(page.getByTestId("village-name-error")).toHaveCount(0)
 })
