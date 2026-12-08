@@ -63,6 +63,10 @@ test.describe("a list load with no network", () => {
     const error = page.getByTestId("error-state")
     await expect(error).toContainText(NO_NETWORK)
     await expect(error).not.toContainText("Network Error")
+    // Brenda #31 (partial): titled as offline, not "Something went wrong"; no report link, it could not be sent.
+    await expect(error.getByRole("alert")).toContainText("You're offline. Check your signal and try again.")
+    await expect(error).not.toContainText("Something went wrong")
+    await expect(error.getByTestId("error-report")).toHaveCount(0)
     await expect(page.getByTestId("empty-state")).toHaveCount(0)
     await expect(page.getByTestId("village-row")).toHaveCount(0)
     await expectNoHorizontalScroll(page)

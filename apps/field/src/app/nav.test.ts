@@ -101,10 +101,18 @@ describe('navItemsFor', () => {
       '/ops/buyers',
       '/ops/villages',
       '/ops/surveys',
+      '/officer/redeem',
       '/ops/supply-links',
       '/ops/dispatch',
       '/ops/tower',
     ])
+  })
+
+  // Brenda #5: ops and admin redeem vouchers too (held-for-audit ones only they may), so the
+  // redeem screen is in their nav, named for what it does.
+  test('the ops sidebar offers Redeem voucher', () => {
+    const redeem = navItemsFor('ops', [m('admin')]).find((i) => i.to === '/officer/redeem')
+    expect(redeem?.labelKey).toBe('nav.redeemVoucher')
   })
 
   test('admin gets the same sidebar as ops', () => {

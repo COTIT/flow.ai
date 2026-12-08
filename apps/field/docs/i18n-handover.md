@@ -22,12 +22,12 @@ string is not.
 ## Priority
 
 - **Required** — the farmer and officer surfaces, and the chrome both of
-  them render. 884 strings. CLAUDE.md specifies these ship
+  them render. 891 strings. CLAUDE.md specifies these ship
   complete Swahili.
 - **Optional** — Ops and Tower. 546 strings. These may ship
   English for the demo.
 
-1430 strings in total: 35 reviewed, 1395 draft, 0 missing. 453 flagged for a closer look (see the Flag note).
+1437 strings in total: 35 reviewed, 1402 draft, 0 missing. 453 flagged for a closer look (see the Flag note).
 
 ## How to read the table
 
@@ -94,6 +94,7 @@ string is not.
 | `bugReport.open` | Report a problem | Ripoti tatizo | draft | Flag: Drafter: 'ripoti' (report) and 'tatizo' (problem) have no glossary source as a UI label; 'tatizo' is seen in Tanzanian usage (glossary 'error' row). Same wording in bugReport.title. |
 | `bugReport.photo` | Photo | Picha | draft |  |
 | `bugReport.photoHint` | Add a photo if the screenshot is missing or unclear. | Ongeza picha ikiwa picha ya skrini haipo au haionekani vizuri. | draft |  |
+| `bugReport.reportThis` | Report this problem | Ripoti tatizo hili | draft |  |
 | `bugReport.screenshot` | Screenshot of this screen | Picha ya skrini hii | draft | Flag: Drafter: 'picha ya skrini' (screenshot) composed; no Tanzanian source. Same term in bugReport.capturing, screenshotFailed, photoHint, imageRequired, intro. |
 | `bugReport.screenshotFailed` | Could not take a screenshot. Add a photo instead. | Imeshindwa kupiga picha ya skrini. Ongeza picha badala yake. | draft |  |
 | `bugReport.sending` | Sending… | Inatuma… | draft |  |
@@ -242,6 +243,7 @@ string is not.
 | `error.network` | No network. Check your connection and try again. | Hakuna mtandao. Angalia muunganisho wako kisha ujaribu tena. | draft | Flag: Drafter: Claude, field states step 1; unreviewed. |
 | `error.notAllowed` | You do not have permission to do that. | Huna ruhusa ya kufanya hivyo. | draft |  |
 | `error.numericOverflow` | One of the numbers is too large for the field it was typed into. Check the figures and try again. | Moja ya namba ni kubwa mno kwa kisanduku ulichoiandikia. Angalia namba kisha ujaribu tena. | draft |  |
+| `error.offlineTitle` | You're offline. Check your signal and try again. | Hakuna mtandao. Hakikisha simu yako ina mtandao kisha ujaribu tena. | draft |  |
 | `error.oneCurrentHarvest` | A crop cycle can only have one current harvest figure. Supersede the existing one instead. | Msimu wa zao unaweza kuwa na kiasi kimoja tu cha sasa cha mavuno. Badala yake, weka kiasi kipya kuchukua nafasi ya kilichopo. | draft | Flag: Drafter: 'Supersede' rendered 'chukua nafasi ya kilichopo kwa kiasi kipya' (replace the existing with a new figure); no glossary term. |
 | `error.personHasLogin` | This person already has an app login. | Mtu huyu tayari ana akaunti ya kuingia kwenye programu. | draft |  |
 | `error.quantityNotNegative` | The quantity cannot be negative. | Idadi haiwezi kuwa chini ya sifuri. | draft |  |
@@ -333,6 +335,7 @@ string is not.
 | `login.emailInvalid` | Enter a Tanzanian mobile number, for example 0712 345 678, or an email address. | Weka namba ya simu ya mkononi ya Tanzania, kwa mfano 0712 345 678, au anwani ya barua pepe. | draft | Flag: Drafter: Example number 0712 345 678 kept as is. |
 | `login.emailRequired` | Enter your phone number or email address. | Weka namba yako ya simu au anwani ya barua pepe. | draft |  |
 | `login.expired` | Your session ended. Sign in again. | Muda wa kuingia umeisha. Ingia tena. | draft | Flag: Drafter: composed ('Muda wa kuingia umeisha' / 'Majaribio mengi mno'); not in the glossary. |
+| `login.forgot` | Forgot password? Ask your field officer or the Ruaha office. | Umesahau neno la siri? Muulize afisa wako wa uwandani au ofisi ya Ruaha. | draft |  |
 | `login.invalid` | That phone number or email and password do not match an account. | Namba ya simu au barua pepe na neno la siri havilingani na akaunti yoyote. | draft |  |
 | `login.lockedOut` | Too many sign-in attempts. Wait a few minutes, then try again. | Majaribio mengi mno ya kuingia. Subiri dakika chache, kisha ujaribu tena. | draft | Flag: Drafter: composed ('Muda wa kuingia umeisha' / 'Majaribio mengi mno'); not in the glossary. |
 | `login.lockedOutFor` | Too many sign-in attempts. Try again in {{minutes}} min. | Majaribio mengi mno ya kuingia. Jaribu tena baada ya dakika {{minutes}}. | draft | Keep {{minutes}} Flag: Drafter: composed ('Muda wa kuingia umeisha' / 'Majaribio mengi mno'); not in the glossary. |
@@ -352,13 +355,17 @@ string is not.
 | `myFarm.title` | My farm | Shamba langu | draft |  |
 | `nav.buyers` | Buyers | Wanunuzi | draft |  |
 | `nav.catalogue` | Resources | Rasilimali | draft | Flag: Drafter: 'Rasilimali' (resources) not in glossary: unverified. |
+| `nav.closeMenu` | Close menu | Funga menyu | draft |  |
 | `nav.demand` | Demand | Mahitaji | draft |  |
 | `nav.dispatch` | Dispatch | Tuma mzigo | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
 | `nav.equipment` | Resources | Rasilimali | draft | Flag: Drafter: 'Rasilimali' (resources) not in glossary: unverified. Same word as nav.catalogue; shortened from 'Vifaa na mikopo' on 19 Oct 2026 so the tab label stays on one line. |
+| `nav.featureOff` | This feature isn't switched on for your project | Huduma hii haijawashwa kwa mradi wako | draft |  |
+| `nav.menu` | Menu | Menyu | draft |  |
 | `nav.myFarm` | My farm | Shamba | draft | Flag: Drafter: 'Shamba' (verified: farm) for the tab; shortened from 'Shamba langu' on 19 Oct 2026 because a two-word label wraps under the tab icon on a 375px phone. The screen heading keeps 'Shamba langu'. |
 | `nav.opportunities` | Opportunities | Fursa | draft |  |
 | `nav.people` | People | Watu | draft |  |
 | `nav.redeem` | Redeem | Kabidhi | draft | Flag: Drafter: 'Kabidhi' (hand over) per glossary for the officer redeem action; unverified, sense is handing cash over at the office. Cross-check (meaning): 'Kabidhi' back-translates to 'Hand over', dropping the voucher/redeem sense; as a bare nav label it does not say what is being handed over or that it is a voucher claim at the office. |
+| `nav.redeemVoucher` | Redeem voucher | Kabidhi motisha ya vocha | draft |  |
 | `nav.register` | Register | Sajili | draft |  |
 | `nav.requests` | Requests | Maombi | draft |  |
 | `nav.signingOut` | Signing out… | Inatoka… | draft | Flag: Drafter: 'Inatoka…' follows 'Toka'; could read as 'is leaving'. Alternative 'Inakutoa…' is not natural. |
@@ -1380,8 +1387,8 @@ string is not.
 | `tour.ops.towerVillageBody` | Village overview always covers one village. Capacity here is a planned figure, not a measurement, and is shown with what the plan is based on. Requests still waiting and approved requests are separate figures and are never added together. | Hali ya Kijiji daima inahusu kijiji kimoja. Uwezo hapa ni kiasi kilichopangwa, si kipimo, na unaonyeshwa pamoja na msingi wa mpango huo. Maombi yanayosubiri na yaliyoidhinishwa ni takwimu tofauti ambazo hazijumlishwi kamwe. | draft | Flag: Drafter (8 Dec 2026): reworded to follow Brenda Kiwelu's 7 Dec 2026 word choices (docs/i18n-glossary.md, Editorial decisions). The sentence as a whole is unreviewed. |
 | `tour.ops.towerVillageTitle` | Pick a village first | Chagua kijiji kwanza | draft |  |
 | `tour.ops.welcomeBody` | This is the programme area: buyer demand, surveys and Village overview. The tour button at the top lets you choose any part at any time. | Hii ni sehemu ya mradi: mahitaji ya wanunuzi, madodoso na Hali ya Kijiji. Kitufe cha Mwongozo kilicho juu kinakuwezesha kuchagua sehemu yoyote wakati wowote. | draft | Flag: Drafter (8 Dec 2026): reworded to follow Brenda Kiwelu's 7 Dec 2026 word choices (docs/i18n-glossary.md, Editorial decisions). The sentence as a whole is unreviewed. |
-| `tour.ops.welcomeSidebarBody` | Every part of the programme is one click away in the sidebar. The tour button in the header replays any part of this tour whenever you want it. | Kila sehemu ya mradi iko umbali wa kubofya mara moja kwenye orodha ya pembeni. Kitufe cha Ziara kilicho juu kinarudia sehemu yoyote ya ziara hii wakati wowote unapotaka. | draft | Flag: Drafter (25 Oct 2026): rewritten so it names no section. 'orodha ya pembeni' for sidebar is composed, no glossary term — UNVERIFIED. |
-| `tour.ops.welcomeSidebarTitle` | Everything is in the sidebar | Kila kitu kiko kwenye menyu ya pembeni | draft |  |
+| `tour.ops.welcomeSidebarBody` | Every part of the programme is one click away in the menu. The tour button in the header replays any part of this tour whenever you want it. | Kila sehemu iko kwenye menyu, bofya mara moja tu. Kitufe cha Mwongozo kilicho juu kinakuwezesha kuchagua sehemu yoyote wakati wowote. | draft | Flag: Drafter (25 Oct 2026): rewritten so it names no section. 'orodha ya pembeni' for sidebar is composed, no glossary term — UNVERIFIED. |
+| `tour.ops.welcomeSidebarTitle` | Everything is in the menu | Kila kitu kiko kwenye menyu | draft |  |
 | `tour.ops.welcomeTitle` | Welcome to Ruaha 360 | Karibu Ruaha 360 | draft |  |
 | `tower.approvedNote` | Decided yes. Still not measured consumption. | Uamuzi ni ndiyo. Bado si matumizi yaliyopimwa. | draft |  |
 | `tower.approvedPeak` | Approved peak | Kilele kilichoidhinishwa | draft |  |

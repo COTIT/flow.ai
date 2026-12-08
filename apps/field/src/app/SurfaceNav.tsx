@@ -1,7 +1,11 @@
-import { useLayoutEffect, useRef, type ComponentType } from 'react'
+import { Dialog } from '@base-ui/react/dialog'
+import { useLayoutEffect, useRef, useState, type ComponentType } from 'react'
 import {
   BookOpen,
   Briefcase,
+  Bug,
+  Menu,
+  X,
   CircleCheckBig,
   FileText,
   Gauge,
@@ -22,6 +26,7 @@ import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 
 import type { NavBadgeSource, NavItem, NavLayout } from '@/app/nav'
+import { useReportBug } from '@/components/bugReportContext'
 import { useSurveyBadgeCount } from '@/features/farmer/useSurveyEligibility'
 
 // navItemsFor builds paths from the route map as plain strings. The router's
@@ -65,38 +70,118 @@ const ICON: Record<string, ComponentType<{ size?: number; strokeWidth?: number }
  * `lg` the fixed 13rem sidebar squeezed the content column until figures were
  * cut mid-number — "12,000" rendering as "12,0" — without the page scrolling
  * sideways to reveal them (QA #8). Silently truncated data is not the same
- * thing as desktop-first, so the sidebar becomes a horizontal strip there
- * instead of disappearing: collapsing is not hiding, and every destination
- * stays reachable.
+ * thing as desktop-first, so below `lg` the sidebar collapses to a Menu button
+ * (see Sidebar): collapsing is not hiding, and every destination stays one tap
+ * away.
  *
  * Touch targets are `min-height`, never `height`: 44px on ops, 60px on a field
  * surface, and a Kiswahili label that runs 30% longer has to be allowed to
  * wrap rather than be clipped.
  */
 export function SurfaceNav({ layout, items }: { layout: NavLayout; items: NavItem[] }) {
-  const { t } = useTranslation()
   if (layout === 'none' || items.length === 0) return null
-
-  if (layout === 'sidebar') {
-    return (
-      <nav
-        aria-label={t('a11y.primaryNav')}
-        data-testid="nav-sidebar"
-        className="w-full shrink-0 p-3 lg:w-[216px] lg:border-b-0 lg:border-r"
-        style={{ background: 'var(--paper)', borderBottom: '1px solid var(--rule)' }}
-      >
-        <ul className="flex gap-1 overflow-x-auto lg:block lg:space-y-0.5 lg:overflow-visible">
-          {items.map((item) => (
-            <li key={item.to} className="shrink-0">
-              <SurfaceLink item={item} layout="sidebar" label={t(item.labelKey)} />
-            </li>
-          ))}
-        </ul>
-      </nav>
-    )
-  }
-
+  if (layout === 'sidebar') return <Sidebar items={items} />
   return <TabBar items={items} />
+}
+
+const REPORT_CLASS =
+  'items-center gap-[11px] rounded-[var(--radius-control)] px-3 py-2.5 text-left text-ink-2 hover:bg-sand-2'
+
+/**
+ * The ops sidebar. Below `lg` it was a horizontal strip cut off at the screen edge, hiding most
+ * destinations (Brenda #9); there it is one "Menu" button opening a sheet with the same links.
+ * The `<nav>` holds that button, so the tour's `nav-sidebar` anchor resolves at every width.
+ * "Report a problem" closes both (Brenda #16).
+ */
+function Sidebar({ items }: { items: NavItem[] }) {
+  const { t } = useTranslation()
+  const report = useReportBug()
+  const [open, setOpen] = useState(false)
+  const close = () => setOpen(false)
+
+  return (
+    <nav
+      aria-label={t('a11y.primaryNav')}
+      data-testid="nav-sidebar"
+      className="w-full shrink-0 p-3 lg:w-[216px] lg:border-b-0 lg:border-r"
+      style={{ background: 'var(--paper)', borderBottom: '1px solid var(--rule)' }}
+    >
+      <ul className="hidden lg:block lg:space-y-0.5">
+        {items.map((item) => (
+          <li key={item.to}>
+            <SurfaceLink item={item} layout="sidebar" label={t(item.labelKey)} />
+          </li>
+        ))}
+      </ul>
+      {report && (
+        <button
+          type="button"
+          data-bug-report
+          data-testid="nav-report-problem"
+          onClick={report}
+          className={`mt-3 hidden w-full border-t border-rule pt-3 lg:flex ${REPORT_CLASS}`}
+          style={{ minHeight: 44, fontSize: 15 }}
+        >
+          <Bug aria-hidden size={18} strokeWidth={2} />
+          {t('bugReport.open')}
+        </button>
+      )}
+
+      <Dialog.Root open={open} onOpenChange={setOpen}>
+        <Dialog.Trigger
+          data-testid="nav-menu-open"
+          className="inline-flex items-center gap-2 rounded-[var(--radius-control)] border-[1.5px] border-rule-2 bg-paper px-3.5 font-semibold text-ink lg:hidden"
+          style={{ minHeight: 44, fontSize: 15 }}
+        >
+          <Menu aria-hidden size={20} strokeWidth={2} />
+          {t('nav.menu')}
+        </Dialog.Trigger>
+        <Dialog.Portal>
+          <Dialog.Backdrop className="fixed inset-0 z-50" style={{ background: 'rgba(18, 31, 42, .42)' }} />
+          <Dialog.Popup
+            data-testid="nav-menu-sheet"
+            className="fixed inset-y-0 left-0 z-50 flex w-[min(20rem,85vw)] flex-col gap-3 overflow-y-auto p-3 pt-[max(0.75rem,env(safe-area-inset-top))] pb-[max(0.75rem,env(safe-area-inset-bottom))] outline-none"
+            style={{ background: 'var(--paper)', borderRight: '1px solid var(--rule)' }}
+          >
+            <div className="flex items-center justify-between gap-2 px-1">
+              <Dialog.Title className="font-semibold" style={{ fontSize: 17 }}>
+                {t('nav.menu')}
+              </Dialog.Title>
+              <Dialog.Close
+                aria-label={t('nav.closeMenu')}
+                className="inline-flex size-11 items-center justify-center rounded-full text-ink-2 hover:bg-sand-2"
+              >
+                <X aria-hidden size={20} strokeWidth={2} />
+              </Dialog.Close>
+            </div>
+            <ul className="space-y-0.5">
+              {items.map((item) => (
+                <li key={item.to}>
+                  <SurfaceLink item={item} layout="sidebar" label={t(item.labelKey)} onClick={close} />
+                </li>
+              ))}
+            </ul>
+            {report && (
+              <button
+                type="button"
+                data-bug-report
+                data-testid="nav-menu-report"
+                onClick={() => {
+                  close()
+                  report()
+                }}
+                className={`flex border-t border-rule pt-3 ${REPORT_CLASS}`}
+                style={{ minHeight: 44, fontSize: 15 }}
+              >
+                <Bug aria-hidden size={18} strokeWidth={2} />
+                {t('bugReport.open')}
+              </button>
+            )}
+          </Dialog.Popup>
+        </Dialog.Portal>
+      </Dialog.Root>
+    </nav>
+  )
 }
 
 /**
@@ -161,10 +246,12 @@ function SurfaceLink({
   item,
   layout,
   label,
+  onClick,
 }: {
   item: NavItem
   layout: 'sidebar' | 'tabs'
   label: string
+  onClick?: () => void
 }) {
   const Icon = ICON[item.to]
   const sidebar = layout === 'sidebar'
@@ -172,6 +259,7 @@ function SurfaceLink({
   return (
     <Link
       to={item.to as LinkTo}
+      onClick={onClick}
       // The active treatment is a tinted ground plus a rule — a border, not the
       // inset box-shadow the design file draws it with, because nothing in this
       // build composites a shadow layer.

@@ -12,9 +12,17 @@ import { redirect } from '@tanstack/react-router'
  */
 export const resourcesEnabled = import.meta.env.VITE_FEATURE_RESOURCES === 'on'
 
-/** A `beforeLoad` that sends a bookmark or drill link to the surface home when the flag is off. */
+/**
+ * A `beforeLoad` that sends a bookmark or drill link to the surface home when the flag is off,
+ * carrying `?notice=feature-off` so the shell says why instead of bouncing silently (Brenda #13).
+ */
 export function guardResources(to: '/farm' | '/ops', enabled = resourcesEnabled) {
   return () => {
-    if (!enabled) throw redirect({ to })
+    if (!enabled) throw redirect({ to, search: { notice: 'feature-off' } })
   }
+}
+
+/** `validateSearch` for the two surface homes a guard redirects to. */
+export function featureNoticeSearch(search: Record<string, unknown>): { notice?: 'feature-off' } {
+  return search.notice === 'feature-off' ? { notice: 'feature-off' } : {}
 }

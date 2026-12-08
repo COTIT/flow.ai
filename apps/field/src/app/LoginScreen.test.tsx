@@ -60,6 +60,14 @@ function renderLogin(seed?: { cachedSession: unknown }) {
   return queryClient
 }
 
+// Brenda #34: nothing told a farmer what to do with a forgotten password. No reset flow: a person resets it.
+test('says who to ask about a forgotten password', () => {
+  renderLogin()
+  expect(screen.getByTestId('login-forgot')).toHaveTextContent(
+    'Forgot password? Ask your field officer or the Ruaha office.',
+  )
+})
+
 async function signInAs(id: string, password: string) {
   const user = userEvent.setup()
   await user.type(screen.getByTestId('login-email'), id)

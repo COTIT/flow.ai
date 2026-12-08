@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { describe, expect, test, vi } from 'vitest'
 
 vi.mock('@tanstack/react-router', () => ({
@@ -20,6 +21,7 @@ vi.mock('@/features/farmer/useSurveyEligibility', () => ({
 
 const { SurfaceNav } = await import('@/app/SurfaceNav')
 const { navItemsFor } = await import('@/app/nav')
+const { BugReportContext } = await import('@/components/bugReportContext')
 await import('@/i18n')
 
 const OPS = navItemsFor('ops', [{ role: 'ops', revoked_at: null }] as never)
@@ -194,5 +196,65 @@ describe('the Surveys tab badge', () => {
     surveyBadge.mockReturnValue(0)
     render(<SurfaceNav items={FARMER} layout="tabs" />)
     expect(screen.queryByTestId('nav-badge-surveys')).not.toBeInTheDocument()
+  })
+})
+
+/**
+ * Brenda #9: below `lg` the ops sidebar was a horizontal strip cut off at the screen edge, so
+ * most destinations were invisible on a phone. It is now one "Menu" button opening a sheet.
+ * Brenda #16: "Report a problem" sits at the bottom of the laptop sidebar and in that sheet.
+ */
+describe('the ops menu on a phone', () => {
+  const renderSidebar = (report: (() => void) | null = null) =>
+    render(
+      <BugReportContext value={report}>
+        <SurfaceNav layout="sidebar" items={OPS} />
+      </BugReportContext>,
+    )
+
+  test('the inline list is laptop-only, and a Menu button takes its place below lg', () => {
+    renderSidebar()
+    const nav = screen.getByTestId('nav-sidebar')
+    expect(nav.querySelector('ul')!.className).toMatch(/(^|\s)hidden(\s|$)/)
+    expect(nav.querySelector('ul')!.className).toMatch(/\blg:block\b/)
+    const open = screen.getByTestId('nav-menu-open')
+    expect(open).toHaveTextContent('Menu')
+    expect(open.className).toMatch(/\blg:hidden\b/)
+    // The tour anchor holds the Menu button, so it resolves at every width.
+    expect(nav).toContainElement(open)
+  })
+
+  test('Menu opens a sheet with every destination; choosing one closes it', async () => {
+    renderSidebar()
+    await userEvent.click(screen.getByTestId('nav-menu-open'))
+    const sheet = await screen.findByTestId('nav-menu-sheet')
+    expect(sheet.querySelectorAll('a')).toHaveLength(OPS.length)
+
+    await userEvent.click(sheet.querySelector('a')!)
+    await vi.waitFor(() => expect(screen.queryByTestId('nav-menu-sheet')).not.toBeInTheDocument())
+  })
+
+  test('Report a problem is at the bottom of the sidebar and in the sheet', async () => {
+    const report = vi.fn()
+    renderSidebar(report)
+    const inline = screen.getByTestId('nav-report-problem')
+    expect(inline).toHaveTextContent('Report a problem')
+    expect(inline).toHaveAttribute('data-bug-report')
+    expect(inline.className).toMatch(/\blg:flex\b/)
+
+    await userEvent.click(screen.getByTestId('nav-menu-open'))
+    const item = await screen.findByTestId('nav-menu-report')
+    expect(item).toHaveAttribute('data-bug-report')
+    await userEvent.click(item)
+    expect(report).toHaveBeenCalledOnce()
+    await vi.waitFor(() => expect(screen.queryByTestId('nav-menu-sheet')).not.toBeInTheDocument())
+  })
+
+  test('with no reporter (signed out), neither place offers it', async () => {
+    renderSidebar(null)
+    expect(screen.queryByTestId('nav-report-problem')).not.toBeInTheDocument()
+    await userEvent.click(screen.getByTestId('nav-menu-open'))
+    await screen.findByTestId('nav-menu-sheet')
+    expect(screen.queryByTestId('nav-menu-report')).not.toBeInTheDocument()
   })
 })

@@ -12,6 +12,8 @@ test('with the flag off, a resource route redirects to the surface home', () => 
   }
   expect(isRedirect(thrown)).toBe(true)
   expect((thrown as { options: { to: string } }).options.to).toBe('/farm')
+  // Brenda #13: the home it lands on says why, instead of a silent bounce.
+  expect((thrown as { options: { search: unknown } }).options.search).toEqual({ notice: 'feature-off' })
 })
 
 test('with the flag on, the route loads', () => {
