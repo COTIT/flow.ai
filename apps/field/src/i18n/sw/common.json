@@ -172,7 +172,9 @@
     "other": "Nyingine"
   },
   "draft": {
-    "notSubmitted": "Haijawasilishwa bado",
+    "notSubmitted": "Bado haijahifadhiwa",
+    "needsAttention_one": "Sehemu {{count}} inahitaji kurekebishwa",
+    "needsAttention_other": "Sehemu {{count}} zinahitaji kurekebishwa",
     "storageError": "Rasimu hii haikuweza kuhifadhiwa kwenye kifaa hiki. Acha ukurasa huu wazi hadi uwasilishe.",
     "earlierVersionSaved": "Toleo la awali la fomu hii lilishahifadhiwa. Lifungue kutoka kwenye orodha ili kulikagua."
   },

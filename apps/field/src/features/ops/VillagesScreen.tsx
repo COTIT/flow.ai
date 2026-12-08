@@ -300,6 +300,11 @@ function VillageCreatePanel({ onClose, onSaved = onClose, village }: { onClose: 
   const shown = (key: keyof typeof errors, field: keyof typeof VILLAGE_DEFAULTS = key as keyof typeof VILLAGE_DEFAULTS) =>
     (touched && errors[key] ? t(errors[key]!) : undefined) ?? server(field)
 
+  const errorCount = [
+    shown('name'), shown('code'), shown('latitude'), shown('longitude'), shown('capacity', 'capacityKw'),
+    shown('simultaneity'), server('basis'), server('effectiveFrom'), server('sourceNote'),
+  ].filter(Boolean).length
+
   const submit = () => {
     if (inFlight.current || create.isPending || !draft.ready) return
     draft.touch()
@@ -362,7 +367,7 @@ function VillageCreatePanel({ onClose, onSaved = onClose, village }: { onClose: 
           submit()
         }}
       >
-        <FormDraftStatus dirty={draft.dirty} storageError={draft.storageError} />
+        <FormDraftStatus dirty={draft.dirty} storageError={draft.storageError} errorCount={errorCount} />
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {!village && (<>
           <Field label={t('villages.name')} id="village-name" error={shown('name')} errorTestId="village-name-error">

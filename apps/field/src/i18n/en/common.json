@@ -172,7 +172,9 @@
     "other": "Other"
   },
   "draft": {
-    "notSubmitted": "Not yet submitted",
+    "notSubmitted": "Not saved yet",
+    "needsAttention_one": "{{count}} field needs attention",
+    "needsAttention_other": "{{count}} fields need attention",
     "storageError": "Could not save this draft on this device. Keep this page open until you submit.",
     "earlierVersionSaved": "An earlier version of this form was already saved. Open it from the list to check it."
   },

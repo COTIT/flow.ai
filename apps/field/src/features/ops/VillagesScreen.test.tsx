@@ -220,6 +220,8 @@ describe('the village create form', () => {
     expect(screen.getByTestId('village-name-error')).toBeInTheDocument()
     expect(screen.getByTestId('village-code-error')).toBeInTheDocument()
     expect(screen.getByTestId('village-capacity-error')).toBeInTheDocument()
+    // QA #12: red, with how many — not a bar that turns red on the first keystroke.
+    expect(screen.getByTestId('unsaved-draft-badge')).toHaveTextContent('3 fields need attention')
     expect(mutateAsync).not.toHaveBeenCalled()
   })
 
