@@ -475,7 +475,13 @@
       "exp_closed": "Gesloten",
       "exp_unknown": "Onbekend",
       "count": "{count} synchronisatieproblemen open",
-      "countOne": "1 synchronisatieprobleem open"
+      "countOne": "1 synchronisatieprobleem open",
+      "flowPage": {
+        "lead": "Wacht nu op jou:",
+        "none": "Er wacht nu niets op jou.",
+        "open": "{n, plural, one {# synchronisatieprobleem} other {# synchronisatieproblemen}} open",
+        "say": "Zijn er synchronisatieproblemen?"
+      }
     }
   },
   "crossReports": {
@@ -652,7 +658,8 @@
       "notFound": "Dit item is niet gevonden.",
       "forbidden": "U hebt geen recht om dit te doen.",
       "unknown": "Er ging iets mis. Probeer het opnieuw."
-    }
+    },
+    "say": "Welke inkooporders kloppen niet?"
   },
   "stockChecks": {
     "title": "Voorraadcontrole",
@@ -769,7 +776,8 @@
       "zoho_inventory": "Zoho Inventory",
       "erpnext": "ERPNext",
       "office": "Sayla Office"
-    }
+    },
+    "say": "Waar verschilt de voorraad tussen systemen?"
   },
   "replenishment": {
     "title": "Aanvullen",
@@ -854,7 +862,8 @@
       "unknown": "het bronsysteem"
     },
     "officeMissingSupplier": "Nog geen bevestigde inkooporder in Sayla Office noemt een leverancier voor dit product. Bevestig er een die dat doet, dan stelt Sayla het bij de volgende controle voor.",
-    "newPurchase": "Nieuwe inkooporder"
+    "newPurchase": "Nieuwe inkooporder",
+    "say": "Wat moet er bijbesteld worden?"
   },
   "dispatch": {
     "title": "Orders verzenden",
@@ -959,7 +968,8 @@
       "within": "Binnen de groepskredietlimiet.",
       "unknown": "Het groepskrediet wordt gecontroleerd of niet elk ERP kon worden gelezen.",
       "figures": "Open {amount} van {limit} {currency}"
-    }
+    },
+    "say": "Kan order S00042 vandaag verzonden worden?"
   },
   "workflows07": {
     "title": "Orderworkflows",
@@ -1108,6 +1118,35 @@
       "run_cancelled": "de run is gestopt",
       "invoice_exists": "de order heeft al een factuur",
       "unknown": "gesloten"
+    },
+    "flowPage": {
+      "lead": "Wacht nu op jou:",
+      "none": "Er wacht nu niets op jou.",
+      "waiting": "{n, plural, one {# workflowstap wacht} other {# workflowstappen wachten}} op een persoon",
+      "openApprovals": "Goedkeuringen openen"
+    },
+    "say": "Welke workflowruns wachten?"
+  },
+  "flowWorkflows": {
+    "nav": "Workflows",
+    "title": "Groepsworkflows",
+    "intro": "Alle workflows tussen je bedrijven en systemen. Elke workflow laat zien wat op je wacht; tik om te openen.",
+    "sections": {
+      "orders": "Orders & voorraad",
+      "finance": "Financiën",
+      "control": "Leveranciers & controle"
+    },
+    "needs": {
+      "cases": "{count, plural, one {# open zaak} other {# open zaken}}",
+      "approvals": "{count} te beslissen",
+      "incidents": "{count, plural, one {# open probleem} other {# open problemen}}",
+      "waiting": "{count, plural, one {# stap wacht} other {# stappen wachten}}",
+      "none": "Niets wacht"
+    },
+    "error": "We konden niet nagaan wat er wacht. De schermen openen nog steeds.",
+    "empty": {
+      "title": "Geen groepsworkflows voor je rol",
+      "text": "Vraag een beheerder om toegang tot koppelingen."
     }
   },
   "intercompany": {
@@ -1194,7 +1233,8 @@
       "payable": "Crediteurenrekening",
       "addCounterparty": "Tegenpartij toevoegen"
     },
-    "resultLabel": "Resultaat"
+    "resultLabel": "Resultaat",
+    "say": "Controleer de intercompany-saldi van vorige maand"
   },
   "customerView": {
     "title": "Groepsklant",
@@ -1353,7 +1393,14 @@
       "notFound": "Niet gevonden.",
       "forbidden": "Je hebt hier geen toegang toe.",
       "unknown": "Er ging iets mis. Probeer het opnieuw."
-    }
+    },
+    "flowPage": {
+      "lead": "Wacht nu op jou:",
+      "none": "Er wacht nu niets op jou.",
+      "links": "{n, plural, one {# leveranciersmatch} other {# leveranciersmatches}} te bevestigen",
+      "bills": "{n, plural, one {# mogelijk dubbele factuur} other {# mogelijk dubbele facturen}}"
+    },
+    "say": "Controleer leveranciers en facturen op dubbels"
   },
   "bankChanges": {
     "title": "Wijzigingen bankgegevens",
@@ -1419,7 +1466,8 @@
       "notFound": "Dit is niet gevonden.",
       "forbidden": "Je hebt het recht om af te stemmen nodig om wijzigingen in bankgegevens te zien.",
       "unknown": "Er ging iets mis. Probeer het opnieuw."
-    }
+    },
+    "say": "Welke wijzigingen in bankgegevens moeten nog worden nagebeld?"
   },
   "groupClose": {
     "title": "Groepsafsluiting",
@@ -1579,7 +1627,8 @@
         "read_failed": "Kon niet lezen",
         "unknown": "Ontbreekt"
       }
-    }
+    },
+    "say": "Controleer het groepskrediet van een klant"
   },
   "inTransit": {
     "title": "Onderweg",
@@ -1675,7 +1724,8 @@
       "notFound": "Niet gevonden.",
       "forbidden": "Je hebt hier geen toegang toe.",
       "unknown": "Er ging iets mis. Probeer het opnieuw."
-    }
+    },
+    "say": "Wat is nog onderweg?"
   },
   "icBills": {
     "title": "Intercompany-facturen",
@@ -1748,7 +1798,8 @@
       "notFound": "Dit voorstel bestaat niet meer.",
       "forbidden": "Je hebt geen rechten om dit te doen.",
       "unknown": "Er ging iets mis. Probeer het opnieuw."
-    }
+    },
+    "say": "Stuur de intercompany-factuur ter goedkeuring"
   },
   "icOrders": {
     "title": "Intercompany-orders",
@@ -1819,7 +1870,8 @@
       "notFound": "Dit voorstel bestaat niet meer.",
       "forbidden": "Je hebt geen rechten om dit te doen.",
       "unknown": "Er ging iets mis. Probeer het opnieuw."
-    }
+    },
+    "say": "Lees nu de intercompany-inkooporders"
   },
   "itemOnboarding": {
     "title": "Nieuwe artikelen",
@@ -1907,7 +1959,8 @@
       "notFound": "Dit is niet gevonden.",
       "forbidden": "Je hebt hier geen toegang toe.",
       "unknown": "Er ging iets mis. Probeer het opnieuw."
-    }
+    },
+    "say": "Stel een nieuw artikel voor de groep voor"
   },
   "accessReview": {
     "title": "Toegangscontrole",
@@ -1991,7 +2044,14 @@
       "notFound": "Niet gevonden.",
       "forbidden": "Je hebt hier geen toegang toe.",
       "unknown": "Er ging iets mis. Probeer het opnieuw."
-    }
+    },
+    "flowPage": {
+      "lead": "Wacht nu op jou:",
+      "none": "Er wacht nu niets op jou.",
+      "links": "{n, plural, one {# persoon} other {# personen}} te bevestigen",
+      "conflicts": "{n, plural, one {# persoon} other {# personen}} met botsende rechten"
+    },
+    "say": "Controleer de toegang in de hele groep"
   },
   "groupReceivables": {
     "title": "Groepsdebiteuren",
@@ -2124,7 +2184,8 @@
       "notFound": "Niet gevonden.",
       "forbidden": "Je hebt hier geen toegang toe.",
       "unknown": "Er ging iets mis. Probeer het opnieuw."
-    }
+    },
+    "say": "Controleer de wisselkoersen van eind vorige maand"
   },
   "customerReturns": {
     "title": "Klantretouren",
@@ -2225,6 +2286,11 @@
       "notFound": "Dit is niet gevonden.",
       "forbidden": "Je hebt hier geen toegang toe.",
       "unknown": "Er ging iets mis. Probeer het opnieuw."
-    }
+    },
+    "say": "Start een retour voor factuur INV/2026/1042"
+  },
+  "workflowFrame": {
+    "back": "Alle workflows",
+    "say": "Zeg: “{phrase}”"
   }
 }

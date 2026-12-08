@@ -151,12 +151,12 @@ describe('the two quantities are named', () => {
     expect(row).not.toHaveTextContent(/^Quantity/)
   })
 
-  test('the offered total is this opportunity own, and says the database sums it', () => {
+  test('the offered total is this opportunity own, and says where it is added up from', () => {
     loaded()
     render(<OpportunityDetailScreen />)
 
     expect(screen.getByTestId('offered-total')).toHaveTextContent('6,400.00 kg')
-    expect(screen.getByTestId('offered-total-note')).toHaveTextContent(/re-summed|database/i)
+    expect(screen.getByTestId('offered-total-note')).toHaveTextContent(/added up from the supply lines below/i)
   })
 
   test('an opportunity is not a sale, on this screen too', () => {

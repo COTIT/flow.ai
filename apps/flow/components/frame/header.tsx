@@ -207,6 +207,18 @@ export function Header({ phase }: { phase: SessionPhase["phase"] }) {
           </Link>
         ) : null}
         <Link
+          href="/workflows"
+          prefetch={false}
+          aria-current={pathname === "/workflows" ? "page" : undefined}
+          className={buttonVariants({
+            variant: "ghost",
+            size: "sm",
+            className: "min-h-11",
+          })}
+        >
+          {t("flowWorkflows.nav")}
+        </Link>
+        <Link
           href="/imports/products"
           prefetch={false}
           aria-current={

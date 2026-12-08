@@ -166,6 +166,96 @@
         "description": "Accept a difference or ask for a correction, with your reason. You approve before anything changes.",
         "example": "Accept the difference on P00042, the supplier sent extra.",
         "prompt": "I want to decide a difference."
+      },
+      "ic_orders": {
+        "label": "Intercompany orders",
+        "description": "Sales orders one company places with another, mirrored as the purchase order.",
+        "example": "Open intercompany orders."
+      },
+      "dispatch_plans": {
+        "label": "Order dispatch",
+        "description": "Check stock and plan delivery for new sales orders.",
+        "example": "Open order dispatch."
+      },
+      "goods_in_transit": {
+        "label": "Goods in transit",
+        "description": "Shipments between companies that left one and have not arrived at the other.",
+        "example": "Open goods in transit."
+      },
+      "group_stock": {
+        "label": "Stock across systems",
+        "description": "Compare stock on hand between your systems, item by item.",
+        "example": "Open stock across systems."
+      },
+      "replenishment": {
+        "label": "Replenishment",
+        "description": "Items below their minimum, with a proposed order to approve.",
+        "example": "Open replenishment."
+      },
+      "customer_returns": {
+        "label": "Customer returns",
+        "description": "Returns booked in one system and still missing in the other.",
+        "example": "Open customer returns."
+      },
+      "ic_balances": {
+        "label": "Intercompany balances",
+        "description": "Balances between your companies that do not agree.",
+        "example": "Open intercompany balances."
+      },
+      "ic_bills": {
+        "label": "Intercompany bills",
+        "description": "Invoices one company sent another, waiting to become a bill.",
+        "example": "Open intercompany bills."
+      },
+      "fx_rates": {
+        "label": "Exchange rates",
+        "description": "Exchange rates that differ between your systems.",
+        "example": "Open exchange rates."
+      },
+      "customer_credit": {
+        "label": "Customer credit",
+        "description": "Each customer's balance and credit across every company.",
+        "example": "Open customer credit."
+      },
+      "bank_changes": {
+        "label": "Bank detail changes",
+        "description": "Supplier bank details that changed and need a call-back before payment.",
+        "example": "Open bank detail changes."
+      },
+      "purchase_matching": {
+        "label": "Purchase matching",
+        "description": "Orders, receipts and bills that do not match.",
+        "example": "Open purchase matching."
+      },
+      "vendor_duplicates": {
+        "label": "Duplicate vendors",
+        "description": "The same supplier set up more than once across your companies.",
+        "example": "Open duplicate vendors."
+      },
+      "item_onboarding": {
+        "label": "New items",
+        "description": "New products to set up in every company that sells them.",
+        "example": "Open new items."
+      },
+      "access_review": {
+        "label": "Access review",
+        "description": "People holding rights that should not go together.",
+        "example": "Open access review."
+      },
+      "sync_incidents": {
+        "label": "Sync problems",
+        "description": "Records that did not arrive in the other system, and why.",
+        "example": "Open sync problems."
+      },
+      "custom_workflows": {
+        "label": "Custom workflows",
+        "description": "Your own order workflows and the steps waiting on a person.",
+        "example": "Open custom workflows."
+      },
+      "purchase_approvals": {
+        "label": "Purchase approvals",
+        "description": "Purchase requests and proposals waiting for your decision.",
+        "example": "Open purchase approvals."
       }
     }
   }

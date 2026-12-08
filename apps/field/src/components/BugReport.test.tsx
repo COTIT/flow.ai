@@ -73,6 +73,27 @@ test('without a screenshot a photo is required, and with one the report goes', a
   await waitFor(() => expect(screen.queryByTestId('bug-sheet')).not.toBeInTheDocument())
 })
 
+// A native file input draws "Choose file / No file chosen" in the browser's
+// language, which a Swahili officer on an English phone cannot read. The
+// sheet draws its own button and says what is chosen.
+test('the photo picker speaks the language on screen and names the chosen file', async () => {
+  const i18n = (await import('@/i18n')).default
+  await i18n.changeLanguage('sw')
+  try {
+    renderButton()
+    await userEvent.click(screen.getByTestId('bug-fab'))
+    await screen.findByTestId('bug-sheet')
+
+    expect(screen.getByTestId('bug-photo-pick')).toHaveTextContent('Chagua picha')
+    expect(screen.getByTestId('bug-photo-name')).toHaveTextContent('Hakuna picha iliyochaguliwa')
+
+    await userEvent.upload(screen.getByTestId('bug-photo'), new File(['jpg'], 'skrini.jpg', { type: 'image/jpeg' }))
+    expect(screen.getByTestId('bug-photo-name')).toHaveTextContent('skrini.jpg')
+  } finally {
+    await i18n.changeLanguage('en')
+  }
+})
+
 test('a refused report keeps the sheet open with the API message, and a retry sends the same id', async () => {
   submitBugReport.mockRejectedValueOnce({
     isAxiosError: true,

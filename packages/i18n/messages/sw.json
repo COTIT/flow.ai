@@ -475,7 +475,13 @@
       "exp_closed": "Imefungwa",
       "exp_unknown": "Haijulikani",
       "count": "Matatizo {count} ya usawazishaji yako wazi",
-      "countOne": "Tatizo 1 la usawazishaji liko wazi"
+      "countOne": "Tatizo 1 la usawazishaji liko wazi",
+      "flowPage": {
+        "lead": "Kinakusubiri sasa:",
+        "none": "Hakuna kinachokusubiri sasa.",
+        "open": "{n, plural, one {tatizo # la usawazishaji} other {matatizo # ya usawazishaji}} wazi",
+        "say": "Kuna matatizo ya usawazishaji?"
+      }
     }
   },
   "crossReports": {
@@ -652,7 +658,8 @@
       "notFound": "Kipengee hiki hakikupatikana.",
       "forbidden": "Huna haki ya kufanya hivi.",
       "unknown": "Kuna hitilafu. Jaribu tena."
-    }
+    },
+    "say": "Oda zipi za ununuzi hazilingani?"
   },
   "stockChecks": {
     "title": "Ukaguzi wa stoku",
@@ -769,7 +776,8 @@
       "zoho_inventory": "Zoho Inventory",
       "erpnext": "ERPNext",
       "office": "Sayla Office"
-    }
+    },
+    "say": "Hisa inatofautiana wapi kati ya mifumo?"
   },
   "replenishment": {
     "title": "Kujaza hisa",
@@ -854,7 +862,8 @@
       "unknown": "mfumo chanzo"
     },
     "officeMissingSupplier": "Bado hakuna oda ya ununuzi iliyothibitishwa katika Sayla Office inayotaja msambazaji wa bidhaa hii. Thibitisha moja inayomtaja, na Sayla itaipendekeza kwenye ukaguzi unaofuata.",
-    "newPurchase": "Oda mpya ya ununuzi"
+    "newPurchase": "Oda mpya ya ununuzi",
+    "say": "Nini kinahitaji kuagizwa tena?"
   },
   "dispatch": {
     "title": "Kusafirisha oda",
@@ -959,7 +968,8 @@
       "within": "Ndani ya kikomo cha mkopo cha kundi.",
       "unknown": "Mkopo wa kundi unakaguliwa au si kila ERP iliweza kusomwa.",
       "figures": "Wazi {amount} kati ya {limit} {currency}"
-    }
+    },
+    "say": "Je, oda S00042 inaweza kusafirishwa leo?"
   },
   "workflows07": {
     "title": "Mitiririko ya oda",
@@ -1108,6 +1118,35 @@
       "run_cancelled": "mzunguko umesitishwa",
       "invoice_exists": "oda tayari ina ankara",
       "unknown": "imefungwa"
+    },
+    "flowPage": {
+      "lead": "Kinakusubiri sasa:",
+      "none": "Hakuna kinachokusubiri sasa.",
+      "waiting": "{n, plural, one {hatua # ya mtiririko inasubiri} other {hatua # za mtiririko zinasubiri}} mtu",
+      "openApprovals": "Fungua idhini"
+    },
+    "say": "Mitiririko ipi inasubiri?"
+  },
+  "flowWorkflows": {
+    "nav": "Mitiririko",
+    "title": "Mitiririko ya kikundi",
+    "intro": "Kila mtiririko kati ya kampuni na mifumo yako. Kila mmoja unaonyesha kinachokusubiri; gusa kuufungua.",
+    "sections": {
+      "orders": "Oda na hisa",
+      "finance": "Fedha",
+      "control": "Wasambazaji na udhibiti"
+    },
+    "needs": {
+      "cases": "{count, plural, one {kesi # iliyo wazi} other {kesi # zilizo wazi}}",
+      "approvals": "{count} za kuamua",
+      "incidents": "{count, plural, one {tatizo # lililo wazi} other {matatizo # yaliyo wazi}}",
+      "waiting": "{count, plural, one {hatua # inasubiri} other {hatua # zinasubiri}}",
+      "none": "Hakuna kinachosubiri"
+    },
+    "error": "Hatukuweza kuangalia kinachosubiri. Skrini bado zinafunguka.",
+    "empty": {
+      "title": "Hakuna mitiririko ya kikundi kwa jukumu lako",
+      "text": "Muombe msimamizi ruhusa ya miunganisho."
     }
   },
   "intercompany": {
@@ -1194,7 +1233,8 @@
       "payable": "Akaunti ya wadai",
       "addCounterparty": "Ongeza upande mwingine"
     },
-    "resultLabel": "Matokeo"
+    "resultLabel": "Matokeo",
+    "say": "Kagua salio za ndani ya kundi za mwezi uliopita"
   },
   "customerView": {
     "title": "Mteja wa kundi",
@@ -1353,7 +1393,14 @@
       "notFound": "Haikupatikana.",
       "forbidden": "Huna ruhusa ya kuona hiki.",
       "unknown": "Kuna hitilafu. Jaribu tena."
-    }
+    },
+    "flowPage": {
+      "lead": "Kinakusubiri sasa:",
+      "none": "Hakuna kinachokusubiri sasa.",
+      "links": "{n, plural, one {ulinganisho # wa msambazaji} other {ulinganisho # wa wasambazaji}} wa kuthibitisha",
+      "bills": "{n, plural, one {bili # inayoweza kuwa marudio} other {bili # zinazoweza kuwa marudio}}"
+    },
+    "say": "Kagua wasambazaji na bili kwa marudio"
   },
   "bankChanges": {
     "title": "Mabadiliko ya taarifa za benki",
@@ -1419,7 +1466,8 @@
       "notFound": "Hii haikupatikana.",
       "forbidden": "Unahitaji ruhusa ya kulinganisha ili kuona mabadiliko ya taarifa za benki.",
       "unknown": "Kuna hitilafu. Jaribu tena."
-    }
+    },
+    "say": "Mabadiliko gani ya taarifa za benki yanahitaji kupigiwa simu?"
   },
   "groupClose": {
     "title": "Kufunga kundi",
@@ -1579,7 +1627,8 @@
         "read_failed": "Imeshindwa kusoma",
         "unknown": "Haipo"
       }
-    }
+    },
+    "say": "Kagua mkopo wa kundi wa mteja"
   },
   "inTransit": {
     "title": "Njiani",
@@ -1675,7 +1724,8 @@
       "notFound": "Haikupatikana.",
       "forbidden": "Huna ruhusa ya kuona hiki.",
       "unknown": "Kuna hitilafu. Jaribu tena."
-    }
+    },
+    "say": "Nini bado kiko njiani?"
   },
   "icBills": {
     "title": "Ankara za ndani ya kundi",
@@ -1748,7 +1798,8 @@
       "notFound": "Pendekezo hili halipo tena.",
       "forbidden": "Huna haki ya kufanya hivi.",
       "unknown": "Kuna hitilafu. Jaribu tena."
-    }
+    },
+    "say": "Tuma ankara ya ndani ya kundi iidhinishwe"
   },
   "icOrders": {
     "title": "Oda za ndani ya kundi",
@@ -1819,7 +1870,8 @@
       "notFound": "Pendekezo hili halipo tena.",
       "forbidden": "Huna haki ya kufanya hivi.",
       "unknown": "Kuna hitilafu. Jaribu tena."
-    }
+    },
+    "say": "Soma oda za ununuzi za ndani ya kikundi sasa"
   },
   "itemOnboarding": {
     "title": "Bidhaa mpya",
@@ -1907,7 +1959,8 @@
       "notFound": "Hili halikupatikana.",
       "forbidden": "Huna ruhusa ya hili.",
       "unknown": "Kuna hitilafu. Jaribu tena."
-    }
+    },
+    "say": "Pendekeza bidhaa mpya kwa kundi"
   },
   "accessReview": {
     "title": "Ukaguzi wa ruhusa",
@@ -1991,7 +2044,14 @@
       "notFound": "Haikupatikana.",
       "forbidden": "Huna ruhusa ya kuona hiki.",
       "unknown": "Kuna hitilafu. Jaribu tena."
-    }
+    },
+    "flowPage": {
+      "lead": "Kinakusubiri sasa:",
+      "none": "Hakuna kinachokusubiri sasa.",
+      "links": "{n, plural, one {mtu #} other {watu #}} wa kuthibitisha",
+      "conflicts": "{n, plural, one {mtu #} other {watu #}} wenye haki zinazogongana"
+    },
+    "say": "Kagua ruhusa katika kundi zima"
   },
   "groupReceivables": {
     "title": "Madeni ya wateja wa kundi",
@@ -2124,7 +2184,8 @@
       "notFound": "Haikupatikana.",
       "forbidden": "Huna ruhusa ya kuona hiki.",
       "unknown": "Kuna hitilafu. Jaribu tena."
-    }
+    },
+    "say": "Kagua viwango vya ubadilishaji vya mwisho wa mwezi uliopita"
   },
   "customerReturns": {
     "title": "Marejesho ya wateja",
@@ -2225,6 +2286,11 @@
       "notFound": "Hili halikupatikana.",
       "forbidden": "Huna ruhusa ya hili.",
       "unknown": "Hitilafu imetokea. Jaribu tena."
-    }
+    },
+    "say": "Anza marejesho ya ankara INV/2026/1042"
+  },
+  "workflowFrame": {
+    "back": "Mitiririko yote",
+    "say": "Sema: “{phrase}”"
   }
 }

@@ -135,10 +135,10 @@ describe('plain dates', () => {
  * names are the only part that changes.
  *
  * The Swahili months come from the platform's Intl data, not from a list typed
- * here, so nothing in this file is an invented Swahili word. CLDR's short
- * months differ from Microsoft's Tanzanian style guide ("Des" against
- * "Disemba" in full): that is recorded in docs/i18n-glossary.md for the
- * reviewer.
+ * here, so nothing in this file is an invented Swahili word. They are CLDR's
+ * full names (Januari … Desemba): the short ones ("Sep", "Mac", "Des") did not
+ * read as Swahili to the reviewer. Microsoft's Tanzanian guide spells December
+ * "Disemba"; that is recorded in docs/i18n-glossary.md.
  */
 describe('dates in Swahili', () => {
   afterEach(async () => {
@@ -147,8 +147,9 @@ describe('dates in Swahili', () => {
 
   test('a plain date uses the Swahili month', async () => {
     await i18n.changeLanguage('sw')
-    expect(formatPlainDate('2026-03-01')).toBe('1 Mac 2026')
-    expect(formatPlainDate('2026-12-05')).toBe('5 Des 2026')
+    expect(formatPlainDate('2026-03-01')).toBe('1 Machi 2026')
+    expect(formatPlainDate('2026-12-05')).toBe('5 Desemba 2026')
+    expect(formatPlainDate('2026-11-27')).toBe('27 Novemba 2026')
   })
 
   test('a timestamp uses the Swahili month and keeps the project timezone', async () => {
@@ -156,9 +157,12 @@ describe('dates in Swahili', () => {
     expect(formatTimestamp('2026-05-09T21:30:00Z')).toBe('10 Mei 2026, 00:30')
   })
 
-  test('the months that agree in both languages still agree', async () => {
+  // Full names, not CLDR's short ones: "Sep" reads as English to a Swahili
+  // reader, and "Mac" or "Des" as nothing at all (reviewed 7 Dec 2026).
+  test('every month is written out in full', async () => {
     await i18n.changeLanguage('sw')
-    expect(formatPlainDate('2026-09-30')).toBe('30 Sep 2026')
+    expect(formatPlainDate('2026-09-30')).toBe('30 Septemba 2026')
+    expect(formatPlainDate('2026-01-02')).toBe('2 Januari 2026')
   })
 
   test('switching back to English restores English months', async () => {
@@ -199,8 +203,8 @@ describe('dates the database has already written', () => {
 
   test('the month follows the active language', async () => {
     await i18n.changeLanguage('sw')
-    expect(localiseDbDate('03 Mar 2026')).toBe('3 Mac 2026')
-    expect(localiseDbDate('12 Dec 2026 09:05')).toBe('12 Des 2026, 09:05')
+    expect(localiseDbDate('03 Mar 2026')).toBe('3 Machi 2026')
+    expect(localiseDbDate('12 Dec 2026 09:05')).toBe('12 Desemba 2026, 09:05')
   })
 
   // Anything else is left exactly as the database wrote it.

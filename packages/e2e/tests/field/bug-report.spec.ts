@@ -51,7 +51,11 @@ async function open(page: Page, who: "farmer" | "ops", post: MockReply) {
   await page.goto(who === "farmer" ? "/farm/equipment?debug=1" : "/ops/catalogue")
   await page.getByTestId("bug-fab").click()
   await expect(page.getByTestId("bug-sheet")).toBeVisible()
+  // The sheet draws its own picker: the native one speaks the browser's language.
+  await expect(page.getByTestId("bug-photo-pick")).toHaveText("Choose photo")
+  await expect(page.getByTestId("bug-photo-name")).toHaveText("No photo chosen")
   await page.getByTestId("bug-photo").setInputFiles({ name: "screen.png", mimeType: "image/png", buffer: PNG })
+  await expect(page.getByTestId("bug-photo-name")).toHaveText("screen.png")
   await page.getByTestId("bug-description").fill("The price looks wrong")
   return sent
 }
