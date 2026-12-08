@@ -31,6 +31,7 @@
     "farm_market_harvest_available",
     "farm_market_opportunities_list",
     "farm_memberships_list",
+    "farm_memberships_candidates",
     "farm_passbook_balances",
     "farm_passbook_mine",
     "farm_payouts_cash_movement",

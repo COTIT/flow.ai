@@ -135,6 +135,31 @@
       "review": "Exact pending/live/revoked counts before/after transitions, direction and revoked id. Third workspace gets0 under each filter; invalid status/direction422."
     },
     {
+      "id": "discovery-link-partner",
+      "test": "supply_links::an_admin_checks_a_shop_id_before_granting_and_sees_its_name",
+      "operations": [
+        "supply_links_partner"
+      ],
+      "gates": {
+        "result": [
+          200
+        ],
+        "cross_workspace": [
+          404
+        ],
+        "validation": [
+          422
+        ]
+      },
+      "assertions": [
+        {
+          "file": "apps/api/tests/api/supply_links.rs",
+          "contains": "another workspace's admin"
+        }
+      ],
+      "review": "Admin of the asking workspace gets the target's id, name and display_name, which follows a company-name change. Own, unknown, malformed and blank ids get 422 on to_workspace_id with no data; a non-admin member gets 403; another workspace's admin gets 404."
+    },
+    {
       "id": "discovery-quick-state",
       "test": "quick_search::one_query_finds_each_kind",
       "operations": [

@@ -53,6 +53,7 @@
     "farm_loans_create",
     "farm_logins_issue",
     "farm_market_buyers_create",
+    "farm_market_buyers_update",
     "farm_market_demands_create",
     "farm_market_opportunities_create",
     "farm_market_opportunities_status",

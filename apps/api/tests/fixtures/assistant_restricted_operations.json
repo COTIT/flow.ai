@@ -262,6 +262,7 @@
     "supply_links_accept",
     "supply_links_grant",
     "supply_links_list",
+    "supply_links_partner",
     "supply_links_revoke",
     "tax_profiles_get",
     "tax_profiles_list",
