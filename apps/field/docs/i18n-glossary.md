@@ -1,6 +1,6 @@
 # Swahili glossary — Ruaha 360
 
-Compiled 2026-09-29 for the draft Swahili in `src/i18n/sw/common.json`. 176 terms: 96 verified, 80 unverified.
+Compiled 2026-09-29 for the draft Swahili in `src/i18n/sw/common.json`. 176 terms: 96 verified, 77 unverified, and 3 (simultaneity factor, nameplate, tour) settled by a named reviewer on 7 Dec 2026 — see "Reviewer decisions".
 
 **Verified** means a Tanzanian-context source, or two independent sources, attest the term, and the evidence column says what was seen. **Unverified** means the term is a candidate with no Tanzanian source. A native reviewer should check those first. Government hosts (`.go.tz`, `.co.tz` energy utilities) refused connections from the research environment, so some evidence is a search snippet or a Tanzanian press article quoting the body, and is labelled as such.
 
@@ -32,9 +32,34 @@ Where sources disagree, or none exists, the draft follows these choices. Each is
 - **Names and symbols.** Ruaha 360, Ruaha Energy, kW, kWh, kg, ha, TZS, QR, PIN and GPS stay as written. Units are SI symbols in figures.
 - **Tone.** Polite and direct. Second person singular by verb prefix (u-, ni-), possessive "yako". No "wewe" except for emphasis. "Tafadhali" only where a request needs softening.
 
+### Reviewer decisions — Brenda Kiwelu, 7 December 2026
+
+Brenda Kiwelu tested the app on 27 November and 7 December 2026 and supplied these word choices. They replace the draft's terms everywhere they occur. The strings whose whole Swahili is her wording are listed under her name in `src/i18n/sw/reviewed.json`; a longer sentence that only took one of her terms is still a draft and says so in `flags.json`.
+
+| English | Was (draft) | Now (Brenda) |
+| --- | --- | --- |
+| Control Tower (renamed in English to "Village overview") | Control Tower | **Hali ya Kijiji**; subtitle "Mavuno, umeme, soko na ubora wa taarifa za kijiji kimoja. Bofya kichwa chochote kuona rekodi zake." |
+| Supply links | Viungo vya usambazaji | **Maduka yaliyounganishwa** |
+| link (to a shop) / live link | kiungo / kiungo hai | **muunganisho** / **muunganisho unaotumika** |
+| tour (the guided walkthrough) | ziara | **Mwongozo** (header button "Mwongozo"; "Chagua sehemu ya mwongozo", "Anza mwongozo wote", "Ruka mwongozo"; "Kitufe cha Mwongozo kilicho juu kinakuwezesha kuchagua sehemu yoyote wakati wowote.") |
+| electrical load | mzigo | **matumizi ya umeme** ("Ni maombi tu, si matumizi halisi ya umeme."). Dispatch keeps mzigo in its cargo sense ("Tuma mzigo"). |
+| lot (of stock) | kundi / loti | **fungu** (pl. mafungu) |
+| tile (a dashboard panel) | kigae | **sehemu hii** ("Sehemu hii itajazwa rekodi zikianza kuingizwa.") |
+| bar (in a chart) | upau | **mstari** (also written msitari) |
+| Active / Live (link) | Hai | **Inatumika** |
+| Nameplate (capacity basis) | Kibao cha mashine | **Uwezo ulioandikwa kwenye mashine** |
+| simultaneity factor | Kigezo cha matumizi ya wakati mmoja | **Kigezo cha wakati mmoja**, explained as "Si mashine zote zinawaka kwa wakati mmoja. Mfano: 0.8 maana yake ni asilimia 80 tu ya mashine zinatumika kwa pamoja." |
+| Live (survey status) | Linaendelea | **Wazi** — "Endelea" is the tour's Next button, and the two read alike. Tour: "Bofya dodoso lililo wazi kuona majibu yake." |
+| Buyers channel note | Njia ni lebo inayoeleza … | **"Njia inaonyesha jinsi tulivyompata mnunuzi. "AFM" ni African Farmers Market."** The screen keeps a third sentence, "Ni lebo tu: hakuna muunganisho wa mifumo wala ushirikiano.", because the screen spec requires the label-only caveat. The channel itself reads "AFM (African Farmers Market)". |
+| Dispatch subtitle | Tuma akiba ya kundi kwa duka kupitia kiungo hai. | **"Tuma bidhaa kutoka kwenye fungu kwenda dukani kupitia muunganisho unaotumika."** Field labels Fungu, Muunganisho. |
+| Choose file / No file chosen (bug report photo) | the browser's own English | **Chagua picha / Hakuna picha iliyochaguliwa** (the sheet draws its own button) |
+| Skip / Next / Back (button names read aloud) | the tour library's English | **Ruka mwongozo / Endelea / Rudi nyuma** |
+| dates | 27 Nov 2026 (CLDR short month) | **27 Novemba 2026** (CLDR full month names, Januari … Desemba) |
+| currency code in a label | (usd) | **(USD)**, the code in capitals |
+
 ## Known disagreements for the reviewer
 
-- Month names: Microsoft (Tanzania) "Disemba"; CLDR (what the app displays) "Des". Decided: the app uses CLDR via `Intl`, so nothing is typed by hand.
+- Month names: Microsoft (Tanzania) "Disemba"; CLDR (what the app displays) "Desemba". Decided: the app uses CLDR's full month names via `Intl`, so nothing is typed by hand. Short months ("Des", "Mac") were dropped on 7 Dec 2026 at the reviewer's request.
 - Irrigation: the DB seed says "Umwagiliaji"; AGROVOC says "kutia maji". The DB seed is unchanged.
 
 ## Farm, records, market
@@ -118,11 +143,11 @@ Where sources disagree, or none exists, the draft follows these choices. Each is
 | unit (of electricity, billing) | uniti | verified | fetched-page: 'unatumia uniti moja ya umeme ambayo kwa sasa ni Sh340' | https://www.mwananchi.co.tz/mw/habari/kitaifa/kupikia-umeme-ni-nafuu-kuliko-nishati-nyingine-tafiti-4555400 | Colloquial billing word for 1 kWh (LUKU). Prefer kilowati-saa in a technical estimate; 'uniti' is what farmers know. |
 | electricity meter | mita ya umeme | verified | fetched-page: 'kiasi ... kilichobaki kwenye mita ya umeme' | https://www.mwananchi.co.tz/mw/habari/kitaifa/kupikia-umeme-ni-nafuu-kuliko-nishati-nyingine-tafiti-4555400 |  |
 | megawatt | megawati | verified | fetched-page: 'ziada ya Megawati 500'; 'megawati 1,872.05' | https://www.mwananchi.co.tz/mw/habari/kitaifa/tanzania-inaweza-kuuza-umeme-nje-4320044 |  |
-| simultaneity factor (not every machine runs at once) | kigezo cha matumizi ya wakati mmoja | unverified | none:  |  | No source found. Suggested gloss only. Needs native energy-sector reviewer; consider explaining rather than a term. |
+| simultaneity factor (not every machine runs at once) | kigezo cha wakati mmoja | reviewed | none:  |  | Brenda Kiwelu, 7 Dec 2026, replacing the draft 'kigezo cha matumizi ya wakati mmoja'. Shown with her explanation (see Reviewer decisions). |
 | headroom (spare capacity left) | uwezo uliobaki | unverified | fetched-page: 'uwezo' seen for capacity ('uwezo wa uzalishaji umeme') | https://www.mwananchi.co.tz/mw/habari/kitaifa/tanzania-inaweza-kuuza-umeme-nje-4320044 | 'uwezo' attested; 'uliobaki' (remaining) is my construction. No Tanzanian term for headroom found. |
 | capacity | uwezo | verified | fetched-page: 'Tanesco imefikia uwezo wa uzalishaji umeme'; MWK: 'mradi ... lenye uwezo wa megawati 2,115' | https://www.mwananchi.co.tz/mw/habari/kitaifa/tanzania-inaweza-kuuza-umeme-nje-4320044 | Polysemous (ability/capability/capacity) but this is the used word for installed generation/line capacity. AGROVOC has no sw label for 'capacity'. |
 | planned capacity | uwezo uliopangwa | unverified | none:  |  | Combination not found. Keep 'planned' visible; 'uliopangwa' (planned) is generic Swahili. Needs reviewer because 'planned, never measured' is a product rule. |
-| nameplate / rated power (on machine plate) | nguvu iliyoandikwa kwenye kibao cha mashine | unverified | none:  |  | No source. Tanzanian machine ads state 'MOTA hp10' etc (search snippet) but no term for nameplate. Needs reviewer. |
+| nameplate / rated power (on machine plate) | uwezo ulioandikwa kwenye mashine | reviewed | none:  |  | Brenda Kiwelu, 7 Dec 2026, for the capacity basis label (was 'Kibao cha mashine'). Rated power of equipment still reads 'nguvu iliyoandikwa'. |
 | basis (of a capacity figure) | msingi | unverified | fetched-page: 'muhimili na msingi wa maendeleo' (msingi = foundation) | https://www.mwananchi.co.tz/mw/habari/kitaifa/mianya-inavyopoteza-sh1-2-trilioni-tanesco-3776810 | Word exists but attested sense is 'foundation'; no source for 'basis of a calculation'. Alternative 'kigezo'. Needs reviewer. |
 | hours per day | saa kwa siku | unverified | search-snippet: 'KG250 kwa saa' (per hour) in Tanzanian machine price list | https://dukani-online.blogspot.com/2018/05/orodha-ya-bei-za-mashine-za-kukoboa.html | Pattern 'X kwa saa' seen; 'saa kwa siku' is the same pattern. Note 'saa' = hour AND o'clock. |
 | days per week | siku kwa wiki | unverified | none:  |  | Same pattern as hours per day; no direct source. |
@@ -181,7 +206,7 @@ Where sources disagree, or none exists, the draft follows these choices. Each is
 | English (language name) | English / Kiingereza | unverified | fetched-page: page nodes 'English' and 'Swahili' (CRDB language switch) | https://www.crdbbank.co.tz/sw/contact-us | Tanzanian banks show 'English' untranslated. 'Kiingereza' not seen as a switch label. |
 | Swahili (language name) | Kiswahili | verified | seed: language.sw = 'Kiswahili' (repo seed, reviewed.json standard term) | /Users/cotit/Documents/RUAHA/src/i18n/en/common.json | Repo seed only; Tanzanian sites CRDB/NIDA show 'Swahili' in Latin script as a switch label (also Vatican News Swahili: 'Kiswahili'). |
 | demo data | Taarifa za majaribio | unverified | fetched-page: 'Sensa ya Majaribio' (pilot census); NIDA: 'taarifa alizo jaza' | https://www.vaticannews.va/sw/world/news/2022-08/sensa-watu-makazi-nchini-tanzania-2022-changamoto-umuhimu-wake.html | 'majaribio' (trial/pilot) attested; 'taarifa' (information) attested; 'data' loan also common. Full phrase composed. Banner says figures are invented: consider 'Takwimu za majaribio; si halisi'. Needs reviewer. |
-| tour / walkthrough | Ziara ya mwongozo | unverified | none:  |  | No source. 'mwongozo' (guide) appears as a title word in the MS TZ reference list ('Mwongozo kwa Waandishi wa Kiswahili Sanifu, 1994, BAKITA'). Needs reviewer. |
+| tour / walkthrough | Mwongozo | reviewed | none:  |  | Brenda Kiwelu, 7 Dec 2026, replacing the draft 'ziara'. 'mwongozo' (guide) also appears as a title word in the MS TZ reference list ('Mwongozo kwa Waandishi wa Kiswahili Sanifu, 1994, BAKITA'). |
 | save | Hifadhi | unverified | fetched-page: 'Save changes to %1? (+) Hifadhi mabadiliko kwenye %1?' | https://download.microsoft.com/download/6/a/8/6a83412c-9e2f-49a1-9cd6-9dd18566355d/swa-tza-styleguide.pdf | Only source is the MS TZ guide, whose own text says examples are 'not a source of approved terminology'. No Tanzanian app/gov page with a Save button found. Search hits for 'Hifadhi' were national-park results (hifadhi = reserve/preserve). Also NMB app text uses 'Hifadhi ya Betri' no. |
 | cancel | Ghairi | unverified | none:  |  | Could not confirm in any page I read. WebSearch summaries claimed M-Pesa/Airtel use 'Ghairi' but those summaries cited no verbatim string, so not counted. Alternatives seen: 'Acha' (not seen), 'Zuia' (block). Needs check against a real app screenshot. |
 | submit | Wasilisha | verified | fetched-page: CRDB subscribe form button text 'Wasilisha'; NIDA: 'kuiwasilisha ... katika Ofisi ya NIDA' | https://crdbbank.co.tz/sw/for-you/ways-to-bank/mobile-banking | Wasilisha = submit/present. 'Tuma' = send (Selcom, CRDB: 'Tuma Pesa') and used for sending money/messages. |

@@ -45,6 +45,11 @@ test("the ops home shows the API's queue totals", async ({ page }) => {
 test("the Tower overview shows each village figure as the API gave it", async ({ page }) => {
   await open(page, `/ops/tower?village=${VILLAGE}`, overview)
 
+  // Renamed from "Control Tower" on 7 Dec 2026; the address stays /ops/tower.
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Village overview")
+  await expect(page.getByText("Harvest, electricity, market and data quality for one village.")).toBeVisible()
+  await expect(page.getByTestId("tile-energy")).toContainText("Not all machines run at the same time.")
+
   const productionTile = page.getByTestId("tile-production")
   await expect(productionTile).toContainText("Maize")
   await expect(productionTile).toContainText("3,200.00 kg")

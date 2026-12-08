@@ -199,14 +199,30 @@ function BugReportForm({
       )}
 
       <FormField label={t('bugReport.photo')} id={photoId} hint={t('bugReport.photoHint')} error={imageError} errorTestId="bug-image-error">
-        <input
-          id={photoId}
-          data-testid="bug-photo"
-          type="file"
-          accept="image/*"
-          style={CONTROL_FIELD}
-          onChange={(event) => setPhoto(event.target.files?.[0] ?? null)}
-        />
+        {/* The native control's "Choose file / No file chosen" is drawn in the
+            browser's language, so the input is hidden and the sheet draws its
+            own button and says what is chosen. */}
+        <div className="flex flex-wrap items-center gap-2.5">
+          <input
+            id={photoId}
+            data-testid="bug-photo"
+            type="file"
+            accept="image/*"
+            className="peer sr-only"
+            onChange={(event) => setPhoto(event.target.files?.[0] ?? null)}
+          />
+          <label
+            htmlFor={photoId}
+            data-testid="bug-photo-pick"
+            className="inline-flex cursor-pointer items-center peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2"
+            style={BUTTON_SECONDARY}
+          >
+            {t('bugReport.choosePhoto')}
+          </label>
+          <span data-testid="bug-photo-name" className="min-w-0 break-all" style={{ fontSize: 14, color: 'var(--ink-3)' }}>
+            {photo ? photo.name : t('bugReport.noPhoto')}
+          </span>
+        </div>
       </FormField>
       {photoUrl && (
         <img

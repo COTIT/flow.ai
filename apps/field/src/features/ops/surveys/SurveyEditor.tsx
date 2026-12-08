@@ -102,7 +102,7 @@ export function SurveyEditor({
               style={CONTROL}
             />
           </Field>
-          <Field label={`${t('surveyAdmin.fields.reward_amount')} (${survey.reward.currency})`} htmlFor="survey-reward" error={server('reward_amount')}>
+          <Field label={`${t('surveyAdmin.fields.reward_amount')} (${survey.reward.currency.toUpperCase()})`} htmlFor="survey-reward" error={server('reward_amount')}>
             <input
               id="survey-reward"
               data-testid="survey-reward"
