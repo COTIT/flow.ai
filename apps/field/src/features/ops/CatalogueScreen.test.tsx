@@ -152,7 +152,7 @@ describe('the resource catalogue', () => {
     const table = screen.getByTestId('catalogue-table')
     expect(table).toHaveTextContent('Maize mill 500 kg/hr')
     expect(table).toHaveTextContent('Milling')
-    expect(table).toHaveTextContent('15.000 kW')
+    expect(table).toHaveTextContent('15 kW')
     expect(table).toHaveTextContent('TZS 22,000,000.00')
   })
 
@@ -189,7 +189,7 @@ describe('the resource catalogue', () => {
     render(<CatalogueScreen />)
 
     const table = screen.getByTestId('catalogue-table')
-    expect(table).not.toHaveTextContent('0.000 kW')
+    expect(table).not.toHaveTextContent(/\b0 kW/)
     expect(table).toHaveTextContent('—')
   })
 })

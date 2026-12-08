@@ -27,7 +27,11 @@
     "surveys": "Surveys",
     "redeem": "Redeem",
     "supplyLinks": "Supply links",
-    "dispatch": "Dispatch"
+    "dispatch": "Dispatch",
+    "menu": "Menu",
+    "closeMenu": "Close menu",
+    "redeemVoucher": "Redeem voucher",
+    "featureOff": "This feature isn't switched on for your project"
   },
   "login": {
     "title": "Sign in",
@@ -43,7 +47,8 @@
     "unexpected": "Something went wrong signing in.",
     "expired": "Your session ended. Sign in again.",
     "lockedOut": "Too many sign-in attempts. Wait a few minutes, then try again.",
-    "lockedOutFor": "Too many sign-in attempts. Try again in {{minutes}} min."
+    "lockedOutFor": "Too many sign-in attempts. Try again in {{minutes}} min.",
+    "forgot": "Forgot password? Ask your field officer or the Ruaha office."
   },
   "selectRole": {
     "title": "Choose a role",
@@ -73,6 +78,7 @@
   "error": {
     "title": "Something went wrong",
     "refusedTitle": "Not accepted",
+    "offlineTitle": "You're offline. Check your signal and try again.",
     "retry": "Try again",
     "network": "No network. Check your connection and try again.",
     "unexpected": "Something went wrong that should not have. Try again, and tell the programme team if it keeps happening.",
@@ -101,6 +107,7 @@
     "duplicateLoanCode": "That loan code is already in use in this project."
   },
   "dbError": {
+    "windowEndBeforeStart": "The end date must be on or after the start date.",
     "noteRequired": "The note field is required to approve or reject.",
     "surveyNotFound": "This survey could not be found.",
     "surveyClosed": "This survey is closed.",
@@ -172,7 +179,9 @@
     "other": "Other"
   },
   "draft": {
-    "notSubmitted": "Not yet submitted",
+    "notSubmitted": "Not saved yet",
+    "needsAttention_one": "{{count}} field needs attention",
+    "needsAttention_other": "{{count}} fields need attention",
     "storageError": "Could not save this draft on this device. Keep this page open until you submit.",
     "earlierVersionSaved": "An earlier version of this form was already saved. Open it from the list to check it."
   },
@@ -524,6 +533,7 @@
     "windowEnd": "Window ends",
     "deliveryPoint": "Delivery point",
     "pricePerKg": "Indicative price per kg",
+    "pricePerKgIn": "Indicative price per kg ({{currency}})",
     "qualityNote": "Quality note",
     "create": "Record demand",
     "creating": "Recording…",
@@ -811,7 +821,7 @@
   },
   "opsHome": {
     "title": "Today",
-    "lead": "Three queues. Every figure is a link, because a count nobody can act on is a statistic.",
+    "lead": "Work waiting for you. Click a number to open the list.",
     "awaitingReview": "Requests awaiting review",
     "awaitingReviewDetail": "Submitted or under review",
     "openDemands": "Open buyer demands",
@@ -1088,8 +1098,8 @@
         "next": "What happens next",
         "redemptions": "Redemptions and cash counts"
       },
-      "welcomeSidebarTitle": "Everything is in the sidebar",
-      "welcomeSidebarBody": "Every part of the programme is one click away in the sidebar. The tour button in the header replays any part of this tour whenever you want it.",
+      "welcomeSidebarTitle": "Everything is in the menu",
+      "welcomeSidebarBody": "Every part of the programme is one click away in the menu. The tour button in the header replays any part of this tour whenever you want it.",
       "queuesDemandsTitle": "Buyer demand still open",
       "queuesDemandsBody": "Counts the buyer demands that still need supply, and opens the order book where each one is compared with what villages could cover.",
       "requestsFiltersTitle": "Filter the pipeline",
@@ -1523,6 +1533,7 @@
     "sending": "Sending…",
     "cancel": "Cancel",
     "sent": "Thank you. Your report was sent.",
+    "reportThis": "Report this problem",
     "choosePhoto": "Choose photo",
     "noPhoto": "No photo chosen"
   },

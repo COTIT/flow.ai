@@ -256,7 +256,8 @@ test("with two roles, picking one opens its surface", async ({ page }) => {
   await page.goto("/login")
   await signIn(page, "salima@ruaha.test", "officer-password")
   await expect(page).toHaveURL(/\/select-role$/)
-  await page.getByRole("button", { name: /Field officer/ }).click()
+  // In the page, not the header: the account menu's pill names the roles too (Brenda #4).
+  await page.getByRole("main").getByRole("button", { name: /Field officer/ }).click()
   await expect(page).toHaveURL(/\/officer$/)
 })
 

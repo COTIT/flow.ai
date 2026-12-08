@@ -97,9 +97,10 @@ describe('VillagesScreen content', () => {
 
     const table = screen.getByTestId('villages-table')
     expect(table).toHaveTextContent('Ilundo')
-    expect(table).toHaveTextContent('500.000 kW')
+    expect(table).toHaveTextContent('500 kW')
     expect(screen.getByTestId('village-basis')).toHaveTextContent('Planned')
     expect(table).toHaveTextContent('0.6')
+    expect(table).not.toHaveTextContent('0.600')
   })
 
   test('states that capacity is planned and never measured', () => {
@@ -138,7 +139,7 @@ describe('VillagesScreen content', () => {
 
     const table = screen.getByTestId('villages-table')
     expect(table).toHaveTextContent('Mgama')
-    expect(table).not.toHaveTextContent('0.000 kW')
+    expect(table).not.toHaveTextContent(/\b0 kW/)
     expect(table).toHaveTextContent('—')
   })
 
@@ -219,6 +220,8 @@ describe('the village create form', () => {
     expect(screen.getByTestId('village-name-error')).toBeInTheDocument()
     expect(screen.getByTestId('village-code-error')).toBeInTheDocument()
     expect(screen.getByTestId('village-capacity-error')).toBeInTheDocument()
+    // QA #12: red, with how many — not a bar that turns red on the first keystroke.
+    expect(screen.getByTestId('unsaved-draft-badge')).toHaveTextContent('3 fields need attention')
     expect(mutateAsync).not.toHaveBeenCalled()
   })
 
@@ -299,7 +302,7 @@ describe('setting a village capacity', () => {
     expect(setCapacity.mock.calls[0][0]).toEqual({
       villageId: '30000000-0000-4000-8000-000000000001',
       id: expect.stringMatching(/^[0-9a-f-]{36}$/),
-      capacity: { capacity_kw: '600', basis: 'planned', simultaneity_factor: '1.000', source_note: '', effective_from: '2026-11-01' },
+      capacity: { capacity_kw: '600', basis: 'planned', simultaneity_factor: '0.6', source_note: '', effective_from: '2026-11-01' },
     })
   })
 
@@ -323,9 +326,78 @@ describe('setting a village capacity', () => {
     useVillageCapacity.mockReturnValue({ isLoading: false, error: null, data: [village()] })
     render(<VillagesScreen />)
     await userEvent.click(screen.getByTestId('village-set-capacity'))
+    set('village-capacity', '')
     submit()
 
     expect(screen.getByTestId('village-capacity-error')).toBeInTheDocument()
     expect(setCapacity).not.toHaveBeenCalled()
+  })
+})
+
+describe('after a save, and the capacity form', () => {
+  const set = (testId: string, value: string) =>
+    fireEvent.change(screen.getByTestId(testId), { target: { value } })
+  const submit = () =>
+    fireEvent.submit(screen.getByTestId('village-create-submit').closest('form')!)
+
+  // QA #7: the saved form came back empty with "Required" under every field.
+  test('a saved village closes the form and says so; reopening it is clean', async () => {
+    useVillageCapacity.mockReturnValue({ isLoading: false, error: null, data: [village()] })
+    render(<VillagesScreen />)
+    await userEvent.click(screen.getByTestId('village-create-open'))
+    set('village-name', 'Mlowa')
+    set('village-code', 'MLW')
+    set('village-capacity', '250')
+    submit()
+
+    await waitFor(() => expect(screen.queryByTestId('village-create-panel')).not.toBeInTheDocument())
+    expect(screen.getByTestId('village-saved')).toHaveTextContent('Village added')
+    await userEvent.click(screen.getByTestId('village-create-open'))
+    expect(screen.queryByTestId('village-name-error')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('village-capacity-error')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('village-saved')).not.toBeInTheDocument()
+  })
+
+  // QA #15: one Close, not two.
+  test('the add-village form has a single Close', async () => {
+    useVillageCapacity.mockReturnValue({ isLoading: false, error: null, data: [village()] })
+    render(<VillagesScreen />)
+    await userEvent.click(screen.getByTestId('village-create-open'))
+
+    expect(screen.getAllByRole('button', { name: /close/i })).toHaveLength(1)
+  })
+
+  // QA #22: the form opened on 1.000 whatever the village had.
+  test('starts from the village’s current capacity, factor and basis', async () => {
+    useVillageCapacity.mockReturnValue({
+      isLoading: false, error: null,
+      data: [village({ capacity_kw: 50, basis: 'nameplate', simultaneity_factor: '0.800' })],
+    })
+    render(<VillagesScreen />)
+    await userEvent.click(screen.getByTestId('village-set-capacity'))
+
+    await waitFor(() => expect(screen.getByTestId('village-capacity')).toHaveValue('50'))
+    expect(screen.getByTestId('village-simultaneity')).toHaveValue('0.8')
+    expect(screen.getByTestId('village-basis-select')).toHaveTextContent('Nameplate')
+    expect(screen.getAllByRole('button', { name: /close/i })).toHaveLength(1)
+  })
+
+  // QA #20: GPS from the phone, as on the farmer registration.
+  test('"Use my current location" fills latitude and longitude', async () => {
+    useVillageCapacity.mockReturnValue({ isLoading: false, error: null, data: [village()] })
+    const getCurrentPosition = vi.fn((ok: PositionCallback) =>
+      ok({ coords: { latitude: -7.912345678, longitude: 35.62 } } as GeolocationPosition))
+    vi.stubGlobal('navigator', { ...navigator, geolocation: { getCurrentPosition } })
+    try {
+      render(<VillagesScreen />)
+      await userEvent.click(screen.getByTestId('village-create-open'))
+      expect(getCurrentPosition).not.toHaveBeenCalled()
+      await userEvent.click(screen.getByTestId('village-use-location'))
+
+      await waitFor(() => expect(screen.getByTestId('village-latitude')).toHaveValue('-7.912346'))
+      expect(screen.getByTestId('village-longitude')).toHaveValue('35.620000')
+    } finally {
+      vi.unstubAllGlobals()
+    }
   })
 })

@@ -57,16 +57,31 @@ export function formatKg(kg: number | null): string {
 }
 
 /**
- * kW, 3 dp. Capacity is PLANNED, never measured — callers must show the
+ * Up to 3 dp with trailing zeros dropped: "50.000" read as fifty thousand
+ * (QA #8). The thousands separator is always a comma, never a dot.
+ */
+function trimmed(value: number): string {
+  return value.toLocaleString(LOCALE, { maximumFractionDigits: 3 })
+}
+
+/**
+ * kW, up to 3 dp. Capacity is PLANNED, never measured — callers must show the
  * capacity basis alongside this, which is why `basis` exists on the column.
  */
 export function formatKw(kw: number | null): string {
-  return kw === null ? UNKNOWN : `${fixed(kw, 3)} kW`
+  return kw === null ? UNKNOWN : `${trimmed(kw)} kW`
 }
 
-/** kWh, 3 dp. */
+/** kWh, up to 3 dp. */
 export function formatKwh(kwh: number | null): string {
-  return kwh === null ? UNKNOWN : `${fixed(kwh, 3)} kWh`
+  return kwh === null ? UNKNOWN : `${trimmed(kwh)} kWh`
+}
+
+/** A simultaneity factor ("0.800" or 0.8 → "0.8"), the same on Villages and the Tower. */
+export function formatFactor(factor: string | number | null): string {
+  if (factor === null || factor === '') return UNKNOWN
+  const value = Number(factor)
+  return Number.isFinite(value) ? trimmed(value) : String(factor)
 }
 
 /**

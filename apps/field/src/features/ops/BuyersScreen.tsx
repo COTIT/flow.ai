@@ -142,18 +142,8 @@ export function BuyersScreen() {
             background: 'var(--paper)',
           }}
         >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="type-section" style={{ color: 'var(--ink-3)' }}>{t('buyers.createTitle')}</h2>
-            <Button
-              type="button"
-              data-testid="buyer-create-close"
-              variant="ghost"
-              size="sm"
-              onClick={() => setCreateOpen(false)}
-            >
-              {t('common.close')}
-            </Button>
-          </div>
+          {/* Closed from the page header's toggle: one Close only (QA #15). */}
+          <h2 className="type-section" style={{ color: 'var(--ink-3)' }}>{t('buyers.createTitle')}</h2>
 
         <form onSubmit={submit} className="flex flex-col gap-3" noValidate>
         <FormDraftStatus dirty={draft.dirty} storageError={draft.storageError} />

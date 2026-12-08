@@ -7,17 +7,51 @@ const captureScreen = vi.fn()
 const submitBugReport = vi.fn()
 vi.mock('@/lib/bugReports', () => ({ captureScreen: () => captureScreen(), submitBugReport: (i: unknown) => submitBugReport(i) }))
 
-const { BugReportButton } = await import('@/components/BugReport')
+const { BugReportProvider } = await import('@/components/BugReport')
+const { useReportBug } = await import('@/components/bugReportContext')
 const { clearTrail, recordTrail } = await import('@/lib/bugTrail')
 await import('@/i18n')
 
-function renderButton() {
+/** Any control elsewhere in the shell (a menu item, an error's link) that opens the same sheet. */
+function ElsewhereLink() {
+  const report = useReportBug()
+  return report ? (
+    <button type="button" data-testid="elsewhere" onClick={report}>
+      Report
+    </button>
+  ) : null
+}
+
+function renderButton(enabled = true) {
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { mutations: { retry: false } } })}>
-      <BugReportButton />
+      <BugReportProvider enabled={enabled}>
+        <ElsewhereLink />
+      </BugReportProvider>
     </QueryClientProvider>,
   )
 }
+
+// Brenda #16: the round button was a mystery on phones and unlabelled on a laptop.
+test('the floating button is gone on phones and carries a visible label on a laptop', () => {
+  renderButton()
+  const fab = screen.getByTestId('bug-fab')
+  expect(fab.className).toMatch(/(^|\s)hidden(\s|$)/)
+  expect(fab.className).toMatch(/\bsm:flex\b/)
+  expect(screen.getByTestId('bug-fab-tooltip')).toHaveTextContent('Report a problem')
+})
+
+test('any other control in the shell opens the same sheet', async () => {
+  renderButton()
+  await userEvent.click(screen.getByTestId('elsewhere'))
+  expect(await screen.findByTestId('bug-sheet')).toBeInTheDocument()
+})
+
+test('signed out there is no button and no other control is offered', () => {
+  renderButton(false)
+  expect(screen.queryByTestId('bug-fab')).not.toBeInTheDocument()
+  expect(screen.queryByTestId('elsewhere')).not.toBeInTheDocument()
+})
 
 beforeEach(() => {
   clearTrail()

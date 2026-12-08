@@ -112,4 +112,6 @@ test('with the resource flag off, the requests queue is not shown', () => {
 
   expect(screen.queryByTestId('ops-queue-requests')).not.toBeInTheDocument()
   expect(screen.getByTestId('ops-queue-demands')).toBeInTheDocument()
+  // The lead names no number of queues: production shows one, a preview two (#6).
+  expect(screen.getByText('Work waiting for you. Click a number to open the list.')).toBeInTheDocument()
 })

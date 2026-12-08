@@ -223,6 +223,24 @@
     outline: 2px solid var(--primary);
     outline-offset: 2px;
   }
+
+  /* QA #18: a date input keeps its own intrinsic width on phones; it fills its
+     field like every other input, at every width. */
+  input[type='date'] {
+    min-width: 0;
+    max-width: 100%;
+    display: block;
+  }
+  /* iOS Safari only: its native date control ignores width and centres the value. */
+  @supports (-webkit-touch-callout: none) {
+    input[type='date'] {
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    input[type='date']::-webkit-date-and-time-value {
+      text-align: left;
+    }
+  }
 }
 
 @layer utilities {

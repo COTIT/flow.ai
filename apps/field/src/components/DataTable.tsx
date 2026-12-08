@@ -86,13 +86,16 @@ export function DataTable<T>({
   })
 
   // Zero rows is an answer, not a failure. Rendering a headed table with no
-  // body reads as something broken.
+  // body reads as something broken. The test id stays on the empty state, so a
+  // tour stop anchored on the table still has something to point at (#32).
   if (data.length === 0) {
     return (
-      <EmptyState
-        title={empty?.title ?? t('table.emptyTitle')}
-        detail={empty?.detail ?? t('table.emptyDetail')}
-      />
+      <div data-testid={testId}>
+        <EmptyState
+          title={empty?.title ?? t('table.emptyTitle')}
+          detail={empty?.detail ?? t('table.emptyDetail')}
+        />
+      </div>
     )
   }
 

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 
-import { isArrivalOnly } from '@/app/tour/tourPlan'
+import { chaptersFor, isArrivalOnly } from '@/app/tour/tourPlan'
 import { CHAPTERS, type Chapter, type TourStep } from '@/app/tour/tourSteps'
 import { resolveLanding } from '@/app/membership'
 import { code, read, sourceFiles } from '@/styles/design'
@@ -168,6 +168,29 @@ describe('a screen the tour opens is only reached by opening it', () => {
           `${step.testId} opens something, and no stop follows on the screen it opens`,
         ).toBe(true)
       }
+    })
+  })
+})
+
+/**
+ * The same, for what production plays: no resource chain, no demo accounts. A
+ * flagged stop that opens a screen must not leave the screen's stops behind,
+ * stranded with nothing to open them.
+ */
+describe('with the release flag off and no demo data, every chapter still holds together', () => {
+  const production = [false, true].flatMap((isAdmin) =>
+    SURFACES.flatMap((surface) =>
+      chaptersFor(CHAPTERS[surface], { isAdmin, isDemo: false, resources: false }).map(
+        (chapter) => [`${surface}${isAdmin ? ' (admin)' : ''}/${chapter.id}`, chapter] as [string, Chapter],
+      ),
+    ),
+  )
+  test.each(production)('%s', (_name, chapter) => {
+    chapter.steps.forEach((step, index) => {
+      expect(step.feature, `${step.testId} is behind the flag`).toBeUndefined()
+      if (!isArrivalOnly(step)) return
+      const previous = chapter.steps[index - 1]
+      expect(previous?.open || (previous && isArrivalOnly(previous)), `${step.testId} is stranded`).toBeTruthy()
     })
   })
 })

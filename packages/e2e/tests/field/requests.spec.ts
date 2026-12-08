@@ -72,10 +72,10 @@ test("a farmer files a request from a machine, sees it listed and withdraws it",
 
   // Prefilled from the machine's typical use; the estimate is the API's preview, asked as the farmer types.
   await expect(page.getByTestId("request-hours")).toHaveValue("6")
-  await expect(page.getByTestId("estimate-kwh-day")).toHaveText("90.000 kWh")
+  await expect(page.getByTestId("estimate-kwh-day")).toHaveText("90 kWh")
   await page.getByTestId("request-hours").fill("8")
-  await expect(page.getByTestId("estimate-kwh-day")).toHaveText("120.000 kWh")
-  await expect(page.getByTestId("estimate-kwh-week")).toHaveText("600.000 kWh")
+  await expect(page.getByTestId("estimate-kwh-day")).toHaveText("120 kWh")
+  await expect(page.getByTestId("estimate-kwh-week")).toHaveText("600 kWh")
   expect(sent.filter((s) => s.key === `POST ${ESTIMATE}`).at(-1)!.body).toEqual({
     equipment_id: MILL,
     quantity: 1,
@@ -112,7 +112,7 @@ test("a farmer files a request from a machine, sees it listed and withdraws it",
   await expectNoHorizontalScroll(page)
 
   await row.click()
-  await expect(page.getByTestId("stored-estimate-kwh-week")).toHaveText("450.000 kWh")
+  await expect(page.getByTestId("stored-estimate-kwh-week")).toHaveText("450 kWh")
   await page.getByTestId("request-action-withdraw").click()
 
   await expect(page.getByTestId("request-detail").getByTestId("status-pill").first()).toHaveAttribute("data-status", "withdrawn")
@@ -148,7 +148,7 @@ test("ops starts a review and approves a request from the pipeline", async ({ pa
   await expectNoHorizontalScroll(page)
   await row.click()
 
-  await expect(page.getByTestId("review-headroom")).toHaveText("500.000 kW")
+  await expect(page.getByTestId("review-headroom")).toHaveText("500 kW")
   // The farm is named by the API.
   await expect(page.getByTestId("request-review")).toContainText("Kipande")
   await page.getByTestId("action-start_review").click()

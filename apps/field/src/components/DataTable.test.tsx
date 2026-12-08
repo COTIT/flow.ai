@@ -39,8 +39,9 @@ describe('DataTable rendering', () => {
   })
 
   // Zero rows is a legitimate answer, so it gets an empty state and never an
-  // error or a bare table with no body.
-  test('no rows renders the empty state instead of an empty table', () => {
+  // error or a bare table with no body. The table's test id stays on the empty
+  // state: the guided tour anchors on it, and an empty workspace still gets the stop.
+  test('no rows renders the empty state instead of an empty table, under the same anchor', () => {
     render(
       <DataTable
         columns={columns}
@@ -53,7 +54,8 @@ describe('DataTable rendering', () => {
 
     expect(screen.getByTestId('empty-state')).toBeInTheDocument()
     expect(screen.getByText('No requests match')).toBeInTheDocument()
-    expect(screen.queryByTestId('t')).not.toBeInTheDocument()
+    expect(screen.getByTestId('t')).toContainElement(screen.getByTestId('empty-state'))
+    expect(screen.queryByRole('table')).not.toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 })
