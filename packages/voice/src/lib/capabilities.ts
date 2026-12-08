@@ -213,6 +213,22 @@ export type FlowCapability = {
 
 const STOCK_DONE = ["stock_set_levels", "stock_mutate"]
 
+/** A group workflow screen, opened by its address and gated by the list it reads. */
+const screen = (
+  id: string,
+  href: string,
+  op: string,
+  rights: string[]
+): FlowCapability => ({
+  id,
+  group: "operate",
+  ops: [op],
+  rights,
+  write: false,
+  entry: { href },
+  scenes: [],
+})
+
 export const FLOW_CAPABILITIES: FlowCapability[] = [
   // Understand
   {
@@ -434,6 +450,103 @@ export const FLOW_CAPABILITIES: FlowCapability[] = [
     entry: { href: "/explore" },
     scenes: ["home"],
   },
+  // Group workflow screens (WF-01..WF-22): each opens its screen directly; the list it reads
+  // sets who sees it. The hub (/workflows) groups them.
+  screen("ic_orders", "/integrations/ic-orders", "workflows_ic_orders_list", [
+    "integration.view",
+  ]),
+  screen(
+    "dispatch_plans",
+    "/integrations/dispatch",
+    "workflows_dispatch_list",
+    ["integration.view"]
+  ),
+  screen(
+    "goods_in_transit",
+    "/integrations/in-transit",
+    "workflows_in_transit_runs_list",
+    ["integration.view"]
+  ),
+  screen("group_stock", "/integrations/stock", "workflows_stock_checks_list", [
+    "integration.view",
+  ]),
+  screen(
+    "replenishment",
+    "/integrations/replenishment",
+    "workflows_replenishment_list",
+    ["integration.view"]
+  ),
+  screen(
+    "customer_returns",
+    "/integrations/returns",
+    "workflows_returns_list",
+    ["integration.view"]
+  ),
+  screen(
+    "ic_balances",
+    "/integrations/intercompany",
+    "workflows_ic_recon_runs_list",
+    ["integration.view"]
+  ),
+  screen("ic_bills", "/integrations/ic-bills", "workflows_ic_bills_list", [
+    "integration.view",
+  ]),
+  screen("fx_rates", "/integrations/fx-rates", "workflows_fx_rates_runs_list", [
+    "integration.view",
+  ]),
+  screen("customer_credit", "/integrations/credit", "group_parties_search", [
+    "integration.view",
+  ]),
+  // Its list is refused without integration.reconcile (WF-18 cases), so it needs the call-back op.
+  {
+    ...screen(
+      "bank_changes",
+      "/integrations/bank-changes",
+      "review_cases_list",
+      ["integration.reconcile", "integration.view"]
+    ),
+    ops: ["review_cases_list", "review_cases_callbacks_create"],
+    write: true,
+  },
+  screen(
+    "purchase_matching",
+    "/integrations/matching",
+    "workflows_matches_list",
+    ["integration.view"]
+  ),
+  screen(
+    "vendor_duplicates",
+    "/integrations/vendors",
+    "workflows_vendor_dedupe_runs_list",
+    ["integration.view"]
+  ),
+  screen(
+    "item_onboarding",
+    "/integrations/items",
+    "workflows_item_onboarding_list",
+    ["integration.view"]
+  ),
+  screen(
+    "access_review",
+    "/integrations/access",
+    "workflows_access_review_runs_list",
+    ["integration.manage"]
+  ),
+  screen(
+    "sync_incidents",
+    "/integrations/incidents",
+    "workflows_incidents_list",
+    ["integration.view"]
+  ),
+  screen("custom_workflows", "/integrations/workflows", "workflows_runs_list", [
+    "integration.view",
+  ]),
+  screen(
+    "purchase_approvals",
+    "/approvals/purchases",
+    "approvals_requests_list",
+    []
+  ),
 ]
 
 export type FlowStatus = "available" | "approval" | "restricted" | "planned"

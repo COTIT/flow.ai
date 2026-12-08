@@ -1126,6 +1126,28 @@
       "openApprovals": "Goedkeuringen openen"
     }
   },
+  "flowWorkflows": {
+    "nav": "Workflows",
+    "title": "Groepsworkflows",
+    "intro": "Alle workflows tussen je bedrijven en systemen. Elke workflow laat zien wat op je wacht; tik om te openen.",
+    "sections": {
+      "orders": "Orders & voorraad",
+      "finance": "Financiën",
+      "control": "Leveranciers & controle"
+    },
+    "needs": {
+      "cases": "{count, plural, one {# open zaak} other {# open zaken}}",
+      "approvals": "{count} te beslissen",
+      "incidents": "{count, plural, one {# open probleem} other {# open problemen}}",
+      "waiting": "{count, plural, one {# stap wacht} other {# stappen wachten}}",
+      "none": "Niets wacht"
+    },
+    "error": "We konden niet nagaan wat er wacht. De schermen openen nog steeds.",
+    "empty": {
+      "title": "Geen groepsworkflows voor je rol",
+      "text": "Vraag een beheerder om toegang tot koppelingen."
+    }
+  },
   "intercompany": {
     "title": "Intercompany-saldi",
     "intro": "Controleer of twee entiteiten van de groep het eens zijn over wat ze elkaar verschuldigd zijn. Sayla leest beide grootboeken en vergelijkt ze; het wijzigt geen van beide ERP's.",

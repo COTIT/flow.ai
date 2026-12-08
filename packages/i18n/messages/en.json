@@ -1126,6 +1126,28 @@
       "openApprovals": "Open approvals"
     }
   },
+  "flowWorkflows": {
+    "nav": "Workflows",
+    "title": "Group workflows",
+    "intro": "Every workflow between your companies and systems. Each one says what is waiting for you; tap to open it.",
+    "sections": {
+      "orders": "Orders & stock",
+      "finance": "Finance",
+      "control": "Suppliers & control"
+    },
+    "needs": {
+      "cases": "{count, plural, one {# open case} other {# open cases}}",
+      "approvals": "{count} to decide",
+      "incidents": "{count, plural, one {# open problem} other {# open problems}}",
+      "waiting": "{count, plural, one {# step waits} other {# steps wait}}",
+      "none": "Nothing waiting"
+    },
+    "error": "We couldn't check what is waiting. The screens still open.",
+    "empty": {
+      "title": "No group workflows for your role",
+      "text": "Ask an admin for access to integrations."
+    }
+  },
   "intercompany": {
     "title": "Intercompany balances",
     "intro": "Check that two entities of the group agree on what they owe each other. Sayla reads both ledgers and compares them; it never changes either ERP.",

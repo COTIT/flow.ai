@@ -1126,6 +1126,28 @@
       "openApprovals": "Fungua idhini"
     }
   },
+  "flowWorkflows": {
+    "nav": "Mitiririko",
+    "title": "Mitiririko ya kikundi",
+    "intro": "Kila mtiririko kati ya kampuni na mifumo yako. Kila mmoja unaonyesha kinachokusubiri; gusa kuufungua.",
+    "sections": {
+      "orders": "Oda na hisa",
+      "finance": "Fedha",
+      "control": "Wasambazaji na udhibiti"
+    },
+    "needs": {
+      "cases": "{count, plural, one {kesi # iliyo wazi} other {kesi # zilizo wazi}}",
+      "approvals": "{count} za kuamua",
+      "incidents": "{count, plural, one {tatizo # lililo wazi} other {matatizo # yaliyo wazi}}",
+      "waiting": "{count, plural, one {hatua # inasubiri} other {hatua # zinasubiri}}",
+      "none": "Hakuna kinachosubiri"
+    },
+    "error": "Hatukuweza kuangalia kinachosubiri. Skrini bado zinafunguka.",
+    "empty": {
+      "title": "Hakuna mitiririko ya kikundi kwa jukumu lako",
+      "text": "Muombe msimamizi ruhusa ya miunganisho."
+    }
+  },
   "intercompany": {
     "title": "Salio za ndani ya kundi",
     "intro": "Hakikisha kampuni mbili za kundi zinakubaliana juu ya kile zinachodaiana. Sayla inasoma leja zote mbili na kuzilinganisha; haibadilishi ERP yoyote.",
