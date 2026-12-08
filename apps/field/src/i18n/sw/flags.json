@@ -130,7 +130,6 @@
   "ops.simultaneity": "Drafter: 'Kigezo cha matumizi ya wakati mmoja' [UNVERIFIED] per glossary; needs energy-sector reviewer. Cross-check (low): Very long for a field label and column header (also villages.colSimultaneity); the blind back-translator needed a parenthetical gloss to understand it. Term is unverified; needs energy-sector reviewer.",
   "ops.snapshotted": "Drafter: 'Dhana zilizohifadhiwa' reuses existing 'Dhana' (Assumptions); avoided 'pembejeo' (farm inputs) as misleading. Cross-check (low): English 'Snapshotted inputs' says the inputs were frozen at calculation time; 'Dhana zilizohifadhiwa' reads only as 'saved assumptions'. The note below restores the timing, so acceptable.",
   "ops.working": "Reworded after the cross-check; unreviewed.",
-  "opsHome.lead": "Drafter: Quip 'a count nobody can act on is a statistic' rendered literally with 'takwimu tu'; tone may need reviewer polish.",
   "opsHome.openOrderBook": "Drafter: English 'order book' rendered as 'orodha ya mahitaji ya wanunuzi' to avoid 'oda'/'mauzo', which could read as sales; it opens the demand screen.",
   "opsHome.openPipeline": "Drafter: 'Mkondo wa maombi' (pipeline) is composed; no Tanzanian source. Alternative 'Hatua za maombi'.",
   "people.colProvenance": "Drafter: 'Chanzo cha taarifa' unverified per glossary.",

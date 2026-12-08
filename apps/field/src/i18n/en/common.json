@@ -811,7 +811,7 @@
   },
   "opsHome": {
     "title": "Today",
-    "lead": "Three queues. Every figure is a link, because a count nobody can act on is a statistic.",
+    "lead": "Work waiting for you. Click a number to open the list.",
     "awaitingReview": "Requests awaiting review",
     "awaitingReviewDetail": "Submitted or under review",
     "openDemands": "Open buyer demands",
