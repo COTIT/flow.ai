@@ -136,7 +136,7 @@ test("ops deactivates a crop and turns it back on", async ({ page }) => {
     extra: { [`PATCH ${CROPS}/c1`]: { body: { data: off } } },
     effects: {
       [`PATCH ${CROPS}/c1`]: (routes) => {
-        const wasOn = (routes[`GET ${CROPS}`].body as { data: Array<{ is_active: boolean }> }).data[0].is_active
+        const wasOn = (routes[`GET ${CROPS}`]!.body as { data: Array<{ is_active: boolean }> }).data[0]!.is_active
         routes[`GET ${CROPS}`] = list(crop({ is_active: !wasOn }))
         routes[`PATCH ${CROPS}/c1`] = { body: { data: crop({ is_active: !wasOn }) } }
       },
