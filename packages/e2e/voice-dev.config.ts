@@ -3,7 +3,7 @@ import { projectsFor } from "./src/projects"
 
 export default defineConfig({
   // Strict Mode repeats effect setup/cleanup in development; production tests cannot exercise it.
-  grep: /secure handoff closes conversation before collecting credentials/,
+  grep: /the secure form Flow links to/,
   timeout: 60000,
   projects: projectsFor("office", {
     testDir: "tests/office",

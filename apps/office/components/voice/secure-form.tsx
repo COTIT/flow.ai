@@ -321,6 +321,7 @@ export function SecureVoiceForm() {
 }
 function SecureForm({ operationId }: { operationId: string }) {
   const t = useTranslations("voice")
+  const nav = useTranslations("nav")
   const workspaceId = useSession((s) => s.workspaceId)
   const token = useSession((s) => s.token)
   const voice = useVoice()
@@ -501,10 +502,10 @@ function SecureForm({ operationId }: { operationId: string }) {
           </>
         ) : null}
         <Link
-          href="/voice"
+          href="/"
           className="inline-flex min-h-11 items-center text-sm font-medium underline"
         >
-          {t("secureBack")}
+          {nav("overview")}
         </Link>
       </Tile>
     </>
