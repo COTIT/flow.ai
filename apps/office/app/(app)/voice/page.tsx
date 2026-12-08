@@ -1,16 +1,6 @@
-import { VoiceConversation } from "@/components/voice/conversation"
-import { availableCapabilities } from "@/lib/voice/capabilities.server"
+import { redirect } from "next/navigation"
 
-export default async function VoicePage({
-  searchParams,
-}: {
-  searchParams: Promise<{ from?: string | string[] }>
-}) {
-  const { from } = await searchParams
-  return (
-    <VoiceConversation
-      capabilities={availableCapabilities()}
-      from={typeof from === "string" ? from : undefined}
-    />
-  )
+/** The assistant moved to Flow; only /voice/secure stays in Office. */
+export default function VoicePage() {
+  redirect("/")
 }

@@ -63,14 +63,8 @@ export type SidebarProps = {
 const groupHas = (g: NavGroup, href?: string) =>
   !!href && g.columns.some((c) => c.items.some((x) => x.href === href))
 
-/** The assistant suggests things for the page it was opened from. */
-const hrefFor = (item: Item, pathname: string) =>
-  item.href === "/voice" && pathname !== "/voice"
-    ? { ...item, href: `/voice?from=${encodeURIComponent(pathname)}` }
-    : item
-
 /**
- * The Office menu: brand, Find a page, Pinned, Recent, Overview and Voice, group buttons with
+ * The Office menu: brand, Find a page, Pinned, Recent, Overview, group buttons with
  * flyouts, Accounting, and Settings at the foot. Pure: everything comes in through props.
  */
 export function Sidebar({
@@ -124,7 +118,7 @@ export function Sidebar({
     extra: Partial<React.ComponentProps<typeof NavLink>> = {}
   ) => (
     <NavLink
-      item={hrefFor(item, pathname)}
+      item={item}
       current={item.href === current}
       count={item.count ? counts[item.count] : undefined}
       pinned={shownPins.includes(item.href)}
