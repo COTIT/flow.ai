@@ -42,6 +42,7 @@ bugReport.noPhoto,required,No photo chosen,Hakuna picha iliyochaguliwa,reviewed,
 bugReport.open,required,Report a problem,Ripoti tatizo,draft,Flag: Drafter: 'ripoti' (report) and 'tatizo' (problem) have no glossary source as a UI label; 'tatizo' is seen in Tanzanian usage (glossary 'error' row). Same wording in bugReport.title.
 bugReport.photo,required,Photo,Picha,draft,
 bugReport.photoHint,required,Add a photo if the screenshot is missing or unclear.,Ongeza picha ikiwa picha ya skrini haipo au haionekani vizuri.,draft,
+bugReport.reportThis,required,Report this problem,Ripoti tatizo hili,draft,
 bugReport.screenshot,required,Screenshot of this screen,Picha ya skrini hii,draft,"Flag: Drafter: 'picha ya skrini' (screenshot) composed; no Tanzanian source. Same term in bugReport.capturing, screenshotFailed, photoHint, imageRequired, intro."
 bugReport.screenshotFailed,required,Could not take a screenshot. Add a photo instead.,Imeshindwa kupiga picha ya skrini. Ongeza picha badala yake.,draft,
 bugReport.sending,required,Sending…,Inatuma…,draft,
@@ -155,10 +156,13 @@ dbError.voucherAlreadyRedeemedByOther,required,This voucher was already redeemed
 dbError.voucherExpired,required,This voucher expired on {{date}}.,Vocha hii iliisha muda wake tarehe {{date}}.,draft,Flag: Drafter: 'iliisha muda wake' from glossary 'imeisha muda wake' [UNVERIFIED].
 dbError.voucherHeldForAudit,required,This voucher is held for an audit: ops or admin must redeem it in person.,Vocha hii imeshikiliwa kwa ukaguzi: mtu wa uendeshaji au msimamizi lazima aikabidhi ana kwa ana.,draft,
 dbError.voucherVoided,required,This voucher was voided: {{reason}},Vocha hii imebatilishwa: {{reason}},draft,Flag: Drafter: 'Voided' rendered 'imebatilishwa' (cancelled/annulled); not in glossary.
+dbError.windowEndBeforeStart,required,The end date must be on or after the start date.,Tarehe ya mwisho lazima iwe baada ya tarehe ya kuanza,draft,Flag: Wording given in the QA findings of 7 Dec 2026. Note it says 'after' while the rule allows the same day.
 demoBanner.detail,required,Every figure here is invented. Nothing is a measured Ruaha result.,Kila takwimu hapa ni ya kubuni. Hakuna hata moja ambayo ni matokeo yaliyopimwa ya Ruaha.,draft,Flag: Drafter: Reworded to 'takwimu ... ya kubuni' (invented figures); native check that 'ya kubuni' reads as fictitious and not 'creative'. 'Si matokeo yaliyopimwa' keeps the not-measured meaning.
 demoBanner.label,required,Demo data,Taarifa za majaribio,draft,Flag: Drafter: 'Taarifa za majaribio' unverified per glossary.
 draft.earlierVersionSaved,required,An earlier version of this form was already saved. Open it from the list to check it.,Toleo la awali la fomu hii lilishahifadhiwa. Lifungue kutoka kwenye orodha ili kulikagua.,draft,Flag: Changed after the cross-check; unreviewed.
-draft.notSubmitted,required,Not yet submitted,Haijawasilishwa bado,draft,"Flag: Drafter: 'Haijawasilishwa bado' from glossary, unsourced."
+draft.needsAttention_one,required,{{count}} field needs attention,Sehemu {{count}} inahitaji kurekebishwa,draft,Flag: Wording given in the QA findings of 7 Dec 2026; plural form composed by the drafter.
+draft.needsAttention_other,required,{{count}} fields need attention,Sehemu {{count}} zinahitaji kurekebishwa,draft,"Flag: Drafter: plural of the QA wording, 'zinahitaji' (N-class plural concord for 'sehemu') composed."
+draft.notSubmitted,required,Not saved yet,Bado haijahifadhiwa,draft,Flag: Wording given in the QA findings of 7 Dec 2026.
 draft.storageError,required,Could not save this draft on this device. Keep this page open until you submit.,Rasimu hii haikuweza kuhifadhiwa kwenye kifaa hiki. Acha ukurasa huu wazi hadi uwasilishe.,draft,Flag: Drafter: 'Rasimu' (draft) and 'kifaa' (device) ; 'Acha ukurasa huu wazi' for 'Keep this page open' composed.
 empty.noAccessDetail,required,"You may not have access to these records, or there are none yet.","Huenda huna ruhusa ya kuona rekodi hizi, au bado hakuna.",draft,
 empty.noAccessToThis,required,Nothing to show,Hakuna cha kuonyesha,draft,
@@ -215,6 +219,7 @@ error.missingValue,required,A required value is missing.,Thamani inayohitajika h
 error.network,required,No network. Check your connection and try again.,Hakuna mtandao. Angalia muunganisho wako kisha ujaribu tena.,draft,"Flag: Drafter: Claude, field states step 1; unreviewed."
 error.notAllowed,required,You do not have permission to do that.,Huna ruhusa ya kufanya hivyo.,draft,
 error.numericOverflow,required,One of the numbers is too large for the field it was typed into. Check the figures and try again.,Moja ya namba ni kubwa mno kwa kisanduku ulichoiandikia. Angalia namba kisha ujaribu tena.,draft,
+error.offlineTitle,required,You're offline. Check your signal and try again.,Hakuna mtandao. Hakikisha simu yako ina mtandao kisha ujaribu tena.,draft,
 error.oneCurrentHarvest,required,A crop cycle can only have one current harvest figure. Supersede the existing one instead.,"Msimu wa zao unaweza kuwa na kiasi kimoja tu cha sasa cha mavuno. Badala yake, weka kiasi kipya kuchukua nafasi ya kilichopo.",draft,Flag: Drafter: 'Supersede' rendered 'chukua nafasi ya kilichopo kwa kiasi kipya' (replace the existing with a new figure); no glossary term.
 error.personHasLogin,required,This person already has an app login.,Mtu huyu tayari ana akaunti ya kuingia kwenye programu.,draft,
 error.quantityNotNegative,required,The quantity cannot be negative.,Idadi haiwezi kuwa chini ya sifuri.,draft,
@@ -306,6 +311,7 @@ login.email,required,Phone number or email,Namba ya simu au barua pepe,draft,Fla
 login.emailInvalid,required,"Enter a Tanzanian mobile number, for example 0712 345 678, or an email address.","Weka namba ya simu ya mkononi ya Tanzania, kwa mfano 0712 345 678, au anwani ya barua pepe.",draft,Flag: Drafter: Example number 0712 345 678 kept as is.
 login.emailRequired,required,Enter your phone number or email address.,Weka namba yako ya simu au anwani ya barua pepe.,draft,
 login.expired,required,Your session ended. Sign in again.,Muda wa kuingia umeisha. Ingia tena.,draft,Flag: Drafter: composed ('Muda wa kuingia umeisha' / 'Majaribio mengi mno'); not in the glossary.
+login.forgot,required,Forgot password? Ask your field officer or the Ruaha office.,Umesahau neno la siri? Muulize afisa wako wa uwandani au ofisi ya Ruaha.,draft,
 login.invalid,required,That phone number or email and password do not match an account.,Namba ya simu au barua pepe na neno la siri havilingani na akaunti yoyote.,draft,
 login.lockedOut,required,"Too many sign-in attempts. Wait a few minutes, then try again.","Majaribio mengi mno ya kuingia. Subiri dakika chache, kisha ujaribu tena.",draft,Flag: Drafter: composed ('Muda wa kuingia umeisha' / 'Majaribio mengi mno'); not in the glossary.
 login.lockedOutFor,required,Too many sign-in attempts. Try again in {{minutes}} min.,Majaribio mengi mno ya kuingia. Jaribu tena baada ya dakika {{minutes}}.,draft,Flag: Drafter: composed ('Muda wa kuingia umeisha' / 'Majaribio mengi mno'); not in the glossary.
@@ -325,14 +331,18 @@ myFarm.readOnly,required,This is a record of what has been registered. Ask your 
 myFarm.title,required,My farm,Shamba langu,draft,
 nav.buyers,required,Buyers,Wanunuzi,draft,
 nav.catalogue,required,Resources,Rasilimali,draft,Flag: Drafter: 'Rasilimali' (resources) not in glossary: unverified.
+nav.closeMenu,required,Close menu,Funga menyu,draft,
 nav.crops,required,Crops,Mazao,draft,
 nav.demand,required,Demand,Mahitaji,draft,
 nav.dispatch,required,Dispatch,Tuma mzigo,draft,"Flag: Drafter: Claude, Verzo port step 7; unreviewed."
 nav.equipment,required,Resources,Rasilimali,draft,Flag: Drafter: 'Rasilimali' (resources) not in glossary: unverified. Same word as nav.catalogue; shortened from 'Vifaa na mikopo' on 19 Oct 2026 so the tab label stays on one line.
+nav.featureOff,required,This feature isn't switched on for your project,Huduma hii haijawashwa kwa mradi wako,draft,
+nav.menu,required,Menu,Menyu,draft,
 nav.myFarm,required,My farm,Shamba,draft,Flag: Drafter: 'Shamba' (verified: farm) for the tab; shortened from 'Shamba langu' on 19 Oct 2026 because a two-word label wraps under the tab icon on a 375px phone. The screen heading keeps 'Shamba langu'.
 nav.opportunities,required,Opportunities,Fursa,draft,
 nav.people,required,People,Watu,draft,
 nav.redeem,required,Redeem,Kabidhi,draft,"Flag: Drafter: 'Kabidhi' (hand over) per glossary for the officer redeem action; unverified, sense is handing cash over at the office. Cross-check (meaning): 'Kabidhi' back-translates to 'Hand over', dropping the voucher/redeem sense; as a bare nav label it does not say what is being handed over or that it is a voucher claim at the office."
+nav.redeemVoucher,required,Redeem voucher,Kabidhi motisha ya vocha,draft,
 nav.register,required,Register,Sajili,draft,
 nav.requests,required,Requests,Maombi,draft,
 nav.signingOut,required,Signing out…,Inatoka…,draft,Flag: Drafter: 'Inatoka…' follows 'Toka'; could read as 'is leaving'. Alternative 'Inakutoa…' is not natural.
@@ -1013,6 +1023,7 @@ demand.notFoundTitle,optional,Demand not found,Mahitaji hayakupatikana,draft,
 demand.opportunityCreated,optional,Opportunity created,Fursa imeundwa,draft,"An opportunity is NOT a sale, a delivery or a payment. ""Accepted"" means both sides agreed to keep talking. Flag: Drafter: Claude, field states step 3; unreviewed."
 demand.priceNotANumber,optional,"Enter a number, using a point for decimals (for example 12.5).","Andika namba, ukitumia nukta kwa desimali (kwa mfano 12.5).",draft,"Prices are INDICATIVE, never quotations. Must not read as a firm offer."
 demand.pricePerKg,optional,Indicative price per kg,Bei ya makadirio kwa kg,draft,"Prices are INDICATIVE, never quotations. Must not read as a firm offer."
+demand.pricePerKgIn,optional,Indicative price per kg ({{currency}}),Bei ya makadirio kwa kg ({{currency}}),draft,"Prices are INDICATIVE, never quotations. Must not read as a firm offer."
 demand.qualityNote,optional,Quality note,Maelezo ya ubora,draft,
 demand.quantity,optional,Quantity (kg),Kiasi (kg),draft,
 demand.required,optional,This is required.,Hii ni lazima.,draft,
@@ -1121,7 +1132,7 @@ ops.village,optional,Village,Kijiji,draft,
 ops.working,optional,Working…,Inashughulikia…,draft,Flag: Reworded after the cross-check; unreviewed.
 opsHome.awaitingReview,optional,Requests awaiting review,Maombi yanayosubiri mapitio,draft,
 opsHome.awaitingReviewDetail,optional,Submitted or under review,Yaliyowasilishwa au yanayopitiwa,draft,
-opsHome.lead,optional,"Three queues. Every figure is a link, because a count nobody can act on is a statistic.","Orodha tatu. Kila takwimu ni kiungo, kwa sababu idadi ambayo hakuna anayeweza kuifanyia kazi ni takwimu tu.",draft,Flag: Drafter: Quip 'a count nobody can act on is a statistic' rendered literally with 'takwimu tu'; tone may need reviewer polish.
+opsHome.lead,optional,Work waiting for you. Click a number to open the list.,Kazi zinazokusubiri leo. Bofya namba kufungua orodha.,draft,
 opsHome.openDemands,optional,Open buyer demands,Mahitaji ya wanunuzi yaliyo wazi,draft,
 opsHome.openDemandsDetail,optional,Still looking for supply,Bado yanatafuta ugavi,draft,
 opsHome.openOrderBook,optional,Open the order book,Fungua orodha ya mahitaji ya wanunuzi,draft,"Flag: Drafter: English 'order book' rendered as 'orodha ya mahitaji ya wanunuzi' to avoid 'oda'/'mauzo', which could read as sales; it opens the demand screen."
@@ -1360,8 +1371,8 @@ tour.ops.towerTitle,optional,Village overview,Hali ya Kijiji,reviewed,
 tour.ops.towerVillageBody,optional,"Village overview always covers one village. Capacity here is a planned figure, not a measurement, and is shown with what the plan is based on. Requests still waiting and approved requests are separate figures and are never added together.","Hali ya Kijiji daima inahusu kijiji kimoja. Uwezo hapa ni kiasi kilichopangwa, si kipimo, na unaonyeshwa pamoja na msingi wa mpango huo. Maombi yanayosubiri na yaliyoidhinishwa ni takwimu tofauti ambazo hazijumlishwi kamwe.",draft,"Flag: Drafter (8 Dec 2026): reworded to follow Brenda Kiwelu's 7 Dec 2026 word choices (docs/i18n-glossary.md, Editorial decisions). The sentence as a whole is unreviewed."
 tour.ops.towerVillageTitle,optional,Pick a village first,Chagua kijiji kwanza,draft,
 tour.ops.welcomeBody,optional,"This is the programme area: buyer demand, surveys and Village overview. The tour button at the top lets you choose any part at any time.","Hii ni sehemu ya mradi: mahitaji ya wanunuzi, madodoso na Hali ya Kijiji. Kitufe cha Mwongozo kilicho juu kinakuwezesha kuchagua sehemu yoyote wakati wowote.",draft,"Flag: Drafter (8 Dec 2026): reworded to follow Brenda Kiwelu's 7 Dec 2026 word choices (docs/i18n-glossary.md, Editorial decisions). The sentence as a whole is unreviewed."
-tour.ops.welcomeSidebarBody,optional,Every part of the programme is one click away in the sidebar. The tour button in the header replays any part of this tour whenever you want it.,Kila sehemu ya mradi iko umbali wa kubofya mara moja kwenye orodha ya pembeni. Kitufe cha Ziara kilicho juu kinarudia sehemu yoyote ya ziara hii wakati wowote unapotaka.,draft,"Flag: Drafter (25 Oct 2026): rewritten so it names no section. 'orodha ya pembeni' for sidebar is composed, no glossary term — UNVERIFIED."
-tour.ops.welcomeSidebarTitle,optional,Everything is in the sidebar,Kila kitu kiko kwenye menyu ya pembeni,draft,
+tour.ops.welcomeSidebarBody,optional,Every part of the programme is one click away in the menu. The tour button in the header replays any part of this tour whenever you want it.,"Kila sehemu iko kwenye menyu, bofya mara moja tu. Kitufe cha Mwongozo kilicho juu kinakuwezesha kuchagua sehemu yoyote wakati wowote.",draft,"Flag: Drafter (25 Oct 2026): rewritten so it names no section. 'orodha ya pembeni' for sidebar is composed, no glossary term — UNVERIFIED."
+tour.ops.welcomeSidebarTitle,optional,Everything is in the menu,Kila kitu kiko kwenye menyu,draft,
 tour.ops.welcomeTitle,optional,Welcome to Ruaha 360,Karibu Ruaha 360,draft,
 tower.approvedNote,optional,Decided yes. Still not measured consumption.,Uamuzi ni ndiyo. Bado si matumizi yaliyopimwa.,draft,
 tower.approvedPeak,optional,Approved peak,Kilele kilichoidhinishwa,draft,

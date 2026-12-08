@@ -31,7 +31,7 @@ test("a farmer lists equipment and opens one, at indicative prices", async ({ pa
   const card = page.getByTestId("equipment-item")
   await expect(card).toHaveCount(1)
   await expect(card).toContainText("Maize mill")
-  await expect(card).toContainText("15.000 kW")
+  await expect(card).toContainText("15 kW")
   await expect(card.getByTestId("equipment-price")).toContainText("TZS 22,000,000.00")
   await expect(card.getByTestId("equipment-rent")).toContainText("TZS 50,000.00")
   await expectNoHorizontalScroll(page)

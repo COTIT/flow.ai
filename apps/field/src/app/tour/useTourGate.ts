@@ -20,7 +20,12 @@ export function useTourGate(gateKey: string | null, selector: string | null): bo
     const check = () => setOpenKey(document.querySelector(selector) ? gateKey : null)
 
     const observer = new MutationObserver(check)
-    observer.observe(document.body, { childList: true, subtree: true })
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['disabled', 'data-disabled'],
+    })
     queueMicrotask(check)
 
     return () => observer.disconnect()

@@ -117,6 +117,8 @@ const SURFACE_ITEMS: Record<Surface, NavItem[]> = {
     { to: '/ops/villages', labelKey: 'nav.villages' },
     { to: '/ops/crops', labelKey: 'nav.crops' },
     { to: '/ops/surveys', labelKey: 'nav.surveys' },
+    // Ops and admin redeem too (audit-held vouchers only they may): the officer screen, ops nav kept.
+    { to: '/officer/redeem', labelKey: 'nav.redeemVoucher' },
     { to: '/ops/supply-links', labelKey: 'nav.supplyLinks' },
     { to: '/ops/dispatch', labelKey: 'nav.dispatch' },
     { to: '/ops/tower', labelKey: 'nav.tower' },

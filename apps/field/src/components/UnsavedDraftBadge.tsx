@@ -7,22 +7,24 @@ import { useTranslation } from 'react-i18next'
  * deliberately no success toast for a local save — reaching local storage is
  * not a server write.
  *
- * Solid ground, red edge, filled dot. This badge is read on a phone that has
- * just lost signal halfway through a registration, with someone waiting; a
- * treatment that looked like success there would be a lie.
+ * Unsaved is calm: a grey edge and a filled dot, never a success colour.
+ * Red is kept for fields that need fixing, and says how many (QA #12) — a red
+ * bar on the first keystroke read as a mistake the person had not made.
  */
-export function UnsavedDraftBadge() {
+export function UnsavedDraftBadge({ errors = 0 }: { errors?: number }) {
   const { t } = useTranslation()
+  const ink = errors > 0 ? 'var(--flag-ink)' : 'var(--ink-2)'
 
   return (
     <span
       data-testid="unsaved-draft-badge"
+      role={errors > 0 ? 'alert' : undefined}
       className="type-note inline-flex items-center gap-2 px-2.5 py-1 font-medium"
       style={{
-        border: '1.5px solid var(--flag-ink)',
+        border: `1.5px solid ${errors > 0 ? ink : 'var(--rule-2)'}`,
         borderRadius: 'var(--radius-pill)',
         background: 'var(--paper)',
-        color: 'var(--flag-ink)',
+        color: ink,
       }}
     >
       <span
@@ -32,11 +34,11 @@ export function UnsavedDraftBadge() {
           width: 8,
           height: 8,
           borderRadius: 'var(--radius-pill)',
-          background: 'var(--flag-ink)',
+          background: ink,
           flex: 'none',
         }}
       />
-      {t('draft.notSubmitted')}
+      {errors > 0 ? t('draft.needsAttention', { count: errors }) : t('draft.notSubmitted')}
     </span>
   )
 }

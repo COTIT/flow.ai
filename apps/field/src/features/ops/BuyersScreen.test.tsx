@@ -127,6 +127,15 @@ describe('BuyersScreen create', () => {
     expect(screen.getByTestId('buyer-create-open')).toHaveAttribute('aria-expanded', 'false')
   })
 
+  // QA #15: the header toggle closes the form; no second Close inside it.
+  test('the open form has a single Close', async () => {
+    useBuyers.mockReturnValue({ isLoading: false, error: null, data: [] })
+    render(<BuyersScreen />)
+    await openCreate()
+
+    expect(screen.getAllByRole('button', { name: /close/i })).toHaveLength(1)
+  })
+
   test('a nameless buyer is refused before a request is made', async () => {
     useBuyers.mockReturnValue({ isLoading: false, error: null, data: [] })
     render(<BuyersScreen />)

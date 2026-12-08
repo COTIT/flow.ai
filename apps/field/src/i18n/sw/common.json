@@ -28,7 +28,11 @@
     "redeem": "Kabidhi",
     "supplyLinks": "Maduka yaliyounganishwa",
     "dispatch": "Tuma mzigo",
-    "crops": "Mazao"
+    "crops": "Mazao",
+    "menu": "Menyu",
+    "closeMenu": "Funga menyu",
+    "redeemVoucher": "Kabidhi motisha ya vocha",
+    "featureOff": "Huduma hii haijawashwa kwa mradi wako"
   },
   "login": {
     "title": "Ingia",
@@ -44,7 +48,8 @@
     "unexpected": "Kuna tatizo wakati wa kuingia.",
     "expired": "Muda wa kuingia umeisha. Ingia tena.",
     "lockedOut": "Majaribio mengi mno ya kuingia. Subiri dakika chache, kisha ujaribu tena.",
-    "lockedOutFor": "Majaribio mengi mno ya kuingia. Jaribu tena baada ya dakika {{minutes}}."
+    "lockedOutFor": "Majaribio mengi mno ya kuingia. Jaribu tena baada ya dakika {{minutes}}.",
+    "forgot": "Umesahau neno la siri? Muulize afisa wako wa uwandani au ofisi ya Ruaha."
   },
   "selectRole": {
     "title": "Chagua jukumu",
@@ -74,6 +79,7 @@
   "error": {
     "title": "Kuna tatizo",
     "refusedTitle": "Haikukubaliwa",
+    "offlineTitle": "Hakuna mtandao. Hakikisha simu yako ina mtandao kisha ujaribu tena.",
     "retry": "Jaribu tena",
     "network": "Hakuna mtandao. Angalia muunganisho wako kisha ujaribu tena.",
     "unexpected": "Kumetokea hitilafu isiyotarajiwa. Jaribu tena, na uiambie timu ya mradi ikiendelea kutokea.",
@@ -102,6 +108,7 @@
     "duplicateLoanCode": "Msimbo huo wa mkopo tayari unatumika katika mradi huu."
   },
   "dbError": {
+    "windowEndBeforeStart": "Tarehe ya mwisho lazima iwe baada ya tarehe ya kuanza",
     "noteRequired": "Maelezo yanahitajika ili kuidhinisha au kukataa.",
     "surveyNotFound": "Dodoso hili halikupatikana.",
     "surveyClosed": "Dodoso hili limefungwa.",
@@ -173,7 +180,9 @@
     "other": "Nyingine"
   },
   "draft": {
-    "notSubmitted": "Haijawasilishwa bado",
+    "notSubmitted": "Bado haijahifadhiwa",
+    "needsAttention_one": "Sehemu {{count}} inahitaji kurekebishwa",
+    "needsAttention_other": "Sehemu {{count}} zinahitaji kurekebishwa",
     "storageError": "Rasimu hii haikuweza kuhifadhiwa kwenye kifaa hiki. Acha ukurasa huu wazi hadi uwasilishe.",
     "earlierVersionSaved": "Toleo la awali la fomu hii lilishahifadhiwa. Lifungue kutoka kwenye orodha ili kulikagua."
   },
@@ -525,6 +534,7 @@
     "windowEnd": "Mwisho wa kipindi",
     "deliveryPoint": "Mahali pa kuwasilisha",
     "pricePerKg": "Bei ya makadirio kwa kg",
+    "pricePerKgIn": "Bei ya makadirio kwa kg ({{currency}})",
     "qualityNote": "Maelezo ya ubora",
     "create": "Rekodi mahitaji",
     "creating": "Inarekodi…",
@@ -812,7 +822,7 @@
   },
   "opsHome": {
     "title": "Leo",
-    "lead": "Orodha tatu. Kila takwimu ni kiungo, kwa sababu idadi ambayo hakuna anayeweza kuifanyia kazi ni takwimu tu.",
+    "lead": "Kazi zinazokusubiri leo. Bofya namba kufungua orodha.",
     "awaitingReview": "Maombi yanayosubiri mapitio",
     "awaitingReviewDetail": "Yaliyowasilishwa au yanayopitiwa",
     "openDemands": "Mahitaji ya wanunuzi yaliyo wazi",
@@ -1081,8 +1091,8 @@
         "next": "Kinachofuata",
         "redemptions": "Makabidhiano na hesabu ya fedha taslimu"
       },
-      "welcomeSidebarTitle": "Kila kitu kiko kwenye menyu ya pembeni",
-      "welcomeSidebarBody": "Kila sehemu ya mradi iko umbali wa kubofya mara moja kwenye orodha ya pembeni. Kitufe cha Ziara kilicho juu kinarudia sehemu yoyote ya ziara hii wakati wowote unapotaka.",
+      "welcomeSidebarTitle": "Kila kitu kiko kwenye menyu",
+      "welcomeSidebarBody": "Kila sehemu iko kwenye menyu, bofya mara moja tu. Kitufe cha Mwongozo kilicho juu kinakuwezesha kuchagua sehemu yoyote wakati wowote.",
       "queuesDemandsTitle": "Mahitaji ya wanunuzi yaliyo wazi",
       "queuesDemandsBody": "Inahesabu mahitaji ya wanunuzi ambayo bado yanahitaji ugavi, na inafungua orodha ya mahitaji ambamo kila moja linalinganishwa na kiasi ambacho vijiji vinaweza kukidhi.",
       "requestsFiltersTitle": "Chuja mtiririko",
@@ -1516,6 +1526,7 @@
     "sending": "Inatuma…",
     "cancel": "Ghairi",
     "sent": "Asante. Ripoti yako imetumwa.",
+    "reportThis": "Ripoti tatizo hili",
     "choosePhoto": "Chagua picha",
     "noPhoto": "Hakuna picha iliyochaguliwa"
   },
