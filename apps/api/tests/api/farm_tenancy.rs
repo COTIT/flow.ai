@@ -588,6 +588,8 @@ async fn an_existing_tzs_keeps_its_decimals_and_an_admin_default_survives_later_
     let now = defaults(&pool, &f.ws).await;
     assert_eq!(now.len(), 1);
     assert_eq!(now[0].0, "usd");
+}
+
 // ---- officer candidates ----
 
 #[sqlx::test]
