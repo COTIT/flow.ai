@@ -12,14 +12,14 @@ import { WorkflowPage } from "@/components/workflows/workflow-page"
 
 /**
  * Bank detail changes (WF-18) in Flow: a vendor's bank account changed in an ERP; call back first.
- * No voice hint: the assistant cannot record a call-back.
+ * Voice lists the open changes (review cases of WF-18); the call-back itself is recorded here.
  */
 export default function BankChangesPage() {
   const t = useTranslations("bankChanges")
   const locale = useLocale()
   const s = useBankChangesScreen<BankCaseView, BankEntityView>()
   return (
-    <WorkflowPage title={t("title")} intro={t("intro")}>
+    <WorkflowPage title={t("title")} intro={t("intro")} say={t("say")}>
       <BankChangesScreen s={s} t={t} locale={locale} />
     </WorkflowPage>
   )
