@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 import { usePathname, useSearchParams } from "next/navigation"
 
+import { NavHold } from "@/components/nav-progress"
 import { useShop } from "@/lib/shop-context"
 import { pageKey, readPage, type PageKind } from "@/lib/page-cache"
 
@@ -42,11 +43,17 @@ export function CachedPage<T>({
     }
   }, [key, wanted])
 
-  return saved?.key === key ? (
-    <div data-cached-page className="contents">
-      {view(saved.data, saved.kind, base)}
-    </div>
-  ) : (
-    skeleton
+  // NavHold: the bar keeps running until the fresh server page replaces this stand-in.
+  return (
+    <>
+      <NavHold />
+      {saved?.key === key ? (
+        <div data-cached-page className="contents">
+          {view(saved.data, saved.kind, base)}
+        </div>
+      ) : (
+        skeleton
+      )}
+    </>
   )
 }
