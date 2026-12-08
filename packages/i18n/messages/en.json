@@ -769,7 +769,8 @@
       "zoho_inventory": "Zoho Inventory",
       "erpnext": "ERPNext",
       "office": "Sayla Office"
-    }
+    },
+    "say": "Where does stock differ between systems?"
   },
   "replenishment": {
     "title": "Replenishment",
@@ -854,7 +855,8 @@
       "unknown": "the source system"
     },
     "officeMissingSupplier": "No confirmed purchase order in Sayla Office names a supplier for this product yet. Confirm one that does, and Sayla proposes it on the next check.",
-    "newPurchase": "New purchase order"
+    "newPurchase": "New purchase order",
+    "say": "What needs reordering?"
   },
   "dispatch": {
     "title": "Order dispatch",
@@ -959,7 +961,8 @@
       "within": "Within the group credit limit.",
       "unknown": "Group credit is being checked or not every ERP could be read.",
       "figures": "Open {amount} of {limit} {currency}"
-    }
+    },
+    "say": "Can order S00042 ship today?"
   },
   "workflows07": {
     "title": "Order workflows",
@@ -1675,7 +1678,8 @@
       "notFound": "This was not found.",
       "forbidden": "You do not have access to this.",
       "unknown": "Something went wrong. Try again."
-    }
+    },
+    "say": "What is still in transit?"
   },
   "icBills": {
     "title": "Intercompany bills",
@@ -1819,7 +1823,8 @@
       "notFound": "This proposal no longer exists.",
       "forbidden": "You don't have rights to do this.",
       "unknown": "Something went wrong. Try again."
-    }
+    },
+    "say": "Read the intercompany purchase orders now"
   },
   "itemOnboarding": {
     "title": "New items",
@@ -2225,6 +2230,11 @@
       "notFound": "This was not found.",
       "forbidden": "You do not have access to this.",
       "unknown": "Something went wrong. Try again."
-    }
+    },
+    "say": "Start a return for invoice INV/2026/1042"
+  },
+  "workflowFrame": {
+    "back": "All workflows",
+    "say": "Say: “{phrase}”"
   }
 }

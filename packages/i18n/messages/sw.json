@@ -769,7 +769,8 @@
       "zoho_inventory": "Zoho Inventory",
       "erpnext": "ERPNext",
       "office": "Sayla Office"
-    }
+    },
+    "say": "Hisa inatofautiana wapi kati ya mifumo?"
   },
   "replenishment": {
     "title": "Kujaza hisa",
@@ -854,7 +855,8 @@
       "unknown": "mfumo chanzo"
     },
     "officeMissingSupplier": "Bado hakuna oda ya ununuzi iliyothibitishwa katika Sayla Office inayotaja msambazaji wa bidhaa hii. Thibitisha moja inayomtaja, na Sayla itaipendekeza kwenye ukaguzi unaofuata.",
-    "newPurchase": "Oda mpya ya ununuzi"
+    "newPurchase": "Oda mpya ya ununuzi",
+    "say": "Nini kinahitaji kuagizwa tena?"
   },
   "dispatch": {
     "title": "Kusafirisha oda",
@@ -959,7 +961,8 @@
       "within": "Ndani ya kikomo cha mkopo cha kundi.",
       "unknown": "Mkopo wa kundi unakaguliwa au si kila ERP iliweza kusomwa.",
       "figures": "Wazi {amount} kati ya {limit} {currency}"
-    }
+    },
+    "say": "Je, oda S00042 inaweza kusafirishwa leo?"
   },
   "workflows07": {
     "title": "Mitiririko ya oda",
@@ -1675,7 +1678,8 @@
       "notFound": "Haikupatikana.",
       "forbidden": "Huna ruhusa ya kuona hiki.",
       "unknown": "Kuna hitilafu. Jaribu tena."
-    }
+    },
+    "say": "Nini bado kiko njiani?"
   },
   "icBills": {
     "title": "Ankara za ndani ya kundi",
@@ -1819,7 +1823,8 @@
       "notFound": "Pendekezo hili halipo tena.",
       "forbidden": "Huna haki ya kufanya hivi.",
       "unknown": "Kuna hitilafu. Jaribu tena."
-    }
+    },
+    "say": "Soma oda za ununuzi za ndani ya kikundi sasa"
   },
   "itemOnboarding": {
     "title": "Bidhaa mpya",
@@ -2225,6 +2230,11 @@
       "notFound": "Hili halikupatikana.",
       "forbidden": "Huna ruhusa ya hili.",
       "unknown": "Hitilafu imetokea. Jaribu tena."
-    }
+    },
+    "say": "Anza marejesho ya ankara INV/2026/1042"
+  },
+  "workflowFrame": {
+    "back": "Mitiririko yote",
+    "say": "Sema: “{phrase}”"
   }
 }

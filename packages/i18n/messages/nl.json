@@ -769,7 +769,8 @@
       "zoho_inventory": "Zoho Inventory",
       "erpnext": "ERPNext",
       "office": "Sayla Office"
-    }
+    },
+    "say": "Waar verschilt de voorraad tussen systemen?"
   },
   "replenishment": {
     "title": "Aanvullen",
@@ -854,7 +855,8 @@
       "unknown": "het bronsysteem"
     },
     "officeMissingSupplier": "Nog geen bevestigde inkooporder in Sayla Office noemt een leverancier voor dit product. Bevestig er een die dat doet, dan stelt Sayla het bij de volgende controle voor.",
-    "newPurchase": "Nieuwe inkooporder"
+    "newPurchase": "Nieuwe inkooporder",
+    "say": "Wat moet er bijbesteld worden?"
   },
   "dispatch": {
     "title": "Orders verzenden",
@@ -959,7 +961,8 @@
       "within": "Binnen de groepskredietlimiet.",
       "unknown": "Het groepskrediet wordt gecontroleerd of niet elk ERP kon worden gelezen.",
       "figures": "Open {amount} van {limit} {currency}"
-    }
+    },
+    "say": "Kan order S00042 vandaag verzonden worden?"
   },
   "workflows07": {
     "title": "Orderworkflows",
@@ -1675,7 +1678,8 @@
       "notFound": "Niet gevonden.",
       "forbidden": "Je hebt hier geen toegang toe.",
       "unknown": "Er ging iets mis. Probeer het opnieuw."
-    }
+    },
+    "say": "Wat is nog onderweg?"
   },
   "icBills": {
     "title": "Intercompany-facturen",
@@ -1819,7 +1823,8 @@
       "notFound": "Dit voorstel bestaat niet meer.",
       "forbidden": "Je hebt geen rechten om dit te doen.",
       "unknown": "Er ging iets mis. Probeer het opnieuw."
-    }
+    },
+    "say": "Lees nu de intercompany-inkooporders"
   },
   "itemOnboarding": {
     "title": "Nieuwe artikelen",
@@ -2225,6 +2230,11 @@
       "notFound": "Dit is niet gevonden.",
       "forbidden": "Je hebt hier geen toegang toe.",
       "unknown": "Er ging iets mis. Probeer het opnieuw."
-    }
+    },
+    "say": "Start een retour voor factuur INV/2026/1042"
+  },
+  "workflowFrame": {
+    "back": "Alle workflows",
+    "say": "Zeg: “{phrase}”"
   }
 }
