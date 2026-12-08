@@ -6,7 +6,7 @@ import { expect, expectNoHorizontalScroll, test } from "../../src/test"
 import { me, role } from "./api"
 import { currencies } from "./equipment.api"
 import { buyers, crops, demand, demands, iringa } from "./market.api"
-import { ilundo, ilundoCapacity, villageList } from "./villages.api"
+import { ilundo, ilundoCapacity, noOfficers, OFFICERS, villageList } from "./villages.api"
 
 /**
  * QA findings of 7 Dec 2026 on the ops forms: Villages and Record demand.
@@ -21,7 +21,7 @@ const VILLAGES = `${W}/villages`
 async function signIn(page: Page, path: string, routes: Record<string, MockReply>) {
   await seedSession(page)
   await page.addInitScript(() => localStorage.setItem("ruaha360:tours-seen", JSON.stringify(["ops:u1"])))
-  await mockApi(page, { "GET /farm/me": me({ name: "Omari Ops", memberships: [role("ops", null)] }), ...routes })
+  await mockApi(page, { "GET /farm/me": me({ name: "Omari Ops", memberships: [role("ops", null)] }), [OFFICERS]: noOfficers, ...routes })
   await page.goto(path)
 }
 
