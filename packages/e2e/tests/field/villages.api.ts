@@ -30,3 +30,7 @@ export const factorRefused: MockReply = {
     errors: { "capacity.simultaneity_factor": ["simultaneity factor must be more than 0 and at most 1"] },
   },
 }
+
+/** GET .../memberships with no roles: the Villages page's officer list (#3) reads it. */
+export const noOfficers: MockReply = { body: { data: [], meta: meta(0) } }
+export const OFFICERS = "GET /workspace/w1/farm/memberships"

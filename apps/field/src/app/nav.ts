@@ -115,6 +115,7 @@ const SURFACE_ITEMS: Record<Surface, NavItem[]> = {
     { to: '/ops/catalogue', labelKey: 'nav.catalogue', feature: 'resources' },
     { to: '/ops/buyers', labelKey: 'nav.buyers' },
     { to: '/ops/villages', labelKey: 'nav.villages' },
+    { to: '/ops/crops', labelKey: 'nav.crops' },
     { to: '/ops/surveys', labelKey: 'nav.surveys' },
     { to: '/ops/supply-links', labelKey: 'nav.supplyLinks' },
     { to: '/ops/dispatch', labelKey: 'nav.dispatch' },

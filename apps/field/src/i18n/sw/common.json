@@ -27,7 +27,8 @@
     "surveys": "Madodoso",
     "redeem": "Kabidhi",
     "supplyLinks": "Viungo vya usambazaji",
-    "dispatch": "Tuma mzigo"
+    "dispatch": "Tuma mzigo",
+    "crops": "Mazao"
   },
   "login": {
     "title": "Ingia",
@@ -1630,5 +1631,47 @@
     "cancel": "Ghairi",
     "choose": "Chagua…",
     "reason": "Sababu: {{reason}}"
+  },
+  "villageOfficers": {
+    "title": "Maafisa kwa kijiji",
+    "lead": "Maafisa wa uwandani husajili na kuhakiki wakulima katika vijiji walivyopangiwa tu.",
+    "assign": "Panga afisa",
+    "assignSubmit": "Panga",
+    "person": "Mtu",
+    "choose": "Chagua mtu",
+    "none": "Bado hakuna afisa aliyepangiwa.",
+    "remove": "Ondoa",
+    "removeLabel": "Ondoa {{name}} kutoka {{village}}",
+    "noCandidatesTitle": "Hakuna mwingine wa kupanga",
+    "noCandidatesDetail": "Ni watu wenye akaunti ya kuingia ya mradi huu tu wanaoweza kupangiwa. Omba ofisi ya Ruaha ikufungulie mmoja."
+  },
+  "cropAdmin": {
+    "title": "Mazao",
+    "lead": "Mazao yanayolimwa na wakulima hapa, kwa majina ya Kiingereza na Kiswahili. Maafisa huchagua kutoka orodha hii wanaposajili shamba.",
+    "add": "Ongeza zao",
+    "addTitle": "Ongeza zao",
+    "editTitle": "Badilisha {{crop}}",
+    "code": "Msimbo",
+    "nameEn": "Jina la Kiingereza",
+    "nameSw": "Jina la Kiswahili",
+    "measuredBy": "Hupimwa kwa",
+    "measureHint": "Kile afisa anachorekodi kwa kila upandaji wa zao hili.",
+    "measure": {
+      "area": "Eneo lililopandwa (ha)",
+      "tree_count": "Idadi ya miti",
+      "unit_count": "Idadi ya vitengo"
+    },
+    "status": "Hali",
+    "active": "Linatumika",
+    "inactive": "Halitumiki",
+    "actions": "Vitendo",
+    "edit": "Badilisha",
+    "deactivate": "Acha kutumia",
+    "reactivate": "Tumia tena",
+    "save": "Hifadhi zao",
+    "saving": "Inahifadhi…",
+    "saved": "Zao limehifadhiwa.",
+    "noneTitle": "Bado hakuna mazao",
+    "noneDetail": "Ongeza mazao wanayolima wakulima wako. Maafisa huyachagua wakati wa usajili, na Rekodi mahitaji na Nunua mavuno hutoa mazao ya orodha hii tu."
   }
 }

@@ -4,7 +4,7 @@ import { mockApi, type MockReply } from "../../src/api-mock"
 import { seedSession } from "../../src/session"
 import { expect, expectNoHorizontalScroll, test } from "../../src/test"
 import { me, role } from "./api"
-import { ilundo, mlowa, villageList } from "./villages.api"
+import { ilundo, mlowa, villageList, noOfficers, OFFICERS } from "./villages.api"
 
 /**
  * States plan step 1 (gaps 1-3): a request that gets no answer says "No network" with a retry —
@@ -26,6 +26,7 @@ async function open(page: Page, cut: Cut = null) {
   const routes: Record<string, MockReply> = {
     "GET /farm/me": me({ name: "Omari Ops", memberships: [role("ops", null)] }),
     [`GET ${VILLAGES}`]: villageList(ilundo),
+    [OFFICERS]: noOfficers,
     [`POST ${VILLAGES}`]: { status: 201, body: { data: mlowa } },
   }
   await mockApi(page, routes)

@@ -100,6 +100,7 @@ describe('navItemsFor', () => {
       '/ops/catalogue',
       '/ops/buyers',
       '/ops/villages',
+      '/ops/crops',
       '/ops/surveys',
       '/ops/supply-links',
       '/ops/dispatch',
