@@ -2324,5 +2324,15 @@
     "en": ["send", "return", "approval", "proposal", "submit", "credit"],
     "nl": ["stuur", "retour", "goedkeuring", "voorstel"],
     "sw": ["tuma", "marejesho", "idhini", "pendekezo"]
+  },
+  "farm_market_buyers_update": {
+    "en": ["buyer", "edit", "rename", "deactivate", "reactivate", "channel"],
+    "nl": ["koper", "wijzig", "hernoem", "deactiveer"],
+    "sw": ["mnunuzi", "hariri", "badilisha", "sitisha"]
+  },
+  "supply_links_partner": {
+    "en": ["shop", "partner", "lookup", "supply", "link", "name"],
+    "nl": ["winkel", "partner", "opzoeken", "levering"],
+    "sw": ["duka", "mshirika", "tafuta", "muunganisho"]
   }
 }
