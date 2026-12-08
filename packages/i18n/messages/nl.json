@@ -475,7 +475,13 @@
       "exp_closed": "Gesloten",
       "exp_unknown": "Onbekend",
       "count": "{count} synchronisatieproblemen open",
-      "countOne": "1 synchronisatieprobleem open"
+      "countOne": "1 synchronisatieprobleem open",
+      "flowPage": {
+        "lead": "Wacht nu op jou:",
+        "none": "Er wacht nu niets op jou.",
+        "open": "{n, plural, one {# synchronisatieprobleem} other {# synchronisatieproblemen}} open",
+        "say": "Of zeg “Zijn er synchronisatieproblemen?”"
+      }
     }
   },
   "crossReports": {
@@ -1112,6 +1118,12 @@
       "run_cancelled": "de run is gestopt",
       "invoice_exists": "de order heeft al een factuur",
       "unknown": "gesloten"
+    },
+    "flowPage": {
+      "lead": "Wacht nu op jou:",
+      "none": "Er wacht nu niets op jou.",
+      "waiting": "{n, plural, one {# workflowstap wacht} other {# workflowstappen wachten}} op een persoon",
+      "openApprovals": "Goedkeuringen openen"
     }
   },
   "intercompany": {
@@ -1358,6 +1370,12 @@
       "notFound": "Niet gevonden.",
       "forbidden": "Je hebt hier geen toegang toe.",
       "unknown": "Er ging iets mis. Probeer het opnieuw."
+    },
+    "flowPage": {
+      "lead": "Wacht nu op jou:",
+      "none": "Er wacht nu niets op jou.",
+      "links": "{n, plural, one {# leveranciersmatch} other {# leveranciersmatches}} te bevestigen",
+      "bills": "{n, plural, one {# mogelijk dubbele factuur} other {# mogelijk dubbele facturen}}"
     }
   },
   "bankChanges": {
@@ -2000,6 +2018,12 @@
       "notFound": "Niet gevonden.",
       "forbidden": "Je hebt hier geen toegang toe.",
       "unknown": "Er ging iets mis. Probeer het opnieuw."
+    },
+    "flowPage": {
+      "lead": "Wacht nu op jou:",
+      "none": "Er wacht nu niets op jou.",
+      "links": "{n, plural, one {# persoon} other {# personen}} te bevestigen",
+      "conflicts": "{n, plural, one {# persoon} other {# personen}} met botsende rechten"
     }
   },
   "groupReceivables": {

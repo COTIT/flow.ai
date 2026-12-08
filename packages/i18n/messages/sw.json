@@ -475,7 +475,13 @@
       "exp_closed": "Imefungwa",
       "exp_unknown": "Haijulikani",
       "count": "Matatizo {count} ya usawazishaji yako wazi",
-      "countOne": "Tatizo 1 la usawazishaji liko wazi"
+      "countOne": "Tatizo 1 la usawazishaji liko wazi",
+      "flowPage": {
+        "lead": "Kinakusubiri sasa:",
+        "none": "Hakuna kinachokusubiri sasa.",
+        "open": "{n, plural, one {tatizo # la usawazishaji} other {matatizo # ya usawazishaji}} wazi",
+        "say": "Au sema “Kuna matatizo ya usawazishaji?”"
+      }
     }
   },
   "crossReports": {
@@ -1112,6 +1118,12 @@
       "run_cancelled": "mzunguko umesitishwa",
       "invoice_exists": "oda tayari ina ankara",
       "unknown": "imefungwa"
+    },
+    "flowPage": {
+      "lead": "Kinakusubiri sasa:",
+      "none": "Hakuna kinachokusubiri sasa.",
+      "waiting": "{n, plural, one {hatua # ya mtiririko inasubiri} other {hatua # za mtiririko zinasubiri}} mtu",
+      "openApprovals": "Fungua idhini"
     }
   },
   "intercompany": {
@@ -1358,6 +1370,12 @@
       "notFound": "Haikupatikana.",
       "forbidden": "Huna ruhusa ya kuona hiki.",
       "unknown": "Kuna hitilafu. Jaribu tena."
+    },
+    "flowPage": {
+      "lead": "Kinakusubiri sasa:",
+      "none": "Hakuna kinachokusubiri sasa.",
+      "links": "{n, plural, one {ulinganisho # wa msambazaji} other {ulinganisho # wa wasambazaji}} wa kuthibitisha",
+      "bills": "{n, plural, one {bili # inayoweza kuwa marudio} other {bili # zinazoweza kuwa marudio}}"
     }
   },
   "bankChanges": {
@@ -2000,6 +2018,12 @@
       "notFound": "Haikupatikana.",
       "forbidden": "Huna ruhusa ya kuona hiki.",
       "unknown": "Kuna hitilafu. Jaribu tena."
+    },
+    "flowPage": {
+      "lead": "Kinakusubiri sasa:",
+      "none": "Hakuna kinachokusubiri sasa.",
+      "links": "{n, plural, one {mtu #} other {watu #}} wa kuthibitisha",
+      "conflicts": "{n, plural, one {mtu #} other {watu #}} wenye haki zinazogongana"
     }
   },
   "groupReceivables": {
