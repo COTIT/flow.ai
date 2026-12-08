@@ -837,7 +837,15 @@
     "nameRequired": "Mnunuzi anahitaji jina.",
     "noneTitle": "Bado hakuna wanunuzi",
     "noneDetail": "Ongeza mnunuzi wa kwanza ili kurekodi mahitaji yake.",
-    "created": "Mnunuzi ameongezwa"
+    "created": "Mnunuzi ameongezwa",
+    "colActions": "Vitendo",
+    "edit": "Hariri",
+    "editTitle": "Hariri {{name}}",
+    "save": "Hifadhi mabadiliko",
+    "saving": "Inahifadhi…",
+    "cancel": "Ghairi",
+    "deactivate": "Sitisha",
+    "reactivate": "Rejesha"
   },
   "villages": {
     "title": "Vijiji",
@@ -1590,7 +1598,22 @@
     "buying": "Inanunua…",
     "buyConfirmTitle": "Nunua mavuno haya?",
     "buyConfirmDetail": "Mistari {{count}} ya mavuno kwenye loti {{code}} kwa {{price}} {{currency}} kwa kilo. Kundi haliwezi kubadilishwa baadaye.",
-    "bought": "Imenunuliwa kwenye loti {{code}}."
+    "bought": "Imenunuliwa kwenye loti {{code}}.",
+    "grantToShop": "Toa kiungo kwa {{shop}}",
+    "grantShopFound": "Kitambulisho hiki ni cha {{shop}}.",
+    "grantLooking": "Inatafuta duka…",
+    "grantNeedsShop": "Weka kitambulisho cha akaunti ya duka. Jina lake litaonekana hapa kabla ya kutoa kiungo.",
+    "grantCheckId": "Kagua kitambulisho cha akaunti hapo juu.",
+    "stepsLabel": "Hatua za kutuma mzigo",
+    "stepBuy": "Hatua ya 1 · Nunua mavuno",
+    "stepSend": "Hatua ya 2 · Tuma kwa duka",
+    "sendFormTitle": "Tuma akiba ya loti kwa duka",
+    "buyNeeds": "Chagua kijiji, zao na bidhaa ghafi, weka msimbo wa loti na bei kwa kilo, na acha angalau mstari mmoja wa mavuno.",
+    "sendNeeds": "Chagua kiungo, loti na ghala, na weka kiasi.",
+    "noLiveLink": "Hakuna duka lililokubali kiungo cha usambazaji bado. Toa kiungo, kisha tuma baada ya duka kukikubali.",
+    "openLinks": "Fungua viungo vya usambazaji",
+    "noLots": "Hakuna loti bado. Nunua mavuno kwenye hatua ya 1 kwanza.",
+    "noWarehouses": "Hakuna ghala la kutuma kutoka. Muombe mmiliki au msimamizi wa nafasi ya kazi aongeze moja katika Office."
   },
   "passbook": {
     "title": "Daftari la fedha",

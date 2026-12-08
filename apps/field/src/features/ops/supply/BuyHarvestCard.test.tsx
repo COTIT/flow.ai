@@ -146,8 +146,11 @@ describe('buying', () => {
   test('a blank kg leaves the line out; nothing to buy keeps the button off', () => {
     render(<BuyHarvestCard />)
     fill()
+    expect(screen.queryByTestId('batch-submit-reason')).toBeNull()
     fireEvent.change(screen.getByTestId('batch-kg-h1'), { target: { value: '' } })
     expect(screen.getByTestId('batch-submit')).toBeDisabled()
+    // QA #10: a disabled button says what it is waiting for.
+    expect(screen.getByTestId('batch-submit-reason')).toHaveTextContent('keep at least one harvest line')
   })
 
   test('a price that is not a number keeps the button off', () => {

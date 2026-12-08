@@ -26,10 +26,12 @@ import type {
 
 import type {
   EnvelopeLinkResource,
+  EnvelopePartner,
   GrantLinkRequest,
   MessageBody,
   PaginatedLinkResource,
   SupplyLinksListParams,
+  SupplyLinksPartnerParams,
   ValidationErrorBody
 } from '../model';
 
@@ -227,6 +229,107 @@ export const useSupplyLinksGrant = <TError = ErrorType<MessageBody | ValidationE
       return useMutation(getSupplyLinksGrantMutationOptions(options), queryClient);
     }
     /**
+ * The slug and display name of the workspace a grant would go to, so a mistyped id is caught before farmer data is shared. One id at a time; there is no workspace list.
+ * @summary Name the shop before granting
+ */
+export const supplyLinksPartner = (
+    workspace: string,
+    params: SupplyLinksPartnerParams,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopePartner>(
+      {url: `/workspace/${workspace}/supply-links/partner`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+
+
+
+
+export const getSupplyLinksPartnerQueryKey = (workspace: string,
+    params?: SupplyLinksPartnerParams,) => {
+    return [
+    `/workspace/${workspace}/supply-links/partner`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getSupplyLinksPartnerQueryOptions = <TData = Awaited<ReturnType<typeof supplyLinksPartner>>, TError = ErrorType<MessageBody | ValidationErrorBody>>(workspace: string,
+    params: SupplyLinksPartnerParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof supplyLinksPartner>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getSupplyLinksPartnerQueryKey(workspace,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof supplyLinksPartner>>> = ({ signal }) => supplyLinksPartner(workspace,params, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspace !== null && workspace !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof supplyLinksPartner>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type SupplyLinksPartnerQueryResult = NonNullable<Awaited<ReturnType<typeof supplyLinksPartner>>>
+export type SupplyLinksPartnerQueryError = ErrorType<MessageBody | ValidationErrorBody>
+
+
+export function useSupplyLinksPartner<TData = Awaited<ReturnType<typeof supplyLinksPartner>>, TError = ErrorType<MessageBody | ValidationErrorBody>>(
+ workspace: string,
+    params: SupplyLinksPartnerParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof supplyLinksPartner>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof supplyLinksPartner>>,
+          TError,
+          Awaited<ReturnType<typeof supplyLinksPartner>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSupplyLinksPartner<TData = Awaited<ReturnType<typeof supplyLinksPartner>>, TError = ErrorType<MessageBody | ValidationErrorBody>>(
+ workspace: string,
+    params: SupplyLinksPartnerParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof supplyLinksPartner>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof supplyLinksPartner>>,
+          TError,
+          Awaited<ReturnType<typeof supplyLinksPartner>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useSupplyLinksPartner<TData = Awaited<ReturnType<typeof supplyLinksPartner>>, TError = ErrorType<MessageBody | ValidationErrorBody>>(
+ workspace: string,
+    params: SupplyLinksPartnerParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof supplyLinksPartner>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Name the shop before granting
+ */
+
+export function useSupplyLinksPartner<TData = Awaited<ReturnType<typeof supplyLinksPartner>>, TError = ErrorType<MessageBody | ValidationErrorBody>>(
+ workspace: string,
+    params: SupplyLinksPartnerParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof supplyLinksPartner>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getSupplyLinksPartnerQueryOptions(workspace,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
  * Either side's admin. Revoking again is also 204; a revoked link never comes back.
  * @summary Revoke a supply link
  */

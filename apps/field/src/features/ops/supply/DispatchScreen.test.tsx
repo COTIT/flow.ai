@@ -14,9 +14,49 @@ vi.mock('@/features/ops/supply/useSupply', () => ({
 }))
 
 // The buy card has its own tests.
-vi.mock('@/features/ops/supply/BuyHarvestCard', () => ({ BuyHarvestCard: () => null }))
+vi.mock('@/features/ops/supply/BuyHarvestCard', () => ({ BuyHarvestCard: () => <div data-testid="buy-card" /> }))
+vi.mock('@tanstack/react-router', () => ({
+  Link: ({ children, to, ...rest }: { children: React.ReactNode; to: string }) => <a href={to} {...rest}>{children}</a>,
+}))
 
 const { DispatchScreen } = await import('@/features/ops/supply/DispatchScreen')
+
+/** The screen on step 2, Send to shop. */
+function renderSend() {
+  render(<DispatchScreen />)
+  fireEvent.click(screen.getByTestId('dispatch-tab-send'))
+}
+
+describe('two steps (QA #10)', () => {
+  test('opens on step 1, Buy harvest; step 2 holds the send form and the sent transfers', () => {
+    render(<DispatchScreen />)
+    expect(screen.getByTestId('dispatch-tab-buy')).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getByTestId('buy-card')).toBeInTheDocument()
+    expect(screen.queryByTestId('dispatch-form')).toBeNull()
+
+    fireEvent.click(screen.getByTestId('dispatch-tab-send'))
+    expect(screen.getByTestId('dispatch-tab-send')).toHaveAttribute('aria-selected', 'true')
+    expect(screen.queryByTestId('buy-card')).toBeNull()
+    expect(screen.getByRole('heading', { name: 'Send lot stock to a shop' })).toBeInTheDocument()
+    expect(screen.getByTestId('supply-transfer-row')).toBeInTheDocument()
+  })
+
+  test('a disabled Send says what is missing', () => {
+    renderSend()
+    expect(screen.getByTestId('dispatch-send-reason')).toHaveTextContent('Choose a link, lot and warehouse, and enter a quantity.')
+    fill()
+    expect(screen.queryByTestId('dispatch-send-reason')).toBeNull()
+  })
+
+  test('with no accepted link, the link list says why and points to Supply links', () => {
+    useDispatchOptions.mockReturnValue({ isLoading: false, error: null, data: { links: [], lots: [], warehouses: [] } })
+    renderSend()
+    expect(screen.getByTestId('dispatch-no-link')).toHaveTextContent('No shop has accepted a supply link yet.')
+    expect(screen.getByTestId('dispatch-open-links')).toHaveAttribute('href', '/ops/supply-links')
+    expect(screen.getByTestId('dispatch-no-lots')).toHaveTextContent('Buy harvest in step 1 first.')
+    expect(screen.getByTestId('dispatch-no-warehouses')).toHaveTextContent('No warehouse to send from.')
+  })
+})
 
 const link = (id: string, name: string) => ({ id, partner: { id: `w-${id}`, name: `slug-${id}`, display_name: name } })
 
@@ -68,20 +108,20 @@ function fill() {
 
 describe('the form', () => {
   test('offers only live links', () => {
-    render(<DispatchScreen />)
+    renderSend()
     const options = Array.from(screen.getByTestId('dispatch-link').querySelectorAll('option[value]:not([value=""])'))
     expect(options.map((o) => o.textContent)).toEqual(['AFM shop'])
   })
 
   test('send stays off until every field is filled', () => {
-    render(<DispatchScreen />)
+    renderSend()
     expect(screen.getByTestId('dispatch-send')).toBeDisabled()
     fill()
     expect(screen.getByTestId('dispatch-send')).toBeEnabled()
   })
 
   test('cancel in the dialog sends nothing', () => {
-    render(<DispatchScreen />)
+    renderSend()
     fill()
     fireEvent.click(screen.getByTestId('dispatch-send'))
     expect(screen.getByTestId('confirm-dialog')).toHaveTextContent('12.50')
@@ -93,7 +133,7 @@ describe('the form', () => {
   })
 
   test('confirm sends exactly one transfer, even on a double tap', () => {
-    render(<DispatchScreen />)
+    renderSend()
     fill()
     fireEvent.click(screen.getByTestId('dispatch-send'))
     fireEvent.click(screen.getByTestId('confirm-dialog-confirm'))
@@ -111,7 +151,7 @@ describe('the form', () => {
   // A resend of the same transfer after a lost reply replays the first answer (one transfer); a
   // changed form or a sent transfer starts a new attempt.
   test('the Idempotency-Key lasts until a transfer is sent, even across edits', () => {
-    render(<DispatchScreen />)
+    renderSend()
     fill()
     const send = () => {
       fireEvent.click(screen.getByTestId('dispatch-send'))
@@ -143,7 +183,7 @@ describe('the form', () => {
   })
 
   test("shows the picked lot's stock per warehouse, for reading only", () => {
-    render(<DispatchScreen />)
+    renderSend()
     expect(screen.queryByTestId('dispatch-stock')).toBeNull()
     fireEvent.change(screen.getByTestId('dispatch-lot'), { target: { value: 'lot1' } })
 
@@ -156,21 +196,21 @@ describe('the form', () => {
 
   test('a lot with no stock says so', () => {
     useLotStock.mockReturnValue({ isLoading: false, error: null, data: [] })
-    render(<DispatchScreen />)
+    renderSend()
     fireEvent.change(screen.getByTestId('dispatch-lot'), { target: { value: 'lot1' } })
     expect(screen.getByTestId('dispatch-stock')).toHaveTextContent('This lot holds no stock.')
   })
 
   test("the API's refusal is shown as written", () => {
     dispatch.error = { response: { status: 403, data: { message: 'The supply link is not live.' } } }
-    render(<DispatchScreen />)
+    renderSend()
     expect(screen.getByTestId('dispatch-error')).toHaveTextContent('The supply link is not live.')
   })
 })
 
 describe('sent transfers', () => {
   test('lists each with its lot, partner, quantity and state', () => {
-    render(<DispatchScreen />)
+    renderSend()
     const row = screen.getByTestId('supply-transfer-row')
     expect(row).toHaveTextContent('ILU-H-2026-01')
     expect(row).toHaveTextContent('AFM shop')

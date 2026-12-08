@@ -10,6 +10,7 @@ vi.mock('@/features/ops/useOpsReference', () => ({
   useBuyers: () => useBuyers(),
   // No `mutate`: its per-call callbacks are skipped after unmount.
   useCreateBuyer: () => ({ mutateAsync, ...createState }),
+  useUpdateBuyer: () => ({ mutate: vi.fn(), isPending: false, error: null }),
   BUYER_CHANNELS: ['direct', 'afm', 'other'],
 }))
 // No userId by default: the draft stays in memory. One test signs in.
@@ -115,6 +116,17 @@ describe('BuyersScreen content', () => {
     render(<BuyersScreen />)
 
     expect(screen.getByTestId('buyers-note')).toHaveTextContent(/no integration/i)
+  })
+
+  test("a row's Edit opens that buyer's edit panel, and Cancel closes it", async () => {
+    useBuyers.mockReturnValue({ isLoading: false, error: null, data: [buyer()] })
+    render(<BuyersScreen />)
+
+    expect(screen.queryByTestId('buyer-edit-panel')).not.toBeInTheDocument()
+    await userEvent.click(within(screen.getByTestId('buyer-row')).getByTestId('buyer-edit'))
+    expect(screen.getByTestId('buyer-edit-name')).toHaveValue('Iringa Grain Traders — DEMO')
+    await userEvent.click(screen.getByTestId('buyer-edit-cancel'))
+    expect(screen.queryByTestId('buyer-edit-panel')).not.toBeInTheDocument()
   })
 })
 

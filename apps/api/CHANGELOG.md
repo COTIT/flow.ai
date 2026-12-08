@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Ruaha QA #21, #11: `PATCH /farm/buyers/{buyer}` (name, channel, `is_active`; ops or admin, workspace-scoped, no audit trail) and `GET /supply-links/partner?to_workspace_id=` (workspace admins: the shop's slug and display name before a grant, refused like the grant's target). No migration (`docs/api/farm-market.md`, `docs/api/supply-links.md`).
 - Office sidebar pins and recent pages, per user and workspace (migration `20261207020000_nav_prefs`, `docs/api/nav-prefs.md`): `GET /me/nav`, `PUT /me/nav/pins` (0-3 distinct in-app paths), `POST /me/nav/visits` (one upsert: newest first, deduped, 8 kept). Any active member, own row only.
 - WF-10 `sayla_link` links shipments to receipts through WF-16's PO → SO `external_links` row (`state = linked`, receiving → shipping connection), in the same `INSERT … SELECT`; no migration. Reads add header raw `order` (Odoo `sale_id` / `purchase_id`, asked only when the entity is on a `sayla_link` rule in that direction; ERPNext items' `against_sales_order` / `purchase_order`, NetSuite SuiteQL `createdfrom`); a shipment without one stays `unlinked`, a `pending` / `conflict` link links nothing (`docs/api/in-transit.md`).
 

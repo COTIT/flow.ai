@@ -12,8 +12,8 @@ use crate::{
         farm_market::{
             dto::{NewLine, NewOpportunity},
             repo::{
-                self, AvailableRow, BuyerRow, DemandRow, LineRow, MatchRow, NewBuyer, NewDemand,
-                NewLineRow, OppPick, OppRow, SupplyRow,
+                self, AvailableRow, BuyerPatch, BuyerRow, DemandRow, LineRow, MatchRow, NewBuyer,
+                NewDemand, NewLineRow, OppPick, OppRow, SupplyRow,
             },
             rules::{
                 ATTACH_ONLY, BAD_HARVEST, CROP_MISMATCH, MISMATCH, MUST_START, NOT_LIVE,
@@ -91,6 +91,31 @@ pub async fn create_buyer(
     })?;
     tx.commit().await?;
     Ok((row, true))
+}
+
+/// Change a buyer of this workspace: name, channel, retire or bring back.
+pub async fn update_buyer(
+    state: &AppState,
+    access: &FarmAccess,
+    id: &str,
+    patch: BuyerPatch,
+) -> Result<BuyerRow, AppError> {
+    require_manager(access)?;
+    let id = Uuid::parse_str(id).map_err(|_| AppError::NotFound)?;
+    let mut tx = access.begin(&state.db).await?;
+    let row = repo::update_buyer(&mut *tx, access.workspace_id, id, &patch)
+        .await
+        .map_err(|e| {
+            AppError::unique(
+                e,
+                "farm_buyers_name_key",
+                "name",
+                "The name has already been taken.",
+            )
+        })?
+        .ok_or(AppError::NotFound)?;
+    tx.commit().await?;
+    Ok(row)
 }
 
 // ---- demand ----

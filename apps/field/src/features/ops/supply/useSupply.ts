@@ -7,7 +7,7 @@ import {
 } from '@verzo/api-client/endpoints/farm-supply'
 import { lotsStock } from '@verzo/api-client/endpoints/lots'
 import { supplyChainDispatch, supplyChainList } from '@verzo/api-client/endpoints/supply-chain'
-import { supplyLinksGrant, supplyLinksList, supplyLinksRevoke } from '@verzo/api-client/endpoints/supply-links'
+import { supplyLinksGrant, supplyLinksList, supplyLinksPartner, supplyLinksRevoke } from '@verzo/api-client/endpoints/supply-links'
 import type { CreateBatchRequest, LinkResource, SupplyTransferResource } from '@verzo/api-client/model'
 
 import { workspaceId } from '@/app/workspace'
@@ -64,6 +64,17 @@ export function useGrantLink() {
     mutationFn: async ({ toWorkspaceId, fields, idempotencyKey }: { toWorkspaceId: string; fields: string[]; idempotencyKey: string }) =>
       (await supplyLinksGrant(workspaceId(), { to_workspace_id: toWorkspaceId, fields }, idempotent(idempotencyKey))).data,
     onSuccess: () => client.invalidateQueries({ queryKey: KEYS.links }),
+  })
+}
+
+/** The shop a grant would go to, named by its id: one id at a time, the API lists no workspaces. */
+export function useLinkPartner(toWorkspaceId: string) {
+  return useQuery({
+    queryKey: ['supplyLinkPartner', toWorkspaceId],
+    enabled: toWorkspaceId !== '',
+    // A 422 is the answer (no such shop), not a hiccup.
+    retry: false,
+    queryFn: async () => (await supplyLinksPartner(workspaceId(), { to_workspace_id: toWorkspaceId })).data,
   })
 }
 
