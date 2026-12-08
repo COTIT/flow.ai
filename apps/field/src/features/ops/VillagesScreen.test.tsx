@@ -106,7 +106,7 @@ describe('VillagesScreen content', () => {
     useVillageCapacity.mockReturnValue({ isLoading: false, error: null, data: [village()] })
     render(<VillagesScreen />)
 
-    expect(screen.getByTestId('villages-note')).toHaveTextContent(/planned, never measured/i)
+    expect(screen.getByTestId('villages-note')).toHaveTextContent(/a planned figure, not a measurement/i)
   })
 
   // Village peak is not the sum of rated power, so the factor is explained
@@ -115,7 +115,7 @@ describe('VillagesScreen content', () => {
     useVillageCapacity.mockReturnValue({ isLoading: false, error: null, data: [village()] })
     render(<VillagesScreen />)
 
-    expect(screen.getByText(/not the sum of rated power/i)).toBeInTheDocument()
+    expect(screen.getByText(/not all machines run at the same time/i)).toBeInTheDocument()
   })
 
   // v_village_energy inner-joins capacity, so a village without a current row

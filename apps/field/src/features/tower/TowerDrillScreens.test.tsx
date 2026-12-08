@@ -43,7 +43,7 @@ describe('Tower drill-down screens', () => {
     render(<TowerProductionScreen />)
     expect(screen.getByTestId('production-table')).toBeInTheDocument()
     expect(screen.getByTestId('production-row')).toHaveTextContent('Maize')
-    expect(screen.getByRole('link', { name: /Back to the Tower/ })).toHaveAttribute('href', '/ops/tower')
+    expect(screen.getByRole('link', { name: /Back to Village overview/ })).toHaveAttribute('href', '/ops/tower')
     expect(screen.getByTestId('production-table').parentElement).toHaveClass('overflow-x-auto')
     expect(screen.getByTestId('production-table').closest('section')?.parentElement).toHaveClass('w-full')
   })

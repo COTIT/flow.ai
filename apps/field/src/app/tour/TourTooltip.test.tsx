@@ -90,6 +90,27 @@ describe('the tour bubble is ours', () => {
     expect(screen.queryByTestId('tour-skip'), 'nothing left to skip').not.toBeInTheDocument()
   })
 
+  // Joyride hands each button an English aria-label and title ("Skip",
+  // "Next", "Back"), which a screen reader and a hover read out even in a
+  // Swahili session. The bubble's own words win.
+  test('names its buttons in the language on screen, not the library English', async () => {
+    const i18n = (await import('@/i18n')).default
+    await i18n.changeLanguage('sw')
+    try {
+      render(<TourTooltip {...props({ index: 1 })} />)
+      for (const [testId, name] of [
+        ['tour-skip', 'Ruka mwongozo'],
+        ['tour-next', 'Endelea'],
+        ['tour-back', 'Rudi nyuma'],
+      ]) {
+        expect(screen.getByTestId(testId)).toHaveAccessibleName(name)
+        expect(screen.getByTestId(testId)).toHaveAttribute('title', name)
+      }
+    } finally {
+      await i18n.changeLanguage('en')
+    }
+  })
+
   test('and any stop before it can be left', async () => {
     const skip = vi.fn()
     render(<TourTooltip {...props({ skipProps: { onClick: skip } })} />)

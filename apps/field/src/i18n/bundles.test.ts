@@ -70,8 +70,7 @@ describe('the Swahili bundle is complete and well formed', () => {
   // A value identical to its English is an untranslated copy — the exact thing
   // this fence exists to catch — unless it has nothing to translate.
   test('no string is an untranslated copy of the English', () => {
-    // Product names and symbols. "Control Tower" is what the product calls its
-    // ops dashboard, the same in both languages.
+    // Product names and symbols.
     const NOTHING_TO_TRANSLATE = new Set([
       'Ruaha',
       'QR',
@@ -81,9 +80,8 @@ describe('the Swahili bundle is complete and well formed', () => {
       'kWh',
       'TZS',
       'OK',
-      'Control Tower',
-      // A sales-channel acronym, shown as written.
-      'AFM',
+      // A sales-channel name, shown as written in both languages.
+      'AFM (African Farmers Market)',
       // Tanzania's national ID, named by its acronym in both languages.
       'NIDA',
     ])
@@ -141,8 +139,14 @@ describe('the Swahili bundle is honest about what has been reviewed', () => {
 
   // Anything not on the list is a draft, and the list can only grow by someone
   // putting their name on a batch.
-  test('the two language names are the only reviewed strings so far', () => {
-    expect([...reviewedKeysOf(reviewed)].sort()).toEqual(['language.en', 'language.sw'])
+  test('the reviewed strings are the language names and the batch Brenda Kiwelu supplied', () => {
+    const keys = reviewedKeysOf(reviewed)
+    expect(keys.has('language.sw')).toBe(true)
+    expect(keys.has('tower.title')).toBe(true)
+    expect(reviewed.map((batch) => batch.reviewer)).toEqual([
+      expect.stringMatching(/^Standard terms/),
+      'Brenda Kiwelu',
+    ])
   })
 })
 

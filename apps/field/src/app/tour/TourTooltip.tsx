@@ -95,6 +95,9 @@ export function TourTooltip({
         ) : (
           <button
             {...skipProps}
+            // Joyride's own aria-label and title are its English "Skip".
+            aria-label={t('tour.skip')}
+            title={t('tour.skip')}
             type="button"
             data-testid="tour-skip"
             className="underline"
@@ -116,12 +119,14 @@ export function TourTooltip({
           {/* Back is meaningless on the first stop, and a control that is
               disabled until it is not is furniture in the meantime. */}
           {index > 0 && (
-            <button {...backProps} type="button" data-testid="tour-back" style={BUTTON_SECONDARY}>
+            <button {...backProps} aria-label={t('tour.back')} title={t('tour.back')} type="button" data-testid="tour-back" style={BUTTON_SECONDARY}>
               {t('tour.back')}
             </button>
           )}
           <button
             {...primaryProps}
+            aria-label={isLastStep ? t('tour.close') : t('tour.next')}
+            title={isLastStep ? t('tour.close') : t('tour.next')}
             type="button"
             data-testid="tour-next"
             disabled={waiting}

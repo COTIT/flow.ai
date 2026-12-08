@@ -85,12 +85,14 @@ export function formatPercent(pct: number | null): string {
 const MONTHS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
 /**
- * Swahili short months, read from the platform's Intl (CLDR) data rather than
- * typed here. Computed once: the twelve mid-month dates fall in the same month
- * in every timezone, so UTC is safe.
+ * Swahili months in full ("27 Novemba 2026"), read from the platform's Intl
+ * (CLDR) data rather than typed here. Full, not short: CLDR's short Swahili
+ * months ("Sep", "Mac", "Des") did not read as Swahili to the reviewer
+ * (7 Dec 2026). Computed once: the twelve mid-month dates fall in the same
+ * month in every timezone, so UTC is safe.
  */
 const MONTHS_SW = Array.from({ length: 12 }, (_, month) =>
-  new Intl.DateTimeFormat('sw', { month: 'short', timeZone: 'UTC' }).format(
+  new Intl.DateTimeFormat('sw', { month: 'long', timeZone: 'UTC' }).format(
     new Date(Date.UTC(2026, month, 15)),
   ),
 )
