@@ -652,7 +652,8 @@
       "notFound": "This item was not found.",
       "forbidden": "You do not have the right to do this.",
       "unknown": "Something went wrong. Try again."
-    }
+    },
+    "say": "Which purchase orders don't match?"
   },
   "stockChecks": {
     "title": "Inventory check",
@@ -1197,7 +1198,8 @@
       "payable": "Payable account",
       "addCounterparty": "Add counterparty"
     },
-    "resultLabel": "Check result"
+    "resultLabel": "Check result",
+    "say": "Check intercompany balances for last month"
   },
   "customerView": {
     "title": "Group customer",
@@ -1582,7 +1584,8 @@
         "read_failed": "Could not read",
         "unknown": "Missing"
       }
-    }
+    },
+    "say": "Check a customer's group credit"
   },
   "inTransit": {
     "title": "In transit",
@@ -1752,7 +1755,8 @@
       "notFound": "This proposal no longer exists.",
       "forbidden": "You don't have rights to do this.",
       "unknown": "Something went wrong. Try again."
-    }
+    },
+    "say": "Send the intercompany bill for approval"
   },
   "icOrders": {
     "title": "Intercompany orders",
@@ -2129,7 +2133,8 @@
       "notFound": "This was not found.",
       "forbidden": "You do not have access to this.",
       "unknown": "Something went wrong. Try again."
-    }
+    },
+    "say": "Check exchange rates for the end of last month"
   },
   "customerReturns": {
     "title": "Customer returns",

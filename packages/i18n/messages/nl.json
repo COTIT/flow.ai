@@ -652,7 +652,8 @@
       "notFound": "Dit item is niet gevonden.",
       "forbidden": "U hebt geen recht om dit te doen.",
       "unknown": "Er ging iets mis. Probeer het opnieuw."
-    }
+    },
+    "say": "Welke inkooporders kloppen niet?"
   },
   "stockChecks": {
     "title": "Voorraadcontrole",
@@ -1197,7 +1198,8 @@
       "payable": "Crediteurenrekening",
       "addCounterparty": "Tegenpartij toevoegen"
     },
-    "resultLabel": "Resultaat"
+    "resultLabel": "Resultaat",
+    "say": "Controleer de intercompany-saldi van vorige maand"
   },
   "customerView": {
     "title": "Groepsklant",
@@ -1582,7 +1584,8 @@
         "read_failed": "Kon niet lezen",
         "unknown": "Ontbreekt"
       }
-    }
+    },
+    "say": "Controleer het groepskrediet van een klant"
   },
   "inTransit": {
     "title": "Onderweg",
@@ -1752,7 +1755,8 @@
       "notFound": "Dit voorstel bestaat niet meer.",
       "forbidden": "Je hebt geen rechten om dit te doen.",
       "unknown": "Er ging iets mis. Probeer het opnieuw."
-    }
+    },
+    "say": "Stuur de intercompany-factuur ter goedkeuring"
   },
   "icOrders": {
     "title": "Intercompany-orders",
@@ -2129,7 +2133,8 @@
       "notFound": "Niet gevonden.",
       "forbidden": "Je hebt hier geen toegang toe.",
       "unknown": "Er ging iets mis. Probeer het opnieuw."
-    }
+    },
+    "say": "Controleer de wisselkoersen van eind vorige maand"
   },
   "customerReturns": {
     "title": "Klantretouren",

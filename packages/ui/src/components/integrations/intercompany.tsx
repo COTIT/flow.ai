@@ -78,10 +78,13 @@ export function IntercompanyScreen({
   s,
   t,
   locale,
+  setupHref = "/settings/integrations/entities",
 }: {
   s: IntercompanyState
   t: Translate
   locale: string
+  /** Where group entities are set up (Office); `null` hides the link (no Office address known). */
+  setupHref?: string | null
 }) {
   const entities = (s.entities.data?.data ?? []).filter(
     (e) => e.status === "active"
@@ -108,12 +111,14 @@ export function IntercompanyScreen({
         title={t("empty.title")}
         description={t("empty.body")}
         action={
-          <a
-            className="inline-flex min-h-11 items-center underline"
-            href="/settings/integrations/entities"
-          >
-            {t("empty.action")}
-          </a>
+          setupHref ? (
+            <a
+              className="inline-flex min-h-11 items-center underline"
+              href={setupHref}
+            >
+              {t("empty.action")}
+            </a>
+          ) : undefined
         }
       />
     )
@@ -177,12 +182,14 @@ export function IntercompanyScreen({
       ) : null}
       <p className="text-sm text-muted-foreground">
         {t("hint")}{" "}
-        <a
-          className="inline-flex min-h-11 items-center underline"
-          href="/settings/integrations/entities"
-        >
-          {t("setupLink")}
-        </a>
+        {setupHref ? (
+          <a
+            className="inline-flex min-h-11 items-center underline"
+            href={setupHref}
+          >
+            {t("setupLink")}
+          </a>
+        ) : null}
       </p>
       {(s.runs.data?.data.length ?? 0) > 0 && (
         <div className="flex flex-wrap gap-2" aria-label={t("history")}>
