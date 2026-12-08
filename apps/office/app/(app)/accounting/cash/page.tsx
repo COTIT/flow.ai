@@ -93,7 +93,8 @@ export default function CashPage() {
         tabs={<AccountingTabs />}
       />
       <Done message={done.message} />
-      <ListCard>
+      <ListCard
+        query={places}>
         {places.isPending ? (
           <ListSkeleton columns={columns} rows={3} />
         ) : places.isError ? (

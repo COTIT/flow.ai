@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@tanstack/react-query": "^5.105.0",
+    "@tanstack/react-query-persist-client": "5.105.0",
     "axios": "^1.21.0",
     "zustand": "^5.0.16"
   },
@@ -20,9 +21,9 @@
     "react": "^19"
   },
   "devDependencies": {
+    "@types/react": "^19",
     "@verzo/eslint-config": "workspace:*",
     "@verzo/typescript-config": "workspace:*",
-    "@types/react": "^19",
     "eslint": "^10",
     "orval": "8.42.0",
     "react": "19.3.1",
@@ -33,6 +34,7 @@
     "./client": "./src/client.ts",
     "./mutator": "./src/mutator.ts",
     "./query-provider": "./src/query-provider.tsx",
+    "./query-persist": "./src/query-persist.ts",
     "./model": "./src/generated/model/index.ts",
     "./endpoints/*": "./src/generated/*/*.ts",
     "./session": "./src/session.ts",

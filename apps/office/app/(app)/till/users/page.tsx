@@ -61,6 +61,7 @@ export default function TillUsersPage() {
       <Done message={done.message} />
       <ApiError error={update.error} fallback={t("common.error")} />
       <ListCard
+        query={users}
         filters={
           <div className="ml-auto">
             <PinDialog

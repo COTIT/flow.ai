@@ -87,6 +87,7 @@ export default function BankingPage({
       />
       <Notice title={t("accounting.banking.importNote")} />
       <ListCard
+        query={statements}
         count={
           statements.data
             ? t("accounting.banking.count", {

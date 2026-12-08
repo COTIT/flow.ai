@@ -77,6 +77,7 @@ export default function OrdersPage({
     <>
       <PageHead eyebrow={t("shell.sell")} title={t("orders.title")} />
       <ListCard
+        query={orders}
         filters={
           <Select
             items={statusItems}

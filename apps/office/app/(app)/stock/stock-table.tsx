@@ -71,6 +71,7 @@ export function StockTable({
         }
       />
       <ListCard
+        query={query}
         filters={<StockPills view={view} />}
         count={
           query.data ? t("stock.count", { total: query.data.meta.total }) : null

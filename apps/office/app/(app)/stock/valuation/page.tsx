@@ -86,6 +86,7 @@ export default function StockValuationPage({
         description={t("valuation.lead")}
       />
       <ListCard
+        query={report}
         filters={
           <div className="flex w-full flex-col gap-3">
             <StockPills view="valuation" />

@@ -71,6 +71,7 @@ export default function SupplyTransfersPage() {
 
   return (
     <ListCard
+        query={transfers}
       count={
         transfers.data
           ? t("supply.transfersCount", { total: transfers.data.meta.total })

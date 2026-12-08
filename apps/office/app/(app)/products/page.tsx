@@ -120,6 +120,7 @@ export default function ProductsPage({
         }
       />
       <ListCard
+        query={products}
         filters={
           <>
             <form

@@ -91,6 +91,7 @@ export default function CategoriesPage() {
       <ApiError error={remove.error} fallback={t("common.error")} />
       <Done message={done.message} />
       <ListCard
+        query={categories}
         count={
           categories.data
             ? t("categories.count", { total: categories.data.meta.total })

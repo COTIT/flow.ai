@@ -137,6 +137,7 @@ export default function LotsPage({
         }
       />
       <ListCard
+        query={lots}
         filters={
           <>
             <form

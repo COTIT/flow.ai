@@ -90,6 +90,7 @@ export default function PurchasesPage({
         actions={create}
       />
       <ListCard
+        query={orders}
         filters={
           <Select
             items={stateItems}

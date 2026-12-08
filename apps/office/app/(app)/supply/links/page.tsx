@@ -77,6 +77,7 @@ export default function SupplyLinksPage() {
         fallback={t("common.error")}
       />
       <ListCard
+        query={links}
         count={
           links.data
             ? t("supply.linksCount", { total: links.data.meta.total })

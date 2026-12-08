@@ -78,6 +78,7 @@ export default function ExceptionsPage({
         tabs={<AccountingTabs />}
       />
       <ListCard
+        query={list}
         filters={
           <PillLinks
             label={t("accounting.exceptions.filter")}

@@ -64,6 +64,7 @@ export default function ShiftsPage({
 
   return (
     <ListCard
+        query={shifts}
       filters={
         <>
           <label className="flex min-h-11 items-center gap-3 text-sm">

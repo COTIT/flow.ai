@@ -64,6 +64,7 @@ export default function TillSalesPage({
 
   return (
     <ListCard
+        query={sales}
       filters={
         <>
           <label className="flex min-h-11 items-center gap-3 text-sm">

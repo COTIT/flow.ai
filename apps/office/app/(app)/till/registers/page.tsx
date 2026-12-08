@@ -101,6 +101,7 @@ export default function RegistersPage() {
         </DialogContent>
       </Dialog>
       <ListCard
+        query={registers}
         filters={
           <div className="ml-auto">
             <CreateRegister

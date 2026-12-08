@@ -82,6 +82,7 @@ export default function JournalsPage({
         <Notice title={t("accounting.journals.notActive")} />
       ) : null}
       <ListCard
+        query={journals}
         count={
           journals.data
             ? t("accounting.journals.count", {

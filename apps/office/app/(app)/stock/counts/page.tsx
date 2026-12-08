@@ -94,6 +94,7 @@ export default function CountsPage({
         }
       />
       <ListCard
+        query={counts}
         filters={<StockPills view="counts" />}
         count={
           counts.data
