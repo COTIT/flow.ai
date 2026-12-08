@@ -4,7 +4,7 @@ import { expect, test } from "./storefront-api"
 import { expectFits, expectFrame, list } from "./wf-group-b"
 
 // WF-18 bank detail changes in Flow (Sample data, contracts.md §16.6 / §16.11; last 4 only).
-// The assistant cannot record call-backs, so the screen shows no voice hint.
+// The assistant lists open changes by voice; call-backs are recorded on the screen.
 
 const entities = [
   { id: "e1", legal_name: "Manufacturing Ltd", status: "active" },
@@ -58,7 +58,11 @@ test("closes a called-back change from Flow after confirming", async ({
 }) => {
   bankApi(api)
   await page.goto("/integrations/bank-changes")
-  await expectFrame(page, "Bank detail changes", null)
+  await expectFrame(
+    page,
+    "Bank detail changes",
+    "Which bank detail changes need a call-back?"
+  )
   await expect(
     page.getByText("1 bank detail changes need a call-back.")
   ).toBeVisible()

@@ -1466,7 +1466,8 @@
       "notFound": "Dit is niet gevonden.",
       "forbidden": "Je hebt het recht om af te stemmen nodig om wijzigingen in bankgegevens te zien.",
       "unknown": "Er ging iets mis. Probeer het opnieuw."
-    }
+    },
+    "say": "Welke wijzigingen in bankgegevens moeten nog worden nagebeld?"
   },
   "groupClose": {
     "title": "Groepsafsluiting",

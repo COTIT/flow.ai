@@ -1466,7 +1466,8 @@
       "notFound": "This was not found.",
       "forbidden": "You need the reconcile permission to see bank detail changes.",
       "unknown": "Something went wrong. Try again."
-    }
+    },
+    "say": "Which bank detail changes need a call-back?"
   },
   "groupClose": {
     "title": "Group close",

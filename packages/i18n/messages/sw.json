@@ -1466,7 +1466,8 @@
       "notFound": "Hii haikupatikana.",
       "forbidden": "Unahitaji ruhusa ya kulinganisha ili kuona mabadiliko ya taarifa za benki.",
       "unknown": "Kuna hitilafu. Jaribu tena."
-    }
+    },
+    "say": "Mabadiliko gani ya taarifa za benki yanahitaji kupigiwa simu?"
   },
   "groupClose": {
     "title": "Kufunga kundi",
