@@ -32,15 +32,20 @@ const variantValue = (v: Variant) =>
 export function AddToCart({
   product,
   soldOut,
+  cached = false,
 }: {
   product: StorefrontProduct
   soldOut: boolean
+  /** A saved view while the fresh page loads: price or stock may have changed. */
+  cached?: boolean
 }) {
   const t = useTranslations()
   const locale = useLocale()
   // `ready` comes after hydration: until then the controls are inert server HTML, where a
   // click would submit the form natively (page reload) and a choice would be reset.
-  const { add, ready } = useCart()
+  const cart = useCart()
+  const { add } = cart
+  const ready = cart.ready && !cached
   const [variantId, setVariantId] = React.useState(
     defaultVariant(product)?.id ?? null
   )

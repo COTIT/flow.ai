@@ -12,6 +12,8 @@ const nextConfig: NextConfig = {
   output: process.env.NEXT_OUTPUT === "standalone" ? "standalone" : undefined,
   // The full-stack e2e harness builds to its own folder (packages/e2e/STACK.md).
   distDir: process.env.NEXT_DIST_DIR ?? ".next",
+  // Saved pages from another build are ignored (lib/page-cache.ts); same idea as the office.
+  env: { NEXT_PUBLIC_BUILD_ID: String(Date.now()) },
   transpilePackages: [
     "@verzo/ui",
     "@verzo/api-client",

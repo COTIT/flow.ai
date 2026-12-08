@@ -10,7 +10,7 @@ import { readFileSync } from "node:fs"
 const document = JSON.parse(
   readFileSync(
     new URL(
-      "../../api/tests/fixtures/storefront-design-v1.json",
+      "../../../api/tests/fixtures/storefront-design-v1.json",
       import.meta.url
     ),
     "utf8"
@@ -24,6 +24,14 @@ vi.mock("next-intl/server", () => ({
   getTranslations: async () => (key: string) => key,
 }))
 vi.mock("@/lib/storefront-design", () => ({ getPublishedDesign: mocks.design }))
+vi.mock("next-intl", () => ({
+  useLocale: () => "en",
+  useTranslations: () => (key: string) => key,
+}))
+vi.mock("@/lib/storefront", () => ({
+  listCategories: async () => [],
+  listProducts: async () => ({ data: [] }),
+}))
 vi.mock("@/components/legacy-home", () => ({
   default: () => <div>Exact legacy body</div>,
 }))

@@ -41,7 +41,11 @@ export default async function TracePage({
           {t("trace.invalidBody")}
         </Notice>
       ) : null}
-      <TraceForm value={typed.slice(0, 20)} invalid={Boolean(typed)} />
+      <TraceForm
+        base={await getShopBase()}
+        value={typed.slice(0, 20)}
+        invalid={Boolean(typed)}
+      />
     </>
   )
 }

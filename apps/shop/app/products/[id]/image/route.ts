@@ -80,7 +80,9 @@ export async function GET(
       if (await matchesRaster(check, mime))
         return new Response(image, {
           headers: {
-            "Cache-Control": "public, max-age=0, s-maxage=60",
+            // Stable same-origin URL: browsers keep the photo an hour, then revalidate in the background.
+            "Cache-Control":
+              "public, max-age=3600, s-maxage=60, stale-while-revalidate=86400",
             "Content-Type": mime,
             "X-Content-Type-Options": "nosniff",
           },
