@@ -59,6 +59,9 @@ export function QueryProvider({
         buster: persist,
         dehydrateOptions: { shouldDehydrateQuery: shouldPersist },
       }}
+      // Saved data is shown at once but never trusted: refresh every query, even one whose
+      // staleTime would still call it fresh (accounting's 60 s), so the screen updates behind.
+      onSuccess={() => void client.invalidateQueries()}
     >
       {children}
     </PersistQueryClientProvider>
