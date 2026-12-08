@@ -39,7 +39,7 @@ test('an unauthenticated visit to a guarded surface lands on /login', async () =
 
   // Route guards are UX: with no session there is nothing to scope a Tower to,
   // so the guard sends the visitor to sign in rather than rendering an empty
-  // Control Tower.
+  // Village overview.
   expect(await screen.findByTestId('login-submit')).toBeInTheDocument()
   expect(router.state.location.pathname).toBe('/login')
 })
@@ -53,5 +53,5 @@ test('signed out, the shell offers no surface nav and no sign out', async () => 
   renderAt('/login')
   await screen.findByTestId('login-submit')
   expect(screen.queryByTestId('sign-out')).not.toBeInTheDocument()
-  expect(screen.queryByText('Control Tower')).not.toBeInTheDocument()
+  expect(screen.queryByText('Village overview')).not.toBeInTheDocument()
 })

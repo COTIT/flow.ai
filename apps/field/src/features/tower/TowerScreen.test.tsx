@@ -105,7 +105,7 @@ await import('@/i18n')
  * decision can quietly become a claim about the programme. These are the
  * claims, asserted as layout.
  */
-describe('the Control Tower keeps its figures apart', () => {
+describe('Village overview keeps its figures apart', () => {
   test('capacity carries its basis inside its own cell, where sorting cannot separate them', () => {
     render(<TowerScreen />)
     const capacity = screen.getByTestId('tower-capacity')
@@ -152,11 +152,11 @@ describe('the Control Tower keeps its figures apart', () => {
     const tile = screen.getByTestId('tile-energy')
 
     expect(screen.getByTestId('tower-headroom')).toHaveTextContent('489.2 kW')
-    expect(tile).toHaveTextContent(/prospective requests are not on this bar/i)
+    expect(tile).toHaveTextContent(/requests still waiting are not on this bar/i)
   })
 })
 
-describe('the Control Tower keeps planted area honest', () => {
+describe('Village overview keeps planted area honest', () => {
   test('planted area is named as area across cycles, and disclaims land area', () => {
     render(<TowerScreen />)
     const tile = screen.getByTestId('tile-production')
