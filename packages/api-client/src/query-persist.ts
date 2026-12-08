@@ -56,7 +56,8 @@ export const idbPersister: Persister = {
         const client = latest
         latest = null
         // Signed out meanwhile (removeClient): nothing to save.
-        if (client) void run("readwrite", (s) => s.put(client, KEY)).catch(() => {})
+        if (client)
+          void run("readwrite", (s) => s.put(client, KEY)).catch(() => {})
       }, 1000)
     latest = client
   },

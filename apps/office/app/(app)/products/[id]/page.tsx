@@ -69,6 +69,7 @@ import {
   inlineLink,
   lotOf,
 } from "@/components/stock"
+import { Freshness } from "@/components/freshness"
 import { useCan } from "@/lib/can"
 import { allWarehouses, findWarehouse } from "@/lib/warehouses"
 
@@ -191,6 +192,7 @@ export default function ProductPage({
           }
           actions={
             <>
+              <Freshness query={product} />
               {p.status ? (
                 <StatusBadge status={p.status} label={statusLabel(p.status)} />
               ) : null}

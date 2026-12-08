@@ -30,6 +30,7 @@ import { Field, selectClass } from "@/components/field"
 import { PageHead } from "@/components/list"
 import { StatusBadge } from "@/components/status-badge"
 import { Capped, Done, LoadError, useDone } from "@/components/states"
+import { Freshness } from "@/components/freshness"
 import { useRights } from "@/lib/can"
 
 import {
@@ -120,7 +121,12 @@ export default function ExceptionPage({
         })}
         description={why(e)}
         tabs={<AccountingTabs />}
-        actions={<StatusBadge status={e.state} {...badge(e.state)} />}
+        actions={
+          <>
+            <Freshness query={exception} />
+            <StatusBadge status={e.state} {...badge(e.state)} />
+          </>
+        }
       />
       {stale ? (
         <Notice

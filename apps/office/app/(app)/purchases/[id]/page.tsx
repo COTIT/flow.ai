@@ -30,6 +30,7 @@ import { Bento, DetailSkeleton, SubTile, Tile } from "@/components/bento"
 import { PageHead } from "@/components/list"
 import { StatusBadge } from "@/components/status-badge"
 import { Done, LoadError, useDone } from "@/components/states"
+import { Freshness } from "@/components/freshness"
 import { useRights } from "@/lib/can"
 
 import { showMoney, useRefreshOrder, useWord } from "../shared"
@@ -135,16 +136,19 @@ export default function PurchaseOrderPage({
         title={t("purchases.detailTitle", { number: o.number })}
         description={`${o.supplier.name ?? ""} · ${formatDay(o.purchase_date, locale)}`}
         actions={
-          <span className="flex flex-wrap gap-1.5">
-            <StatusBadge status={o.state} label={word("states", o.state)} />
-            {o.state === "confirmed" ? (
-              <StatusBadge
-                status={o.receipt_status}
-                label={word("receiptStatus", o.receipt_status)}
-                tone={o.receipt_status === "received" ? "teal" : "gold"}
-              />
-            ) : null}
-          </span>
+          <>
+            <Freshness query={order} />
+            <span className="flex flex-wrap gap-1.5">
+              <StatusBadge status={o.state} label={word("states", o.state)} />
+              {o.state === "confirmed" ? (
+                <StatusBadge
+                  status={o.receipt_status}
+                  label={word("receiptStatus", o.receipt_status)}
+                  tone={o.receipt_status === "received" ? "teal" : "gold"}
+                />
+              ) : null}
+            </span>
+          </>
         }
       />
       {stale ? <Notice variant="warning" title={t("purchases.stale")} /> : null}

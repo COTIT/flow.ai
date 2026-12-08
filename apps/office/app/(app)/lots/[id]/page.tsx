@@ -43,6 +43,7 @@ import { Bento, Chip, DetailSkeleton, SubTile, Tile } from "@/components/bento"
 import { CardState, ListPager, ListSkeleton, PageHead } from "@/components/list"
 import { StatusBadge } from "@/components/status-badge"
 import { Done, Empty, LoadError, useDone } from "@/components/states"
+import { Freshness } from "@/components/freshness"
 import { storefrontUrl } from "@/lib/storefront-url"
 
 import { LotFields } from "../lot-fields"
@@ -133,8 +134,9 @@ export default function LotPage({
       />
     )
   const current = lot.data.data
+  // A background refresh keeps the last known address on screen, not a skeleton.
   const publicUrl =
-    !connection.isError && !connection.isFetching
+    !connection.isError
       ? storefrontUrl(
           process.env.NEXT_PUBLIC_SHOP_URL,
           connection.data?.data,
@@ -154,6 +156,7 @@ export default function LotPage({
         description={description || undefined}
         actions={
           <>
+            <Freshness query={lot} />
             <PackDialog lotId={id} code={current.code} />
             <StockDialog
               lotId={id}
@@ -280,7 +283,7 @@ export default function LotPage({
                 )}
               </Button>
             </SubTile>
-          ) : connection.isPending || connection.isFetching ? (
+          ) : connection.isPending ? (
             <Skeleton className="h-16 w-full" />
           ) : connection.isError ? (
             <LoadError

@@ -71,7 +71,7 @@ export default function SupplyTransfersPage() {
 
   return (
     <ListCard
-        query={transfers}
+      query={transfers}
       count={
         transfers.data
           ? t("supply.transfersCount", { total: transfers.data.meta.total })
@@ -298,7 +298,10 @@ function ReceiveDialog({ transfer }: { transfer: SupplyTransferResource }) {
               onRetry={() => void warehouses.refetch()}
             />
           ) : warehouses.isSuccess && !warehouses.data.data.length ? (
-            <Notice variant="warning" title={t("supply.noReceivingWarehouses")} />
+            <Notice
+              variant="warning"
+              title={t("supply.noReceivingWarehouses")}
+            />
           ) : null}
           <Field
             id="rcv-warehouse"

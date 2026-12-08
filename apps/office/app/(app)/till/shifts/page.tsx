@@ -64,7 +64,7 @@ export default function ShiftsPage({
 
   return (
     <ListCard
-        query={shifts}
+      query={shifts}
       filters={
         <>
           <label className="flex min-h-11 items-center gap-3 text-sm">
@@ -89,10 +89,7 @@ export default function ShiftsPage({
       }
       pager={
         shifts.data?.data.length ? (
-          <ListPager
-            meta={shifts.data.meta}
-            onPage={(p) => go({ page: p })}
-          />
+          <ListPager meta={shifts.data.meta} onPage={(p) => go({ page: p })} />
         ) : null
       }
     >
@@ -110,7 +107,9 @@ export default function ShiftsPage({
           <Empty
             title={t("till.noShifts")}
             onClear={
-              open === "true" || register_id ? () => router.push("?") : undefined
+              open === "true" || register_id
+                ? () => router.push("?")
+                : undefined
             }
           />
         </CardState>

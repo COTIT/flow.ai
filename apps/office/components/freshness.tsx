@@ -46,7 +46,12 @@ export function Freshness({ query }: { query: Fresh }) {
           at,
           today
             ? { hour: "2-digit", minute: "2-digit" }
-            : { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }
+            : {
+                day: "numeric",
+                month: "short",
+                hour: "2-digit",
+                minute: "2-digit",
+              }
         ),
       })}
     </span>

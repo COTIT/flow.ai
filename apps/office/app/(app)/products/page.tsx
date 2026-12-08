@@ -206,7 +206,9 @@ export default function ProductsPage({
           <CardState>
             <Empty
               title={t("products.empty")}
-              onClear={q || status || category ? () => router.push("?") : undefined}
+              onClear={
+                q || status || category ? () => router.push("?") : undefined
+              }
             />
           </CardState>
         ) : (

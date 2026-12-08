@@ -40,6 +40,7 @@ import { Bento, DetailSkeleton, Tile, type Tone } from "@/components/bento"
 import { Field, selectClass } from "@/components/field"
 import { PageHead } from "@/components/list"
 import { Capped, Done, LoadError, useDone } from "@/components/states"
+import { Freshness, type Fresh } from "@/components/freshness"
 import { storefrontUrl } from "@/lib/storefront-url"
 
 import { ListEditor } from "./list-editor"
@@ -117,6 +118,7 @@ export default function PassportPage({
       onWritten={() => setVersion((v) => v + 1)}
       lot={lot.data.data}
       resource={passport.data.data}
+      fresh={passport}
       files={files.data?.data ?? []}
       filesMeta={files.data?.meta}
     />
@@ -126,6 +128,7 @@ export default function PassportPage({
 function Editor({
   lot,
   resource,
+  fresh,
   files,
   filesMeta,
   done,
@@ -133,6 +136,7 @@ function Editor({
 }: {
   lot: LotResource
   resource: PassportResource
+  fresh: Fresh
   files: FileResource[]
   filesMeta?: { total: number; per_page: number }
   done: ReturnType<typeof useDone>
@@ -300,6 +304,7 @@ function Editor({
         description={unsaved ? tp("saveFirst") : undefined}
         actions={
           <>
+            <Freshness query={fresh} />
             {resource.published ? (
               <Badge
                 title={

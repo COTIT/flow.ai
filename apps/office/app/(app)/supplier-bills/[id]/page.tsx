@@ -31,6 +31,7 @@ import { PageHead } from "@/components/list"
 import { Fact, SideCard, usePayWord } from "@/components/payables"
 import { StatusBadge } from "@/components/status-badge"
 import { Done, LoadError, useDone } from "@/components/states"
+import { Freshness } from "@/components/freshness"
 import { useRights } from "@/lib/can"
 
 import { bookAmount, showMoney, showRate } from "../../purchases/shared"
@@ -131,7 +132,12 @@ export default function SupplierBillPage({
         back={{ href: "/supplier-bills", label: t("payables.bills.title") }}
         title={t("payables.bills.detailTitle", { number: b.number })}
         description={`${b.supplier.name ?? ""} · ${b.supplier_invoice_number}`}
-        actions={<StatusBadge status={b.state} label={word("states", b.state)} />}
+        actions={
+          <>
+            <Freshness query={bill} />
+            <StatusBadge status={b.state} label={word("states", b.state)} />
+          </>
+        }
       />
       {stale ? <Notice variant="warning" title={t("payables.stale")} /> : null}
       <Bento>

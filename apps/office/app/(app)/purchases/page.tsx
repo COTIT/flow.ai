@@ -6,9 +6,7 @@ import { useRouter } from "next/navigation"
 import { useLocale, useTranslations } from "next-intl"
 
 import { useSession } from "@verzo/api-client/auth"
-import {
-  usePurchaseOrdersList,
-} from "@verzo/api-client/endpoints/purchase-orders"
+import { usePurchaseOrdersList } from "@verzo/api-client/endpoints/purchase-orders"
 import { buttonVariants } from "@verzo/ui/components/button"
 import {
   Select,
@@ -178,7 +176,9 @@ export default function PurchasesPage({
                         <StatusBadge
                           status={o.receipt_status}
                           label={word("receiptStatus", o.receipt_status)}
-                          tone={o.receipt_status === "received" ? "teal" : "gold"}
+                          tone={
+                            o.receipt_status === "received" ? "teal" : "gold"
+                          }
                         />
                       ) : null}
                     </span>

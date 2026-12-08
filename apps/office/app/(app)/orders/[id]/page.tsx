@@ -56,6 +56,7 @@ import { StatusBadge } from "@/components/status-badge"
 import { useCan } from "@/lib/can"
 import { useIdempotencyKey } from "@/lib/idempotency"
 import { Done, LoadError, useDone } from "@/components/states"
+import { Freshness } from "@/components/freshness"
 
 import { customerName, initials } from "../shared"
 
@@ -305,7 +306,10 @@ export default function OrderPage({
         title={t("orders.detailTitle", { number: o.number })}
         description={t("orders.placed", { source, date: when(o.created_at) })}
         actions={
-          <StatusBadge status={o.status} label={statusLabel(o.status)} />
+          <>
+            <Freshness query={order} />
+            <StatusBadge status={o.status} label={statusLabel(o.status)} />
+          </>
         }
       />
       <Bento>

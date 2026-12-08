@@ -12,6 +12,7 @@ import { Notice } from "@verzo/ui/components/notice"
 import { DetailSkeleton } from "@/components/bento"
 import { PageHead } from "@/components/list"
 import { LoadError } from "@/components/states"
+import { Freshness } from "@/components/freshness"
 
 import { PoForm } from "../../po-form"
 
@@ -40,6 +41,7 @@ export default function EditPurchasePage({
   return (
     <>
       <PageHead
+        actions={<Freshness query={order} />}
         back={{ href: `/purchases/${o.id}`, label: t("purchases.detailTitle", { number: o.number }) }}
         eyebrow={t("shell.buy")}
         title={t("purchases.editTitle", { number: o.number })}

@@ -28,7 +28,9 @@ export function QueryProvider({
   const [client] = React.useState(
     () =>
       new QueryClient(
-        persist !== undefined ? { defaultOptions: { queries: { gcTime: DAY } } } : undefined
+        persist !== undefined
+          ? { defaultOptions: { queries: { gcTime: DAY } } }
+          : undefined
       )
   )
   // Read the saved login after the first render, so server and browser HTML match.

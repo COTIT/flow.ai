@@ -29,6 +29,7 @@ import { Bento, DetailSkeleton, SubTile, Tile } from "@/components/bento"
 import { PageHead } from "@/components/list"
 import { StatusBadge } from "@/components/status-badge"
 import { Done, LoadError, useDone } from "@/components/states"
+import { Freshness } from "@/components/freshness"
 import { useCan } from "@/lib/can"
 
 import { bookAmount, showMoney, showRate, useRefreshOrder, useWord } from "../../../shared"
@@ -103,11 +104,14 @@ export default function ReceiptPage({
         title={t("purchases.receiptTitle", { number: r.number })}
         description={t("purchases.receiptOf", { number: o.number })}
         actions={
-          <StatusBadge
-            status={r.booking_status}
-            label={word("bookingStatus", r.booking_status)}
-            tone={r.booking_status === "booked" ? "teal" : "gold"}
-          />
+          <>
+            <Freshness query={receipt} />
+            <StatusBadge
+              status={r.booking_status}
+              label={word("bookingStatus", r.booking_status)}
+              tone={r.booking_status === "booked" ? "teal" : "gold"}
+            />
+          </>
         }
       />
       {stale ? <Notice variant="warning" title={t("purchases.stale")} /> : null}

@@ -30,6 +30,7 @@ import { Bento, DetailSkeleton, SubTile, Tile } from "@/components/bento"
 import { CardState, PageHead } from "@/components/list"
 import { StatusBadge } from "@/components/status-badge"
 import { Done, Empty, LoadError, useDone } from "@/components/states"
+import { Freshness } from "@/components/freshness"
 import { useCan } from "@/lib/can"
 
 import { initials } from "../../orders/shared"
@@ -132,6 +133,7 @@ export default function InvoicePage({
         title={title}
         actions={
           <>
+            <Freshness query={invoice} />
             <StatusBadge
               status={inv.status}
               label={t(`invoices.statuses.${inv.status}`)}

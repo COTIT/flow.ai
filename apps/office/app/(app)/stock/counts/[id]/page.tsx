@@ -31,6 +31,7 @@ import { Bento, DetailSkeleton, SubTile, Tile } from "@/components/bento"
 import { ListPager, PageHead } from "@/components/list"
 import { StatusBadge } from "@/components/status-badge"
 import { Done, LoadError, useDone } from "@/components/states"
+import { Freshness } from "@/components/freshness"
 import { useRights } from "@/lib/can"
 import { useIdempotencyKey } from "@/lib/idempotency"
 
@@ -120,7 +121,12 @@ export default function CountPage({
             : t("stocktakes.one")
         }
         description={s.reason}
-        actions={<StatusBadge status={s.state} {...badge(s.state)} />}
+        actions={
+          <>
+            <Freshness query={count} />
+            <StatusBadge status={s.state} {...badge(s.state)} />
+          </>
+        }
       />
       {stale ? (
         <Notice

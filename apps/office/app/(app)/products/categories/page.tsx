@@ -140,10 +140,7 @@ export default function CategoriesPage() {
                   <TableCell data-m="sub" className="text-muted-foreground">
                     {c.description}
                   </TableCell>
-                  <TableCell
-                    data-m="right"
-                    className="text-right tabular-nums"
-                  >
+                  <TableCell data-m="right" className="text-right tabular-nums">
                     {c.products_count}
                   </TableCell>
                   <TableCell data-m="badge" className="text-right">

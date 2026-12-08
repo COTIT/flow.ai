@@ -50,7 +50,11 @@ export function PageHead({
               href={back.href}
               className="flex items-center gap-1 text-[13px] text-muted-foreground hover:text-foreground max-md:min-h-11"
             >
-              <ArrowLeft aria-hidden="true" className="size-4" strokeWidth={1.75} />
+              <ArrowLeft
+                aria-hidden="true"
+                className="size-4"
+                strokeWidth={1.75}
+              />
               {back.label}
             </Link>
           ) : null}
@@ -221,7 +225,10 @@ export function ListSkeleton({
       <TableHeader>
         <TableRow>
           {columns.map((c) => (
-            <TableHead key={c.label} className={c.right ? "text-right" : undefined}>
+            <TableHead
+              key={c.label}
+              className={c.right ? "text-right" : undefined}
+            >
               {c.label}
             </TableHead>
           ))}
@@ -234,7 +241,11 @@ export function ListSkeleton({
               <TableCell key={c.label} data-m={i === 0 ? undefined : "hide"}>
                 <div className={cn("flex items-center", rowHeight)}>
                   <Skeleton
-                    className={cn("h-3.5", widths[(i + r) % widths.length], c.right && "ml-auto")}
+                    className={cn(
+                      "h-3.5",
+                      widths[(i + r) % widths.length],
+                      c.right && "ml-auto"
+                    )}
                   />
                 </div>
               </TableCell>
@@ -251,7 +262,13 @@ export function ListPager({
   meta,
   onPage,
 }: {
-  meta: { current_page: number; last_page: number; from?: number | null; to?: number | null; total: number }
+  meta: {
+    current_page: number
+    last_page: number
+    from?: number | null
+    to?: number | null
+    total: number
+  }
   onPage: (page: number) => void
 }) {
   const t = useTranslations()

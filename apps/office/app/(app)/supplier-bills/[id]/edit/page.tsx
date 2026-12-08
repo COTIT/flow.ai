@@ -10,6 +10,7 @@ import { Notice } from "@verzo/ui/components/notice"
 import { DetailSkeleton } from "@/components/bento"
 import { PageHead } from "@/components/list"
 import { LoadError } from "@/components/states"
+import { Freshness } from "@/components/freshness"
 
 import { BillForm } from "../../bill-form"
 
@@ -28,6 +29,7 @@ export default function EditSupplierBillPage({ params }: { params: Promise<{ id:
   return (
     <>
       <PageHead
+        actions={<Freshness query={bill} />}
         back={{ href: back, label: t("payables.bills.detailTitle", { number: b.number }) }}
         eyebrow={t("shell.buy")}
         title={t("payables.bills.editTitle", { number: b.number })}
