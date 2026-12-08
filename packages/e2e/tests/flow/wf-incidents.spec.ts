@@ -2,6 +2,7 @@ import { expectNoRawValues } from "../../src/test"
 import type { FakeApi } from "../office/fake-api"
 import { expect, test } from "./storefront-api"
 import { expectFits, list, needsYou } from "./wf-c"
+import { expectFrame } from "./wf-frame"
 
 // WF-03 sync problems in Flow: the shared screen in the Flow frame, with how many are open and
 // the voice question that reads them out (Sample data, contracts.md §11.7).
@@ -93,11 +94,8 @@ test("sync problems in Flow: how many are open, the voice question, close one by
 }) => {
   incidentsApi(api)
   await page.goto("/integrations/incidents")
-  await expect(
-    page.getByRole("heading", { name: "Sync problems", level: 1 })
-  ).toBeVisible()
+  await expectFrame(page, "Sync problems", "Any sync problems?")
   await expect(needsYou(page)).toHaveText("Needs you now: 2 sync problems open")
-  await expect(page.getByText("Or say “Any sync problems?”")).toBeVisible()
   await expectFits(page)
   await expectNoRawValues(page)
 

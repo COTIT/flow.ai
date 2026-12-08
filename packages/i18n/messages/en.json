@@ -480,7 +480,7 @@
         "lead": "Needs you now:",
         "none": "Nothing needs you now.",
         "open": "{n, plural, one {# sync problem} other {# sync problems}} open",
-        "say": "Or say “Any sync problems?”"
+        "say": "Any sync problems?"
       }
     }
   },
@@ -1124,7 +1124,8 @@
       "none": "Nothing needs you now.",
       "waiting": "{n, plural, one {# workflow step waits} other {# workflow steps wait}} on a person",
       "openApprovals": "Open approvals"
-    }
+    },
+    "say": "Which workflow runs are waiting?"
   },
   "intercompany": {
     "title": "Intercompany balances",
@@ -1376,7 +1377,8 @@
       "none": "Nothing needs you now.",
       "links": "{n, plural, one {# supplier match} other {# supplier matches}} to confirm",
       "bills": "{n, plural, one {# possible duplicate bill} other {# possible duplicate bills}}"
-    }
+    },
+    "say": "Check suppliers and bills for duplicates"
   },
   "bankChanges": {
     "title": "Bank detail changes",
@@ -1934,7 +1936,8 @@
       "notFound": "This was not found.",
       "forbidden": "You do not have access to this.",
       "unknown": "Something went wrong. Try again."
-    }
+    },
+    "say": "Propose a new item for the group"
   },
   "accessReview": {
     "title": "Access review",
@@ -2024,7 +2027,8 @@
       "none": "Nothing needs you now.",
       "links": "{n, plural, one {# person} other {# people}} to confirm",
       "conflicts": "{n, plural, one {# person} other {# people}} with conflicting rights"
-    }
+    },
+    "say": "Review access across the group"
   },
   "groupReceivables": {
     "title": "Group receivables",

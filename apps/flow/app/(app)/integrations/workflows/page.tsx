@@ -67,7 +67,7 @@ export default function WorkflowsPage() {
     status: "waiting_approval,waiting_handoff",
   }).data?.meta.total
   return (
-    <WorkflowPage title={t("title")} intro={t("intro")}>
+    <WorkflowPage title={t("title")} intro={t("intro")} say={t("say")}>
       <NeedsYou
         lead={t("flowPage.lead")}
         none={t("flowPage.none")}

@@ -480,7 +480,7 @@
         "lead": "Kinakusubiri sasa:",
         "none": "Hakuna kinachokusubiri sasa.",
         "open": "{n, plural, one {tatizo # la usawazishaji} other {matatizo # ya usawazishaji}} wazi",
-        "say": "Au sema “Kuna matatizo ya usawazishaji?”"
+        "say": "Kuna matatizo ya usawazishaji?"
       }
     }
   },
@@ -1124,7 +1124,8 @@
       "none": "Hakuna kinachokusubiri sasa.",
       "waiting": "{n, plural, one {hatua # ya mtiririko inasubiri} other {hatua # za mtiririko zinasubiri}} mtu",
       "openApprovals": "Fungua idhini"
-    }
+    },
+    "say": "Mitiririko ipi inasubiri?"
   },
   "intercompany": {
     "title": "Salio za ndani ya kundi",
@@ -1376,7 +1377,8 @@
       "none": "Hakuna kinachokusubiri sasa.",
       "links": "{n, plural, one {ulinganisho # wa msambazaji} other {ulinganisho # wa wasambazaji}} wa kuthibitisha",
       "bills": "{n, plural, one {bili # inayoweza kuwa marudio} other {bili # zinazoweza kuwa marudio}}"
-    }
+    },
+    "say": "Kagua wasambazaji na bili kwa marudio"
   },
   "bankChanges": {
     "title": "Mabadiliko ya taarifa za benki",
@@ -1934,7 +1936,8 @@
       "notFound": "Hili halikupatikana.",
       "forbidden": "Huna ruhusa ya hili.",
       "unknown": "Kuna hitilafu. Jaribu tena."
-    }
+    },
+    "say": "Pendekeza bidhaa mpya kwa kundi"
   },
   "accessReview": {
     "title": "Ukaguzi wa ruhusa",
@@ -2024,7 +2027,8 @@
       "none": "Hakuna kinachokusubiri sasa.",
       "links": "{n, plural, one {mtu #} other {watu #}} wa kuthibitisha",
       "conflicts": "{n, plural, one {mtu #} other {watu #}} wenye haki zinazogongana"
-    }
+    },
+    "say": "Kagua ruhusa katika kundi zima"
   },
   "groupReceivables": {
     "title": "Madeni ya wateja wa kundi",

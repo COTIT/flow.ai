@@ -2,6 +2,7 @@ import { expectNoRawValues } from "../../src/test"
 import type { FakeApi } from "../office/fake-api"
 import { expect, test } from "./storefront-api"
 import { expectFits, link, list, needsYou, sources } from "./wf-c"
+import { expectFrame } from "./wf-frame"
 
 // WF-19 access review in Flow: the shared screen in the Flow frame, with one line on what needs
 // the person now (Sample data, contracts.md §16.5 / §16.11).
@@ -110,9 +111,7 @@ test("access review in Flow: what needs you, the conflict, confirm a person", as
 }) => {
   arApi(api)
   await page.goto("/integrations/access")
-  await expect(
-    page.getByRole("heading", { name: "Access review", level: 1 })
-  ).toBeVisible()
+  await expectFrame(page, "Access review", "Review access across the group")
   await expect(needsYou(page)).toHaveText(
     "Needs you now: 2 people to confirm · 1 person with conflicting rights"
   )

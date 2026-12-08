@@ -1,7 +1,6 @@
 "use client"
 
 import type { ReactNode } from "react"
-import { Mic } from "lucide-react"
 
 /**
  * One line at the top: what waits on the person now, so they need not read the whole screen.
@@ -27,16 +26,6 @@ export function NeedsYou({
     >
       <span>{items.length ? `${lead} ${items.join(" · ")}` : none}</span>
       {items.length ? action : null}
-    </p>
-  )
-}
-
-/** The voice question for this screen. Only where the assistant really answers it. */
-export function SayHint({ text }: { text: string }) {
-  return (
-    <p className="flex items-center gap-2 text-sm text-muted-foreground">
-      <Mic aria-hidden className="size-4 shrink-0" />
-      {text}
     </p>
   )
 }
