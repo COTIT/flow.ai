@@ -68,6 +68,13 @@ describe('the draft editor', () => {
     expect(screen.getByTestId('survey-title-sw')).toHaveValue('')
   })
 
+  // The API carries the code as stored, lower case ("usd"); a currency code
+  // is written in capitals.
+  test('names the reward currency by its code in capitals', () => {
+    render(<SurveyEditor survey={{ ...survey, reward: { ...survey.reward, currency: 'usd' } }} update={update as never} />)
+    expect(screen.getByLabelText(/\(USD\)/)).toBe(screen.getByTestId('survey-reward'))
+  })
+
   test('Swahili fields are optional and say why', () => {
     renderEditor()
     expect(screen.getAllByText(/native reviewer/i).length).toBeGreaterThan(0)

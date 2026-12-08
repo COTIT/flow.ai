@@ -70,7 +70,7 @@ describe('translateDbMessage', () => {
   test('the expiry date follows the language, not the database', async () => {
     await i18n.changeLanguage('sw')
     expect(translateDbMessage('this voucher expired on 03 Mar 2026')?.values).toEqual({
-      date: '3 Mac 2026',
+      date: '3 Machi 2026',
     })
   })
 

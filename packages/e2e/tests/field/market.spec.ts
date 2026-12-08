@@ -101,7 +101,7 @@ test("ops adds a buyer with its draft id", async ({ page }) => {
   await page.getByTestId("buyer-create-open").click()
   await page.getByTestId("buyer-name").fill("  Mbeya Millers ")
   await page.getByTestId("buyer-channel").click()
-  await page.getByRole("option", { name: "AFM" }).click()
+  await page.getByRole("option", { name: "AFM (African Farmers Market)" }).click()
   await page.getByTestId("buyer-create-submit").click()
 
   await expect(page.getByTestId("buyer-row")).toHaveCount(2)
