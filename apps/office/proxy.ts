@@ -3,7 +3,8 @@ import { cspProxy } from "@verzo/security/proxy"
 import { followGapNavigation } from "@/lib/voice/gap-follow-up"
 
 // FILES_ORIGIN: the file storage host serving signed image links (product images, passport preview).
-const csp = cspProxy({ imgSrc: process.env.FILES_ORIGIN, voice: true })
+// connectFiles: the image cache (components/cached-image.tsx) fetches those same links.
+const csp = cspProxy({ imgSrc: process.env.FILES_ORIGIN, connectFiles: true, voice: true })
 // Developer gap ledger: the page opened right after a voice failure (fire-and-forget).
 export const proxy = (request: NextRequest) =>
   followGapNavigation(request, csp(request))

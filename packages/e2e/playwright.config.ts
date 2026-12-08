@@ -88,7 +88,8 @@ export default defineConfig({
       command: `pnpm --filter @verzo/office exec next start --port ${officePort} --hostname 127.0.0.1`,
       url: `${office}/login`,
       reuseExistingServer: false,
-      env: { API_URL: "http://127.0.0.1:9/v1" },
+      // FILES_ORIGIN: the office CSP lets images (and the image cache's fetch) reach that host.
+      env: { API_URL: "http://127.0.0.1:9/v1", FILES_ORIGIN },
     },
     {
       // Field (Vite) calls the API from the browser too; mockApi answers, port 9 catches leaks.
