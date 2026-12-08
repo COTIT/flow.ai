@@ -166,6 +166,96 @@
         "description": "Kubali tofauti au omba marekebisho, ukitoa sababu. Unaidhinisha kabla chochote hakijabadilika.",
         "example": "Kubali tofauti kwenye P00042, msambazaji alituma zaidi.",
         "prompt": "Nataka kuamua tofauti."
+      },
+      "ic_orders": {
+        "label": "Oda kati ya kampuni",
+        "description": "Oda za mauzo kampuni moja inaweka kwa nyingine, zikionekana kama oda ya ununuzi.",
+        "example": "Fungua oda kati ya kampuni."
+      },
+      "dispatch_plans": {
+        "label": "Usafirishaji wa oda",
+        "description": "Angalia hisa na upange usafirishaji wa oda mpya za mauzo.",
+        "example": "Fungua usafirishaji wa oda."
+      },
+      "goods_in_transit": {
+        "label": "Bidhaa njiani",
+        "description": "Mizigo kati ya kampuni iliyoondoka lakini bado haijafika.",
+        "example": "Fungua bidhaa njiani."
+      },
+      "group_stock": {
+        "label": "Hisa katika mifumo",
+        "description": "Linganisha hisa kati ya mifumo yako, bidhaa kwa bidhaa.",
+        "example": "Fungua hisa katika mifumo."
+      },
+      "replenishment": {
+        "label": "Kujaza hisa",
+        "description": "Bidhaa zilizo chini ya kiwango cha chini, na oda inayopendekezwa ya kuidhinisha.",
+        "example": "Fungua kujaza hisa."
+      },
+      "customer_returns": {
+        "label": "Marejesho ya wateja",
+        "description": "Marejesho yaliyorekodiwa katika mfumo mmoja lakini bado hayapo kwenye mwingine.",
+        "example": "Fungua marejesho ya wateja."
+      },
+      "ic_balances": {
+        "label": "Salio kati ya kampuni",
+        "description": "Salio kati ya kampuni zako zisizolingana.",
+        "example": "Fungua salio kati ya kampuni."
+      },
+      "ic_bills": {
+        "label": "Ankara kati ya kampuni",
+        "description": "Ankara kampuni moja ilituma kwa nyingine, zinazosubiri kuwa bili.",
+        "example": "Fungua ankara kati ya kampuni."
+      },
+      "fx_rates": {
+        "label": "Viwango vya ubadilishaji",
+        "description": "Viwango vya ubadilishaji vinavyotofautiana kati ya mifumo yako.",
+        "example": "Fungua viwango vya ubadilishaji."
+      },
+      "customer_credit": {
+        "label": "Mkopo wa wateja",
+        "description": "Salio na mkopo wa kila mteja katika kampuni zote.",
+        "example": "Fungua mkopo wa wateja."
+      },
+      "bank_changes": {
+        "label": "Mabadiliko ya benki",
+        "description": "Maelezo ya benki ya wasambazaji yaliyobadilika yanayohitaji simu ya uthibitisho kabla ya malipo.",
+        "example": "Fungua mabadiliko ya benki."
+      },
+      "purchase_matching": {
+        "label": "Ulinganishaji wa ununuzi",
+        "description": "Oda, mapokezi na bili zisizolingana.",
+        "example": "Fungua ulinganishaji wa ununuzi."
+      },
+      "vendor_duplicates": {
+        "label": "Wasambazaji waliorudiwa",
+        "description": "Msambazaji yule yule aliyesajiliwa zaidi ya mara moja katika kampuni zako.",
+        "example": "Fungua wasambazaji waliorudiwa."
+      },
+      "item_onboarding": {
+        "label": "Bidhaa mpya",
+        "description": "Bidhaa mpya za kusajili katika kila kampuni inayoziuza.",
+        "example": "Fungua bidhaa mpya."
+      },
+      "access_review": {
+        "label": "Ukaguzi wa ruhusa",
+        "description": "Watu wenye ruhusa ambazo hazipaswi kuwa pamoja.",
+        "example": "Fungua ukaguzi wa ruhusa."
+      },
+      "sync_incidents": {
+        "label": "Matatizo ya usawazishaji",
+        "description": "Rekodi ambazo hazikufika kwenye mfumo mwingine, na kwa nini.",
+        "example": "Fungua matatizo ya usawazishaji."
+      },
+      "custom_workflows": {
+        "label": "Mitiririko yako",
+        "description": "Mitiririko yako ya oda na hatua zinazomsubiri mtu.",
+        "example": "Fungua mitiririko yako."
+      },
+      "purchase_approvals": {
+        "label": "Idhini za ununuzi",
+        "description": "Maombi na mapendekezo ya ununuzi yanayosubiri uamuzi wako.",
+        "example": "Fungua idhini za ununuzi."
       }
     }
   }

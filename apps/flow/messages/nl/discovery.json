@@ -166,6 +166,96 @@
         "description": "Accepteer een verschil of vraag om een correctie, met je reden. Je keurt goed voordat er iets verandert.",
         "example": "Accepteer het verschil op P00042, de leverancier stuurde extra.",
         "prompt": "Ik wil over een verschil beslissen."
+      },
+      "ic_orders": {
+        "label": "Intercompany-orders",
+        "description": "Verkooporders die het ene bedrijf bij het andere plaatst, gespiegeld als inkooporder.",
+        "example": "Open intercompany-orders."
+      },
+      "dispatch_plans": {
+        "label": "Orderverzending",
+        "description": "Controleer voorraad en plan levering voor nieuwe verkooporders.",
+        "example": "Open orderverzending."
+      },
+      "goods_in_transit": {
+        "label": "Goederen onderweg",
+        "description": "Zendingen tussen bedrijven die vertrokken maar nog niet aangekomen zijn.",
+        "example": "Open goederen onderweg."
+      },
+      "group_stock": {
+        "label": "Voorraad over systemen",
+        "description": "Vergelijk de voorraad tussen je systemen, artikel voor artikel.",
+        "example": "Open voorraad over systemen."
+      },
+      "replenishment": {
+        "label": "Aanvulling",
+        "description": "Artikelen onder hun minimum, met een voorgestelde order om goed te keuren.",
+        "example": "Open aanvulling."
+      },
+      "customer_returns": {
+        "label": "Klantretouren",
+        "description": "Retouren die in het ene systeem geboekt zijn en in het andere nog ontbreken.",
+        "example": "Open klantretouren."
+      },
+      "ic_balances": {
+        "label": "Intercompany-saldi",
+        "description": "Saldi tussen je bedrijven die niet overeenkomen.",
+        "example": "Open intercompany-saldi."
+      },
+      "ic_bills": {
+        "label": "Intercompany-facturen",
+        "description": "Facturen die het ene bedrijf naar het andere stuurde en nog inkoopfactuur moeten worden.",
+        "example": "Open intercompany-facturen."
+      },
+      "fx_rates": {
+        "label": "Wisselkoersen",
+        "description": "Wisselkoersen die verschillen tussen je systemen.",
+        "example": "Open wisselkoersen."
+      },
+      "customer_credit": {
+        "label": "Klantkrediet",
+        "description": "Saldo en krediet van elke klant over alle bedrijven.",
+        "example": "Open klantkrediet."
+      },
+      "bank_changes": {
+        "label": "Gewijzigde bankgegevens",
+        "description": "Bankgegevens van leveranciers die wijzigden en een terugbelcontrole nodig hebben vóór betaling.",
+        "example": "Open gewijzigde bankgegevens."
+      },
+      "purchase_matching": {
+        "label": "Inkoopmatching",
+        "description": "Orders, ontvangsten en facturen die niet overeenkomen.",
+        "example": "Open inkoopmatching."
+      },
+      "vendor_duplicates": {
+        "label": "Dubbele leveranciers",
+        "description": "Dezelfde leverancier meer dan eens aangemaakt in je bedrijven.",
+        "example": "Open dubbele leveranciers."
+      },
+      "item_onboarding": {
+        "label": "Nieuwe artikelen",
+        "description": "Nieuwe producten om in te stellen in elk bedrijf dat ze verkoopt.",
+        "example": "Open nieuwe artikelen."
+      },
+      "access_review": {
+        "label": "Toegangscontrole",
+        "description": "Mensen met rechten die niet samen horen.",
+        "example": "Open toegangscontrole."
+      },
+      "sync_incidents": {
+        "label": "Synchronisatieproblemen",
+        "description": "Gegevens die niet in het andere systeem aankwamen, en waarom.",
+        "example": "Open synchronisatieproblemen."
+      },
+      "custom_workflows": {
+        "label": "Eigen workflows",
+        "description": "Je eigen orderworkflows en de stappen die op iemand wachten.",
+        "example": "Open eigen workflows."
+      },
+      "purchase_approvals": {
+        "label": "Inkoopgoedkeuringen",
+        "description": "Inkoopaanvragen en voorstellen die op je beslissing wachten.",
+        "example": "Open inkoopgoedkeuringen."
       }
     }
   }
