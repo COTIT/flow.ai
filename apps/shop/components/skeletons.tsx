@@ -8,9 +8,16 @@ const bone = (className: string) => (
   <Skeleton className={cn("motion-reduce:animate-none", className)} />
 )
 
+// A full load streams the skeleton before the page (status and layout already sent). At
+// least a screen tall, so the footer starts below the fold and the page's arrival moves
+// nothing in view (no layout shift); the gaps are main's.
 function Busy({ children }: { children: React.ReactNode }) {
   return (
-    <div aria-busy="true" data-page-skeleton className="contents">
+    <div
+      aria-busy="true"
+      data-page-skeleton
+      className="flex min-h-svh flex-col gap-5 md:gap-7"
+    >
       {children}
     </div>
   )

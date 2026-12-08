@@ -1,7 +1,12 @@
 import type { Page } from "@playwright/test"
 
 import { PRODUCT } from "../../mock/fixtures.mjs"
-import { expect, expectNoHorizontalScroll, test } from "../../src/test"
+import {
+  expect,
+  expectNoHorizontalScroll,
+  expectNoLayoutShift,
+  test,
+} from "../../src/test"
 
 // Revisits show the page this browser saved (IndexedDB) while the server renders the
 // fresh one; first visits show a skeleton. The server is "slow" here because the browser
@@ -84,7 +89,41 @@ test("first visit shows a skeleton in the page's shape, then the products", asyn
   )
   await expect(page.locator("[aria-busy='true']")).toHaveCount(0)
   await expect(page.locator("[data-cached-page]")).toHaveCount(0)
+  // The swap lands > 500 ms after the click, so any shift it causes counts.
+  await expectNoLayoutShift(page)
 })
+
+for (const path of ["/shop", `/products/${PRODUCT.honey}`])
+  test(`a full load of ${path} does not shift the page`, async ({ page }) => {
+    await page.goto(path)
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
+    await page.waitForLoadState("networkidle")
+    await expectNoLayoutShift(page)
+  })
+
+// The same skeletons stream first on a full load (CI paints them): the page that replaces
+// one must not move what stays (the footer). A slow client visit shows that swap reliably.
+for (const [name, from, link, to] of [
+  ["home", "/shop", "African Farmers Market home", "/"],
+  ["product", "/shop", HONEY, `/products/${PRODUCT.honey}`],
+] as const)
+  test(`the ${name} skeleton gives way to the page without a layout shift`, async ({
+    page,
+  }) => {
+    const prefetched = watchPrefetch(page)
+    await page.goto(from)
+    await slowPage(page, to)
+    const target = page.getByRole("link", { name: new RegExp(link) }).first()
+    await target.scrollIntoViewIfNeeded()
+    await prefetched(to)
+    await page.evaluate(() => window.scrollTo(0, 0))
+    await target.click()
+    await expect(page.locator("[data-page-skeleton]")).toBeVisible()
+    await expect(page.locator("[data-page-skeleton]")).toHaveCount(0, {
+      timeout: 15_000,
+    })
+    await expectNoLayoutShift(page)
+  })
 
 test("a revisit shows the saved catalogue at once, then the fresh page", async ({
   page,
