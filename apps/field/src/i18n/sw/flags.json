@@ -1,4 +1,5 @@
 {
+  "dbError.windowEndBeforeStart": "Wording given in the QA findings of 7 Dec 2026. Note it says 'after' while the rule allows the same day.",
   "a11y.breadcrumb": "Drafter: 'Njia ya kurasa' composed; no glossary term for breadcrumb (screen-reader label only).",
   "a11y.language": "Drafter: 'Lugha' unverified as UI label.",
   "a11y.skipToContent": "Drafter: 'Ruka hadi kwenye maudhui' composed; 'Ruka' unverified.",

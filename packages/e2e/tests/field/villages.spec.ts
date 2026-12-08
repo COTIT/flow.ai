@@ -97,7 +97,8 @@ test("ops sets a new capacity for a village", async ({ page }) => {
     id: expect.stringMatching(UUID),
     capacity_kw: "600",
     basis: "nameplate",
-    simultaneity_factor: "1.000",
+    // QA #22: the form started from Ilundo's own factor (0.600), not 1.000.
+    simultaneity_factor: "0.6",
     source_note: null,
     effective_from: "2026-11-01",
   })

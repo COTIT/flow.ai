@@ -101,6 +101,7 @@
     "duplicateLoanCode": "That loan code is already in use in this project."
   },
   "dbError": {
+    "windowEndBeforeStart": "The end date must be on or after the start date.",
     "noteRequired": "The note field is required to approve or reject.",
     "surveyNotFound": "This survey could not be found.",
     "surveyClosed": "This survey is closed.",
@@ -526,6 +527,7 @@
     "windowEnd": "Window ends",
     "deliveryPoint": "Delivery point",
     "pricePerKg": "Indicative price per kg",
+    "pricePerKgIn": "Indicative price per kg ({{currency}})",
     "qualityNote": "Quality note",
     "create": "Record demand",
     "creating": "Recording…",

@@ -101,6 +101,7 @@
     "duplicateLoanCode": "Msimbo huo wa mkopo tayari unatumika katika mradi huu."
   },
   "dbError": {
+    "windowEndBeforeStart": "Tarehe ya mwisho lazima iwe baada ya tarehe ya kuanza",
     "noteRequired": "Maelezo yanahitajika ili kuidhinisha au kukataa.",
     "surveyNotFound": "Dodoso hili halikupatikana.",
     "surveyClosed": "Dodoso hili limefungwa.",
@@ -526,6 +527,7 @@
     "windowEnd": "Mwisho wa kipindi",
     "deliveryPoint": "Mahali pa kuwasilisha",
     "pricePerKg": "Bei ya makadirio kwa kg",
+    "pricePerKgIn": "Bei ya makadirio kwa kg ({{currency}})",
     "qualityNote": "Maelezo ya ubora",
     "create": "Rekodi mahitaji",
     "creating": "Inarekodi…",

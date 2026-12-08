@@ -60,7 +60,8 @@ export function DemandListScreen() {
   const [deliveryPoint, setDeliveryPoint] = draft.field('deliveryPoint')
   const [pricePerKg, setPricePerKg] = draft.field('pricePerKg')
   const [qualityNote, setQualityNote] = draft.field('qualityNote')
-  const [touched, setTouched] = useState(false)
+  // A submit was tried; cleared once a save is finished (QA #7).
+  const touched = draft.touched
   // The API's refusal of a field, as written, under that field; the screen's own check wins while it fails.
   const refusal = useFieldErrors(create.error, draft.setError, (key) => DEMAND_FIELD[key], (field) => DEMAND_INPUT[field])
   const server = (field: keyof typeof DEMAND_DEFAULTS) => draft.formState.errors[field]?.message
@@ -127,10 +128,19 @@ export function DemandListScreen() {
     crop: touched && cropId === '',
   }
 
+  const errorCount = [
+    missing.buyer || server('buyerId'), missing.crop || server('cropId'),
+    (touched && quantityError) || server('quantity'), (touched && priceError) || server('pricePerKg'),
+    server('windowStart'), server('windowEnd'), server('deliveryPoint'), server('qualityNote'),
+  ].filter(Boolean).length
+
   const submit = () => {
     if (inFlight.current || create.isPending || !draft.ready) return
-    setTouched(true)
-    if (buyerId === '' || cropId === '' || quantityError || priceError || !currency) return
+    draft.touch()
+    // Only what cannot be sent stops here. A missing buyer, crop, quantity or
+    // date is the API's rule: it is asked, so every refusal arrives at once
+    // (QA #19), the dates included, beside the screen's own messages.
+    if ((quantityError && quantityError !== 'demand.required') || priceError || !currency) return
 
     inFlight.current = true
     // kg as the decimal text typed, the price as integer minor units: no floats.
@@ -147,7 +157,7 @@ export function DemandListScreen() {
         indicative_price_per_kg_minor: priceMinor,
         currency_id: priceMinor === null ? null : currency.id,
       },
-    ), draft.finish).finally(() => { inFlight.current = false })
+    ).then(() => setCreateOpen(false)), draft.finish).finally(() => { inFlight.current = false })
   }
 
   return (
@@ -161,7 +171,10 @@ export function DemandListScreen() {
             aria-expanded={createOpen}
             aria-controls="demand-create-panel"
             variant={createOpen ? 'secondary' : 'primary'}
-            onClick={() => setCreateOpen((open) => !open)}
+            onClick={() => {
+              create.reset()
+              setCreateOpen((open) => !open)
+            }}
           >
             {createOpen ? t('common.close') : t('demand.create')}
             {createOpen ? <ChevronUp aria-hidden size={16} /> : <ChevronDown aria-hidden size={16} />}
@@ -180,20 +193,10 @@ export function DemandListScreen() {
             background: 'var(--paper)',
           }}
         >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="type-section" style={{ color: 'var(--ink-3)' }}>
-              {t('demand.createTitle')}
-            </h2>
-            <Button
-              type="button"
-              data-testid="demand-create-close"
-              variant="ghost"
-              size="sm"
-              onClick={() => setCreateOpen(false)}
-            >
-              {t('common.close')}
-            </Button>
-          </div>
+          {/* Closed from the page header's toggle: one Close only (QA #15). */}
+          <h2 className="type-section" style={{ color: 'var(--ink-3)' }}>
+            {t('demand.createTitle')}
+          </h2>
 
           {/* A real form: eight fields typed then submitted, so Enter has to
               work and a keyboard user must not have to tab past all of them to
@@ -206,7 +209,7 @@ export function DemandListScreen() {
               submit()
             }}
           >
-        <FormDraftStatus dirty={draft.dirty} storageError={draft.storageError} />
+        <FormDraftStatus dirty={draft.dirty} storageError={draft.storageError} errorCount={errorCount} />
         {optionsFailure.error && (
           <div data-testid="demand-options-error">
             <ErrorState error={optionsFailure.error} onRetry={optionsFailure.retry} />
@@ -243,7 +246,7 @@ export function DemandListScreen() {
             <input id="demand-quantity" data-testid="demand-quantity" inputMode="decimal" value={quantity} onChange={(e) => setQuantity(e.target.value)} className={input} style={CONTROL} />
           </Field>
 
-          <Field label={t('demand.pricePerKg')} id="demand-price" error={touched && priceError ? t(priceError) : server('pricePerKg')} errorTestId="demand-price-error">
+          <Field label={currency ? t('demand.pricePerKgIn', { currency: currency.asset_type.toUpperCase() }) : t('demand.pricePerKg')} id="demand-price" error={touched && priceError ? t(priceError) : server('pricePerKg')} errorTestId="demand-price-error">
             <input id="demand-price" data-testid="demand-price" inputMode="decimal" value={pricePerKg} onChange={(e) => setPricePerKg(e.target.value)} className={input} style={CONTROL} />
           </Field>
 
@@ -252,7 +255,7 @@ export function DemandListScreen() {
           </Field>
 
           <Field label={t('demand.windowEnd')} id="demand-window-end" error={server('windowEnd')} errorTestId="demand-window-end-error">
-            <input id="demand-window-end" data-testid="demand-window-end" type="date" value={windowEnd} onChange={(e) => setWindowEnd(e.target.value)} className={input} style={CONTROL} />
+            <input id="demand-window-end" data-testid="demand-window-end" type="date" min={windowStart || undefined} value={windowEnd} onChange={(e) => setWindowEnd(e.target.value)} className={input} style={CONTROL} />
           </Field>
 
           <Field label={t('demand.deliveryPoint')} id="demand-delivery" error={server('deliveryPoint')} errorTestId="demand-delivery-error">
@@ -266,13 +269,7 @@ export function DemandListScreen() {
 
         {create.isError && refusal != null && (
           <div data-testid="demand-create-error">
-            <ErrorState error={refusal} onRetry={() => void finishDraftWhenSaved(create.mutateAsync(create.variables!), draft.finish)} />
-          </div>
-        )}
-
-        {create.isSuccess && !draft.dirty && (
-          <div data-testid="demand-saved">
-            <Notice variant="success" title={t('demand.created')} />
+            <ErrorState error={refusal} onRetry={() => void finishDraftWhenSaved(create.mutateAsync(create.variables!).then(() => setCreateOpen(false)), draft.finish)} />
           </div>
         )}
 
@@ -286,6 +283,13 @@ export function DemandListScreen() {
             </Button>
           </form>
         </section>
+      )}
+
+      {/* The form closes on a save (QA #7), so the screen says it. */}
+      {create.isSuccess && !createOpen && (
+        <div data-testid="demand-saved">
+          <Notice variant="success" title={t('demand.created')} />
+        </div>
       )}
 
       {query.isLoading ? (
