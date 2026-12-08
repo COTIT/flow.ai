@@ -28,7 +28,7 @@ export default function GroupVendorsPage() {
   const bills = run && run.status !== "running" ? run.candidates.length : 0
   const links = parties ? suggestedLinks(parties) : 0
   return (
-    <WorkflowPage title={t("title")} intro={t("intro")}>
+    <WorkflowPage title={t("title")} intro={t("intro")} say={t("say")}>
       <NeedsYou
         lead={t("flowPage.lead")}
         none={t("flowPage.none")}

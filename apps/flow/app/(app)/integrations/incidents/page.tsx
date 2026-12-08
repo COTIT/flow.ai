@@ -12,7 +12,7 @@ import type {
   IncidentView,
 } from "@verzo/ui/components/business-approvals/types"
 import { WorkflowPage } from "@/components/workflows/workflow-page"
-import { NeedsYou, SayHint } from "@/components/workflows/screen-extras"
+import { NeedsYou } from "@/components/workflows/screen-extras"
 
 /** Sync problems (WF-03) in Flow: writes that did not arrive, were refused or changed. */
 export default function SyncProblemsPage() {
@@ -22,7 +22,11 @@ export default function SyncProblemsPage() {
   // The screen's own query when no filter is set, so no extra request.
   const open = useIncidents<IncidentView>({ status: "open" }).data?.meta.total
   return (
-    <WorkflowPage title={t("incidents.title")} intro={t("incidents.intro")}>
+    <WorkflowPage
+      title={t("incidents.title")}
+      intro={t("incidents.intro")}
+      say={t("incidents.flowPage.say")}
+    >
       <NeedsYou
         lead={t("incidents.flowPage.lead")}
         none={t("incidents.flowPage.none")}
@@ -34,7 +38,6 @@ export default function SyncProblemsPage() {
               : []
         }
       />
-      <SayHint text={t("incidents.flowPage.say")} />
       <IncidentsScreen
         s={s}
         t={t}

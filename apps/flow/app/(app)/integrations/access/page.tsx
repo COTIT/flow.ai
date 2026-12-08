@@ -33,7 +33,7 @@ export default function AccessReviewPage() {
   const conflicts = run && run.status !== "running" ? run.lines.length : 0
   const links = people ? suggestedLinks(people) : 0
   return (
-    <WorkflowPage title={t("title")} intro={t("intro")}>
+    <WorkflowPage title={t("title")} intro={t("intro")} say={t("say")}>
       <NeedsYou
         lead={t("flowPage.lead")}
         none={t("flowPage.none")}

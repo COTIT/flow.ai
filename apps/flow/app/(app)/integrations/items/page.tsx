@@ -15,7 +15,7 @@ export default function ItemOnboardingPage() {
   const t = useTranslations("itemOnboarding")
   const s = useItemOnboardingScreen<ItemEntityView, ItemProposalView>()
   return (
-    <WorkflowPage title={t("title")} intro={t("intro")}>
+    <WorkflowPage title={t("title")} intro={t("intro")} say={t("say")}>
       <ItemOnboardingScreen s={s} t={t} approvalsHref="/approvals/purchases" />
     </WorkflowPage>
   )

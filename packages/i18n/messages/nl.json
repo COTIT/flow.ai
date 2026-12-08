@@ -480,7 +480,7 @@
         "lead": "Wacht nu op jou:",
         "none": "Er wacht nu niets op jou.",
         "open": "{n, plural, one {# synchronisatieprobleem} other {# synchronisatieproblemen}} open",
-        "say": "Of zeg “Zijn er synchronisatieproblemen?”"
+        "say": "Zijn er synchronisatieproblemen?"
       }
     }
   },
@@ -1124,7 +1124,8 @@
       "none": "Er wacht nu niets op jou.",
       "waiting": "{n, plural, one {# workflowstap wacht} other {# workflowstappen wachten}} op een persoon",
       "openApprovals": "Goedkeuringen openen"
-    }
+    },
+    "say": "Welke workflowruns wachten?"
   },
   "flowWorkflows": {
     "nav": "Workflows",
@@ -1398,7 +1399,8 @@
       "none": "Er wacht nu niets op jou.",
       "links": "{n, plural, one {# leveranciersmatch} other {# leveranciersmatches}} te bevestigen",
       "bills": "{n, plural, one {# mogelijk dubbele factuur} other {# mogelijk dubbele facturen}}"
-    }
+    },
+    "say": "Controleer leveranciers en facturen op dubbels"
   },
   "bankChanges": {
     "title": "Wijzigingen bankgegevens",
@@ -1956,7 +1958,8 @@
       "notFound": "Dit is niet gevonden.",
       "forbidden": "Je hebt hier geen toegang toe.",
       "unknown": "Er ging iets mis. Probeer het opnieuw."
-    }
+    },
+    "say": "Stel een nieuw artikel voor de groep voor"
   },
   "accessReview": {
     "title": "Toegangscontrole",
@@ -2046,7 +2049,8 @@
       "none": "Er wacht nu niets op jou.",
       "links": "{n, plural, one {# persoon} other {# personen}} te bevestigen",
       "conflicts": "{n, plural, one {# persoon} other {# personen}} met botsende rechten"
-    }
+    },
+    "say": "Controleer de toegang in de hele groep"
   },
   "groupReceivables": {
     "title": "Groepsdebiteuren",
