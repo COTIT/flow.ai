@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 
@@ -38,6 +38,9 @@ const two = () => [
   question(),
   question({ id: 'q2', position: 2, kind: 'number', prompt_en: 'How many acres?', options: [] }),
 ]
+
+/** Enter in a field: the page's one Save button lives on the detail screen (QA #25). */
+const submit = (card: HTMLElement) => fireEvent.submit(card.querySelector('form')!)
 
 async function chooseKind(card: HTMLElement, label: string) {
   await userEvent.click(within(card).getByTestId('question-kind'))
@@ -90,7 +93,7 @@ describe('adding a question', () => {
     const card = screen.getByTestId('question-card-new')
     await userEvent.type(within(card).getByTestId('question-prompt-en'), 'Do you irrigate?')
     await chooseKind(card, 'Yes or no')
-    await userEvent.click(within(card).getByTestId('question-save'))
+    submit(card)
 
     expect(saveMutateAsync).toHaveBeenCalledWith({
       position: 3,
@@ -110,7 +113,7 @@ describe('adding a question', () => {
 
     const card = screen.getByTestId('question-card-new')
     await userEvent.type(within(card).getByTestId('question-prompt-en'), 'Main crop?')
-    await userEvent.click(within(card).getByTestId('question-save'))
+    submit(card)
 
     expect(saveMutateAsync.mock.calls[0][0]).toMatchObject({ position: 1 })
   })
@@ -131,7 +134,7 @@ describe('adding a question', () => {
     await userEvent.click(screen.getByTestId('question-add'))
     const card = screen.getByTestId('question-card-new')
     await userEvent.type(within(card).getByTestId('question-prompt-en'), 'Main crop?')
-    await userEvent.click(within(card).getByTestId('question-save'))
+    submit(card)
 
     expect(saveMutateAsync.mock.calls[0][0]).toMatchObject({ kind: 'single_choice', options: [] })
   })
@@ -146,7 +149,7 @@ describe('editing a question', () => {
     await userEvent.type(within(card).getByTestId('question-prompt-en'), 'Main crop this season?')
     await userEvent.type(within(card).getByTestId('question-prompt-sw'), 'Zao kuu?')
     await userEvent.click(within(card).getByTestId('question-required'))
-    await userEvent.click(within(card).getByTestId('question-save'))
+    submit(card)
 
     expect(saveMutateAsync).toHaveBeenCalledWith({
       id: 'q1',
@@ -172,7 +175,7 @@ describe('editing a question', () => {
     await userEvent.click(within(card).getByTestId('question-add-option'))
     const added = within(card).getAllByTestId('question-option-label-en')[2]
     await userEvent.type(added, 'Sunflower')
-    await userEvent.click(within(card).getByTestId('question-save'))
+    submit(card)
 
     expect(saveMutateAsync.mock.calls[0][0].options).toEqual([
       { value: 'maize', label_en: 'Maize grain', label_sw: 'Mahindi' },
@@ -186,7 +189,7 @@ describe('editing a question', () => {
     const [card] = screen.getAllByTestId('question-card')
 
     await userEvent.click(within(card).getAllByTestId('question-option-remove')[0])
-    await userEvent.click(within(card).getByTestId('question-save'))
+    submit(card)
 
     expect(saveMutateAsync.mock.calls[0][0].options).toEqual([{ value: 'beans', label_en: 'Beans' }])
   })
@@ -197,7 +200,7 @@ describe('editing a question', () => {
 
     await chooseKind(card, 'A number')
     expect(within(card).queryByTestId('question-option')).not.toBeInTheDocument()
-    await userEvent.click(within(card).getByTestId('question-save'))
+    submit(card)
 
     expect(saveMutateAsync.mock.calls[0][0]).toMatchObject({ kind: 'number', options: [] })
   })
@@ -274,7 +277,7 @@ describe('the read-only list', () => {
     expect(list).toHaveTextContent('Maize')
     expect(list).toHaveTextContent('A number')
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
-    expect(screen.queryByTestId('question-save')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('question-prompt-en')).not.toBeInTheDocument()
   })
 
   test('no questions says so', () => {

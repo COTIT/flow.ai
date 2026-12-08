@@ -1466,7 +1466,30 @@
       "live": "Survey published",
       "closed": "Survey closed"
     },
-    "removedOption": "Removed option ({{value}})"
+    "removedOption": "Removed option ({{value}})",
+    "auditHelp": "{{percent}} of every 100 vouchers, picked at random, must be paid by a supervisor in person, to catch mistakes or fraud.",
+    "total": "Total",
+    "totalValue_one": "{{each}} × {{count}} household = {{total}}",
+    "totalValue_other": "{{each}} × {{count}} households = {{total}}",
+    "unsavedChanges": "You have unsaved changes.",
+    "leaveTitle": "Leave without saving?",
+    "leaveDetail": "Your changes to this survey are not saved yet.",
+    "leave": "Leave",
+    "stay": "Stay on this page",
+    "preview": "Preview as farmer",
+    "previewTitle": "What a farmer sees",
+    "previewNote": "Preview only. Nothing you tap here is saved.",
+    "previewClose": "Close preview",
+    "checklist": {
+      "title": "Before you publish",
+      "questions_one": "{{count}} question",
+      "questions_other": "{{count}} questions",
+      "noQuestions": "Add at least one question",
+      "incentive": "{{amount}} per household",
+      "closes": "Closes {{date}}",
+      "noClose": "No closing date: open until you close it",
+      "saveFirst": "Save your changes before you publish"
+    }
   },
   "plotDocuments": {
     "title_one": "Title documents ({{count}})",

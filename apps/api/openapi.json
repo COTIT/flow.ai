@@ -48378,6 +48378,14 @@
               "null"
             ]
           },
+          "total_minor": {
+            "description": "`reward × max_households` in minor units of the reward currency, computed in SQL.\nNull with no household cap.",
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
           "updated_at": {
             "format": "date-time",
             "type": "string"
@@ -48400,6 +48408,7 @@
           "description_sw",
           "reward",
           "max_households",
+          "total_minor",
           "audit_percent",
           "closes_at",
           "status",

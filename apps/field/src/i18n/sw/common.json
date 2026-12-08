@@ -1466,7 +1466,30 @@
       "live": "Dodoso limechapishwa",
       "closed": "Dodoso limefungwa"
     },
-    "removedOption": "Chaguo lililoondolewa ({{value}})"
+    "removedOption": "Chaguo lililoondolewa ({{value}})",
+    "auditHelp": "Vocha {{percent}} kati ya kila 100, zinazochaguliwa kwa bahati nasibu, lazima zikabidhiwe na msimamizi ana kwa ana, ili kugundua makosa au udanganyifu.",
+    "total": "Jumla",
+    "totalValue_one": "{{each}} × kaya {{count}} = {{total}}",
+    "totalValue_other": "{{each}} × kaya {{count}} = {{total}}",
+    "unsavedChanges": "Una mabadiliko ambayo hayajahifadhiwa.",
+    "leaveTitle": "Uondoke bila kuhifadhi?",
+    "leaveDetail": "Mabadiliko yako kwenye dodoso hili bado hayajahifadhiwa.",
+    "leave": "Ondoka",
+    "stay": "Baki kwenye ukurasa huu",
+    "preview": "Tazama kama mkulima",
+    "previewTitle": "Anachoona mkulima",
+    "previewNote": "Onyesho tu. Hakuna unachogusa hapa kinachohifadhiwa.",
+    "previewClose": "Funga onyesho",
+    "checklist": {
+      "title": "Kabla ya kuchapisha",
+      "questions_one": "Swali {{count}}",
+      "questions_other": "Maswali {{count}}",
+      "noQuestions": "Ongeza angalau swali moja",
+      "incentive": "{{amount}} kwa kila kaya",
+      "closes": "Linafungwa {{date}}",
+      "noClose": "Hakuna tarehe ya kufungwa: liko wazi hadi ulifunge",
+      "saveFirst": "Hifadhi mabadiliko yako kabla ya kuchapisha"
+    }
   },
   "plotDocuments": {
     "title_one": "Hati za ardhi ({{count}})",

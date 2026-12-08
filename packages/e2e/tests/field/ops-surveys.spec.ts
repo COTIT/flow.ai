@@ -150,7 +150,9 @@ test("an admin adds a question to the draft", async ({ page }) => {
   await card.getByTestId("question-add-option").click()
   await card.getByTestId("question-option-label-en").nth(0).fill("In a crib")
   await card.getByTestId("question-option-label-en").nth(1).fill("In the house")
-  await card.getByTestId("question-save").click()
+  // One Save for the page (QA #25).
+  await expect(page.getByRole("button", { name: "Save draft" })).toHaveCount(1)
+  await page.getByTestId("survey-save").click()
 
   await expect(page.getByTestId("question-card")).toHaveCount(1)
   await expect(page.getByTestId("question-card-new")).toHaveCount(0)
@@ -261,4 +263,80 @@ test("ops read surveys with no authoring controls", async ({ page }) => {
   await expect(page.getByTestId("survey-editor")).toHaveCount(0)
   await expect(page.getByTestId("survey-publish")).toHaveCount(0)
   await expectNoHorizontalScroll(page)
+})
+
+test("Publish waits for a question; the checklist says what publishing sends (QA #24)", async ({ page }) => {
+  const sent = await open(page, `/ops/surveys/${DRAFT}`)
+
+  await expect(page.getByTestId("survey-publish")).toBeDisabled()
+  await expect(page.getByTestId("publish-check-questions")).toHaveText("Add at least one question")
+  await expect(page.getByTestId("publish-check-incentive")).toHaveText(/TZS\s5,000\.00 per household/)
+  await expect(page.getByTestId("publish-check-closes")).toHaveText("No closing date: open until you close it")
+  expect(sent).toHaveLength(0)
+  await expectNoHorizontalScroll(page)
+})
+
+test("whole shillings: the incentive and the API's total read without cents (QA #23, #27)", async ({ page }) => {
+  const shillings = { minor: 200, decimals: 0, currency: "tzs", currency_id: "c-tzs" }
+  await open(page, `/ops/surveys/${DRAFT}`, {
+    extra: {
+      [`GET ${SURVEYS}/${DRAFT}`]: one({ ...draftSurvey([question]), reward: shillings, max_households: 50, total_minor: 10000, audit_percent: 20 }),
+    },
+  })
+
+  await expect(page.getByTestId("survey-fact-reward")).toHaveText(/^TZS\s200$/)
+  await expect(page.getByTestId("survey-fact-total")).toHaveText(/^TZS\s200 × 50 households = TZS\s10,000$/)
+  await expect(page.getByTestId("survey-reward")).toHaveValue("200")
+  await expect(page.getByTestId("survey-audit-help")).toHaveText(
+    "20 of every 100 vouchers, picked at random, must be paid by a supervisor in person, to catch mistakes or fraud.",
+  )
+  await expectNoHorizontalScroll(page)
+})
+
+test("one Save for the page, and a warning before leaving unsaved changes (QA #25)", async ({ page }) => {
+  const patch = `PATCH ${SURVEYS}/${DRAFT}`
+  const sent = await open(page, `/ops/surveys/${DRAFT}`, {
+    extra: { [`GET ${SURVEYS}/${DRAFT}`]: one(draftSurvey([question])), [patch]: one(draftSurvey([question])) },
+  })
+
+  await expect(page.getByTestId("survey-save")).toBeDisabled()
+  await page.getByTestId("survey-title-en").fill("Water use 2026")
+  await expect(page.getByTestId("survey-save-bar")).toContainText("You have unsaved changes.")
+  await expect(page.getByTestId("survey-publish")).toBeDisabled()
+
+  await page.getByTestId("page-header").getByRole("link").first().click()
+  await expect(page.getByTestId("confirm-dialog")).toContainText("Leave without saving?")
+  await page.getByTestId("confirm-dialog-cancel").click()
+  await expect(page).toHaveURL(new RegExp(`/ops/surveys/${DRAFT}$`))
+  await expect(page.getByTestId("survey-title-en")).toHaveValue("Water use 2026")
+
+  await page.getByTestId("survey-save").click()
+  await expect(page.getByTestId("survey-saved")).toBeVisible()
+  expect(writes(sent, patch)).toHaveLength(1)
+  await expect(page.getByTestId("survey-publish")).toBeEnabled()
+  await expectNoHorizontalScroll(page)
+})
+
+test("Preview as farmer shows the farmer screen in Swahili and English, and sends nothing (QA #29)", async ({ page }) => {
+  const sent = await open(page, `/ops/surveys/${DRAFT}`, {
+    extra: { [`GET ${SURVEYS}/${DRAFT}`]: one({ ...draftSurvey([question]), title_sw: "Matumizi ya maji" }) },
+  })
+
+  await page.getByTestId("survey-preview-open").click()
+  const preview = page.getByTestId("survey-preview")
+  await expect(preview).toContainText("Matumizi ya maji")
+  await expect(preview).toContainText("Wasilisha majibu")
+  await page.getByTestId("survey-preview-en").click()
+  await expect(preview).toContainText("Water use")
+  await preview.getByText("In a crib").click()
+  await expect(page.getByTestId("survey-preview-submit")).toBeDisabled()
+  const box = await preview.boundingBox()
+  expect(box?.width ?? 0).toBeLessThanOrEqual(390)
+  await expectNoHorizontalScroll(page)
+
+  await page.getByTestId("survey-preview-close").click()
+  await expect(preview).toHaveCount(0)
+  // The app's own language did not change.
+  await expect(page.locator("html")).toHaveAttribute("lang", "en")
+  expect(sent).toHaveLength(0)
 })

@@ -28,7 +28,7 @@ Questions have `position`, `kind` (`single_choice`, `multi_choice`, `number`, `t
 
 **Who sees surveys:** ops and admin see all of them. Everyone else sees live and closed surveys that are for every village or for one of their own; drafts are `404` to them.
 
-Every survey carries `created_by` and `published_by` (`{id, name}` or null) and `summary`: for staff (field officers, ops, admin) the voucher sums of `/results` (`issued`, `redeemed`, `outstanding` as `{count, minor}`, `expired_count`, `void_count`), for farmers `null`.
+Every survey carries `total_minor`: `reward_minor × max_households` in minor units of the reward currency, computed in SQL (`numeric`); null with no household cap, or when the product passes bigint. It also carries `created_by` and `published_by` (`{id, name}` or null) and `summary`: for staff (field officers, ops, admin) the voucher sums of `/results` (`issued`, `redeemed`, `outstanding` as `{count, minor}`, `expired_count`, `void_count`), for farmers `null`.
 
 ## Answering
 

@@ -707,6 +707,45 @@ async fn the_list_carries_voucher_sums_for_staff_only(pool: PgPool) {
 }
 
 #[sqlx::test]
+async fn survey_total_is_reward_times_households_from_sql(pool: PgPool) {
+    let (f, s) = setup(pool).await;
+    let (id, _) = f.survey(&s.tzs, 1000, 15, true).await;
+    let tail = format!("/surveys/{id}");
+    let uncapped = f.list(&tail, &f.owner).await["data"].clone();
+    assert_eq!(uncapped["total_minor"], Value::Null, "no cap, no total");
+
+    let (status, response) = f
+        .call(
+            Method::PATCH,
+            &tail,
+            Some(json!({ "reward_minor": 20_000, "max_households": 50 })),
+            &f.owner,
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{response}");
+    let saved = f.list(&tail, &f.owner).await["data"].clone();
+    assert_eq!(saved["total_minor"], 1_000_000);
+    let listed = f.list("/surveys", &f.owner).await;
+    assert_eq!(
+        listed["data"][0]["total_minor"], 1_000_000,
+        "list carries it too"
+    );
+
+    // Past bigint: null, never a 500.
+    let (status, response) = f
+        .call(
+            Method::PATCH,
+            &tail,
+            Some(json!({ "reward_minor": i64::MAX, "max_households": 2 })),
+            &f.owner,
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{response}");
+    let huge = f.list(&tail, &f.owner).await["data"].clone();
+    assert_eq!(huge["total_minor"], Value::Null);
+}
+
+#[sqlx::test]
 async fn draft_edits_replace_and_remove_questions_preserve_requested_state(pool: PgPool) {
     let (f, s) = setup(pool).await;
     let (id, questions) = f.survey(&s.tzs, 1000, 15, true).await;

@@ -1,6 +1,5 @@
 import { useId, useState } from 'react'
 import { ArrowDown, ArrowUp, Plus } from 'lucide-react'
-import { Notice } from '@verzo/ui/components/notice'
 import { useTranslation } from 'react-i18next'
 
 import { ErrorState } from '@/components/ErrorState'
@@ -10,6 +9,7 @@ import { CONTROL } from '@/components/controlStyles'
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/ui/select'
 import { Field, Panel, SectionTitle } from '@/features/ops/surveys/Field'
+import { usePageSave } from '@/features/ops/surveys/pageSave'
 import {
   QUESTION_KINDS,
   isChoiceKind,
@@ -182,11 +182,11 @@ function QuestionCard({
   const changeOption = (index: number, patch: Partial<EditableOption>) =>
     change({ options: state.options.map((o, i) => (i === index ? { ...o, ...patch } : o)) })
 
-  const submit = (event: React.FormEvent) => {
-    event.preventDefault()
+  // Saved by the page's one Save button (QA #25); rejects when the API refuses.
+  const send = async () => {
     if (save.isPending) return
     const options = optionsForSave(state.kind, state.options)
-    save
+    await save
       .mutateAsync({
         ...(question ? { id: question.id } : {}),
         position,
@@ -206,8 +206,12 @@ function QuestionCard({
         setState((s) => ({ ...s, options: parseOptions(options) }))
         setDirty(false)
       })
-      // The mutation's own error state shows the refusal.
-      .catch(() => undefined)
+  }
+  usePageSave(question?.id ?? 'new-question', dirty, send)
+  const submit = (event: React.FormEvent) => {
+    event.preventDefault()
+    // The mutation's own error state shows the refusal.
+    void send().catch(() => undefined)
   }
 
   return (
@@ -362,15 +366,6 @@ function QuestionCard({
         )}
 
         {save.isError && refused.general != null && <ErrorState error={refused.general} />}
-        {question && save.isSuccess && !dirty && (
-          <div data-testid="question-saved">
-            <Notice variant="success" title={t('surveyAdmin.saved')} />
-          </div>
-        )}
-
-        <Button type="submit" data-testid="question-save" disabled={save.isPending} className="w-fit">
-          {save.isPending ? t('surveyAdmin.saving') : t('surveyAdmin.save')}
-        </Button>
       </form>
     </Panel>
   )

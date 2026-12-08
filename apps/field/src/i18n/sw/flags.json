@@ -454,5 +454,10 @@
   "dbError.buyNoManager": "Drafter: 'msimamizi mkuu' (primary manager) composed; no glossary term.",
   "common.other": "Drafter: 'Nyingine' is the n/i-class form; it is a generic fallback label for an unknown code, so the noun class may not agree everywhere.",
   "dbError.lotRecalled": "Drafter: 'imerudishwa' (recalled) composed; no glossary term for a product recall.",
-  "dbError.lotQuarantined": "Drafter: 'imesimamishwa' (on hold) and 'Iruhusu' (release) composed; no glossary terms."
+  "dbError.lotQuarantined": "Drafter: 'imesimamishwa' (on hold) and 'Iruhusu' (release) composed; no glossary terms.",
+  "surveyAdmin.auditHelp": "Drafter: 'fraud' -> 'udanganyifu', 'mistakes' -> 'makosa' (not in glossary, UNVERIFIED). 'paid by a supervisor' -> 'zikabidhiwe na msimamizi' (handed over; redeem = kabidhi, glossary UNVERIFIED), avoiding any payment word.",
+  "surveyAdmin.preview": "Drafter: 'Preview as farmer' -> 'Tazama kama mkulima' (view as a farmer); composed, no glossary term for preview.",
+  "surveyAdmin.previewNote": "Drafter: 'Preview' -> 'Onyesho' composed, UNVERIFIED.",
+  "surveyAdmin.previewClose": "Drafter: 'Onyesho' (preview) composed, UNVERIFIED.",
+  "surveyAdmin.unsavedChanges": "Drafter: composed from 'hifadhi' (save); 'mabadiliko' (changes) not in glossary."
 }

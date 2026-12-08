@@ -27,6 +27,7 @@ const survey = (over: Record<string, unknown>) => ({
   description_sw: null,
   reward: TZS(500000),
   max_households: null,
+  total_minor: null,
   audit_percent: 15,
   closes_at: null,
   closed_at: null,

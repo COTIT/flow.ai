@@ -1,12 +1,11 @@
 import { useRef } from 'react'
-import { Notice } from '@verzo/ui/components/notice'
 import { useTranslation } from 'react-i18next'
 
 import { ErrorState } from '@/components/ErrorState'
 import { FormDraftStatus } from '@/components/FormDraftStatus'
 import { CONTROL } from '@/components/controlStyles'
-import { Button } from '@/components/ui/button'
 import { Field, Panel } from '@/features/ops/surveys/Field'
+import { usePageSave } from '@/features/ops/surveys/pageSave'
 import { surveyFormValues, surveyPatch, type SurveyFormValues } from '@/features/ops/surveys/surveyForm'
 import type { Survey, useUpdateSurvey } from '@/features/ops/surveys/useSurveyAdmin'
 import { finishDraftWhenSaved } from '@/lib/drafts'
@@ -44,13 +43,23 @@ export function SurveyEditor({
   const refusal = useFieldErrors(update.error, draft.setError, (key) => EDIT_FIELD[key] ?? (key in EDIT_INPUT ? key : null), (field) => EDIT_INPUT[field])
   const server = (field: keyof SurveyFormValues) => draft.formState.errors[field]?.message
 
-  const submit = (event: React.FormEvent) => {
-    event.preventDefault()
+  // Saved by the page's one Save button (QA #25). Rejects when the API refuses, so the page
+  // does not say "Saved".
+  const save = async () => {
     if (inFlight.current || update.isPending || !draft.ready) return
     inFlight.current = true
-    void finishDraftWhenSaved(update.mutateAsync(surveyPatch(draft.values, survey.reward)), draft.finish).finally(() => {
+    const sent = update.mutateAsync(surveyPatch(draft.values, survey.reward))
+    try {
+      await finishDraftWhenSaved(sent, draft.finish)
+      await sent
+    } finally {
       inFlight.current = false
-    })
+    }
+  }
+  usePageSave('survey', draft.dirty, save)
+  const submit = (event: React.FormEvent) => {
+    event.preventDefault()
+    void save().catch(() => undefined)
   }
 
   return (
@@ -102,7 +111,7 @@ export function SurveyEditor({
               style={CONTROL}
             />
           </Field>
-          <Field label={`${t('surveyAdmin.fields.reward_amount')} (${survey.reward.currency})`} htmlFor="survey-reward" error={server('reward_amount')}>
+          <Field label={`${t('surveyAdmin.fields.reward_amount')} (${survey.reward.currency.toUpperCase()})`} htmlFor="survey-reward" error={server('reward_amount')}>
             <input
               id="survey-reward"
               data-testid="survey-reward"
@@ -127,7 +136,7 @@ export function SurveyEditor({
               style={CONTROL}
             />
           </Field>
-          <Field label={t('surveyAdmin.fields.audit_rate')} htmlFor="survey-audit-rate" hint={t('surveyAdmin.auditNote')} error={server('audit_rate')}>
+          <Field label={t('surveyAdmin.fields.audit_rate')} htmlFor="survey-audit-rate" hint={t('surveyAdmin.auditHelp', { percent: /^\d+$/.test(auditRate.trim()) ? Number(auditRate) : survey.audit_percent })} error={server('audit_rate')}>
             <input
               id="survey-audit-rate"
               data-testid="survey-audit-rate"
@@ -160,15 +169,6 @@ export function SurveyEditor({
             <ErrorState error={refusal} />
           </div>
         )}
-        {update.isSuccess && !draft.dirty && (
-          <div data-testid="survey-saved">
-            <Notice variant="success" title={t('surveyAdmin.saved')} />
-          </div>
-        )}
-
-        <Button type="submit" data-testid="survey-save" disabled={!draft.ready || update.isPending} className="w-fit">
-          {update.isPending ? t('surveyAdmin.saving') : t('surveyAdmin.save')}
-        </Button>
       </form>
     </Panel>
   )

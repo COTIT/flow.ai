@@ -266,7 +266,7 @@ interface FieldProps {
  * One question. The position is shown because the database's refusals name
  * it ("question 3 is required"), and the farmer has to find question 3.
  */
-function QuestionField({ error, ...props }: FieldProps) {
+export function QuestionField({ error, ...props }: FieldProps) {
   return (
     <div data-testid="survey-question" data-kind={props.question.kind} className="flex flex-col gap-2">
       <QuestionInput {...props} />
