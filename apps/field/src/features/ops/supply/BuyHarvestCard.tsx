@@ -136,13 +136,12 @@ export function BuyHarvestCard() {
 
   return (
     <>
-      <h2 className="font-semibold">{t('supply.buyTitle')}</h2>
       {loadError ? (
         <ErrorState error={loadError} />
       ) : villages.isLoading || cropQuery.isLoading || currencies.isLoading ? (
         <Loading testId="batch-loading" />
       ) : (
-        <Card>
+        <Card className="p-4 sm:p-[18px]">
           <form
             data-testid="batch-form"
             className="grid gap-3 sm:grid-cols-2"
@@ -151,6 +150,7 @@ export function BuyHarvestCard() {
               if (ready) setConfirming(true)
             }}
           >
+            <h2 className="font-semibold sm:col-span-2">{t('supply.buyTitle')}</h2>
             {select('batch-village', t('supply.village'), villageId, (v) => {
               setVillageId(v)
               setKg({})
@@ -286,10 +286,15 @@ export function BuyHarvestCard() {
                 <Notice variant="success" title={t('supply.bought', { code: createBatch.data?.lot.code ?? '' })} />
               </div>
             ) : null}
-            <div className="sm:col-span-2">
-              <Button type="submit" data-testid="batch-submit" disabled={!ready || createBatch.isPending}>
+            <div className="flex flex-col gap-1.5 sm:col-span-2">
+              <Button type="submit" data-testid="batch-submit" className="w-fit" disabled={!ready || createBatch.isPending}>
                 {createBatch.isPending ? t('supply.buying') : t('supply.buy')}
               </Button>
+              {!ready && (
+                <p data-testid="batch-submit-reason" className="type-note" style={{ color: 'var(--ink-2)' }}>
+                  {t('supply.buyNeeds')}
+                </p>
+              )}
             </div>
           </form>
         </Card>

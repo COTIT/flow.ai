@@ -22,12 +22,12 @@ string is not.
 ## Priority
 
 - **Required** — the farmer and officer surfaces, and the chrome both of
-  them render. 931 strings. CLAUDE.md specifies these ship
+  them render. 946 strings. CLAUDE.md specifies these ship
   complete Swahili.
-- **Optional** — Ops and Tower. 568 strings. These may ship
+- **Optional** — Ops and Tower. 576 strings. These may ship
   English for the demo.
 
-1499 strings in total: 35 reviewed, 1464 draft, 0 missing. 460 flagged for a closer look (see the Flag note).
+1522 strings in total: 35 reviewed, 1487 draft, 0 missing. 468 flagged for a closer look (see the Flag note).
 
 ## How to read the table
 
@@ -693,6 +693,7 @@ string is not.
 | `supply.buyConfirmDetail` | {{count}} harvest lines into lot {{code}} at {{price}} {{currency}} per kg. A batch can't be changed later. | Mistari {{count}} ya mavuno kwenye fungu {{code}} kwa {{price}} {{currency}} kwa kilo. Fungu haliwezi kubadilishwa baadaye. | draft | Keep {{count}} {{code}} {{price}} {{currency}} Flag: Drafter (8 Dec 2026): reworded to follow Brenda Kiwelu's 7 Dec 2026 word choices (docs/i18n-glossary.md, Editorial decisions). The sentence as a whole is unreviewed. |
 | `supply.buyConfirmTitle` | Buy this harvest? | Nunua mavuno haya? | draft |  |
 | `supply.buying` | Buying… | Inanunua… | draft |  |
+| `supply.buyNeeds` | Choose a village, crop and raw product, enter a lot code and price per kg, and keep at least one harvest line. | Chagua kijiji, zao na bidhaa ghafi, weka msimbo wa fungu na bei kwa kilo, na acha angalau mstari mmoja wa mavuno. | draft |  |
 | `supply.buyTitle` | Buy harvest | Nunua mavuno | draft |  |
 | `supply.cancel` | Cancel | Ghairi | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
 | `supply.choose` | Choose… | Chagua… | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
@@ -705,14 +706,19 @@ string is not.
 | `supply.field.farmer_count` | Number of farmers | Idadi ya wakulima | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
 | `supply.field.harvest_window` | Harvest window | Kipindi cha mavuno | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
 | `supply.field.village` | Village | Kijiji | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
+| `supply.grantCheckId` | Check the workspace id above. | Kagua kitambulisho cha akaunti hapo juu. | draft |  |
 | `supply.granted` | Link granted | Muunganisho umetolewa | draft | Flag: Drafter (8 Dec 2026): reworded to follow Brenda Kiwelu's 7 Dec 2026 word choices (docs/i18n-glossary.md, Editorial decisions). The sentence as a whole is unreviewed. |
 | `supply.grantedOn` | Granted {{date}} | Umetolewa {{date}} | draft | Keep {{date}} Flag: Drafter (8 Dec 2026): reworded to follow Brenda Kiwelu's 7 Dec 2026 word choices (docs/i18n-glossary.md, Editorial decisions). The sentence as a whole is unreviewed. |
 | `supply.grantFields` | Fields the shop may show | Taarifa ambazo duka linaweza kuonyesha | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
 | `supply.granting` | Granting… | Inatoa… | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
+| `supply.grantLooking` | Looking up the shop… | Inatafuta duka… | draft |  |
+| `supply.grantNeedsShop` | Enter the shop's workspace id. Its name shows here before you grant. | Weka kitambulisho cha akaunti ya duka. Jina lake litaonekana hapa kabla ya kutoa muunganisho. | draft | Flag: Drafter: 'kitambulisho cha akaunti' follows supply.grantTo. Composed sentence. |
+| `supply.grantShopFound` | This id belongs to {{shop}}. | Kitambulisho hiki ni cha {{shop}}. | draft | Keep {{shop}} |
 | `supply.grantSubmit` | Grant link | Toa muunganisho | draft | Flag: Drafter (8 Dec 2026): reworded to follow Brenda Kiwelu's 7 Dec 2026 word choices (docs/i18n-glossary.md, Editorial decisions). The sentence as a whole is unreviewed. |
 | `supply.grantTitle` | Grant a link | Toa muunganisho | draft | Flag: Drafter (8 Dec 2026): reworded to follow Brenda Kiwelu's 7 Dec 2026 word choices (docs/i18n-glossary.md, Editorial decisions). The sentence as a whole is unreviewed. |
 | `supply.grantTo` | Shop workspace id | Kitambulisho cha akaunti ya duka | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
 | `supply.grantToHint` | Ask the shop for its workspace id. | Uliza duka kitambulisho cha akaunti yake. | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
+| `supply.grantToShop` | Grant link to {{shop}} | Toa muunganisho kwa {{shop}} | draft | Keep {{shop}} |
 | `supply.lineRow` | {{farmer}} · {{plot}} · {{available}} kg left | {{farmer}} · {{plot}} · kilo {{available}} zimebaki | draft | Keep {{farmer}} {{plot}} {{available}} |
 | `supply.lines` | Harvests to buy (kg) | Mavuno ya kununua (kilo) | draft |  |
 | `supply.link` | Link | Muunganisho | reviewed |  |
@@ -722,6 +728,8 @@ string is not.
 | `supply.noFields` | No farmer fields | Hakuna taarifa za wakulima | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
 | `supply.noHarvestsDetail` | Only verified actual harvests of this village and crop with kg left can be bought, and not by the person who verified them. | Mavuno halisi yaliyothibitishwa ya kijiji na zao hili yenye kilo zilizobaki tu ndiyo yanaweza kununuliwa, na si na aliyeyathibitisha. | draft |  |
 | `supply.noHarvestsTitle` | No harvest to buy | Hakuna mavuno ya kununua | draft |  |
+| `supply.noLiveLink` | No shop has accepted a supply link yet. Grant one, then send once the shop accepts it. | Hakuna duka lililokubali muunganisho bado. Toa muunganisho, kisha tuma baada ya duka kuukubali. | draft |  |
+| `supply.noLots` | No lots yet. Buy harvest in step 1 first. | Hakuna fungu bado. Nunua mavuno kwenye hatua ya 1 kwanza. | draft |  |
 | `supply.noneDetail` | Grant a link to a shop to start supplying it. | Toa muunganisho kwa duka ili uanze kulisambazia. | draft | Flag: Drafter (8 Dec 2026): reworded to follow Brenda Kiwelu's 7 Dec 2026 word choices (docs/i18n-glossary.md, Editorial decisions). The sentence as a whole is unreviewed. |
 | `supply.noneTitle` | No links yet | Hakuna miunganisho bado | draft | Flag: Drafter (8 Dec 2026): reworded to follow Brenda Kiwelu's 7 Dec 2026 word choices (docs/i18n-glossary.md, Editorial decisions). The sentence as a whole is unreviewed. |
 | `supply.noRawAsk` | Ask a workspace owner or admin to add it in Office → Products. | Muombe mmiliki au msimamizi wa nafasi ya kazi aiongeze katika Office → Products. | draft |  |
@@ -730,6 +738,8 @@ string is not.
 | `supply.noStock` | This lot holds no stock. | Fungu hili halina akiba. | draft | Flag: Drafter (8 Dec 2026): reworded to follow Brenda Kiwelu's 7 Dec 2026 word choices (docs/i18n-glossary.md, Editorial decisions). The sentence as a whole is unreviewed. |
 | `supply.noTransfersDetail` | Transfers you send show here. | Mizigo unayotuma itaonekana hapa. | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
 | `supply.noTransfersTitle` | Nothing sent yet | Hakuna kilichotumwa bado | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
+| `supply.noWarehouses` | No warehouse to send from. Ask a workspace owner or admin to add one in Office. | Hakuna ghala la kutuma kutoka. Muombe mmiliki au msimamizi wa nafasi ya kazi aongeze moja katika Office. | draft | Flag: Drafter: 'ghala' follows supply.warehouse; 'nafasi ya kazi' follows supply.noRawAsk. Composed sentence. |
+| `supply.openLinks` | Open Supply links | Fungua Maduka yaliyounganishwa | draft |  |
 | `supply.price` | Price per kg | Bei kwa kilo | draft | Prices are INDICATIVE, never quotations. Must not read as a firm offer. |
 | `supply.product` | Raw product | Bidhaa ghafi | draft |  |
 | `supply.quantity` | Quantity | Kiasi | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
@@ -745,7 +755,9 @@ string is not.
 | `supply.revokeTitle` | Revoke this link? | Batilisha muunganisho huu? | draft | Flag: Drafter (8 Dec 2026): reworded to follow Brenda Kiwelu's 7 Dec 2026 word choices (docs/i18n-glossary.md, Editorial decisions). The sentence as a whole is unreviewed. |
 | `supply.send` | Send | Tuma | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
 | `supply.sendDetail` | {{quantity}} of lot {{lot}} to {{partner}}. It leaves the lot now. | {{quantity}} ya fungu {{lot}} kwa {{partner}}. Inatoka kwenye fungu sasa. | draft | Keep {{quantity}} {{lot}} {{partner}} Flag: Drafter (8 Dec 2026): reworded to follow Brenda Kiwelu's 7 Dec 2026 word choices (docs/i18n-glossary.md, Editorial decisions). The sentence as a whole is unreviewed. |
+| `supply.sendFormTitle` | Send lot stock to a shop | Tuma akiba ya fungu kwa duka | draft |  |
 | `supply.sending` | Sending… | Inatuma… | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
+| `supply.sendNeeds` | Choose a link, lot and warehouse, and enter a quantity. | Chagua muunganisho, fungu na ghala, na weka kiasi. | draft |  |
 | `supply.sendTitle` | Send this stock? | Tuma akiba hii? | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
 | `supply.sent` | Sent. | Imetumwa. | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
 | `supply.status.dispatched` | Dispatched | Kimetumwa | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
@@ -753,6 +765,9 @@ string is not.
 | `supply.status.pending` | Pending | Inasubiri | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
 | `supply.status.received` | Received | Kimepokelewa | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
 | `supply.status.revoked` | Revoked | Umebatilishwa | draft | Flag: Drafter (8 Dec 2026): reworded to follow Brenda Kiwelu's 7 Dec 2026 word choices (docs/i18n-glossary.md, Editorial decisions). The sentence as a whole is unreviewed. |
+| `supply.stepBuy` | Step 1 · Buy harvest | Hatua ya 1 · Nunua mavuno | draft | Flag: Drafter: 'Hatua ya 1' (step 1) composed; 'hatua' attested only as 'stage' (ESS page, glossary 'under review'). UNVERIFIED as a UI step label. |
+| `supply.stepSend` | Step 2 · Send to shop | Hatua ya 2 · Tuma kwa duka | draft | Flag: Drafter: 'Hatua ya 2' as supply.stepBuy. UNVERIFIED. |
+| `supply.stepsLabel` | Dispatch steps | Hatua za kutuma mzigo | draft | Flag: Drafter: 'Hatua za kutuma mzigo' composed (screen-reader tab list label). UNVERIFIED. |
 | `supply.stockRow` | {{available}} available · {{level}} on hand, {{reserved}} held for orders | {{available}} zinapatikana · {{level}} zipo, {{reserved}} zimeshikiliwa kwa oda | draft | Keep {{available}} {{level}} {{reserved}} Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
 | `supply.stockTitle` | Stock of this lot | Akiba ya fungu hili | draft | Flag: Drafter (8 Dec 2026): reworded to follow Brenda Kiwelu's 7 Dec 2026 word choices (docs/i18n-glossary.md, Editorial decisions). The sentence as a whole is unreviewed. |
 | `supply.transfersTitle` | Sent transfers | Mizigo iliyotumwa | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
@@ -987,10 +1002,12 @@ string is not.
 
 | Key | English | Swahili | Status | Notes |
 | --- | --- | --- | --- | --- |
+| `buyers.cancel` | Cancel | Ghairi | draft |  |
 | `buyers.channel.afm` | AFM (African Farmers Market) | AFM (African Farmers Market) | reviewed |  |
 | `buyers.channel.direct` | Direct | Moja kwa moja | draft |  |
 | `buyers.channel.other` | Other | Nyingine | draft |  |
 | `buyers.channelNote` | Channel shows how we found the buyer. "AFM" is African Farmers Market. It is a label only: no system link and no partnership. | Njia inaonyesha jinsi tulivyompata mnunuzi. "AFM" ni African Farmers Market. Ni lebo tu: hakuna muunganisho wa mifumo wala ushirikiano. | draft | Flag: Drafter (8 Dec 2026): the first two sentences are Brenda Kiwelu's wording (7 Dec 2026); the third keeps the label-only, no-partnership caveat the screen spec requires (screens-and-components.md, Buyers), reused from tour.ops.referenceBuyersBody. That sentence is unreviewed. |
+| `buyers.colActions` | Actions | Vitendo | draft | Flag: Drafter: 'Vitendo' (actions) composed as a column header. UNVERIFIED. |
 | `buyers.colActive` | Active | Inatumika | reviewed |  |
 | `buyers.colChannel` | Channel | Njia | draft | Flag: Drafter: 'Njia' (way/route) for Channel; alternative 'Chaneli'. Composed sense: how the buyer was reached. |
 | `buyers.colContact` | Contact note | Maelezo ya mawasiliano | draft | Flag: Cross-check (low): English is 'Contact note' (free-text note); 'Maelezo ya mawasiliano' back-translates as 'Contact details', implying structured contact data rather than a note. |
@@ -999,9 +1016,15 @@ string is not.
 | `buyers.created` | Buyer added | Mnunuzi ameongezwa | draft | Flag: Drafter: Claude, field states step 3; unreviewed. |
 | `buyers.createTitle` | Add a buyer | Ongeza mnunuzi | draft |  |
 | `buyers.creating` | Adding… | Inaongeza… | draft |  |
+| `buyers.deactivate` | Deactivate | Sitisha | draft | Flag: Drafter: 'Sitisha' (suspend) composed for deactivating a buyer; no Tanzanian source. UNVERIFIED. |
+| `buyers.edit` | Edit | Hariri | draft |  |
+| `buyers.editTitle` | Edit {{name}} | Hariri {{name}} | draft | Keep {{name}} |
 | `buyers.nameRequired` | A buyer needs a name. | Mnunuzi anahitaji jina. | draft |  |
 | `buyers.noneDetail` | Add the first buyer to record demand against them. | Ongeza mnunuzi wa kwanza ili kurekodi mahitaji yake. | draft |  |
 | `buyers.noneTitle` | No buyers yet | Bado hakuna wanunuzi | draft |  |
+| `buyers.reactivate` | Reactivate | Rejesha | draft | Flag: Drafter: 'Rejesha' (restore) composed for reactivating a buyer; no Tanzanian source. UNVERIFIED. |
+| `buyers.save` | Save changes | Hifadhi mabadiliko | draft |  |
+| `buyers.saving` | Saving… | Inahifadhi… | draft |  |
 | `buyers.title` | Buyers | Wanunuzi | draft |  |
 | `catalogue.add.equipment` | Add equipment | Ongeza kifaa | draft |  |
 | `catalogue.add.loan` | Add a loan listing | Ongeza mkopo kwenye orodha | draft |  |

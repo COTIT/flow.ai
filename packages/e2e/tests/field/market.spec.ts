@@ -114,6 +114,48 @@ test("ops adds a buyer with its draft id", async ({ page }) => {
   await expectNoHorizontalScroll(page)
 })
 
+test("ops renames a buyer, then retires and brings it back (QA #21)", async ({ page }) => {
+  const renamed = { ...iringa, name: "Iringa Millers", channel: "afm" }
+  const retired = { ...renamed, is_active: false }
+  const { sent } = await open(page, "ops", "/ops/buyers", {
+    extra: {
+      [`GET ${W}/buyers`]: buyers(iringa),
+      [`PATCH ${W}/buyers/b1`]: { body: { data: renamed } },
+    },
+    effects: {
+      [`PATCH ${W}/buyers/b1`]: (routes) => {
+        const n = sent.filter((s) => s.key === `PATCH ${W}/buyers/b1`).length
+        const now = n === 2 ? retired : renamed
+        routes[`PATCH ${W}/buyers/b1`] = { body: { data: now } }
+        routes[`GET ${W}/buyers`] = buyers(now)
+      },
+    },
+  })
+
+  const row = page.getByTestId("buyer-row")
+  await row.getByTestId("buyer-edit").click()
+  await expect(page.getByTestId("buyer-edit-name")).toHaveValue("Iringa Grain")
+  await expectNoHorizontalScroll(page)
+  await page.getByTestId("buyer-edit-name").fill("Iringa Millers")
+  await page.getByTestId("buyer-edit-channel").click()
+  await page.getByRole("option", { name: "AFM (African Farmers Market)" }).click()
+  await page.getByTestId("buyer-edit-save").click()
+  await expect(page.getByTestId("buyer-edit-panel")).toHaveCount(0)
+  await expect(row).toContainText("Iringa Millers")
+
+  await row.getByTestId("buyer-toggle-active").click()
+  await expect(row.getByTestId("buyer-toggle-active")).toHaveText("Reactivate")
+  await row.getByTestId("buyer-toggle-active").click()
+  await expect(row.getByTestId("buyer-toggle-active")).toHaveText("Deactivate")
+
+  expect(sent.filter((s) => s.key === `PATCH ${W}/buyers/b1`).map((s) => s.body)).toEqual([
+    { name: "Iringa Millers", channel: "afm" },
+    { is_active: false },
+    { is_active: true },
+  ])
+  await expectNoHorizontalScroll(page)
+})
+
 test("ops records a demand: kg as text, the price in minor units, with its draft id", async ({ page }) => {
   const { sent } = await open(page, "ops", "/ops/demand", {
     extra: {

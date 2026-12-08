@@ -1,8 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
-import { farmMarketBuyersCreate, farmMarketBuyersList } from '@verzo/api-client/endpoints/farm-market'
+import { farmMarketBuyersCreate, farmMarketBuyersList, farmMarketBuyersUpdate } from '@verzo/api-client/endpoints/farm-market'
 import { farmVillagesCapacityCreate, farmVillagesCreate, farmVillagesList } from '@verzo/api-client/endpoints/farm-villages'
-import type { BuyerRequest, CapacityRequest } from '@verzo/api-client/model'
+import type { BuyerRequest, CapacityRequest, UpdateBuyerRequest } from '@verzo/api-client/model'
 
 import { workspaceId } from '@/app/workspace'
 import { allPages } from '@/features/farmer/pages'
@@ -54,15 +54,30 @@ export function useBuyers() {
  * instead of adding a second buyer. The unique name is the API's rule; its message is shown.
  */
 export function useCreateBuyer() {
-  const queryClient = useQueryClient()
+  const invalidate = useInvalidateBuyers()
   return useMutation({
     mutationFn: async (buyer: BuyerRequest) => (await farmMarketBuyersCreate(workspaceId(), buyer)).data,
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: queryKeys.buyers() })
-      // The demand form's buyer picker reads the same rows.
-      await queryClient.invalidateQueries({ queryKey: ['demand-form-options'] })
-    },
+    onSuccess: invalidate,
   })
+}
+
+/** Rename, re-channel, retire or bring back a buyer; only the sent fields change (the API's PATCH). */
+export function useUpdateBuyer() {
+  const invalidate = useInvalidateBuyers()
+  return useMutation({
+    mutationFn: async ({ id, ...patch }: UpdateBuyerRequest & { id: string }) =>
+      (await farmMarketBuyersUpdate(workspaceId(), id, patch)).data,
+    onSuccess: invalidate,
+  })
+}
+
+function useInvalidateBuyers() {
+  const queryClient = useQueryClient()
+  return async () => {
+    await queryClient.invalidateQueries({ queryKey: queryKeys.buyers() })
+    // The demand form's buyer picker reads the same rows, active ones only.
+    await queryClient.invalidateQueries({ queryKey: ['demand-form-options'] })
+  }
 }
 
 /**

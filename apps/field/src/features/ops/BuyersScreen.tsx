@@ -25,9 +25,10 @@ import {
   useCreateBuyer,
   type Buyer,
 } from '@/features/ops/useOpsReference'
+import { BuyerActions, BuyerEditPanel } from '@/features/ops/BuyerEdit'
 
 /**
- * Spec 7.5 — buyers. List and create.
+ * Spec 7.5 — buyers. List, create, edit and retire (QA #21).
  *
  * `channel = 'afm'` is a LABEL ONLY: no API, no integration, no partnership
  * assumed (Plan S12, and the migration says so at the table). The screen states
@@ -40,6 +41,7 @@ export function BuyersScreen() {
   const { data: session } = useSession()
 
   const [createOpen, setCreateOpen] = useState(false)
+  const [editing, setEditing] = useState<Buyer | null>(null)
 
   // Ops and admin hold whole-project scope, so the membership names the
   // project a new buyer belongs to.
@@ -73,6 +75,11 @@ export function BuyersScreen() {
       col.accessor('is_active', {
         header: t('buyers.colActive'),
         cell: (c) => (c.getValue() ? t('common.yes') : t('common.no')),
+      }),
+      col.display({
+        id: 'actions',
+        header: t('buyers.colActions'),
+        cell: (c) => <BuyerActions buyer={c.row.original} onEdit={setEditing} />,
       }),
     ]
   }, [t])
@@ -121,6 +128,8 @@ export function BuyersScreen() {
           />
         </TableSurface>
       )}
+
+      {editing && <BuyerEditPanel key={editing.id} buyer={editing} onClose={() => setEditing(null)} />}
 
       {createOpen && (
         <section

@@ -5,11 +5,27 @@ const useSupplyLinks = vi.fn()
 const grant = { mutate: vi.fn(), isPending: false, error: null as unknown, isSuccess: false }
 const revoke = { mutate: vi.fn(), isPending: false, error: null as unknown }
 
+/** The API names `w-shop`; any other id is refused as the grant would refuse it. */
+const lookups: string[] = []
+const refusedId = { response: { status: 422, data: { message: 'invalid', errors: { to_workspace_id: ['The selected to workspace id is invalid.'] } } } }
+const useLinkPartner = (id: string) => {
+  if (id) lookups.push(id)
+  if (id === 'w-shop') return { data: { id, name: 'afm-shop', display_name: 'AFM shop' }, error: null, isFetching: false }
+  return { data: undefined, error: id ? refusedId : null, isFetching: false }
+}
+
 vi.mock('@/features/ops/supply/useSupply', () => ({
   useSupplyLinks: () => useSupplyLinks(),
   useGrantLink: () => grant,
   useRevokeLink: () => revoke,
+  useLinkPartner: (id: string) => useLinkPartner(id),
 }))
+
+/** Types the shop id and waits out the lookup's pause. */
+function typeShop(value: string) {
+  fireEvent.change(screen.getByTestId('supply-grant-to'), { target: { value } })
+  act(() => vi.advanceTimersByTime(500))
+}
 
 const { SupplyLinksScreen } = await import('@/features/ops/supply/SupplyLinksScreen')
 
@@ -26,9 +42,12 @@ const link = (id: string, status: string, fields: string[] = ['village']) => ({
 
 beforeEach(() => {
   vi.clearAllMocks()
+  vi.useFakeTimers()
+  lookups.length = 0
   grant.error = null
   revoke.error = null
   useSupplyLinks.mockReturnValue({ isLoading: false, error: null, data: [link('l1', 'live'), link('l2', 'revoked', [])] })
+  return () => vi.useRealTimers()
 })
 
 describe('the list', () => {
@@ -70,10 +89,44 @@ describe('the list', () => {
   })
 })
 
+describe('naming the shop before granting (QA #11)', () => {
+  test('nothing is granted until the id names a shop; the button then names it', () => {
+    render(<SupplyLinksScreen />)
+    expect(screen.getByTestId('supply-grant-submit')).toBeDisabled()
+    expect(screen.getByTestId('supply-grant-reason')).toHaveTextContent("Enter the shop's workspace id")
+
+    typeShop('w-shop')
+    expect(screen.getByTestId('supply-grant-submit')).toBeEnabled()
+    expect(screen.getByTestId('supply-grant-submit')).toHaveTextContent('Grant link to AFM shop')
+    expect(screen.queryByTestId('supply-grant-reason')).toBeNull()
+  })
+
+  test("a mistyped id gets the API's refusal at the field and no button", () => {
+    render(<SupplyLinksScreen />)
+    typeShop('w-shp')
+    expect(screen.getByTestId('supply-grant-to-error')).toHaveTextContent('The selected to workspace id is invalid.')
+    expect(screen.getByTestId('supply-grant-submit')).toBeDisabled()
+    expect(screen.getByTestId('supply-grant-reason')).toHaveTextContent('Check the workspace id above.')
+  })
+
+  test('waits for a pause in typing before asking, and a changed id is asked again', () => {
+    render(<SupplyLinksScreen />)
+    fireEvent.change(screen.getByTestId('supply-grant-to'), { target: { value: 'w-s' } })
+    fireEvent.change(screen.getByTestId('supply-grant-to'), { target: { value: 'w-shop' } })
+    expect(lookups).toEqual([])
+    expect(screen.getByTestId('supply-grant-reason')).toHaveTextContent('Looking up the shop')
+    act(() => vi.advanceTimersByTime(500))
+    expect(new Set(lookups)).toEqual(new Set(['w-shop']))
+
+    fireEvent.change(screen.getByTestId('supply-grant-to'), { target: { value: 'w-shop2' } })
+    expect(screen.getByTestId('supply-grant-submit')).toBeDisabled()
+  })
+})
+
 describe('granting', () => {
   test('sends the target workspace and the ticked fields', () => {
     render(<SupplyLinksScreen />)
-    fireEvent.change(screen.getByTestId('supply-grant-to'), { target: { value: ' w-shop ' } })
+    typeShop(' w-shop ')
     fireEvent.click(screen.getByTestId('supply-grant-field-village'))
     fireEvent.click(screen.getByTestId('supply-grant-field-harvest_window'))
     fireEvent.click(screen.getByTestId('supply-grant-submit'))
@@ -90,7 +143,7 @@ describe('granting', () => {
   // granted link starts a new attempt (the API refuses one key over two different bodies).
   test('the Idempotency-Key lasts until a link is granted, even across edits', () => {
     render(<SupplyLinksScreen />)
-    fireEvent.change(screen.getByTestId('supply-grant-to'), { target: { value: 'w-shop' } })
+    typeShop('w-shop')
     fireEvent.click(screen.getByTestId('supply-grant-submit'))
     grant.mutate.mock.calls[0][1].onSettled()
     fireEvent.click(screen.getByTestId('supply-grant-submit'))
@@ -107,14 +160,14 @@ describe('granting', () => {
       grant.mutate.mock.calls[2][1].onSuccess()
       grant.mutate.mock.calls[2][1].onSettled()
     })
-    fireEvent.change(screen.getByTestId('supply-grant-to'), { target: { value: 'w-shop' } })
+    typeShop('w-shop')
     fireEvent.click(screen.getByTestId('supply-grant-submit'))
     expect(key(3)).not.toBe(key(2))
   })
 
   test('a second tap while the first is in flight sends nothing more', () => {
     render(<SupplyLinksScreen />)
-    fireEvent.change(screen.getByTestId('supply-grant-to'), { target: { value: 'w-shop' } })
+    typeShop('w-shop')
     fireEvent.click(screen.getByTestId('supply-grant-submit'))
     fireEvent.click(screen.getByTestId('supply-grant-submit'))
     expect(grant.mutate).toHaveBeenCalledTimes(1)

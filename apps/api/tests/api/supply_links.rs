@@ -365,3 +365,49 @@ async fn the_partner_carries_its_display_name_beside_the_slug(pool: PgPool) {
     assert_eq!(list["data"][0]["partner"]["name"], "afm");
     assert_eq!(list["data"][0]["partner"]["display_name"], "AFM Shop");
 }
+
+#[sqlx::test]
+async fn an_admin_checks_a_shop_id_before_granting_and_sees_its_name(pool: PgPool) {
+    let t = two(pool).await;
+    let check = |target: &str| format!("/partner?to_workspace_id={target}");
+    let (status, res) = call(&t, Method::GET, &t.r.ws, &check(&t.a_ws), None, &t.r.owner).await;
+    assert_eq!(status, StatusCode::OK, "{res}");
+    assert_eq!(
+        res["data"],
+        json!({ "id": t.a_ws, "name": "afm", "display_name": "afm" })
+    );
+    let (status, _) = send(
+        &t.r.app,
+        Method::POST,
+        &format!("/v1/workspace/{}/update", t.a_ws),
+        Some(json!({ "company_name": "AFM Shop" })),
+        Some(&t.a),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    let (_, res) = call(&t, Method::GET, &t.r.ws, &check(&t.a_ws), None, &t.r.owner).await;
+    assert_eq!(res["data"]["display_name"], "AFM Shop");
+
+    // Same answer as a grant to that id: no name for itself, an unknown, malformed or blank id.
+    let unknown = "01900000-0000-7000-8000-000000000001";
+    for (target, why) in [
+        (t.r.ws.as_str(), "itself"),
+        (unknown, "unknown"),
+        ("nope", "malformed"),
+        ("", "blank"),
+    ] {
+        let (status, res) = call(&t, Method::GET, &t.r.ws, &check(target), None, &t.r.owner).await;
+        assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{why}: {res}");
+        assert!(res["errors"]["to_workspace_id"].is_array(), "{why}: {res}");
+        assert!(res.get("data").is_none(), "{why}: {res}");
+    }
+
+    // Workspace admins of the asking workspace only.
+    let (member, _) = signup(&t.r.app, "clerk@ruaha.test", "clerk-own").await;
+    join_workspace(&t.r.pool, &t.r.ws, "clerk@ruaha.test").await;
+    let (status, _) = call(&t, Method::GET, &t.r.ws, &check(&t.a_ws), None, &member).await;
+    assert_eq!(status, StatusCode::FORBIDDEN, "a member who is not admin");
+    let (c, _) = signup(&t.r.app, "owner@third.test", "third").await;
+    let (status, _) = call(&t, Method::GET, &t.r.ws, &check(&t.a_ws), None, &c).await;
+    assert_eq!(status, StatusCode::NOT_FOUND, "another workspace's admin");
+}

@@ -10,12 +10,12 @@ use uuid::Uuid;
 
 use crate::{
     error::AppError,
-    http::json::{Rules, Validate, filled, optional},
+    http::json::{Rules, Validate, filled, optional, present},
     modules::{
         farm_market::{
             repo::{
-                AvailableRow, BuyerRow, DemandRow, LineRow, MatchRow, NewBuyer, NewDemand,
-                SupplyRow,
+                AvailableRow, BuyerPatch, BuyerRow, DemandRow, LineRow, MatchRow, NewBuyer,
+                NewDemand, SupplyRow,
             },
             rules::STATUSES,
             service::{OppFilter, Opportunity},
@@ -205,6 +205,49 @@ impl Validate for BuyerRequest {
                 .one_of("channel", self.channel, &["direct", "afm", "other"], None)
                 .unwrap_or_else(|| "direct".into()),
             contact_note: r.opt_text("contact_note", self.contact_note, 500),
+        })
+    }
+}
+
+/// PATCH /farm/buyers/{buyer}: only sent fields change.
+#[derive(Deserialize, ToSchema)]
+#[schema(description = "Buyer changes (ops or admin); leave a field out to keep it.")]
+pub struct UpdateBuyerRequest {
+    #[serde(default, deserialize_with = "present")]
+    #[schema(value_type = Option<String>, max_length = 120)]
+    name: Option<Option<String>>,
+    /// `direct`, `afm` or `other`.
+    #[serde(default, deserialize_with = "present")]
+    #[schema(value_type = Option<String>)]
+    channel: Option<Option<String>>,
+    /// `false` retires the buyer: kept with its demand, left out of new demand.
+    #[serde(default, deserialize_with = "present")]
+    #[schema(value_type = Option<bool>)]
+    is_active: Option<Option<Value>>,
+}
+
+impl Validate for UpdateBuyerRequest {
+    type Valid = BuyerPatch;
+
+    fn validate(self, r: &mut Rules) -> Option<BuyerPatch> {
+        let channel = self.channel.map(|v| {
+            let c = r.one_of("channel", v.clone(), &["direct", "afm", "other"], None);
+            if optional(v).is_none() {
+                r.missing("channel");
+            }
+            c
+        });
+        let is_active = self.is_active.map(|v| match filled(v) {
+            Some(v) => r.boolean("is_active", &v),
+            None => {
+                r.missing("is_active");
+                None
+            }
+        });
+        Some(BuyerPatch {
+            name: r.patch_text("name", self.name, 120),
+            channel: channel.flatten(),
+            is_active: is_active.flatten(),
         })
     }
 }

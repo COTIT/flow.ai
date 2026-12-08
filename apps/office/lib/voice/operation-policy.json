@@ -29356,5 +29356,82 @@
       "mode": "reconcile_only"
     },
     "confirmationFields": []
+  },
+  "farm_market_buyers_update": {
+    "method": "PATCH",
+    "path": "/workspace/{workspace}/farm/buyers/{buyer}",
+    "disposition": "execute",
+    "reason": "Workspace staff operation; backend rechecks current access and resource/business rules",
+    "authorization": {
+      "schemes": [
+        "bearer"
+      ],
+      "boundary": "farm",
+      "allOf": [],
+      "anyOf": [],
+      "predicates": [
+        "FarmAccess live roles, village/person scope; service checks authoritative",
+        "FarmAccess::manages required; resource-specific checks still apply"
+      ],
+      "authority": [
+        "apps/api/src/modules/farm_market/handlers.rs#update_buyer",
+        "apps/api/src/modules/farm_market/service.rs"
+      ],
+      "roleAnyOf": [
+        "ops",
+        "admin"
+      ],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ]
+    },
+    "effects": [
+      "record"
+    ],
+    "risk": "write",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "client_reference",
+      "field": "id"
+    },
+    "confirmationFields": []
+  },
+  "supply_links_partner": {
+    "method": "GET",
+    "path": "/workspace/{workspace}/supply-links/partner",
+    "disposition": "execute",
+    "reason": "Workspace staff operation; backend rechecks current access and resource/business rules",
+    "authorization": {
+      "schemes": [
+        "bearer"
+      ],
+      "boundary": "workspace",
+      "allOf": [
+        "workspace_admin"
+      ],
+      "anyOf": [],
+      "predicates": [],
+      "authority": [
+        "apps/api/src/modules/supply_links/handlers.rs#partner",
+        "apps/api/src/modules/supply_links/service.rs"
+      ],
+      "roleAnyOf": [],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
   }
 }

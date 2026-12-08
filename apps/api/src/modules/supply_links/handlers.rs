@@ -17,7 +17,7 @@ use crate::{
     },
     idempotency::{Answer, Keyed},
     modules::supply_links::{
-        dto::{GrantLinkRequest, LinkResource, ListQuery},
+        dto::{GrantLinkRequest, LinkResource, ListQuery, Partner, PartnerQuery},
         repo::Filter,
         service,
     },
@@ -57,6 +57,30 @@ pub async fn list(
     let ws = access.workspace_id;
     let data = rows.into_iter().map(|l| LinkResource::new(l, ws)).collect();
     Ok(Json(Paginated::new(data, total, page)))
+}
+
+/// GET /supply-links/partner?to_workspace_id= -> the shop's names.
+#[utoipa::path(
+    get, path = "/workspace/{workspace}/supply-links/partner", tag = "supply_links",
+    operation_id = "supply_links_partner", summary = "Name the shop before granting",
+    description = "The slug and display name of the workspace a grant would go to, so a mistyped id is caught before farmer data is shared. One id at a time; there is no workspace list.",
+    params(("workspace" = Uuid, Path, description = "Workspace id"), PartnerQuery),
+    responses(
+        (status = 200, body = Envelope<Partner>, description = "The shop"),
+        (status = 403, body = MessageBody, description = "Inactive membership, or caller not a workspace admin"),
+        (status = 404, body = MessageBody, description = "Unknown workspace, or caller not a member"),
+        (status = 422, body = ValidationErrorBody, description = "Blank or malformed id, this workspace, or no live workspace with that id"),
+    ),
+    security(("bearer" = []))
+)]
+pub async fn partner(
+    State(state): State<AppState>,
+    access: Can<WorkspaceAdmin>,
+    Query(query): Query<PartnerQuery>,
+) -> Result<Data<Partner>, AppError> {
+    Ok(Data(
+        service::partner(&state, &access, query.target()?).await?,
+    ))
 }
 
 /// POST /supply-links -> 201 pending link.

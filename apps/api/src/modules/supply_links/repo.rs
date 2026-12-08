@@ -28,6 +28,21 @@ pub async fn workspace_exists(db: impl PgExecutor<'_>, id: Uuid) -> Result<bool,
     .await
 }
 
+/// A live workspace's `(slug, display name)`; the display name as `rows` builds it.
+pub async fn workspace_names(
+    db: impl PgExecutor<'_>,
+    id: Uuid,
+) -> Result<Option<(String, String)>, sqlx::Error> {
+    let row = sqlx::query!(
+        r#"SELECT name, coalesce(nullif(btrim(profile->>'company_name'), ''), name) AS "display_name!"
+           FROM workspaces WHERE id = $1 AND deleted_at IS NULL"#,
+        id
+    )
+    .fetch_optional(db)
+    .await?;
+    Ok(row.map(|r| (r.name, r.display_name)))
+}
+
 /// Insert a pending link; its id.
 pub async fn insert(
     db: impl PgExecutor<'_>,

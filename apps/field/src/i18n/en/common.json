@@ -848,7 +848,15 @@
     "nameRequired": "A buyer needs a name.",
     "noneTitle": "No buyers yet",
     "noneDetail": "Add the first buyer to record demand against them.",
-    "created": "Buyer added"
+    "created": "Buyer added",
+    "colActions": "Actions",
+    "edit": "Edit",
+    "editTitle": "Edit {{name}}",
+    "save": "Save changes",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "deactivate": "Deactivate",
+    "reactivate": "Reactivate"
   },
   "villages": {
     "title": "Villages",
@@ -1627,7 +1635,22 @@
     "buying": "Buying…",
     "buyConfirmTitle": "Buy this harvest?",
     "buyConfirmDetail": "{{count}} harvest lines into lot {{code}} at {{price}} {{currency}} per kg. A batch can't be changed later.",
-    "bought": "Bought into lot {{code}}."
+    "bought": "Bought into lot {{code}}.",
+    "grantToShop": "Grant link to {{shop}}",
+    "grantShopFound": "This id belongs to {{shop}}.",
+    "grantLooking": "Looking up the shop…",
+    "grantNeedsShop": "Enter the shop's workspace id. Its name shows here before you grant.",
+    "grantCheckId": "Check the workspace id above.",
+    "stepsLabel": "Dispatch steps",
+    "stepBuy": "Step 1 · Buy harvest",
+    "stepSend": "Step 2 · Send to shop",
+    "sendFormTitle": "Send lot stock to a shop",
+    "buyNeeds": "Choose a village, crop and raw product, enter a lot code and price per kg, and keep at least one harvest line.",
+    "sendNeeds": "Choose a link, lot and warehouse, and enter a quantity.",
+    "noLiveLink": "No shop has accepted a supply link yet. Grant one, then send once the shop accepts it.",
+    "openLinks": "Open Supply links",
+    "noLots": "No lots yet. Buy harvest in step 1 first.",
+    "noWarehouses": "No warehouse to send from. Ask a workspace owner or admin to add one in Office."
   },
   "passbook": {
     "title": "Passbook",

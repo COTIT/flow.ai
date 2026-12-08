@@ -20,7 +20,7 @@ use crate::{
             AvailableQuery, BuyerDemandRequest, BuyerDemandResource, BuyerQuery, BuyerRequest,
             BuyerResource, DemandMatchResource, DemandQuery, HarvestAvailableResource,
             OpportunityQuery, OpportunityRequest, OpportunityResource, OpportunityStatusRequest,
-            SupplyLineRequest, VillageSupplyResource,
+            SupplyLineRequest, UpdateBuyerRequest, VillageSupplyResource,
         },
         service,
     },
@@ -83,6 +83,37 @@ pub async fn create_buyer(
 ) -> Result<(StatusCode, Data<BuyerResource>), AppError> {
     let (row, new) = service::create_buyer(&state, &access, input).await?;
     Ok((created(new), Data(row.into())))
+}
+
+/// PATCH /farm/buyers/{buyer}.
+#[utoipa::path(
+    patch, path = "/workspace/{workspace}/farm/buyers/{buyer}", tag = "farm_market",
+    operation_id = "farm_market_buyers_update", summary = "Change a buyer",
+    description = "ops or admin: rename, change channel, retire (`is_active: false`) or bring back. A retired buyer keeps its demand and is left out of `?active=true`.",
+    params(
+        ("workspace" = Uuid, Path, description = "Workspace id"),
+        ("buyer" = Uuid, Path, description = "Buyer id"),
+    ),
+    request_body = UpdateBuyerRequest,
+    responses(
+        (status = 200, body = Envelope<BuyerResource>, description = "Changed"),
+        (status = 403, body = MessageBody, description = "Caller is not ops or admin"),
+        (status = 404, body = MessageBody, description = "Unknown workspace or buyer, or caller has no farm role"),
+        (status = 422, body = ValidationErrorBody, description = "Invalid input or name taken"),
+    ),
+    security(("bearer" = []))
+)]
+pub async fn update_buyer(
+    State(state): State<AppState>,
+    access: FarmAccess,
+    Path((_, id)): Path<(String, String)>,
+    ValidatedJson(patch): ValidatedJson<UpdateBuyerRequest>,
+) -> Result<Data<BuyerResource>, AppError> {
+    Ok(Data(
+        service::update_buyer(&state, &access, &id, patch)
+            .await?
+            .into(),
+    ))
 }
 
 /// GET /farm/buyer-demands.

@@ -16,6 +16,12 @@ All routes are for workspace admins (the owner or `workspace_admin`). Other memb
 
 `201` with the link, `status: "pending"`. Send an `Idempotency-Key` header (1 to 255 visible characters) to make a retry after a lost reply safe: the same key and body replay the first answer byte for byte, another request under the key is `422 Idempotency-Key reused with different request payload`, keys are per workspace and per caller, kept a day.
 
+## `GET …/supply-links/partner?to_workspace_id=`
+
+Names the workspace a grant would go to, so the admin sees which shop gets farmer data before granting (a mistyped id is caught). `200 {data: {id, name, display_name}}`, the same `partner` shape as a link. Refused exactly like the grant's `to_workspace_id`: blank, malformed, this workspace, unknown or deleted is `422` on `to_workspace_id`. One id at a time; there is no list of workspaces.
+
+Privacy trade-off: any workspace admin who holds another workspace's id can read its slug and company name. Ids are random UUIDs that only travel when the shop shares its own, and the grant already told an admin whether an id exists.
+
 ## `GET …/supply-links?status&direction&page&page_size`
 
 Links this workspace granted (`direction: "outgoing"`) or received (`"incoming"`), newest first. A workspace that is not a side of a link never sees it.

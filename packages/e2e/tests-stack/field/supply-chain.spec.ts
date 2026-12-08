@@ -63,6 +63,7 @@ test("a farmer's harvest bought in Field, shipped to AFM and sold at its till co
 
   await test.step("ops dispatch it to the AFM shop in Field", async () => {
     await page.goto(`${urls.field}/ops/dispatch`)
+    await page.getByTestId("dispatch-tab-send").click()
     await page.getByTestId("dispatch-link").selectOption({ label: "AFM Shop" })
     await page.getByTestId("dispatch-lot").selectOption({ label: code })
     await page.getByTestId("dispatch-warehouse").selectOption({ label: "Ilundo store" })

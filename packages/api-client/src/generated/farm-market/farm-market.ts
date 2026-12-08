@@ -45,6 +45,7 @@ import type {
   PaginatedOpportunityResource,
   SupplyLineRequest,
   UnprocessableBody,
+  UpdateBuyerRequest,
   ValidationErrorBody
 } from '../model';
 
@@ -677,6 +678,76 @@ export const useFarmMarketBuyersCreate = <TError = ErrorType<MessageBody | Valid
         TContext
       > => {
       return useMutation(getFarmMarketBuyersCreateMutationOptions(options), queryClient);
+    }
+    /**
+ * ops or admin: rename, change channel, retire (`is_active: false`) or bring back. A retired buyer keeps its demand and is left out of `?active=true`.
+ * @summary Change a buyer
+ */
+export const farmMarketBuyersUpdate = (
+    workspace: string,
+    buyer: string,
+    updateBuyerRequest: BodyType<UpdateBuyerRequest>,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeBuyerResource>(
+      {url: `/workspace/${workspace}/farm/buyers/${buyer}`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: updateBuyerRequest, signal
+    },
+      options);
+    }
+
+
+
+
+export const getFarmMarketBuyersUpdateMutationKey = () => ['farmMarketBuyersUpdate'] as const;
+
+export const getFarmMarketBuyersUpdateMutationOptions = <TError = ErrorType<MessageBody | ValidationErrorBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof farmMarketBuyersUpdate>>, TError,FarmMarketBuyersUpdateMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof farmMarketBuyersUpdate>>, TError,FarmMarketBuyersUpdateMutationVariables, TContext> => {
+
+const mutationKey = getFarmMarketBuyersUpdateMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof farmMarketBuyersUpdate>>, FarmMarketBuyersUpdateMutationVariables> = (props) => {
+          const {workspace,buyer,data} = props ?? {};
+
+          return  farmMarketBuyersUpdate(workspace,buyer,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type FarmMarketBuyersUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof farmMarketBuyersUpdate>>>
+    export type FarmMarketBuyersUpdateMutationBody = BodyType<UpdateBuyerRequest>
+    export type FarmMarketBuyersUpdateMutationError = ErrorType<MessageBody | ValidationErrorBody>
+    export type FarmMarketBuyersUpdateMutationVariables = {workspace: string;buyer: string;data: BodyType<UpdateBuyerRequest>}
+
+    /**
+ * @summary Change a buyer
+ */
+export const useFarmMarketBuyersUpdate = <TError = ErrorType<MessageBody | ValidationErrorBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof farmMarketBuyersUpdate>>, TError,FarmMarketBuyersUpdateMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof farmMarketBuyersUpdate>>,
+        TError,
+        FarmMarketBuyersUpdateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getFarmMarketBuyersUpdateMutationOptions(options), queryClient);
     }
     /**
  * Current expected figures with committed and available kg. Staff read their villages; a farmer reads their own cycles. Committed counts every figure of the cycle's expected series on live opportunities.

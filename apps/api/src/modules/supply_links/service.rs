@@ -11,7 +11,7 @@ use crate::{
     http::workspace::WorkspaceAccess,
     idempotency::{self, Actor, Answer, Key},
     modules::supply_links::{
-        dto::{LinkResource, NewLink},
+        dto::{INVALID_TARGET, LinkResource, NewLink, Partner},
         repo::{self, Filter, LinkRow},
     },
 };
@@ -27,6 +27,23 @@ async fn one(state: &AppState, ws: Uuid, id: Uuid) -> Result<LinkRow, AppError> 
 
 fn parse(id: &str) -> Result<Uuid, AppError> {
     Uuid::parse_str(id).map_err(|_| AppError::NotFound)
+}
+
+/// The shop about to be granted, by id: its names, so the admin sees who gets the link before
+/// granting. Refuses as the grant would; any other live workspace's names are shown.
+pub async fn partner(
+    state: &AppState,
+    access: &WorkspaceAccess,
+    to: Uuid,
+) -> Result<Partner, AppError> {
+    let names = if to == access.workspace_id {
+        None
+    } else {
+        repo::workspace_names(&state.db, to).await?
+    };
+    let (name, display_name) =
+        names.ok_or_else(|| AppError::field("to_workspace_id", INVALID_TARGET))?;
+    Ok(Partner::new(to, name, display_name))
 }
 
 /// Grant a pending link from this workspace. A retry under the same Idempotency-Key replays
@@ -47,10 +64,7 @@ pub async fn grant(
     if input.to_workspace_id == ws
         || !repo::workspace_exists(&state.db, input.to_workspace_id).await?
     {
-        return Err(AppError::field(
-            "to_workspace_id",
-            "The selected to workspace id is invalid.",
-        ));
+        return Err(AppError::field("to_workspace_id", INVALID_TARGET));
     }
     let id = repo::insert(
         &mut *tx,

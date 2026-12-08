@@ -635,8 +635,8 @@ describe("reviewed operation coverage", () => {
       )
     )
     expect(operationManifest.map((op) => op.id).sort()).toEqual(ids.sort())
-    expect(operationManifest).toHaveLength(867)
-    expect(tools).toHaveLength(509)
+    expect(operationManifest).toHaveLength(869)
+    expect(tools).toHaveLength(511)
     expect(
       operationManifest.filter((op) => op.disposition === "secure_ui")
     ).toHaveLength(15)
