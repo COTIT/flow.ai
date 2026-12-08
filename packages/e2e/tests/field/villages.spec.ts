@@ -47,7 +47,7 @@ test("ops creates a village with its first planned capacity", async ({ page }) =
 
   const rows = page.getByTestId("village-row")
   await expect(rows).toHaveCount(1)
-  await expect(rows.first()).toContainText("500.000 kW")
+  await expect(rows.first()).toContainText("500 kW")
   await expect(rows.first().getByTestId("village-basis")).toHaveText("Planned")
 
   await page.getByTestId("village-create-open").click()
@@ -92,7 +92,7 @@ test("ops sets a new capacity for a village", async ({ page }) => {
   await page.getByTestId("village-create-submit").click()
 
   await expect(page.getByTestId("village-create-panel")).toHaveCount(0)
-  await expect(page.getByTestId("village-row")).toContainText(["600.000 kW"])
+  await expect(page.getByTestId("village-row")).toContainText(["600 kW"])
   expect(sent.find((s) => s.key === `POST ${VILLAGES}/v1/capacity`)!.body).toEqual({
     id: expect.stringMatching(UUID),
     capacity_kw: "600",

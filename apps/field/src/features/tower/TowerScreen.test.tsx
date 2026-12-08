@@ -110,7 +110,7 @@ describe('the Control Tower keeps its figures apart', () => {
     render(<TowerScreen />)
     const capacity = screen.getByTestId('tower-capacity')
 
-    expect(capacity).toHaveTextContent('500.000 kW')
+    expect(capacity).toHaveTextContent('500 kW')
     expect(capacity, 'the basis travels with the figure').toHaveTextContent(/planned/i)
   })
 
@@ -151,7 +151,7 @@ describe('the Control Tower keeps its figures apart', () => {
     render(<TowerScreen />)
     const tile = screen.getByTestId('tile-energy')
 
-    expect(screen.getByTestId('tower-headroom')).toHaveTextContent('489.200 kW')
+    expect(screen.getByTestId('tower-headroom')).toHaveTextContent('489.2 kW')
     expect(tile).toHaveTextContent(/prospective requests are not on this bar/i)
   })
 })

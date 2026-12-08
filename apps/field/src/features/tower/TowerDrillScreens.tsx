@@ -20,7 +20,7 @@ import {
   useTowerProductionRows,
 } from '@/features/tower/useTower'
 import { firstFailure } from '@/lib/apiError'
-import { formatArea, formatKg, formatKw, formatPercent, formatPlainDate } from '@/lib/format'
+import { formatArea, formatFactor, formatKg, formatKw, formatPercent, formatPlainDate } from '@/lib/format'
 
 /**
  * Spec 8.2 — each drill-down is a table that ends in a link to an actual row.
@@ -329,7 +329,7 @@ function EnergyGroup({
                 <b className="tabular font-semibold" style={{ color: decided ? undefined : 'var(--ink)' }}>
                   {formatKw(rawKw)}
                 </b>
-                {factor !== null && <> {t('tower.timesFactor', { factor })}</>}
+                {factor !== null && <> {t('tower.timesFactor', { factor: formatFactor(factor) })}</>}
               </td>
               <td
                 data-testid={peakTestId}

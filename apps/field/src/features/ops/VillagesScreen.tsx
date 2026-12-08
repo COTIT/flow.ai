@@ -24,7 +24,7 @@ import {
 } from '@/features/ops/useOpsReference'
 import { useSession } from '@/app/session'
 import { finishDraftWhenSaved } from '@/lib/drafts'
-import { formatKw, formatPlainDate } from '@/lib/format'
+import { formatFactor, formatKw, formatPlainDate } from '@/lib/format'
 import { useFieldErrors } from '@/lib/useFieldErrors'
 import { usePersistentForm } from '@/lib/usePersistentForm'
 
@@ -87,7 +87,7 @@ export function VillagesScreen() {
       col.accessor('simultaneity_factor', {
         header: t('villages.colSimultaneity'),
         meta: { numeric: true },
-        cell: (c) => <span className="tabular">{c.getValue() ?? DASH}</span>,
+        cell: (c) => <span className="tabular">{formatFactor(c.getValue())}</span>,
       }),
       col.accessor('effective_from', {
         header: t('villages.colEffectiveFrom'),

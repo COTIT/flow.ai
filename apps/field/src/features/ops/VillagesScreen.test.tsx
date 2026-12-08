@@ -97,9 +97,10 @@ describe('VillagesScreen content', () => {
 
     const table = screen.getByTestId('villages-table')
     expect(table).toHaveTextContent('Ilundo')
-    expect(table).toHaveTextContent('500.000 kW')
+    expect(table).toHaveTextContent('500 kW')
     expect(screen.getByTestId('village-basis')).toHaveTextContent('Planned')
     expect(table).toHaveTextContent('0.6')
+    expect(table).not.toHaveTextContent('0.600')
   })
 
   test('states that capacity is planned and never measured', () => {
@@ -138,7 +139,7 @@ describe('VillagesScreen content', () => {
 
     const table = screen.getByTestId('villages-table')
     expect(table).toHaveTextContent('Mgama')
-    expect(table).not.toHaveTextContent('0.000 kW')
+    expect(table).not.toHaveTextContent(/\b0 kW/)
     expect(table).toHaveTextContent('—')
   })
 

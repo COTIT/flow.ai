@@ -5,6 +5,7 @@ import {
   acresToHectares,
   formatArea,
   formatKg,
+  formatFactor,
   formatKw,
   formatKwh,
   formatPrice,
@@ -46,12 +47,26 @@ describe('weight, power, energy', () => {
     expect(formatKg(0)).toBe('0.00 kg')
   })
 
-  test('power is kW at 3 dp', () => {
-    expect(formatKw(10.8)).toBe('10.800 kW')
+  // QA #8: "50.000 kW" read as fifty thousand. Up to 3 dp, trailing zeros dropped.
+  test('power is kW without trailing zeros', () => {
+    expect(formatKw(10.8)).toBe('10.8 kW')
+    expect(formatKw(50)).toBe('50 kW')
+    expect(formatKw(0.125)).toBe('0.125 kW')
+    expect(formatKw(1500)).toBe('1,500 kW')
   })
 
-  test('energy is kWh at 3 dp', () => {
-    expect(formatKwh(540)).toBe('540.000 kWh')
+  test('energy is kWh without trailing zeros', () => {
+    expect(formatKwh(540)).toBe('540 kWh')
+    expect(formatKwh(12.25)).toBe('12.25 kWh')
+  })
+
+  test('a simultaneity factor reads the same everywhere', () => {
+    expect(formatFactor('0.800')).toBe('0.8')
+    expect(formatFactor(0.8)).toBe('0.8')
+    expect(formatFactor('1.000')).toBe('1')
+    expect(formatFactor('0.625')).toBe('0.625')
+    expect(formatFactor(null)).toBe('—')
+    expect(formatFactor('')).toBe('—')
   })
 
   test('nulls read as unknown', () => {
@@ -170,7 +185,7 @@ describe('dates in Swahili', () => {
   test('numbers and units do not change with the language', async () => {
     await i18n.changeLanguage('sw')
     expect(formatKg(1234.5)).toBe('1,234.50 kg')
-    expect(formatKw(10.8)).toBe('10.800 kW')
+    expect(formatKw(10.8)).toBe('10.8 kW')
   })
 
   test('an unknown language falls back to English months', async () => {
