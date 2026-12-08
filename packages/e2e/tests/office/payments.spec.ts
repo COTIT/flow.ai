@@ -927,7 +927,10 @@ test("paid source reconciliation stays hidden without the exact warning or admin
     data: { ...source, transactions: [], chargebacks: [] },
   }))
   await page.reload()
-  await page.getByRole("button", { name: /^Payment details:/ }).click()
+  // The saved list shows first; wait for the refresh to bring the one new row.
+  const details = page.getByRole("button", { name: /^Payment details:/ })
+  await expect(details).toHaveCount(1)
+  await details.click()
   await expect(
     page.getByRole("dialog").getByText(refundObservation, { exact: true })
   ).toBeVisible()
