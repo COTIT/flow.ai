@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Farm: `GET /farm/memberships/candidates` lists active workspace members (id, name, email) for ops/admin to pick a field officer from; no migration (`docs/api/farm-tenancy.md`).
 - Office sidebar pins and recent pages, per user and workspace (migration `20261207020000_nav_prefs`, `docs/api/nav-prefs.md`): `GET /me/nav`, `PUT /me/nav/pins` (0-3 distinct in-app paths), `POST /me/nav/visits` (one upsert: newest first, deduped, 8 kept). Any active member, own row only.
 - WF-10 `sayla_link` links shipments to receipts through WF-16's PO → SO `external_links` row (`state = linked`, receiving → shipping connection), in the same `INSERT … SELECT`; no migration. Reads add header raw `order` (Odoo `sale_id` / `purchase_id`, asked only when the entity is on a `sayla_link` rule in that direction; ERPNext items' `against_sales_order` / `purchase_order`, NetSuite SuiteQL `createdfrom`); a shipment without one stays `unlinked`, a `pending` / `conflict` link links nothing (`docs/api/in-transit.md`).
 

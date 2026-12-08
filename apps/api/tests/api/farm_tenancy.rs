@@ -477,3 +477,75 @@ async fn revoked_access_ends_on_the_next_request(pool: PgPool) {
         0
     );
 }
+
+// ---- officer candidates ----
+
+#[sqlx::test]
+async fn managers_list_active_workspace_members_as_candidates(pool: PgPool) {
+    let f = Farm::new(pool.clone()).await;
+    f.member("juma@ruaha.test").await;
+    f.farmer("neema@ruaha.test", &f.ilundo).await;
+    f.member("gone@ruaha.test").await;
+    sqlx::query(
+        "UPDATE workspace_members SET active = false
+         WHERE user_id = (SELECT id FROM users WHERE email = 'gone@ruaha.test')",
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+    let juma = f.user_id("juma@ruaha.test").await;
+    for token in [&f.ops, &f.owner] {
+        let (status, res) = f
+            .call(Method::GET, "/memberships/candidates", None, token)
+            .await;
+        assert_eq!(status, StatusCode::OK, "{res}");
+        let emails: Vec<&str> = res["data"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|m| m["email"].as_str().unwrap())
+            .collect();
+        assert!(emails.contains(&"juma@ruaha.test"), "{res}");
+        assert!(emails.contains(&"salima@ruaha.test"), "{res}");
+        assert!(!emails.contains(&"neema@ruaha.test"), "farmer: {res}");
+        assert!(!emails.contains(&"gone@ruaha.test"), "inactive: {res}");
+        let row = res["data"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|m| m["id"] == juma.as_str())
+            .unwrap();
+        assert!(row["name"].is_string(), "{row}");
+        assert_eq!(res["meta"]["total"], emails.len(), "{res}");
+    }
+}
+
+#[sqlx::test]
+async fn officers_and_farmers_cannot_list_candidates(pool: PgPool) {
+    let f = Farm::new(pool).await;
+    let neema = f.farmer("neema@ruaha.test", &f.ilundo).await;
+    for token in [&f.officer_ilu, &neema] {
+        let (status, res) = f
+            .call(Method::GET, "/memberships/candidates", None, token)
+            .await;
+        assert_eq!(status, StatusCode::FORBIDDEN, "{res}");
+    }
+}
+
+#[sqlx::test]
+async fn candidates_never_cross_workspaces(pool: PgPool) {
+    let a = Farm::new(pool.clone()).await;
+    let b = Farm::new_named(pool, "other.test", "other").await;
+    // b's ops is refused in a's workspace...
+    let (status, _) = a
+        .call(Method::GET, "/memberships/candidates", None, &b.ops)
+        .await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+    // ...and b's own list holds none of a's people.
+    let (_, res) = b
+        .call(Method::GET, "/memberships/candidates", None, &b.ops)
+        .await;
+    let text = res["data"].to_string();
+    assert!(!text.contains("@ruaha.test"), "{res}");
+    assert!(text.contains("@other.test"), "{res}");
+}

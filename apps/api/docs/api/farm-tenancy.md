@@ -74,6 +74,10 @@ ops or admin; others `403`. Records a new capacity (fields above) as the village
 
 ops, admin and workspace admins see every role in the workspace; anyone else sees their own. Newest first, revoked rows included. Each row: `id, user {id, name}, role, village_id, created_at, revoked_at`.
 
+### `GET /v1/workspace/{workspace}/farm/memberships/candidates?page&page_size`
+
+People ops or admin can make a field officer: active members of this workspace, by name. `200 {data: [{id, name, email}], meta}`; `email` is null for a phone-only login. Farmers are not workspace members, so they never show. ops, admin and workspace admins only: anyone else with a farm role gets `403`, an outsider `404`.
+
 ### `POST /v1/workspace/{workspace}/farm/memberships`
 
 Grants a staff role to an active workspace member.

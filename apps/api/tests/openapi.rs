@@ -1446,6 +1446,12 @@ fn every_farm_tenancy_operation_is_documented() {
         ),
         ("/farm/memberships", "get", "farm_memberships_list", "200"),
         (
+            "/farm/memberships/candidates",
+            "get",
+            "farm_memberships_candidates",
+            "200",
+        ),
+        (
             "/farm/memberships",
             "post",
             "farm_memberships_create",
