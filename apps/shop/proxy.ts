@@ -6,7 +6,7 @@ import { cspProxy } from "@verzo/security/proxy"
 import en from "./messages/en.json"
 import nl from "./messages/nl.json"
 import sw from "./messages/sw.json"
-import { SHOP_HEADER, shopBase } from "./lib/shop-path"
+import { SEARCH_HEADER, SHOP_HEADER, shopBase } from "./lib/shop-path"
 
 // shortcut: frames refused everywhere; pass { frameAncestors } here once a shop page must be embedded.
 // FILES_ORIGIN: the file storage host serving the signed passport images (one exact origin).
@@ -28,6 +28,7 @@ export function proxy(request: NextRequest) {
   const forwarded = new Headers(request.headers)
   // The visible URL is the only source of scope; clients cannot override it with headers.
   forwarded.delete(SHOP_HEADER)
+  forwarded.set(SEARCH_HEADER, request.nextUrl.search)
   if (path === "/s" || path.startsWith("/s/")) {
     const match = /^\/s\/([^/]+)(\/.*)?$/.exec(path)
     const base = shopBase(match?.[1] ?? null)

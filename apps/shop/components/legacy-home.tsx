@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { getLocale, getTranslations } from "next-intl/server"
+import { useLocale, useTranslations } from "next-intl"
 import {
   ArrowRightIcon,
   PackageCheckIcon,
@@ -21,21 +21,27 @@ import { TraceForm } from "@/components/trace-form"
 import { card, goldChip, h2, prose, tag } from "@/lib/look"
 import { shownPrice } from "@/lib/price"
 import { photo, PHOTOS } from "@/lib/photos"
-import { listCategories, listProducts } from "@/lib/storefront"
+import type { CategorisedProduct, StorefrontCategory } from "@/lib/storefront"
 
 const sectionHead = "flex flex-wrap items-end justify-between gap-3"
 const more =
   "inline-flex min-h-11 items-center gap-1.5 font-medium underline-offset-4 hover:underline"
 
-/** Home: featured product, live catalogue, trace lookup and farmer stories. */
-export default async function LegacyHomePage() {
-  const [t, locale, categories, first] = await Promise.all([
-    getTranslations(),
-    getLocale(),
-    listCategories(),
-    listProducts(1),
-  ])
-  const available = first.data.filter((product) => !isSoldOut(product))
+/** What the legacy home fetched; also what a revisit saves in the browser. */
+export type LegacyHomeData = {
+  categories: StorefrontCategory[]
+  products: CategorisedProduct[]
+}
+
+/**
+ * Home: featured product, live catalogue, trace lookup and farmer stories.
+ * Not async: the server page and the saved view in loading.tsx render the same markup.
+ */
+export default function LegacyHomePage({ data }: { data: LegacyHomeData }) {
+  const { categories, products } = data
+  const t = useTranslations()
+  const locale = useLocale()
+  const available = products.filter((product) => !isSoldOut(product))
   const featured = available.slice(0, 8)
   const hero = available.find((product) => product.images?.length)
   const labels = {

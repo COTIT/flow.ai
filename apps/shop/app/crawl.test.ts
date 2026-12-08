@@ -183,6 +183,11 @@ describe("public product image", () => {
     expect(response.status).toBe(200)
     expect(response.headers.get("Content-Type")).toBe("image/png")
     expect(response.headers.get("Set-Cookie")).toBeNull()
+    // The browser keeps the bytes (the URL is stable); the server cache stays short.
+    expect(response.headers.get("Cache-Control")).toBe(
+      "public, max-age=3600, s-maxage=60, stale-while-revalidate=86400"
+    )
+    expect(response.headers.get("Location")).toBeNull()
     expect(Buffer.from(await response.arrayBuffer())).toEqual(png)
     expect(getProduct).toHaveBeenCalledExactlyOnceWith(id)
     const [url, init] = fetchImage.mock.calls[0]!

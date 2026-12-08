@@ -1,4 +1,4 @@
-import { getTranslations } from "next-intl/server"
+import { useTranslations } from "next-intl"
 import { QrCodeIcon } from "lucide-react"
 
 import { Button } from "@verzo/ui/components/button"
@@ -6,23 +6,25 @@ import { Input } from "@verzo/ui/components/input"
 import { cn } from "@verzo/ui/lib/utils"
 
 import { goldChip, tile } from "@/lib/look"
-import { getShopBase } from "@/lib/shop-scope"
 import { shopPath } from "@/lib/shop-path"
 
 /** Code under the QR -> its passport. A plain GET form: works before any script loads. */
-export async function TraceForm({
+export function TraceForm({
+  base = "",
   value,
   invalid,
   className,
 }: {
+  /** The scoped shop's base (`/s/<id>`), or "" for the main shop. */
+  base?: string
   value?: string
   invalid?: boolean
   className?: string
 }) {
-  const t = await getTranslations("trace")
+  const t = useTranslations("trace")
   return (
     <form
-      action={shopPath(await getShopBase(), "/b")}
+      action={shopPath(base, "/b")}
       method="get"
       className={cn(tile, "afm-trace flex flex-col gap-3 p-5", className)}
     >

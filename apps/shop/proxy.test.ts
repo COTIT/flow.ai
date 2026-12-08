@@ -39,6 +39,23 @@ describe("workspace shop routing", () => {
       ).toBeNull()
     }
   })
+  it("forwards the visible query for layouts and replaces a forged one", () => {
+    vi.stubEnv("STOREFRONT_APP_KEY", "gsk_configured")
+    for (const [url, extra] of [
+      ["https://shop.test/shop?page=3&category=c1", {}],
+      [`https://shop.test/s/${id}/shop?page=3&category=c1`, {}],
+      ["https://shop.test/shop?page=3&category=c1", { purpose: "prefetch" }],
+    ] as const) {
+      const response = proxy(
+        new NextRequest(url, {
+          headers: { "x-genesy-search": "?page=999", ...extra },
+        })
+      )
+      expect(response.headers.get("x-middleware-request-x-genesy-search")).toBe(
+        "?page=3&category=c1"
+      )
+    }
+  })
   it.each([
     "/s/nope/shop",
     `/s/${id}/v1/private`,

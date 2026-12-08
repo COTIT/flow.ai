@@ -8,6 +8,7 @@ import "./afm.css"
 import { QueryProvider } from "@verzo/api-client/query-provider"
 import { fontPoppins as fontSans } from "@verzo/ui/lib/fonts"
 import { cn } from "@verzo/ui/lib/utils"
+import { NavProgress } from "@/components/nav-progress"
 import { SiteFooter } from "@/components/site-footer"
 import { SiteHeader } from "@/components/site-header"
 import { ThemeProvider } from "@/components/theme-provider"
@@ -50,6 +51,7 @@ export default async function RootLayout({
         <NextIntlClientProvider>
           <ThemeProvider nonce={nonce}>
             <QueryProvider>
+              <NavProgress />
               <ShopProvider key={base} base={base} name={shop?.name ?? ""}>
                 <div className="afm-shell mx-auto flex min-h-svh w-full max-w-[1200px] flex-col gap-5 px-3 pt-3 pb-8 text-[14px] leading-normal md:gap-7 md:px-6 md:pt-5 md:pb-12">
                   <SiteHeader shopName={shop?.name} />
