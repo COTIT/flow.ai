@@ -192,6 +192,7 @@ async fn drain_payments(state: &AppState, fake: &Fake) -> Result<(), AppError> {
         files: None,
         http: Outbound::new(&[]).map_err(|e| AppError::Internal(e.to_string()))?,
         credentials: None,
+        shipping: None,
         payments: Provider::Fake(fake.clone()).into(),
     };
     while let Some(job) = jobs::repo::claim(

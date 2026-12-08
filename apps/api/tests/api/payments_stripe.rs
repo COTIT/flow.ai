@@ -405,6 +405,7 @@ async fn signed(w: &W, body: &str) {
 
 async fn drain(w: &W) {
     let ctx = Ctx {
+        shipping: None,
         invoice_state: None,
         assistant_api_key: None,
         db: w.api.pool.clone(),

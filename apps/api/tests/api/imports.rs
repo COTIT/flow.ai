@@ -155,6 +155,7 @@ impl World {
             files: self.state.files.clone(),
             http: verzo_360_api::outbound::Outbound::new(&[]).unwrap(),
             credentials: self.state.credentials.clone(),
+            shipping: self.state.shipping.clone(),
             payments: self.state.payments.clone(),
         };
         for _ in 0..100 {

@@ -86,6 +86,9 @@ fn resource(s: ShipmentRow, lines: &[LineRow], ws: Uuid, open: bool) -> Shipment
         cancel_reason: s.cancel_reason,
         state: s.state,
         allowed_actions,
+        // shortcut: label/tracking filled by the label flow (Wave 1 A2).
+        label: None,
+        tracking: None,
     }
 }
 

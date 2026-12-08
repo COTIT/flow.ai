@@ -161,6 +161,7 @@ export function apiEnv(state) {
     SMTP_ALLOW_INSECURE: "true",
     MAIL_FROM: "Sayla e2e <no-reply@e2e.test>",
     PAYMENTS_PROVIDER: "fake",
+    SHIPPING_PROVIDER: "fake",
     // WF-01: Odoo and NetSuite answer from the in-process fake (debug builds only); nothing leaves.
     INTEGRATIONS_PROVIDERS: "fake",
     GENESY_ALLOW_DEMO_SEED: "1",

@@ -48,6 +48,7 @@ async fn run(api: &Api, state: &AppState, pair: &str, template: &str) -> (Status
     }
     let id = b["data"]["report_run_id"].as_str().unwrap().to_owned();
     let ctx = kinds::Ctx {
+        shipping: None,
         invoice_state: Some(state.clone()),
         assistant_api_key: None,
         db: api.pool.clone(),

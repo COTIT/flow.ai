@@ -20,6 +20,7 @@ async fn run_jobs(pool: &PgPool) {
     let mut state = common::state(pool.clone(), verzo_360_api::mail::Mailer::capture().0);
     state.integrations = Runtime::fake(Fake::default()).unwrap();
     let ctx = Ctx {
+        shipping: None,
         invoice_state: Some(state.clone()),
         assistant_api_key: None,
         db: state.db.clone(),

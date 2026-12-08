@@ -81,6 +81,7 @@ async fn native(w: &World, name: &str, price: &str) -> Uuid {
 }
 fn ctx(w: &World) -> Ctx {
     Ctx {
+        shipping: None,
         invoice_state: Some(w.state.clone()),
         assistant_api_key: None,
         db: w.state.db.clone(),

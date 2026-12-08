@@ -1306,6 +1306,28 @@
         ],
         "type": "object"
       },
+      "Action_ShipmentLabelPayload": {
+        "description": "A envelope: action on an existing resource at `expected_version`.",
+        "properties": {
+          "client_ref": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "expected_version": {
+            "format": "int64",
+            "minimum": 1,
+            "type": "integer"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/ShipmentLabelPayload"
+          }
+        },
+        "required": [
+          "client_ref",
+          "expected_version"
+        ],
+        "type": "object"
+      },
       "Action_ShipmentPayload": {
         "description": "A envelope: action on an existing resource at `expected_version`.",
         "properties": {
@@ -1533,6 +1555,26 @@
         },
         "required": [
           "relation_id"
+        ],
+        "type": "object"
+      },
+      "AddressCheck": {
+        "description": "Destination address check.",
+        "properties": {
+          "messages": {
+            "description": "Readable reasons when not ok.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "ok": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "messages"
         ],
         "type": "object"
       },
@@ -15900,6 +15942,18 @@
         ],
         "type": "object"
       },
+      "Envelope_ShippingQuote": {
+        "description": "Success body: the result under `data`.",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ShippingQuote"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
       "Envelope_SpecialOfferResource": {
         "description": "Success body: the result under `data`.",
         "properties": {
@@ -16920,6 +16974,21 @@
           "data": {
             "items": {
               "$ref": "#/components/schemas/StorefrontPreviewLink"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "Envelope_Vec_StorefrontShippingOption": {
+        "description": "Success body: the result under `data`.",
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontShippingOption"
             },
             "type": "array"
           }
@@ -44189,6 +44258,104 @@
         ],
         "type": "object"
       },
+      "ShipmentLabelPayload": {
+        "description": "POST .../label payload (inside the Action envelope).",
+        "properties": {
+          "accounting_date": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "quote_rate_id": {
+            "description": "Quote row to buy; omitted = the recommended one.",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "review_fingerprint": {
+            "description": "From the quote's `post_review`.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "ShipmentLabelResource": {
+        "description": "The bought label.",
+        "properties": {
+          "carrier": {
+            "type": "string"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "label_pdf_file_id": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "label_zpl_file_id": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "public_url": {
+            "description": "Carrier tracking page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "purchased_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "rate_minor": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "service": {
+            "type": "string"
+          },
+          "status": {
+            "description": "purchased or voided.",
+            "type": "string"
+          },
+          "tracking_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "carrier",
+          "service",
+          "rate_minor",
+          "currency",
+          "tracking_code",
+          "public_url",
+          "label_pdf_file_id",
+          "label_zpl_file_id",
+          "purchased_at"
+        ],
+        "type": "object"
+      },
       "ShipmentLinePayload": {
         "description": "One order line to ship.",
         "properties": {
@@ -44488,6 +44655,17 @@
             "format": "uuid",
             "type": "string"
           },
+          "label": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ShipmentLabelResource",
+                "description": "Live or voided carrier label; null before a buy."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "lines": {
             "items": {
               "$ref": "#/components/schemas/ShipmentLineResource"
@@ -44530,6 +44708,17 @@
             "description": "draft, posted or cancelled.",
             "type": "string"
           },
+          "tracking": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ShipmentTrackingResource",
+                "description": "Tracking once a label exists."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "updated_at": {
             "format": "date-time",
             "type": "string"
@@ -44553,7 +44742,203 @@
           "created_by",
           "created_at",
           "updated_at",
-          "allowed_actions"
+          "allowed_actions",
+          "label",
+          "tracking"
+        ],
+        "type": "object"
+      },
+      "ShipmentTrackingResource": {
+        "description": "Where the parcel is, and how fresh that is.",
+        "properties": {
+          "events": {
+            "description": "Newest first.",
+            "items": {
+              "$ref": "#/components/schemas/TrackingEventResource"
+            },
+            "type": "array"
+          },
+          "last_checked_at": {
+            "description": "When we last asked.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "stale": {
+            "description": "Not updated for 24 h while not delivered.",
+            "type": "boolean"
+          },
+          "status": {
+            "description": "unknown, pre_transit, in_transit, out_for_delivery, delivered, available_for_pickup,\nreturn_to_sender, failure, cancelled, error.",
+            "type": "string"
+          },
+          "status_detail": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "updated_at": {
+            "description": "When the carrier last changed it.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "status",
+          "status_detail",
+          "updated_at",
+          "last_checked_at",
+          "stale",
+          "events"
+        ],
+        "type": "object"
+      },
+      "ShippingQuote": {
+        "description": "Rates for a draft shipment, the recommended pick and what a buy would post.",
+        "properties": {
+          "address": {
+            "$ref": "#/components/schemas/AddressCheck"
+          },
+          "charged_net": {
+            "description": "Shipping the customer paid, net, minor units of the order currency.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "margin_minor": {
+            "description": "`charged_net` − recommended rate, same currency only; else null.",
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "post_review": {
+            "$ref": "#/components/schemas/ShipmentPostReview",
+            "description": "The post a buy runs; its `review_fingerprint` goes with the buy."
+          },
+          "rates": {
+            "description": "Cheapest first.",
+            "items": {
+              "$ref": "#/components/schemas/ShippingRateResource"
+            },
+            "type": "array"
+          },
+          "recommended_rate_id": {
+            "description": "Cheapest eligible rate (workspace rule); null when none qualifies.",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "shipment_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "shipment_version": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "shipment_id",
+          "shipment_version",
+          "rates",
+          "recommended_rate_id",
+          "address",
+          "charged_net",
+          "margin_minor",
+          "expires_at",
+          "post_review"
+        ],
+        "type": "object"
+      },
+      "ShippingQuotePayload": {
+        "description": "POST .../shipping/quote body.",
+        "properties": {
+          "accounting_date": {
+            "description": "`YYYY-MM-DD` for the post review a buy needs; default today.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lines": {
+            "description": "Lines for a new draft; omitted = everything not yet shipped.",
+            "items": {
+              "$ref": "#/components/schemas/ShipmentLinePayload"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "shipment_id": {
+            "description": "Draft shipment to quote; omitted = reuse the order's open draft or plan one.",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "ShippingRateResource": {
+        "description": "One carrier rate. Money in minor units of `currency`.",
+        "properties": {
+          "carrier": {
+            "example": "USPS",
+            "type": "string"
+          },
+          "currency": {
+            "example": "USD",
+            "type": "string"
+          },
+          "delivery_days": {
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "eligible": {
+            "description": "Arrives within the order's delivery promise.",
+            "type": "boolean"
+          },
+          "id": {
+            "description": "Our quote row id; send as `quote_rate_id` to buy this one.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "rate_minor": {
+            "example": 520,
+            "format": "int64",
+            "type": "integer"
+          },
+          "service": {
+            "example": "GroundAdvantage",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "carrier",
+          "service",
+          "rate_minor",
+          "currency",
+          "delivery_days",
+          "eligible"
         ],
         "type": "object"
       },
@@ -47323,6 +47708,52 @@
           "revision_id",
           "document",
           "collections"
+        ],
+        "type": "object"
+      },
+      "StorefrontShippingOption": {
+        "description": "A delivery speed the customer can pick for one country.",
+        "properties": {
+          "currency": {
+            "example": "USD",
+            "type": "string"
+          },
+          "decimals": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "lead_time_hours": {
+            "description": "Promised delivery time.",
+            "example": 48,
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "name": {
+            "example": "Express",
+            "type": "string"
+          },
+          "price_gross": {
+            "description": "Shipping price incl VAT, minor units.",
+            "example": 1495,
+            "format": "int64",
+            "type": "integer"
+          },
+          "shipment_method_id": {
+            "description": "Send as `shipment_method_id` when placing the order.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "shipment_method_id",
+          "name",
+          "currency",
+          "decimals",
+          "price_gross",
+          "lead_time_hours"
         ],
         "type": "object"
       },
@@ -50128,6 +50559,48 @@
           "credit",
           "functional_debit",
           "functional_credit"
+        ],
+        "type": "object"
+      },
+      "TrackingEventResource": {
+        "description": "One carrier scan.",
+        "properties": {
+          "city": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "country": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "occurred_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "status_detail": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "occurred_at",
+          "status",
+          "status_detail",
+          "message",
+          "city",
+          "country"
         ],
         "type": "object"
       },
@@ -58192,6 +58665,119 @@
         ]
       }
     },
+    "/shipping/webhooks/{provider}/{workspace}": {
+      "post": {
+        "description": "EasyPost signs with `X-Hmac-Signature` (HMAC-SHA256 of the raw body, workspace webhook secret); the v2 headers are checked when present. Only the event and tracker ids are read; the tracker is re-fetched. Empty 200 whatever the body holds, within EasyPost's 7 s. At most 64 KiB.",
+        "operationId": "shipping_webhook",
+        "parameters": [
+          {
+            "description": "`easypost` (or `fake` in debug builds)",
+            "in": "path",
+            "name": "provider",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Workspace id",
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "string"
+              }
+            }
+          },
+          "description": "The provider's event object",
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Received (empty body)"
+          },
+          "408": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Request body arrived too slowly"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Request body too large"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Busy or timed out; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Carrier tracking event",
+        "tags": [
+          "shipments"
+        ]
+      }
+    },
     "/storefront/categories": {
       "get": {
         "operationId": "storefront_categories_list",
@@ -59290,6 +59876,112 @@
           }
         ],
         "summary": "Get a sellable product",
+        "tags": [
+          "storefront"
+        ]
+      }
+    },
+    "/storefront/shipping-options": {
+      "get": {
+        "operationId": "storefront_shipping_options",
+        "parameters": [
+          {
+            "description": "Destination, ISO 3166-1 alpha-2.",
+            "example": "US",
+            "in": "query",
+            "name": "country",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_Vec_StorefrontShippingOption"
+                }
+              }
+            },
+            "description": "Selectable methods with price and lead time for the country; empty = no shipping there"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing, unknown or revoked app key"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Key lacks `checkout:write`"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableBody"
+                }
+              }
+            },
+            "description": "Missing or invalid country"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Not built yet"
+          }
+        },
+        "security": [
+          {
+            "app_key": []
+          }
+        ],
+        "summary": "Delivery speeds for a country",
         "tags": [
           "storefront"
         ]
@@ -131843,6 +132535,397 @@
         ]
       }
     },
+    "/workspace/{workspace}/orders/{order}/shipments/{shipment}/label": {
+      "post": {
+        "description": "Buys once (never retried automatically). After a timeout the provider's shipment is read back: postage found = the label is stored; none = 503 and the client may offer Buy again.",
+        "operationId": "shipments_buy_label",
+        "parameters": [
+          {
+            "description": "Workspace id",
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Order id",
+            "in": "path",
+            "name": "order",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Shipment id",
+            "in": "path",
+            "name": "shipment",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Required; client retry identity",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Action_ShipmentLabelPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_ShipmentResource"
+                }
+              }
+            },
+            "description": "Posted, with `label` and `tracking`"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Malformed optional assistant action headers"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing permission or inactive membership"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Unknown workspace, order, shipment or quote rate"
+          },
+          "408": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Request body arrived too slowly"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "`stale_document`, quote expired, label already bought, or reused client_ref"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Request body too large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorBody"
+                }
+              }
+            },
+            "description": "Invalid input, not a draft, provider refused, or accounting refused the post"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Shipping not configured, or provider unavailable and no postage found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Buy the label and post the shipment",
+        "tags": [
+          "shipments"
+        ]
+      }
+    },
+    "/workspace/{workspace}/orders/{order}/shipments/{shipment}/label/void": {
+      "post": {
+        "operationId": "shipments_void_label",
+        "parameters": [
+          {
+            "description": "Workspace id",
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Order id",
+            "in": "path",
+            "name": "order",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Shipment id",
+            "in": "path",
+            "name": "shipment",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Required; client retry identity",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Action_CancelPayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_ShipmentResource"
+                }
+              }
+            },
+            "description": "Label voided"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Malformed optional assistant action headers"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing permission or inactive membership"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Unknown workspace, order or shipment, or no live label"
+          },
+          "408": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Request body arrived too slowly"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "`stale_document` or reused client_ref"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Request body too large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorBody"
+                }
+              }
+            },
+            "description": "Invalid input, or the provider refused the refund"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Shipping not configured, or provider unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Void the label (refund the postage)",
+        "tags": [
+          "shipments"
+        ]
+      }
+    },
     "/workspace/{workspace}/orders/{order}/shipments/{shipment}/post": {
       "post": {
         "operationId": "shipments_post",
@@ -132235,6 +133318,320 @@
           }
         ],
         "summary": "Preview posting a draft (no writes)",
+        "tags": [
+          "shipments"
+        ]
+      }
+    },
+    "/workspace/{workspace}/orders/{order}/shipments/{shipment}/tracking/refresh": {
+      "post": {
+        "operationId": "shipments_refresh_tracking",
+        "parameters": [
+          {
+            "description": "Workspace id",
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Order id",
+            "in": "path",
+            "name": "order",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Shipment id",
+            "in": "path",
+            "name": "shipment",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_ShipmentResource"
+                }
+              }
+            },
+            "description": "Shipment with fresh `tracking`"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Malformed optional assistant action headers"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing permission or inactive membership"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Unknown workspace, order or shipment, or no label"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Optional assistant action approval unavailable, changed, expired or consumed"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Refreshed too recently; `Retry-After`"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Shipping not configured, or provider unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Re-fetch a shipment's tracking now",
+        "tags": [
+          "shipments"
+        ]
+      }
+    },
+    "/workspace/{workspace}/orders/{order}/shipping/quote": {
+      "post": {
+        "operationId": "shipping_quote",
+        "parameters": [
+          {
+            "description": "Workspace id",
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Order id",
+            "in": "path",
+            "name": "order",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShippingQuotePayload"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_ShippingQuote"
+                }
+              }
+            },
+            "description": "Rates, recommended pick, address check, margin, post review"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Malformed optional assistant action headers"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing permission or inactive membership"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Unknown workspace, order or shipment, or not a member"
+          },
+          "408": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Request body arrived too slowly"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Order not open"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Request body too large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorBody"
+                }
+              }
+            },
+            "description": "Invalid input; missing weight, HS code, address or ship-from warehouse; provider refused"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Shipping not configured for the workspace, or provider unavailable"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Quote carrier rates for an order's draft shipment",
         "tags": [
           "shipments"
         ]

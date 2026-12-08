@@ -30,6 +30,7 @@ pub fn storefront() -> OpenApiRouter<AppState> {
         .routes(routes!(storefront::create))
         .routes(routes!(storefront::get))
         .routes(routes!(storefront::payment))
+        .routes(routes!(storefront::shipping_options))
 }
 
 /// Provider webhooks (no auth; `build_app` puts them behind the IP rate limit). Stripe sends

@@ -29433,5 +29433,207 @@
       "mode": "reconcile_only"
     },
     "confirmationFields": []
+  },
+  "shipping_quote": {
+    "method": "POST",
+    "path": "/workspace/{workspace}/orders/{order}/shipping/quote",
+    "disposition": "internal",
+    "reason": "EasyPost Wave 0 stub: internal until the shipping voice journey (Wave 1 C) classifies it; Office only.",
+    "authorization": {
+      "schemes": [
+        "bearer"
+      ],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": [],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [
+        "Internal until shipping voice review (Wave 1 C)"
+      ],
+      "authority": [
+        "apps/api/src/modules/shipments/labels.rs#shipping_quote",
+        "apps/api/src/modules/shipments/labels.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "write",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "shipments_buy_label": {
+    "method": "POST",
+    "path": "/workspace/{workspace}/orders/{order}/shipments/{shipment}/label",
+    "disposition": "internal",
+    "reason": "EasyPost Wave 0 stub: internal until the shipping voice journey (Wave 1 C) classifies it; Office only.",
+    "authorization": {
+      "schemes": [
+        "bearer"
+      ],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": [],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [
+        "Internal until shipping voice review (Wave 1 C)"
+      ],
+      "authority": [
+        "apps/api/src/modules/shipments/labels.rs#shipments_buy_label",
+        "apps/api/src/modules/shipments/labels.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "high",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "shipments_void_label": {
+    "method": "POST",
+    "path": "/workspace/{workspace}/orders/{order}/shipments/{shipment}/label/void",
+    "disposition": "internal",
+    "reason": "EasyPost Wave 0 stub: internal until the shipping voice journey (Wave 1 C) classifies it; Office only.",
+    "authorization": {
+      "schemes": [
+        "bearer"
+      ],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": [],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [
+        "Internal until shipping voice review (Wave 1 C)"
+      ],
+      "authority": [
+        "apps/api/src/modules/shipments/labels.rs#shipments_void_label",
+        "apps/api/src/modules/shipments/labels.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "high",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "shipments_refresh_tracking": {
+    "method": "POST",
+    "path": "/workspace/{workspace}/orders/{order}/shipments/{shipment}/tracking/refresh",
+    "disposition": "internal",
+    "reason": "EasyPost Wave 0 stub: internal until the shipping voice journey (Wave 1 C) classifies it; Office only.",
+    "authorization": {
+      "schemes": [
+        "bearer"
+      ],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": [],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [
+        "Internal until shipping voice review (Wave 1 C)"
+      ],
+      "authority": [
+        "apps/api/src/modules/shipping_tracking/handlers.rs#shipments_refresh_tracking",
+        "apps/api/src/modules/shipping_tracking/handlers.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "write",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "shipping_webhook": {
+    "method": "POST",
+    "path": "/shipping/webhooks/{provider}/{workspace}",
+    "disposition": "external",
+    "reason": "Public identity, callback, customer or device flow; not an Office staff tool",
+    "authorization": {
+      "schemes": [],
+      "boundary": "public",
+      "allOf": [],
+      "anyOf": [],
+      "predicates": [],
+      "authority": [
+        "apps/api/src/modules/shipping_tracking/handlers.rs#shipping_webhook",
+        "apps/api/src/modules/shipping_tracking/handlers.rs"
+      ],
+      "roleAnyOf": [],
+      "requirements": []
+    },
+    "effects": [
+      "record"
+    ],
+    "risk": "write",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "storefront_shipping_options": {
+    "method": "GET",
+    "path": "/storefront/shipping-options",
+    "disposition": "external",
+    "reason": "Requires app key or till session, never substitute staff bearer credentials",
+    "authorization": {
+      "schemes": [
+        "app_key"
+      ],
+      "boundary": "device",
+      "allOf": [],
+      "anyOf": [],
+      "predicates": [],
+      "authority": [
+        "apps/api/src/modules/orders/storefront.rs#shipping_options",
+        "apps/api/src/modules/orders/storefront.rs"
+      ],
+      "roleAnyOf": [],
+      "requirements": [
+        {
+          "app_key": []
+        }
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
   }
 }

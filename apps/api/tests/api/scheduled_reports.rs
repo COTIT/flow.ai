@@ -83,6 +83,7 @@ async fn run(state: &AppState) {
         files: None,
         http: verzo_360_api::outbound::Outbound::new(&[]).unwrap(),
         credentials: None,
+        shipping: None,
         payments: Default::default(),
     };
     let job = Claimed {

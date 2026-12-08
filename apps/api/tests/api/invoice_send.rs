@@ -1053,6 +1053,7 @@ fn delivery_ctx(f: &crate::common::invoicing::F) -> verzo_360_api::jobs::kinds::
         files: f.delivery_state.files.clone(),
         http: verzo_360_api::outbound::Outbound::new(&[]).unwrap(),
         credentials: f.delivery_state.credentials.clone(),
+        shipping: f.delivery_state.shipping.clone(),
         payments: f.delivery_state.payments.clone(),
     }
 }

@@ -135,6 +135,7 @@ pub(crate) fn public() -> OpenApiRouter<AppState> {
         .merge(farm_logins::routes::public())
         .merge(till::routes::public())
         .merge(orders::routes::public())
+        .merge(crate::modules::shipping_tracking::routes::public())
         .merge(scheduled_reports::routes::public())
 }
 
@@ -255,6 +256,7 @@ pub(crate) fn private() -> OpenApiRouter<AppState> {
         .merge(accounting::routes::private())
         .merge(tax_profiles::routes::private())
         .merge(orders::routes::storefront())
+        .merge(crate::modules::shipping_tracking::routes::private())
         .merge(till::routes::private())
         .merge(till_catalog::routes::private())
         .merge(cash::routes::private())

@@ -27,16 +27,19 @@ import type {
 import type {
   ActionCancelPayload,
   ActionShipmentInvoicePayload,
+  ActionShipmentLabelPayload,
   ActionShipmentPayload,
   ActionShipmentPostPayload,
   CreateShipmentPayload,
   EnvelopeShipmentInvoiced,
   EnvelopeShipmentPostReview,
   EnvelopeShipmentResource,
+  EnvelopeShippingQuote,
   MessageBody,
   PaginatedShipmentResource,
   ShipmentPostReviewBody,
   ShipmentsListParams,
+  ShippingQuotePayload,
   ValidationErrorBody
 } from '../model';
 
@@ -64,6 +67,76 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
 };
 
 /**
+ * EasyPost signs with `X-Hmac-Signature` (HMAC-SHA256 of the raw body, workspace webhook secret); the v2 headers are checked when present. Only the event and tracker ids are read; the tracker is re-fetched. Empty 200 whatever the body holds, within EasyPost's 7 s. At most 64 KiB.
+ * @summary Carrier tracking event
+ */
+export const shippingWebhook = (
+    provider: string,
+    workspace: string,
+    shippingWebhookBody: BodyType<string>,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<void>(
+      {url: `/shipping/webhooks/${provider}/${workspace}`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: shippingWebhookBody, signal
+    },
+      options);
+    }
+
+
+
+
+export const getShippingWebhookMutationKey = () => ['shippingWebhook'] as const;
+
+export const getShippingWebhookMutationOptions = <TError = ErrorType<MessageBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof shippingWebhook>>, TError,ShippingWebhookMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof shippingWebhook>>, TError,ShippingWebhookMutationVariables, TContext> => {
+
+const mutationKey = getShippingWebhookMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof shippingWebhook>>, ShippingWebhookMutationVariables> = (props) => {
+          const {provider,workspace,data} = props ?? {};
+
+          return  shippingWebhook(provider,workspace,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ShippingWebhookMutationResult = NonNullable<Awaited<ReturnType<typeof shippingWebhook>>>
+    export type ShippingWebhookMutationBody = BodyType<string>
+    export type ShippingWebhookMutationError = ErrorType<MessageBody>
+    export type ShippingWebhookMutationVariables = {provider: string;workspace: string;data: BodyType<string>}
+
+    /**
+ * @summary Carrier tracking event
+ */
+export const useShippingWebhook = <TError = ErrorType<MessageBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof shippingWebhook>>, TError,ShippingWebhookMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof shippingWebhook>>,
+        TError,
+        ShippingWebhookMutationVariables,
+        TContext
+      > => {
+      return useMutation(getShippingWebhookMutationOptions(options), queryClient);
+    }
+    /**
  * @summary List an order's shipments
  */
 export const shipmentsList = (
@@ -556,6 +629,147 @@ export const useShipmentsInvoice = <TError = ErrorType<MessageBody | ValidationE
       return useMutation(getShipmentsInvoiceMutationOptions(options), queryClient);
     }
     /**
+ * Buys once (never retried automatically). After a timeout the provider's shipment is read back: postage found = the label is stored; none = 503 and the client may offer Buy again.
+ * @summary Buy the label and post the shipment
+ */
+export const shipmentsBuyLabel = (
+    workspace: string,
+    order: string,
+    shipment: string,
+    actionShipmentLabelPayload: BodyType<ActionShipmentLabelPayload>,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeShipmentResource>(
+      {url: `/workspace/${workspace}/orders/${order}/shipments/${shipment}/label`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: actionShipmentLabelPayload, signal
+    },
+      options);
+    }
+
+
+
+
+export const getShipmentsBuyLabelMutationKey = () => ['shipmentsBuyLabel'] as const;
+
+export const getShipmentsBuyLabelMutationOptions = <TError = ErrorType<MessageBody | ValidationErrorBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof shipmentsBuyLabel>>, TError,ShipmentsBuyLabelMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof shipmentsBuyLabel>>, TError,ShipmentsBuyLabelMutationVariables, TContext> => {
+
+const mutationKey = getShipmentsBuyLabelMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof shipmentsBuyLabel>>, ShipmentsBuyLabelMutationVariables> = (props) => {
+          const {workspace,order,shipment,data} = props ?? {};
+
+          return  shipmentsBuyLabel(workspace,order,shipment,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ShipmentsBuyLabelMutationResult = NonNullable<Awaited<ReturnType<typeof shipmentsBuyLabel>>>
+    export type ShipmentsBuyLabelMutationBody = BodyType<ActionShipmentLabelPayload>
+    export type ShipmentsBuyLabelMutationError = ErrorType<MessageBody | ValidationErrorBody>
+    export type ShipmentsBuyLabelMutationVariables = {workspace: string;order: string;shipment: string;data: BodyType<ActionShipmentLabelPayload>}
+
+    /**
+ * @summary Buy the label and post the shipment
+ */
+export const useShipmentsBuyLabel = <TError = ErrorType<MessageBody | ValidationErrorBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof shipmentsBuyLabel>>, TError,ShipmentsBuyLabelMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof shipmentsBuyLabel>>,
+        TError,
+        ShipmentsBuyLabelMutationVariables,
+        TContext
+      > => {
+      return useMutation(getShipmentsBuyLabelMutationOptions(options), queryClient);
+    }
+    /**
+ * @summary Void the label (refund the postage)
+ */
+export const shipmentsVoidLabel = (
+    workspace: string,
+    order: string,
+    shipment: string,
+    actionCancelPayload: BodyType<ActionCancelPayload>,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeShipmentResource>(
+      {url: `/workspace/${workspace}/orders/${order}/shipments/${shipment}/label/void`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: actionCancelPayload, signal
+    },
+      options);
+    }
+
+
+
+
+export const getShipmentsVoidLabelMutationKey = () => ['shipmentsVoidLabel'] as const;
+
+export const getShipmentsVoidLabelMutationOptions = <TError = ErrorType<MessageBody | ValidationErrorBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof shipmentsVoidLabel>>, TError,ShipmentsVoidLabelMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof shipmentsVoidLabel>>, TError,ShipmentsVoidLabelMutationVariables, TContext> => {
+
+const mutationKey = getShipmentsVoidLabelMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof shipmentsVoidLabel>>, ShipmentsVoidLabelMutationVariables> = (props) => {
+          const {workspace,order,shipment,data} = props ?? {};
+
+          return  shipmentsVoidLabel(workspace,order,shipment,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ShipmentsVoidLabelMutationResult = NonNullable<Awaited<ReturnType<typeof shipmentsVoidLabel>>>
+    export type ShipmentsVoidLabelMutationBody = BodyType<ActionCancelPayload>
+    export type ShipmentsVoidLabelMutationError = ErrorType<MessageBody | ValidationErrorBody>
+    export type ShipmentsVoidLabelMutationVariables = {workspace: string;order: string;shipment: string;data: BodyType<ActionCancelPayload>}
+
+    /**
+ * @summary Void the label (refund the postage)
+ */
+export const useShipmentsVoidLabel = <TError = ErrorType<MessageBody | ValidationErrorBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof shipmentsVoidLabel>>, TError,ShipmentsVoidLabelMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof shipmentsVoidLabel>>,
+        TError,
+        ShipmentsVoidLabelMutationVariables,
+        TContext
+      > => {
+      return useMutation(getShipmentsVoidLabelMutationOptions(options), queryClient);
+    }
+    /**
  * @summary Post a reviewed draft
  */
 export const shipmentsPost = (
@@ -694,4 +908,140 @@ export const useShipmentsPostReview = <TError = ErrorType<MessageBody | Validati
         TContext
       > => {
       return useMutation(getShipmentsPostReviewMutationOptions(options), queryClient);
+    }
+    /**
+ * @summary Re-fetch a shipment's tracking now
+ */
+export const shipmentsRefreshTracking = (
+    workspace: string,
+    order: string,
+    shipment: string,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeShipmentResource>(
+      {url: `/workspace/${workspace}/orders/${order}/shipments/${shipment}/tracking/refresh`, method: 'POST', signal
+    },
+      options);
+    }
+
+
+
+
+export const getShipmentsRefreshTrackingMutationKey = () => ['shipmentsRefreshTracking'] as const;
+
+export const getShipmentsRefreshTrackingMutationOptions = <TError = ErrorType<MessageBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof shipmentsRefreshTracking>>, TError,ShipmentsRefreshTrackingMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof shipmentsRefreshTracking>>, TError,ShipmentsRefreshTrackingMutationVariables, TContext> => {
+
+const mutationKey = getShipmentsRefreshTrackingMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof shipmentsRefreshTracking>>, ShipmentsRefreshTrackingMutationVariables> = (props) => {
+          const {workspace,order,shipment} = props ?? {};
+
+          return  shipmentsRefreshTracking(workspace,order,shipment,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ShipmentsRefreshTrackingMutationResult = NonNullable<Awaited<ReturnType<typeof shipmentsRefreshTracking>>>
+
+    export type ShipmentsRefreshTrackingMutationError = ErrorType<MessageBody>
+    export type ShipmentsRefreshTrackingMutationVariables = {workspace: string;order: string;shipment: string}
+
+    /**
+ * @summary Re-fetch a shipment's tracking now
+ */
+export const useShipmentsRefreshTracking = <TError = ErrorType<MessageBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof shipmentsRefreshTracking>>, TError,ShipmentsRefreshTrackingMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof shipmentsRefreshTracking>>,
+        TError,
+        ShipmentsRefreshTrackingMutationVariables,
+        TContext
+      > => {
+      return useMutation(getShipmentsRefreshTrackingMutationOptions(options), queryClient);
+    }
+    /**
+ * @summary Quote carrier rates for an order's draft shipment
+ */
+export const shippingQuote = (
+    workspace: string,
+    order: string,
+    shippingQuotePayload: BodyType<ShippingQuotePayload>,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeShippingQuote>(
+      {url: `/workspace/${workspace}/orders/${order}/shipping/quote`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: shippingQuotePayload, signal
+    },
+      options);
+    }
+
+
+
+
+export const getShippingQuoteMutationKey = () => ['shippingQuote'] as const;
+
+export const getShippingQuoteMutationOptions = <TError = ErrorType<MessageBody | ValidationErrorBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof shippingQuote>>, TError,ShippingQuoteMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof shippingQuote>>, TError,ShippingQuoteMutationVariables, TContext> => {
+
+const mutationKey = getShippingQuoteMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof shippingQuote>>, ShippingQuoteMutationVariables> = (props) => {
+          const {workspace,order,data} = props ?? {};
+
+          return  shippingQuote(workspace,order,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ShippingQuoteMutationResult = NonNullable<Awaited<ReturnType<typeof shippingQuote>>>
+    export type ShippingQuoteMutationBody = BodyType<ShippingQuotePayload>
+    export type ShippingQuoteMutationError = ErrorType<MessageBody | ValidationErrorBody>
+    export type ShippingQuoteMutationVariables = {workspace: string;order: string;data: BodyType<ShippingQuotePayload>}
+
+    /**
+ * @summary Quote carrier rates for an order's draft shipment
+ */
+export const useShippingQuote = <TError = ErrorType<MessageBody | ValidationErrorBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof shippingQuote>>, TError,ShippingQuoteMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof shippingQuote>>,
+        TError,
+        ShippingQuoteMutationVariables,
+        TContext
+      > => {
+      return useMutation(getShippingQuoteMutationOptions(options), queryClient);
     }

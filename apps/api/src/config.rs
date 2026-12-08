@@ -89,6 +89,8 @@ pub struct Config {
     pub graph_api_url: String,
     /// `PAYMENTS_PROVIDER`: unset = no web payments (503); `fake` in debug builds only.
     pub payments_provider: Option<String>,
+    /// `SHIPPING_PROVIDER`: unset = no carrier shipping (503); `fake` in debug builds only.
+    pub shipping_provider: Option<String>,
     /// `INTEGRATIONS_PROVIDERS`: unset = live adapters; `fake` in debug builds only.
     pub integrations_providers: Option<String>,
     /// Operator-owned `GLOBADYME_ENVIRONMENT`; unset disables Globadyme.
@@ -169,6 +171,7 @@ impl fmt::Debug for Config {
             .field("graph_login_url", &self.graph_login_url)
             .field("graph_api_url", &self.graph_api_url)
             .field("payments_provider", &self.payments_provider)
+            .field("shipping_provider", &self.shipping_provider)
             .field("integrations_providers", &self.integrations_providers)
             .field("globadyme_environment", &self.globadyme_environment)
             .field("stripe", &self.stripe) // masks both secrets
@@ -272,6 +275,7 @@ impl Config {
         let allow_demo_seed = flag(&get, "GENESY_ALLOW_DEMO_SEED")?;
         let skip_boot_migrations = flag(&get, "SKIP_BOOT_MIGRATIONS")?;
         let payments_provider = get("PAYMENTS_PROVIDER").filter(|v| !v.trim().is_empty());
+        let shipping_provider = get("SHIPPING_PROVIDER").filter(|v| !v.trim().is_empty());
         let integrations_providers = get("INTEGRATIONS_PROVIDERS").filter(|v| !v.trim().is_empty());
         let globadyme_environment = match get("GLOBADYME_ENVIRONMENT").as_deref() {
             None => None,
@@ -291,6 +295,7 @@ impl Config {
             None
         };
         crate::payments::select(payments_provider.as_deref(), release, stripe.clone())?;
+        crate::shipping::select(shipping_provider.as_deref(), release)?;
         crate::integrations::providers::select(integrations_providers.as_deref(), release)?;
         let credentials_key = get("CREDENTIALS_KEY")
             .filter(|v| !v.is_empty())
@@ -365,6 +370,7 @@ impl Config {
             graph_login_url,
             graph_api_url,
             payments_provider,
+            shipping_provider,
             integrations_providers,
             globadyme_environment,
             stripe,
@@ -1058,6 +1064,22 @@ mod tests {
         .unwrap_err();
 
         assert!(err.starts_with("BIND_ADDR invalid"), "{err}");
+    }
+
+    #[test]
+    fn shipping_provider_is_optional_and_unknown_names_refused() {
+        let with = |v: &'static str| {
+            Config::from_lookup(lookup(&[
+                ("DATABASE_URL", "postgres://x"),
+                ("SHIPPING_PROVIDER", v),
+            ]))
+        };
+        assert_eq!(with("").unwrap().shipping_provider, None);
+        assert_eq!(
+            with("fake").unwrap().shipping_provider.as_deref(),
+            Some("fake")
+        );
+        assert!(with("shippo").unwrap_err().contains("not a known provider"));
     }
 
     #[test]

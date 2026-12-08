@@ -137,6 +137,7 @@ async fn run(w: &W, kinds_: &[&str]) {
         files: None,
         http: verzo_360_api::outbound::Outbound::new(&[]).unwrap(),
         credentials: None,
+        shipping: None,
         payments: Provider::Fake(w.fake.clone()).into(),
     };
     while let Some(job) = repo::claim(&w.api.pool, kinds_, 100, Duration::from_secs(60))

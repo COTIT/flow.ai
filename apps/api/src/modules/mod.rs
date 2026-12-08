@@ -79,6 +79,7 @@ pub mod search;
 pub mod settings;
 pub mod shipment_methods;
 pub mod shipments;
+pub mod shipping_tracking;
 pub mod special_offers;
 pub mod stock;
 pub mod stock_checks;

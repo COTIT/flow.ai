@@ -635,14 +635,14 @@ describe("reviewed operation coverage", () => {
       )
     )
     expect(operationManifest.map((op) => op.id).sort()).toEqual(ids.sort())
-    expect(operationManifest).toHaveLength(869)
+    expect(operationManifest).toHaveLength(875)
     expect(tools).toHaveLength(511)
     expect(
       operationManifest.filter((op) => op.disposition === "secure_ui")
     ).toHaveLength(15)
     expect(
       operationManifest.filter((op) => op.disposition === "internal")
-    ).toHaveLength(288)
+    ).toHaveLength(292)
     expect(new Set(operationManifest.map((op) => op.id)).size).toBe(ids.length)
     expect(
       operationManifest.every((op) => op.authorization.authority.length > 0)
@@ -813,8 +813,8 @@ describe("reviewed operation coverage", () => {
     const rest = erp().filter(
       (op) => !(op.id in erpReads) && !flowVoice.has(op.id)
     )
-    expect(erp()).toHaveLength(265)
-    expect(rest).toHaveLength(186)
+    expect(erp()).toHaveLength(268)
+    expect(rest).toHaveLength(189)
     for (const op of rest) {
       expect(op.disposition, op.id).toBe("internal")
       expect(

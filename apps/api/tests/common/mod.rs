@@ -82,6 +82,9 @@ pub fn state(pool: PgPool, mailer: Mailer) -> AppState {
         anthropic_api_key: None,
         files: Some(verzo_360_api::storage::Store::memory()),
         pdf: None,
+        shipping: Some(verzo_360_api::shipping::Provider::Fake(
+            verzo_360_api::shipping::fake::Fake::default(),
+        )),
         payments: verzo_360_api::payments::Payments::default().with_globadyme_environment(Some(
             verzo_360_api::payments::GlobadymeEnvironment::Sandbox,
         )),

@@ -348,6 +348,8 @@ pub struct Ctx {
     pub credentials: Option<std::sync::Arc<crate::CredentialKey>>,
     /// Web payments (re-fetches, retried creates, refunds); None leaves them waiting.
     pub payments: crate::payments::Payments,
+    /// Carrier shipping (`SHIPPING_PROVIDER`): tracker re-fetch, sweep, webhook health; None skips.
+    pub shipping: Option<crate::shipping::Provider>,
 }
 
 /// The runner's handler over `dispatch`.
@@ -494,6 +496,7 @@ mod tests {
             files: None,
             http: Outbound::new(&[]).unwrap(),
             credentials: None,
+            shipping: None,
             payments: Default::default(),
         }
     }

@@ -25,6 +25,7 @@ pub mod outbound;
 pub mod payments;
 pub mod pdf;
 mod php;
+pub mod shipping;
 pub mod storage;
 mod workflows;
 
@@ -104,6 +105,8 @@ pub struct AppState {
     pub pdf: Option<pdf::Renderer>,
     /// Web payments (`PAYMENTS_PROVIDER`); None answers payment intents with 503.
     pub payments: payments::Payments,
+    /// Carrier shipping (`SHIPPING_PROVIDER`); None answers shipping routes with 503.
+    pub shipping: Option<shipping::Provider>,
     /// Most web orders one workspace may have awaiting payment (`CHECKOUT_HOLD_MAX`).
     pub checkout_hold_max: i64,
     /// `SIGNUP_ENABLED`: `POST /v1/create-workspace` answers; off = 404.

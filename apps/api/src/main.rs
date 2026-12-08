@@ -9,7 +9,7 @@ use verzo_360_api::{
     config::Config,
     db, healthcheck, integrations, jobs,
     mail::{self, Mailer},
-    outbound, payments, pdf, storage, warm_up,
+    outbound, payments, pdf, shipping, storage, warm_up,
 };
 
 fn main() {
@@ -128,6 +128,12 @@ async fn serve() {
         tracing::warn!("PAYMENTS_PROVIDER not set: web payments answer 503");
     }
     // Checked by Config: fake is refused in a release build.
+    let shipping = shipping::select(config.shipping_provider.as_deref(), !cfg!(debug_assertions))
+        .expect("shipping provider");
+    if shipping.is_none() {
+        tracing::warn!("SHIPPING_PROVIDER not set: carrier shipping answers 503");
+    }
+    // Checked by Config: fake is refused in a release build.
     let integrations = integrations::Runtime::new(
         integrations::providers::select(
             config.integrations_providers.as_deref(),
@@ -198,6 +204,7 @@ async fn serve() {
         anthropic_api_key: config.anthropic_api_key.map(std::sync::Arc::new),
         files,
         pdf,
+        shipping: shipping.clone(),
         payments: payments.clone(),
         checkout_hold_max: config.checkout_hold_max,
         signup_enabled: config.signup_enabled,
@@ -393,6 +400,7 @@ async fn serve() {
             http: job_http,
             credentials: job_credentials,
             assistant_api_key: config.elevenlabs_api_key.map(std::sync::Arc::new),
+            shipping: shipping.clone(),
             payments: payments.clone(),
         }),
     }

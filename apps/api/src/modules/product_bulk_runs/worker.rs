@@ -1348,6 +1348,7 @@ mod tests {
             files: None,
             http: crate::outbound::Outbound::new(&[]).unwrap(),
             credentials: None,
+            shipping: None,
             payments: Default::default(),
         };
         let job = Claimed {
@@ -1452,6 +1453,7 @@ mod tests {
             files: None,
             http: crate::outbound::Outbound::new(&[]).unwrap(),
             credentials: None,
+            shipping: None,
             payments: Default::default(),
         };
         let step = ExtractionStep {

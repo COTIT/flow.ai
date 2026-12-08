@@ -1,7 +1,7 @@
 //! HTTP edge for /v1/storefront/orders: shops holding a `checkout:write` key place web orders,
 //! read their minimal view and start the payment.
 
-use axum::extract::{Path, State};
+use axum::extract::{Path, Query, State};
 
 use crate::{
     AppState,
@@ -16,7 +16,10 @@ use crate::{
         app_keys::secret::CHECKOUT_WRITE,
         orders::{
             checkout,
-            dto::{CheckoutRequest, PaymentIntentResource, PaymentRequest, StorefrontOrder},
+            dto::{
+                CheckoutRequest, PaymentIntentResource, PaymentRequest, ShippingOptionsQuery,
+                StorefrontOrder, StorefrontShippingOption,
+            },
         },
     },
 };
@@ -90,4 +93,30 @@ pub async fn payment(
 ) -> Result<Data<PaymentIntentResource>, AppError> {
     key.require(CHECKOUT_WRITE)?;
     Ok(Data(checkout::intent(&state, &key, &id, input).await?))
+}
+
+/// GET /storefront/shipping-options?country=XX.
+#[utoipa::path(
+    get, path = "/storefront/shipping-options", tag = "storefront",
+    operation_id = "storefront_shipping_options", summary = "Delivery speeds for a country",
+    params(ShippingOptionsQuery),
+    responses(
+        (status = 200, body = Envelope<Vec<StorefrontShippingOption>>, description = "Selectable methods with price and lead time for the country; empty = no shipping there"),
+        (status = 401, body = MessageBody, description = "Missing, unknown or revoked app key"),
+        (status = 403, body = MessageBody, description = "Key lacks `checkout:write`"),
+        (status = 422, body = UnprocessableBody, description = "Missing or invalid country"),
+        (status = 503, body = MessageBody, description = "Not built yet"),
+    ),
+    security(("app_key" = []))
+)]
+pub async fn shipping_options(
+    State(_state): State<AppState>,
+    key: AppKey,
+    Query(_q): Query<ShippingOptionsQuery>,
+) -> Result<Data<Vec<StorefrontShippingOption>>, AppError> {
+    key.require(CHECKOUT_WRITE)?;
+    // shortcut: answers 503 until checkout shipping lands (Wave 1 A3).
+    Err(AppError::Unavailable(
+        crate::modules::shipments::labels::NOT_BUILT,
+    ))
 }

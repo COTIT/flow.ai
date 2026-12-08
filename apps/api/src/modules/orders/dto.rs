@@ -936,3 +936,32 @@ pub struct CurrencySales {
     /// Credit notes and cash handed back outside the API are not in it.
     pub refunded_total: i64,
 }
+
+/// GET /storefront/shipping-options query.
+// shortcut: stub reads nothing yet; drop this allow when Wave 1 reads the fields.
+#[allow(dead_code)]
+#[derive(Deserialize, IntoParams)]
+#[into_params(parameter_in = Query)]
+pub struct ShippingOptionsQuery {
+    /// Destination, ISO 3166-1 alpha-2.
+    #[param(example = "US")]
+    pub country: Option<String>,
+}
+
+/// A delivery speed the customer can pick for one country.
+#[derive(Serialize, ToSchema)]
+pub struct StorefrontShippingOption {
+    /// Send as `shipment_method_id` when placing the order.
+    pub shipment_method_id: Uuid,
+    #[schema(example = "Express")]
+    pub name: String,
+    #[schema(example = "USD")]
+    pub currency: String,
+    pub decimals: i16,
+    /// Shipping price incl VAT, minor units.
+    #[schema(example = 1495)]
+    pub price_gross: i64,
+    /// Promised delivery time.
+    #[schema(required = true, example = 48)]
+    pub lead_time_hours: Option<i32>,
+}

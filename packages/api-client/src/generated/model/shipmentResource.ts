@@ -5,7 +5,9 @@
  * One backend for the Verzo shop, office, field and till apps. Every private route needs `Authorization: Bearer <token>`.
  * OpenAPI spec version: 0.1.0
  */
+import type { ShipmentLabelResource } from './shipmentLabelResource';
 import type { ShipmentLineResource } from './shipmentLineResource';
+import type { ShipmentTrackingResource } from './shipmentTrackingResource';
 
 /**
  * A shipment of a sales order.
@@ -22,6 +24,7 @@ export interface ShipmentResource {
   created_at: string;
   created_by: string;
   id: string;
+  label: ShipmentLabelResource | null;
   lines: ShipmentLineResource[];
   /** @nullable */
   note?: string | null;
@@ -37,6 +40,7 @@ export interface ShipmentResource {
   recognition_id?: string | null;
   /** draft, posted or cancelled. */
   state: string;
+  tracking: ShipmentTrackingResource | null;
   updated_at: string;
   version: number;
   workspace_id: string;

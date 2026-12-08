@@ -147,6 +147,12 @@ pub struct ShipmentResource {
     pub cancel_reason: Option<String>,
     /// Subset of update, post, cancel.
     pub allowed_actions: Vec<&'static str>,
+    /// Live or voided carrier label; null before a buy.
+    #[schema(required = true)]
+    pub label: Option<crate::modules::shipments::labels::ShipmentLabelResource>,
+    /// Tracking once a label exists.
+    #[schema(required = true)]
+    pub tracking: Option<crate::modules::shipments::labels::ShipmentTrackingResource>,
 }
 
 /// Recognition a post would write (active books only).
