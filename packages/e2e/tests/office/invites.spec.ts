@@ -1,7 +1,7 @@
 import {
   expect,
   expectFits,
-  openMenu,
+  goTo,
   paged,
   test,
   type FakeApi,
@@ -98,8 +98,7 @@ test("the Settings menu links to invites", async ({ page, api }) => {
   api.on("GET", "/workspace/:ws/app-keys", () => paged([]))
   await page.goto("/settings/app-keys")
   await expect(page.getByText("No app keys yet.")).toBeVisible()
-  await openMenu(page)
-  await page.getByRole("link", { name: "Invites" }).click()
+  await goTo(page, "Invites")
   await expect(page).toHaveURL("/settings/invites")
 })
 

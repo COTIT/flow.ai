@@ -57,6 +57,7 @@
     "./ic-bills": "./src/ic-bills.ts",
     "./ic-orders": "./src/ic-orders.ts",
     "./matching": "./src/matching.ts",
+    "./nav-prefs": "./src/nav-prefs.ts",
     "./stock-checks": "./src/stock-checks.ts",
     "./replenishment": "./src/replenishment.ts",
     "./item-onboarding": "./src/item-onboarding.ts",

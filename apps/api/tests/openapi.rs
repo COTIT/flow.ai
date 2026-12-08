@@ -2318,6 +2318,15 @@ fn every_attention_operation_is_documented() {
     assert_documented(&[("/attention", "get", "attention_summary", "200")]);
 }
 
+#[test]
+fn every_nav_prefs_operation_is_documented() {
+    assert_documented(&[
+        ("/me/nav", "get", "nav_prefs_get", "200"),
+        ("/me/nav/pins", "put", "nav_prefs_pins_set", "200"),
+        ("/me/nav/visits", "post", "nav_prefs_visits_record", "200"),
+    ]);
+}
+
 /// Voice and API clients pick filter/status values from these descriptions; a value missing
 /// here makes them guess (`picked`, `inactive`) and get a 422.
 #[test]

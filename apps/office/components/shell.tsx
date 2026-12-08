@@ -4,47 +4,7 @@ import * as React from "react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { useLocale, useTranslations } from "next-intl"
-import {
-  Archive,
-  Calculator,
-  CreditCard,
-  ShoppingBasket,
-  ChevronRight,
-  FileText,
-  Globe,
-  LayoutGrid,
-  CalendarClock,
-  ClipboardCheck,
-  FileUp,
-  KeyRound,
-  Layers,
-  LogOut,
-  Menu,
-  Mic,
-  Package,
-  Plug,
-  Tags,
-  Search,
-  ShoppingBag,
-  Truck,
-  ArrowLeftRight,
-  BookCheck,
-  UserPlus,
-  Users,
-  Zap,
-  type LucideIcon,
-  BookOpen,
-  Percent,
-  Banknote,
-  Receipt,
-  RefreshCw,
-  ListChecks,
-  Boxes,
-  PackagePlus,
-  Workflow,
-  Scale,
-  Undo2,
-} from "lucide-react"
+import { ChevronRight, Globe, LogOut, Menu, Search } from "lucide-react"
 
 import { useLogout, useSession } from "@verzo/api-client/auth"
 import { useOrdersList } from "@verzo/api-client/endpoints/orders"
@@ -78,327 +38,9 @@ import { cn } from "@verzo/ui/lib/utils"
 
 import { VoiceControls } from "@verzo/voice/components/controls"
 import { rightFor, useCan, useRights } from "@/lib/can"
-
-type Item = {
-  href: string
-  /** Every path under this prefix marks the item current. */
-  match: string
-  label: string
-  icon: LucideIcon
-  /** Group heading shown above the item (OfficeOverview sidebar). */
-  group?: string
-  /** A gold pill with a list's total: open orders, supply links waiting for us. */
-  count?: "orders" | "supply"
-}
-
-const items: Item[] = [
-  { href: "/", match: "/", label: "nav.overview", icon: LayoutGrid },
-  { href: "/voice", match: "/voice", label: "nav.voice", icon: Mic },
-  {
-    href: "/products",
-    match: "/products",
-    label: "nav.products",
-    icon: Package,
-    group: "shell.sell",
-  },
-  {
-    href: "/products/categories",
-    match: "/products/categories",
-    label: "nav.categories",
-    icon: Tags,
-  },
-  { href: "/stock", match: "/stock", label: "nav.stock", icon: Archive },
-  {
-    href: "/orders",
-    match: "/orders",
-    label: "nav.orders",
-    icon: ShoppingBag,
-    count: "orders",
-  },
-  {
-    href: "/invoices",
-    match: "/invoices",
-    label: "nav.invoices",
-    icon: FileText,
-  },
-  {
-    href: "/payments",
-    match: "/payments",
-    label: "nav.payments",
-    icon: CreditCard,
-  },
-  {
-    href: "/sales-returns",
-    match: "/sales-returns",
-    label: "nav.salesReturns",
-    icon: Undo2,
-  },
-  {
-    href: "/purchases",
-    match: "/purchases",
-    label: "nav.purchases",
-    icon: ShoppingBasket,
-    group: "shell.buy",
-  },
-  {
-    href: "/supplier-bills",
-    match: "/supplier-bills",
-    label: "nav.supplierBills",
-    icon: Receipt,
-  },
-  {
-    href: "/supplier-payments",
-    match: "/supplier-payments",
-    label: "nav.supplierPayments",
-    icon: Banknote,
-  },
-  {
-    href: "/purchase-returns",
-    match: "/purchase-returns",
-    label: "nav.purchaseReturns",
-    icon: Undo2,
-  },
-  {
-    href: "/approvals/purchases",
-    match: "/approvals",
-    label: "nav.purchaseApprovals",
-    icon: ClipboardCheck,
-  },
-  {
-    href: "/integrations/incidents",
-    match: "/integrations/incidents",
-    label: "nav.syncProblems",
-    icon: RefreshCw,
-  },
-  {
-    href: "/integrations/matching",
-    match: "/integrations/matching",
-    label: "nav.matching",
-    icon: ListChecks,
-  },
-  {
-    href: "/integrations/stock",
-    match: "/integrations/stock",
-    label: "nav.stockChecks",
-    icon: Boxes,
-  },
-  {
-    href: "/integrations/replenishment",
-    match: "/integrations/replenishment",
-    label: "nav.replenishment",
-    icon: PackagePlus,
-  },
-  {
-    href: "/integrations/dispatch",
-    match: "/integrations/dispatch",
-    label: "nav.dispatch",
-    icon: Truck,
-  },
-  {
-    href: "/customers/group",
-    match: "/customers/group",
-    label: "nav.groupCustomers",
-    icon: Users,
-  },
-  {
-    href: "/integrations/vendors",
-    match: "/integrations/vendors",
-    label: "nav.groupVendors",
-    icon: Users,
-  },
-  {
-    href: "/integrations/bank-changes",
-    match: "/integrations/bank-changes",
-    label: "nav.bankChanges",
-    icon: Banknote,
-  },
-  {
-    href: "/integrations/items",
-    match: "/integrations/items",
-    label: "nav.groupItems",
-    icon: PackagePlus,
-  },
-  {
-    href: "/integrations/credit",
-    match: "/integrations/credit",
-    label: "nav.groupCredit",
-    icon: CreditCard,
-  },
-  {
-    href: "/integrations/access",
-    match: "/integrations/access",
-    label: "nav.groupAccess",
-    icon: KeyRound,
-  },
-  {
-    href: "/integrations/fx-rates",
-    match: "/integrations/fx-rates",
-    label: "nav.groupFxRates",
-    icon: ArrowLeftRight,
-  },
-  {
-    href: "/integrations/ic-bills",
-    match: "/integrations/ic-bills",
-    label: "nav.icBills",
-    icon: Receipt,
-  },
-  {
-    href: "/integrations/ic-orders",
-    match: "/integrations/ic-orders",
-    label: "nav.icOrders",
-    icon: ArrowLeftRight,
-  },
-  {
-    href: "/integrations/returns",
-    match: "/integrations/returns",
-    label: "nav.groupReturns",
-    icon: Undo2,
-  },
-  {
-    href: "/integrations/in-transit",
-    match: "/integrations/in-transit",
-    label: "nav.groupInTransit",
-    icon: Truck,
-  },
-  {
-    href: "/integrations/intercompany",
-    match: "/integrations/intercompany",
-    label: "nav.intercompany",
-    icon: ArrowLeftRight,
-  },
-  {
-    href: "/finance/group-close",
-    match: "/finance/group-close",
-    label: "nav.groupClose",
-    icon: BookCheck,
-  },
-  {
-    href: "/finance/group-receivables",
-    match: "/finance/group-receivables",
-    label: "nav.groupReceivables",
-    icon: Receipt,
-  },
-  {
-    href: "/integrations/workflows",
-    match: "/integrations/workflows",
-    label: "nav.workflows",
-    icon: Workflow,
-  },
-  {
-    href: "/reports/cross",
-    match: "/reports/cross",
-    label: "nav.crossReports",
-    icon: Scale,
-  },
-  {
-    href: "/lots",
-    match: "/lots",
-    label: "nav.lots",
-    icon: Layers,
-    group: "shell.trace",
-  },
-  {
-    href: "/supply/links",
-    match: "/supply",
-    label: "nav.supply",
-    icon: Truck,
-    count: "supply",
-  },
-  {
-    href: "/till/registers",
-    match: "/till",
-    label: "nav.till",
-    icon: Calculator,
-    group: "shell.store",
-  },
-  {
-    href: "/accounting/journals",
-    match: "/accounting",
-    label: "nav.accounting",
-    icon: BookOpen,
-    group: "shell.accounting",
-  },
-  {
-    href: "/settings/scheduled-reports",
-    match: "/settings/scheduled-reports",
-    label: "nav.scheduledReports",
-    icon: CalendarClock,
-    group: "shell.settings",
-  },
-  {
-    href: "/settings/imports",
-    match: "/settings/imports",
-    label: "nav.imports",
-    icon: FileUp,
-  },
-  {
-    href: "/settings/taxes",
-    match: "/settings/taxes",
-    label: "nav.taxes",
-    icon: Percent,
-  },
-  {
-    href: "/settings/storefront",
-    match: "/settings/storefront",
-    label: "nav.storefront",
-    icon: Globe,
-  },
-  {
-    href: "/settings/app-keys",
-    match: "/settings/app-keys",
-    label: "nav.appKeys",
-    icon: KeyRound,
-  },
-  {
-    href: "/settings/payments",
-    match: "/settings/payments",
-    label: "nav.paymentSettings",
-    icon: CreditCard,
-  },
-  {
-    href: "/settings/webhooks",
-    match: "/settings/webhooks",
-    label: "nav.webhooks",
-    icon: Zap,
-  },
-  {
-    href: "/settings/integrations",
-    match: "/settings/integrations",
-    label: "nav.integrations",
-    icon: Plug,
-  },
-  {
-    href: "/settings/invites",
-    match: "/settings/invites",
-    label: "nav.invites",
-    icon: UserPlus,
-  },
-  {
-    href: "/settings/members",
-    match: "/settings/members",
-    label: "nav.members",
-    icon: Users,
-  },
-]
-
-// Each entry with the heading of the section it sits in (the last group named at or above it).
-const sectioned = items.map((item, i) => ({
-  ...item,
-  group: items
-    .slice(0, i + 1)
-    .reverse()
-    .find((x) => x.group)?.group,
-}))
-
-// Last match wins: /products/categories is Categories, not Products.
-const current = (pathname: string) =>
-  [...items]
-    .reverse()
-    .find(
-      (i) =>
-        pathname === i.match ||
-        (i.match !== "/" && pathname.startsWith(`${i.match}/`))
-    )
+import { useNavPrefs } from "@/lib/nav-prefs"
+import { Sidebar } from "@/components/nav/sidebar"
+import { currentItem, navTree } from "@/components/nav/nav-items"
 
 /** Initials on the gold disc (sidebar foot, phone bar). */
 export function Avatar({ initials }: { initials?: string }) {
@@ -412,8 +54,15 @@ export function Avatar({ initials }: { initials?: string }) {
   )
 }
 
-function NavList({ onNavigate }: { onNavigate?: () => void }) {
-  const t = useTranslations()
+function NavList({
+  onNavigate,
+  mode = "desktop",
+  footer,
+}: {
+  onNavigate?: () => void
+  mode?: "desktop" | "phone"
+  footer?: React.ReactNode
+}) {
   const pathname = usePathname()
   const workspaceId = useSession((s) => s.workspaceId)
   // The menu counts, read from the lists' totals (no sums in the browser), and only those the
@@ -435,49 +84,27 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
     orders: open.data?.meta.total ?? 0,
     supply: pending.data?.meta.total ?? 0,
   }
-  const active = current(pathname)
   // Only the entries the member may use (all of them until /me answers, so nothing jumps for
-  // most). A group's heading goes with its first entry left.
+  // most).
   const { read, may } = useRights()
-  const shown = sectioned.filter((item) => {
-    const right = rightFor(item.href)
+  const canSee = (href: string) => {
+    const right = rightFor(href)
     return !read || !right || may(right)
-  })
+  }
+  const prefs = useNavPrefs(pathname)
   return (
-    <nav aria-label={t("nav.label")} className="flex flex-col gap-0.5">
-      {shown.map((item, i) => (
-        <React.Fragment key={item.href}>
-          {item.group && item.group !== shown[i - 1]?.group ? (
-            <p className="px-2.5 pt-3 pb-1.5 text-[11px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
-              {t(item.group)}
-            </p>
-          ) : null}
-          <Link
-            href={
-              // The assistant suggests things for the page it was opened from.
-              item.href === "/voice" && pathname !== "/voice"
-                ? `/voice?from=${encodeURIComponent(pathname)}`
-                : item.href
-            }
-            onClick={onNavigate}
-            aria-current={item.href === active?.href ? "page" : undefined}
-            className="group flex h-10 items-center gap-3 rounded-xl px-3 text-sm font-medium text-foreground outline-none hover:bg-(--glass-subtle) focus-visible:ring-3 focus-visible:ring-ring aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground aria-[current=page]:shadow-[0_8px_18px_-10px_rgb(28_27_24/60%)] max-md:h-11"
-          >
-            <item.icon
-              aria-hidden="true"
-              strokeWidth={1.75}
-              className="size-[18px] shrink-0 text-muted-foreground group-aria-[current=page]:text-gold dark:group-aria-[current=page]:text-primary-foreground"
-            />
-            {t(item.label)}
-            {item.count && counts[item.count] > 0 ? (
-              <span className="ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[image:var(--gold-gradient)] px-1.5 text-[11px] font-bold text-gold-foreground tabular-nums">
-                {counts[item.count]}
-              </span>
-            ) : null}
-          </Link>
-        </React.Fragment>
-      ))}
-    </nav>
+    <Sidebar
+      tree={navTree}
+      pathname={pathname}
+      pins={prefs.pins}
+      recents={prefs.recent}
+      counts={counts}
+      canSee={canSee}
+      onPin={prefs.setPins}
+      onNavigate={onNavigate}
+      mode={mode}
+      footer={footer}
+    />
   )
 }
 
@@ -494,7 +121,7 @@ function UserTile() {
   const workspace = useWorkspaces().data?.data.find((w) => w.id === workspaceId)
   const logout = useLogout()
   return (
-    <div className="mt-auto flex items-center gap-2.5 rounded-2xl border border-(--hair) bg-(--glass-subtle) p-3">
+    <div className="mt-auto flex items-center gap-2.5 rounded-2xl border border-(--hair) bg-(--glass-subtle) p-2">
       <Avatar initials={user?.initials} />
       <div className="min-w-0 flex-1">
         {/* min-h: the lines keep their height while the name loads. */}
@@ -603,7 +230,7 @@ function TopBar() {
   const pathname = usePathname()
   const workspaceId = useSession((s) => s.workspaceId)
   const workspace = useWorkspaces().data?.data.find((w) => w.id === workspaceId)
-  const active = current(pathname)
+  const active = currentItem(navTree, pathname)
   return (
     <div
       data-topbar=""
@@ -701,12 +328,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
   return (
     <div className="flex min-h-svh items-start gap-5 p-5 max-md:flex-col max-md:items-stretch max-md:gap-3 max-md:p-3">
-      <aside className="sticky top-5 hidden max-h-[calc(100svh-40px)] w-[252px] shrink-0 flex-col gap-[18px] overflow-y-auto rounded-[24px] glass-strong px-3.5 py-[18px] md:flex">
-        <div className="px-2 pt-1 pb-1.5">
-          <Logo className="h-auto w-[150px]" />
-        </div>
-        <NavList />
-        <UserTile />
+      <aside className="sticky top-5 hidden h-[calc(100svh-40px)] w-[264px] shrink-0 flex-col rounded-[24px] glass-strong px-3.5 py-[18px] md:flex">
+        <NavList footer={<UserTile />} />
       </aside>
       <div className="flex min-w-0 flex-1 flex-col gap-5 max-md:gap-3">
         <MobileBar onMenu={() => setMenu(true)} />
@@ -721,23 +344,23 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <Sheet open={menu} onOpenChange={setMenu}>
         <SheetContent
           side="left"
-          className={cn(
-            "w-[288px] gap-[18px] overflow-y-auto px-3.5 py-[18px] md:hidden"
-          )}
+          className={cn("w-[288px] px-3.5 py-[18px] md:hidden")}
         >
           <SheetTitle className="sr-only">{t("nav.label")}</SheetTitle>
-          <div className="px-2 pt-1 pb-1.5">
-            <Logo className="h-auto w-[150px]" />
-          </div>
-          <NavList onNavigate={() => setMenu(false)} />
-          <div className="flex flex-col gap-2">
-            <WorkspacePicker className="w-full" />
-            <div className="flex items-center gap-2">
-              <LocaleMenu withName />
-              <ThemeToggle label={t("common.theme")} />
-            </div>
-          </div>
-          <UserTile />
+          <NavList
+            mode="phone"
+            onNavigate={() => setMenu(false)}
+            footer={
+              <>
+                <WorkspacePicker className="w-full" />
+                <div className="flex items-center gap-2">
+                  <LocaleMenu withName />
+                  <ThemeToggle label={t("common.theme")} />
+                </div>
+                <UserTile />
+              </>
+            }
+          />
         </SheetContent>
       </Sheet>
     </div>

@@ -156,6 +156,7 @@ pub(crate) fn private() -> OpenApiRouter<AppState> {
         .merge(teams::routes::private())
         .merge(search::routes::private())
         .merge(attention::routes::private())
+        .merge(crate::modules::nav_prefs::routes::private())
         .merge(scheduled_reports::routes::private())
         .merge(flow_scenes::routes::private())
         .merge(relations::routes::private())

@@ -29218,5 +29218,108 @@
       "mode": "idempotency_key"
     },
     "confirmationFields": ["target_entity_ids"]
+  },
+
+  "nav_prefs_get": {
+    "method": "GET",
+    "path": "/workspace/{workspace}/me/nav",
+    "disposition": "internal",
+    "reason": "Office sidebar preference (pins, recent pages); not a business action, so outside voice execution.",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": [],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [
+        "Any active workspace member; reads and writes only their own row"
+      ],
+      "authority": [
+        "apps/api/src/modules/nav_prefs/handlers.rs#get",
+        "apps/api/src/modules/nav_prefs/dto.rs",
+        "apps/api/src/modules/nav_prefs/repo.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "nav_prefs_pins_set": {
+    "method": "PUT",
+    "path": "/workspace/{workspace}/me/nav/pins",
+    "disposition": "internal",
+    "reason": "Office sidebar preference (pins, recent pages); not a business action, so outside voice execution.",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": [],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [
+        "Any active workspace member; reads and writes only their own row"
+      ],
+      "authority": [
+        "apps/api/src/modules/nav_prefs/handlers.rs#set_pins",
+        "apps/api/src/modules/nav_prefs/dto.rs",
+        "apps/api/src/modules/nav_prefs/repo.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "nav_prefs_visits_record": {
+    "method": "POST",
+    "path": "/workspace/{workspace}/me/nav/visits",
+    "disposition": "internal",
+    "reason": "Office sidebar preference (pins, recent pages); not a business action, so outside voice execution.",
+    "authorization": {
+      "schemes": ["bearer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": [],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [
+        "Any active workspace member; reads and writes only their own row"
+      ],
+      "authority": [
+        "apps/api/src/modules/nav_prefs/handlers.rs#record_visit",
+        "apps/api/src/modules/nav_prefs/dto.rs",
+        "apps/api/src/modules/nav_prefs/repo.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
   }
 }

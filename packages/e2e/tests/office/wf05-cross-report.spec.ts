@@ -4,7 +4,7 @@ import {
   emptyOverview,
   expect,
   expectFits,
-  openMenu,
+  goTo,
   test,
   type FakeApi,
 } from "./fake-api"
@@ -162,8 +162,7 @@ test("runs a report and shows labelled totals, counts and the ambiguous candidat
   crossApi(api)
   emptyOverview(api)
   await page.goto("/")
-  await openMenu(page)
-  await page.getByRole("link", { name: "Odoo vs NetSuite" }).click()
+  await goTo(page, "Odoo vs NetSuite")
   await expect(
     page.getByRole("heading", { name: "Odoo and NetSuite reports", level: 1 })
   ).toBeVisible()

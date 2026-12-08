@@ -1,4 +1,4 @@
-import { expect, expectFits, emptyOverview, openMenu, test } from "./fake-api"
+import { expect, expectFits, emptyOverview, goTo, test } from "./fake-api"
 import officeEn from "../../../../apps/office/messages/en.json" with { type: "json" }
 import officeNl from "../../../../apps/office/messages/nl.json" with { type: "json" }
 import officeSw from "../../../../apps/office/messages/sw.json" with { type: "json" }
@@ -2019,8 +2019,7 @@ test("voice opens the microphone and audio worklets under the page security poli
     })
   })
   await page.goto("/orders")
-  await openMenu(page)
-  await page.getByRole("link", { name: "Voice assistant", exact: true }).click()
+  await goTo(page, "Voice assistant")
   await page.getByRole("button", { name: "Start voice conversation" }).click()
   // Push-to-talk is the default; open mic keeps the mic live for the input-level checks and brings the mute button.
   await page
@@ -2327,11 +2326,7 @@ test("text conversation survives navigation and shares a file without reconnecti
   await page
     .getByRole("button", { name: en.voice.closeAssistant, exact: true })
     .click()
-  await openMenu(page)
-  await page
-    .getByRole("navigation", { name: en.nav.label, exact: true })
-    .getByRole("link", { name: "Orders", exact: true })
-    .click()
+  await goTo(page, "Orders")
   await expect(
     page.getByRole("button", { name: "End conversation", exact: true })
   ).toBeVisible()

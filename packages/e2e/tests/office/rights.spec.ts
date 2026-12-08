@@ -1,4 +1,4 @@
-import { expect, type FakeApi, me, openMenu, paged, test, WS } from "./fake-api"
+import { expect, type FakeApi, expectNavItem, me, paged, test, WS } from "./fake-api"
 
 // Each office page, the right the API checks for the list it reads, and its menu entry.
 const routes: { path: string; read: string; right: string; menu?: string }[] = [
@@ -39,14 +39,10 @@ for (const grants of [[], ["order.list", "invoice.list"]])
     api.on("GET", "/workspace/:ws/sales-summary", () => ({ data: { from: "", to: "", source: null, currencies: [] } }))
     await page.goto("/")
     await expect(page.getByText("Batches by status")).toBeVisible()
-    await openMenu(page)
-    const nav = page.getByRole("navigation", { name: "Main menu" })
-    await expect(nav.getByRole("link", { name: "Overview" })).toBeVisible()
-    await expect(nav.getByRole("link", { name: "Batches" })).toBeVisible()
+    await expectNavItem(page, "Overview")
+    await expectNavItem(page, "Batches")
     for (const r of routes.filter((x) => x.menu))
-      await expect(nav.getByRole("link", { name: r.menu!, exact: true }), r.menu).toHaveCount(
-        grants.includes(r.right) ? 1 : 0
-      )
+      await expectNavItem(page, r.menu!, grants.includes(r.right))
   })
 
 for (const r of routes)
@@ -73,10 +69,7 @@ test("a member with the right opens the page as usual", async ({ page, api }) =>
 test("the owner still has every menu entry", async ({ page, api }) => {
   api.on("GET", "/workspace/:ws/supply-transfers", () => paged([]))
   await page.goto("/supply/transfers")
-  await openMenu(page)
-  const nav = page.getByRole("navigation", { name: "Main menu" })
-  for (const r of routes.filter((x) => x.menu))
-    await expect(nav.getByRole("link", { name: r.menu!, exact: true }), r.menu).toBeVisible()
+  for (const r of routes.filter((x) => x.menu)) await expectNavItem(page, r.menu!)
 })
 
 const lot = {

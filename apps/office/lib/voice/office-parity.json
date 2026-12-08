@@ -1905,5 +1905,14 @@
   },
   "workflows_returns_list": {
     "officeOnlyBecause": "Customer return proposals are listed on the Office returns screen; the assistant reads one proposal at a time."
+  },
+  "nav_prefs_get": {
+    "officeOnlyBecause": "Sidebar pins and recent pages are a personal menu preference set by using the Office menu itself; there is nothing to ask the assistant."
+  },
+  "nav_prefs_pins_set": {
+    "officeOnlyBecause": "Sidebar pins and recent pages are a personal menu preference set by using the Office menu itself; there is nothing to ask the assistant."
+  },
+  "nav_prefs_visits_record": {
+    "officeOnlyBecause": "Sidebar pins and recent pages are a personal menu preference set by using the Office menu itself; there is nothing to ask the assistant."
   }
 }
