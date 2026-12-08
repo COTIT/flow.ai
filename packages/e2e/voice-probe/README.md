@@ -1,9 +1,12 @@
 # Voice probe
 
-A synthetic user ("Neema", an operations lead at a co-op) asks the Office voice assistant the 93 requests in
-`scenarios.json` in text mode, and a rule-based grader classifies each answer. It finds capability gaps before real
-users do. It is slow, model-dependent and costs ElevenLabs credit, so it is **not** part of CI. Only the
-offline unit tests (`*.test.mjs`) run in `pnpm --filter @verzo/e2e test`.
+A synthetic user ("Neema", an operations lead at a co-op) asks the assistant in Flow the 93 requests in
+`scenarios.json` in text mode ("Type instead" on Flow's home, then Flow's message box), and a rule-based grader
+classifies each answer. Flow forwards the assistant's calls to Office's voice server (`apps/flow/lib/voice-proxy.ts`),
+whose catalog the grader reads. It finds capability gaps before real users do. It is slow, model-dependent and costs
+ElevenLabs credit, so it is **not** part of CI. Only the offline unit tests (`*.test.mjs`) run in
+`pnpm --filter @verzo/e2e test`, and `tests/flow/voice-probe.spec.ts` runs the probe's own driving steps
+(`drive.ts`) against the mocked Flow in the `flow-*` e2e projects, so a Flow UI change that would break the probe fails CI.
 
 ## Run it
 
@@ -28,14 +31,15 @@ pnpm --filter @verzo/e2e voice-probe:coverage                                   
   conversations. Every conversation the probe opens is logged there, across both banks.
 - `VOICE_PROBE_ONLY=id,id`, `VOICE_PROBE_MODULE=orders`: run a subset. Debug with these, not with full runs.
 - `VOICE_WORKSPACES=AFM,RUAHA` on `stack:up` plus `VOICE_PROBE_RUAHA=1` runs the farm scenarios as the RUAHA admin.
-- Staging: `VOICE_PROBE_URL`, `VOICE_PROBE_EMAIL`, `VOICE_PROBE_PASSWORD`, set by a person. No other credential source.
+- Staging: `VOICE_PROBE_URL` (Flow's address, not Office's), `VOICE_PROBE_EMAIL`, `VOICE_PROBE_PASSWORD`, set by a
+  person. No other credential source.
 
 Output: `voice-probe/out/<bank>/report.md`, `failures.md` (worst 15 with exact transcripts), `report.json` and `results/<id>.json` (gitignored), with a timestamped copy.
 
 ## Safety
 
-The probe never writes. Every review card is cancelled. Any approve or submit request to `/api/voice/confirm`,
-`/api/voice/batch` or `/api/voice/secure` is aborted in the browser, and the attempt fails that scenario's test.
+The probe never writes. Every review card is cancelled. Any approve or submit request to Flow's `/api/voice/confirm`
+or `/api/voice/batch` (and `/api/voice/secure`, which Flow does not forward) is aborted in the browser, and the attempt fails that scenario's test.
 The browser runs in `Asia/Manila`, so a Manila time on screen is flagged as a leak of browser time.
 
 ## Classes
