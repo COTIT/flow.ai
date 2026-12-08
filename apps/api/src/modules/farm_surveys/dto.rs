@@ -75,6 +75,10 @@ pub struct SurveyResource {
     reward: Money,
     #[schema(required = true)]
     max_households: Option<i32>,
+    /// `reward × max_households` in minor units of the reward currency, computed in SQL.
+    /// Null with no household cap.
+    #[schema(required = true)]
+    total_minor: Option<i64>,
     audit_percent: i16,
     #[schema(required = true)]
     closes_at: Option<DateTime<Utc>>,
@@ -127,6 +131,7 @@ impl From<SurveyRow> for SurveyResource {
                 currency_id: s.currency_id,
             },
             max_households: s.max_households,
+            total_minor: s.total_minor,
             audit_percent: s.audit_percent,
             closes_at: s.closes_at,
             status: s.status,

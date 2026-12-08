@@ -1,6 +1,6 @@
 import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
 import { farmSurveysAnswer, farmSurveysGet } from '@verzo/api-client/endpoints/farm-surveys'
-import type { Money, QuestionOption, Submitted } from '@verzo/api-client/model'
+import type { Money, QuestionOption, Submitted, SurveyResource } from '@verzo/api-client/model'
 
 import { workspaceId } from '@/app/workspace'
 import { useSurveyEligibility, type SurveyEligibility } from '@/features/farmer/useSurveyEligibility'
@@ -49,21 +49,25 @@ export async function fetchSurvey(surveyId: string): Promise<FarmerSurvey | null
   // A malformed route param reaches the same "not found" as an id matching nothing (QA #3).
   if (!isUuid(surveyId)) return null
   try {
-    const { data } = await farmSurveysGet(workspaceId(), surveyId)
-    return {
-      id: data.id,
-      title_en: data.title_en,
-      title_sw: data.title_sw,
-      description_en: data.description_en,
-      description_sw: data.description_sw,
-      reward: data.reward,
-      closes_at: data.closes_at,
-      status: data.status,
-      questions: data.questions.map((q) => ({ ...q, kind: q.kind as SurveyQuestionKind })),
-    }
+    return farmerSurveyOf((await farmSurveysGet(workspaceId(), surveyId)).data)
   } catch (error) {
     if (apiStatus(error) === 404) return null
     throw error
+  }
+}
+
+/** The API's survey as a farmer reads it; also the ops "Preview as farmer" (QA #29). */
+export function farmerSurveyOf(data: SurveyResource): FarmerSurvey {
+  return {
+    id: data.id,
+    title_en: data.title_en,
+    title_sw: data.title_sw,
+    description_en: data.description_en,
+    description_sw: data.description_sw,
+    reward: data.reward,
+    closes_at: data.closes_at,
+    status: data.status,
+    questions: data.questions.map((q) => ({ ...q, kind: q.kind as SurveyQuestionKind })),
   }
 }
 

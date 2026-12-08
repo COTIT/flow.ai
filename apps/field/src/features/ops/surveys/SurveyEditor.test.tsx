@@ -31,6 +31,7 @@ const survey = {
   description_sw: null,
   reward: { minor: 500000, decimals: 2, currency: 'TZS', currency_id: 'c-tzs' },
   max_households: null,
+  total_minor: null,
   audit_percent: 15,
   responses: 0,
   questions: [],
@@ -80,9 +81,15 @@ describe('the draft editor', () => {
     expect(screen.getAllByText(/native reviewer/i).length).toBeGreaterThan(0)
   })
 
-  test('says what the audit hold means', () => {
+  test('says what the audit hold means, with the survey\'s own share', async () => {
     renderEditor()
-    expect(screen.getByText(/random share of vouchers/i)).toBeInTheDocument()
+    expect(
+      screen.getByText('15 of every 100 vouchers, picked at random, must be paid by a supervisor in person, to catch mistakes or fraud.'),
+    ).toBeInTheDocument()
+
+    await userEvent.clear(screen.getByTestId('survey-audit-rate'))
+    await userEvent.type(screen.getByTestId('survey-audit-rate'), '20')
+    expect(screen.getByText(/^20 of every 100 vouchers/)).toBeInTheDocument()
   })
 
   test('saving sends every draft field, the reward as integer minor units', async () => {
@@ -95,7 +102,8 @@ describe('the draft editor', () => {
     await userEvent.clear(screen.getByTestId('survey-reward'))
     await userEvent.type(screen.getByTestId('survey-reward'), '7,500')
     fireEvent.change(screen.getByTestId('survey-closes-on'), { target: { value: '2026-10-31' } })
-    await userEvent.click(screen.getByTestId('survey-save'))
+    // Enter in a field; the page's one Save button lives on the detail screen (QA #25).
+    fireEvent.submit(screen.getByTestId('survey-title-en').closest('form')!)
 
     expect(mutateAsync).toHaveBeenCalledTimes(1)
     expect(mutateAsync.mock.calls[0][0]).toEqual({
@@ -119,20 +127,5 @@ describe('the draft editor', () => {
     renderEditor()
 
     expect(screen.getByTestId('error-state')).toHaveTextContent('a live survey cannot be edited')
-  })
-
-  test('save is disabled while the write is in flight', () => {
-    update.isPending = true
-    renderEditor()
-
-    expect(screen.getByTestId('survey-save')).toBeDisabled()
-    expect(screen.getByTestId('survey-save')).toHaveTextContent('Saving')
-  })
-
-  test('a confirmed save says so', () => {
-    update.isSuccess = true
-    renderEditor()
-
-    expect(screen.getByTestId('survey-saved')).toHaveTextContent('Saved')
   })
 })

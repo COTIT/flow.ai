@@ -8,5 +8,6 @@ use crate::{AppState, modules::farm_memberships::handlers};
 pub fn private() -> OpenApiRouter<AppState> {
     OpenApiRouter::new()
         .routes(routes!(handlers::list, handlers::create))
+        .routes(routes!(handlers::candidates))
         .routes(routes!(handlers::revoke))
 }

@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Notice } from '@verzo/ui/components/notice'
 import { useTranslation } from 'react-i18next'
 
@@ -13,7 +13,7 @@ import { PageHeader } from '@/components/PageHeader'
 import { CONTROL } from '@/components/controlStyles'
 import { Card, Loading } from '@/components/controls'
 import { Button } from '@/components/ui/button'
-import { type SupplyLink, useGrantLink, useRevokeLink, useSupplyLinks } from '@/features/ops/supply/useSupply'
+import { type SupplyLink, useGrantLink, useLinkPartner, useRevokeLink, useSupplyLinks } from '@/features/ops/supply/useSupply'
 import { formatTimestamp } from '@/lib/format'
 import { newUuid } from '@/lib/ids'
 
@@ -62,7 +62,7 @@ export function SupplyLinksScreen() {
         <ul className="flex flex-col gap-2">
           {links.data.map((link) => (
             <li key={link.id} data-testid="supply-link-row">
-              <Card className="flex flex-wrap items-center justify-between gap-3">
+              <Card className="flex flex-wrap items-center justify-between gap-3 p-4 sm:p-[18px]">
                 <div className="flex min-w-0 flex-col gap-1">
                   <p className="font-semibold">{link.partner.display_name}</p>
                   <p className="type-note" style={{ color: 'var(--ink-2)' }}>
@@ -108,20 +108,42 @@ function GrantForm() {
   /** Kept until a link is granted, edits included, so a lost reply can never turn into a second link. */
   const idempotencyKey = useRef(newUuid())
 
+  // QA #11: a mistyped id must not share farmer data with the wrong shop. The API names the shop
+  // behind the id (asked after a pause in typing) and the grant waits for that name.
+  const typed = to.trim()
+  const [asked, setAsked] = useState('')
+  useEffect(() => {
+    const pause = setTimeout(() => setAsked(typed), 400)
+    return () => clearTimeout(pause)
+  }, [typed])
+  const lookup = useLinkPartner(asked)
+  const current = asked === typed && typed !== ''
+  const shop = current ? lookup.data : undefined
+  const lookupRefused = fieldErrorsOf(current ? lookup.error : null, ['to_workspace_id'])
+
   // The API's refusal of the shop or the fields is shown at it, until the next edit.
   const refused = fieldErrorsOf(grant.error, (key) =>
     key === 'to_workspace_id' ? key : /^fields(\.\d+)?$/.test(key) ? 'fields' : null)
   const fieldError = (field: string) => (refused.fields[field] ? errorText(refused.fields[field], t) : undefined)
+  const lookupError = lookupRefused.fields.to_workspace_id ?? lookupRefused.general
+  const shopError = fieldError('to_workspace_id') ?? (lookupError != null ? errorText(lookupError, t) : undefined)
+  const reason = shop
+    ? null
+    : typed === ''
+      ? t('supply.grantNeedsShop')
+      : !current || lookup.isFetching
+        ? t('supply.grantLooking')
+        : t('supply.grantCheckId')
   const edit = () => {
     if (grant.isError || grant.isSuccess) grant.reset()
   }
 
   const submit = (event: FormEvent) => {
     event.preventDefault()
-    if (inFlight.current) return
+    if (inFlight.current || !shop) return
     inFlight.current = true
     grant.mutate(
-      { toWorkspaceId: to.trim(), fields, idempotencyKey: idempotencyKey.current },
+      { toWorkspaceId: typed, fields, idempotencyKey: idempotencyKey.current },
       {
         onSuccess: () => {
           idempotencyKey.current = newUuid()
@@ -134,11 +156,17 @@ function GrantForm() {
   }
 
   return (
-    <Card>
+    <Card className="p-4 sm:p-[18px]">
       <form data-testid="supply-grant" className="flex flex-col gap-3" onSubmit={submit}>
         <h2 className="font-semibold">{t('supply.grantTitle')}</h2>
         {/* shortcut: the shop is named by its workspace id, the API has no directory of workspaces to pick from; replace with a picker when one is documented. */}
-        <FormField label={t('supply.grantTo')} id="supply-grant-to" hint={t('supply.grantToHint')} error={fieldError('to_workspace_id')} errorTestId="supply-grant-to-error">
+        <FormField
+          label={t('supply.grantTo')}
+          id="supply-grant-to"
+          hint={shop ? t('supply.grantShopFound', { shop: shop.display_name }) : t('supply.grantToHint')}
+          error={shopError}
+          errorTestId="supply-grant-to-error"
+        >
           <input
             id="supply-grant-to"
             data-testid="supply-grant-to"
@@ -187,10 +215,19 @@ function GrantForm() {
             <Notice variant="success" title={t('supply.granted')} />
           </div>
         )}
-        <div>
-          <Button type="submit" data-testid="supply-grant-submit" disabled={grant.isPending}>
-            {grant.isPending ? t('supply.granting') : t('supply.grantSubmit')}
+        <div className="flex flex-col gap-1.5">
+          <Button type="submit" data-testid="supply-grant-submit" className="w-fit" disabled={grant.isPending || !shop}>
+            {grant.isPending
+              ? t('supply.granting')
+              : shop
+                ? t('supply.grantToShop', { shop: shop.display_name })
+                : t('supply.grantSubmit')}
           </Button>
+          {reason && (
+            <p data-testid="supply-grant-reason" className="type-note" style={{ color: 'var(--ink-2)' }}>
+              {reason}
+            </p>
+          )}
         </div>
       </form>
     </Card>

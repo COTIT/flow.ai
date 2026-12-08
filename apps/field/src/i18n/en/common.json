@@ -28,6 +28,7 @@
     "redeem": "Redeem",
     "supplyLinks": "Supply links",
     "dispatch": "Dispatch",
+    "crops": "Crops",
     "menu": "Menu",
     "closeMenu": "Close menu",
     "redeemVoucher": "Redeem voucher",
@@ -847,7 +848,15 @@
     "nameRequired": "A buyer needs a name.",
     "noneTitle": "No buyers yet",
     "noneDetail": "Add the first buyer to record demand against them.",
-    "created": "Buyer added"
+    "created": "Buyer added",
+    "colActions": "Actions",
+    "edit": "Edit",
+    "editTitle": "Edit {{name}}",
+    "save": "Save changes",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "deactivate": "Deactivate",
+    "reactivate": "Reactivate"
   },
   "villages": {
     "title": "Villages",
@@ -1476,7 +1485,30 @@
       "live": "Survey published",
       "closed": "Survey closed"
     },
-    "removedOption": "Removed option ({{value}})"
+    "removedOption": "Removed option ({{value}})",
+    "auditHelp": "{{percent}} of every 100 vouchers, picked at random, must be paid by a supervisor in person, to catch mistakes or fraud.",
+    "total": "Total",
+    "totalValue_one": "{{each}} × {{count}} household = {{total}}",
+    "totalValue_other": "{{each}} × {{count}} households = {{total}}",
+    "unsavedChanges": "You have unsaved changes.",
+    "leaveTitle": "Leave without saving?",
+    "leaveDetail": "Your changes to this survey are not saved yet.",
+    "leave": "Leave",
+    "stay": "Stay on this page",
+    "preview": "Preview as farmer",
+    "previewTitle": "What a farmer sees",
+    "previewNote": "Preview only. Nothing you tap here is saved.",
+    "previewClose": "Close preview",
+    "checklist": {
+      "title": "Before you publish",
+      "questions_one": "{{count}} question",
+      "questions_other": "{{count}} questions",
+      "noQuestions": "Add at least one question",
+      "incentive": "{{amount}} per household",
+      "closes": "Closes {{date}}",
+      "noClose": "No closing date: open until you close it",
+      "saveFirst": "Save your changes before you publish"
+    }
   },
   "plotDocuments": {
     "title_one": "Title documents ({{count}})",
@@ -1603,7 +1635,22 @@
     "buying": "Buying…",
     "buyConfirmTitle": "Buy this harvest?",
     "buyConfirmDetail": "{{count}} harvest lines into lot {{code}} at {{price}} {{currency}} per kg. A batch can't be changed later.",
-    "bought": "Bought into lot {{code}}."
+    "bought": "Bought into lot {{code}}.",
+    "grantToShop": "Grant link to {{shop}}",
+    "grantShopFound": "This id belongs to {{shop}}.",
+    "grantLooking": "Looking up the shop…",
+    "grantNeedsShop": "Enter the shop's workspace id. Its name shows here before you grant.",
+    "grantCheckId": "Check the workspace id above.",
+    "stepsLabel": "Dispatch steps",
+    "stepBuy": "Step 1 · Buy harvest",
+    "stepSend": "Step 2 · Send to shop",
+    "sendFormTitle": "Send lot stock to a shop",
+    "buyNeeds": "Choose a village, crop and raw product, enter a lot code and price per kg, and keep at least one harvest line.",
+    "sendNeeds": "Choose a link, lot and warehouse, and enter a quantity.",
+    "noLiveLink": "No shop has accepted a supply link yet. Grant one, then send once the shop accepts it.",
+    "openLinks": "Open Supply links",
+    "noLots": "No lots yet. Buy harvest in step 1 first.",
+    "noWarehouses": "No warehouse to send from. Ask a workspace owner or admin to add one in Office."
   },
   "passbook": {
     "title": "Passbook",
@@ -1643,5 +1690,47 @@
     "cancel": "Cancel",
     "choose": "Choose…",
     "reason": "Reason: {{reason}}"
+  },
+  "villageOfficers": {
+    "title": "Officers by village",
+    "lead": "Field officers register and verify farmers only in the villages they are assigned to.",
+    "assign": "Assign officer",
+    "assignSubmit": "Assign",
+    "person": "Person",
+    "choose": "Choose a person",
+    "none": "No officer assigned yet.",
+    "remove": "Remove",
+    "removeLabel": "Remove {{name}} from {{village}}",
+    "noCandidatesTitle": "Nobody else to assign",
+    "noCandidatesDetail": "Only people who already have a login for this project can be assigned. Ask the Ruaha office to create one."
+  },
+  "cropAdmin": {
+    "title": "Crops",
+    "lead": "The crops farmers grow here, with their English and Kiswahili names. Officers pick from this list when they register a farm.",
+    "add": "Add crop",
+    "addTitle": "Add a crop",
+    "editTitle": "Change {{crop}}",
+    "code": "Code",
+    "nameEn": "English name",
+    "nameSw": "Kiswahili name",
+    "measuredBy": "Measured by",
+    "measureHint": "What an officer records for each planting of this crop.",
+    "measure": {
+      "area": "Planted area (ha)",
+      "tree_count": "Number of trees",
+      "unit_count": "Number of units"
+    },
+    "status": "Status",
+    "active": "Active",
+    "inactive": "Inactive",
+    "actions": "Actions",
+    "edit": "Edit",
+    "deactivate": "Deactivate",
+    "reactivate": "Turn back on",
+    "save": "Save crop",
+    "saving": "Saving…",
+    "saved": "Crop saved.",
+    "noneTitle": "No crops yet",
+    "noneDetail": "Add the crops your farmers grow. Officers choose from them at registration, and Record demand and Buy harvest only offer crops from this list."
   }
 }

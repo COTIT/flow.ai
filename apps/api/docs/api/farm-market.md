@@ -15,6 +15,8 @@ Every create takes an optional client `id`: same body `200`, a different body or
 
 `GET /v1/workspace/{workspace}/farm/buyers?active&page&page_size` and `POST …/buyers {id?, name, channel?, contact_note?}`. `name` 1–120 chars, unique in the workspace. `channel` is `direct` (default), `afm` or `other`; `afm` is a label only, no integration.
 
+`PATCH …/buyers/{buyer} {name?, channel?, is_active?}`: ops or admin; a left-out field keeps its value, a sent one must be valid (`null` or blank is `422`). `is_active: false` retires the buyer: its demand stays, `?active=true` (the new-demand picker) leaves it out; `true` brings it back. `200` with the buyer; unknown buyer or another workspace's is `404`, a taken name `422` on `name`. No change history is kept: buyers have no audit trail.
+
 ## Demand
 
 `GET …/buyer-demands?status&page&page_size` (by window start; `?status=open` and `meta.total` count open demand), `GET …/buyer-demands/{demand}`, `POST …/buyer-demands`:

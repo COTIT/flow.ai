@@ -8,6 +8,7 @@ use crate::{AppState, modules::farm_market::handlers};
 pub fn private() -> OpenApiRouter<AppState> {
     OpenApiRouter::new()
         .routes(routes!(handlers::list_buyers, handlers::create_buyer))
+        .routes(routes!(handlers::update_buyer))
         .routes(routes!(handlers::list_demands, handlers::create_demand))
         .routes(routes!(handlers::get_demand))
         .routes(routes!(handlers::propose))

@@ -26,9 +26,11 @@ import type {
 
 import type {
   EnvelopeMembershipResource,
+  FarmMembershipsCandidatesParams,
   FarmMembershipsListParams,
   GrantRequest,
   MessageBody,
+  PaginatedCandidateResource,
   PaginatedMembershipResource,
   ValidationErrorBody
 } from '../model';
@@ -227,6 +229,107 @@ export const useFarmMembershipsCreate = <TError = ErrorType<MessageBody | Valida
       return useMutation(getFarmMembershipsCreateMutationOptions(options), queryClient);
     }
     /**
+ * Active members of this workspace, by name. ops, admin and workspace admins only.
+ * @summary List people who can take a staff role
+ */
+export const farmMembershipsCandidates = (
+    workspace: string,
+    params?: FarmMembershipsCandidatesParams,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<PaginatedCandidateResource>(
+      {url: `/workspace/${workspace}/farm/memberships/candidates`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+
+
+
+
+export const getFarmMembershipsCandidatesQueryKey = (workspace: string,
+    params?: FarmMembershipsCandidatesParams,) => {
+    return [
+    `/workspace/${workspace}/farm/memberships/candidates`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getFarmMembershipsCandidatesQueryOptions = <TData = Awaited<ReturnType<typeof farmMembershipsCandidates>>, TError = ErrorType<MessageBody>>(workspace: string,
+    params?: FarmMembershipsCandidatesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof farmMembershipsCandidates>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getFarmMembershipsCandidatesQueryKey(workspace,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof farmMembershipsCandidates>>> = ({ signal }) => farmMembershipsCandidates(workspace,params, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspace !== null && workspace !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof farmMembershipsCandidates>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type FarmMembershipsCandidatesQueryResult = NonNullable<Awaited<ReturnType<typeof farmMembershipsCandidates>>>
+export type FarmMembershipsCandidatesQueryError = ErrorType<MessageBody>
+
+
+export function useFarmMembershipsCandidates<TData = Awaited<ReturnType<typeof farmMembershipsCandidates>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    params: undefined |  FarmMembershipsCandidatesParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof farmMembershipsCandidates>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof farmMembershipsCandidates>>,
+          TError,
+          Awaited<ReturnType<typeof farmMembershipsCandidates>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useFarmMembershipsCandidates<TData = Awaited<ReturnType<typeof farmMembershipsCandidates>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    params?: FarmMembershipsCandidatesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof farmMembershipsCandidates>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof farmMembershipsCandidates>>,
+          TError,
+          Awaited<ReturnType<typeof farmMembershipsCandidates>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useFarmMembershipsCandidates<TData = Awaited<ReturnType<typeof farmMembershipsCandidates>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    params?: FarmMembershipsCandidatesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof farmMembershipsCandidates>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary List people who can take a staff role
+ */
+
+export function useFarmMembershipsCandidates<TData = Awaited<ReturnType<typeof farmMembershipsCandidates>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    params?: FarmMembershipsCandidatesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof farmMembershipsCandidates>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getFarmMembershipsCandidatesQueryOptions(workspace,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
  * @summary Revoke a farm role
  */
 export const farmMembershipsRevoke = (

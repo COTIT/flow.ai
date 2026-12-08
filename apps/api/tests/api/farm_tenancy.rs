@@ -477,3 +477,187 @@ async fn revoked_access_ends_on_the_next_request(pool: PgPool) {
         0
     );
 }
+
+// ---- workspace currency ----
+
+type Currency = (String, i16, Option<String>, Option<String>);
+
+/// `(asset_type, decimals, prefix, suffix)` of each live default currency.
+async fn defaults(pool: &PgPool, ws: &str) -> Vec<Currency> {
+    sqlx::query_as(
+        "SELECT asset_type, decimals, symbol_prefix, symbol_suffix FROM currencies
+         WHERE workspace_id = $1::uuid AND default_currency AND deleted_at IS NULL",
+    )
+    .bind(ws)
+    .fetch_all(pool)
+    .await
+    .unwrap()
+}
+
+async fn tzs_rows(pool: &PgPool, ws: &str) -> i64 {
+    sqlx::query_scalar(
+        "SELECT count(*) FROM currencies
+         WHERE workspace_id = $1::uuid AND lower(asset_type) = 'tzs' AND deleted_at IS NULL",
+    )
+    .bind(ws)
+    .fetch_one(pool)
+    .await
+    .unwrap()
+}
+
+async fn set_default(pool: &PgPool, ws: &str, asset_type: &str) {
+    sqlx::query("UPDATE currencies SET default_currency = false WHERE workspace_id = $1::uuid")
+        .bind(ws)
+        .execute(pool)
+        .await
+        .unwrap();
+    sqlx::query("UPDATE currencies SET default_currency = true WHERE workspace_id = $1::uuid AND asset_type = $2")
+        .bind(ws)
+        .bind(asset_type)
+        .execute(pool)
+        .await
+        .unwrap();
+}
+
+#[sqlx::test]
+async fn a_farm_workspace_defaults_to_whole_shillings_and_others_keep_the_euro(pool: PgPool) {
+    let f = Farm::new(pool.clone()).await;
+    let tzs: Currency = ("tzs".into(), 0, Some("TSh ".into()), Some("TZS".into()));
+    assert_eq!(
+        defaults(&pool, &f.ws).await,
+        std::slice::from_ref(&tzs),
+        "first farm grant makes TZS the default"
+    );
+    assert_eq!(
+        tzs_rows(&pool, &f.ws).await,
+        1,
+        "later grants add no second TZS"
+    );
+
+    let (_, shop) = signup(&f.app, "owner@shop.test", "shop").await;
+    let euro = defaults(&pool, &shop).await;
+    assert_eq!(euro.len(), 1);
+    assert_eq!(euro[0].0, "eur", "a workspace with no farm keeps its euro");
+
+    // The backfill is idempotent and reuses the TZS row the workspace already has.
+    set_default(&pool, &f.ws, "eur").await;
+    for _ in 0..2 {
+        sqlx::query("SELECT farm_tzs_default($1::uuid)")
+            .bind(&f.ws)
+            .execute(&pool)
+            .await
+            .unwrap();
+    }
+    assert_eq!(defaults(&pool, &f.ws).await, [tzs]);
+    assert_eq!(tzs_rows(&pool, &f.ws).await, 1);
+}
+
+#[sqlx::test]
+async fn an_existing_tzs_keeps_its_decimals_and_an_admin_default_survives_later_grants(
+    pool: PgPool,
+) {
+    // A TZS made before the backfill keeps its decimals: its stored amounts are in them.
+    let f = Farm::new(pool.clone()).await;
+    let ws = f.ws.clone();
+    sqlx::query(
+        "DELETE FROM currencies WHERE workspace_id = $1::uuid AND lower(asset_type) = 'tzs'",
+    )
+    .bind(&ws)
+    .execute(&pool)
+    .await
+    .unwrap();
+    sqlx::query(
+        "INSERT INTO currencies (workspace_id, name, asset_type, decimals, active)
+         VALUES ($1::uuid, 'Tanzanian shilling', 'TZS', 2, true)",
+    )
+    .bind(&ws)
+    .execute(&pool)
+    .await
+    .unwrap();
+    sqlx::query("SELECT farm_tzs_default($1::uuid)")
+        .bind(&ws)
+        .execute(&pool)
+        .await
+        .unwrap();
+    assert_eq!(defaults(&pool, &ws).await, [("TZS".into(), 2, None, None)]);
+    assert_eq!(tzs_rows(&pool, &ws).await, 1);
+
+    // Only a workspace's first farm grant sets TZS; an admin's later choice stands.
+    set_default(&pool, &f.ws, "usd").await;
+    f.staff("ops2@ruaha.test", "ops", None).await;
+    let now = defaults(&pool, &f.ws).await;
+    assert_eq!(now.len(), 1);
+    assert_eq!(now[0].0, "usd");
+}
+
+// ---- officer candidates ----
+
+#[sqlx::test]
+async fn managers_list_active_workspace_members_as_candidates(pool: PgPool) {
+    let f = Farm::new(pool.clone()).await;
+    f.member("juma@ruaha.test").await;
+    f.farmer("neema@ruaha.test", &f.ilundo).await;
+    f.member("gone@ruaha.test").await;
+    sqlx::query(
+        "UPDATE workspace_members SET active = false
+         WHERE user_id = (SELECT id FROM users WHERE email = 'gone@ruaha.test')",
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+    let juma = f.user_id("juma@ruaha.test").await;
+    for token in [&f.ops, &f.owner] {
+        let (status, res) = f
+            .call(Method::GET, "/memberships/candidates", None, token)
+            .await;
+        assert_eq!(status, StatusCode::OK, "{res}");
+        let emails: Vec<&str> = res["data"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|m| m["email"].as_str().unwrap())
+            .collect();
+        assert!(emails.contains(&"juma@ruaha.test"), "{res}");
+        assert!(emails.contains(&"salima@ruaha.test"), "{res}");
+        assert!(!emails.contains(&"neema@ruaha.test"), "farmer: {res}");
+        assert!(!emails.contains(&"gone@ruaha.test"), "inactive: {res}");
+        let row = res["data"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|m| m["id"] == juma.as_str())
+            .unwrap();
+        assert!(row["name"].is_string(), "{row}");
+        assert_eq!(res["meta"]["total"], emails.len(), "{res}");
+    }
+}
+
+#[sqlx::test]
+async fn officers_and_farmers_cannot_list_candidates(pool: PgPool) {
+    let f = Farm::new(pool).await;
+    let neema = f.farmer("neema@ruaha.test", &f.ilundo).await;
+    for token in [&f.officer_ilu, &neema] {
+        let (status, res) = f
+            .call(Method::GET, "/memberships/candidates", None, token)
+            .await;
+        assert_eq!(status, StatusCode::FORBIDDEN, "{res}");
+    }
+}
+
+#[sqlx::test]
+async fn candidates_never_cross_workspaces(pool: PgPool) {
+    let a = Farm::new(pool.clone()).await;
+    let b = Farm::new_named(pool, "other.test", "other").await;
+    // b's ops is refused in a's workspace...
+    let (status, _) = a
+        .call(Method::GET, "/memberships/candidates", None, &b.ops)
+        .await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+    // ...and b's own list holds none of a's people.
+    let (_, res) = b
+        .call(Method::GET, "/memberships/candidates", None, &b.ops)
+        .await;
+    let text = res["data"].to_string();
+    assert!(!text.contains("@ruaha.test"), "{res}");
+    assert!(text.contains("@other.test"), "{res}");
+}

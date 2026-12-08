@@ -121,6 +121,40 @@ impl ListQuery {
     }
 }
 
+/// GET /supply-links/partner query.
+#[derive(Deserialize, IntoParams)]
+#[into_params(parameter_in = Query)]
+pub struct PartnerQuery {
+    /// The shop workspace id about to be granted.
+    #[param(value_type = Uuid)]
+    pub to_workspace_id: Option<String>,
+}
+
+impl PartnerQuery {
+    /// The id, or the grant's own 422 for a blank or malformed one.
+    pub fn target(self) -> Result<Uuid, crate::error::AppError> {
+        let mut r = Rules::default();
+        let id = to_workspace(&mut r, self.to_workspace_id);
+        r.into_result()?;
+        id.ok_or_else(|| crate::error::AppError::field("to_workspace_id", INVALID_TARGET))
+    }
+}
+
+/// Refusal of a target that is this workspace, unknown or deleted.
+pub const INVALID_TARGET: &str = "The selected to workspace id is invalid.";
+
+fn to_workspace(r: &mut Rules, value: Option<String>) -> Option<Uuid> {
+    r.required("to_workspace_id", value).and_then(|v| {
+        let id = Uuid::parse_str(v.trim()).ok();
+        r.check(
+            "to_workspace_id",
+            id.is_some(),
+            "The to workspace id must be a valid UUID.",
+        );
+        id
+    })
+}
+
 /// POST /supply-links.
 #[derive(Deserialize, ToSchema)]
 #[schema(description = "Grant a shop workspace a supply link.")]
@@ -143,17 +177,7 @@ impl Validate for GrantLinkRequest {
     type Valid = NewLink;
 
     fn validate(self, r: &mut Rules) -> Option<NewLink> {
-        let to = r
-            .required("to_workspace_id", self.to_workspace_id)
-            .and_then(|v| {
-                let id = Uuid::parse_str(v.trim()).ok();
-                r.check(
-                    "to_workspace_id",
-                    id.is_some(),
-                    "The to workspace id must be a valid UUID.",
-                );
-                id
-            });
+        let to = to_workspace(r, self.to_workspace_id);
         let mut fields: Vec<String> = Vec::new();
         match self.fields.unwrap_or(Value::Array(Vec::new())) {
             Value::Array(list) if list.len() <= FIELDS_MAX => {

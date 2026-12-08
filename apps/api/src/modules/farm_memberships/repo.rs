@@ -97,6 +97,43 @@ pub async fn list(
     Ok((rows, total))
 }
 
+/// A workspace member who may take a staff role.
+pub struct CandidateRow {
+    pub id: Uuid,
+    pub name: String,
+    pub email: Option<String>,
+}
+
+/// One page of active workspace members by name, and the count. Farmers are not workspace
+/// members, so they never show.
+pub async fn candidates(
+    db: &sqlx::PgPool,
+    workspace_id: Uuid,
+    limit: i64,
+    offset: i64,
+) -> Result<(Vec<CandidateRow>, i64), sqlx::Error> {
+    let rows = sqlx::query_as!(
+        CandidateRow,
+        r#"SELECT u.id, concat_ws(' ', u.first_name, u.last_name) AS "name!", u.email
+           FROM workspace_members wm JOIN users u ON u.id = wm.user_id
+           WHERE wm.workspace_id = $1 AND wm.active
+           ORDER BY u.first_name, u.last_name, u.id
+           LIMIT $2 OFFSET $3"#,
+        workspace_id,
+        limit,
+        offset,
+    )
+    .fetch_all(db)
+    .await?;
+    let total = sqlx::query_scalar!(
+        r#"SELECT count(*) AS "n!" FROM workspace_members WHERE workspace_id = $1 AND active"#,
+        workspace_id,
+    )
+    .fetch_one(db)
+    .await?;
+    Ok((rows, total))
+}
+
 /// One membership of this workspace.
 pub async fn find(
     db: impl PgExecutor<'_>,

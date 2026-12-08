@@ -1,4 +1,5 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent, type ReactNode } from 'react'
+import { Link } from '@tanstack/react-router'
 import { Notice } from '@verzo/ui/components/notice'
 import { useTranslation } from 'react-i18next'
 
@@ -23,13 +24,19 @@ import {
 import { formatKg, formatTimestamp, UNKNOWN } from '@/lib/format'
 import { newUuid } from '@/lib/ids'
 
-/** `/ops/dispatch`: buy harvest into a raw lot, send lot stock to a shop over a live link, and the transfers sent so far. */
+const STEPS = ['buy', 'send'] as const
+
+/**
+ * `/ops/dispatch` in two steps (QA #10): 1 buy harvest into a raw lot; 2 send lot stock to a shop over a
+ * live link, with the transfers sent so far. Each empty list and disabled button says why.
+ */
 export function DispatchScreen() {
   const { t } = useTranslation()
   const options = useDispatchOptions()
   const transfers = useSupplyTransfers()
   const dispatch = useDispatch()
 
+  const [step, setStep] = useState<(typeof STEPS)[number]>('buy')
   const [input, setInput] = useState<DispatchInput>({ linkId: '', lotId: '', warehouseId: '', quantity: '' })
   const [confirming, setConfirming] = useState(false)
   /** Set on the tap itself: a second tap before React re-renders the button disabled must not send twice. */
@@ -69,7 +76,9 @@ export function DispatchScreen() {
   }
 
   const loadError = options.error
-  const select = (key: keyof DispatchInput, id: string, label: string, rows: { id: string; label: string }[]) => (
+  const lots = options.data?.lots ?? []
+  const warehouses = options.data?.warehouses ?? []
+  const select = (key: keyof DispatchInput, id: string, label: string, rows: { id: string; label: string }[], empty: ReactNode) => (
     <FormField label={label} id={id} error={fieldError(id)} errorTestId={`${id}-error`}>
       <select
         id={id}
@@ -86,118 +95,177 @@ export function DispatchScreen() {
           </option>
         ))}
       </select>
+      {rows.length === 0 && empty}
     </FormField>
+  )
+  const why = (testId: string, text: string) => (
+    <p data-testid={testId} className="type-note" style={{ color: 'var(--ink-2)' }}>
+      {text}
+    </p>
   )
 
   return (
     <section data-testid="dispatch-screen" className="flex flex-col gap-4">
       <PageHeader title={t('supply.dispatchTitle')} description={t('supply.dispatchIntro')} />
-      <BuyHarvestCard />
-
-      {loadError ? (
-        <ErrorState error={loadError} />
-      ) : options.isLoading ? (
-        <Loading testId="dispatch-loading" />
-      ) : (
-        <Card>
-          <form
-            data-testid="dispatch-form"
-            className="grid gap-3 sm:grid-cols-2"
-            onSubmit={(e: FormEvent) => {
-              e.preventDefault()
-              if (ready) setConfirming(true)
+      <div
+        role="tablist"
+        aria-label={t('supply.stepsLabel')}
+        className="grid w-full grid-cols-2 gap-1 p-1 sm:w-fit"
+        style={{ border: '1px solid var(--rule)', borderRadius: 'var(--radius-pill)', background: 'var(--paper)' }}
+      >
+        {STEPS.map((s) => (
+          <button
+            key={s}
+            type="button"
+            role="tab"
+            aria-selected={s === step}
+            data-testid={`dispatch-tab-${s}`}
+            onClick={() => setStep(s)}
+            className="px-4 font-semibold leading-tight"
+            style={{
+              minHeight: 40,
+              borderRadius: 'var(--radius-pill)',
+              border: 0,
+              background: s === step ? 'var(--primary)' : 'transparent',
+              color: s === step ? '#fff' : 'var(--ink-2)',
+              fontSize: 14,
+              fontFamily: 'inherit',
             }}
           >
-            {select('linkId', 'dispatch-link', t('supply.link'), live.map((l) => ({ id: l.id, label: l.partner.display_name })))}
-            {select('lotId', 'dispatch-lot', t('supply.lot'), (options.data?.lots ?? []).map((l) => ({ id: l.id, label: l.code })))}
-            {select(
-              'warehouseId',
-              'dispatch-warehouse',
-              t('supply.warehouse'),
-              (options.data?.warehouses ?? []).map((w) => ({ id: w.id, label: w.name })),
-            )}
-            {input.lotId !== '' && (
-              // Display only: the API still refuses a quantity above what is free.
-              <div data-testid="dispatch-stock" className="flex flex-col gap-1 sm:col-span-2">
-                <p className="type-note" style={{ color: 'var(--ink-2)' }}>
-                  {t('supply.stockTitle')}
-                </p>
-                {stock.error ? (
-                  <ErrorState error={stock.error} />
-                ) : stock.isLoading ? (
-                  <Loading testId="dispatch-stock-loading" />
-                ) : !stock.data?.length ? (
-                  <p className="type-note">{t('supply.noStock')}</p>
-                ) : (
-                  <ul className="flex flex-col gap-0.5">
-                    {stock.data.map((row) => (
-                      <li key={row.warehouse_id} data-testid="dispatch-stock-row" className="type-note tabular">
-                        <b>{warehouseName(row.warehouse_id)}</b>
-                        {': '}
-                        {t('supply.stockRow', {
-                          available: formatKg(Number(row.available)),
-                          level: formatKg(Number(row.level)),
-                          reserved: formatKg(Number(row.reserved)),
-                        })}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            )}
-            <FormField label={t('supply.quantity')} id="dispatch-quantity" error={fieldError('dispatch-quantity')} errorTestId="dispatch-quantity-error">
-              <input
-                id="dispatch-quantity"
-                data-testid="dispatch-quantity"
-                inputMode="decimal"
-                value={input.quantity}
-                onChange={set('quantity')}
-                className="w-full"
-                style={CONTROL}
-                autoComplete="off"
-              />
-            </FormField>
-            {dispatch.error && refused.general != null ? (
-              <div data-testid="dispatch-error" className="sm:col-span-2">
-                <ErrorState error={refused.general} />
-              </div>
-            ) : dispatch.isSuccess ? (
-              <div data-testid="dispatch-sent" className="sm:col-span-2">
-                <Notice variant="success" title={t('supply.sent')} />
-              </div>
-            ) : null}
-            <div className="sm:col-span-2">
-              <Button type="submit" data-testid="dispatch-send" disabled={!ready || dispatch.isPending}>
-                {dispatch.isPending ? t('supply.sending') : t('supply.send')}
-              </Button>
-            </div>
-          </form>
-        </Card>
-      )}
+            {t(s === 'buy' ? 'supply.stepBuy' : 'supply.stepSend')}
+          </button>
+        ))}
+      </div>
 
-      <h2 className="font-semibold">{t('supply.transfersTitle')}</h2>
-      {transfers.error ? (
-        <ErrorState error={transfers.error} onRetry={() => void transfers.refetch()} />
-      ) : transfers.isLoading ? (
-        <Loading testId="supply-transfers-loading" />
-      ) : !transfers.data?.length ? (
-        <EmptyState title={t('supply.noTransfersTitle')} detail={t('supply.noTransfersDetail')} />
+      {step === 'buy' ? (
+        <BuyHarvestCard />
       ) : (
-        <ul className="flex flex-col gap-2">
-          {transfers.data.map((tr) => (
-            <li key={tr.id} data-testid="supply-transfer-row">
-              <Card className="flex flex-col gap-1">
-                <p className="font-semibold">
-                  {tr.from_lot.code} → {tr.partner.display_name}
-                </p>
-                <p className="type-note tabular" style={{ color: 'var(--ink-2)' }}>
-                  {formatKg(Number(tr.quantity))} · {t(`supply.status.${tr.status}`)} · {formatTimestamp(tr.dispatched_at)}
-                  {tr.received_quantity !== null && ` · ${t('supply.received', { quantity: formatKg(Number(tr.received_quantity)) })}`}
-                </p>
-              </Card>
-            </li>
-          ))}
-        </ul>
+        <>
+          {loadError ? (
+            <ErrorState error={loadError} />
+          ) : options.isLoading ? (
+            <Loading testId="dispatch-loading" />
+          ) : (
+            <Card className="p-4 sm:p-[18px]">
+              <form
+                data-testid="dispatch-form"
+                className="grid gap-3 sm:grid-cols-2"
+                onSubmit={(e: FormEvent) => {
+                  e.preventDefault()
+                  if (ready) setConfirming(true)
+                }}
+              >
+                <h2 className="font-semibold sm:col-span-2">{t('supply.sendFormTitle')}</h2>
+                {select(
+                  'linkId',
+                  'dispatch-link',
+                  t('supply.link'),
+                  live.map((l) => ({ id: l.id, label: l.partner.display_name })),
+                  <div data-testid="dispatch-no-link">
+                    <Notice
+                      variant="info"
+                      title={t('supply.noLiveLink')}
+                      action={
+                        <Link to="/ops/supply-links" data-testid="dispatch-open-links" className="font-semibold underline" style={{ color: 'var(--primary-ink)' }}>
+                          {t('supply.openLinks')}
+                        </Link>
+                      }
+                    />
+                  </div>,
+                )}
+                {select('lotId', 'dispatch-lot', t('supply.lot'), lots.map((l) => ({ id: l.id, label: l.code })), why('dispatch-no-lots', t('supply.noLots')))}
+                {select(
+                  'warehouseId',
+                  'dispatch-warehouse',
+                  t('supply.warehouse'),
+                  warehouses.map((w) => ({ id: w.id, label: w.name })),
+                  why('dispatch-no-warehouses', t('supply.noWarehouses')),
+                )}
+                {input.lotId !== '' && (
+                  // Display only: the API still refuses a quantity above what is free.
+                  <div data-testid="dispatch-stock" className="flex flex-col gap-1 sm:col-span-2">
+                    <p className="type-note" style={{ color: 'var(--ink-2)' }}>
+                      {t('supply.stockTitle')}
+                    </p>
+                    {stock.error ? (
+                      <ErrorState error={stock.error} />
+                    ) : stock.isLoading ? (
+                      <Loading testId="dispatch-stock-loading" />
+                    ) : !stock.data?.length ? (
+                      <p className="type-note">{t('supply.noStock')}</p>
+                    ) : (
+                      <ul className="flex flex-col gap-0.5">
+                        {stock.data.map((row) => (
+                          <li key={row.warehouse_id} data-testid="dispatch-stock-row" className="type-note tabular">
+                            <b>{warehouseName(row.warehouse_id)}</b>
+                            {': '}
+                            {t('supply.stockRow', {
+                              available: formatKg(Number(row.available)),
+                              level: formatKg(Number(row.level)),
+                              reserved: formatKg(Number(row.reserved)),
+                            })}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                )}
+                <FormField label={t('supply.quantity')} id="dispatch-quantity" error={fieldError('dispatch-quantity')} errorTestId="dispatch-quantity-error">
+                  <input
+                    id="dispatch-quantity"
+                    data-testid="dispatch-quantity"
+                    inputMode="decimal"
+                    value={input.quantity}
+                    onChange={set('quantity')}
+                    className="w-full"
+                    style={CONTROL}
+                    autoComplete="off"
+                  />
+                </FormField>
+                {dispatch.error && refused.general != null ? (
+                  <div data-testid="dispatch-error" className="sm:col-span-2">
+                    <ErrorState error={refused.general} />
+                  </div>
+                ) : dispatch.isSuccess ? (
+                  <div data-testid="dispatch-sent" className="sm:col-span-2">
+                    <Notice variant="success" title={t('supply.sent')} />
+                  </div>
+                ) : null}
+                <div className="flex flex-col gap-1.5 sm:col-span-2">
+                  <Button type="submit" data-testid="dispatch-send" className="w-fit" disabled={!ready || dispatch.isPending}>
+                    {dispatch.isPending ? t('supply.sending') : t('supply.send')}
+                  </Button>
+                  {!ready && why('dispatch-send-reason', t('supply.sendNeeds'))}
+                </div>
+              </form>
+            </Card>
+          )}
+
+          <h2 className="font-semibold">{t('supply.transfersTitle')}</h2>
+          {transfers.error ? (
+            <ErrorState error={transfers.error} onRetry={() => void transfers.refetch()} />
+          ) : transfers.isLoading ? (
+            <Loading testId="supply-transfers-loading" />
+          ) : !transfers.data?.length ? (
+            <EmptyState title={t('supply.noTransfersTitle')} detail={t('supply.noTransfersDetail')} />
+          ) : (
+            <ul className="flex flex-col gap-2">
+              {transfers.data.map((tr) => (
+                <li key={tr.id} data-testid="supply-transfer-row">
+                  <Card className="flex flex-col gap-1 p-4 sm:p-[18px]">
+                    <p className="font-semibold">
+                      {tr.from_lot.code} → {tr.partner.display_name}
+                    </p>
+                    <p className="type-note tabular" style={{ color: 'var(--ink-2)' }}>
+                      {formatKg(Number(tr.quantity))} · {t(`supply.status.${tr.status}`)} · {formatTimestamp(tr.dispatched_at)}
+                      {tr.received_quantity !== null && ` · ${t('supply.received', { quantity: formatKg(Number(tr.received_quantity)) })}`}
+                    </p>
+                  </Card>
+                </li>
+              ))}
+            </ul>
+          )}
+        </>
       )}
 
       {confirming && (

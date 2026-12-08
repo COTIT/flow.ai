@@ -90,6 +90,37 @@ pub async fn insert_buyer(
     .await
 }
 
+/// Buyer changes; None keeps the column.
+pub struct BuyerPatch {
+    pub name: Option<String>,
+    pub channel: Option<String>,
+    pub is_active: Option<bool>,
+}
+
+/// Apply a patch; None when the buyer isn't in this workspace.
+pub async fn update_buyer(
+    db: impl PgExecutor<'_>,
+    ws: Uuid,
+    id: Uuid,
+    p: &BuyerPatch,
+) -> Result<Option<BuyerRow>, sqlx::Error> {
+    sqlx::query_as!(
+        BuyerRow,
+        "UPDATE farm_buyers SET
+             name = coalesce($3, name), channel = coalesce($4, channel),
+             is_active = coalesce($5, is_active), updated_at = now()
+         WHERE workspace_id = $1 AND id = $2
+         RETURNING id, name, channel, contact_note, is_active, created_at, updated_at",
+        ws,
+        id,
+        p.name,
+        p.channel,
+        p.is_active,
+    )
+    .fetch_optional(db)
+    .await
+}
+
 /// A demand with its buyer, crop and price currency.
 pub struct DemandRow {
     pub id: Uuid,

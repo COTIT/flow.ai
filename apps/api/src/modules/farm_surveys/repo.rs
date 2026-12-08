@@ -18,6 +18,8 @@ pub struct SurveyRow {
     pub currency: String,
     pub decimals: i16,
     pub max_households: Option<i32>,
+    /// `reward_minor × max_households`, from SQL; None with no cap or past bigint.
+    pub total_minor: Option<i64>,
     pub audit_percent: i16,
     pub closes_at: Option<DateTime<Utc>>,
     pub status: String,
@@ -56,7 +58,11 @@ pub async fn surveys(
         SurveyRow,
         r#"SELECT s.id, s.village_id, s.title_en, s.title_sw, s.description_en, s.description_sw,
                   s.reward_minor, s.currency_id, c.asset_type AS currency, c.decimals,
-                  s.max_households, s.audit_percent, s.closes_at, s.status, s.published_at,
+                  s.max_households,
+                  -- numeric: the product can pass bigint; then no total rather than an error.
+                  CASE WHEN s.reward_minor::numeric * s.max_households <= 9223372036854775807
+                       THEN (s.reward_minor::numeric * s.max_households)::bigint END AS total_minor,
+                  s.audit_percent, s.closes_at, s.status, s.published_at,
                   (SELECT jsonb_build_object('id', u.id, 'name', concat_ws(' ', u.first_name, u.last_name))
                    FROM users u WHERE u.id = s.published_by) AS published_by,
                   s.closed_at,

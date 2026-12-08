@@ -183,6 +183,115 @@ async fn a_retried_buyer_create_replays_and_a_changed_body_conflicts(pool: PgPoo
     assert_eq!(status, StatusCode::CONFLICT, "{res}");
 }
 
+#[sqlx::test]
+async fn ops_renames_retires_and_brings_back_a_buyer(pool: PgPool) {
+    let m = market(pool).await;
+    let tail = format!("/buyers/{}", m.buyer);
+    let (status, res) =
+        m.f.call(
+            Method::PATCH,
+            &tail,
+            Some(json!({ "name": "Iringa Millers Ltd", "channel": "afm" })),
+            &m.f.ops,
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{res}");
+    assert_eq!(res["data"]["name"], "Iringa Millers Ltd");
+    assert_eq!(res["data"]["channel"], "afm");
+    assert_eq!(res["data"]["is_active"], true);
+    // Left-out fields keep their value; the contact note is not on this form.
+    let (status, res) =
+        m.f.call(
+            Method::PATCH,
+            &tail,
+            Some(json!({ "is_active": false })),
+            &m.f.ops,
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{res}");
+    assert_eq!(res["data"]["is_active"], false);
+    assert_eq!(res["data"]["name"], "Iringa Millers Ltd");
+    let active = m.f.list("/buyers?active=true", &m.f.ops).await;
+    assert_eq!(active["meta"]["total"], 0, "{active}");
+    // A retired buyer keeps its demand.
+    let list = m.f.list("/buyer-demands", &m.f.ops).await;
+    assert_eq!(list["meta"]["total"], 1);
+    let (status, res) =
+        m.f.call(
+            Method::PATCH,
+            &tail,
+            Some(json!({ "is_active": true })),
+            &m.f.owner,
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{res}");
+    assert_eq!(res["data"]["is_active"], true);
+}
+
+#[sqlx::test]
+async fn a_buyer_edit_is_checked(pool: PgPool) {
+    let m = market(pool).await;
+    let tail = format!("/buyers/{}", m.buyer);
+    created(&m.f, "/buyers", json!({ "name": "Mbeya Foods" })).await;
+    for (body, field) in [
+        (json!({ "name": "Mbeya Foods" }), "name"),
+        (json!({ "name": "  " }), "name"),
+        (json!({ "channel": "auction" }), "channel"),
+        (json!({ "is_active": "maybe" }), "is_active"),
+    ] {
+        let (status, res) = m.f.call(Method::PATCH, &tail, Some(body), &m.f.ops).await;
+        assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{res}");
+        assert!(res["errors"][field].is_array(), "{field}: {res}");
+    }
+    for id in ["019a0000-0000-7000-8000-0000000000f9", "not-a-uuid"] {
+        let (status, _) =
+            m.f.call(
+                Method::PATCH,
+                &format!("/buyers/{id}"),
+                Some(json!({ "name": "X" })),
+                &m.f.ops,
+            )
+            .await;
+        assert_eq!(status, StatusCode::NOT_FOUND, "{id}");
+    }
+    for token in [&m.f.officer_ilu, &m.neema] {
+        let (status, _) =
+            m.f.call(
+                Method::PATCH,
+                &tail,
+                Some(json!({ "is_active": false })),
+                token,
+            )
+            .await;
+        assert_eq!(status, StatusCode::FORBIDDEN);
+    }
+}
+
+#[sqlx::test]
+async fn another_workspace_cannot_edit_a_buyer(pool: PgPool) {
+    let m = market(pool).await;
+    let (other, other_ws) = signup(&m.f.app, "other@else.test", "elsewhere").await;
+    sqlx::query(
+        "INSERT INTO farm_memberships (workspace_id, user_id, role)
+         SELECT $1::uuid, id, 'admin' FROM users WHERE email = 'other@else.test'",
+    )
+    .bind(&other_ws)
+    .execute(&m.f.pool)
+    .await
+    .unwrap();
+    let (status, _) = send(
+        &m.f.app,
+        Method::PATCH,
+        &format!("/v1/workspace/{other_ws}/farm/buyers/{}", m.buyer),
+        Some(json!({ "is_active": false })),
+        Some(&other),
+    )
+    .await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+    let list = m.f.list("/buyers?active=true", &m.f.ops).await;
+    assert_eq!(list["meta"]["total"], 1, "{list}");
+}
+
 // ---- demand ----
 
 #[sqlx::test]

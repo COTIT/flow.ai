@@ -11,6 +11,8 @@ vi.mock('@/features/ops/useOpsReference', () => ({
   useCreateVillage: () => ({ mutateAsync, reset: vi.fn(), ...createState }),
   useSetVillageCapacity: () => ({ mutateAsync: setCapacity, reset: vi.fn(), isPending: false, isError: false, error: null }),
 }))
+// The officer list (#3) has its own e2e spec; here it stays out of the way.
+vi.mock('@/features/ops/VillageOfficers', () => ({ VillageOfficers: () => null }))
 vi.mock('@/app/session', () => ({
   useSession: () => ({
     data: {

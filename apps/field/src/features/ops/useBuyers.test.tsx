@@ -3,11 +3,12 @@ import { renderHook, waitFor } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { beforeEach, expect, test, vi } from 'vitest'
 
-const api = { farmMarketBuyersList: vi.fn(), farmMarketBuyersCreate: vi.fn() }
+const api = { farmMarketBuyersList: vi.fn(), farmMarketBuyersCreate: vi.fn(), farmMarketBuyersUpdate: vi.fn() }
 const forward = (name: keyof typeof api) => (...args: unknown[]) => api[name](...args)
 vi.mock('@verzo/api-client/endpoints/farm-market', () => ({
   farmMarketBuyersList: forward('farmMarketBuyersList'),
   farmMarketBuyersCreate: forward('farmMarketBuyersCreate'),
+  farmMarketBuyersUpdate: forward('farmMarketBuyersUpdate'),
 }))
 vi.mock('@/app/workspace', () => ({ workspaceId: () => 'w1' }))
 
@@ -53,4 +54,17 @@ test('a new buyer is posted with its draft id, then the buyer lists refresh', as
   expect(api.farmMarketBuyersCreate).toHaveBeenCalledWith('w1', body)
   const keys = invalidate.mock.calls.map((call) => (call[0] as { queryKey: unknown }).queryKey)
   expect(keys).toContainEqual(queryKeys.buyers())
+})
+
+test('a buyer change is patched by id, then the buyer lists and the demand picker refresh', async () => {
+  api.farmMarketBuyersUpdate.mockResolvedValue({ data: { id: 'b1' } })
+  const { invalidate, wrapper } = client()
+  const { result } = renderHook(() => hooks.useUpdateBuyer(), { wrapper })
+
+  await result.current.mutateAsync({ id: 'b1', is_active: false })
+
+  expect(api.farmMarketBuyersUpdate).toHaveBeenCalledWith('w1', 'b1', { is_active: false })
+  const keys = invalidate.mock.calls.map((call) => (call[0] as { queryKey: unknown }).queryKey)
+  expect(keys).toContainEqual(queryKeys.buyers())
+  expect(keys).toContainEqual(['demand-form-options'])
 })

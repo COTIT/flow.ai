@@ -19,6 +19,7 @@ test("dispatch: quantities in kg, states in words", async ({ page }) => {
     "GET /workspace/w1/currencies": currencies,
   })
   await page.goto("/ops/dispatch")
+  await page.getByTestId("dispatch-tab-send").click()
   await expect(page.getByTestId("supply-transfer-row").first()).toContainText("kg")
   await expectNoRawValues(page)
 })

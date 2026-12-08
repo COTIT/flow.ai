@@ -4,7 +4,7 @@ import { mockApi, type MockReply } from "../../src/api-mock"
 import { seedSession } from "../../src/session"
 import { expect, expectNoHorizontalScroll, test } from "../../src/test"
 import { me, role } from "./api"
-import { factorRefused, ilundo, ilundoCapacity, mlowa, villageList } from "./villages.api"
+import { factorRefused, ilundo, ilundoCapacity, mlowa, villageList, noOfficers, OFFICERS } from "./villages.api"
 
 const VILLAGES = "/workspace/w1/farm/villages"
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
@@ -24,6 +24,7 @@ async function open(
   const routes: Record<string, MockReply> = {
     "GET /farm/me": me({ name: "Omari Ops", memberships: [role("ops", null)] }),
     [`GET ${VILLAGES}`]: villageList(ilundo),
+    [OFFICERS]: noOfficers,
     ...extra,
   }
   await mockApi(page, routes)

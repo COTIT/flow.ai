@@ -20,7 +20,9 @@ vi.mock('@verzo/api-client/endpoints/supply-links', () => ({
   supplyLinksList: (...a: unknown[]) => supplyLinksList(...a),
   supplyLinksGrant: (...a: unknown[]) => supplyLinksGrant(...a),
   supplyLinksRevoke: (...a: unknown[]) => supplyLinksRevoke(...a),
+  supplyLinksPartner: (...a: unknown[]) => supplyLinksPartner(...a),
 }))
+const supplyLinksPartner = vi.fn()
 vi.mock('@verzo/api-client/endpoints/supply-chain', () => ({
   supplyChainList: (...a: unknown[]) => supplyChainList(...a),
   supplyChainDispatch: (...a: unknown[]) => supplyChainDispatch(...a),
@@ -50,6 +52,18 @@ function wrapper() {
 }
 
 beforeEach(() => vi.clearAllMocks())
+
+describe('the shop behind an id (QA #11)', () => {
+  test('asks the API for that one id, and nothing for a blank one', async () => {
+    supplyLinksPartner.mockResolvedValue({ data: { id: 'w-shop', name: 'afm-shop', display_name: 'AFM shop' } })
+    const { result } = renderHook(() => hooks.useLinkPartner('w-shop'), { wrapper: wrapper() })
+    await waitFor(() => expect(result.current.data?.display_name).toBe('AFM shop'))
+    expect(supplyLinksPartner).toHaveBeenCalledWith('w1', { to_workspace_id: 'w-shop' })
+
+    renderHook(() => hooks.useLinkPartner(''), { wrapper: wrapper() })
+    expect(supplyLinksPartner).toHaveBeenCalledTimes(1)
+  })
+})
 
 describe('links', () => {
   test('lists only the links this workspace granted, every page', async () => {

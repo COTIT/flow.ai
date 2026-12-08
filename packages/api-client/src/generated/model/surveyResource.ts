@@ -41,6 +41,12 @@ export interface SurveyResource {
   title_en: string;
   /** @nullable */
   title_sw: string | null;
+  /**
+     * `reward × max_households` in minor units of the reward currency, computed in SQL.
+     * Null with no household cap.
+     * @nullable
+     */
+  total_minor: number | null;
   updated_at: string;
   /**
      * Null = every village.

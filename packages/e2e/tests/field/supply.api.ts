@@ -24,6 +24,15 @@ export const links = list([
 /** POST /supply-links reply. */
 export const granted: MockReply = { status: 201, body: { data: { ...link("l2", "pending", ["village"]), partner: { id: "w-shop", name: "afm-shop", display_name: "AFM shop" } } } }
 
+/** GET /supply-links/partner?to_workspace_id=w-shop: the shop's names before a grant. */
+export const shop: MockReply = { body: { data: { id: "w-shop", name: "afm-shop", display_name: "AFM shop" } } }
+
+/** The same lookup for an id that names no shop (or this workspace). */
+export const noShop: MockReply = {
+  status: 422,
+  body: { message: "The selected to workspace id is invalid.", errors: { to_workspace_id: ["The selected to workspace id is invalid."] } },
+}
+
 export const batches = list([
   {
     id: "b1",

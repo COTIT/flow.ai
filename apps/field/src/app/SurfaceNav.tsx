@@ -21,6 +21,7 @@ import {
   ScanLine,
   Link2,
   Truck,
+  Wheat,
 } from 'lucide-react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -56,6 +57,7 @@ const ICON: Record<string, ComponentType<{ size?: number; strokeWidth?: number }
   '/ops/catalogue': BookOpen,
   '/ops/buyers': Briefcase,
   '/ops/villages': MapPin,
+  '/ops/crops': Wheat,
   '/ops/surveys': ClipboardCheck,
   '/ops/supply-links': Link2,
   '/ops/dispatch': Truck,

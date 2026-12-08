@@ -6,10 +6,13 @@ const useSurveyAdminDetail = vi.fn()
 const statusMutateAsync = vi.fn()
 const statusState = { isPending: false, isError: false, error: null as Error | null }
 const idle = { isPending: false, isError: false, isSuccess: false, error: null, reset: vi.fn() }
+const updateMutateAsync = vi.fn()
+const blocker = { status: 'idle' as 'idle' | 'blocked', proceed: vi.fn(), reset: vi.fn() }
+let shouldBlock: (() => boolean) | undefined
 
 vi.mock('@/features/ops/surveys/useSurveyAdmin', () => ({
   useSurveyAdminDetail: (id: string) => useSurveyAdminDetail(id),
-  useUpdateSurvey: () => ({ ...idle, mutateAsync: vi.fn() }),
+  useUpdateSurvey: () => ({ ...idle, mutateAsync: updateMutateAsync }),
   useSetSurveyStatus: () => ({ ...idle, mutateAsync: statusMutateAsync, ...statusState }),
   useSaveQuestion: () => ({ ...idle, mutateAsync: vi.fn() }),
   useRemoveQuestion: () => ({ ...idle, mutate: vi.fn() }),
@@ -23,6 +26,10 @@ vi.mock('@/features/officer/useVoucherRedeem', () => ({
 }))
 vi.mock('@tanstack/react-router', () => ({
   getRouteApi: () => ({ useParams: () => ({ surveyId: '30000000-0000-4000-8000-000000000001' }) }),
+  useBlocker: ({ shouldBlockFn }: { shouldBlockFn: () => boolean }) => {
+    shouldBlock = shouldBlockFn
+    return blocker
+  },
   Link: ({ children, to, ...props }: { children: React.ReactNode; to?: string } & Record<string, unknown>) => (
     <a href={to ?? '#'} {...props}>{children}</a>
   ),
@@ -93,6 +100,11 @@ const detail = (s = survey()) => ({
 })
 
 beforeEach(() => {
+  updateMutateAsync.mockReset()
+  updateMutateAsync.mockResolvedValue(undefined)
+  Object.assign(blocker, { status: 'idle' })
+  blocker.reset.mockReset()
+  blocker.proceed.mockReset()
   useSurveyAdminDetail.mockReset()
   statusMutateAsync.mockReset()
   statusMutateAsync.mockResolvedValue(undefined)
@@ -264,5 +276,137 @@ describe('a live survey', () => {
     expect(screen.queryByTestId('survey-close')).not.toBeInTheDocument()
     expect(screen.queryByTestId('survey-publish')).not.toBeInTheDocument()
     expect(screen.getByTestId('survey-results')).toBeInTheDocument()
+  })
+})
+
+describe('before publishing (QA #24)', () => {
+  test('Publish waits for a question, and the checklist says what is missing', () => {
+    as('admin')
+    useSurveyAdminDetail.mockReturnValue({ ...detail(), data: { survey: survey(), questions: [] } })
+    render(<SurveyAdminDetailScreen />)
+
+    expect(screen.getByTestId('survey-publish')).toBeDisabled()
+    expect(screen.getByTestId('publish-check-questions')).toHaveTextContent('Add at least one question')
+    expect(screen.getByTestId('publish-check-questions')).toHaveAttribute('data-state', 'todo')
+  })
+
+  test('lists the questions, the amount with its currency and the close date', () => {
+    as('admin')
+    useSurveyAdminDetail.mockReturnValue(detail(survey({ closes_at: '2026-10-31T20:59:59+00:00' })))
+    render(<SurveyAdminDetailScreen />)
+
+    expect(screen.getByTestId('survey-publish')).toBeEnabled()
+    expect(screen.getByTestId('publish-check-questions')).toHaveTextContent('1 question')
+    expect(screen.getByTestId('publish-check-incentive')).toHaveTextContent(/TZS\s5,000\.00 per household/)
+    expect(screen.getByTestId('publish-check-closes')).toHaveTextContent('Closes 31 Oct 2026')
+  })
+
+  test('no close date is a note, not a blocker', () => {
+    as('admin')
+    render(<SurveyAdminDetailScreen />)
+    expect(screen.getByTestId('publish-check-closes')).toHaveAttribute('data-state', 'note')
+    expect(screen.getByTestId('survey-publish')).toBeEnabled()
+  })
+})
+
+describe('the survey figures', () => {
+  test('the total is the API\'s, in whole shillings (QA #27, #23)', () => {
+    useSurveyAdminDetail.mockReturnValue(
+      detail(
+        survey({
+          reward: { minor: 200, decimals: 0, currency: 'tzs', currency_id: 'c-tzs' },
+          max_households: 50,
+          total_minor: 10000,
+        }),
+      ),
+    )
+    render(<SurveyAdminDetailScreen />)
+
+    expect(screen.getByTestId('survey-fact-reward')).toHaveTextContent(/^TZS\s200$/)
+    expect(screen.getByTestId('survey-fact-total')).toHaveTextContent(/^TZS\s200 × 50 households = TZS\s10,000$/)
+  })
+
+  test('no household cap, no total', () => {
+    render(<SurveyAdminDetailScreen />)
+    expect(screen.queryByTestId('survey-fact-total')).not.toBeInTheDocument()
+  })
+
+  test('the audit hold is explained with the survey\'s own share (QA #26)', () => {
+    useSurveyAdminDetail.mockReturnValue(detail(survey({ audit_percent: 20 })))
+    render(<SurveyAdminDetailScreen />)
+    expect(screen.getByTestId('survey-audit-help')).toHaveTextContent(
+      '20 of every 100 vouchers, picked at random, must be paid by a supervisor in person, to catch mistakes or fraud.',
+    )
+  })
+})
+
+describe('one Save for the page (QA #25)', () => {
+  test('there is one Save button, idle until something changes', async () => {
+    as('admin')
+    render(<SurveyAdminDetailScreen />)
+
+    expect(screen.getAllByRole('button', { name: 'Save draft' })).toHaveLength(1)
+    expect(screen.getByTestId('survey-save')).toBeDisabled()
+    expect(shouldBlock?.()).toBe(false)
+
+    await userEvent.type(screen.getByTestId('survey-title-en'), ' 2026')
+    expect(screen.getByTestId('survey-save')).toBeEnabled()
+    expect(screen.getByTestId('survey-save-bar')).toHaveTextContent('You have unsaved changes.')
+    expect(screen.getByTestId('survey-publish')).toBeDisabled()
+    expect(screen.getByTestId('publish-check-unsaved')).toBeInTheDocument()
+    expect(shouldBlock?.()).toBe(true)
+
+    await userEvent.click(screen.getByTestId('survey-save'))
+    expect(updateMutateAsync).toHaveBeenCalledTimes(1)
+    expect(updateMutateAsync.mock.calls[0][0]).toMatchObject({ title_en: 'Harvest intentions 2026' })
+    await waitFor(() => expect(screen.getByTestId('survey-saved')).toHaveTextContent('Saved'))
+  })
+
+  test('a refused save does not say Saved', async () => {
+    as('admin')
+    updateMutateAsync.mockRejectedValue(new Error('the closing date must be in the future'))
+    render(<SurveyAdminDetailScreen />)
+
+    await userEvent.type(screen.getByTestId('survey-title-en'), ' 2026')
+    await userEvent.click(screen.getByTestId('survey-save'))
+    await waitFor(() => expect(screen.getByTestId('survey-save')).toBeEnabled())
+    expect(screen.queryByTestId('survey-saved')).not.toBeInTheDocument()
+  })
+
+  test('leaving with unsaved changes asks first; Stay keeps the page', async () => {
+    as('admin')
+    blocker.status = 'blocked'
+    render(<SurveyAdminDetailScreen />)
+
+    expect(screen.getByTestId('confirm-dialog')).toHaveTextContent('Leave without saving?')
+    await userEvent.click(screen.getByTestId('confirm-dialog-cancel'))
+    expect(blocker.reset).toHaveBeenCalledTimes(1)
+    expect(blocker.proceed).not.toHaveBeenCalled()
+  })
+})
+
+describe('Preview as farmer (QA #29)', () => {
+  test('shows the farmer screen in Swahili or English and saves nothing', async () => {
+    as('admin')
+    render(<SurveyAdminDetailScreen />)
+
+    await userEvent.click(screen.getByTestId('survey-preview-open'))
+    const preview = screen.getByTestId('survey-preview')
+    expect(preview).toHaveTextContent('Nia ya mavuno')
+    expect(preview).toHaveTextContent('Ndiyo')
+
+    await userEvent.click(screen.getByTestId('survey-preview-en'))
+    expect(preview).toHaveTextContent('Harvest intentions')
+    expect(preview).toHaveTextContent('Do you irrigate?')
+    // The rest of the app stays in its own language.
+    expect(i18n.resolvedLanguage).toBe('en')
+
+    await userEvent.click(screen.getByRole('radio', { name: 'Yes' }))
+    expect(screen.getByTestId('survey-preview-submit')).toBeDisabled()
+    expect(updateMutateAsync).not.toHaveBeenCalled()
+    expect(statusMutateAsync).not.toHaveBeenCalled()
+
+    await userEvent.click(screen.getByTestId('survey-preview-close'))
+    expect(screen.queryByTestId('survey-preview')).not.toBeInTheDocument()
   })
 })

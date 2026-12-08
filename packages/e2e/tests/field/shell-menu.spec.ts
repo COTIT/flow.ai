@@ -4,7 +4,7 @@ import { mockApi } from "../../src/api-mock"
 import { seedSession } from "../../src/session"
 import { expect, expectNoHorizontalScroll, test } from "../../src/test"
 import { me, role } from "./api"
-import { ilundo, villageList } from "./villages.api"
+import { ilundo, noOfficers, OFFICERS, villageList } from "./villages.api"
 
 /**
  * Brenda's testing round (7 Dec 2026): #4 the role was never shown, #5 ops had no way to the
@@ -20,6 +20,7 @@ async function asAdmin(page: Page) {
   await mockApi(page, {
     "GET /farm/me": me({ name: "Brenda Kiwelu", memberships: [role("admin", null)] }),
     "GET /workspace/w1/farm/villages": villageList(ilundo),
+    [OFFICERS]: noOfficers,
   })
   await page.goto("/ops/villages")
   await expect(page.getByTestId("village-row")).toHaveCount(1)
