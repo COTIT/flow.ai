@@ -2,7 +2,6 @@ import type { Page } from "@playwright/test"
 
 import { expectNoHorizontalScroll, expectTapTargets } from "../../src/test"
 import { meta1 } from "../business-approvals/fixtures"
-import { expect } from "./storefront-api"
 
 // Shared bits of the group C workflow screens in Flow (vendors, items, access, incidents,
 // workflows). Sample data shaped after contracts.md §11 / §16 (mocked API).
@@ -25,13 +24,6 @@ export async function expectFits(page: Page) {
   await expectNoHorizontalScroll(page)
   if ((page.viewportSize()?.width ?? 0) < 768)
     await expectTapTargets(page, { within: "main" })
-}
-
-/** The way back to the Flow workflows hub, one tap. */
-export async function expectHubLink(page: Page) {
-  await expect(
-    page.getByRole("link", { name: "All workflows" })
-  ).toHaveAttribute("href", "/workflows")
 }
 
 /** The one line at the top that says what waits on the person now. */

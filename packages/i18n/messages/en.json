@@ -477,7 +477,6 @@
       "count": "{count} sync problems open",
       "countOne": "1 sync problem open",
       "flowPage": {
-        "back": "All workflows",
         "lead": "Needs you now:",
         "none": "Nothing needs you now.",
         "open": "{n, plural, one {# sync problem} other {# sync problems}} open",
@@ -1117,7 +1116,6 @@
       "unknown": "closed"
     },
     "flowPage": {
-      "back": "All workflows",
       "lead": "Needs you now:",
       "none": "Nothing needs you now.",
       "waiting": "{n, plural, one {# workflow step waits} other {# workflow steps wait}} on a person",
@@ -1369,7 +1367,6 @@
       "unknown": "Something went wrong. Try again."
     },
     "flowPage": {
-      "back": "All workflows",
       "lead": "Needs you now:",
       "none": "Nothing needs you now.",
       "links": "{n, plural, one {# supplier match} other {# supplier matches}} to confirm",
@@ -1928,9 +1925,6 @@
       "notFound": "This was not found.",
       "forbidden": "You do not have access to this.",
       "unknown": "Something went wrong. Try again."
-    },
-    "flowPage": {
-      "back": "All workflows"
     }
   },
   "accessReview": {
@@ -2017,7 +2011,6 @@
       "unknown": "Something went wrong. Try again."
     },
     "flowPage": {
-      "back": "All workflows",
       "lead": "Needs you now:",
       "none": "Nothing needs you now.",
       "links": "{n, plural, one {# person} other {# people}} to confirm",

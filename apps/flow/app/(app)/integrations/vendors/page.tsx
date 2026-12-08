@@ -10,7 +10,7 @@ import type {
   VendorDedupeSummaryView,
 } from "@verzo/ui/components/integrations/vendor-dedupe-types"
 import { WorkflowPage } from "@/components/workflows/workflow-page"
-import { HubLink, NeedsYou } from "@/components/workflows/screen-extras"
+import { NeedsYou } from "@/components/workflows/screen-extras"
 import { suggestedLinks } from "@/lib/needs-you"
 
 /** Group vendors (WF-14) in Flow: one supplier in every ERP, and supplier bills booked twice. */
@@ -29,7 +29,6 @@ export default function GroupVendorsPage() {
   const links = parties ? suggestedLinks(parties) : 0
   return (
     <WorkflowPage title={t("title")} intro={t("intro")}>
-      <HubLink label={t("flowPage.back")} />
       <NeedsYou
         lead={t("flowPage.lead")}
         none={t("flowPage.none")}

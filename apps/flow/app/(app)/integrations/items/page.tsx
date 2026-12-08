@@ -9,7 +9,6 @@ import type {
   ItemProposalView,
 } from "@verzo/ui/components/integrations/item-onboarding-types"
 import { WorkflowPage } from "@/components/workflows/workflow-page"
-import { HubLink } from "@/components/workflows/screen-extras"
 
 /** New items (WF-15) in Flow: one item into every ERP of the group, one approval, one create per ERP. */
 export default function ItemOnboardingPage() {
@@ -17,7 +16,6 @@ export default function ItemOnboardingPage() {
   const s = useItemOnboardingScreen<ItemEntityView, ItemProposalView>()
   return (
     <WorkflowPage title={t("title")} intro={t("intro")}>
-      <HubLink label={t("flowPage.back")} />
       <ItemOnboardingScreen s={s} t={t} approvalsHref="/approvals/purchases" />
     </WorkflowPage>
   )

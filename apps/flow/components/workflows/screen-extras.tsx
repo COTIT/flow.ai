@@ -1,27 +1,7 @@
 "use client"
 
-import Link from "next/link"
 import type { ReactNode } from "react"
-import { ArrowLeft, Mic } from "lucide-react"
-
-import { buttonVariants } from "@verzo/ui/components/button"
-
-/** One tap back to the Flow workflows hub, instead of the browser's back or the menu. */
-export function HubLink({ label }: { label: string }) {
-  return (
-    <Link
-      href="/workflows"
-      prefetch={false}
-      className={buttonVariants({
-        variant: "ghost",
-        className: "min-h-11 self-start",
-      })}
-    >
-      <ArrowLeft aria-hidden />
-      {label}
-    </Link>
-  )
-}
+import { Mic } from "lucide-react"
 
 /**
  * One line at the top: what waits on the person now, so they need not read the whole screen.

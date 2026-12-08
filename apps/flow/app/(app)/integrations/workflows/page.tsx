@@ -25,7 +25,7 @@ import type {
 } from "@verzo/ui/components/integrations/workflows-types"
 import { Skeleton } from "@verzo/ui/components/skeleton"
 import { WorkflowPage } from "@/components/workflows/workflow-page"
-import { HubLink, NeedsYou } from "@/components/workflows/screen-extras"
+import { NeedsYou } from "@/components/workflows/screen-extras"
 
 /** The approval of a waiting step: four eyes and fingerprint checks stay with the API. */
 function Approval({ id, t }: { id: string; t: Translate }) {
@@ -68,7 +68,6 @@ export default function WorkflowsPage() {
   }).data?.meta.total
   return (
     <WorkflowPage title={t("title")} intro={t("intro")}>
-      <HubLink label={t("flowPage.back")} />
       <NeedsYou
         lead={t("flowPage.lead")}
         none={t("flowPage.none")}

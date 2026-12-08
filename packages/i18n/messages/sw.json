@@ -477,7 +477,6 @@
       "count": "Matatizo {count} ya usawazishaji yako wazi",
       "countOne": "Tatizo 1 la usawazishaji liko wazi",
       "flowPage": {
-        "back": "Mitiririko yote",
         "lead": "Kinakusubiri sasa:",
         "none": "Hakuna kinachokusubiri sasa.",
         "open": "{n, plural, one {tatizo # la usawazishaji} other {matatizo # ya usawazishaji}} wazi",
@@ -1117,7 +1116,6 @@
       "unknown": "imefungwa"
     },
     "flowPage": {
-      "back": "Mitiririko yote",
       "lead": "Kinakusubiri sasa:",
       "none": "Hakuna kinachokusubiri sasa.",
       "waiting": "{n, plural, one {hatua # ya mtiririko inasubiri} other {hatua # za mtiririko zinasubiri}} mtu",
@@ -1369,7 +1367,6 @@
       "unknown": "Kuna hitilafu. Jaribu tena."
     },
     "flowPage": {
-      "back": "Mitiririko yote",
       "lead": "Kinakusubiri sasa:",
       "none": "Hakuna kinachokusubiri sasa.",
       "links": "{n, plural, one {ulinganisho # wa msambazaji} other {ulinganisho # wa wasambazaji}} wa kuthibitisha",
@@ -1928,9 +1925,6 @@
       "notFound": "Hili halikupatikana.",
       "forbidden": "Huna ruhusa ya hili.",
       "unknown": "Kuna hitilafu. Jaribu tena."
-    },
-    "flowPage": {
-      "back": "Mitiririko yote"
     }
   },
   "accessReview": {
@@ -2017,7 +2011,6 @@
       "unknown": "Kuna hitilafu. Jaribu tena."
     },
     "flowPage": {
-      "back": "Mitiririko yote",
       "lead": "Kinakusubiri sasa:",
       "none": "Hakuna kinachokusubiri sasa.",
       "links": "{n, plural, one {mtu #} other {watu #}} wa kuthibitisha",

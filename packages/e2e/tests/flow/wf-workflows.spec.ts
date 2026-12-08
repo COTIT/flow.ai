@@ -2,7 +2,7 @@ import { expectNoRawValues } from "../../src/test"
 import { hex64 } from "../business-approvals/fixtures"
 import type { FakeApi } from "../office/fake-api"
 import { expect, test } from "./storefront-api"
-import { expectFits, expectHubLink, list, needsYou } from "./wf-c"
+import { expectFits, list, needsYou } from "./wf-c"
 
 // WF-07 order workflows in Flow: the shared screen in the Flow frame, with how many steps wait
 // on a person and one tap to Flow's approvals (Sample data, contracts.md §11.11).
@@ -119,7 +119,6 @@ test("order workflows in Flow: steps waiting on a person lead to approvals, then
   await expect(
     page.getByRole("heading", { name: "Order workflows", level: 1 })
   ).toBeVisible()
-  await expectHubLink(page)
   await expect(needsYou(page)).toContainText(
     "Needs you now: 1 workflow step waits on a person"
   )

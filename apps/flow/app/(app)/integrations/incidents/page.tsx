@@ -12,11 +12,7 @@ import type {
   IncidentView,
 } from "@verzo/ui/components/business-approvals/types"
 import { WorkflowPage } from "@/components/workflows/workflow-page"
-import {
-  HubLink,
-  NeedsYou,
-  SayHint,
-} from "@/components/workflows/screen-extras"
+import { NeedsYou, SayHint } from "@/components/workflows/screen-extras"
 
 /** Sync problems (WF-03) in Flow: writes that did not arrive, were refused or changed. */
 export default function SyncProblemsPage() {
@@ -27,7 +23,6 @@ export default function SyncProblemsPage() {
   const open = useIncidents<IncidentView>({ status: "open" }).data?.meta.total
   return (
     <WorkflowPage title={t("incidents.title")} intro={t("incidents.intro")}>
-      <HubLink label={t("incidents.flowPage.back")} />
       <NeedsYou
         lead={t("incidents.flowPage.lead")}
         none={t("incidents.flowPage.none")}

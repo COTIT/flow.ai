@@ -1,7 +1,7 @@
 import { expectNoRawValues } from "../../src/test"
 import type { FakeApi } from "../office/fake-api"
 import { expect, test } from "./storefront-api"
-import { expectFits, expectHubLink, list } from "./wf-c"
+import { expectFits, list } from "./wf-c"
 
 // WF-15 new items in Flow: the shared screen in the Flow frame; approvals open Flow's own
 // approvals page (Sample data, contracts.md §16.11).
@@ -84,7 +84,6 @@ test("new items in Flow: save a draft, send it for approval, open Flow's approva
   await expect(
     page.getByRole("heading", { name: "New items", level: 1 })
   ).toBeVisible()
-  await expectHubLink(page)
   const form = page.getByRole("form", { name: "New item" })
   await form.getByLabel("Item name").fill("Maize flour 2 kg")
   await form.getByLabel("Item code").fill("MF-2KG")

@@ -477,7 +477,6 @@
       "count": "{count} synchronisatieproblemen open",
       "countOne": "1 synchronisatieprobleem open",
       "flowPage": {
-        "back": "Alle workflows",
         "lead": "Wacht nu op jou:",
         "none": "Er wacht nu niets op jou.",
         "open": "{n, plural, one {# synchronisatieprobleem} other {# synchronisatieproblemen}} open",
@@ -1117,7 +1116,6 @@
       "unknown": "gesloten"
     },
     "flowPage": {
-      "back": "Alle workflows",
       "lead": "Wacht nu op jou:",
       "none": "Er wacht nu niets op jou.",
       "waiting": "{n, plural, one {# workflowstap wacht} other {# workflowstappen wachten}} op een persoon",
@@ -1369,7 +1367,6 @@
       "unknown": "Er ging iets mis. Probeer het opnieuw."
     },
     "flowPage": {
-      "back": "Alle workflows",
       "lead": "Wacht nu op jou:",
       "none": "Er wacht nu niets op jou.",
       "links": "{n, plural, one {# leveranciersmatch} other {# leveranciersmatches}} te bevestigen",
@@ -1928,9 +1925,6 @@
       "notFound": "Dit is niet gevonden.",
       "forbidden": "Je hebt hier geen toegang toe.",
       "unknown": "Er ging iets mis. Probeer het opnieuw."
-    },
-    "flowPage": {
-      "back": "Alle workflows"
     }
   },
   "accessReview": {
@@ -2017,7 +2011,6 @@
       "unknown": "Er ging iets mis. Probeer het opnieuw."
     },
     "flowPage": {
-      "back": "Alle workflows",
       "lead": "Wacht nu op jou:",
       "none": "Er wacht nu niets op jou.",
       "links": "{n, plural, one {# persoon} other {# personen}} te bevestigen",

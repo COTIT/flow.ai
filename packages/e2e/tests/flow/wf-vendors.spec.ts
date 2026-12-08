@@ -1,14 +1,7 @@
 import { expectNoRawValues } from "../../src/test"
 import type { FakeApi } from "../office/fake-api"
 import { expect, test } from "./storefront-api"
-import {
-  expectFits,
-  expectHubLink,
-  link,
-  list,
-  needsYou,
-  sources,
-} from "./wf-c"
+import { expectFits, link, list, needsYou, sources } from "./wf-c"
 
 // WF-14 group vendors in Flow: the shared screen in the Flow frame, with one line on what needs
 // the person now and a way back to the hub (Sample data, contracts.md §16.5 / §16.11).
@@ -90,7 +83,6 @@ test("group vendors in Flow: what needs you, the duplicate bill, confirm a suppl
   await expect(
     page.getByRole("heading", { name: "Group vendors", level: 1 })
   ).toBeVisible()
-  await expectHubLink(page)
   await expect(needsYou(page)).toHaveText(
     "Needs you now: 2 supplier matches to confirm · 1 possible duplicate bill"
   )

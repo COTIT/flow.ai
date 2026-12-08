@@ -13,7 +13,7 @@ import type {
   PartyView,
 } from "@verzo/ui/components/integrations/access-review-types"
 import { WorkflowPage } from "@/components/workflows/workflow-page"
-import { HubLink, NeedsYou } from "@/components/workflows/screen-extras"
+import { NeedsYou } from "@/components/workflows/screen-extras"
 import { suggestedLinks } from "@/lib/needs-you"
 
 /** Access review (WF-19) in Flow: people holding rights that must not go together, across every ERP. */
@@ -34,7 +34,6 @@ export default function AccessReviewPage() {
   const links = people ? suggestedLinks(people) : 0
   return (
     <WorkflowPage title={t("title")} intro={t("intro")}>
-      <HubLink label={t("flowPage.back")} />
       <NeedsYou
         lead={t("flowPage.lead")}
         none={t("flowPage.none")}
