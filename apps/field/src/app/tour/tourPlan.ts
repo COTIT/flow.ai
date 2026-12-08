@@ -92,3 +92,10 @@ export function indexAfterSkip(plan: TourStep[], from: number): number {
   }
   return next
 }
+
+/** The first stop of the next chapter: the rest of this one has nothing to show. */
+export function indexAfterChapter(plan: PlanStep[], from: number): number {
+  let next = from + 1
+  while (next < plan.length && plan[next].chapterId === plan[from]?.chapterId) next += 1
+  return next
+}

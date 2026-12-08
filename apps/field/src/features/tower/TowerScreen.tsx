@@ -105,6 +105,7 @@ export function TowerScreen() {
             {t('tower.village')}
             <Select
               value={village ?? ''}
+              disabled={Object.keys(scope.data?.villages ?? {}).length === 0}
               onValueChange={(value) =>
                 void navigate({
                   to: '/ops/tower',
