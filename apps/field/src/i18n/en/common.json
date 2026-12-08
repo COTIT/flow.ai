@@ -27,7 +27,11 @@
     "surveys": "Surveys",
     "redeem": "Redeem",
     "supplyLinks": "Supply links",
-    "dispatch": "Dispatch"
+    "dispatch": "Dispatch",
+    "menu": "Menu",
+    "closeMenu": "Close menu",
+    "redeemVoucher": "Redeem voucher",
+    "featureOff": "This feature isn't switched on for your project"
   },
   "login": {
     "title": "Sign in",
@@ -43,7 +47,8 @@
     "unexpected": "Something went wrong signing in.",
     "expired": "Your session ended. Sign in again.",
     "lockedOut": "Too many sign-in attempts. Wait a few minutes, then try again.",
-    "lockedOutFor": "Too many sign-in attempts. Try again in {{minutes}} min."
+    "lockedOutFor": "Too many sign-in attempts. Try again in {{minutes}} min.",
+    "forgot": "Forgot password? Ask your field officer or the Ruaha office."
   },
   "selectRole": {
     "title": "Choose a role",
@@ -73,6 +78,7 @@
   "error": {
     "title": "Something went wrong",
     "refusedTitle": "Not accepted",
+    "offlineTitle": "You're offline. Check your signal and try again.",
     "retry": "Try again",
     "network": "No network. Check your connection and try again.",
     "unexpected": "Something went wrong that should not have. Try again, and tell the programme team if it keeps happening.",
@@ -1080,8 +1086,8 @@
         "next": "What happens next",
         "redemptions": "Redemptions and cash counts"
       },
-      "welcomeSidebarTitle": "Everything is in the sidebar",
-      "welcomeSidebarBody": "Every part of the programme is one click away in the sidebar. The tour button in the header replays any part of this tour whenever you want it.",
+      "welcomeSidebarTitle": "Everything is in the menu",
+      "welcomeSidebarBody": "Every part of the programme is one click away in the menu. The tour button in the header replays any part of this tour whenever you want it.",
       "queuesDemandsTitle": "Buyer demand still open",
       "queuesDemandsBody": "Counts the buyer demands that still need supply, and opens the order book where each one is compared with what villages could cover.",
       "requestsFiltersTitle": "Filter the pipeline",
@@ -1514,7 +1520,8 @@
     "submit": "Send report",
     "sending": "Sending…",
     "cancel": "Cancel",
-    "sent": "Thank you. Your report was sent."
+    "sent": "Thank you. Your report was sent.",
+    "reportThis": "Report this problem"
   },
   "supply": {
     "linksTitle": "Supply links",

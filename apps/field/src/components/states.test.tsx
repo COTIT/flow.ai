@@ -1,6 +1,8 @@
 import { render, screen } from '@testing-library/react'
-import { describe, expect, test } from 'vitest'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, test, vi } from 'vitest'
 
+import { BugReportContext } from '@/components/bugReportContext'
 import { EmptyState } from '@/components/EmptyState'
 import { ErrorState } from '@/components/ErrorState'
 import { FormDraftStatus } from '@/components/FormDraftStatus'
@@ -98,6 +100,50 @@ describe('ErrorState', () => {
 
     expect(screen.getByTestId('error-state')).toHaveTextContent(/no network\. check your connection/i)
     expect(screen.getByTestId('error-state')).not.toHaveTextContent('Network Error')
+  })
+
+  // Brenda #31 (partial): offline is the commonest failure in the field; say so instead of
+  // "Something went wrong".
+  test('a load with no answer is titled as offline, not as something gone wrong', () => {
+    render(<ErrorState error={Object.assign(new Error('Network Error'), { isAxiosError: true, code: 'ERR_NETWORK' })} />)
+
+    expect(screen.getByRole('alert')).toHaveTextContent("You're offline. Check your signal and try again.")
+    expect(screen.getByTestId('error-state')).not.toHaveTextContent('Something went wrong')
+  })
+
+  test('a failure while the browser reports itself offline is titled as offline too', () => {
+    const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+    render(<ErrorState error={new Error('Failed to fetch dynamically imported module')} />)
+    expect(screen.getByRole('alert')).toHaveTextContent("You're offline.")
+    online.mockRestore()
+  })
+
+  // Brenda #16: an error is where a tester most wants to report from.
+  test('offers Report this problem when the shell can take a report', async () => {
+    const report = vi.fn()
+    render(
+      <BugReportContext value={report}>
+        <ErrorState error={new Error('boom')} />
+      </BugReportContext>,
+    )
+    const link = screen.getByTestId('error-report')
+    expect(link).toHaveTextContent('Report this problem')
+    expect(link).toHaveAttribute('data-bug-report')
+    await userEvent.click(link)
+    expect(report).toHaveBeenCalledOnce()
+  })
+
+  test('offers no report link signed out, or while offline (it could not be sent)', () => {
+    const { unmount } = render(<ErrorState error={new Error('boom')} />)
+    expect(screen.queryByTestId('error-report')).not.toBeInTheDocument()
+    unmount()
+
+    render(
+      <BugReportContext value={() => {}}>
+        <ErrorState error={Object.assign(new Error('Network Error'), { isAxiosError: true, code: 'ERR_NETWORK' })} />
+      </BugReportContext>,
+    )
+    expect(screen.queryByTestId('error-report')).not.toBeInTheDocument()
   })
 
   test('a JS exception becomes something a field officer can act on', () => {

@@ -7,13 +7,16 @@ import type { ActiveMembership } from '@/app/membership'
 
 const useSession = vi.fn()
 const pathname = vi.fn()
+const search = vi.fn()
 
 vi.mock('@/app/session', () => ({ useSession: () => useSession(), signOut: vi.fn() }))
+const applyStoredLocale = vi.fn()
 vi.mock('@/app/LanguageSwitch', () => ({ LanguageSwitch: () => <div data-testid="language-switch" /> }))
+vi.mock('@/app/useApplyStoredLocale', () => ({ useApplyStoredLocale: () => applyStoredLocale() }))
 vi.mock('@tanstack/react-router', () => ({
   Link: ({ children, to }: { children: React.ReactNode; to: string }) => <a href={to}>{children}</a>,
   Outlet: () => <div data-testid="outlet" />,
-  useLocation: () => ({ pathname: pathname() }),
+  useLocation: () => ({ pathname: pathname(), search: search() }),
   useNavigate: () => vi.fn(),
 }))
 
@@ -41,6 +44,8 @@ beforeEach(() => {
   useSession.mockReset()
   pathname.mockReset()
   pathname.mockReturnValue('/ops')
+  search.mockReset()
+  search.mockReturnValue({})
 })
 
 describe('RootLayout loading state', () => {
@@ -76,7 +81,7 @@ describe('RootLayout loading state', () => {
 })
 
 describe('RootLayout signed-in state', () => {
-  test('ops gets the sidebar and a sign out', () => {
+  test('ops gets the sidebar and an account menu', () => {
     useSession.mockReturnValue({
       data: { appUser: { display_name: 'Asha Ops' }, memberships: [m('ops')] },
       isLoading: false,
@@ -85,7 +90,7 @@ describe('RootLayout signed-in state', () => {
 
     expect(screen.getByTestId('nav-sidebar')).toBeInTheDocument()
     expect(screen.queryByTestId('nav-tabs')).not.toBeInTheDocument()
-    expect(screen.getByTestId('sign-out')).toBeInTheDocument()
+    expect(screen.getByTestId('user-menu-trigger')).toBeInTheDocument()
     expect(screen.getByTestId('current-user')).toHaveTextContent('Asha Ops')
     expect(screen.getByTestId('bug-fab')).toHaveAccessibleName('Report a problem')
   })
@@ -118,7 +123,7 @@ describe('RootLayout signed-in state', () => {
     useSession.mockReturnValue({ data: { appUser: null, memberships: [m('ops')] }, isLoading: false })
     renderLayout()
 
-    expect(screen.queryByTestId('current-user')).not.toBeInTheDocument()
+    expect(screen.getByTestId('current-user')).toHaveTextContent('Account menu')
     expect(screen.getByTestId('nav-sidebar')).toBeInTheDocument()
   })
 })
@@ -178,18 +183,19 @@ describe('the tab bar never covers the last control', () => {
  * right). A signed-out visitor has no identity to fold behind a trigger, so
  * the language switch stays directly on the mobile row for them.
  */
-describe('the mobile header collapses actions into one menu', () => {
-  test('signed in: the full action row is hidden below sm, and a single trigger takes its place', () => {
+describe('the header folds account actions into one menu', () => {
+  // Brenda #4: the name pill was plain text, so the role was never shown and nothing opened.
+  test('signed in: the name pill is the menu trigger at every width, and sign out lives inside it', () => {
     useSession.mockReturnValue({
       data: { appUser: { display_name: 'Asha' }, memberships: [m('ops')] },
       isLoading: false,
     })
     renderLayout()
 
-    const desktopActions = screen.getByTestId('global-header-actions')
-    expect(desktopActions.className).toMatch(/\bhidden\b/)
-    expect(desktopActions.className).toMatch(/\bsm:flex\b/)
-    expect(screen.getByTestId('user-menu-trigger')).toBeInTheDocument()
+    const trigger = screen.getByTestId('user-menu-trigger')
+    expect(screen.getByTestId('global-header-actions')).toContainElement(trigger)
+    expect(trigger.className).not.toMatch(/\bsm:hidden\b/)
+    expect(screen.queryByTestId('sign-out')).not.toBeInTheDocument()
   })
 
   test('signed out: there is no user menu, but the mobile row still offers the language switch', () => {
@@ -213,9 +219,36 @@ describe('the mobile header collapses actions into one menu', () => {
     expect(await screen.findByTestId('user-menu-popup')).toBeInTheDocument()
     expect(screen.getByTestId('user-menu-name')).toHaveTextContent('Asha')
     expect(screen.getAllByTestId('language-switch').length).toBeGreaterThan(0)
-    // The desktop row's own sign-out is also in the DOM (hidden by CSS, not
-    // removed), so this only asserts the popup's copy is now reachable too.
-    expect(screen.getAllByTestId('sign-out').length).toBeGreaterThan(0)
+    expect(screen.getByTestId('sign-out')).toBeInTheDocument()
+  })
+})
+
+// The language switch is inside the account menu, mounted only while open, so the shell itself
+// adopts the account's stored language after sign-in.
+test("the shell applies the account's stored language without the menu being opened", () => {
+  useSession.mockReturnValue({ data: { appUser: { id: 'u-1', display_name: 'Asha' }, memberships: [m('ops')] } })
+  applyStoredLocale.mockClear()
+  renderLayout()
+  expect(applyStoredLocale).toHaveBeenCalled()
+  expect(screen.queryByTestId('language-switch')).not.toBeInTheDocument()
+})
+
+/** Brenda #13: a switched-off feature used to bounce to the home screen without a word. */
+describe('the feature-off notice', () => {
+  test('shows when a guard redirected here because the feature is off', () => {
+    useSession.mockReturnValue({ data: { appUser: { display_name: 'Asha' }, memberships: [m('ops')] } })
+    search.mockReturnValue({ notice: 'feature-off' })
+    renderLayout()
+
+    expect(screen.getByTestId('feature-off-notice')).toHaveTextContent(
+      "This feature isn't switched on for your project",
+    )
+  })
+
+  test('and not otherwise', () => {
+    useSession.mockReturnValue({ data: { appUser: { display_name: 'Asha' }, memberships: [m('ops')] } })
+    renderLayout()
+    expect(screen.queryByTestId('feature-off-notice')).not.toBeInTheDocument()
   })
 })
 
