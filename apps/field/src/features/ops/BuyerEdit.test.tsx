@@ -65,7 +65,7 @@ describe('edit panel', () => {
     await userEvent.clear(name)
     await userEvent.type(name, '  Iringa Millers ')
     await userEvent.click(screen.getByTestId('buyer-edit-channel'))
-    await userEvent.click(await screen.findByRole('option', { name: 'AFM' }))
+    await userEvent.click(await screen.findByRole('option', { name: 'AFM (African Farmers Market)' }))
     await userEvent.click(screen.getByTestId('buyer-edit-save'))
 
     expect(update.mutate).toHaveBeenCalledTimes(1)

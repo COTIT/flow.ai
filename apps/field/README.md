@@ -22,8 +22,9 @@ that is a view over what the officer wrote:
   equipment with a live energy estimate
 - ops reviews and decides those requests, records buyer demand, and matches it
   against village supply
-- the Control Tower aggregates all of it, and every headline drills back to
-  the records underneath it
+- Village overview (called the Control Tower until December 2026, still at
+  `/ops/tower`) aggregates all of it, and every headline drills back to the
+  records underneath it
 
 The specifications are `docs/schema.md`, `docs/business-rules.md` and
 `docs/screens-and-components.md`; the rules themselves live in the Verzo API.
@@ -48,7 +49,7 @@ pnpm --filter @verzo/field typecheck
 ### Swahili is a draft, not reviewed
 
 Every screen is in Swahili, the guided tour for each role included, and so are
-Ops and the Tower. **No native reader has seen any of it.** It was drafted on
+Ops and Village overview. **Most of it has not been seen by a native reader.** It was drafted on
 29 and 30 September 2026 from a sourced glossary (`docs/i18n-glossary.md`),
 back-translated blind as a cross-check, and shipped so the demo is usable by
 people who do not read English. CLAUDE.md requires Swahili on the farmer and
@@ -57,8 +58,9 @@ walks through them.
 
 What "draft" means in the repo:
 
-- `src/i18n/sw/reviewed.json` lists the strings a named person has reviewed.
-  Today that is the two language names. Everything else is a draft
+- `src/i18n/sw/reviewed.json` lists the strings a named person has reviewed:
+  the two language names, and the wording Brenda Kiwelu supplied after testing
+  on 7 December 2026. Everything else is a draft
 - `src/i18n/sw/flags.json` holds the doubts the drafter and the cross-check
   raised, and they appear in the Notes column of the review packet
 - `docs/i18n-handover.md` and `docs/i18n-handover.csv` are that packet: every

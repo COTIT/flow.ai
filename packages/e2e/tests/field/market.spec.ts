@@ -101,7 +101,7 @@ test("ops adds a buyer with its draft id", async ({ page }) => {
   await page.getByTestId("buyer-create-open").click()
   await page.getByTestId("buyer-name").fill("  Mbeya Millers ")
   await page.getByTestId("buyer-channel").click()
-  await page.getByRole("option", { name: "AFM" }).click()
+  await page.getByRole("option", { name: "AFM (African Farmers Market)" }).click()
   await page.getByTestId("buyer-create-submit").click()
 
   await expect(page.getByTestId("buyer-row")).toHaveCount(2)
@@ -138,7 +138,7 @@ test("ops renames a buyer, then retires and brings it back (QA #21)", async ({ p
   await expectNoHorizontalScroll(page)
   await page.getByTestId("buyer-edit-name").fill("Iringa Millers")
   await page.getByTestId("buyer-edit-channel").click()
-  await page.getByRole("option", { name: "AFM" }).click()
+  await page.getByRole("option", { name: "AFM (African Farmers Market)" }).click()
   await page.getByTestId("buyer-edit-save").click()
   await expect(page.getByTestId("buyer-edit-panel")).toHaveCount(0)
   await expect(row).toContainText("Iringa Millers")

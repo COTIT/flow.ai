@@ -115,7 +115,7 @@ describe('BuyersScreen content', () => {
     useBuyers.mockReturnValue({ isLoading: false, error: null, data: [buyer()] })
     render(<BuyersScreen />)
 
-    expect(screen.getByTestId('buyers-note')).toHaveTextContent(/no integration/i)
+    expect(screen.getByTestId('buyers-note')).toHaveTextContent(/a label only: no system link and no partnership/i)
   })
 
   test("a row's Edit opens that buyer's edit panel, and Cancel closes it", async () => {
@@ -167,7 +167,7 @@ describe('BuyersScreen create', () => {
     await openCreate()
 
     await userEvent.type(screen.getByTestId('buyer-name'), '  Mbeya Millers  ')
-    await chooseChannel('AFM')
+    await chooseChannel('AFM (African Farmers Market)')
     await userEvent.click(screen.getByTestId('buyer-create-submit'))
 
     expect(mutateAsync).toHaveBeenCalledTimes(1)
