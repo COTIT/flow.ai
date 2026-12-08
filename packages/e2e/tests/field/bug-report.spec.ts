@@ -49,9 +49,25 @@ async function open(page: Page, who: "farmer" | "ops", post: MockReply) {
     await route.fallback()
   })
   await page.goto(who === "farmer" ? "/farm/equipment?debug=1" : "/ops/catalogue")
-  await page.getByTestId("bug-fab").click()
+  // Brenda #16: no floating button on a phone; "Report a problem" is in the ops Menu and the
+  // account menu there. A laptop keeps the button.
+  if (page.viewportSize()!.width >= 640) {
+    await page.getByTestId("bug-fab").click()
+  } else if (who === "ops") {
+    await expect(page.getByTestId("bug-fab")).toBeHidden()
+    await page.getByTestId("nav-menu-open").click()
+    await page.getByTestId("nav-menu-report").click()
+  } else {
+    await expect(page.getByTestId("bug-fab")).toBeHidden()
+    await page.getByTestId("user-menu-trigger").click()
+    await page.getByTestId("user-menu-report").click()
+  }
   await expect(page.getByTestId("bug-sheet")).toBeVisible()
+  // The sheet draws its own picker: the native one speaks the browser's language.
+  await expect(page.getByTestId("bug-photo-pick")).toHaveText("Choose photo")
+  await expect(page.getByTestId("bug-photo-name")).toHaveText("No photo chosen")
   await page.getByTestId("bug-photo").setInputFiles({ name: "screen.png", mimeType: "image/png", buffer: PNG })
+  await expect(page.getByTestId("bug-photo-name")).toHaveText("screen.png")
   await page.getByTestId("bug-description").fill("The price looks wrong")
   return sent
 }
@@ -80,6 +96,26 @@ test("a farmer files a report: multipart, under the session, with a device-made 
   expect(actions.some((a) => a.kind === "api" && a.detail.startsWith("GET /v1/workspace/w1/farm/equipment"))).toBe(true)
   expect(form.actions ?? "").not.toContain("e2e-token")
   await expectNoHorizontalScroll(page)
+})
+
+test.describe("a screen that fails to load", () => {
+  const LIST = "/v1/workspace/w1/farm/villages?page=1&page_size=100"
+  test.use({ allow: { responses: [{ url: LIST, status: 503 }] } })
+
+  test("offers Report this problem, which opens the same sheet", async ({ page }) => {
+    await seedSession(page)
+    await page.addInitScript(() => localStorage.setItem("ruaha360:tours-seen", JSON.stringify(["ops:u1"])))
+    await mockApi(page, {
+      "GET /farm/me": me({ name: "Omari Ops", memberships: [role("ops", null)] }),
+      "GET /workspace/w1/farm/villages": { status: 503, body: { message: "service unavailable" } },
+    })
+    await page.goto("/ops/villages")
+    const link = page.getByTestId("error-state").getByTestId("error-report")
+    await expect(link).toHaveText("Report this problem")
+    await link.click()
+    await expect(page.getByTestId("bug-sheet")).toBeVisible()
+    await expectNoHorizontalScroll(page)
+  })
 })
 
 test.describe("a refused report", () => {

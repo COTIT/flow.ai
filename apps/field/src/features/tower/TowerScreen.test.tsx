@@ -22,9 +22,10 @@ vi.mock('@/lib/features', () => ({
   },
 }))
 
+const scope = vi.hoisted(() => ({ villages: null as Record<string, string> | null }))
 vi.mock('@/app/scope', () => ({
   useScopeNames: () => ({
-    data: { villages: { [VILLAGE]: 'Ilundo' }, projects: { p1: 'Ruaha Ilundo Programme' } },
+    data: { villages: scope.villages ?? { [VILLAGE]: 'Ilundo' }, projects: { p1: 'Ruaha Ilundo Programme' } },
     error: null,
   }),
 }))
@@ -105,12 +106,12 @@ await import('@/i18n')
  * decision can quietly become a claim about the programme. These are the
  * claims, asserted as layout.
  */
-describe('the Control Tower keeps its figures apart', () => {
+describe('Village overview keeps its figures apart', () => {
   test('capacity carries its basis inside its own cell, where sorting cannot separate them', () => {
     render(<TowerScreen />)
     const capacity = screen.getByTestId('tower-capacity')
 
-    expect(capacity).toHaveTextContent('500.000 kW')
+    expect(capacity).toHaveTextContent('500 kW')
     expect(capacity, 'the basis travels with the figure').toHaveTextContent(/planned/i)
   })
 
@@ -151,12 +152,12 @@ describe('the Control Tower keeps its figures apart', () => {
     render(<TowerScreen />)
     const tile = screen.getByTestId('tile-energy')
 
-    expect(screen.getByTestId('tower-headroom')).toHaveTextContent('489.200 kW')
-    expect(tile).toHaveTextContent(/prospective requests are not on this bar/i)
+    expect(screen.getByTestId('tower-headroom')).toHaveTextContent('489.2 kW')
+    expect(tile).toHaveTextContent(/requests still waiting are not on this bar/i)
   })
 })
 
-describe('the Control Tower keeps planted area honest', () => {
+describe('Village overview keeps planted area honest', () => {
   test('planted area is named as area across cycles, and disclaims land area', () => {
     render(<TowerScreen />)
     const tile = screen.getByTestId('tile-production')
@@ -231,4 +232,17 @@ describe('with the resource flag off', () => {
     expect(screen.queryByTestId('tile-pue')).not.toBeInTheDocument()
     expect(screen.getByTestId('tile-energy')).toBeInTheDocument()
   })
+})
+
+// A new workspace has no village yet: the picker has nothing to offer, so it is
+// disabled rather than an empty list (and the tour's "pick a village" stop does
+// not wait on it, #32).
+test('with no village to pick, the picker is disabled', () => {
+  scope.villages = {}
+  try {
+    render(<TowerScreen />)
+    expect(screen.getByTestId('tower-village')).toHaveAttribute('data-disabled')
+  } finally {
+    scope.villages = null
+  }
 })

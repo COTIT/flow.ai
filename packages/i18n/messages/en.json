@@ -475,7 +475,13 @@
       "exp_closed": "Closed",
       "exp_unknown": "Unknown",
       "count": "{count} sync problems open",
-      "countOne": "1 sync problem open"
+      "countOne": "1 sync problem open",
+      "flowPage": {
+        "lead": "Needs you now:",
+        "none": "Nothing needs you now.",
+        "open": "{n, plural, one {# sync problem} other {# sync problems}} open",
+        "say": "Any sync problems?"
+      }
     }
   },
   "crossReports": {
@@ -652,7 +658,8 @@
       "notFound": "This item was not found.",
       "forbidden": "You do not have the right to do this.",
       "unknown": "Something went wrong. Try again."
-    }
+    },
+    "say": "Which purchase orders don't match?"
   },
   "stockChecks": {
     "title": "Inventory check",
@@ -769,7 +776,8 @@
       "zoho_inventory": "Zoho Inventory",
       "erpnext": "ERPNext",
       "office": "Sayla Office"
-    }
+    },
+    "say": "Where does stock differ between systems?"
   },
   "replenishment": {
     "title": "Replenishment",
@@ -854,7 +862,8 @@
       "unknown": "the source system"
     },
     "officeMissingSupplier": "No confirmed purchase order in Sayla Office names a supplier for this product yet. Confirm one that does, and Sayla proposes it on the next check.",
-    "newPurchase": "New purchase order"
+    "newPurchase": "New purchase order",
+    "say": "What needs reordering?"
   },
   "dispatch": {
     "title": "Order dispatch",
@@ -959,7 +968,8 @@
       "within": "Within the group credit limit.",
       "unknown": "Group credit is being checked or not every ERP could be read.",
       "figures": "Open {amount} of {limit} {currency}"
-    }
+    },
+    "say": "Can order S00042 ship today?"
   },
   "workflows07": {
     "title": "Order workflows",
@@ -1108,6 +1118,35 @@
       "run_cancelled": "the run was cancelled",
       "invoice_exists": "the order already has an invoice",
       "unknown": "closed"
+    },
+    "flowPage": {
+      "lead": "Needs you now:",
+      "none": "Nothing needs you now.",
+      "waiting": "{n, plural, one {# workflow step waits} other {# workflow steps wait}} on a person",
+      "openApprovals": "Open approvals"
+    },
+    "say": "Which workflow runs are waiting?"
+  },
+  "flowWorkflows": {
+    "nav": "Workflows",
+    "title": "Group workflows",
+    "intro": "Every workflow between your companies and systems. Each one says what is waiting for you; tap to open it.",
+    "sections": {
+      "orders": "Orders & stock",
+      "finance": "Finance",
+      "control": "Suppliers & control"
+    },
+    "needs": {
+      "cases": "{count, plural, one {# open case} other {# open cases}}",
+      "approvals": "{count} to decide",
+      "incidents": "{count, plural, one {# open problem} other {# open problems}}",
+      "waiting": "{count, plural, one {# step waits} other {# steps wait}}",
+      "none": "Nothing waiting"
+    },
+    "error": "We couldn't check what is waiting. The screens still open.",
+    "empty": {
+      "title": "No group workflows for your role",
+      "text": "Ask an admin for access to integrations."
     }
   },
   "intercompany": {
@@ -1194,7 +1233,8 @@
       "payable": "Payable account",
       "addCounterparty": "Add counterparty"
     },
-    "resultLabel": "Check result"
+    "resultLabel": "Check result",
+    "say": "Check intercompany balances for last month"
   },
   "customerView": {
     "title": "Group customer",
@@ -1353,7 +1393,14 @@
       "notFound": "This was not found.",
       "forbidden": "You do not have access to this.",
       "unknown": "Something went wrong. Try again."
-    }
+    },
+    "flowPage": {
+      "lead": "Needs you now:",
+      "none": "Nothing needs you now.",
+      "links": "{n, plural, one {# supplier match} other {# supplier matches}} to confirm",
+      "bills": "{n, plural, one {# possible duplicate bill} other {# possible duplicate bills}}"
+    },
+    "say": "Check suppliers and bills for duplicates"
   },
   "bankChanges": {
     "title": "Bank detail changes",
@@ -1419,7 +1466,8 @@
       "notFound": "This was not found.",
       "forbidden": "You need the reconcile permission to see bank detail changes.",
       "unknown": "Something went wrong. Try again."
-    }
+    },
+    "say": "Which bank detail changes need a call-back?"
   },
   "groupClose": {
     "title": "Group close",
@@ -1579,7 +1627,8 @@
         "read_failed": "Could not read",
         "unknown": "Missing"
       }
-    }
+    },
+    "say": "Check a customer's group credit"
   },
   "inTransit": {
     "title": "In transit",
@@ -1675,7 +1724,8 @@
       "notFound": "This was not found.",
       "forbidden": "You do not have access to this.",
       "unknown": "Something went wrong. Try again."
-    }
+    },
+    "say": "What is still in transit?"
   },
   "icBills": {
     "title": "Intercompany bills",
@@ -1748,7 +1798,8 @@
       "notFound": "This proposal no longer exists.",
       "forbidden": "You don't have rights to do this.",
       "unknown": "Something went wrong. Try again."
-    }
+    },
+    "say": "Send the intercompany bill for approval"
   },
   "icOrders": {
     "title": "Intercompany orders",
@@ -1819,7 +1870,8 @@
       "notFound": "This proposal no longer exists.",
       "forbidden": "You don't have rights to do this.",
       "unknown": "Something went wrong. Try again."
-    }
+    },
+    "say": "Read the intercompany purchase orders now"
   },
   "itemOnboarding": {
     "title": "New items",
@@ -1907,7 +1959,8 @@
       "notFound": "This was not found.",
       "forbidden": "You do not have access to this.",
       "unknown": "Something went wrong. Try again."
-    }
+    },
+    "say": "Propose a new item for the group"
   },
   "accessReview": {
     "title": "Access review",
@@ -1991,7 +2044,14 @@
       "notFound": "This was not found.",
       "forbidden": "You do not have access to this.",
       "unknown": "Something went wrong. Try again."
-    }
+    },
+    "flowPage": {
+      "lead": "Needs you now:",
+      "none": "Nothing needs you now.",
+      "links": "{n, plural, one {# person} other {# people}} to confirm",
+      "conflicts": "{n, plural, one {# person} other {# people}} with conflicting rights"
+    },
+    "say": "Review access across the group"
   },
   "groupReceivables": {
     "title": "Group receivables",
@@ -2124,7 +2184,8 @@
       "notFound": "This was not found.",
       "forbidden": "You do not have access to this.",
       "unknown": "Something went wrong. Try again."
-    }
+    },
+    "say": "Check exchange rates for the end of last month"
   },
   "customerReturns": {
     "title": "Customer returns",
@@ -2225,6 +2286,11 @@
       "notFound": "This was not found.",
       "forbidden": "You do not have access to this.",
       "unknown": "Something went wrong. Try again."
-    }
+    },
+    "say": "Start a return for invoice INV/2026/1042"
+  },
+  "workflowFrame": {
+    "back": "All workflows",
+    "say": "Say: “{phrase}”"
   }
 }

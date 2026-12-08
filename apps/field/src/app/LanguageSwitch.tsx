@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useRouterState } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
@@ -7,9 +7,11 @@ import { useSession } from '@/app/session'
 import { humanizeDbError } from '@/lib/errors'
 import { updateFarmMe } from '@/lib/farmMe'
 import { queryKeys } from '@/lib/queryKeys'
-import { isSupportedLanguage, supportedLanguages, type SupportedLanguage } from '@/i18n'
+import { supportedLanguages, type SupportedLanguage } from '@/i18n'
 import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/ui/select'
 import { clsx as cx } from 'clsx'
+import { useApplyStoredLocale } from '@/app/useApplyStoredLocale'
+
 /**
  * Spec 4.1: the language choice is persisted to the account (`PATCH /v1/farm/me`).
  *
@@ -21,22 +23,7 @@ export function LanguageSwitch({ className = '' }: { className?: string }) {
   const { i18n, t } = useTranslation()
   const { data: session } = useSession()
   const queryClient = useQueryClient()
-
-  const storedLocale = session?.appUser?.locale
-  const appliedFor = useRef<string | null>(null)
-
-  // Apply the stored locale once per user, not on every render: doing it
-  // unconditionally would fight the user every time they picked a language.
-  useEffect(() => {
-    const userId = session?.appUser?.id ?? null
-    if (!userId || !storedLocale) return
-    if (appliedFor.current === userId) return
-    appliedFor.current = userId
-    if (isSupportedLanguage(storedLocale) && storedLocale !== i18n.resolvedLanguage) {
-      void i18n.changeLanguage(storedLocale)
-    }
-  }, [session?.appUser?.id, storedLocale, i18n])
-
+  useApplyStoredLocale()
   const persist = useMutation({
     mutationFn: async (locale: string) => {
       const userId = session?.appUser?.id

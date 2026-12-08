@@ -57,16 +57,31 @@ export function formatKg(kg: number | null): string {
 }
 
 /**
- * kW, 3 dp. Capacity is PLANNED, never measured — callers must show the
+ * Up to 3 dp with trailing zeros dropped: "50.000" read as fifty thousand
+ * (QA #8). The thousands separator is always a comma, never a dot.
+ */
+function trimmed(value: number): string {
+  return value.toLocaleString(LOCALE, { maximumFractionDigits: 3 })
+}
+
+/**
+ * kW, up to 3 dp. Capacity is PLANNED, never measured — callers must show the
  * capacity basis alongside this, which is why `basis` exists on the column.
  */
 export function formatKw(kw: number | null): string {
-  return kw === null ? UNKNOWN : `${fixed(kw, 3)} kW`
+  return kw === null ? UNKNOWN : `${trimmed(kw)} kW`
 }
 
-/** kWh, 3 dp. */
+/** kWh, up to 3 dp. */
 export function formatKwh(kwh: number | null): string {
-  return kwh === null ? UNKNOWN : `${fixed(kwh, 3)} kWh`
+  return kwh === null ? UNKNOWN : `${trimmed(kwh)} kWh`
+}
+
+/** A simultaneity factor ("0.800" or 0.8 → "0.8"), the same on Villages and the Tower. */
+export function formatFactor(factor: string | number | null): string {
+  if (factor === null || factor === '') return UNKNOWN
+  const value = Number(factor)
+  return Number.isFinite(value) ? trimmed(value) : String(factor)
 }
 
 /**
@@ -85,12 +100,14 @@ export function formatPercent(pct: number | null): string {
 const MONTHS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
 /**
- * Swahili short months, read from the platform's Intl (CLDR) data rather than
- * typed here. Computed once: the twelve mid-month dates fall in the same month
- * in every timezone, so UTC is safe.
+ * Swahili months in full ("27 Novemba 2026"), read from the platform's Intl
+ * (CLDR) data rather than typed here. Full, not short: CLDR's short Swahili
+ * months ("Sep", "Mac", "Des") did not read as Swahili to the reviewer
+ * (7 Dec 2026). Computed once: the twelve mid-month dates fall in the same
+ * month in every timezone, so UTC is safe.
  */
 const MONTHS_SW = Array.from({ length: 12 }, (_, month) =>
-  new Intl.DateTimeFormat('sw', { month: 'short', timeZone: 'UTC' }).format(
+  new Intl.DateTimeFormat('sw', { month: 'long', timeZone: 'UTC' }).format(
     new Date(Date.UTC(2026, month, 15)),
   ),
 )

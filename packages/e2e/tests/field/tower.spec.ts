@@ -45,16 +45,21 @@ test("the ops home shows the API's queue totals", async ({ page }) => {
 test("the Tower overview shows each village figure as the API gave it", async ({ page }) => {
   await open(page, `/ops/tower?village=${VILLAGE}`, overview)
 
+  // Renamed from "Control Tower" on 7 Dec 2026; the address stays /ops/tower.
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Village overview")
+  await expect(page.getByText("Harvest, electricity, market and data quality for one village.")).toBeVisible()
+  await expect(page.getByTestId("tile-energy")).toContainText("Not all machines run at the same time.")
+
   const productionTile = page.getByTestId("tile-production")
   await expect(productionTile).toContainText("Maize")
   await expect(productionTile).toContainText("3,200.00 kg")
   await expect(productionTile).toContainText("1.60 ha")
   await expect(productionTile).toContainText(/not land area/i)
 
-  await expect(page.getByTestId("tower-capacity")).toContainText("500.000 kW")
-  await expect(page.getByTestId("tower-prospective-peak")).toHaveText("9.000 kW")
-  await expect(page.getByTestId("tower-approved-peak")).toHaveText("10.800 kW")
-  await expect(page.getByTestId("tower-headroom")).toContainText("489.200 kW")
+  await expect(page.getByTestId("tower-capacity")).toContainText("500 kW")
+  await expect(page.getByTestId("tower-prospective-peak")).toHaveText("9 kW")
+  await expect(page.getByTestId("tower-approved-peak")).toHaveText("10.8 kW")
+  await expect(page.getByTestId("tower-headroom")).toContainText("489.2 kW")
 
   await expect(page.getByTestId("tile-market")).toContainText("Iringa Grain Traders")
   await expect(page.getByTestId("tile-pue")).toContainText("TZS 38,600,000.00")
@@ -110,9 +115,9 @@ test("the energy drill keeps prospective and approved apart, with the API's peak
   })
 
   await expect(page.getByTestId("energy-group-prospective")).toContainText("Neema Mushi")
-  await expect(page.getByTestId("energy-group-prospective")).toContainText("15.000 kW")
-  await expect(page.getByTestId("energy-prospective-peak")).toHaveText("9.000 kW")
-  await expect(page.getByTestId("energy-approved-peak")).toHaveText("10.800 kW")
+  await expect(page.getByTestId("energy-group-prospective")).toContainText("15 kW")
+  await expect(page.getByTestId("energy-prospective-peak")).toHaveText("9 kW")
+  await expect(page.getByTestId("energy-approved-peak")).toHaveText("10.8 kW")
   await expectNoHorizontalScroll(page)
 })
 

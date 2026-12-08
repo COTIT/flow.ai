@@ -536,9 +536,34 @@ describe('ending the tour', () => {
     expect(hasSeenTour('officer', OFFICER)).toBe(false)
   })
 
-  // A stop whose anchor never arrives ends the tour rather than sitting behind
-  // a scrim — the fail-safe that every other stop relies on.
-  test('a stop that never turns up ends the tour', async () => {
+  // A stop whose anchor never arrives is skipped rather than sitting behind a
+  // scrim — and rather than ending the tour, which is how "Play the whole tour"
+  // died at Demand on a workspace with no demand yet (#32).
+  test('a stop that never turns up is skipped, and the tour goes on', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    markTourSeen('officer', OFFICER)
+    const props = { omit: ['officer-unverified'] }
+    const view = renderTour(props)
+    act(() => screen.getByTestId('start').click())
+    await settle()
+    next()
+    await settle()
+
+    await act(async () => {
+      vi.advanceTimersByTime(10_500)
+    })
+    await settle()
+
+    // Past the missing stop, on to Register — not ended.
+    expect(navigate).toHaveBeenLastCalledWith({ to: '/officer/register' })
+    arriveAt('/officer/register', view, props)
+    await settle()
+    expect(running()).toBe(true)
+    expect(joyride.stepIndex).toBe(2)
+  })
+
+  // Running off the end is still the end.
+  test('a last stop that never turns up ends the tour, and remembers', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
     renderTour({ omit: ['officer-unverified'] })
     await settle()
@@ -551,6 +576,30 @@ describe('ending the tour', () => {
 
     expect(mounted()).toBe(false)
     expect(hasSeenTour('officer', OFFICER)).toBe(true)
+  })
+
+  // The backstop: a stop drawn without a visible bubble moves on to the next
+  // stop rather than ending the whole tour.
+  test('a stop whose bubble never shows is skipped, and the tour goes on', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      return this.getAttribute('data-testid') === 'tour-tooltip'
+        ? new DOMRect(0, 0, 0, 0)
+        : new DOMRect(100, 100, 160, 48)
+    })
+    markTourSeen('officer', OFFICER)
+    renderTour()
+    act(() => screen.getByTestId('start').click())
+    await settle()
+    expect(joyride.stepIndex).toBe(0)
+
+    await act(async () => {
+      vi.advanceTimersByTime(10_500)
+    })
+    await settle()
+
+    expect(mounted()).toBe(true)
+    expect(joyride.stepIndex).toBe(1)
   })
 })
 
@@ -855,6 +904,53 @@ describe('a stop that waits for the person', () => {
     await settle()
 
     expect(screen.getByTestId('gate-open')).toHaveTextContent('true')
+  })
+
+  // An empty workspace has no village to pick: a control that cannot be used
+  // must not hold Next forever (#32).
+  test('a gate on a control that is disabled is open', async () => {
+    await startTower()
+    expect(screen.getByTestId('gate-open')).toHaveTextContent('false')
+
+    await act(async () => {
+      screen.getAllByTestId('verify-queue').forEach((el) => el.setAttribute('data-disabled', ''))
+      await Promise.resolve()
+    })
+    await settle()
+
+    expect(screen.getByTestId('gate-open')).toHaveTextContent('true')
+  })
+
+  // Next on a gate that was opened only because its control is disabled: the
+  // stops behind it are about what was never picked, so the chapter is done.
+  test('Next past a gate that was never met skips the rest of the chapter', async () => {
+    await startTower()
+    await act(async () => {
+      screen.getAllByTestId('verify-queue').forEach((el) => el.setAttribute('data-disabled', ''))
+      await Promise.resolve()
+    })
+    await settle()
+    next()
+    await settle()
+
+    // The chapter played on its own, so that is the end of it.
+    expect(mounted()).toBe(false)
+  })
+
+  test('Next past a gate that was met goes on as usual', async () => {
+    await startTower()
+    await act(async () => {
+      const el = document.createElement('div')
+      el.dataset.testid = 'verify-gate'
+      document.body.append(el)
+      await Promise.resolve()
+    })
+    await settle()
+    next()
+    await settle()
+
+    expect(running()).toBe(true)
+    expect(joyride.stepIndex).toBe(1)
   })
 
   test('a stop with no gate is never closed', async () => {

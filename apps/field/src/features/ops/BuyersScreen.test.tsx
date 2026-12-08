@@ -114,7 +114,7 @@ describe('BuyersScreen content', () => {
     useBuyers.mockReturnValue({ isLoading: false, error: null, data: [buyer()] })
     render(<BuyersScreen />)
 
-    expect(screen.getByTestId('buyers-note')).toHaveTextContent(/no integration/i)
+    expect(screen.getByTestId('buyers-note')).toHaveTextContent(/a label only: no system link and no partnership/i)
   })
 })
 
@@ -125,6 +125,15 @@ describe('BuyersScreen create', () => {
 
     expect(screen.queryByTestId('buyer-create-panel')).not.toBeInTheDocument()
     expect(screen.getByTestId('buyer-create-open')).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  // QA #15: the header toggle closes the form; no second Close inside it.
+  test('the open form has a single Close', async () => {
+    useBuyers.mockReturnValue({ isLoading: false, error: null, data: [] })
+    render(<BuyersScreen />)
+    await openCreate()
+
+    expect(screen.getAllByRole('button', { name: /close/i })).toHaveLength(1)
   })
 
   test('a nameless buyer is refused before a request is made', async () => {
@@ -155,7 +164,7 @@ describe('BuyersScreen create', () => {
     await openCreate()
 
     await userEvent.type(screen.getByTestId('buyer-name'), '  Mbeya Millers  ')
-    await chooseChannel('AFM')
+    await chooseChannel('AFM (African Farmers Market)')
     await userEvent.click(screen.getByTestId('buyer-create-submit'))
 
     expect(mutateAsync).toHaveBeenCalledTimes(1)

@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { signOut } from '@/app/session'
 import { Button } from '@/components/ui/button'
 import { errorText } from '@/lib/errors'
+import { cn } from '@/lib/utils'
 
 /**
  * Shared by the shell header and the no-access screen.
@@ -41,7 +42,8 @@ export function SignOutButton({ className }: { className?: string }) {
         onClick={() => void onClick()}
         variant="secondary"
         size="sm"
-        className={className}
+        // Brenda #9: "Sign out" broke over two lines on a phone.
+        className={cn('whitespace-nowrap', className)}
       >
         {pending ? t('nav.signingOut') : t('nav.signOut')}
       </Button>

@@ -19,9 +19,9 @@ describe('PageHeader', () => {
         title="Production by crop and window"
         description="Read the records behind this figure."
         backTo="/ops/tower"
-        backLabel="Back to the Tower"
+        backLabel="Back to Village overview"
         backSearch={{ village: 'v1' }}
-        breadcrumbs={[{ label: 'Control Tower', to: '/ops/tower' }, { label: 'Production' }]}
+        breadcrumbs={[{ label: 'Village overview', to: '/ops/tower' }, { label: 'Production' }]}
         actions={<button type="button">Export</button>}
       />,
     )
@@ -30,8 +30,8 @@ describe('PageHeader', () => {
     expect(screen.getByText('Read the records behind this figure.')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Export' })).toBeInTheDocument()
     expect(screen.getByTestId('page-header-actions')).toHaveClass('w-full', 'md:w-auto')
-    expect(screen.getByRole('link', { name: /Back to the Tower/ })).toHaveAttribute('href', '/ops/tower')
-    expect(screen.getByRole('link', { name: 'Control Tower' })).toHaveAttribute('href', '/ops/tower')
+    expect(screen.getByRole('link', { name: /Back to Village overview/ })).toHaveAttribute('href', '/ops/tower')
+    expect(screen.getByRole('link', { name: 'Village overview' })).toHaveAttribute('href', '/ops/tower')
     expect(screen.getByText('Production').closest('li')).toHaveAttribute('aria-current', 'page')
   })
 

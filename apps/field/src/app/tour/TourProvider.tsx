@@ -9,6 +9,7 @@ import {
   ALL_CHAPTERS,
   WELCOME_CHAPTER,
   chaptersFor,
+  indexAfterChapter,
   indexAfterSkip,
   isArrivalOnly,
   planFor,
@@ -178,32 +179,36 @@ export function TourProvider({
    * library mount the sheet that blocks the page.
    *
    * A stop marked `optional` depends on data that may not exist, so it waits
-   * less and is skipped instead of ending the tour. Everything else that never
-   * turns up still ends it: that deadline is the fail-safe.
+   * less. Any stop that never turns up is skipped and the tour goes on: an
+   * empty workspace used to end "Play the whole tour" at Demand, silently (#32).
+   * Running off the last stop is still the end.
    */
   const currentStep = active ? plan[stepIndex] : undefined
   const selector = currentStep ? `[data-testid="${currentStep.testId}"]` : null
   const targetKey = currentStep ? `${who}:${chapterId}:${stepIndex}:${currentStep.testId}` : null
-  const onMissing = useCallback(() => {
-    if (currentStep?.optional) goTo(indexAfterSkip(plan, stepIndex))
-    else stop()
-  }, [currentStep, goTo, plan, stepIndex, stop])
+  const skip = useCallback(() => goTo(indexAfterSkip(plan, stepIndex)), [goTo, plan, stepIndex])
   const targetReady = useTourTarget(
     targetKey,
     selector,
     Boolean(currentStep) && routeMatches(currentStep!.route, pathname),
-    onMissing,
+    skip,
     currentStep?.optional ? OPTIONAL_WAIT_MS : undefined,
   )
   const drawing = active && targetReady
 
-  /** A mounted tour whose bubble is not genuinely visible is allowed to fail safe. */
-  useTourStall(drawing, stop)
+  /** A stop whose bubble is not genuinely visible fails safe by moving on, and lifts its overlay. */
+  useTourStall(drawing, skip)
 
-  /** A stop that asks the person to do something holds Next until it is done. */
+  /**
+   * A stop that asks the person to do something holds Next until it is done —
+   * or until it cannot be done: a disabled control (no village to pick in an
+   * empty workspace) would otherwise hold Next forever (#32).
+   */
   const gateOpen = useTourGate(
     drawing ? targetKey : null,
-    drawing && currentStep?.gate ? `[data-testid="${currentStep.gate}"]` : null,
+    drawing && currentStep?.gate
+      ? `[data-testid="${currentStep.gate}"], ${selector}:disabled, ${selector}[data-disabled]`
+      : null,
   )
 
   const start = useCallback(
@@ -277,6 +282,13 @@ export function TourProvider({
           }
           target.click()
           goTo(at.current + 1)
+          return
+        }
+
+        // A gate opened only because its control is disabled (no village to
+        // pick): what the rest of the chapter shows was never chosen (#32).
+        if (action === ACTIONS.NEXT && atStep?.gate && !document.querySelector(`[data-testid="${atStep.gate}"]`)) {
+          goTo(indexAfterChapter(plan, at.current))
           return
         }
 

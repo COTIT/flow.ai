@@ -7,17 +7,51 @@ const captureScreen = vi.fn()
 const submitBugReport = vi.fn()
 vi.mock('@/lib/bugReports', () => ({ captureScreen: () => captureScreen(), submitBugReport: (i: unknown) => submitBugReport(i) }))
 
-const { BugReportButton } = await import('@/components/BugReport')
+const { BugReportProvider } = await import('@/components/BugReport')
+const { useReportBug } = await import('@/components/bugReportContext')
 const { clearTrail, recordTrail } = await import('@/lib/bugTrail')
 await import('@/i18n')
 
-function renderButton() {
+/** Any control elsewhere in the shell (a menu item, an error's link) that opens the same sheet. */
+function ElsewhereLink() {
+  const report = useReportBug()
+  return report ? (
+    <button type="button" data-testid="elsewhere" onClick={report}>
+      Report
+    </button>
+  ) : null
+}
+
+function renderButton(enabled = true) {
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { mutations: { retry: false } } })}>
-      <BugReportButton />
+      <BugReportProvider enabled={enabled}>
+        <ElsewhereLink />
+      </BugReportProvider>
     </QueryClientProvider>,
   )
 }
+
+// Brenda #16: the round button was a mystery on phones and unlabelled on a laptop.
+test('the floating button is gone on phones and carries a visible label on a laptop', () => {
+  renderButton()
+  const fab = screen.getByTestId('bug-fab')
+  expect(fab.className).toMatch(/(^|\s)hidden(\s|$)/)
+  expect(fab.className).toMatch(/\bsm:flex\b/)
+  expect(screen.getByTestId('bug-fab-tooltip')).toHaveTextContent('Report a problem')
+})
+
+test('any other control in the shell opens the same sheet', async () => {
+  renderButton()
+  await userEvent.click(screen.getByTestId('elsewhere'))
+  expect(await screen.findByTestId('bug-sheet')).toBeInTheDocument()
+})
+
+test('signed out there is no button and no other control is offered', () => {
+  renderButton(false)
+  expect(screen.queryByTestId('bug-fab')).not.toBeInTheDocument()
+  expect(screen.queryByTestId('elsewhere')).not.toBeInTheDocument()
+})
 
 beforeEach(() => {
   clearTrail()
@@ -71,6 +105,27 @@ test('without a screenshot a photo is required, and with one the report goes', a
   )
   expect(await screen.findByTestId('bug-sent')).toHaveTextContent('Thank you. Your report was sent.')
   await waitFor(() => expect(screen.queryByTestId('bug-sheet')).not.toBeInTheDocument())
+})
+
+// A native file input draws "Choose file / No file chosen" in the browser's
+// language, which a Swahili officer on an English phone cannot read. The
+// sheet draws its own button and says what is chosen.
+test('the photo picker speaks the language on screen and names the chosen file', async () => {
+  const i18n = (await import('@/i18n')).default
+  await i18n.changeLanguage('sw')
+  try {
+    renderButton()
+    await userEvent.click(screen.getByTestId('bug-fab'))
+    await screen.findByTestId('bug-sheet')
+
+    expect(screen.getByTestId('bug-photo-pick')).toHaveTextContent('Chagua picha')
+    expect(screen.getByTestId('bug-photo-name')).toHaveTextContent('Hakuna picha iliyochaguliwa')
+
+    await userEvent.upload(screen.getByTestId('bug-photo'), new File(['jpg'], 'skrini.jpg', { type: 'image/jpeg' }))
+    expect(screen.getByTestId('bug-photo-name')).toHaveTextContent('skrini.jpg')
+  } finally {
+    await i18n.changeLanguage('en')
+  }
 })
 
 test('a refused report keeps the sheet open with the API message, and a retry sends the same id', async () => {

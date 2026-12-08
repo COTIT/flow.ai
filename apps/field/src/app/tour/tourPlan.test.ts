@@ -3,6 +3,7 @@ import { describe, expect, test } from 'vitest'
 import {
   ALL_CHAPTERS,
   chaptersFor,
+  indexAfterChapter,
   indexAfterSkip,
   isArrivalOnly,
   isPatternRoute,
@@ -177,5 +178,23 @@ describe('moving past a stop that cannot be shown', () => {
 
   test('skipping the last stop runs off the end, which ends the tour', () => {
     expect(indexAfterSkip(plan, plan.length - 1)).toBe(plan.length)
+  })
+})
+
+/**
+ * A stop gated on something the person could not do — no village to pick in an
+ * empty workspace — leaves the rest of its chapter with nothing to show (#32).
+ */
+describe('moving past the rest of a chapter', () => {
+  const plan = planFor(CHAPTERS, ALL_CHAPTERS, ops)
+  const at = (testId: string) => plan.findIndex((s) => s.testId === testId)
+
+  test('goes to the first stop of the next chapter', () => {
+    expect(indexAfterChapter(plan, at('list'))).toBe(at('plain'))
+    expect(indexAfterChapter(plan, at('a'))).toBe(at('list'))
+  })
+
+  test('from the last chapter it runs off the end, which ends the tour', () => {
+    expect(indexAfterChapter(plan, at('plain'))).toBe(plan.length)
   })
 })

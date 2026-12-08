@@ -15,7 +15,7 @@ const mill = {
 describe('EnergyEstimatePanel', () => {
   test('shows the inputs it was given', () => {
     render(<EnergyEstimatePanel {...mill} />)
-    expect(screen.getByTestId('estimate-rated-power')).toHaveTextContent('15.000 kW')
+    expect(screen.getByTestId('estimate-rated-power')).toHaveTextContent('15 kW')
     expect(screen.getByTestId('estimate-quantity')).toHaveTextContent('1')
     expect(screen.getByTestId('estimate-hours')).toHaveTextContent('6')
     expect(screen.getByTestId('estimate-days')).toHaveTextContent('5')
@@ -23,9 +23,9 @@ describe('EnergyEstimatePanel', () => {
 
   test('shows the three outputs at the columns own precision', () => {
     render(<EnergyEstimatePanel {...mill} />)
-    expect(screen.getByTestId('estimate-power')).toHaveTextContent('15.000 kW')
-    expect(screen.getByTestId('estimate-kwh-day')).toHaveTextContent('90.000 kWh')
-    expect(screen.getByTestId('estimate-kwh-week')).toHaveTextContent('450.000 kWh')
+    expect(screen.getByTestId('estimate-power')).toHaveTextContent('15 kW')
+    expect(screen.getByTestId('estimate-kwh-day')).toHaveTextContent('90 kWh')
+    expect(screen.getByTestId('estimate-kwh-week')).toHaveTextContent('450 kWh')
   })
 
   // "Always labelled as an estimate." A model figure must never read as a
@@ -43,7 +43,7 @@ describe('EnergyEstimatePanel', () => {
 
   test('shows the API figures as given, with no arithmetic of its own', () => {
     render(<EnergyEstimatePanel estimate={{ ...mill.estimate, est_kwh_per_day: 91 }} />)
-    expect(screen.getByTestId('estimate-kwh-day')).toHaveTextContent('91.000 kWh')
+    expect(screen.getByTestId('estimate-kwh-day')).toHaveTextContent('91 kWh')
   })
 
   test('figures are set for tabular alignment, since they stack', () => {
@@ -66,16 +66,16 @@ describe('EnergyEstimatePanel shows its working', () => {
     const lines = panel.querySelectorAll('[data-equation]')
     expect([...lines].map((l) => l.getAttribute('data-equation'))).toEqual(['peak', 'day', 'week'])
 
-    expect(lines[0]).toHaveTextContent('15.000 kW')
+    expect(lines[0]).toHaveTextContent('15 kW')
     expect(lines[0]).toHaveTextContent('=')
-    expect(lines[1]).toHaveTextContent('90.000 kWh')
-    expect(lines[2]).toHaveTextContent('450.000 kWh')
+    expect(lines[1]).toHaveTextContent('90 kWh')
+    expect(lines[2]).toHaveTextContent('450 kWh')
   })
 
   test('the day line starts from the peak the line above produced', () => {
     render(<EnergyEstimatePanel {...mill} />)
     const day = screen.getByTestId('estimate-panel').querySelector('[data-equation="day"]')
-    expect(day).toHaveTextContent('15.000 kW')
+    expect(day).toHaveTextContent('15 kW')
     expect(day).toHaveTextContent('6')
   })
 

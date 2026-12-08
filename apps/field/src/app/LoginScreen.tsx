@@ -225,6 +225,11 @@ export function LoginScreen() {
             {isSubmitting ? t('login.submitting') : t('login.submit')}
           </Button>
         </form>
+
+        {/* No self-service reset: an officer or the office issues a new temporary password. */}
+        <p data-testid="login-forgot" className="type-note text-center" style={{ color: 'var(--ink-3)', textWrap: 'pretty' }}>
+          {t('login.forgot')}
+        </p>
       </Card>
     </section>
   )

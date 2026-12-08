@@ -1,9 +1,10 @@
 import { Drawer } from '@base-ui/react/drawer'
 import { useMutation } from '@tanstack/react-query'
 import { Bug } from 'lucide-react'
-import { useId, useMemo, useState } from 'react'
+import { useId, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { BugReportContext } from '@/components/bugReportContext'
 import { BUTTON_PRIMARY, BUTTON_SECONDARY, CONTROL_FIELD } from '@/components/controlStyles'
 import { FormField } from '@/components/FormField'
 import { errorText } from '@/lib/errors'
@@ -13,14 +14,17 @@ import { trailSnapshot } from '@/lib/bugTrail'
 import { newUuid } from '@/lib/ids'
 
 /**
- * The floating "report a problem" button and its bottom sheet (`POST farm/bug-reports`).
+ * The "report a problem" sheet (`POST farm/bug-reports`), and every way into it: the floating
+ * button (laptop and tablet only, with a visible label on hover or focus), plus any control that
+ * calls `useReportBug()` — the account menu, the ops menu and sidebar, an error's link (Brenda #16).
+ * `enabled` is false until someone is signed in; then nothing is rendered or offered.
  *
- * The tap freezes the last 30 steps and takes the screenshot BEFORE the sheet
+ * Opening freezes the last 30 steps and takes the screenshot BEFORE the sheet
  * opens, so neither the button nor the sheet is in the picture and the sheet's
  * own clicks are not on the trail. Everything inside carries
  * `data-bug-report`, which both the trail and the screenshot skip.
  */
-export function BugReportButton() {
+export function BugReportProvider({ enabled, children }: { enabled: boolean; children?: ReactNode }) {
   const { t } = useTranslation()
   const [capturing, setCapturing] = useState(false)
   const [captured, setCaptured] = useState<{ actions: TrailEntry[]; screenshot: Blob | null } | null>(null)
@@ -31,30 +35,43 @@ export function BugReportButton() {
     setSent(false)
     setCapturing(true)
     const actions = trailSnapshot()
+    // A menu that opened the sheet closes first; two frames let it leave the picture.
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
     const screenshot = await captureScreen()
     setCaptured({ actions, screenshot })
     setCapturing(false)
   }
 
   return (
-    <>
-      <button
-        type="button"
-        data-bug-report
-        data-testid="bug-fab"
-        aria-label={capturing ? t('bugReport.capturing') : t('bugReport.open')}
-        aria-busy={capturing}
-        onClick={open}
-        className="fixed right-4 z-20 flex size-14 items-center justify-center rounded-full disabled:opacity-70 mr-[env(safe-area-inset-right)]"
-        style={{
-          bottom: 'max(calc(var(--tab-bar-height, 0px) + 12px), calc(env(safe-area-inset-bottom, 0px) + 16px))',
-          background: 'var(--primary)',
-          color: '#fff',
-          border: '2px solid var(--paper)',
-        }}
-      >
-        <Bug aria-hidden />
-      </button>
+    <BugReportContext value={enabled ? () => void open() : null}>
+      {children}
+      {enabled && (
+        <button
+          type="button"
+          data-bug-report
+          data-testid="bug-fab"
+          aria-label={capturing ? t('bugReport.capturing') : t('bugReport.open')}
+          aria-busy={capturing}
+          onClick={open}
+          className="group fixed right-4 z-20 hidden size-14 items-center justify-center rounded-full disabled:opacity-70 mr-[env(safe-area-inset-right)] sm:flex"
+          style={{
+            bottom: 'max(calc(var(--tab-bar-height, 0px) + 12px), calc(env(safe-area-inset-bottom, 0px) + 16px))',
+            background: 'var(--primary)',
+            color: '#fff',
+            border: '2px solid var(--paper)',
+          }}
+        >
+          <Bug aria-hidden />
+          <span
+            aria-hidden
+            data-testid="bug-fab-tooltip"
+            className="pointer-events-none absolute right-full mr-2 hidden whitespace-nowrap rounded-[var(--radius-control)] px-2.5 py-1.5 text-sm font-medium group-hover:block group-focus-visible:block"
+            style={{ background: 'var(--ink)', color: '#fff' }}
+          >
+            {t('bugReport.open')}
+          </span>
+        </button>
+      )}
 
       {sent && (
         <p
@@ -106,7 +123,7 @@ export function BugReportButton() {
           </Drawer.Viewport>
         </Drawer.Portal>
       </Drawer.Root>
-    </>
+    </BugReportContext>
   )
 }
 
@@ -182,14 +199,30 @@ function BugReportForm({
       )}
 
       <FormField label={t('bugReport.photo')} id={photoId} hint={t('bugReport.photoHint')} error={imageError} errorTestId="bug-image-error">
-        <input
-          id={photoId}
-          data-testid="bug-photo"
-          type="file"
-          accept="image/*"
-          style={CONTROL_FIELD}
-          onChange={(event) => setPhoto(event.target.files?.[0] ?? null)}
-        />
+        {/* The native control's "Choose file / No file chosen" is drawn in the
+            browser's language, so the input is hidden and the sheet draws its
+            own button and says what is chosen. */}
+        <div className="flex flex-wrap items-center gap-2.5">
+          <input
+            id={photoId}
+            data-testid="bug-photo"
+            type="file"
+            accept="image/*"
+            className="peer sr-only"
+            onChange={(event) => setPhoto(event.target.files?.[0] ?? null)}
+          />
+          <label
+            htmlFor={photoId}
+            data-testid="bug-photo-pick"
+            className="inline-flex cursor-pointer items-center peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2"
+            style={BUTTON_SECONDARY}
+          >
+            {t('bugReport.choosePhoto')}
+          </label>
+          <span data-testid="bug-photo-name" className="min-w-0 break-all" style={{ fontSize: 14, color: 'var(--ink-3)' }}>
+            {photo ? photo.name : t('bugReport.noPhoto')}
+          </span>
+        </div>
       </FormField>
       {photoUrl && (
         <img
