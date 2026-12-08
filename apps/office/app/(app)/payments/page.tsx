@@ -142,6 +142,7 @@ function Payments({
     <>
       <PageHead title={t("payments.title")} description={t("payments.intro")} />
       <ListCard
+        query={list}
         pager={
           list.data?.data.length ? (
             <nav

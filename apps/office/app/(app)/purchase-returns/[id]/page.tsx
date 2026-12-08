@@ -37,6 +37,7 @@ import {
 } from "@/components/payables"
 import { StatusBadge } from "@/components/status-badge"
 import { Done, LoadError, useDone } from "@/components/states"
+import { Freshness } from "@/components/freshness"
 import { useRights } from "@/lib/can"
 
 import { useBookToday } from "../../accounting/shared"
@@ -94,7 +95,12 @@ export default function PurchaseReturnPage({
         back={{ href: "/purchase-returns", label: t("payables.returns.title") }}
         title={t("payables.returns.detailTitle", { number: r.number })}
         description={`${r.supplier.name ?? ""} · ${word("purposes", r.purpose)}`}
-        actions={<StatusBadge status={r.state} label={word("states", r.state)} />}
+        actions={
+          <>
+            <Freshness query={ret} />
+            <StatusBadge status={r.state} label={word("states", r.state)} />
+          </>
+        }
       />
       {stale ? <Notice variant="warning" title={t("payables.stale")} /> : null}
       <Bento>

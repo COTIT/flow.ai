@@ -97,7 +97,10 @@ test("a bank change shows last 4 before and after, and the other entities", asyn
   await expect(
     page.getByRole("heading", { name: "Bank detail changes", level: 1 })
   ).toBeVisible()
-  expect(caseQueries[0]).toContain("workflow_key=wf18_bank_change")
+  // The heading draws before the list asks: queries wait for the saved cache to be read first.
+  await expect
+    .poll(() => caseQueries[0])
+    .toContain("workflow_key=wf18_bank_change")
   await expect(
     page.getByText("1 bank detail changes need a call-back.")
   ).toBeVisible()

@@ -66,6 +66,7 @@ export default function VaultsPage() {
     <>
       <Done message={done.message} />
       <ListCard
+        query={vaults}
         filters={
           <div className="ml-auto">
             <Dialog

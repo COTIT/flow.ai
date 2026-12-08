@@ -12,6 +12,7 @@ import { Field } from "@/components/field"
 import { ListCard, ListSkeleton, PageHead } from "@/components/list"
 import { StatusBadge } from "@/components/status-badge"
 import { LoadError } from "@/components/states"
+import { Freshness } from "@/components/freshness"
 
 import { Ledger } from "../../ledger"
 import { useBookMonth, useWord } from "../../shared"
@@ -95,17 +96,20 @@ export default function AccountPage({
             : undefined
         }
         actions={
-          account ? (
-            <StatusBadge
-              status={account.active ? "active" : "inactive"}
-              label={t(
-                account.active
-                  ? "accounting.accounts.active"
-                  : "accounting.accounts.inactive"
-              )}
-              tone={account.active ? "teal" : "slate"}
-            />
-          ) : null
+          <>
+            <Freshness query={one} />
+            {account ? (
+              <StatusBadge
+                status={account.active ? "active" : "inactive"}
+                label={t(
+                  account.active
+                    ? "accounting.accounts.active"
+                    : "accounting.accounts.inactive"
+                )}
+                tone={account.active ? "teal" : "slate"}
+              />
+            ) : null}
+          </>
         }
       />
       <ListCard

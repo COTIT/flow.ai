@@ -43,6 +43,7 @@ import {
 } from "@/components/payables"
 import { StatusBadge } from "@/components/status-badge"
 import { Done, LoadError, useDone } from "@/components/states"
+import { Freshness } from "@/components/freshness"
 import { useRights } from "@/lib/can"
 
 import { useBookToday } from "../../accounting/shared"
@@ -112,7 +113,12 @@ export default function SupplierPaymentPage({
         back={{ href: "/supplier-payments", label: t("payables.payments.title") }}
         title={t("payables.payments.detailTitle", { number: p.number })}
         description={`${p.supplier.name ?? ""} · ${word("directions", p.direction)}`}
-        actions={<StatusBadge status={p.state} label={word("states", p.state)} />}
+        actions={
+          <>
+            <Freshness query={payment} />
+            <StatusBadge status={p.state} label={word("states", p.state)} />
+          </>
+        }
       />
       {stale ? <Notice variant="warning" title={t("payables.stale")} /> : null}
       <Bento>

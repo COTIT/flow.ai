@@ -137,6 +137,7 @@ export default function LotsPage({
         }
       />
       <ListCard
+        query={lots}
         filters={
           <>
             <form
@@ -233,7 +234,9 @@ export default function LotsPage({
                       {lot.code}
                     </Link>
                   </TableCell>
-                  <TableCell data-m="sub">{productName(lot.product_id)}</TableCell>
+                  <TableCell data-m="sub">
+                    {productName(lot.product_id)}
+                  </TableCell>
                   <TableCell data-m="badge">
                     <StatusBadge
                       status={lot.status}

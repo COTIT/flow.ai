@@ -10,6 +10,7 @@ export function cspProxy(
   options: {
     frameAncestors?: string
     imgSrc?: string
+    connectFiles?: boolean
     voicePath?: string
     voice?: boolean
   } = {}

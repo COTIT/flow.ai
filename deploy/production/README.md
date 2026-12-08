@@ -311,6 +311,13 @@ A bug in the API can't touch the backups, and the backup script can't read or ch
 3. **In `.env.production`:** set `B2_UPLOADS_BUCKET=<bucket>` and `B2_UPLOADS_KEY_ID=<key ID>`. `B2_UPLOADS_ENDPOINT` and `B2_UPLOADS_REGION` default to `eu-central-003`; set them if the bucket lives elsewhere.
 4. **Restart:** `deploy/deploy.sh production compose up -d --wait api shop office`. `deploy.sh` now adds `docker-compose.uploads.yml`. That gives the API the bucket and key, and sets `FILES_ORIGIN` (the shop's and office's image CSP) to the bucket's endpoint.
 5. **Check it:** upload a product image in the office and see it in the shop. In B2 the file shows up under `genesy/<workspace id>/`.
+6. **Let the office cache images (CORS).** The office keeps small copies of product images in the browser (`apps/office/components/cached-image.tsx`), so it reads the image bytes from the bucket with `fetch`. That needs one CORS rule on the bucket; without it images still show, just without the cache. `--cors-rules` replaces every existing rule, so look first with `b2 bucket get <bucket>` and keep any rule already there:
+
+   ```bash
+   b2 bucket update --cors-rules '[{"corsRuleName":"officeImageCache","allowedOrigins":["https://office.genesy.app"],"allowedOperations":["s3_get","s3_head"],"allowedHeaders":[],"exposeHeaders":[],"maxAgeSeconds":3600}]' <bucket> allPrivate
+   ```
+
+   `allPrivate` keeps the bucket private: the rule only lets the office read files it already holds a signed link for. Check it: on https://office.genesy.app/products, after a reload, the thumbnails' `src` starts with `blob:`.
 
 To turn uploads off, move `secrets/b2_uploads_key` out of `secrets/` and restart the same way. Files already in the bucket stay there.
 

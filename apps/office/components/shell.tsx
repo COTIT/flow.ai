@@ -36,7 +36,6 @@ import { Sheet, SheetContent, SheetTitle } from "@verzo/ui/components/sheet"
 import { ThemeToggle } from "@verzo/ui/components/theme-toggle"
 import { cn } from "@verzo/ui/lib/utils"
 
-import { VoiceControls } from "@verzo/voice/components/controls"
 import { rightFor, useCan, useRights } from "@/lib/can"
 import { useNavPrefs } from "@/lib/nav-prefs"
 import { Sidebar } from "@/components/nav/sidebar"
@@ -325,7 +324,6 @@ function MobileBar({ onMenu }: { onMenu: () => void }) {
 export function AppShell({ children }: { children: React.ReactNode }) {
   const t = useTranslations()
   const [menu, setMenu] = React.useState(false)
-  const pathname = usePathname()
   return (
     <div className="flex min-h-svh items-start gap-5 p-5 max-md:flex-col max-md:items-stretch max-md:gap-3 max-md:p-3">
       <aside className="sticky top-5 hidden h-[calc(100svh-40px)] w-[264px] shrink-0 flex-col rounded-[24px] glass-strong px-3.5 py-[18px] md:flex">
@@ -334,9 +332,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="flex min-w-0 flex-1 flex-col gap-5 max-md:gap-3">
         <MobileBar onMenu={() => setMenu(true)} />
         <TopBar />
-        <div className="rounded-2xl glass-strong px-3 py-2 empty:hidden">
-          {pathname !== "/voice" ? <VoiceControls compact /> : null}
-        </div>
         <main className="flex min-w-0 flex-col gap-5 max-md:gap-3">
           {children}
         </main>

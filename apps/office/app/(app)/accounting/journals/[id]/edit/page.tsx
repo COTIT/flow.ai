@@ -10,6 +10,7 @@ import { Notice } from "@verzo/ui/components/notice"
 import { DetailSkeleton } from "@/components/bento"
 import { PageHead } from "@/components/list"
 import { LoadError } from "@/components/states"
+import { Freshness } from "@/components/freshness"
 
 import { JournalForm } from "../../journal-form"
 
@@ -38,6 +39,7 @@ export default function EditJournalPage({
   return (
     <>
       <PageHead
+        actions={<Freshness query={journal} />}
         back={{
           href: `/accounting/journals/${j.id}`,
           label: t("accounting.journals.draftTitle"),

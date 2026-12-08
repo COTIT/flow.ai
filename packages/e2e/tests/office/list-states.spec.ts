@@ -1,4 +1,13 @@
-import { expect, type FakeApi, paged, test } from "./fake-api"
+import type { Page } from "@playwright/test"
+
+import {
+  expect,
+  expectFits,
+  type FakeApi,
+  openMenu,
+  paged,
+  test,
+} from "./fake-api"
 
 const at = "2026-10-30T09:00:00Z"
 const usd = { id: "cur-usd", asset_type: "USD", decimals: 2, name: "US dollar" }
@@ -441,3 +450,237 @@ for (const l of lists) {
       await expect(page.getByRole("button", { name: "Next" })).toBeDisabled()
     })
 }
+
+/**
+ * Saved lists and records (the query cache kept in IndexedDB): a return visit shows the last
+ * rows at once and refreshes them behind a small spinner; settings and a new sign-in never do.
+ */
+test.describe("cached revisits", () => {
+  const honey = {
+    id: "p1",
+    name: "Ilundo Wild Forest Honey",
+    product_nr: "P-001",
+    reference: "ILU",
+    price_incl: "14.99",
+    status: "active",
+  }
+  const order = {
+    id: "ord-1",
+    number: "SO-1001",
+    status: "draft",
+    allowed_actions: ["confirm", "cancel"],
+    source: "office",
+    relation_id: "rel-1",
+    currency_id: "cur-usd",
+    currency: "USD",
+    decimals: 2,
+    warehouse_id: "wh-1",
+    customer: { name: "Kim Lee", email: "kim@example.com" },
+    reference: null,
+    note: null,
+    subtotal: 1000,
+    vat: 210,
+    total: 1210,
+    summary: { vats: [] },
+    expires_at: null,
+    paid_at: null,
+    completed_at: null,
+    cancelled_at: null,
+    invoice_id: null,
+    lines: [
+      {
+        id: "line-1",
+        product_id: "prod-honey",
+        product_variant_id: null,
+        title: "AFM Honey 500g",
+        quantity: "1",
+        unit_price: 1000,
+        vat_rate: "21",
+        discount_percentage: "0",
+        line_excl: 1000,
+        line_vat: 210,
+        tracked: true,
+        picked: "0",
+        deducted: "0",
+        returned: "0",
+        lots: [],
+        image: null,
+      },
+    ],
+    units: "1.00",
+    payment_method: null,
+    confirmed_at: null,
+    picked_at: null,
+    created_at: at,
+    updated_at: at,
+  }
+
+  /** Lets the fake API answer `glob`, after `hold.ms` when set (a slow network for one path). */
+  async function slow(page: Page, api: FakeApi, glob: string) {
+    const hold = { ms: 0 }
+    await page.route(glob, async (route) => {
+      if (hold.ms) await new Promise((r) => setTimeout(r, hold.ms))
+      await api.handle(route)
+    })
+    return hold
+  }
+
+  /** Whether the copy in IndexedDB holds the query for `path` (writes trail by up to a second). */
+  const saved = (page: Page, path: string) =>
+    page.evaluate(
+      (path) =>
+        new Promise<boolean>((resolve) => {
+          const open = indexedDB.open("genesy.query-cache", 1)
+          // Same shape as the app's, so probing first never leaves it a store-less database.
+          open.onupgradeneeded = () => open.result.createObjectStore("cache")
+          open.onerror = () => resolve(false)
+          open.onsuccess = () => {
+            const db = open.result
+            const req = db
+              .transaction("cache")
+              .objectStore("cache")
+              .get("client")
+            req.onerror = () => resolve(false)
+            req.onsuccess = () => {
+              db.close()
+              const queries: { queryKey: unknown[] }[] =
+                req.result?.clientState?.queries ?? []
+              resolve(queries.some((q) => q.queryKey[0] === path))
+            }
+          }
+        }),
+      path
+    )
+
+  const busy = (page: Page) => page.locator('[aria-busy="true"]')
+  const freshness = (page: Page) => page.getByTestId("freshness")
+
+  test("a list shows its skeleton once, then its saved rows at once while it refreshes", async ({
+    page,
+    api,
+  }) => {
+    api.on("GET", "/workspace/:ws/products", () => paged([honey]))
+    const hold = await slow(page, api, "**/v1/workspace/w1/products*")
+    const row = page.getByRole("cell", { name: honey.name })
+
+    hold.ms = 800
+    await page.goto("/products")
+    await expect(busy(page)).toBeVisible()
+    await expect(row).toBeVisible()
+    await expect(busy(page)).toHaveCount(0)
+    await expect.poll(() => saved(page, "/workspace/w1/products")).toBe(true)
+
+    hold.ms = 1500
+    const refreshed = page.waitForResponse("**/v1/workspace/w1/products*")
+    await page.reload()
+    await expect(row).toBeVisible({ timeout: 1000 })
+    await expect(busy(page)).toHaveCount(0)
+    await expect(freshness(page)).toHaveAttribute("role", "status")
+    await expect(freshness(page)).toBeVisible()
+    await refreshed
+    await expect(freshness(page)).toHaveText(/^Updated /)
+    await expect(busy(page)).toHaveCount(0)
+    await expectFits(page)
+  })
+
+  test("a record shows its saved copy at once while it refreshes", async ({
+    page,
+    api,
+  }) => {
+    api.on("GET", "/workspace/:ws/orders/:id", () => ({ data: order }))
+    const hold = await slow(page, api, "**/v1/workspace/w1/orders/ord-1")
+    const heading = page.getByRole("heading", { name: "SO-1001" })
+
+    await page.goto("/orders/ord-1")
+    await expect(heading).toBeVisible()
+    await expect(freshness(page)).toHaveText(/^Updated /)
+    await expect
+      .poll(() => saved(page, "/workspace/w1/orders/ord-1"))
+      .toBe(true)
+
+    hold.ms = 1500
+    const refreshed = page.waitForResponse("**/v1/workspace/w1/orders/ord-1")
+    await page.reload()
+    await expect(heading).toBeVisible({ timeout: 1000 })
+    await expect(busy(page)).toHaveCount(0)
+    await expect(freshness(page)).toHaveAttribute("role", "status")
+    await expect(freshness(page)).toBeVisible()
+    await refreshed
+    await expect(freshness(page)).toHaveText(/^Updated /)
+    await expectFits(page)
+  })
+
+  test("settings are never saved: API keys show their loader on every visit", async ({
+    page,
+    api,
+  }) => {
+    const key = {
+      id: "key-1",
+      name: "Shop key",
+      kind: "shop",
+      scopes: ["catalog:read"],
+      prefix: "gk_live_1",
+      created_at: at,
+      last_used_at: null,
+      revoked_at: null,
+    }
+    api.on("GET", "/workspace/:ws/app-keys", () => paged([key]))
+    const hold = await slow(page, api, "**/v1/workspace/w1/app-keys*")
+    const row = page.getByRole("cell", { name: "Shop key" })
+
+    await page.goto("/settings/app-keys")
+    await expect(row).toBeVisible()
+    // Past the one-second write delay: anything the page would save is saved by now.
+    await page.waitForTimeout(1500)
+    expect(await saved(page, "/workspace/w1/app-keys")).toBe(false)
+
+    hold.ms = 1000
+    await page.reload()
+    await expect(busy(page)).toBeVisible()
+    await expect(row).toHaveCount(0)
+    await expect(row).toBeVisible()
+    await expect(busy(page)).toHaveCount(0)
+    await expectFits(page)
+  })
+
+  test("signing out wipes the saved copy: the next sign-in loads the list afresh", async ({
+    page,
+    api,
+  }) => {
+    api
+      .on("GET", "/workspace/:ws/products", () => paged([honey]))
+      .on("POST", "/login", () => ({
+        data: {
+          access_token: "token-again",
+          token_type: "Bearer",
+          expires_at: "2099-01-01T00:00:00Z",
+          workspace_ids: ["w1"],
+        },
+      }))
+    const hold = await slow(page, api, "**/v1/workspace/w1/products*")
+    const row = page.getByRole("cell", { name: honey.name })
+
+    await page.goto("/products")
+    await expect(row).toBeVisible()
+    await expect.poll(() => saved(page, "/workspace/w1/products")).toBe(true)
+
+    await openMenu(page)
+    await page.getByRole("button", { name: "Log out" }).click()
+    await expect(page).toHaveURL(/\/login$/)
+    await expect.poll(() => saved(page, "/workspace/w1/products")).toBe(false)
+
+    hold.ms = 1000
+    // No reload: the login page sends the user on to its next page.
+    await page.evaluate(() =>
+      history.replaceState(null, "", "/login?next=/products")
+    )
+    await page.getByLabel("Email").fill("e2e@genesy.test")
+    await page.getByLabel("Password").fill("e2e-password-only")
+    await page.getByRole("button", { name: "Log in" }).click()
+    await expect(busy(page)).toBeVisible()
+    await expect(row).toHaveCount(0)
+    await expect(row).toBeVisible()
+    await expect(busy(page)).toHaveCount(0)
+    await expectFits(page)
+  })
+})

@@ -25,6 +25,7 @@ import { Field, selectClass } from "@/components/field"
 import { PageHead } from "@/components/list"
 import { usePayReasons, usePayWord } from "@/components/payables"
 import { LoadError, NoAccess } from "@/components/states"
+import { Freshness } from "@/components/freshness"
 import { useCan, useRights } from "@/lib/can"
 import { useIdempotencyKey } from "@/lib/idempotency"
 
@@ -80,6 +81,7 @@ export default function NewPurchaseReturnPage({
   const err = (k: string) => errors[`payload.${k}`]
   const head = (
     <PageHead
+      actions={<Freshness query={candidates} />}
       back={{ href: "/purchase-returns", label: t("payables.returns.title") }}
       eyebrow={t("shell.buy")}
       title={t("payables.returns.newTitle")}

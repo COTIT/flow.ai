@@ -74,7 +74,6 @@
     "invites": "Mialiko",
     "members": "Wanachama",
     "categories": "Makundi",
-    "voice": "Msaidizi wa sauti",
     "scheduledReports": "Ripoti zilizopangwa",
     "storefront": "Duka",
     "payments": "Malipo",
@@ -772,7 +771,9 @@
     "crashed": "Kuna tatizo kwenye ukurasa huu.",
     "crashedText": "Jaribu tena. Likiendelea, tuambie ulichokuwa ukifanya.",
     "offline": "Huna mtandao",
-    "offlineText": "Angalia muunganisho wako, kisha jaribu tena."
+    "offlineText": "Angalia muunganisho wako, kisha jaribu tena.",
+    "updating": "Inasasisha…",
+    "updated": "Imesasishwa {time}"
   },
   "done": {
     "productSaved": "Bidhaa imehifadhiwa.",

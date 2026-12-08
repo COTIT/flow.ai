@@ -42,6 +42,7 @@ import { Field } from "@/components/field"
 import { ListPager, PageHead } from "@/components/list"
 import { StatusBadge } from "@/components/status-badge"
 import { Done, LoadError, useDone } from "@/components/states"
+import { Freshness } from "@/components/freshness"
 import { useRights } from "@/lib/can"
 
 import {
@@ -138,7 +139,12 @@ export default function StatementPage({
           to: formatDay(s.end_date, locale),
         })}
         tabs={<AccountingTabs />}
-        actions={<StatusBadge status={s.state} {...badge(s.state)} />}
+        actions={
+          <>
+            <Freshness query={statement} />
+            <StatusBadge status={s.state} {...badge(s.state)} />
+          </>
+        }
       />
       {stale ? (
         <Notice

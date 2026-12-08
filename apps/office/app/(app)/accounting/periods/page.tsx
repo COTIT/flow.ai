@@ -31,6 +31,7 @@ import { Field, selectClass } from "@/components/field"
 import { CardState, ListCard, ListSkeleton, PageHead } from "@/components/list"
 import { StatusBadge } from "@/components/status-badge"
 import { Done, Empty, LoadError, useDone } from "@/components/states"
+import { Freshness } from "@/components/freshness"
 import { useCan } from "@/lib/can"
 
 import {
@@ -96,18 +97,21 @@ export default function PeriodsPage() {
         description={t("accounting.periods.rangeHint")}
         tabs={<AccountingTabs />}
         actions={
-          mayConfigure ? (
-            <>
-              {list.length ? (
-                <PeriodDialog
-                  years={list}
-                  outcome={outcome}
-                  button={<Button variant="outline" />}
-                />
-              ) : null}
-              <YearDialog outcome={outcome} button={<Button />} />
-            </>
-          ) : null
+          <>
+            <Freshness query={periods} />
+            {mayConfigure ? (
+              <>
+                {list.length ? (
+                  <PeriodDialog
+                    years={list}
+                    outcome={outcome}
+                    button={<Button variant="outline" />}
+                  />
+                ) : null}
+                <YearDialog outcome={outcome} button={<Button />} />
+              </>
+            ) : null}
+          </>
         }
       />
       <Done message={done.message} />

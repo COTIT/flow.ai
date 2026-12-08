@@ -101,6 +101,7 @@ export default function RegistersPage() {
         </DialogContent>
       </Dialog>
       <ListCard
+        query={registers}
         filters={
           <div className="ml-auto">
             <CreateRegister
@@ -329,7 +330,11 @@ function PairCode({ register }: { register: string }) {
         </>
       ) : issue.isPending ? (
         // The code's box in its final shape while the API issues it.
-        <Skeleton role="status" aria-label={t("common.loading")} className="h-[70px] rounded-[14px]" />
+        <Skeleton
+          role="status"
+          aria-label={t("common.loading")}
+          className="h-[70px] rounded-[14px]"
+        />
       ) : null}
       <DialogFooter>
         <Button

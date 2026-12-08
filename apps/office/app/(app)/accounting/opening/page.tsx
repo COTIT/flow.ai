@@ -27,6 +27,7 @@ import { DetailSkeleton } from "@/components/bento"
 import { Field } from "@/components/field"
 import { ListPager, PageHead } from "@/components/list"
 import { Done, LoadError, useDone } from "@/components/states"
+import { Freshness } from "@/components/freshness"
 import { useCan } from "@/lib/can"
 import { useIdempotencyKey } from "@/lib/idempotency"
 
@@ -84,6 +85,7 @@ export default function OpeningPage() {
   return (
     <>
       <PageHead
+        actions={<Freshness query={setup} />}
         eyebrow={t("shell.accounting")}
         title={t("accounting.opening.title")}
         tabs={<AccountingTabs />}

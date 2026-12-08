@@ -74,7 +74,6 @@
     "invites": "Uitnodigingen",
     "members": "Leden",
     "categories": "Categorieën",
-    "voice": "Spraakassistent",
     "scheduledReports": "Geplande rapporten",
     "storefront": "Webwinkel",
     "payments": "Betalingen",
@@ -772,7 +771,9 @@
     "crashed": "Er ging iets mis op deze pagina.",
     "crashedText": "Probeer het opnieuw. Blijft het gebeuren, vertel ons wat je deed.",
     "offline": "Je bent offline",
-    "offlineText": "Controleer je verbinding en probeer het opnieuw."
+    "offlineText": "Controleer je verbinding en probeer het opnieuw.",
+    "updating": "Bijwerken…",
+    "updated": "Bijgewerkt {time}"
   },
   "done": {
     "productSaved": "Product opgeslagen.",

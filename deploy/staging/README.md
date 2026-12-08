@@ -236,6 +236,13 @@ Product images (the demo's AFM photos too) go to staging's own private B2 bucket
 2. **In `.env.staging`:** set `B2_UPLOADS_BUCKET=<bucket>` and `B2_UPLOADS_KEY_ID=<key ID>`. The endpoint and region default to `eu-central-003`.
 3. **Restart:** `deploy/deploy.sh staging compose up -d --wait api shop office`. `deploy.sh` now adds `docker-compose.uploads.yml`. It gives the API and the `seed` service the bucket and key, runs the seed as `seed-demo --images`, and sets `FILES_ORIGIN` (the shop's and office's image CSP) to the bucket's endpoint.
 4. **Check it:** upload a product image in the office and see it in the shop.
+5. **Let the office cache images (CORS).** The office keeps small copies of product images in the browser (`apps/office/components/cached-image.tsx`), so it reads the image bytes from the bucket with `fetch`. That needs one CORS rule on the bucket; without it images still show, just without the cache. `--cors-rules` replaces every existing rule, so look first with `b2 bucket get <bucket>` and keep any rule already there:
+
+   ```bash
+   b2 bucket update --cors-rules '[{"corsRuleName":"officeImageCache","allowedOrigins":["https://staging-office.genesy.app"],"allowedOperations":["s3_get","s3_head"],"allowedHeaders":[],"exposeHeaders":[],"maxAgeSeconds":3600}]' <bucket> allPrivate
+   ```
+
+   `allPrivate` keeps the bucket private: the rule only lets the office read files it already holds a signed link for. Check it: on https://staging-office.genesy.app/products, after a reload, the thumbnails' `src` starts with `blob:`.
 
 **AFM's photos.** `seed-demo --images` fetches them one at a time from AFM's image CDN and keeps a copy in the bucket under `genesy/demo-cache/afm/` (a sha256 of the URL). Later reseeds read the copy and never need AFM. If AFM can't be reached and no copy exists, those products are seeded without a photo and one stderr line gives the count. The rest of the seed is unchanged. `down -v` doesn't touch the bucket, so the copies survive a reset. A reset leaves the old workspaces' files in the bucket; delete `genesy/` there now and then if it grows.
 

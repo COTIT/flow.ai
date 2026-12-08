@@ -27,6 +27,7 @@ import {
 } from "@/components/pickers"
 import { StatusBadge } from "@/components/status-badge"
 import { Done, LoadError, useDone } from "@/components/states"
+import { Freshness } from "@/components/freshness"
 import { useCan } from "@/lib/can"
 import { useIdempotencyKey } from "@/lib/idempotency"
 
@@ -44,6 +45,7 @@ export default function SetupPage() {
   return (
     <>
       <PageHead
+        actions={<Freshness query={setup} />}
         eyebrow={t("shell.accounting")}
         title={t("accounting.setup.title")}
         tabs={<AccountingTabs />}

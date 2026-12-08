@@ -120,6 +120,7 @@ export default function AccountsPage({
         />
       ) : null}
       <ListCard
+        query={accounts}
         count={
           accounts.data
             ? t("accounting.accounts.count", {

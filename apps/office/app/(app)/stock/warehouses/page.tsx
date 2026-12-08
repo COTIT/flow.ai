@@ -112,6 +112,7 @@ function WarehouseList({ workspaceId }: { workspaceId: string }) {
         codes={{ warehouse_holds_stock: t("warehouses.holdsStock") }}
       />
       <ListCard
+        query={warehouses}
         pager={
           warehouses.data ? (
             <ListPager meta={warehouses.data.meta} onPage={setPage} />

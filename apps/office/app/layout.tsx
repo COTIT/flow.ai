@@ -37,7 +37,9 @@ export default async function RootLayout({
       <body className="theme-glass">
         <NextIntlClientProvider>
           <ThemeProvider nonce={nonce}>
-            <QueryProvider>{children}</QueryProvider>
+            <QueryProvider persist={process.env.NEXT_PUBLIC_BUILD_ID}>
+              {children}
+            </QueryProvider>
           </ThemeProvider>
         </NextIntlClientProvider>
         <ServiceWorker />

@@ -66,6 +66,7 @@ export default function SalesReturnsPage({
         description={t("salesReturns.intro")}
       />
       <ListCard
+        query={returns}
         count={
           returns.data
             ? t("salesReturns.count", { total: returns.data.meta.total })

@@ -26,7 +26,11 @@ import { RegisterSelect } from "../register-select"
 export default function TillSalesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ mismatch?: string; register_id?: string; page?: string }>
+  searchParams: Promise<{
+    mismatch?: string
+    register_id?: string
+    page?: string
+  }>
 }) {
   const t = useTranslations()
   const locale = useLocale()
@@ -43,7 +47,11 @@ export default function TillSalesPage({
     },
     { query: { enabled: Boolean(workspaceId) } }
   )
-  const go = (next: { mismatch?: boolean; register?: string; page?: number }) => {
+  const go = (next: {
+    mismatch?: boolean
+    register?: string
+    page?: number
+  }) => {
     const params = new URLSearchParams()
     if (next.mismatch ?? mismatch === "true") params.set("mismatch", "true")
     const reg = next.register ?? register_id
@@ -64,6 +72,7 @@ export default function TillSalesPage({
 
   return (
     <ListCard
+      query={sales}
       filters={
         <>
           <label className="flex min-h-11 items-center gap-3 text-sm">
@@ -140,7 +149,9 @@ export default function TillSalesPage({
                 <TableCell data-m="sub" className="tabular-nums">
                   {formatDateTime(s.sold_at, locale)}
                 </TableCell>
-                <TableCell data-m="hide">{t(`payMethods.${s.method}`)}</TableCell>
+                <TableCell data-m="hide">
+                  {t(`payMethods.${s.method}`)}
+                </TableCell>
                 <TableCell
                   data-m="right"
                   className="text-right font-semibold tabular-nums"
@@ -157,7 +168,10 @@ export default function TillSalesPage({
                   {[
                     s.price_mismatch || s.mismatched_lines
                       ? t("till.mismatchValue", {
-                          amount: registerMoney(s.price_mismatch, s.register_id),
+                          amount: registerMoney(
+                            s.price_mismatch,
+                            s.register_id
+                          ),
                           lines: s.mismatched_lines,
                         })
                       : null,

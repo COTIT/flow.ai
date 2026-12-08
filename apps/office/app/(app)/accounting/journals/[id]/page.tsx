@@ -28,6 +28,7 @@ import { Bento, DetailSkeleton, SubTile, Tile } from "@/components/bento"
 import { PageHead } from "@/components/list"
 import { StatusBadge } from "@/components/status-badge"
 import { Done, LoadError, useDone } from "@/components/states"
+import { Freshness } from "@/components/freshness"
 import { useRights } from "@/lib/can"
 
 import { showMoney, useWord, type Outcome } from "../../shared"
@@ -119,18 +120,21 @@ export default function JournalPage({
         title={journalTitle(t, j)}
         description={`${formatDay(j.accounting_date, locale)} · ${j.reason}`}
         actions={
-          <span className="flex flex-wrap gap-1.5">
-            <StatusBadge
-              status={j.state}
-              label={word("states", j.state)}
-              tone={j.state === "posted" ? "teal" : "gold"}
-            />
-            <StatusBadge
-              status={j.kind}
-              label={word("kinds", j.kind)}
-              tone="slate"
-            />
-          </span>
+          <>
+            <Freshness query={journal} />
+            <span className="flex flex-wrap gap-1.5">
+              <StatusBadge
+                status={j.state}
+                label={word("states", j.state)}
+                tone={j.state === "posted" ? "teal" : "gold"}
+              />
+              <StatusBadge
+                status={j.kind}
+                label={word("kinds", j.kind)}
+                tone="slate"
+              />
+            </span>
+          </>
         }
       />
       {stale ? (

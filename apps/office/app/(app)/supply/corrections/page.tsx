@@ -69,6 +69,7 @@ export default function SupplyCorrectionsPage() {
 
   return (
     <ListCard
+      query={list}
       count={
         list.data
           ? t("corrections.count", { total: list.data.meta.total })

@@ -99,7 +99,7 @@ Effects show an immutable review and expire after 120 seconds. LangGraph persist
 
 References are limited to 10 MiB each, ten per session and two concurrent uploads. Inspection never implicitly saves or sends a file. End/clear schedules durable provider cleanup; used references remain in model context until that conversation is deleted. Office reload restores task status through opaque IDs and requires a fresh review. Flow also restores owner-scoped conversation dialogue across reloads and authenticated return visits; original attachment bytes are not archived. See [conversation continuity](docs/verzo-flow/CONVERSATION_CONTINUITY.md).
 
-After backend contract changes, run `pnpm --filter @verzo/office voice:generate`. `voice:check` and the Office unit tests detect a stale catalog. Run the focused browser checks against an Office production build with `pnpm --filter @verzo/e2e exec playwright test --config voice.config.ts voice.spec.ts`; both desktop and 375px layouts are covered.
+After backend contract changes, run `pnpm --filter @verzo/office voice:generate`. `voice:check` and the Office unit tests detect a stale catalog. The assistant itself lives in Flow; Office keeps only `/voice/secure` (`/voice` redirects to the overview). Check it against an Office production build with `pnpm --filter @verzo/e2e exec playwright test --config voice.config.ts voice-off.spec.ts`; both desktop and 375px layouts are covered.
 
 ## End-to-end tests (Playwright)
 

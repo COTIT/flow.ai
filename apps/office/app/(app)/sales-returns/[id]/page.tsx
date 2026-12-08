@@ -27,6 +27,7 @@ import { Bento, DetailSkeleton, SubTile, Tile } from "@/components/bento"
 import { PageHead } from "@/components/list"
 import { StatusBadge } from "@/components/status-badge"
 import { Done, LoadError, useDone } from "@/components/states"
+import { Freshness } from "@/components/freshness"
 import { useRights } from "@/lib/can"
 
 import { bookAmount, useStateBadge, useWord, type Outcome } from "../shared"
@@ -119,7 +120,12 @@ export default function SalesReturnPage({
         back={{ href: "/sales-returns", label: t("salesReturns.title") }}
         title={title}
         description={r.reason}
-        actions={<StatusBadge status={r.state} {...badge(r.state)} />}
+        actions={
+          <>
+            <Freshness query={ret} />
+            <StatusBadge status={r.state} {...badge(r.state)} />
+          </>
+        }
       />
       {stale ? (
         <Notice

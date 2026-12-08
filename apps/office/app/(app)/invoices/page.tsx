@@ -68,6 +68,7 @@ export default function InvoicesPage({
     <>
       <PageHead eyebrow={t("shell.sell")} title={t("invoices.title")} />
       <ListCard
+        query={invoices}
         filters={
           <form
             role="search"

@@ -17,7 +17,6 @@ import {
   Layers,
   LayoutGrid,
   ListChecks,
-  Mic,
   Package,
   PackagePlus,
   Percent,
@@ -89,7 +88,7 @@ const group = (
 ): NavNode => ({ kind: "group", id, label, icon, columns })
 
 export const navTree: NavTree = {
-  start: [i("/", "nav.overview", LayoutGrid), i("/voice", "nav.voice", Mic)],
+  start: [i("/", "nav.overview", LayoutGrid)],
   main: [
     group("sell", "navx.sell", Store, [
       {

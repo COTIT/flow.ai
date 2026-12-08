@@ -22,6 +22,7 @@ import {
   ListSkeleton,
   PageHead,
 } from "@/components/list"
+import type { Fresh } from "@/components/freshness"
 import { Empty, LoadError } from "@/components/states"
 import { BatchLink, BelowZeroWhy, inlineLink, lotOf } from "@/components/stock"
 import { useCan } from "@/lib/can"
@@ -35,8 +36,7 @@ export function StockTable({
   onPage,
 }: {
   view: "all" | "negative"
-  query: {
-    isPending: boolean
+  query: Fresh & {
     error: unknown
     data?: PaginatedStockResource
     refetch: () => unknown
@@ -71,6 +71,7 @@ export function StockTable({
         }
       />
       <ListCard
+        query={query}
         filters={<StockPills view={view} />}
         count={
           query.data ? t("stock.count", { total: query.data.meta.total }) : null

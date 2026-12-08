@@ -23,10 +23,9 @@ const t = (key: string) =>
 
 describe("navTree", () => {
   it("holds every page of the old flat menu exactly once", () => {
-    // The 49 pages of the old flat menu (shell.tsx before the redesign).
+    // The pages of the old flat menu (shell.tsx before the redesign), less /voice: the assistant moved to Flow.
     const old = [
       "/",
-      "/voice",
       "/products",
       "/products/categories",
       "/stock",
@@ -75,10 +74,10 @@ describe("navTree", () => {
       "/settings/invites",
       "/settings/members",
     ]
-    expect(old).toHaveLength(49)
+    expect(old).toHaveLength(48)
     const hrefs = flatten(navTree).map((x) => x.href)
-    expect(hrefs).toHaveLength(49)
-    expect(new Set(hrefs).size).toBe(49)
+    expect(hrefs).toHaveLength(48)
+    expect(new Set(hrefs).size).toBe(48)
     expect([...hrefs].sort()).toEqual([...old].sort())
   })
 

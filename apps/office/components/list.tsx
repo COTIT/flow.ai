@@ -18,6 +18,8 @@ import {
 } from "@verzo/ui/components/table"
 import { cn } from "@verzo/ui/lib/utils"
 
+import { Freshness, type Fresh } from "@/components/freshness"
+
 /**
  * Title row of a page (OfficeProducts `.page-head`): small caps eyebrow, 26 px title, actions
  * on the right; `back` puts a link above the title on detail pages, `tabs` a sub-menu under it.
@@ -48,7 +50,11 @@ export function PageHead({
               href={back.href}
               className="flex items-center gap-1 text-[13px] text-muted-foreground hover:text-foreground max-md:min-h-11"
             >
-              <ArrowLeft aria-hidden="true" className="size-4" strokeWidth={1.75} />
+              <ArrowLeft
+                aria-hidden="true"
+                className="size-4"
+                strokeWidth={1.75}
+              />
               {back.label}
             </Link>
           ) : null}
@@ -150,25 +156,33 @@ export function Segmented<T extends string>({
 export function ListCard({
   filters,
   count,
+  query,
   children,
   pager,
   className,
 }: {
   filters?: React.ReactNode
   count?: React.ReactNode
+  /** The list's query: a refresh spinner, then its "Updated" time, top right. */
+  query?: Fresh
   children: React.ReactNode
   pager?: React.ReactNode
   className?: string
 }) {
   return (
     <Card data-list="" className={cn("gap-0 py-0", className)}>
-      {filters || count ? (
+      {filters || count || query ? (
         <div className="flex flex-wrap items-center justify-between gap-3 px-6 pt-5 pb-4 max-md:px-4 max-md:pt-4 max-md:pb-3">
           <div className="flex min-w-0 flex-1 flex-wrap items-center gap-3">
             {filters}
           </div>
-          {count ? (
-            <p className="text-[13px] text-muted-foreground">{count}</p>
+          {count || query ? (
+            <div className="flex items-center gap-3">
+              {count ? (
+                <p className="text-[13px] text-muted-foreground">{count}</p>
+              ) : null}
+              {query ? <Freshness query={query} /> : null}
+            </div>
           ) : null}
         </div>
       ) : null}
@@ -211,7 +225,10 @@ export function ListSkeleton({
       <TableHeader>
         <TableRow>
           {columns.map((c) => (
-            <TableHead key={c.label} className={c.right ? "text-right" : undefined}>
+            <TableHead
+              key={c.label}
+              className={c.right ? "text-right" : undefined}
+            >
               {c.label}
             </TableHead>
           ))}
@@ -224,7 +241,11 @@ export function ListSkeleton({
               <TableCell key={c.label} data-m={i === 0 ? undefined : "hide"}>
                 <div className={cn("flex items-center", rowHeight)}>
                   <Skeleton
-                    className={cn("h-3.5", widths[(i + r) % widths.length], c.right && "ml-auto")}
+                    className={cn(
+                      "h-3.5",
+                      widths[(i + r) % widths.length],
+                      c.right && "ml-auto"
+                    )}
                   />
                 </div>
               </TableCell>
@@ -241,7 +262,13 @@ export function ListPager({
   meta,
   onPage,
 }: {
-  meta: { current_page: number; last_page: number; from?: number | null; to?: number | null; total: number }
+  meta: {
+    current_page: number
+    last_page: number
+    from?: number | null
+    to?: number | null
+    total: number
+  }
   onPage: (page: number) => void
 }) {
   const t = useTranslations()

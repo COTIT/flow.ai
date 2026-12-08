@@ -34,6 +34,7 @@ import { Skeleton } from "@verzo/ui/components/skeleton"
 import { Tile } from "@/components/bento"
 import { Field, selectClass } from "@/components/field"
 import { Capped, Empty, LoadError, type useDone } from "@/components/states"
+import { CachedImage } from "@/components/cached-image"
 
 /**
  * The product's images in display order. Edits stay local until Save, which sends the whole
@@ -193,8 +194,9 @@ export function ProductImages({
                           }
                           className="group relative block size-full cursor-zoom-in focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-ring"
                         >
-                          <img
+                          <CachedImage
                             src={src(img.file_id)}
+                            size="thumb"
                             alt=""
                             referrerPolicy="no-referrer"
                             className="size-full object-cover"
@@ -303,8 +305,9 @@ export function ProductImages({
                       touchStart.current = null
                     }}
                   >
-                    <img
+                    <CachedImage
                       src={preview.url}
+                      size="full"
                       alt={preview.name}
                       referrerPolicy="no-referrer"
                       className="size-full object-contain"

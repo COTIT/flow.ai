@@ -33,6 +33,7 @@ import { StatusBadge } from "@/components/status-badge"
 import { useCan } from "@/lib/can"
 
 import { CreateProduct } from "./create-product"
+import { CachedImage } from "@/components/cached-image"
 
 // The API's product statuses; with none asked it lists `active`.
 const statuses = ["active", "disabled", "nla"] as const
@@ -120,6 +121,7 @@ export default function ProductsPage({
         }
       />
       <ListCard
+        query={products}
         filters={
           <>
             <form
@@ -205,7 +207,9 @@ export default function ProductsPage({
           <CardState>
             <Empty
               title={t("products.empty")}
-              onClear={q || status || category ? () => router.push("?") : undefined}
+              onClear={
+                q || status || category ? () => router.push("?") : undefined
+              }
             />
           </CardState>
         ) : (
@@ -232,8 +236,9 @@ export default function ProductsPage({
                         className="inline-flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-[10px] border border-(--hair) bg-(--glass-subtle) text-muted-foreground max-md:hidden"
                       >
                         {p.thumbnail ? (
-                          <img
+                          <CachedImage
                             src={p.thumbnail.url}
+                            size="thumb"
                             alt=""
                             referrerPolicy="no-referrer"
                             className="size-full object-cover"

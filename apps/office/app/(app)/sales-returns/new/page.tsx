@@ -21,6 +21,7 @@ import { DetailSkeleton } from "@/components/bento"
 import { Field, selectClass } from "@/components/field"
 import { PageHead } from "@/components/list"
 import { LoadError, NoAccess } from "@/components/states"
+import { Freshness } from "@/components/freshness"
 import { useCan, useRights } from "@/lib/can"
 import { useIdempotencyKey } from "@/lib/idempotency"
 
@@ -71,6 +72,7 @@ export default function NewSalesReturnPage({
   const err = (k: string) => errors[`payload.${k}`]
   const head = (
     <PageHead
+      actions={<Freshness query={candidates} />}
       back={{ href: "/sales-returns", label: t("salesReturns.title") }}
       eyebrow={t("shell.sell")}
       title={t("salesReturns.new.title")}
