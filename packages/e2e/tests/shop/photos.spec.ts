@@ -53,13 +53,15 @@ test("/: the photos keep their elements once the page comes alive (no re-mount)"
     w.removedPhotos = 0
     new MutationObserver((records) => {
       for (const r of records)
-        for (const n of r.removedNodes)
-          if (
-            n instanceof Element &&
-            (n.matches('img[src^="/afm/"]') ||
-              n.querySelector('img[src^="/afm/"]'))
-          )
-            w.removedPhotos++
+        // React moving streamed content out of its hidden holder is not a re-mount.
+        if (!(r.target as Element).matches?.("div[hidden][id^='S:']"))
+          for (const n of r.removedNodes)
+            if (
+              n instanceof Element &&
+              (n.matches('img[src^="/afm/"]') ||
+                n.querySelector('img[src^="/afm/"]'))
+            )
+              w.removedPhotos++
     }).observe(document, { childList: true, subtree: true })
   })
   await page.goto("/")

@@ -1,31 +1,17 @@
 import type { Metadata } from "next"
-import { cache } from "react"
 import { getTranslations } from "next-intl/server"
 
 import { CatalogueView, type CatalogueData } from "@/components/catalogue-view"
 import { PageSnapshot } from "@/components/page-snapshot"
-import { listCategories, listProducts } from "@/lib/storefront"
+import { pageNumber, readCatalogue, type QueryValue } from "@/lib/catalogue"
+import { listCategories } from "@/lib/storefront"
 import { cataloguePath, pageMetadata } from "@/lib/seo"
 import { getShop, getShopBase } from "@/lib/shop-scope"
 import { shopNoindex } from "@/lib/site-origin"
 
-type QueryValue = string | string[]
 type Props = {
   searchParams: Promise<{ page?: QueryValue; category?: QueryValue }>
 }
-
-const readCatalogue = cache(async (page: number, category?: QueryValue) => {
-  const categories = await listCategories()
-  const chosen = category
-    ? categories.find((c) => c.id === category)
-    : undefined
-  const unknown = Boolean(category) && !chosen
-  const products = unknown ? null : await listProducts(page, chosen?.id)
-  return { categories, chosen, unknown, products }
-})
-
-const pageNumber = (page?: QueryValue) =>
-  Math.max(1, Number.parseInt(page?.toString() ?? "", 10) || 1)
 
 export async function generateMetadata({
   searchParams,

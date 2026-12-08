@@ -137,15 +137,17 @@ test("product card photos keep their elements once the page comes alive, and sti
     w.removedPhotos = 0
     new MutationObserver((records) => {
       for (const r of records)
-        for (const n of r.removedNodes)
-          if (
-            n instanceof Element &&
-            (n.matches('a[href^="/products/"] img') ||
-              n.querySelector(
-                'a[href^="/products/"] img, img.afm-product-image'
-              ))
-          )
-            w.removedPhotos++
+        // React moving streamed content out of its hidden holder is not a re-mount.
+        if (!(r.target as Element).matches?.("div[hidden][id^='S:']"))
+          for (const n of r.removedNodes)
+            if (
+              n instanceof Element &&
+              (n.matches('a[href^="/products/"] img') ||
+                n.querySelector(
+                  'a[href^="/products/"] img, img.afm-product-image'
+                ))
+            )
+              w.removedPhotos++
     }).observe(document, { childList: true, subtree: true })
   })
   await page.goto("/")
