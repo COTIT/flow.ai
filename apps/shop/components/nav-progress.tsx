@@ -16,10 +16,21 @@ import {
 const SAFETY_MS = 10_000
 const noop = () => () => {}
 
+// A route whose loading screen was not prefetched commits its URL with nothing in <main>
+// yet; that gap counts as busy too. `main` is the root layout's, so it is always there.
+const mainEmpty = () => document.querySelector("main")?.childElementCount === 0
+function watchMain(onChange: () => void) {
+  const main = document.querySelector("main")
+  if (!main) return () => {}
+  const observer = new MutationObserver(onChange)
+  observer.observe(main, { childList: true })
+  return () => observer.disconnect()
+}
+
 /**
  * A 2 px "Updating" bar fixed at the top of the viewport. Busy from a full page load until
  * hydration, and from an in-shop link click, GET form submit or back/forward until the new
- * URL commits (or a `NavHold` lets go). Fixed and out of flow, so it never moves content.
+ * URL commits with content in <main> (or a `NavHold` lets go). Fixed and out of flow, so it never moves content.
  */
 export function NavProgress() {
   // useSearchParams needs a boundary; a statically rendered page shows the busy bar until hydration.
@@ -48,6 +59,7 @@ function Watcher() {
     navHeld,
     () => false
   )
+  const empty = React.useSyncExternalStore(watchMain, mainEmpty, () => false)
   const [started, setStarted] = React.useState<string | null>(null)
   const [seen, setSeen] = React.useState(key)
   if (seen !== key) {
@@ -102,7 +114,7 @@ function Watcher() {
     return () => clearTimeout(timer)
   }, [started])
 
-  return <Bar busy={!hydrated || held || started === key} />
+  return <Bar busy={!hydrated || held || empty || started === key} />
 }
 
 function Bar({ busy }: { busy: boolean }) {

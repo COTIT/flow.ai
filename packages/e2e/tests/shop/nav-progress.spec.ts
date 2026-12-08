@@ -96,6 +96,7 @@ test("with reduced motion the bar is static", async ({ page }) => {
 
 test("the server-rendered page shows the bar until scripts take over", async ({
   browser,
+  request,
 }, testInfo) => {
   const noJs = await browser.newContext({
     ...testInfo.project.use,
@@ -106,6 +107,10 @@ test("the server-rendered page shows the bar until scripts take over", async ({
   await expect(
     page.getByRole("progressbar", { name: "Updating" })
   ).toBeVisible()
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Shop")
   await noJs.close()
+  // The page streams behind its loading screen; without scripts only the skeleton shows,
+  // but the catalogue itself is still in the HTML for crawlers and no-JS clients.
+  const html = await (await request.get("/shop")).text()
+  expect(html).toMatch(/<h1[^>]*>Shop<\/h1>/)
+  expect(html).toContain("Ilundo Wild Forest Honey")
 })
