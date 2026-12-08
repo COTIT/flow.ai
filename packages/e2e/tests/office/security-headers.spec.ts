@@ -4,11 +4,14 @@ import {
   expectSecurityHeaders,
 } from "../../src/security"
 import { test } from "../../src/test"
+import { FILES_ORIGIN } from "../../mock/fixtures.mjs"
 
 test("pages carry a fresh-nonce CSP, nosniff and a referrer policy", async ({
   page,
 }) => {
+  // The files origin: the image cache reads image bytes from it (connectFiles).
   await expectSecurityHeaders(page, "/login", [
+    FILES_ORIGIN,
     "https://api.elevenlabs.io",
     "wss://api.elevenlabs.io",
   ])
