@@ -10,7 +10,7 @@ use crate::{
         farm::{ADMIN, FIELD_OFFICER, OPS},
         json::{Rules, Validate},
     },
-    modules::farm_memberships::repo::MembershipRow,
+    modules::farm_memberships::repo::{CandidateRow, MembershipRow},
 };
 
 /// Roles this route grants. Farmers get theirs when an officer issues their login.
@@ -54,6 +54,27 @@ impl From<MembershipRow> for MembershipResource {
             village_id: m.village_id,
             created_at: m.created_at,
             revoked_at: m.revoked_at,
+        }
+    }
+}
+
+/// A workspace member who may be given a staff role.
+#[derive(Serialize, ToSchema)]
+#[schema(description = "An active workspace member: who ops or admin can make a field officer.")]
+pub struct CandidateResource {
+    id: Uuid,
+    name: String,
+    /// Empty for a phone-only login.
+    #[schema(required = true)]
+    email: Option<String>,
+}
+
+impl From<CandidateRow> for CandidateResource {
+    fn from(c: CandidateRow) -> Self {
+        Self {
+            id: c.id,
+            name: c.name,
+            email: c.email,
         }
     }
 }

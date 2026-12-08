@@ -28,6 +28,7 @@
     "redeem": "Redeem",
     "supplyLinks": "Supply links",
     "dispatch": "Dispatch",
+    "crops": "Crops",
     "menu": "Menu",
     "closeMenu": "Close menu",
     "redeemVoucher": "Redeem voucher",
@@ -1666,5 +1667,47 @@
     "cancel": "Cancel",
     "choose": "Choose…",
     "reason": "Reason: {{reason}}"
+  },
+  "villageOfficers": {
+    "title": "Officers by village",
+    "lead": "Field officers register and verify farmers only in the villages they are assigned to.",
+    "assign": "Assign officer",
+    "assignSubmit": "Assign",
+    "person": "Person",
+    "choose": "Choose a person",
+    "none": "No officer assigned yet.",
+    "remove": "Remove",
+    "removeLabel": "Remove {{name}} from {{village}}",
+    "noCandidatesTitle": "Nobody else to assign",
+    "noCandidatesDetail": "Only people who already have a login for this project can be assigned. Ask the Ruaha office to create one."
+  },
+  "cropAdmin": {
+    "title": "Crops",
+    "lead": "The crops farmers grow here, with their English and Kiswahili names. Officers pick from this list when they register a farm.",
+    "add": "Add crop",
+    "addTitle": "Add a crop",
+    "editTitle": "Change {{crop}}",
+    "code": "Code",
+    "nameEn": "English name",
+    "nameSw": "Kiswahili name",
+    "measuredBy": "Measured by",
+    "measureHint": "What an officer records for each planting of this crop.",
+    "measure": {
+      "area": "Planted area (ha)",
+      "tree_count": "Number of trees",
+      "unit_count": "Number of units"
+    },
+    "status": "Status",
+    "active": "Active",
+    "inactive": "Inactive",
+    "actions": "Actions",
+    "edit": "Edit",
+    "deactivate": "Deactivate",
+    "reactivate": "Turn back on",
+    "save": "Save crop",
+    "saving": "Saving…",
+    "saved": "Crop saved.",
+    "noneTitle": "No crops yet",
+    "noneDetail": "Add the crops your farmers grow. Officers choose from them at registration, and Record demand and Buy harvest only offer crops from this list."
   }
 }

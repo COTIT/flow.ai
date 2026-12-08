@@ -2324,5 +2324,10 @@
     "en": ["send", "return", "approval", "proposal", "submit", "credit"],
     "nl": ["stuur", "retour", "goedkeuring", "voorstel"],
     "sw": ["tuma", "marejesho", "idhini", "pendekezo"]
+  },
+  "farm_memberships_candidates": {
+    "en": ["staff", "officer", "assign", "candidates", "people"],
+    "nl": ["personeel", "medewerker", "toewijzen", "kandidaten"],
+    "sw": ["wafanyakazi", "afisa", "pangia", "watu"]
   }
 }

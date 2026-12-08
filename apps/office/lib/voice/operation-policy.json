@@ -29321,5 +29321,40 @@
       "mode": "reconcile_only"
     },
     "confirmationFields": []
+  },
+  "farm_memberships_candidates": {
+    "method": "GET",
+    "path": "/workspace/{workspace}/farm/memberships/candidates",
+    "disposition": "execute",
+    "reason": "Workspace staff operation; backend rechecks current access and resource/business rules",
+    "authorization": {
+      "schemes": [
+        "bearer"
+      ],
+      "boundary": "farm",
+      "allOf": [],
+      "anyOf": [],
+      "predicates": [
+        "may_touch: workspace admin OR farm admin/ops hierarchy; no self-escalation"
+      ],
+      "authority": [
+        "apps/api/src/modules/farm_memberships/handlers.rs#candidates",
+        "apps/api/src/modules/farm_memberships/service.rs"
+      ],
+      "roleAnyOf": [],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
   }
 }

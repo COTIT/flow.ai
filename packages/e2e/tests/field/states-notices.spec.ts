@@ -5,7 +5,7 @@ import { seedSession } from "../../src/session"
 import { expect, expectNoHorizontalScroll, test } from "../../src/test"
 import { me, role, villages } from "./api"
 import { VOUCHER, held, timeline } from "./redeem.api"
-import { ilundo, villageList } from "./villages.api"
+import { ilundo, villageList, noOfficers, OFFICERS } from "./villages.api"
 
 /**
  * States plan step 2: field draws its states with the shared components. Zero rows is the
@@ -22,6 +22,7 @@ async function openVillages(page: Page, list: MockReply) {
   const routes: Record<string, MockReply> = {
     "GET /farm/me": me({ name: "Omari Ops", memberships: [role("ops", null)] }),
     [`GET ${VILLAGES}`]: list,
+    [OFFICERS]: noOfficers,
   }
   await mockApi(page, routes)
   await page.goto("/ops/villages")

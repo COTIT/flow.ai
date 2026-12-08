@@ -22,6 +22,7 @@ import {
   useVillageCapacity,
   type VillageCapacity,
 } from '@/features/ops/useOpsReference'
+import { VillageOfficers } from '@/features/ops/VillageOfficers'
 import { useFarmLocation } from '@/features/officer/useFarmLocation'
 import { useSession } from '@/app/session'
 import { finishDraftWhenSaved } from '@/lib/drafts'
@@ -190,6 +191,8 @@ export function VillagesScreen() {
           />
         </TableSurface>
       )}
+
+      <VillageOfficers villages={query.data ?? []} />
 
       <p className="type-note" style={{ color: 'var(--ink-3)' }}>{t('villages.simultaneityNote')}</p>
     </section>

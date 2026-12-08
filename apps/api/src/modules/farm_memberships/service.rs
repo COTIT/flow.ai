@@ -13,7 +13,7 @@ use crate::{
     },
     modules::farm_memberships::{
         dto::NewGrant,
-        repo::{self, MembershipRow},
+        repo::{self, CandidateRow, MembershipRow},
     },
 };
 
@@ -33,6 +33,20 @@ pub async fn list(
 ) -> Result<(Vec<MembershipRow>, i64), AppError> {
     let only = (!access.manages() && !access.is_workspace_admin()).then_some(access.user_id);
     Ok(repo::list(&state.db, access.workspace_id, only, limit, offset).await?)
+}
+
+/// People a manager may make staff: active workspace members. ops, admin and workspace
+/// admins only.
+pub async fn candidates(
+    state: &AppState,
+    access: &FarmAccess,
+    limit: i64,
+    offset: i64,
+) -> Result<(Vec<CandidateRow>, i64), AppError> {
+    if !access.manages() && !access.is_workspace_admin() {
+        return Err(AppError::Forbidden(NOT_ALLOWED));
+    }
+    Ok(repo::candidates(&state.db, access.workspace_id, limit, offset).await?)
 }
 
 /// Grant a staff role. True when a new row was created (201), false for a repeat or restore.

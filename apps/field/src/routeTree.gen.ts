@@ -31,6 +31,7 @@ import { Route as OfficerOfficerVerifyRouteImport } from './routes/_officer/offi
 import { Route as OpsOpsIndexRouteImport } from './routes/_ops/ops.index'
 import { Route as OpsOpsBuyersRouteImport } from './routes/_ops/ops.buyers'
 import { Route as OpsOpsCatalogueRouteImport } from './routes/_ops/ops.catalogue'
+import { Route as OpsOpsCropsRouteImport } from './routes/_ops/ops.crops'
 import { Route as OpsOpsDispatchRouteImport } from './routes/_ops/ops.dispatch'
 import { Route as OpsOpsSupplyLinksRouteImport } from './routes/_ops/ops.supply-links'
 import { Route as OpsOpsTowerRouteImport } from './routes/_ops/ops.tower'
@@ -164,6 +165,11 @@ const OpsOpsBuyersRoute = OpsOpsBuyersRouteImport.update({
 const OpsOpsCatalogueRoute = OpsOpsCatalogueRouteImport.update({
   id: '/catalogue',
   path: '/catalogue',
+  getParentRoute: () => OpsOpsRoute,
+} as any)
+const OpsOpsCropsRoute = OpsOpsCropsRouteImport.update({
+  id: '/crops',
+  path: '/crops',
   getParentRoute: () => OpsOpsRoute,
 } as any)
 const OpsOpsDispatchRoute = OpsOpsDispatchRouteImport.update({
@@ -329,6 +335,7 @@ export interface FileRoutesByFullPath {
   '/officer/verify': typeof OfficerOfficerVerifyRoute
   '/ops/buyers': typeof OpsOpsBuyersRoute
   '/ops/catalogue': typeof OpsOpsCatalogueRoute
+  '/ops/crops': typeof OpsOpsCropsRoute
   '/ops/dispatch': typeof OpsOpsDispatchRoute
   '/ops/supply-links': typeof OpsOpsSupplyLinksRoute
   '/ops/tower': typeof OpsOpsTowerRouteWithChildren
@@ -374,6 +381,7 @@ export interface FileRoutesByTo {
   '/officer/verify': typeof OfficerOfficerVerifyRoute
   '/ops/buyers': typeof OpsOpsBuyersRoute
   '/ops/catalogue': typeof OpsOpsCatalogueRoute
+  '/ops/crops': typeof OpsOpsCropsRoute
   '/ops/dispatch': typeof OpsOpsDispatchRoute
   '/ops/supply-links': typeof OpsOpsSupplyLinksRoute
   '/ops/villages': typeof OpsOpsVillagesRoute
@@ -425,6 +433,7 @@ export interface FileRoutesById {
   '/_officer/officer/verify': typeof OfficerOfficerVerifyRoute
   '/_ops/ops/buyers': typeof OpsOpsBuyersRoute
   '/_ops/ops/catalogue': typeof OpsOpsCatalogueRoute
+  '/_ops/ops/crops': typeof OpsOpsCropsRoute
   '/_ops/ops/dispatch': typeof OpsOpsDispatchRoute
   '/_ops/ops/supply-links': typeof OpsOpsSupplyLinksRoute
   '/_ops/ops/tower': typeof OpsOpsTowerRouteWithChildren
@@ -475,6 +484,7 @@ export interface FileRouteTypes {
     | '/officer/verify'
     | '/ops/buyers'
     | '/ops/catalogue'
+    | '/ops/crops'
     | '/ops/dispatch'
     | '/ops/supply-links'
     | '/ops/tower'
@@ -520,6 +530,7 @@ export interface FileRouteTypes {
     | '/officer/verify'
     | '/ops/buyers'
     | '/ops/catalogue'
+    | '/ops/crops'
     | '/ops/dispatch'
     | '/ops/supply-links'
     | '/ops/villages'
@@ -570,6 +581,7 @@ export interface FileRouteTypes {
     | '/_officer/officer/verify'
     | '/_ops/ops/buyers'
     | '/_ops/ops/catalogue'
+    | '/_ops/ops/crops'
     | '/_ops/ops/dispatch'
     | '/_ops/ops/supply-links'
     | '/_ops/ops/tower'
@@ -767,6 +779,13 @@ declare module '@tanstack/react-router' {
       path: '/catalogue'
       fullPath: '/ops/catalogue'
       preLoaderRoute: typeof OpsOpsCatalogueRouteImport
+      parentRoute: typeof OpsOpsRoute
+    }
+    '/_ops/ops/crops': {
+      id: '/_ops/ops/crops'
+      path: '/crops'
+      fullPath: '/ops/crops'
+      preLoaderRoute: typeof OpsOpsCropsRouteImport
       parentRoute: typeof OpsOpsRoute
     }
     '/_ops/ops/dispatch': {
@@ -1062,6 +1081,7 @@ const OpsOpsTowerRouteWithChildren = OpsOpsTowerRoute._addFileChildren(
 interface OpsOpsRouteChildren {
   OpsOpsBuyersRoute: typeof OpsOpsBuyersRoute
   OpsOpsCatalogueRoute: typeof OpsOpsCatalogueRoute
+  OpsOpsCropsRoute: typeof OpsOpsCropsRoute
   OpsOpsDispatchRoute: typeof OpsOpsDispatchRoute
   OpsOpsSupplyLinksRoute: typeof OpsOpsSupplyLinksRoute
   OpsOpsTowerRoute: typeof OpsOpsTowerRouteWithChildren
@@ -1080,6 +1100,7 @@ interface OpsOpsRouteChildren {
 const OpsOpsRouteChildren: OpsOpsRouteChildren = {
   OpsOpsBuyersRoute: OpsOpsBuyersRoute,
   OpsOpsCatalogueRoute: OpsOpsCatalogueRoute,
+  OpsOpsCropsRoute: OpsOpsCropsRoute,
   OpsOpsDispatchRoute: OpsOpsDispatchRoute,
   OpsOpsSupplyLinksRoute: OpsOpsSupplyLinksRoute,
   OpsOpsTowerRoute: OpsOpsTowerRouteWithChildren,

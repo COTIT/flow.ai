@@ -16,7 +16,7 @@ use crate::{
         response::{Data, Envelope, MessageBody},
     },
     modules::farm_memberships::{
-        dto::{GrantRequest, ListQuery, MembershipResource},
+        dto::{CandidateResource, GrantRequest, ListQuery, MembershipResource},
         service,
     },
 };
@@ -40,6 +40,30 @@ pub async fn list(
 ) -> Result<Json<Paginated<MembershipResource>>, AppError> {
     let page = Page::parse(query.page.as_deref(), query.page_size.as_deref());
     let (rows, total) = service::list(&state, &access, page.size, page.offset()).await?;
+    let data = rows.into_iter().map(Into::into).collect();
+    Ok(Json(Paginated::new(data, total, page)))
+}
+
+/// GET /farm/memberships/candidates -> `{data:[...], meta}`.
+#[utoipa::path(
+    get, path = "/workspace/{workspace}/farm/memberships/candidates", tag = "farm_memberships",
+    operation_id = "farm_memberships_candidates", summary = "List people who can take a staff role",
+    description = "Active members of this workspace, by name. ops, admin and workspace admins only.",
+    params(("workspace" = Uuid, Path, description = "Workspace id"), ListQuery),
+    responses(
+        (status = 200, body = Paginated<CandidateResource>, description = "One page, by name"),
+        (status = 403, body = MessageBody, description = "Caller is not ops or admin"),
+        (status = 404, body = MessageBody, description = "Unknown workspace, or caller has no farm role and is not a member"),
+    ),
+    security(("bearer" = []))
+)]
+pub async fn candidates(
+    State(state): State<AppState>,
+    access: FarmAccess,
+    Query(query): Query<ListQuery>,
+) -> Result<Json<Paginated<CandidateResource>>, AppError> {
+    let page = Page::parse(query.page.as_deref(), query.page_size.as_deref());
+    let (rows, total) = service::candidates(&state, &access, page.size, page.offset()).await?;
     let data = rows.into_iter().map(Into::into).collect();
     Ok(Json(Paginated::new(data, total, page)))
 }

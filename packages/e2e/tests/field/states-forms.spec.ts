@@ -9,7 +9,7 @@ import { MILL, mill, one as oneMachine } from "./equipment.api"
 import { eligibilityBefore, farmerMe } from "./farmer.api"
 import { FARM, PERSON, PLOT, crops, documents, holdings, person, record, tourSeen } from "./officer-records.api"
 import { REQUEST, estimatePreview, one, pueRequest, requestList } from "./requests.api"
-import { factorRefused, ilundo, mlowa, villageList } from "./villages.api"
+import { factorRefused, ilundo, mlowa, villageList, noOfficers, OFFICERS } from "./villages.api"
 
 /**
  * States plan step 3 (gaps 4-5): a 422 lands at the field it names, and the banner does not repeat
@@ -132,6 +132,7 @@ async function openVillages(page: Page, save: MockReply) {
   const routes: Record<string, MockReply> = {
     "GET /farm/me": me({ name: "Omari Ops", memberships: [role("ops", null)] }),
     [`GET ${VILLAGES}`]: villageList(ilundo),
+    [OFFICERS]: noOfficers,
     [`POST ${VILLAGES}`]: save,
   }
   await mockApi(page, routes)

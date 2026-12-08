@@ -22,12 +22,12 @@ string is not.
 ## Priority
 
 - **Required** — the farmer and officer surfaces, and the chrome both of
-  them render. 894 strings. CLAUDE.md specifies these ship
+  them render. 931 strings. CLAUDE.md specifies these ship
   complete Swahili.
 - **Optional** — Ops and Tower. 568 strings. These may ship
   English for the demo.
 
-1462 strings in total: 35 reviewed, 1427 draft, 0 missing. 460 flagged for a closer look (see the Flag note).
+1499 strings in total: 35 reviewed, 1464 draft, 0 missing. 460 flagged for a closer look (see the Flag note).
 
 ## How to read the table
 
@@ -113,6 +113,31 @@ string is not.
 | `confidence.high` | High | Juu | draft | Confidence level recorded with a figure. Low / medium / high. |
 | `confidence.low` | Low | Chini | draft | Confidence level recorded with a figure. Low / medium / high. Flag: Drafter: 'Chini/Wastani/Juu' scale words not attested for confidence. |
 | `confidence.medium` | Medium | Wastani | draft | Confidence level recorded with a figure. Low / medium / high. |
+| `cropAdmin.actions` | Actions | Vitendo | draft |  |
+| `cropAdmin.active` | Active | Linatumika | draft |  |
+| `cropAdmin.add` | Add crop | Ongeza zao | draft |  |
+| `cropAdmin.addTitle` | Add a crop | Ongeza zao | draft |  |
+| `cropAdmin.code` | Code | Msimbo | draft |  |
+| `cropAdmin.deactivate` | Deactivate | Acha kutumia | draft |  |
+| `cropAdmin.edit` | Edit | Badilisha | draft |  |
+| `cropAdmin.editTitle` | Change {{crop}} | Badilisha {{crop}} | draft | Keep {{crop}} |
+| `cropAdmin.inactive` | Inactive | Halitumiki | draft |  |
+| `cropAdmin.lead` | The crops farmers grow here, with their English and Kiswahili names. Officers pick from this list when they register a farm. | Mazao yanayolimwa na wakulima hapa, kwa majina ya Kiingereza na Kiswahili. Maafisa huchagua kutoka orodha hii wanaposajili shamba. | draft |  |
+| `cropAdmin.measure.area` | Planted area (ha) | Eneo lililopandwa (ha) | draft |  |
+| `cropAdmin.measure.tree_count` | Number of trees | Idadi ya miti | draft |  |
+| `cropAdmin.measure.unit_count` | Number of units | Idadi ya vitengo | draft |  |
+| `cropAdmin.measuredBy` | Measured by | Hupimwa kwa | draft |  |
+| `cropAdmin.measureHint` | What an officer records for each planting of this crop. | Kile afisa anachorekodi kwa kila upandaji wa zao hili. | draft |  |
+| `cropAdmin.nameEn` | English name | Jina la Kiingereza | draft |  |
+| `cropAdmin.nameSw` | Kiswahili name | Jina la Kiswahili | draft |  |
+| `cropAdmin.noneDetail` | Add the crops your farmers grow. Officers choose from them at registration, and Record demand and Buy harvest only offer crops from this list. | Ongeza mazao wanayolima wakulima wako. Maafisa huyachagua wakati wa usajili, na Rekodi mahitaji na Nunua mavuno hutoa mazao ya orodha hii tu. | draft |  |
+| `cropAdmin.noneTitle` | No crops yet | Bado hakuna mazao | draft |  |
+| `cropAdmin.reactivate` | Turn back on | Tumia tena | draft |  |
+| `cropAdmin.save` | Save crop | Hifadhi zao | draft |  |
+| `cropAdmin.saved` | Crop saved. | Zao limehifadhiwa. | draft |  |
+| `cropAdmin.saving` | Saving… | Inahifadhi… | draft |  |
+| `cropAdmin.status` | Status | Hali | draft |  |
+| `cropAdmin.title` | Crops | Mazao | draft |  |
 | `cycleDetail.harvests` | Harvest figures | Kiasi cha mavuno | draft |  |
 | `cycleDetail.measure` | Planted | Kiasi kilichopandwa | draft | Flag: Drafter: Label 'Planted' whose value is area, tree count or unit count; 'Kilichopandwa' composed. Cross-check (meaning): "Kilichopandwa" reads as "What was planted", which a farmer may take to mean the crop name, but the value is a quantity (area, trees or units). |
 | `cycleDetail.noHarvestsDetail` | Nobody has recorded an expected or actual figure for this cycle. | Hakuna aliyerekodi kiasi kinachotarajiwa wala halisi kwa msimu huu wa zao. | draft | Flag: Drafter: 'cycle' = 'msimu wa zao' (glossary UNVERIFIED). |
@@ -359,6 +384,7 @@ string is not.
 | `nav.buyers` | Buyers | Wanunuzi | draft |  |
 | `nav.catalogue` | Resources | Rasilimali | draft | Flag: Drafter: 'Rasilimali' (resources) not in glossary: unverified. |
 | `nav.closeMenu` | Close menu | Funga menyu | draft |  |
+| `nav.crops` | Crops | Mazao | draft |  |
 | `nav.demand` | Demand | Mahitaji | draft |  |
 | `nav.dispatch` | Dispatch | Tuma mzigo | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
 | `nav.equipment` | Resources | Rasilimali | draft | Flag: Drafter: 'Rasilimali' (resources) not in glossary: unverified. Same word as nav.catalogue; shortened from 'Vifaa na mikopo' on 19 Oct 2026 so the tab label stays on one line. |
@@ -932,6 +958,17 @@ string is not.
 | `verifyQueue.table.person` | Person | Mtu | draft |  |
 | `verifyQueue.table.plot` | Plot | Kipande | draft | Flag: Drafter: 'Kipande cha shamba' unverified per glossary. |
 | `verifyQueue.title` | Verify | Hakiki | draft |  |
+| `villageOfficers.assign` | Assign officer | Panga afisa | draft |  |
+| `villageOfficers.assignSubmit` | Assign | Panga | draft |  |
+| `villageOfficers.choose` | Choose a person | Chagua mtu | draft |  |
+| `villageOfficers.lead` | Field officers register and verify farmers only in the villages they are assigned to. | Maafisa wa uwandani husajili na kuhakiki wakulima katika vijiji walivyopangiwa tu. | draft |  |
+| `villageOfficers.noCandidatesDetail` | Only people who already have a login for this project can be assigned. Ask the Ruaha office to create one. | Ni watu wenye akaunti ya kuingia ya mradi huu tu wanaoweza kupangiwa. Omba ofisi ya Ruaha ikufungulie mmoja. | draft |  |
+| `villageOfficers.noCandidatesTitle` | Nobody else to assign | Hakuna mwingine wa kupanga | draft |  |
+| `villageOfficers.none` | No officer assigned yet. | Bado hakuna afisa aliyepangiwa. | draft |  |
+| `villageOfficers.person` | Person | Mtu | draft |  |
+| `villageOfficers.remove` | Remove | Ondoa | draft |  |
+| `villageOfficers.removeLabel` | Remove {{name}} from {{village}} | Ondoa {{name}} kutoka {{village}} | draft | Keep {{name}} {{village}} |
+| `villageOfficers.title` | Officers by village | Maafisa kwa kijiji | draft |  |
 | `voucher.amount` | Incentive | Motisha | draft |  |
 | `voucher.code` | Voucher code | Namba ya vocha | draft |  |
 | `voucher.expired` | This voucher expired on {{date}}. | Vocha hii iliisha muda wake tarehe {{date}}. | draft | Keep {{date}} Flag: Drafter: 'expired' phrasing 'iliisha muda wake' UNVERIFIED in glossary. |
