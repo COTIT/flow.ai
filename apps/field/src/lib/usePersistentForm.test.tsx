@@ -149,6 +149,17 @@ describe('usePersistentForm', () => {
     expect(result.current.dirty).toBe(true)
   })
 
+  // QA #7: a saved form came back empty with every field shouting "Required".
+  test('a submit attempt is remembered until the save finishes', async () => {
+    const { result } = mount()
+    await waitFor(() => expect(result.current.ready).toBe(true))
+    expect(result.current.touched).toBe(false)
+    act(() => result.current.touch())
+    expect(result.current.touched).toBe(true)
+    await act(async () => { await result.current.finish() })
+    expect(result.current.touched).toBe(false)
+  })
+
   test('finish clears only after it is called, and issues a fresh clientRef', async () => {
     const { result } = mount()
     await waitFor(() => expect(result.current.ready).toBe(true))

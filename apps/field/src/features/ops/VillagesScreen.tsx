@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ChevronDown, ChevronUp } from 'lucide-react'
@@ -22,6 +22,7 @@ import {
   useVillageCapacity,
   type VillageCapacity,
 } from '@/features/ops/useOpsReference'
+import { useFarmLocation } from '@/features/officer/useFarmLocation'
 import { useSession } from '@/app/session'
 import { finishDraftWhenSaved } from '@/lib/drafts'
 import { formatFactor, formatKw, formatPlainDate } from '@/lib/format'
@@ -47,6 +48,8 @@ export function VillagesScreen() {
   const [capacityFor, setCapacityFor] = useState<VillageCapacity | null>(null)
   // The panel closes on a saved capacity, so the screen says it; opening a panel again clears it.
   const [capacitySaved, setCapacitySaved] = useState(false)
+  // Likewise a new village: the form closes on save (QA #7), so the screen says it.
+  const [villageSaved, setVillageSaved] = useState(false)
 
   const columns = useMemo(() => {
     const col = createColumnHelper<VillageCapacity>()
@@ -105,6 +108,7 @@ export function VillagesScreen() {
             onClick={() => {
               setCreateOpen(false)
               setCapacitySaved(false)
+              setVillageSaved(false)
               setCapacityFor(c.row.original)
             }}
           >
@@ -132,6 +136,7 @@ export function VillagesScreen() {
             onClick={() => {
               setCapacityFor(null)
               setCapacitySaved(false)
+              setVillageSaved(false)
               setCreateOpen((open) => !open)
             }}
           >
@@ -141,7 +146,15 @@ export function VillagesScreen() {
         }
       />
 
-      {createOpen && <VillageCreatePanel onClose={() => setCreateOpen(false)} />}
+      {createOpen && (
+        <VillageCreatePanel
+          onClose={() => setCreateOpen(false)}
+          onSaved={() => {
+            setCreateOpen(false)
+            setVillageSaved(true)
+          }}
+        />
+      )}
       {capacityFor && (
         <VillageCreatePanel
           key={capacityFor.id}
@@ -152,6 +165,11 @@ export function VillagesScreen() {
             setCapacitySaved(true)
           }}
         />
+      )}
+      {villageSaved && (
+        <div data-testid="village-saved">
+          <Notice variant="success" title={t('villages.created')} />
+        </div>
       )}
       {capacitySaved && (
         <div data-testid="village-capacity-saved">
@@ -229,10 +247,19 @@ function VillageCreatePanel({ onClose, onSaved = onClose, village }: { onClose: 
   const create = village ? setCapacity : createVillage
   const session = useSession()
   const projectId = session.data?.memberships.find((m) => m.role === 'ops' || m.role === 'admin')?.project_id
+  // A new capacity starts from the current one (QA #22), not from 1.000.
+  const defaults = village
+    ? {
+        ...VILLAGE_DEFAULTS,
+        capacityKw: village.capacity_kw === null ? '' : String(village.capacity_kw),
+        basis: village.basis ?? VILLAGE_DEFAULTS.basis,
+        simultaneity: village.simultaneity_factor === null ? VILLAGE_DEFAULTS.simultaneity : String(Number(village.simultaneity_factor)),
+      }
+    : VILLAGE_DEFAULTS
   const draft = usePersistentForm(
     village ? 'village-capacity' : 'village-create',
     village?.id ?? projectId ?? 'project',
-    VILLAGE_DEFAULTS,
+    defaults,
     zodResolver(villageSchema),
   )
 
@@ -245,7 +272,17 @@ function VillageCreatePanel({ onClose, onSaved = onClose, village }: { onClose: 
   const [simultaneity, setSimultaneity] = draft.field('simultaneity')
   const [sourceNote, setSourceNote] = draft.field('sourceNote')
   const [effectiveFrom, setEffectiveFrom] = draft.field('effectiveFrom')
-  const [touched, setTouched] = useState(false)
+  const touched = draft.touched
+  // Asked for, never automatic: ops may be setting up a village from the office.
+  const location = useFarmLocation(false)
+  useEffect(() => {
+    if (!location.coords) return
+    setLatitude(location.coords.latitude)
+    setLongitude(location.coords.longitude)
+    // Only a new reading fills the fields; the setters change every render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.coords])
+  const gpsMessage = ({ denied: 'register.gpsDenied', error: 'register.gpsError' } as Record<string, string | undefined>)[location.status]
   // Latched synchronously: `isPending` only turns true on the next render.
   const inFlight = useRef(false)
 
@@ -265,7 +302,7 @@ function VillageCreatePanel({ onClose, onSaved = onClose, village }: { onClose: 
 
   const submit = () => {
     if (inFlight.current || create.isPending || !draft.ready) return
-    setTouched(true)
+    draft.touch()
     if (Object.values(errors).some(Boolean) || !projectId) return
 
     inFlight.current = true
@@ -286,7 +323,7 @@ function VillageCreatePanel({ onClose, onSaved = onClose, village }: { onClose: 
           latitude: latitude.trim(),
           longitude: longitude.trim(),
           capacity,
-        })
+        }).then(onSaved)
     void finishDraftWhenSaved(save, draft.finish).finally(() => { inFlight.current = false })
   }
 
@@ -294,7 +331,7 @@ function VillageCreatePanel({ onClose, onSaved = onClose, village }: { onClose: 
   const retry = () => {
     const save = village
       ? setCapacity.mutateAsync(setCapacity.variables!).then(onSaved)
-      : createVillage.mutateAsync(createVillage.variables!)
+      : createVillage.mutateAsync(createVillage.variables!).then(onSaved)
     void finishDraftWhenSaved(save, draft.finish)
   }
 
@@ -309,9 +346,12 @@ function VillageCreatePanel({ onClose, onSaved = onClose, village }: { onClose: 
         <h2 className="type-section" style={{ color: 'var(--ink-3)' }}>
           {village ? t('villages.capacityTitle', { name: village.name }) : t('villages.createTitle')}
         </h2>
-        <Button type="button" data-testid="village-create-close" variant="ghost" size="sm" onClick={onClose}>
-          {t('common.close')}
-        </Button>
+        {/* A new village closes from the page header's toggle; one Close only (QA #15). */}
+        {village && (
+          <Button type="button" data-testid="village-create-close" variant="ghost" size="sm" onClick={onClose}>
+            {t('common.close')}
+          </Button>
+        )}
       </div>
 
       <form
@@ -337,6 +377,23 @@ function VillageCreatePanel({ onClose, onSaved = onClose, village }: { onClose: 
           <Field label={t('villages.longitude')} id="village-longitude" error={shown('longitude')} errorTestId="village-longitude-error">
             <input id="village-longitude" data-testid="village-longitude" inputMode="decimal" value={longitude} onChange={(e) => setLongitude(e.target.value)} className="w-full" style={CONTROL} />
           </Field>
+          {location.status !== 'unsupported' && (
+            <div className="flex flex-wrap items-center gap-2 sm:col-span-2 xl:col-span-4">
+              {gpsMessage && (
+                <span data-testid="village-gps-status" className="type-note" style={{ color: 'var(--ink-2)' }}>{t(gpsMessage)}</span>
+              )}
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                data-testid="village-use-location"
+                disabled={location.status === 'acquiring'}
+                onClick={location.retry}
+              >
+                {t(gpsMessage ? 'register.gpsRetry' : 'register.gpsUseCurrent')}
+              </Button>
+            </div>
+          )}
           </>)}
 
           <Field label={t('villages.capacity')} id="village-capacity" error={shown('capacity', 'capacityKw')} errorTestId="village-capacity-error">
@@ -368,11 +425,6 @@ function VillageCreatePanel({ onClose, onSaved = onClose, village }: { onClose: 
         {create.isError && refusal != null && (
           <div data-testid="village-create-error">
             <ErrorState error={refusal} onRetry={retry} />
-          </div>
-        )}
-        {!village && create.isSuccess && !draft.dirty && (
-          <div data-testid="village-saved">
-            <Notice variant="success" title={t('villages.created')} />
           </div>
         )}
 
