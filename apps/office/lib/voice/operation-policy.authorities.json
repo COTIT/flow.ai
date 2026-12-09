@@ -309,7 +309,7 @@
   "apps/api/src/modules/workspaces/handlers.rs": "9766a5f326a08ba1db481f15cfa6a6e00cdc8446f98761a5cdcac7fa5edf4297",
   "apps/api/src/modules/workspaces/service.rs": "6b8b6c901d71387f37a1c0eadbf237fd4d97b17953e48a512bbf36aaf74909f6",
   "apps/api/src/money.rs": "ec8929ded1c344ea115e88323e3d348017948219920c361d066deb656d5c3b1f",
-  "apps/api/src/openapi.rs": "1608568cf375facad3b5b54c571e9f5f4e3780848989b99eb949674221f33f41",
+  "apps/api/src/openapi.rs": "a491ae77a5110a2c516d2aa1f88c78cd3976038ac53b579b28cced10dc2cb3b8",
   "apps/api/src/workflows/handlers.rs": "43baa9dd4cbc943125315620056a2c73b360fef1b5cd20363d580e5d06dfbeba",
   "apps/api/src/workflows/service.rs": "0b81cab167177bc430625e35fddecf7bcd421b4d5b8643ad4c45cbdcc53069f4",
   "apps/api/src/workflows/wf08_dispatch/mod.rs": "e38e8312c7689aa0e49e40651085c24392070e86837bbc7f009e62765cf0e358",

@@ -290,7 +290,7 @@ No code: Resend takes SMTP, so `secrets/smtp_url` becomes `smtps://resend:<API k
 
 2. **Resend → API Keys:** make a key with Sending access, limited to `genesy.app`.
 3. **On the VPS:** `deploy/set-provider-keys.sh production resend`. It rewrites `secrets/smtp_url` without echoing the key.
-4. `MAIL_FROM` in `.env.production` must use the verified domain (the example already says `Verzo <no-reply@genesy.app>`).
+4. `MAIL_FROM` in `.env.production` must use the verified domain (the example already says `Sayla <no-reply@genesy.app>`).
 5. Restart the API: `deploy/deploy.sh production compose up -d --wait api`. Then invite yourself from the office and check that the mail arrives, and that Resend → Emails shows it as delivered.
 
 ## Turning on file uploads
