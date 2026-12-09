@@ -58925,7 +58925,7 @@
         },
         "summary": "Carrier tracking event",
         "tags": [
-          "shipments"
+          "shipping"
         ]
       }
     },
@@ -132876,7 +132876,17 @@
                 }
               }
             },
-            "description": "No provider on this server, or the carrier did not answer and the read-back failed"
+            "description": "No provider on this server, or the carrier did not answer and the read-back failed",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "format": "int64",
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -133071,7 +133081,17 @@
                 }
               }
             },
-            "description": "Shipping not configured, or provider unavailable"
+            "description": "Shipping not configured, or provider unavailable",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "format": "int64",
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -133586,7 +133606,17 @@
                 }
               }
             },
-            "description": "Refreshed too recently; `Retry-After`"
+            "description": "Refreshed too recently; `Retry-After`",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "format": "int64",
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              }
+            }
           },
           "500": {
             "content": {
@@ -133606,7 +133636,17 @@
                 }
               }
             },
-            "description": "Shipping not configured, or provider unavailable"
+            "description": "Shipping not configured, or provider unavailable",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "format": "int64",
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -133782,7 +133822,17 @@
                 }
               }
             },
-            "description": "Shipping not configured for the workspace, or provider unavailable"
+            "description": "Shipping not configured for the workspace, or provider unavailable",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "format": "int64",
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -133792,7 +133842,7 @@
         ],
         "summary": "Quote carrier rates for an order's draft shipment",
         "tags": [
-          "shipments"
+          "shipping"
         ]
       }
     },

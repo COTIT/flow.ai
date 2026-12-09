@@ -76,6 +76,7 @@ export * from './search/search';
 export * from './settings/settings';
 export * from './shipment-methods/shipment-methods';
 export * from './shipments/shipments';
+export * from './shipping/shipping';
 export * from './special-offers/special-offers';
 export * from './stock/stock';
 export * from './stocktakes/stocktakes';
