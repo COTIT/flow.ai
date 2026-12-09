@@ -19,7 +19,7 @@ import type {
   ShipmentResource,
   ShippingQuote,
 } from "@verzo/api-client/model"
-import { ApiError } from "@verzo/ui/components/api-error"
+import { ApiError, fieldErrors } from "@verzo/ui/components/api-error"
 import { Badge } from "@verzo/ui/components/badge"
 import { Button } from "@verzo/ui/components/button"
 import { ConfirmDialog } from "@verzo/ui/components/confirm-dialog"
@@ -246,6 +246,18 @@ function Quote({
         fallback={t("common.error")}
         codes={codes}
       />
+      {/* What blocks the label (missing weight, HS code, address) comes per field on a 422. */}
+      {quote.error && !buy.error ? (
+        <ul className="list-disc pl-5 text-[13px]" data-testid="ship-blockers">
+          {Object.values(fieldErrors(quote.error))
+            .flat()
+            // The alert above already says the first one.
+            .filter((m) => m !== apiMessage(quote.error))
+            .map((m) => (
+              <li key={m}>{m}</li>
+            ))}
+        </ul>
+      ) : null}
     </div>
   )
 }
