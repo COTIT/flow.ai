@@ -2785,6 +2785,7 @@
     "void": "Label annuleren",
     "voidTitle": "Label van order {number} annuleren?",
     "voidText": "De vervoerder betaalt de porto terug en het label is niet meer bruikbaar.",
+    "voidReason": "Reden",
     "statuses": {
       "unknown": "Wacht op de vervoerder",
       "pre_transit": "Label aangemaakt",

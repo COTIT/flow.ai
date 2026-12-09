@@ -2785,6 +2785,7 @@
     "void": "Futa lebo",
     "voidTitle": "Futa lebo ya agizo {number}?",
     "voidText": "Msafirishaji atarejesha gharama ya posta na lebo haitatumika tena.",
+    "voidReason": "Sababu",
     "statuses": {
       "unknown": "Inasubiri msafirishaji",
       "pre_transit": "Lebo imeundwa",

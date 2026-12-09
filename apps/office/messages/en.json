@@ -2785,6 +2785,7 @@
     "void": "Void label",
     "voidTitle": "Void the label of order {number}?",
     "voidText": "The postage is refunded by the carrier and the label can no longer be used.",
+    "voidReason": "Reason",
     "statuses": {
       "unknown": "Waiting for the carrier",
       "pre_transit": "Label created",

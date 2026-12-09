@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { useFormatter, useLocale, useTranslations } from "next-intl"
+import { useFormatter, useLocale, useNow, useTranslations } from "next-intl"
 import { useQueryClient } from "@tanstack/react-query"
 
 import { useSession } from "@verzo/api-client/auth"
@@ -22,11 +22,12 @@ import type {
 import { ApiError, fieldErrors } from "@verzo/ui/components/api-error"
 import { Badge } from "@verzo/ui/components/badge"
 import { Button } from "@verzo/ui/components/button"
-import { ConfirmDialog } from "@verzo/ui/components/confirm-dialog"
 import { Notice } from "@verzo/ui/components/notice"
 import { Skeleton } from "@verzo/ui/components/skeleton"
+import { Textarea } from "@verzo/ui/components/textarea"
 import { formatMoney } from "@verzo/ui/lib/money"
 import { StatusBadge } from "@/components/status-badge"
+import { Field } from "@/components/field"
 import { Done, LoadError, useDone } from "@/components/states"
 import { useCan } from "@/lib/can"
 import { useIdempotencyKey } from "@/lib/idempotency"
@@ -47,6 +48,8 @@ export function ShipPanel({
   const workspaceId = useSession((s) => s.workspaceId) ?? ""
   const queryClient = useQueryClient()
   const mayQuote = useCan("shipment.create")
+  // Owned here: buying or voiding swaps Quote and Bought, which would drop a child's toast.
+  const done = useDone()
   const shipments = useShipmentsList(workspaceId, order.id, undefined, {
     query: { enabled: Boolean(workspaceId) },
   })
@@ -56,8 +59,7 @@ export function ShipPanel({
     })
     onChange()
   }
-  if (shipments.isPending)
-    return <Skeleton className="h-[22px] w-2/3" />
+  if (shipments.isPending) return <Skeleton className="h-[22px] w-2/3" />
   if (shipments.isError)
     return (
       <LoadError
@@ -68,24 +70,38 @@ export function ShipPanel({
   const labelled = shipments.data.data.find(
     (s) => s.label?.status === "purchased"
   )
-  if (labelled)
-    return <Bought order={order} shipment={labelled} onChange={refreshAll} />
-  if (order.status !== "open" || !mayQuote)
-    return <Notice title={t("shipping.nothingToShip")} />
-  return <Quote order={order} onChange={refreshAll} />
+  const body = labelled ? (
+    <Bought
+      order={order}
+      shipment={labelled}
+      done={done}
+      onChange={refreshAll}
+    />
+  ) : order.status !== "open" || !mayQuote ? (
+    <Notice title={t("shipping.nothingToShip")} />
+  ) : (
+    <Quote order={order} done={done} onChange={refreshAll} />
+  )
+  return (
+    <div className="flex flex-col gap-3">
+      <Done message={done.message} />
+      {body}
+    </div>
+  )
 }
 
 function Quote({
   order,
+  done,
   onChange,
 }: {
   order: OrderResource
+  done: ReturnType<typeof useDone>
   onChange: () => void
 }) {
   const t = useTranslations()
   const locale = useLocale()
   const workspaceId = useSession((s) => s.workspaceId) ?? ""
-  const done = useDone()
   const [picked, setPicked] = React.useState<string>()
   const buyKey = useIdempotencyKey()
   const quote = useShippingQuote({
@@ -117,7 +133,6 @@ function Quote({
 
   return (
     <div className="flex flex-col gap-3" data-testid="ship-quote">
-      <Done message={done.message} />
       {!q ? (
         <>
           <p className="text-[13px]">{t("shipping.intro")}</p>
@@ -127,7 +142,9 @@ function Quote({
             disabled={quote.isPending}
             onClick={getRates}
           >
-            {quote.isPending ? t("shipping.gettingRates") : t("shipping.getRates")}
+            {quote.isPending
+              ? t("shipping.gettingRates")
+              : t("shipping.getRates")}
           </Button>
         </>
       ) : (
@@ -167,7 +184,9 @@ function Quote({
                       {r.delivery_days == null
                         ? t("shipping.daysUnknown")
                         : t("shipping.days", { count: r.delivery_days })}
-                      {r.eligible ? "" : ` · ${t("shipping.slowerThanPromised")}`}
+                      {r.eligible
+                        ? ""
+                        : ` · ${t("shipping.slowerThanPromised")}`}
                     </span>
                   </span>
                   {r.id === q.recommended_rate_id ? (
@@ -181,14 +200,21 @@ function Quote({
             </fieldset>
           )}
           <p className="flex justify-between text-[13px]">
-            <span className="text-muted-foreground">{t("shipping.charged")}</span>
+            <span className="text-muted-foreground">
+              {t("shipping.charged")}
+            </span>
             <span className="tabular-nums">
               {money(q.charged_net, order.currency)}
             </span>
           </p>
           {q.margin_minor == null ? null : (
-            <p className="flex justify-between text-[13px]" data-testid="ship-margin">
-              <span className="text-muted-foreground">{t("shipping.margin")}</span>
+            <p
+              className="flex justify-between text-[13px]"
+              data-testid="ship-margin"
+            >
+              <span className="text-muted-foreground">
+                {t("shipping.margin")}
+              </span>
               <span className="font-semibold tabular-nums">
                 {money(q.margin_minor, order.currency)}
               </span>
@@ -205,7 +231,9 @@ function Quote({
           <Button
             size="lg"
             className="w-full"
-            disabled={!picked || buy.isPending || (!!buy.error && !buyAgain(buy.error))}
+            disabled={
+              !picked || buy.isPending || (!!buy.error && !buyAgain(buy.error))
+            }
             onClick={() =>
               buy.mutate({
                 workspace: workspaceId,
@@ -271,22 +299,28 @@ function apiMessage(error: unknown) {
 function Bought({
   order,
   shipment,
+  done,
   onChange,
 }: {
   order: OrderResource
   shipment: ShipmentResource
+  done: ReturnType<typeof useDone>
   onChange: () => void
 }) {
   const t = useTranslations()
   const locale = useLocale()
   const format = useFormatter()
+  const now = useNow({ updateInterval: 60_000 })
   const workspaceId = useSession((s) => s.workspaceId) ?? ""
   const mayVoid = useCan("shipment.cancel")
-  const done = useDone()
   const [ask, setAsk] = React.useState(false)
   const [fileError, setFileError] = React.useState<unknown>(null)
   const voidKey = useIdempotencyKey()
-  const vars = { workspace: workspaceId, order: order.id, shipment: shipment.id }
+  const vars = {
+    workspace: workspaceId,
+    order: order.id,
+    shipment: shipment.id,
+  }
   const refresh = useShipmentsRefreshTracking({
     mutation: { onMutate: done.clear, onSuccess: onChange },
   })
@@ -329,13 +363,14 @@ function Bought({
 
   return (
     <div className="flex flex-col gap-3" data-testid="ship-label">
-      <Done message={done.message} />
       {tracking?.status === "delivered" ? (
         <Notice variant="success" title={t("shipping.delivered")} />
       ) : null}
       {exception ? (
         <Notice variant="error" title={t("shipping.exception")}>
-          {tracking.status_detail ? status(tracking.status_detail) : status(tracking.status)}
+          {tracking.status_detail
+            ? status(tracking.status_detail)
+            : status(tracking.status)}
         </Notice>
       ) : null}
       {tracking?.stale ? (
@@ -346,12 +381,19 @@ function Bought({
           {label.carrier} · {label.service}
         </span>
         <span className="tabular-nums">
-          {formatMoney(label.rate_minor, order.decimals, label.currency, locale)}
+          {formatMoney(
+            label.rate_minor,
+            order.decimals,
+            label.currency,
+            locale
+          )}
         </span>
       </p>
       {label.tracking_code ? (
         <p className="flex items-center justify-between gap-3 text-[13px]">
-          <span className="text-muted-foreground">{t("shipping.trackingCode")}</span>
+          <span className="text-muted-foreground">
+            {t("shipping.trackingCode")}
+          </span>
           {safeFileUrl(label.public_url) ? (
             <a
               href={safeFileUrl(label.public_url)!}
@@ -368,12 +410,18 @@ function Bought({
       ) : null}
       <div className="grid grid-cols-2 gap-2">
         {label.label_pdf_file_id ? (
-          <Button variant="outline" onClick={() => void print(label.label_pdf_file_id!)}>
+          <Button
+            variant="outline"
+            onClick={() => void print(label.label_pdf_file_id!)}
+          >
             {t("shipping.printPdf")}
           </Button>
         ) : null}
         {label.label_zpl_file_id ? (
-          <Button variant="outline" onClick={() => void print(label.label_zpl_file_id!)}>
+          <Button
+            variant="outline"
+            onClick={() => void print(label.label_zpl_file_id!)}
+          >
             {t("shipping.printZpl")}
           </Button>
         ) : null}
@@ -392,16 +440,22 @@ function Bought({
             {t("shipping.noTracking")}
           </span>
         )}
-        <span className="text-xs text-muted-foreground" data-testid="ship-updated">
+        <span
+          className="text-xs text-muted-foreground"
+          data-testid="ship-updated"
+        >
           {tracking?.updated_at
             ? t("shipping.updated", {
-                ago: format.relativeTime(new Date(tracking.updated_at)),
+                ago: format.relativeTime(new Date(tracking.updated_at), now),
               })
             : t("shipping.notUpdated")}
         </span>
       </div>
       {tracking?.events.length ? (
-        <ol className="flex flex-col gap-2 text-[13px]" aria-label={t("shipping.timeline")}>
+        <ol
+          className="flex flex-col gap-2 text-[13px]"
+          aria-label={t("shipping.timeline")}
+        >
           {tracking.events.map((e) => (
             <li
               key={`${e.occurred_at}-${e.status}-${e.message}`}
@@ -427,7 +481,7 @@ function Bought({
         {refresh.isPending ? t("shipping.refreshing") : t("shipping.refresh")}
       </Button>
       <ApiError error={refresh.error} fallback={t("common.error")} />
-      {mayVoid ? (
+      {mayVoid && !ask ? (
         <Button
           variant="outline"
           className="w-full text-(--tone-error)"
@@ -440,25 +494,57 @@ function Bought({
           {t("shipping.void")}
         </Button>
       ) : null}
-      <ConfirmDialog
-        open={ask}
-        onOpenChange={setAsk}
-        title={t("shipping.voidTitle", { number: order.number })}
-        description={t("shipping.voidText")}
-        confirm={t("shipping.void")}
-        cancel={t("actions.cancel")}
-        disabled={voidLabel.isPending}
-        onConfirm={() =>
-          voidLabel.mutate({
-            ...vars,
-            data: {
-              client_ref: voidKey.request.headers["Idempotency-Key"],
-              expected_version: shipment.version,
-              payload: {},
-            },
-          })
-        }
-      />
+      {mayVoid && ask ? (
+        // The API needs a reason, which a plain confirm dialog cannot ask for: this form is the confirm step.
+        <form
+          className="flex flex-col gap-2"
+          onSubmit={(e) => {
+            e.preventDefault()
+            voidLabel.mutate({
+              ...vars,
+              data: {
+                client_ref: voidKey.request.headers["Idempotency-Key"],
+                expected_version: shipment.version,
+                payload: {
+                  reason: String(
+                    new FormData(e.currentTarget).get("reason") ?? ""
+                  ).trim(),
+                },
+              },
+            })
+          }}
+        >
+          <p className="text-[13px] font-medium">
+            {t("shipping.voidTitle", { number: order.number })}
+          </p>
+          <p className="text-[13px]">{t("shipping.voidText")}</p>
+          <Field
+            id="ship-void-reason"
+            label={t("shipping.voidReason")}
+            errors={fieldErrors(voidLabel.error)["payload.reason"]}
+          >
+            <Textarea name="reason" required maxLength={1000} />
+          </Field>
+          <div className="flex gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              className="flex-1"
+              onClick={() => setAsk(false)}
+            >
+              {t("actions.cancel")}
+            </Button>
+            <Button
+              type="submit"
+              variant="destructive"
+              className="flex-1"
+              disabled={voidLabel.isPending}
+            >
+              {t("shipping.void")}
+            </Button>
+          </div>
+        </form>
+      ) : null}
       <ApiError
         error={voidLabel.error}
         fallback={t("common.error")}
