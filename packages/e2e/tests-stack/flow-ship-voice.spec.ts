@@ -1,9 +1,10 @@
+import { execFileSync } from "node:child_process"
 import type { APIRequestContext, Page } from "@playwright/test"
 
 import { recordLinks } from "../../../apps/office/lib/voice/links"
 import { failureReason } from "../../voice/src/lib/client-contract"
 import { resultView } from "../../voice/src/lib/views"
-import { apiAs, cred, expect, loginFlow, test, unique, urls, type Api } from "../src/stack"
+import { apiAs, container, cred, expect, loginFlow, test, unique, urls, type Api } from "../src/stack"
 import { expectNoHorizontalScroll } from "../src/test"
 import { receipt, scene } from "../tests/flow/task"
 import { fakeAgent, v, type Agent } from "../tests/flow/voice"
@@ -20,6 +21,8 @@ type Reply = { status: number; body: { data?: Record<string, unknown>; message?:
 
 /** An open order of 2 jars for a US customer; `weighed: false` leaves the product without a weight. */
 async function openOrder(owner: Api, weighed = true) {
+  // The AFM workspace is shared by specs (one sets a refused key): connect the fake EasyPost here.
+  await owner.post(owner.ws("/settings"), { integrations: { shipping: { easypost: { api_key: "fake_e2e_flow_key" } } } })
   const tag = unique()
   const { product_id: product } = await owner.post<{ product_id: string }>(owner.ws("/products"), {
     name: `e2e ship jar ${tag}`,
@@ -32,7 +35,7 @@ async function openOrder(owner: Api, weighed = true) {
     company_name: `e2e ship customer ${tag}`,
     contact: { first_name: "Ada", last_name: `Miller ${tag}`, email: `ship-${tag}@example.test` },
     addresses: [
-      { address: "Market St", house_number: "1", zipcode: "80202", city: "Denver", country: "US", type: "billing", main_address: true },
+      { address: "Market St", house_number: "1", zipcode: "80202", city: "Denver", state: "CO", country: "US", type: "billing", main_address: true },
     ],
   })
   const { order_id: id } = await owner.post<{ order_id: string }>(owner.ws("/orders"), {
@@ -40,10 +43,25 @@ async function openOrder(owner: Api, weighed = true) {
     lines: [{ product_id: product, quantity: "2" }],
   })
   const order = await owner.get<Order>(owner.ws(`/orders/${id}`))
+  // Ship-from is the order's warehouse; the seed gives it no address.
+  const warehouse = await owner.get<{ name: string }>(owner.ws(`/warehouses/${order.warehouse_id}`))
+  await owner.post(owner.ws(`/warehouses/${order.warehouse_id}`), {
+    name: warehouse.name,
+    location: { address: "Wynkoop St", house_number: "1701", zipcode: "80202", city: "Denver", state: "CO", country: "US" },
+  })
   await owner.post(owner.ws(`/products/${product}/set-stock-levels`), {
     warehouses: [{ warehouse_id: order.warehouse_id, stock_lvl: "10.00", reason: "e2e" }],
   })
   await owner.post(owner.ws(`/orders/${id}/confirm`))
+  // shortcut: the quote reads its ship-to only from web-order customer details (orders.customer),
+  // so this test's own Office order gets them; drop once Office orders ship to the relation's address.
+  const customer = JSON.stringify({
+    name: `Ada Miller ${tag}`,
+    email: `ship-${tag}@example.test`,
+    shipping_address: { line1: "1 Market St", city: "Denver", state: "CO", postal_code: "80202", country: "US" },
+  })
+  execFileSync("docker", ["exec", container, "psql", "-U", "postgres", "-d", "genesy", "-qAtc",
+    `UPDATE orders SET customer = '${customer}'::jsonb WHERE id = '${id}'`])
   return order
 }
 
@@ -101,16 +119,19 @@ function office(page: Page, request: APIRequestContext, owner: Api, order: Order
           return route.fulfill({ json: { status: "completed", data: r.body, view: resultView("shipments_list", r.body) } })
         }
         if (sent.operationId === "shipments_buy_label") {
-          const post = quote!.post_review as { review_fingerprint: string; accounting_date: string; version: number }
+          const post = quote!.post_review as { review_fingerprint: string; accounting_date: string }
           pending.op = "buy"
           pending.body = {
-            expected_version: post.version,
+            client_ref: crypto.randomUUID(),
+            expected_version: quote!.shipment_version,
             payload: { quote_rate_id: quote!.recommended_rate_id, accounting_date: post.accounting_date, review_fingerprint: post.review_fingerprint },
           }
           return route.fulfill({ json: review("shipments_buy_label", "Buy the carrier label and post the shipment", "778899", pending.body) })
         }
         pending.op = "void"
-        pending.body = { expected_version: 2, payload: { reason: "Wrong box" } }
+        // The shipment's version as the buy left it.
+        const bought = answers.at(-1)?.body.data as { version?: number } | undefined
+        pending.body = { client_ref: crypto.randomUUID(), expected_version: bought?.version, payload: { reason: "Wrong box" } }
         return route.fulfill({ json: review("shipments_void_label", "Void the carrier label", "334455", pending.body) })
       })
       await page.route("**/api/voice/confirm", async (route) => {
@@ -171,7 +192,6 @@ for (const [label, viewport] of [
     })
 
     test("ship order: quote card, approve the buy, receipt names the label; where is it reads tracking", async ({ page, request }) => {
-      test.fixme(true, "Needs the label flow (Wave 1 A2): shipping routes answer 503 until it merges; passed 16/16 with simulated carrier replies on 2026-12-09.")
       const who = cred("office (AFM)", "owner")
       const owner = await apiAs(request, who)
       const order = await openOrder(owner)
@@ -180,7 +200,9 @@ for (const [label, viewport] of [
       await voice.install()
       const agent = await ship(page, order)
       // The quote: recommended carrier, its price and the margin, as the API gave them.
-      await expect(result(page)).toContainText("USPS GroundAdvantage")
+      // On failure, the API's own quote reply is the message.
+      await expect.poll(() => voice.answers.length).toBe(1)
+      await expect(result(page), JSON.stringify(voice.answers[0]).slice(0, 500)).toContainText("USPS GroundAdvantage")
       await expect(result(page)).toContainText("$5.20")
       await expect(result(page)).toContainText(v.results.totals.margin)
       agent.call("shipments_buy_label", { path: { order: order.id }, body: {} })
@@ -200,7 +222,6 @@ for (const [label, viewport] of [
     })
 
     test("void needs its own approval; cancelling leaves the label as bought", async ({ page, request }) => {
-      test.fixme(true, "Needs the label flow (Wave 1 A2): shipping routes answer 503 until it merges; passed 16/16 with simulated carrier replies on 2026-12-09.")
       const who = cred("office (AFM)", "owner")
       const owner = await apiAs(request, who)
       const order = await openOrder(owner)
@@ -224,7 +245,6 @@ for (const [label, viewport] of [
     })
 
     test("a product without a weight: the quote is refused in plain words and nothing is bought", async ({ page, request }) => {
-      test.fixme(true, "Needs the label flow (Wave 1 A2): shipping routes answer 503 until it merges; passed 16/16 with simulated carrier replies on 2026-12-09.")
       const who = cred("office (AFM)", "owner")
       const owner = await apiAs(request, who)
       const order = await openOrder(owner, false)
