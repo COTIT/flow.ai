@@ -176,7 +176,6 @@ for (const [label, viewport] of [
     })
 
     test("ship order: quote card, approve the buy, receipt names the label; where is it reads tracking", async ({ page, request }) => {
-      test.fixme(true, "waits on Office address fallback (ep-fix-office-address): the quote has no ship-to for an Office order yet")
       const who = cred("office (AFM)", "owner")
       const owner = await apiAs(request, who)
       const order = await openOrder(owner)
@@ -207,7 +206,6 @@ for (const [label, viewport] of [
     })
 
     test("void needs its own approval; cancelling leaves the label as bought", async ({ page, request }) => {
-      test.fixme(true, "waits on Office address fallback (ep-fix-office-address): the quote has no ship-to for an Office order yet")
       const who = cred("office (AFM)", "owner")
       const owner = await apiAs(request, who)
       const order = await openOrder(owner)
@@ -231,7 +229,6 @@ for (const [label, viewport] of [
     })
 
     test("a product without a weight: the quote is refused in plain words and nothing is bought", async ({ page, request }) => {
-      test.fixme(true, "waits on Office address fallback (ep-fix-office-address): the quote has no ship-to for an Office order yet")
       const who = cred("office (AFM)", "owner")
       const owner = await apiAs(request, who)
       const order = await openOrder(owner, false)
