@@ -209,7 +209,8 @@ function Activation({
             type="button"
             variant={review ? "outline" : "default"}
             className="self-start max-md:w-full"
-            disabled={ids.length === 0 || validate.isPending}
+            // A saved list from the last visit may name an older batch: wait for its refresh.
+            disabled={ids.length === 0 || validate.isPending || imports.isFetching}
             onClick={runReview}
           >
             {review ? t("reviewAgain") : t("review")}
