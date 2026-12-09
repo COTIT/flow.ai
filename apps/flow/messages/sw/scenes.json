@@ -174,7 +174,10 @@
       "restock": "Ongeza akiba",
       "restockAsk": "Ongeza akiba ya {name}. Imepungua {shortfall} chini ya kiwango cha chini.",
       "openInOffice": "Fungua katika Office",
-      "newTab": "{action}: {name} (inafungua kichupo kipya)"
+      "newTab": "{action}: {name} (inafungua kichupo kipya)",
+      "ship": "Safirisha",
+      "shipAsk": "Safirisha oda {number}",
+      "more": "Zaidi"
     },
     "compare": {
       "button": "Linganisha na wiki iliyopita",

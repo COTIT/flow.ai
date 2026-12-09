@@ -804,6 +804,14 @@
       "stock_differences": {
         "label": "Voorraad Odoo en NetSuite",
         "prompt": "Zijn er voorraadverschillen tussen Odoo en NetSuite?"
+      },
+      "ship_order": {
+        "label": "Order verzenden",
+        "prompt": "Verzend deze order"
+      },
+      "track_parcel": {
+        "label": "Pakket volgen",
+        "prompt": "Waar is deze order?"
       }
     },
     "pages": {

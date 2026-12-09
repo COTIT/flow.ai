@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { sceneKey, statusOf, type FlowCapability } from "./capabilities"
+import { FLOW_CAPABILITIES, sceneKey, statusOf, type FlowCapability } from "./capabilities"
 
 const cap = (over: Partial<FlowCapability>): FlowCapability => ({
   id: "x",
@@ -48,6 +48,18 @@ describe("statusOf", () => {
     expect(statusOf(cap({ write: true, rights: [] }), may([]))).toBe(
       "available"
     )
+  })
+})
+
+describe("shipping", () => {
+  const byId = (id: string) => FLOW_CAPABILITIES.find((c) => c.id === id)!
+  it("ship_order quotes then buys behind approval; track_parcel only reads", () => {
+    const ship = byId("ship_order"), track = byId("track_parcel")
+    expect(ship.ops).toEqual(["shipping_quote", "shipments_buy_label"])
+    expect(statusOf(ship, may(["shipment.create", "shipment.post"]))).toBe("approval")
+    expect(statusOf(ship, may(["shipment.create"]))).toBe("restricted")
+    expect(statusOf(track, may(["shipment.list", "shipment.get"]))).toBe("available")
+    expect(ship.scenes).toEqual(["orders"])
   })
 })
 

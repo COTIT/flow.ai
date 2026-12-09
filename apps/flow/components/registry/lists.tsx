@@ -7,7 +7,7 @@ import { formatMoney } from "@verzo/ui/lib/money"
 import { useAttention, useOpenOrders } from "@/lib/use-scene-data"
 import { DataState, Restricted } from "./data-state"
 import { RecordTable } from "./record-table"
-import { useOpenInOffice, useRestock } from "./row-steps"
+import { useOpenInOffice, useRestock, useShip } from "./row-steps"
 import type { RegistryProps } from "./types"
 
 function Panel({
@@ -33,6 +33,7 @@ export function OrderList({ restricted }: RegistryProps) {
   const locale = useLocale()
   const query = useOpenOrders(!restricted)
   const office = useOpenInOffice()
+  const ship = useShip()
   if (restricted) return <Restricted title={t("pendingOrders")} />
   const rows = query.data?.data ?? []
   return (
@@ -63,7 +64,14 @@ export function OrderList({ restricted }: RegistryProps) {
           ]}
           actions={(o) => {
             const open = office(`/orders/${o.id}`)
-            return open ? { inline: open } : null
+            const step = ship(o)
+            if (!step) return open ? { inline: open } : null
+            return {
+              inline: step,
+              group: open
+                ? { label: t("rowAction.more"), items: [open] }
+                : undefined,
+            }
           }}
         />
       </DataState>

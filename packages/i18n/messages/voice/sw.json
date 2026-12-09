@@ -804,6 +804,14 @@
       "stock_differences": {
         "label": "Stoo ya Odoo na NetSuite",
         "prompt": "Kuna tofauti za stoo kati ya Odoo na NetSuite?"
+      },
+      "ship_order": {
+        "label": "Safirisha oda",
+        "prompt": "Safirisha oda hii"
+      },
+      "track_parcel": {
+        "label": "Fuatilia kifurushi",
+        "prompt": "Oda hii iko wapi?"
       }
     },
     "pages": {

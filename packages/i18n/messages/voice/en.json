@@ -804,6 +804,14 @@
       "stock_differences": {
         "label": "Odoo and NetSuite stock",
         "prompt": "Any stock differences between Odoo and NetSuite?"
+      },
+      "ship_order": {
+        "label": "Ship an order",
+        "prompt": "Ship this order"
+      },
+      "track_parcel": {
+        "label": "Track a parcel",
+        "prompt": "Where is this order?"
       }
     },
     "pages": {

@@ -174,7 +174,10 @@
       "restock": "Restock",
       "restockAsk": "Restock {name}. It is {shortfall} below its minimum.",
       "openInOffice": "Open in Office",
-      "newTab": "{action}: {name} (opens a new tab)"
+      "newTab": "{action}: {name} (opens a new tab)",
+      "ship": "Ship",
+      "shipAsk": "Ship order {number}",
+      "more": "More"
     },
     "compare": {
       "button": "Compare with last week",

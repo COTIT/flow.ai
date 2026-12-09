@@ -174,7 +174,10 @@
       "restock": "Aanvullen",
       "restockAsk": "Vul {name} aan. Er zijn er {shortfall} te weinig voor het minimum.",
       "openInOffice": "Openen in Office",
-      "newTab": "{action}: {name} (opent een nieuw tabblad)"
+      "newTab": "{action}: {name} (opent een nieuw tabblad)",
+      "ship": "Verzenden",
+      "shipAsk": "Verzend order {number}",
+      "more": "Meer"
     },
     "compare": {
       "button": "Vergelijk met vorige week",
