@@ -91,6 +91,8 @@ pub struct Config {
     pub payments_provider: Option<String>,
     /// `SHIPPING_PROVIDER`: unset = no carrier shipping (503); `fake` in debug builds only.
     pub shipping_provider: Option<String>,
+    /// `EASYPOST_API_URL`: loopback-only override (a local fake); unset = EasyPost's own.
+    pub easypost_api_url: Option<String>,
     /// `INTEGRATIONS_PROVIDERS`: unset = live adapters; `fake` in debug builds only.
     pub integrations_providers: Option<String>,
     /// Operator-owned `GLOBADYME_ENVIRONMENT`; unset disables Globadyme.
@@ -172,6 +174,7 @@ impl fmt::Debug for Config {
             .field("graph_api_url", &self.graph_api_url)
             .field("payments_provider", &self.payments_provider)
             .field("shipping_provider", &self.shipping_provider)
+            .field("easypost_api_url", &self.easypost_api_url)
             .field("integrations_providers", &self.integrations_providers)
             .field("globadyme_environment", &self.globadyme_environment)
             .field("stripe", &self.stripe) // masks both secrets
@@ -295,7 +298,12 @@ impl Config {
             None
         };
         crate::payments::select(payments_provider.as_deref(), release, stripe.clone())?;
-        crate::shipping::select(shipping_provider.as_deref(), release)?;
+        let easypost_api_url = loopback_url(&get, "EASYPOST_API_URL")?;
+        crate::shipping::select(
+            shipping_provider.as_deref(),
+            release,
+            easypost_api_url.as_deref(),
+        )?;
         crate::integrations::providers::select(integrations_providers.as_deref(), release)?;
         let credentials_key = get("CREDENTIALS_KEY")
             .filter(|v| !v.is_empty())
@@ -371,6 +379,7 @@ impl Config {
             graph_api_url,
             payments_provider,
             shipping_provider,
+            easypost_api_url,
             integrations_providers,
             globadyme_environment,
             stripe,
@@ -435,25 +444,30 @@ fn stripe_settings(
     let webhook_secret = get("STRIPE_WEBHOOK_SECRET")
         .filter(|v| v.starts_with("whsec_") && v.len() > "whsec_".len())
         .ok_or("STRIPE_WEBHOOK_SECRET must be set to the endpoint's whsec_ signing secret")?;
-    let api_url = match optional_url(get, "STRIPE_API_URL")? {
-        None => stripe::API_URL.into(),
-        Some(url) => {
-            let host = crate::outbound::host_of(&url).unwrap_or_default();
-            if !url.starts_with("http")
-                || !["127.0.0.1", "::1", "localhost"].contains(&host.as_str())
-            {
-                return Err(
-                    "STRIPE_API_URL may only point at a loopback address (a local fake)".into(),
-                );
-            }
-            url
-        }
-    };
+    let api_url = loopback_url(get, "STRIPE_API_URL")?.unwrap_or_else(|| stripe::API_URL.into());
     Ok(stripe::Settings {
         api_url,
         secret_key,
         webhook_secret,
     })
+}
+
+/// A provider API override (`STRIPE_API_URL`, `EASYPOST_API_URL`): loopback only, so a
+/// misconfigured env can't send live keys to a stranger; blank = unset.
+fn loopback_url(
+    get: &impl Fn(&str) -> Option<String>,
+    key: &str,
+) -> Result<Option<String>, String> {
+    let Some(url) = optional_url(get, key)? else {
+        return Ok(None);
+    };
+    let host = crate::outbound::host_of(&url).unwrap_or_default();
+    if !["127.0.0.1", "::1", "localhost"].contains(&host.as_str()) {
+        return Err(format!(
+            "{key} may only point at a loopback address (a local fake)"
+        ));
+    }
+    Ok(Some(url))
 }
 
 /// An optional http(s) URL without a trailing slash; blank = unset.
@@ -1080,6 +1094,43 @@ mod tests {
             Some("fake")
         );
         assert!(with("shippo").unwrap_err().contains("not a known provider"));
+        assert_eq!(
+            with("easypost").unwrap().shipping_provider.as_deref(),
+            Some("easypost")
+        );
+    }
+
+    #[test]
+    fn easypost_api_url_is_loopback_only() {
+        let with = |v: &'static str| {
+            Config::from_lookup(lookup(&[
+                ("DATABASE_URL", "postgres://x"),
+                ("SHIPPING_PROVIDER", "easypost"),
+                ("EASYPOST_API_URL", v),
+            ]))
+        };
+        assert_eq!(with("").unwrap().easypost_api_url, None);
+        for ok in [
+            "http://127.0.0.1:9100/",
+            "http://localhost:9100",
+            "http://[::1]:9100",
+        ] {
+            assert!(with(ok).unwrap().easypost_api_url.is_some(), "{ok}");
+        }
+        assert_eq!(
+            with("http://127.0.0.1:9100/")
+                .unwrap()
+                .easypost_api_url
+                .as_deref(),
+            Some("http://127.0.0.1:9100")
+        );
+        for bad in [
+            "https://api.easypost.com",
+            "http://10.0.0.5",
+            "ftp://127.0.0.1",
+        ] {
+            assert!(with(bad).unwrap_err().contains("EASYPOST_API_URL"), "{bad}");
+        }
     }
 
     #[test]

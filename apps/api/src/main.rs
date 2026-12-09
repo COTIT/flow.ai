@@ -128,8 +128,12 @@ async fn serve() {
         tracing::warn!("PAYMENTS_PROVIDER not set: web payments answer 503");
     }
     // Checked by Config: fake is refused in a release build.
-    let shipping = shipping::select(config.shipping_provider.as_deref(), !cfg!(debug_assertions))
-        .expect("shipping provider");
+    let shipping = shipping::select(
+        config.shipping_provider.as_deref(),
+        !cfg!(debug_assertions),
+        config.easypost_api_url.as_deref(),
+    )
+    .expect("shipping provider");
     if shipping.is_none() {
         tracing::warn!("SHIPPING_PROVIDER not set: carrier shipping answers 503");
     }
