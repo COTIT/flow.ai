@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM shipment_quotes WHERE workspace_id = $1 AND shipment_id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "fba0e3c2d48c7bcf143b755046d34b3967eac03a86857d2ef20911156a98b7da"
+}

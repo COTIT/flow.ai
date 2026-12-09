@@ -629,7 +629,7 @@ export const useShipmentsInvoice = <TError = ErrorType<MessageBody | ValidationE
       return useMutation(getShipmentsInvoiceMutationOptions(options), queryClient);
     }
     /**
- * Buys once (never retried automatically). After a timeout the provider's shipment is read back: postage found = the label is stored; none = 503 and the client may offer Buy again.
+ * Buys once (never retried automatically). After a timeout the provider's shipment is read back: postage found = the label is stored; none = 409 `check_done_no_postage` and the client may offer Buy again; the read-back failing = 503.
  * @summary Buy the label and post the shipment
  */
 export const shipmentsBuyLabel = (

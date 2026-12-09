@@ -1,0 +1,54 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT w.location, ws.name AS company, o.customer\n           FROM orders o\n           JOIN workspaces ws ON ws.id = o.workspace_id\n           LEFT JOIN warehouses w ON w.workspace_id = o.workspace_id\n                AND w.id = coalesce($3, o.warehouse_id) AND w.deleted_at IS NULL\n           WHERE o.workspace_id = $1 AND o.id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "location",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "warehouses",
+            "name": "location"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "company",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "workspaces",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "customer",
+        "type_info": "Jsonb",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "customer"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      true,
+      false,
+      true
+    ]
+  },
+  "hash": "db0e5f41b77891506534e7b1063b7537c9f4d69b98d6056a23e4d5bd5d38648f"
+}

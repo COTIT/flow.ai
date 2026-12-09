@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE shipping_accounts\n         SET last_webhook_at = now(), webhook_disabled_at = NULL, updated_at = now()\n         WHERE workspace_id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "be7ca61bf5945cace3eafdc4cd8429c6c810b899e9c7024da83393505164d916"
+}

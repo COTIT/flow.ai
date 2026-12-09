@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE shipment_labels SET status = 'voided', voided_at = now(), next_check_at = NULL\n         WHERE workspace_id = $1 AND id = $2 AND status = 'purchased'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "13ae492506e83be08f0a14d3a6f332a907a1472f857fb035017b5844060a60f0"
+}

@@ -18,7 +18,10 @@ export interface PriorityItem {
      * @nullable
      */
   available: string | null;
-  /** Product name, order number, invoice number (else customer), register, lot code or event. */
+  /**
+     * Product name, order number, invoice number (else customer), register, lot code, event,
+     * order number · carrier, or what is wrong with the tracking webhook.
+     */
   label: string;
   /** @nullable */
   minimum: string | null;
@@ -28,12 +31,16 @@ export interface PriorityItem {
      * @nullable
      */
   open_orders: number | null;
-  /** Product, order, invoice, shift, lot or delivery id (the mark `ref_id`). */
+  /**
+     * Product, order, invoice, shift, lot, delivery or shipment label id; workspace id for
+     * `shipping.webhook` (the mark `ref_id`).
+     */
   ref_id: string;
   /** @nullable */
   shortfall: string | null;
   /**
-     * Order created, invoice due, shift opened, lot or delivery last changed.
+     * Order created, invoice due, shift opened, lot or delivery last changed, parcel last
+     * updated by the carrier, webhook disabled or last heard from.
      * @nullable
      */
   since: string | null;

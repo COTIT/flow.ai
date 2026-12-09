@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE shipment_labels\n         SET last_checked_at = now(), next_check_at = now() + make_interval(secs => $3)\n         WHERE workspace_id = $1 AND id = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Float8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "280c8ff91e9f7ec2f8e17ac369edab5e1567677a7d20468b4d3a52c57a06eb36"
+}

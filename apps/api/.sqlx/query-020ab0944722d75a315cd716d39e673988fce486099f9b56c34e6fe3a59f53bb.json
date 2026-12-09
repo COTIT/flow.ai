@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH promise AS (\n             SELECT (e ->> 'lead_time_hours')::numeric AS hours\n             FROM orders od\n             JOIN shipment_methods m ON m.workspace_id = od.workspace_id\n                  AND m.id = od.shipment_method_id\n             CROSS JOIN LATERAL jsonb_array_elements(coalesce(m.countries, '[]')) e\n             WHERE od.workspace_id = $1 AND od.id = $3 AND upper(e ->> 'country') = $4\n             LIMIT 1)\n           INSERT INTO shipment_quotes (workspace_id, shipment_id, provider, provider_shipment_id,\n                                        provider_rate_id, carrier, service, rate_minor, currency,\n                                        delivery_days, eligible, expires_at)\n           SELECT $1, $2, $5, $6, r.id, r.carrier, r.service,\n                  round(r.amount::numeric * power(10::numeric, coalesce(cur.decimals, 2)))::bigint,\n                  r.currency, r.days,\n                  r.days IS NOT NULL AND coalesce(r.days * 24 <= (SELECT hours FROM promise), true),\n                  -- shortcut: 1 h rate life until EasyPost confirms its rate expiry.\n                  now() + interval '1 hour'\n           FROM unnest($7::text[], $8::text[], $9::text[], $10::text[], $11::text[], $12::int4[])\n                AS r(id, carrier, service, amount, currency, days)\n           LEFT JOIN LATERAL (\n             SELECT c.decimals FROM currencies c\n             WHERE c.workspace_id = $1 AND upper(c.asset_type) = r.currency AND c.deleted_at IS NULL\n             ORDER BY c.default_currency DESC, c.id LIMIT 1) cur ON true",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "Int4Array"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "020ab0944722d75a315cd716d39e673988fce486099f9b56c34e6fe3a59f53bb"
+}

@@ -33223,7 +33223,7 @@
             ]
           },
           "label": {
-            "description": "Product name, order number, invoice number (else customer), register, lot code or event.",
+            "description": "Product name, order number, invoice number (else customer), register, lot code, event,\norder number · carrier, or what is wrong with the tracking webhook.",
             "type": "string"
           },
           "minimum": {
@@ -33253,7 +33253,7 @@
             ]
           },
           "ref_id": {
-            "description": "Product, order, invoice, shift, lot or delivery id (the mark `ref_id`).",
+            "description": "Product, order, invoice, shift, lot, delivery or shipment label id; workspace id for\n`shipping.webhook` (the mark `ref_id`).",
             "format": "uuid",
             "type": "string"
           },
@@ -33265,7 +33265,7 @@
             ]
           },
           "since": {
-            "description": "Order created, invoice due, shift opened, lot or delivery last changed.",
+            "description": "Order created, invoice due, shift opened, lot or delivery last changed, parcel last\nupdated by the carrier, webhook disabled or last heard from.",
             "format": "date-time",
             "type": [
               "string",
@@ -54415,6 +54415,8 @@
           "passport.published",
           "product.changed",
           "sale.attributed",
+          "shipment.delivered",
+          "shipment.label_purchased",
           "stock.changed",
           "supply.corrected",
           "supply.source_status_changed"
@@ -132694,7 +132696,7 @@
     },
     "/workspace/{workspace}/orders/{order}/shipments/{shipment}/label": {
       "post": {
-        "description": "Buys once (never retried automatically). After a timeout the provider's shipment is read back: postage found = the label is stored; none = 503 and the client may offer Buy again.",
+        "description": "Buys once (never retried automatically). After a timeout the provider's shipment is read back: postage found = the label is stored; none = 409 `check_done_no_postage` and the client may offer Buy again; the read-back failing = 503.",
         "operationId": "shipments_buy_label",
         "parameters": [
           {
@@ -132816,7 +132818,7 @@
                 }
               }
             },
-            "description": "`stale_document`, quote expired, label already bought, or reused client_ref"
+            "description": "`stale_document`, `check_done_no_postage`, quote expired, or reused client_ref"
           },
           "413": {
             "content": {
@@ -132874,7 +132876,7 @@
                 }
               }
             },
-            "description": "Shipping not configured, or provider unavailable and no postage found"
+            "description": "No provider on this server, or the carrier did not answer and the read-back failed"
           }
         },
         "security": [
@@ -133742,7 +133744,7 @@
                 }
               }
             },
-            "description": "Invalid input; missing weight, HS code, address or ship-from warehouse; provider refused"
+            "description": "Invalid input; no EasyPost key; missing weight, HS code, address or ship-from warehouse; provider refused"
           },
           "429": {
             "content": {

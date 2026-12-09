@@ -32,9 +32,6 @@ permissions! {
     Void => "shipment.cancel",
 }
 
-/// 503 text of the routes other packages still stub (tracking refresh, storefront options).
-pub const NOT_BUILT: &str = "Carrier shipping isn't available yet.";
-
 /// POST .../shipping/quote body.
 #[derive(Deserialize, ToSchema)]
 pub struct ShippingQuotePayload {

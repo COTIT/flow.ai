@@ -1,0 +1,41 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO shipment_labels (workspace_id, shipment_id, provider, provider_shipment_id,\n                                        provider_tracker_id, carrier, service, rate_minor,\n                                        currency, tracking_code, public_url, label_pdf_file_id,\n                                        label_zpl_file_id, purchased_by, next_check_at)\n           SELECT $1, $2, $3, $4, $5, $6, $7,\n                  round($8::text::numeric * power(10::numeric, coalesce(\n                    (SELECT c.decimals FROM currencies c\n                     WHERE c.workspace_id = $1 AND upper(c.asset_type) = upper($9)\n                       AND c.deleted_at IS NULL\n                     ORDER BY c.default_currency DESC, c.id LIMIT 1), 2)))::bigint,\n                  upper($9), $10, $11, $12, $13, $14, now()\n           ON CONFLICT (workspace_id, shipment_id) WHERE status = 'purchased' DO NOTHING\n           RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "shipment_labels",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Uuid",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "e6881afe90733f6bff15ad17eea844a99384c6ec66a553be6bb603103d2ffe24"
+}

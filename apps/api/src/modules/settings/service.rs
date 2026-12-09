@@ -22,9 +22,7 @@ use crate::{
 
 /// The EasyPost key path: saving one queues the webhook health check.
 const EASYPOST_KEY: &str = "integrations.shipping.easypost.api_key";
-/// Job kind from docs/api/shipping.md; its body and `jobs::kinds` entry belong to the
-/// tracking package. shortcut: literal until `kinds::SHIPPING_WEBHOOK_HEALTH` lands.
-const SHIPPING_WEBHOOK_HEALTH: &str = "shipping_webhook_health";
+use crate::jobs::kinds::SHIPPING_WEBHOOK_HEALTH;
 
 /// Every section with defaults filled in, credentials masked or null (Laravel
 /// SettingResource printed them in plaintext).

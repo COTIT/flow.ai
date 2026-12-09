@@ -19,6 +19,8 @@ export const WebhookEvent = {
   passportpublished: 'passport.published',
   productchanged: 'product.changed',
   saleattributed: 'sale.attributed',
+  shipmentdelivered: 'shipment.delivered',
+  shipmentlabel_purchased: 'shipment.label_purchased',
   stockchanged: 'stock.changed',
   supplycorrected: 'supply.corrected',
   supplysource_status_changed: 'supply.source_status_changed',

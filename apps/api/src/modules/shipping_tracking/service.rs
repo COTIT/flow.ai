@@ -25,8 +25,7 @@ use crate::{
     shipping::{ApiKey, Error, Provider, Tracker, TrackerStatus, limits},
 };
 
-/// `shipment.delivered` outbound event (A2 owns the `webhooks::events` constant).
-const SHIPMENT_DELIVERED: &str = "shipment.delivered";
+use crate::modules::webhooks::events::SHIPMENT_DELIVERED;
 /// Tries per inbox row while the provider is down; then it is given up (the sweep re-queues).
 const GIVE_UP: i16 = 5;
 /// Trackers per drain chunk.

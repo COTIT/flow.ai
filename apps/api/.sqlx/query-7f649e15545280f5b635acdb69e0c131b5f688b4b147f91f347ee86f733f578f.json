@@ -1,0 +1,228 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT DISTINCT ON (shipment_id)\n                  id, shipment_id, provider_shipment_id, status, carrier, service, rate_minor,\n                  currency, tracking_code, public_url, label_pdf_file_id, label_zpl_file_id,\n                  purchased_at, tracker_status, tracker_status_detail, provider_updated_at,\n                  last_checked_at,\n                  status = 'purchased' AND tracker_status <> 'delivered'\n                    AND coalesce(provider_updated_at, purchased_at) < now() - interval '24 hours'\n                    AS \"stale!\"\n           FROM shipment_labels\n           WHERE workspace_id = $1 AND shipment_id = ANY($2)\n           ORDER BY shipment_id, (status = 'purchased') DESC, purchased_at DESC, id DESC",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "shipment_labels",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "shipment_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "shipment_labels",
+            "name": "shipment_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "provider_shipment_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "shipment_labels",
+            "name": "provider_shipment_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "shipment_labels",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "carrier",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "shipment_labels",
+            "name": "carrier"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "service",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "shipment_labels",
+            "name": "service"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "rate_minor",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "shipment_labels",
+            "name": "rate_minor"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "currency",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "shipment_labels",
+            "name": "currency"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "tracking_code",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "shipment_labels",
+            "name": "tracking_code"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "public_url",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "shipment_labels",
+            "name": "public_url"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "label_pdf_file_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "shipment_labels",
+            "name": "label_pdf_file_id"
+          }
+        }
+      },
+      {
+        "ordinal": 11,
+        "name": "label_zpl_file_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "shipment_labels",
+            "name": "label_zpl_file_id"
+          }
+        }
+      },
+      {
+        "ordinal": 12,
+        "name": "purchased_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "shipment_labels",
+            "name": "purchased_at"
+          }
+        }
+      },
+      {
+        "ordinal": 13,
+        "name": "tracker_status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "shipment_labels",
+            "name": "tracker_status"
+          }
+        }
+      },
+      {
+        "ordinal": 14,
+        "name": "tracker_status_detail",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "shipment_labels",
+            "name": "tracker_status_detail"
+          }
+        }
+      },
+      {
+        "ordinal": 15,
+        "name": "provider_updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "shipment_labels",
+            "name": "provider_updated_at"
+          }
+        }
+      },
+      {
+        "ordinal": 16,
+        "name": "last_checked_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "shipment_labels",
+            "name": "last_checked_at"
+          }
+        }
+      },
+      {
+        "ordinal": 17,
+        "name": "stale!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "UuidArray"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      true,
+      true,
+      true,
+      null
+    ]
+  },
+  "hash": "7f649e15545280f5b635acdb69e0c131b5f688b4b147f91f347ee86f733f578f"
+}
