@@ -210,6 +210,23 @@ describe("P2 pictures", () => {
     lineMoney: null, lines: [{ label: "Main store › Box 4", quantity: "12.00", money: null }], totals: [],
   } as ResultView
 
+  it("shipment: tracking code opens the carrier page; scans and rates get their own heading", () => {
+    const shipment = {
+      kind: "document", resource: "shipments", title: "USPS GroundAdvantage", status: "in_transit", href: `/orders/${A}`,
+      facts: [{ key: "trackingCode", text: "9400", href: "https://track.example/9400" }],
+      lineMoney: "events", lines: [{ label: "Departed facility · Denver", quantity: null, money: null }],
+      totals: [{ key: "postage", money: { minor: 520, decimals: 2, currency: "USD" } }],
+    } as ResultView
+    const out = html(<VoiceResult views={[shipment]} />)
+    expect(out).toContain('href="https://track.example/9400"')
+    expect(out).toContain('rel="noopener noreferrer"')
+    expect(out).toContain("results.document.events")
+    expect(out).toContain("Departed facility · Denver")
+    const rates = html(<VoiceResult views={[{ ...shipment, lineMoney: "rates", facts: [] } as ResultView]} />)
+    expect(rates).toContain("results.document.rates")
+    expect(rates).not.toContain("results.document.stock")
+  })
+
   it("stock: one section per warehouse, available as the API wrote it, each product linked", () => {
     const out = html(<VoiceResult views={[stock]} />)
     expect(out).toContain('data-kind="stock"')

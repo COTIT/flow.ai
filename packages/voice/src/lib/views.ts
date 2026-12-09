@@ -96,13 +96,14 @@ export type ResultView = (
   | { kind: "search"; groups: { key: SearchKey; rows: SearchHit[] }[] }
   | {
       kind: "document"
-      resource: "orders" | "invoices" | "products"
+      resource: "orders" | "invoices" | "products" | "shipments"
       title: string | null
       status: string | null
       href: string
       facts: Fact[]
       // Which money the lines carry, as the API gives it per line; null: lines are stock rows.
-      lineMoney: "excl" | "incl" | null
+      // rates: carrier offers; events: tracking scans, newest first.
+      lineMoney: "excl" | "incl" | "rates" | "events" | null
       lines: { label: string | null; quantity: string | null; money: Money | null }[]
       totals: { key: string; money: Money }[]
     }
@@ -138,6 +139,8 @@ export type SearchHit = { label: string; detail: string | null; status: string |
 export type Fact =
   | { key: string; text: string }
   | { key: string; date: string }
+  // Text that opens an outside page (a carrier's tracking page).
+  | { key: string; text: string; href: string }
   // A major-unit decimal string as the API wrote it, with the currency it is in.
   | { key: string; price: string; currency: string; decimals: number }
 
@@ -154,6 +157,83 @@ const money = (minor: unknown, decimals: unknown, currency: unknown): Money | nu
   return m === null || d === null || !c ? null : { minor: m, decimals: d, currency: c }
 }
 const rows = (v: unknown) => (Array.isArray(v) ? v.filter(obj) : null)
+// shortcut: carrier rates carry no decimals field; ISO minor units from Intl until the API sends them.
+const minorDigits = (currency: string) => {
+  try {
+    return new Intl.NumberFormat("en", { style: "currency", currency }).resolvedOptions().maximumFractionDigits ?? null
+  } catch {
+    return null
+  }
+}
+const rateMoney = (minor: unknown, currency: unknown) => {
+  const c = text(currency)
+  return c ? money(minor, minorDigits(c), c) : null
+}
+const https = (v: unknown) => (typeof v === "string" && /^https:\/\/[^\s]+$/.test(v) ? v : null)
+
+/** EasyPost quote (docs/api/shipping.md): rates in API order, the recommended pick, margin as the API computed it. */
+function quoteView(data: Obj): ResultView | undefined {
+  const list = rows(data.rates)
+  if (!list) return
+  const pick = list.find((r) => id(r.id) !== null && id(r.id) === id(data.recommended_rate_id))
+  const name = (r: Obj) => [text(r.carrier), text(r.service)].filter(Boolean).join(" ") || null
+  const address = obj(data.address) && data.address.ok === false
+    ? (Array.isArray(data.address.messages) ? data.address.messages.flatMap((m) => text(m) ?? []) : []).join("; ") || null
+    : null
+  const currency = pick ? pick.currency : list[0]?.currency
+  const totals = [
+    ["charged", pick && int(data.margin_minor) !== null ? rateMoney(data.charged_net, currency) : null],
+    ["postage", pick ? rateMoney(pick.rate_minor, pick.currency) : null],
+    ["margin", pick ? rateMoney(data.margin_minor, currency) : null],
+  ] as const
+  return {
+    kind: "document",
+    resource: "shipments",
+    title: pick ? name(pick) : null,
+    status: null,
+    href: "/orders",
+    facts: ([
+      ...(pick ? [
+        ["carrier", text(pick.carrier)],
+        ["service", text(pick.service)],
+        ["deliveryDays", int(pick.delivery_days)?.toString() ?? null],
+      ] : []),
+      ["address", address],
+    ] as [string, string | null][]).flatMap(([key, v]) => (v ? [{ key, text: v }] : [])),
+    lineMoney: "rates",
+    lines: list.slice(0, LINES).map((r) => ({ label: name(r), quantity: null, money: rateMoney(r.rate_minor, r.currency) })),
+    totals: totals.flatMap(([key, m]) => (m ? [{ key, money: m }] : [])),
+  }
+}
+
+/** A shipment with a carrier label: tracking status, code, newest scans. Before a label there is nothing to show. */
+function shipmentView(data: Obj): ResultView | undefined {
+  const label = obj(data.label) ? data.label : null
+  const order = id(data.order_id)
+  if (!label || !order) return
+  const tracking = obj(data.tracking) ? data.tracking : null
+  const code = text(label.tracking_code), url = https(label.public_url), updated = tracking ? text(tracking.updated_at) : null
+  const facts: Fact[] = []
+  if (code) facts.push(url ? { key: "trackingCode", text: code, href: url } : { key: "trackingCode", text: code })
+  if (updated) facts.push({ key: "updated", date: updated })
+  if (tracking?.stale === true) facts.push({ key: "stale", text: "24h" })
+  const postage = rateMoney(label.rate_minor, label.currency)
+  return {
+    kind: "document",
+    resource: "shipments",
+    title: [text(label.carrier), text(label.service)].filter(Boolean).join(" ") || null,
+    status: label.status === "voided" ? "voided" : (tracking ? text(tracking.status) : null) ?? text(label.status),
+    href: `/orders/${order}`,
+    facts,
+    lineMoney: "events",
+    lines: (rows(tracking?.events) ?? []).slice(0, ROWS).map((e) => ({
+      label: [text(e.message) ?? text(e.status), text(e.city)].filter(Boolean).join(" · ") || null,
+      quantity: null,
+      money: null,
+    })),
+    totals: postage ? [{ key: "postage", money: postage }] : [],
+  }
+}
 
 function record(resource: Resource, row: Obj): RecordRow | null {
   const key = id(row.id)
@@ -620,6 +700,14 @@ export function resultView(operationId: string, response: unknown): ResultView |
   }
   if (["orders_get", "invoices_get", "products_get"].includes(operationId) && obj(body.data))
     return documentView(operationId, body.data)
+  if (operationId === "shipping_quote" && obj(body.data)) return quoteView(body.data)
+  if (["shipments_get", "shipments_buy_label", "shipments_void_label", "shipments_refresh_tracking"].includes(operationId) && obj(body.data))
+    return shipmentView(body.data)
+  if (operationId === "shipments_list") {
+    // "Where is order 1042": the newest shipment that has a label.
+    const labelled = (rows(body.data) ?? []).filter((r) => obj(r.label))
+    return labelled.length ? shipmentView(labelled[labelled.length - 1]!) : undefined
+  }
   const resource = LISTS[operationId]
   if (resource) {
     const list = rows(body.data)

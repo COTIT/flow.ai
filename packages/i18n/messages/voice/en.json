@@ -469,7 +469,11 @@
       "unknown_outcome": "Outcome unknown",
       "unmatched": "Not matched",
       "ambiguous": "Unclear",
-      "matched": "Matched"
+      "matched": "Matched",
+      "pre_transit": "Label created",
+      "in_transit": "In transit",
+      "out_for_delivery": "Out for delivery",
+      "return_to_sender": "Returned to sender"
     },
     "closeAssistant": "Close assistant",
     "recordReference": "Selected reference {number}",
@@ -521,7 +525,8 @@
         "orders": "Orders",
         "invoices": "Invoices",
         "products": "Products",
-        "lots": "Lots"
+        "lots": "Lots",
+        "shipments": "Shipment"
       },
       "empty": {
         "orders": "No orders found",
@@ -654,7 +659,9 @@
         "linesExcl": "Lines (excl. VAT)",
         "linesIncl": "Lines (incl. VAT)",
         "stock": "Stock per place",
-        "open": "Open in Office"
+        "open": "Open in Office",
+        "rates": "Carrier rates",
+        "events": "Tracking"
       },
       "facts": {
         "customer": "Customer",
@@ -667,14 +674,24 @@
         "ean": "Barcode",
         "priceIncl": "Price incl. VAT",
         "available": "Available",
-        "reserved": "Reserved"
+        "reserved": "Reserved",
+        "carrier": "Carrier",
+        "service": "Service",
+        "deliveryDays": "Delivery days",
+        "address": "Address check",
+        "trackingCode": "Tracking code",
+        "updated": "Last update",
+        "stale": "No carrier update for"
       },
       "totals": {
         "subtotal": "Subtotal",
         "vat": "VAT",
         "total": "Total",
         "paid": "Paid",
-        "open": "Still to pay"
+        "open": "Still to pay",
+        "charged": "Shipping charged (net)",
+        "postage": "Label cost",
+        "margin": "Shipping margin"
       },
       "till": {
         "sales": "Till sales",

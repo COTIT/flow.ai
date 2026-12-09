@@ -263,3 +263,102 @@ describe("resultView", () => {
     expect(resultView("attention_summary", null)).toBeUndefined()
   })
 })
+
+describe("resultView shipping", () => {
+  const rate = (rid: string, carrier: string, service: string, minor: number, days: number, eligible = true) => ({
+    id: rid, carrier, service, rate_minor: minor, currency: "USD", delivery_days: days, eligible,
+  })
+  const quote = (over: Record<string, unknown> = {}) => ({
+    data: {
+      shipment_id: a,
+      shipment_version: 1,
+      rates: [rate(a, "USPS", "GroundAdvantage", 520, 5), rate(b, "UPS", "Ground", 780, 4)],
+      recommended_rate_id: a,
+      address: { ok: true, messages: [] },
+      charged_net: 995,
+      margin_minor: 475,
+      expires_at: "2026-12-10T10:00:00Z",
+      post_review: { shipment_id: a, version: 1, accounting_date: "2026-12-09", lines: [], recognition: null, review_fingerprint: "f" },
+      ...over,
+    },
+  })
+  const usd = (minor: number) => ({ minor, decimals: 2, currency: "USD" })
+
+  it("shows the recommended rate first with price, delivery days and margin as the API gave them", () => {
+    const view = resultView("shipping_quote", quote())
+    expect(view).toMatchObject({ kind: "document", resource: "shipments", title: "USPS GroundAdvantage", lineMoney: "rates" })
+    if (view?.kind !== "document") throw new Error("document")
+    expect(view.facts).toEqual([
+      { key: "carrier", text: "USPS" },
+      { key: "service", text: "GroundAdvantage" },
+      { key: "deliveryDays", text: "5" },
+    ])
+    expect(view.lines).toEqual([
+      { label: "USPS GroundAdvantage", quantity: null, money: usd(520) },
+      { label: "UPS Ground", quantity: null, money: usd(780) },
+    ])
+    expect(view.totals).toEqual([
+      { key: "charged", money: usd(995) },
+      { key: "postage", money: usd(520) },
+      { key: "margin", money: usd(475) },
+    ])
+  })
+
+  it("names an address problem and leaves out a margin the API could not give", () => {
+    const view = resultView("shipping_quote", quote({ address: { ok: false, messages: ["Street not found", "Check the ZIP"] }, margin_minor: null, recommended_rate_id: null }))
+    if (view?.kind !== "document") throw new Error("document")
+    expect(view.title).toBeNull()
+    expect(view.facts).toEqual([{ key: "address", text: "Street not found; Check the ZIP" }])
+    expect(view.totals.map((t) => t.key)).toEqual([])
+  })
+
+  const shipment = (over: Record<string, unknown> = {}) => ({
+    data: {
+      id: b, order_id: a, state: "posted", version: 2, lines: [],
+      label: {
+        id: a, status: "purchased", carrier: "USPS", service: "GroundAdvantage", rate_minor: 520, currency: "USD",
+        tracking_code: "9400100000000000000000", public_url: "https://track.example/9400", label_pdf_file_id: a, label_zpl_file_id: null,
+        purchased_at: "2026-12-09T10:00:00Z",
+      },
+      tracking: {
+        status: "in_transit", status_detail: null, updated_at: "2026-12-09T12:00:00Z", last_checked_at: "2026-12-09T12:05:00Z", stale: false,
+        events: [
+          { occurred_at: "2026-12-09T12:00:00Z", status: "in_transit", status_detail: null, message: "Departed facility", city: "Denver", country: "US" },
+        ],
+      },
+      ...over,
+    },
+  })
+
+  for (const op of ["shipments_buy_label", "shipments_get", "shipments_refresh_tracking", "shipments_void_label"])
+    it(`${op}: the label, tracking code with its link and the latest scan`, () => {
+      const view = resultView(op, shipment())
+      expect(view).toMatchObject({ kind: "document", resource: "shipments", title: "USPS GroundAdvantage", status: "in_transit", href: `/orders/${a}`, lineMoney: "events" })
+      if (view?.kind !== "document") throw new Error("document")
+      expect(view.facts).toEqual([
+        { key: "trackingCode", text: "9400100000000000000000", href: "https://track.example/9400" },
+        { key: "updated", date: "2026-12-09T12:00:00Z" },
+      ])
+      expect(view.lines).toEqual([{ label: "Departed facility · Denver", quantity: null, money: null }])
+      expect(view.totals).toEqual([{ key: "postage", money: usd(520) }])
+    })
+
+  it("marks a stale parcel and a voided label", () => {
+    const stale = resultView("shipments_get", shipment({ tracking: { status: "pre_transit", status_detail: null, updated_at: null, last_checked_at: null, stale: true, events: [] } }))
+    if (stale?.kind !== "document") throw new Error("document")
+    expect(stale.facts).toContainEqual({ key: "stale", text: "24h" })
+    const s = shipment()
+    const voided = resultView("shipments_void_label", { data: { ...s.data, label: { ...s.data.label, status: "voided" }, tracking: null } })
+    expect(voided).toMatchObject({ status: "voided" })
+  })
+
+  it("where is the order: shipments_list shows the newest labelled shipment", () => {
+    const view = resultView("shipments_list", page([shipment({ label: null, tracking: null }).data, shipment().data]))
+    expect(view).toMatchObject({ kind: "document", status: "in_transit" })
+    expect(resultView("shipments_list", page([shipment({ label: null, tracking: null }).data]))).toBeUndefined()
+  })
+
+  it("shows nothing for a shipment before any label", () => {
+    expect(resultView("shipments_get", shipment({ label: null, tracking: null }))).toBeUndefined()
+  })
+})

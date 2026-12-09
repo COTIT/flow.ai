@@ -469,7 +469,11 @@
       "unknown_outcome": "Matokeo hayajulikani",
       "unmatched": "Haijalingana",
       "ambiguous": "Haieleweki",
-      "matched": "Imelingana"
+      "matched": "Imelingana",
+      "pre_transit": "Lebo imetengenezwa",
+      "in_transit": "Njiani",
+      "out_for_delivery": "Inafikishwa leo",
+      "return_to_sender": "Imerudishwa kwa mtumaji"
     },
     "closeAssistant": "Funga msaidizi",
     "recordReference": "Rejeleo lililochaguliwa {number}",
@@ -521,7 +525,8 @@
         "orders": "Oda",
         "invoices": "Ankara",
         "products": "Bidhaa",
-        "lots": "Makundi"
+        "lots": "Makundi",
+        "shipments": "Usafirishaji"
       },
       "empty": {
         "orders": "Hakuna oda zilizopatikana",
@@ -654,7 +659,9 @@
         "linesExcl": "Mistari (bila VAT)",
         "linesIncl": "Mistari (pamoja na VAT)",
         "stock": "Akiba kwa kila mahali",
-        "open": "Fungua katika Office"
+        "open": "Fungua katika Office",
+        "rates": "Bei za wasafirishaji",
+        "events": "Ufuatiliaji"
       },
       "facts": {
         "customer": "Mteja",
@@ -667,14 +674,24 @@
         "ean": "Msimbopau",
         "priceIncl": "Bei pamoja na VAT",
         "available": "Zinapatikana",
-        "reserved": "Zimehifadhiwa"
+        "reserved": "Zimehifadhiwa",
+        "carrier": "Msafirishaji",
+        "service": "Huduma",
+        "deliveryDays": "Siku za kufika",
+        "address": "Ukaguzi wa anwani",
+        "trackingCode": "Namba ya ufuatiliaji",
+        "updated": "Taarifa ya mwisho",
+        "stale": "Hakuna taarifa ya msafirishaji kwa"
       },
       "totals": {
         "subtotal": "Jumla ndogo",
         "vat": "VAT",
         "total": "Jumla",
         "paid": "Imelipwa",
-        "open": "Bado kulipwa"
+        "open": "Bado kulipwa",
+        "charged": "Gharama ya usafirishaji iliyotozwa (bila VAT)",
+        "postage": "Gharama ya lebo",
+        "margin": "Faida ya usafirishaji"
       },
       "till": {
         "sales": "Mauzo ya kaunta",
