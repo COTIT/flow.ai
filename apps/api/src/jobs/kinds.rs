@@ -13,7 +13,10 @@ use crate::{
         runner::{Handler, Step},
         scheduler::{Every, Schedule},
     },
-    modules::{messages::repo as messages, orders, stock::sweep, webhooks::deliver},
+    modules::{
+        messages::repo as messages, orders, shipping_tracking::service as tracking, stock::sweep,
+        webhooks::deliver,
+    },
     outbound::Outbound,
     storage::Store,
 };
@@ -53,6 +56,18 @@ pub const PAYMENT_INBOX: &str = "payment_inbox";
 /// Retries payment and refund creates a dead request left behind (same idempotency key) and
 /// re-fetches payments left open (every minute, `orders::payments::sweep`).
 pub const PAYMENT_SWEEP: &str = "payment_sweep";
+
+/// Re-fetches trackers named by carrier webhooks or queued by the sweep
+/// (`shipping_tracking::service::drain`).
+pub const SHIPPING_INBOX: &str = "shipping_inbox";
+
+/// Queues trackers due by cadence or silent for 6 h; re-drives pending inboxes (every 15 min,
+/// `shipping_tracking::service::sweep`).
+pub const SHIPPING_SWEEP: &str = "shipping_sweep";
+
+/// Registers or re-enables each connected workspace's tracking webhook (hourly; per workspace
+/// when an API key is saved, `shipping_tracking::service::health`).
+pub const SHIPPING_WEBHOOK_HEALTH: &str = "shipping_webhook_health";
 
 /// Mails due scheduled reports (every 5 min, `scheduled_reports::runner`).
 pub const SCHEDULED_REPORTS: &str = "scheduled_reports";
@@ -161,6 +176,9 @@ pub const KINDS: &[&str] = &[
     ORDER_EXPIRE,
     PAYMENT_INBOX,
     PAYMENT_SWEEP,
+    SHIPPING_INBOX,
+    SHIPPING_SWEEP,
+    SHIPPING_WEBHOOK_HEALTH,
     SCHEDULED_REPORTS,
     PRODUCT_BULK,
     PRODUCT_BULK_PRUNE,
@@ -212,7 +230,7 @@ pub const KINDS: &[&str] = &[
 pub use crate::modules::stock::repo::seed_chunk;
 
 /// Recurring jobs.
-pub static SCHEDULES: [Schedule; 23] = [
+pub static SCHEDULES: [Schedule; 25] = [
     Schedule {
         name: WF01_TICK,
         kind: WF01_TICK,
@@ -262,6 +280,16 @@ pub static SCHEDULES: [Schedule; 23] = [
         name: PAYMENT_SWEEP,
         kind: PAYMENT_SWEEP,
         every: Every::Minutes(1),
+    },
+    Schedule {
+        name: SHIPPING_SWEEP,
+        kind: SHIPPING_SWEEP,
+        every: Every::Minutes(15),
+    },
+    Schedule {
+        name: SHIPPING_WEBHOOK_HEALTH,
+        kind: SHIPPING_WEBHOOK_HEALTH,
+        every: Every::Minutes(60),
     },
     Schedule {
         name: SCHEDULED_REPORTS,
@@ -397,6 +425,9 @@ pub async fn dispatch(ctx: &Ctx, job: Claimed) -> Result<Step, AppError> {
         ORDER_EXPIRE => return orders::checkout::expire(&ctx.db).await,
         PAYMENT_INBOX => return orders::payments::drain(ctx, &job).await,
         PAYMENT_SWEEP => return orders::payments::sweep(ctx).await,
+        SHIPPING_INBOX => return tracking::drain(ctx, &job).await,
+        SHIPPING_SWEEP => return tracking::sweep(ctx).await,
+        SHIPPING_WEBHOOK_HEALTH => return tracking::health(ctx, &job).await,
         SCHEDULED_REPORTS => match &ctx.invoice_state {
             Some(state) => return crate::modules::scheduled_reports::runner::run(state).await,
             None => tracing::warn!("scheduled reports wait: no mailer in the job context"),

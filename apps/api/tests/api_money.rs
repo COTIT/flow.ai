@@ -123,6 +123,8 @@ mod shipment_methods;
 mod shipments;
 #[path = "api/shipping_labels.rs"]
 mod shipping_labels;
+#[path = "api/shipping_tracking.rs"]
+mod shipping_tracking;
 #[path = "api/stock_transfer.rs"]
 mod stock_transfer;
 #[path = "api/stocktakes.rs"]

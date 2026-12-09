@@ -85,6 +85,32 @@ Refunds the postage, then marks the live label `voided` (404 without one; carrie
 - Jobs (A4, `jobs/kinds.rs`): `shipping_inbox` (coalesced drain, re-fetches each tracker), `shipping_sweep` (adaptive cadence: out_for_delivery 1 h, in_transit 4 h, pre_transit / unknown 12 h, exceptions 2 h, no webhook for 6 h = next run; terminal = one confirm then stop), `shipping_webhook_health` (register if missing, re-enable if disabled, attention items).
 - Provider calls from jobs go through a per-workspace token bucket (≤ 2 req/s); GET-only retries on 429 / 5xx with backoff, jitter, `Retry-After`, at most 3.
 
+### shipping_webhook
+
+Checks, in order: provider segment = configured provider, workspace id parses, workspace has a webhook secret, `webhook_event` verifies the call. A verified call sets `shipping_accounts.last_webhook_at` and clears `webhook_disabled_at`; when its tracker belongs to a live label of that workspace, `(event id, tracker id)` goes into the inbox once and the coalesced `shipping_inbox` job is queued. Every answer is an empty 200 (a 401 storm would get the endpoint auto-disabled); a DB error is a 500, which the provider retries.
+
+### shipments_refresh_tracking
+
+One tracker fetch (through the bucket), stored as the drain stores it, then the shipment. 404: no live label with a tracker on that shipment and order in the workspace. 429 + `Retry-After`: checked less than 60 s ago. 503: no provider, no API key, or provider down / refused.
+
+## Tracking rules (A4)
+
+- Drain: one fetch answers every pending row of that tracker received before it. Scans are appended (`ON CONFLICT DO NOTHING`). Status, detail and `provider_updated_at` change only when the fetched `updated_at` is not older than stored; an older fetch moves only `last_checked_at`. The first fetch that reads `delivered` emits `shipment.delivered` (`shipment_id`, `order_id`, `label_id`, `carrier`, `tracking_code`, `delivered_at`) in the same transaction.
+- Next check: out_for_delivery 1 h; in_transit, available_for_pickup 4 h; pre_transit, unknown 12 h; exception 2 h; terminal (delivered, return_to_sender, failure, cancelled) 1 h for one confirming fetch, then `next_check_at` NULL.
+- Exception: status `return_to_sender`, `failure`, `error`, or detail `delayed`, `delivery_exception`, `transit_exception`, `weather_delay`, `lost`, `damaged`, `held`, `missorted`, `refused`, `return` (`shipping_tracking::service::EXCEPTION_*`).
+- Inbox rows: `not connected` (no API key), `unknown tracker`, `refused` close as rejected; provider unavailable leaves the row pending (given up after 5 tries). The sweep's own row per tracker has event id `sweep` and is reopened each time.
+- Sweep: at most 200 trackers a run, due when `next_check_at <= now()`, or when unchecked for 6 h while the workspace has had no webhook call for 6 h.
+- Health: lists the account's webhooks; ours = URL `{API_PUBLIC_URL}/v1/shipping/webhooks/{provider}/{workspace}`. Missing (or no stored secret): a new secret (`token::generate`) is sealed at `…webhook_secret`, then the webhook created. Disabled: re-enabled; `webhook_disabled_at` keeps the provider's time until the next verified call. Needs the job context's app state (for `API_PUBLIC_URL`) and `CREDENTIALS_KEY`; otherwise skipped. `ensure_webhook(state, provider, ws)` is public.
+- Limits (`src/shipping/limits.rs`): bucket 2 tokens/s, burst 2, per workspace, per process. `limits::get` retries `Unavailable` only: 3 tries, `Retry-After` when sent else 0.25-0.5 s, 0.5-1 s (jittered), cap 30 s. POSTs call `limits::acquire` and never retry.
+
 ## Attention items (A4, Sayla Office attention list and Flow `attention_panel`)
 
-Parcel not updated for 24 h; tracker exception (delayed, delivery_exception, lost, damaged, return_to_sender, failure); webhook disabled; no webhook calls for 24 h while trackers are active.
+`GET /attention/priorities` groups; marks accept the same kinds (migration `20261209120000`).
+
+| kind | ref_id | when | permission |
+|---|---|---|---|
+| `shipping.exception` | label id | live label with an exception status, or a not-delivered one with an exception detail | `shipment.list` |
+| `shipping.stale` | label id | live label, not terminal, no carrier update (`provider_updated_at`, else purchase) for 24 h | `shipment.list` |
+| `shipping.webhook` | workspace id | `webhook_disabled_at` set, or no webhook call for 24 h while a live label is still polled | workspace admin |
+
+Item label: order number · carrier, or what is wrong with the webhook; `since` = last carrier update, or when disabled / last heard from.
