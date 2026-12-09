@@ -114,17 +114,38 @@ describe("navTree", () => {
 })
 
 describe("recentToShow", () => {
-  it("skips pinned and current, newest first, sharing four rows with pins", () => {
+  it("puts the current page first, then newest first, skipping pins", () => {
+    const recents = ["/orders", "/stock", "/invoices"]
+    expect(recentToShow(recents, [], "/lots")).toEqual([
+      "/lots",
+      "/orders",
+      "/stock",
+    ])
+    // Already in the list: moves to the top, never twice.
+    expect(recentToShow(recents, [], "/stock")).toEqual([
+      "/stock",
+      "/orders",
+      "/invoices",
+    ])
+    // A pinned current page stays in Pinned only.
+    expect(recentToShow(recents, ["/lots"], "/lots")).toEqual([
+      "/orders",
+      "/stock",
+      "/invoices",
+    ])
+  })
+
+  it("skips pinned, newest first, sharing four rows with pins", () => {
     const recents = ["/orders", "/stock", "/invoices", "/payments", "/lots"]
     expect(recentToShow(recents, [], undefined)).toEqual([
       "/orders",
       "/stock",
       "/invoices",
     ])
-    expect(recentToShow(recents, ["/stock"], "/orders")).toEqual([
+    expect(recentToShow(recents, ["/stock"], undefined)).toEqual([
+      "/orders",
       "/invoices",
       "/payments",
-      "/lots",
     ])
     expect(recentToShow(recents, ["/a", "/b"], undefined)).toEqual([
       "/orders",

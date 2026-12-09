@@ -322,7 +322,8 @@ test("recent orders, needs attention, till, sales this week and batches by statu
   await expectFits(page)
   await openMenu(page)
   await expect(
-    page.getByRole("navigation", { name: "Main menu" }).getByRole("link", { name: "Overview" })
+    // .last(): the open page also leads Recent; the menu's own entry comes after it.
+    page.getByRole("navigation", { name: "Main menu" }).getByRole("link", { name: "Overview" }).last()
   ).toHaveAttribute("aria-current", "page")
 })
 

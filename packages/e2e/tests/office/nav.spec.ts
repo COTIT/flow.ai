@@ -167,19 +167,36 @@ test("pins: three fit; a fourth asks which to replace, and the new list is saved
   await expectFits(page)
 })
 
-test("recent pages: each page opened is recorded, and shows under Recent (never the current page)", async ({
+test("recent pages: the page opened leads at once, the one before moves to second, and the order is saved", async ({
   page,
   api,
 }) => {
   await expect.poll(() => api.nav.visitsSent).toContain("/products")
+  const names = () => region(page, "Recent").getByRole("link")
   await goTo(page, "Stock")
   await expect(page).toHaveURL(/\/stock$/)
+  await openMenu(page)
+  await expect(names().nth(0)).toHaveAccessibleName("Stock")
+  await expect(names().nth(1)).toHaveAccessibleName("Products")
+  await expect(names().nth(0)).toHaveAttribute("aria-current", "page")
   await expect.poll(() => api.nav.visitsSent).toContain("/stock")
   await page.reload()
   await openMenu(page)
-  const recent = region(page, "Recent")
-  await expect(recent.getByRole("link", { name: "Products" })).toBeVisible()
-  await expect(recent.getByRole("link", { name: "Stock" })).toHaveCount(0)
+  await expect(names().nth(0)).toHaveAccessibleName("Stock")
+  await expect(names().nth(1)).toHaveAccessibleName("Products")
+})
+
+test("hovering a page in a flyout never changes the flyout's width", async ({ page }) => {
+  desktopOnly(page)
+  const flyout = await openGroup(page, "Group")
+  const link = flyout.getByRole("link", { name: "Intercompany bills" })
+  await expect(link).toBeVisible()
+  // Let the opening animation finish before measuring.
+  await flyout.evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)))
+  const before = (await flyout.boundingBox())!.width
+  await link.hover()
+  await expect(flyout.getByRole("button", { name: "Pin Intercompany bills" })).toBeVisible()
+  expect((await flyout.boundingBox())!.width).toBe(before)
 })
 
 for (const [pins, rows] of [
@@ -188,7 +205,7 @@ for (const [pins, rows] of [
   [["/orders", "/invoices"], 2],
   [["/orders", "/invoices", "/payments"], 1],
 ] as const)
-  test(`with ${pins.length} pins Recent shows ${rows} (pinned and current left out)`, async ({
+  test(`with ${pins.length} pins Recent shows ${rows}, the current page first (pinned left out)`, async ({
     page,
     api,
   }) => {
@@ -199,7 +216,7 @@ for (const [pins, rows] of [
     await expect(region(page, "Pinned").getByRole("link")).toHaveCount(pins.length)
     const recent = region(page, "Recent").getByRole("link")
     await expect(recent).toHaveCount(rows)
-    await expect(recent.first()).toHaveAccessibleName(pins.length ? "Batches" : "Orders")
+    await expect(recent.first()).toHaveAccessibleName("Products")
   })
 
 test("phone: a group drills in, Back returns to the menu", async ({ page }) => {

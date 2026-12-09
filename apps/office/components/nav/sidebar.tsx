@@ -87,7 +87,12 @@ export function Sidebar({
     () => new Map(pages.map((x) => [x.href, x])),
     [pages]
   )
-  const current = currentItem(seen, pathname)?.href
+  // The page a click is opening: highlighted at once, since the route takes a moment to load.
+  const [opening, setOpening] = React.useState<{ href: string; from: string }>()
+  const current =
+    opening?.from === pathname
+      ? opening.href
+      : currentItem(seen, pathname)?.href
   const shownPins = pins.filter((h) => byHref.has(h)).slice(0, MAX_PINS)
   const shownRecent = recentToShow(recents, shownPins, current).filter((h) =>
     byHref.has(h)
@@ -103,6 +108,7 @@ export function Sidebar({
   const [drill, setDrill] = React.useState<string | null>(null)
 
   const go = (href: string) => {
+    setOpening({ href, from: pathname })
     setQuery("")
     setDrill(null)
     onNavigate?.(href)

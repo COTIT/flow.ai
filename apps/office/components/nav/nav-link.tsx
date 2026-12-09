@@ -85,14 +85,14 @@ export function NavLink({
         data-nav-link=""
         data-active={active ? "" : undefined}
         aria-current={current ? "page" : undefined}
-        onClick={() => onNavigate?.(item.href)}
+        onClick={(e) => {
+          // Cmd/Ctrl/Shift-click opens another tab: this page stays as it is.
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+          onNavigate?.(item.href)
+        }}
         className={cn(
           rowClass,
-          // The pin only takes room while it shows, so labels keep their full width at rest.
-          onPin &&
-            (pinAlways
-              ? "pr-11"
-              : "group-focus-within/row:pr-11 group-hover/row:pr-11 pointer-coarse:pr-11"),
+          onPin && (pinAlways ? "pr-11" : "pointer-coarse:pr-11"),
           "data-active:bg-(--glass-subtle) data-active:ring-2 data-active:ring-ring/60 data-active:ring-inset"
         )}
       >
@@ -101,8 +101,19 @@ export function NavLink({
           strokeWidth={1.75}
           className={iconClass}
         />
-        <span className="min-w-0 truncate">{label}</span>
-        <CountPill value={count} />
+        {/* Hover makes room for the pin with a percentage width: percentages do not count when a
+            flyout column is sized, so showing the pin never changes the flyout's width. */}
+        <span
+          className={cn(
+            "flex min-w-0 flex-1 items-center gap-2.5",
+            onPin &&
+              !pinAlways &&
+              "group-focus-within/row:max-w-[calc(100%-2rem)] group-hover/row:max-w-[calc(100%-2rem)]"
+          )}
+        >
+          <span className="min-w-0 truncate">{label}</span>
+          <CountPill value={count} />
+        </span>
       </Link>
       {onPin ? (
         <button

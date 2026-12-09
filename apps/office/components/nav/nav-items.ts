@@ -267,8 +267,9 @@ export function recentToShow(
   current: string | undefined
 ) {
   const room = Math.min(MAX_RECENT, MAX_QUICK - pins.length)
-  return [...new Set(recents)]
-    .filter((h) => !pins.includes(h) && h !== current)
+  // The page being opened leads at once, before the API's answer, so rows never move a second later.
+  return [...new Set(current ? [current, ...recents] : recents)]
+    .filter((h) => !pins.includes(h))
     .slice(0, Math.max(0, room))
 }
 

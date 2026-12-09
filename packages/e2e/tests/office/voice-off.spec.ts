@@ -18,7 +18,8 @@ for (const path of ["/voice", "/voice?from=%2F"])
     await expect(page).toHaveURL(/\/$/)
     await openMenu(page)
     await expect(
-      menu(page).getByRole("link", { name: officeEn.nav.overview, exact: true })
+      // .last(): the open page also leads Recent; the menu's own entry comes after it.
+      menu(page).getByRole("link", { name: officeEn.nav.overview, exact: true }).last()
     ).toHaveAttribute("aria-current", "page")
   })
 
