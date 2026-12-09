@@ -251,6 +251,8 @@ function Quote({
         <ul className="list-disc pl-5 text-[13px]" data-testid="ship-blockers">
           {Object.values(fieldErrors(quote.error))
             .flat()
+            // The alert above already says the first one.
+            .filter((m) => m !== apiMessage(quote.error))
             .map((m) => (
               <li key={m}>{m}</li>
             ))}
