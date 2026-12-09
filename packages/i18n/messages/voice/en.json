@@ -302,7 +302,12 @@
       "payment": "Payment",
       "first_name": "First name",
       "last_name": "Last name",
-      "company_name": "Company name"
+      "company_name": "Company name",
+      "carrier": "Carrier",
+      "service": "Service",
+      "delivery_days": "Delivery days",
+      "postage": "Label cost",
+      "margin": "Shipping margin"
     },
     "requestErrors": {
       "unsupported": "Sayla can't do this yet. Nothing was changed.",

@@ -149,6 +149,7 @@ pub async fn capture(
         "stock_mutate" => "stock.mutate",
         "stock_set_requirements" => "stock.set_stock_requirements",
         "lots_stock_mutate" => "product.update",
+        "shipments_buy_label" => "shipment.post",
         operation if requires_facts(operation) => "order.update",
         _ => return Ok(json!({})),
     };
@@ -233,6 +234,7 @@ pub async fn capture(
             let locked = stock_facts(conn, workspace, target(input)?, &slots).await?;
             json!({"kind":"stock","changes":review_rows::moved(&locked, m.quantity)?})
         }
+        "shipments_buy_label" => label_facts(conn, workspace, input, &body).await?,
         "lots_stock_mutate" => {
             let m = validated::<lots::dto::StockMutationRequest>(body)?;
             let (warehouse, lot, level) =
@@ -303,6 +305,49 @@ pub async fn capture(
         ));
     }
     Ok(review)
+}
+
+/// Buy review (docs/api/shipping.md): carrier, service, delivery days, label cost and margin of
+/// the rate the buy takes. Another workspace's order, shipment or rate is not found.
+async fn label_facts(
+    conn: &mut PgConnection,
+    workspace: Uuid,
+    input: &ProposalInput,
+    body: &Value,
+) -> Result<Value, AppError> {
+    use serde_json::json;
+    let shipment = input
+        .path
+        .split('/')
+        .nth(7)
+        .and_then(|id| Uuid::parse_str(id).ok())
+        .ok_or(AppError::NotFound)?;
+    let rate = match &body["payload"]["quote_rate_id"] {
+        Value::Null => None,
+        Value::String(id) => Some(Uuid::parse_str(id).map_err(|_| AppError::NotFound)?),
+        _ => return Err(AppError::field("quote_rate_id", "Invalid business draft.")),
+    };
+    let q = snapshot_repo::label_quote(conn, workspace, target(input)?, shipment, rate)
+        .await?
+        .ok_or(AppError::NotFound)?;
+    let currency = json!({"code": q.currency, "decimals": q.decimals});
+    let text = |field: &str, after: String| json!({"field":field,"before":null,"after":after});
+    let mut changes = vec![
+        text("carrier", q.carrier.clone()),
+        text("service", q.service.clone()),
+    ];
+    if let Some(days) = q.delivery_days {
+        changes.push(text("delivery_days", days.to_string()));
+    }
+    changes.push(review_rows::money("postage", &currency, None, q.rate_minor));
+    if let Some(margin) = q.margin {
+        changes.push(review_rows::money("margin", &currency, None, margin));
+    }
+    Ok(json!({
+        "kind": "shipping_label",
+        "locked": {"label": format!("{} {}", q.carrier, q.service), "shipment_id": shipment},
+        "changes": changes,
+    }))
 }
 
 fn target(input: &ProposalInput) -> Result<Uuid, AppError> {

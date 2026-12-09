@@ -33,6 +33,8 @@ mod assistant_product_quotes;
 mod assistant_review_rows;
 #[path = "api/assistant_review_safety.rs"]
 mod assistant_review_safety;
+#[path = "api/assistant_shipping_facts.rs"]
+mod assistant_shipping_facts;
 #[path = "api/assistant_storefront_design.rs"]
 mod assistant_storefront_design;
 #[path = "api/attention.rs"]

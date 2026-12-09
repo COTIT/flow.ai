@@ -29498,7 +29498,8 @@
       "authority": [
         "apps/api/src/modules/shipments/labels.rs#shipments_buy_label",
         "apps/api/src/modules/shipments/labels.rs",
-        "apps/api/src/modules/shipments/service.rs"
+        "apps/api/src/modules/shipments/service.rs",
+        "apps/api/src/modules/assistant/preconditions.rs"
       ]
     },
     "effects": [

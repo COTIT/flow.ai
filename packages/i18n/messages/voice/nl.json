@@ -302,7 +302,12 @@
       "payment": "Betaling",
       "first_name": "Voornaam",
       "last_name": "Achternaam",
-      "company_name": "Bedrijfsnaam"
+      "company_name": "Bedrijfsnaam",
+      "carrier": "Vervoerder",
+      "service": "Dienst",
+      "delivery_days": "Levertijd (dagen)",
+      "postage": "Labelkosten",
+      "margin": "Verzendmarge"
     },
     "requestErrors": {
       "unsupported": "Sayla kan dit nog niet. Er is niets gewijzigd.",

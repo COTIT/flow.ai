@@ -302,7 +302,12 @@
       "payment": "Malipo",
       "first_name": "Jina la kwanza",
       "last_name": "Jina la ukoo",
-      "company_name": "Jina la kampuni"
+      "company_name": "Jina la kampuni",
+      "carrier": "Msafirishaji",
+      "service": "Huduma",
+      "delivery_days": "Siku za kufika",
+      "postage": "Gharama ya lebo",
+      "margin": "Faida ya usafirishaji"
     },
     "requestErrors": {
       "unsupported": "Sayla haiwezi kufanya hili bado. Hakuna kilichobadilishwa.",
