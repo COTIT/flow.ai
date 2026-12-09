@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT coalesce(sum(x), 0)::int8 AS \"sum!\" FROM unnest($1::int8[]) u(x)",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "sum!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8Array"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "acdf2435e7f979b54ff0d39aa300142d71479e2033a04bc5ca8dd5fbb33b94d4"
+}

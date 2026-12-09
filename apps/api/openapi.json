@@ -6006,6 +6006,14 @@
             "maxItems": 50,
             "minItems": 1,
             "type": "array"
+          },
+          "shipment_method_id": {
+            "description": "Delivery speed from `GET /storefront/shipping-options` for the customer's country\n(shipping address, else billing). Absent = no shipping fee.",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -47275,6 +47283,17 @@
               "null"
             ]
           },
+          "shipping": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontShipping",
+                "description": "The picked delivery speed and its fee (in `subtotal`, `vat` and `total`); null = none."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "status": {
             "description": "`awaiting_payment`, `open` (paid), `cancelled` (expired), `completed`, ...",
             "type": "string"
@@ -47287,6 +47306,17 @@
           "total": {
             "format": "int64",
             "type": "integer"
+          },
+          "tracking": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontTracking",
+                "description": "The parcel once a label is bought; null before."
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "vat": {
             "format": "int64",
@@ -47304,7 +47334,9 @@
           "total",
           "expires_at",
           "paid_at",
-          "lines"
+          "lines",
+          "shipping",
+          "tracking"
         ],
         "type": "object"
       },
@@ -47711,6 +47743,52 @@
         ],
         "type": "object"
       },
+      "StorefrontShipping": {
+        "description": "A web order's delivery speed and fee, minor units.",
+        "properties": {
+          "gross": {
+            "description": "`net + vat`.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "lead_time_hours": {
+            "description": "Promised delivery time for the order's country.",
+            "example": 48,
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "name": {
+            "example": "Express",
+            "type": "string"
+          },
+          "net": {
+            "description": "Fee excl tax.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "shipment_method_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "vat": {
+            "description": "Tax on the fee: each share of it follows the tax of the goods it ships.",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "shipment_method_id",
+          "name",
+          "lead_time_hours",
+          "net",
+          "vat",
+          "gross"
+        ],
+        "type": "object"
+      },
       "StorefrontShippingOption": {
         "description": "A delivery speed the customer can pick for one country.",
         "properties": {
@@ -47721,6 +47799,15 @@
           "decimals": {
             "format": "int32",
             "type": "integer"
+          },
+          "delivery_days": {
+            "description": "`lead_time_hours` in whole days, rounded up.",
+            "example": 2,
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
           },
           "lead_time_hours": {
             "description": "Promised delivery time.",
@@ -47735,8 +47822,8 @@
             "example": "Express",
             "type": "string"
           },
-          "price_gross": {
-            "description": "Shipping price incl VAT, minor units.",
+          "price_net": {
+            "description": "Shipping price excl tax, minor units. Its tax follows the cart's goods, so it shows on\nthe placed order (`shipping.vat`).",
             "example": 1495,
             "format": "int64",
             "type": "integer"
@@ -47752,8 +47839,70 @@
           "name",
           "currency",
           "decimals",
-          "price_gross",
-          "lead_time_hours"
+          "price_net",
+          "lead_time_hours",
+          "delivery_days"
+        ],
+        "type": "object"
+      },
+      "StorefrontTracking": {
+        "description": "A web order's parcel, as the customer may see it: never cost or label files.",
+        "properties": {
+          "carrier": {
+            "type": "string"
+          },
+          "events": {
+            "description": "Newest first, at most 100.",
+            "items": {
+              "$ref": "#/components/schemas/TrackingEventResource"
+            },
+            "type": "array"
+          },
+          "public_url": {
+            "description": "Carrier tracking page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "service": {
+            "example": "Priority",
+            "type": "string"
+          },
+          "status": {
+            "description": "unknown, pre_transit, in_transit, out_for_delivery, delivered, available_for_pickup,\nreturn_to_sender, failure, cancelled, error.",
+            "type": "string"
+          },
+          "status_detail": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tracking_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "updated_at": {
+            "description": "When the carrier last changed it.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "carrier",
+          "service",
+          "tracking_code",
+          "public_url",
+          "status",
+          "status_detail",
+          "updated_at",
+          "events"
         ],
         "type": "object"
       },
@@ -59020,7 +59169,7 @@
                 }
               }
             },
-            "description": "Awaiting payment; the stock is held until `expires_at`"
+            "description": "Awaiting payment; the stock is held until `expires_at`; a picked shipment method's fee is in the totals"
           },
           "401": {
             "content": {
@@ -59070,7 +59219,7 @@
                 }
               }
             },
-            "description": "Invalid lines or customer, a price sent, not enough stock, or invalid Idempotency-Key"
+            "description": "Invalid lines or customer, a price sent, not enough stock, or invalid Idempotency-Key, or a shipment method not selectable for the customer's country"
           },
           "429": {
             "content": {
@@ -59973,7 +60122,15 @@
                 }
               }
             },
-            "description": "Not built yet"
+            "description": "Busy or timed out; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
           }
         },
         "security": [

@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT coalesce(array_agg(\n                      (money_round_div($1::int8 * cum, tot)\n                       - money_round_div($1::int8 * (cum - w), tot))::int8 ORDER BY o),\n                  '{}') AS \"shares!\"\n           FROM (SELECT o, w, sum(w) OVER (ORDER BY o) AS cum, sum(w) OVER () AS tot\n                 FROM (SELECT o, CASE WHEN sum(x) OVER () > 0 THEN x ELSE 1 END::numeric AS w\n                       FROM unnest($2::int8[]) WITH ORDINALITY u(x, o)) a) b",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "shares!",
+        "type_info": "Int8Array",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8Array"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "ac7a2079d44f6419be2f07886a64999792b752586944100f270bdef1cc466a18"
+}
