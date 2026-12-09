@@ -29437,8 +29437,8 @@
   "shipping_quote": {
     "method": "POST",
     "path": "/workspace/{workspace}/orders/{order}/shipping/quote",
-    "disposition": "internal",
-    "reason": "EasyPost Wave 0 stub: internal until the shipping voice journey (Wave 1 C) classifies it; Office only.",
+    "disposition": "execute",
+    "reason": "EasyPost (docs/api/shipping.md): plans or reuses a draft shipment and stores carrier rates; parcel, customs and margin computed in SQL; buys nothing, posts nothing; backend rechecks shipment.create and the workspace",
     "authorization": {
       "schemes": [
         "bearer"
@@ -29449,19 +29449,22 @@
         }
       ],
       "boundary": "workspace",
-      "allOf": [],
+      "allOf": [
+        "shipment.create"
+      ],
       "anyOf": [],
       "roleAnyOf": [],
       "predicates": [
-        "Internal until shipping voice review (Wave 1 C)"
+        "Plans a draft shipment and stores rates only; the buy is a separate reviewed call"
       ],
       "authority": [
         "apps/api/src/modules/shipments/labels.rs#shipping_quote",
-        "apps/api/src/modules/shipments/labels.rs"
+        "apps/api/src/modules/shipments/labels.rs",
+        "apps/api/src/modules/shipments/service.rs"
       ]
     },
     "effects": [],
-    "risk": "write",
+    "risk": "read",
     "handoff": null,
     "reconciliation": [],
     "retry": {
@@ -29472,8 +29475,8 @@
   "shipments_buy_label": {
     "method": "POST",
     "path": "/workspace/{workspace}/orders/{order}/shipments/{shipment}/label",
-    "disposition": "internal",
-    "reason": "EasyPost Wave 0 stub: internal until the shipping voice journey (Wave 1 C) classifies it; Office only.",
+    "disposition": "execute",
+    "reason": "EasyPost (docs/api/shipping.md): buys the reviewed rate and posts the shipment (stock out, sale recognised); the quote's post_review fingerprint is rechecked server side; never auto-retried, a lost reply is read back from the provider",
     "authorization": {
       "schemes": [
         "bearer"
@@ -29484,31 +29487,41 @@
         }
       ],
       "boundary": "workspace",
-      "allOf": [],
+      "allOf": [
+        "shipment.post"
+      ],
       "anyOf": [],
       "roleAnyOf": [],
       "predicates": [
-        "Internal until shipping voice review (Wave 1 C)"
+        "Backend rechecks review_fingerprint and the shipment state; a stale quote is refused"
       ],
       "authority": [
         "apps/api/src/modules/shipments/labels.rs#shipments_buy_label",
-        "apps/api/src/modules/shipments/labels.rs"
+        "apps/api/src/modules/shipments/labels.rs",
+        "apps/api/src/modules/shipments/service.rs"
       ]
     },
-    "effects": [],
+    "effects": [
+      "record"
+    ],
     "risk": "high",
     "handoff": null,
-    "reconciliation": [],
+    "reconciliation": [
+      "shipments_get"
+    ],
     "retry": {
-      "mode": "reconcile_only"
+      "mode": "idempotency_key"
     },
-    "confirmationFields": []
+    "confirmationFields": [
+      "quote_rate_id",
+      "accounting_date"
+    ]
   },
   "shipments_void_label": {
     "method": "POST",
     "path": "/workspace/{workspace}/orders/{order}/shipments/{shipment}/label/void",
-    "disposition": "internal",
-    "reason": "EasyPost Wave 0 stub: internal until the shipping voice journey (Wave 1 C) classifies it; Office only.",
+    "disposition": "execute",
+    "reason": "EasyPost (docs/api/shipping.md): refunds the label's postage; backend rechecks shipment.cancel and the workspace",
     "authorization": {
       "schemes": [
         "bearer"
@@ -29519,31 +29532,35 @@
         }
       ],
       "boundary": "workspace",
-      "allOf": [],
+      "allOf": [
+        "shipment.cancel"
+      ],
       "anyOf": [],
       "roleAnyOf": [],
-      "predicates": [
-        "Internal until shipping voice review (Wave 1 C)"
-      ],
+      "predicates": [],
       "authority": [
         "apps/api/src/modules/shipments/labels.rs#shipments_void_label",
         "apps/api/src/modules/shipments/labels.rs"
       ]
     },
-    "effects": [],
+    "effects": [
+      "record"
+    ],
     "risk": "high",
     "handoff": null,
-    "reconciliation": [],
+    "reconciliation": [
+      "shipments_get"
+    ],
     "retry": {
-      "mode": "reconcile_only"
+      "mode": "idempotency_key"
     },
     "confirmationFields": []
   },
   "shipments_refresh_tracking": {
     "method": "POST",
     "path": "/workspace/{workspace}/orders/{order}/shipments/{shipment}/tracking/refresh",
-    "disposition": "internal",
-    "reason": "EasyPost Wave 0 stub: internal until the shipping voice journey (Wave 1 C) classifies it; Office only.",
+    "disposition": "execute",
+    "reason": "EasyPost (docs/api/shipping.md): reads the carrier tracker once (rate limited) and stores new scans; changes no shipment",
     "authorization": {
       "schemes": [
         "bearer"
@@ -29554,19 +29571,19 @@
         }
       ],
       "boundary": "workspace",
-      "allOf": [],
+      "allOf": [
+        "shipment.get"
+      ],
       "anyOf": [],
       "roleAnyOf": [],
-      "predicates": [
-        "Internal until shipping voice review (Wave 1 C)"
-      ],
+      "predicates": [],
       "authority": [
         "apps/api/src/modules/shipping_tracking/handlers.rs#shipments_refresh_tracking",
         "apps/api/src/modules/shipping_tracking/handlers.rs"
       ]
     },
     "effects": [],
-    "risk": "write",
+    "risk": "read",
     "handoff": null,
     "reconciliation": [],
     "retry": {

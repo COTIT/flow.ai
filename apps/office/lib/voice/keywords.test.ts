@@ -191,6 +191,19 @@ describe("voice trigger words", () => {
     ["partij L-12 in quarantaine zetten", "lots_update"],
     ["rudisha bechi L-12 sokoni", "lots_update"],
     ["weka bechi L-12 karantini", "lots_update"],
+    // EasyPost: quote first, then the reviewed buy; tracking reads.
+    ["ship order 1042 carrier label rates", "shipping_quote"],
+    ["verzendlabel tarieven voor order 1042", "shipping_quote"],
+    ["bei za lebo ya usafirishaji oda 1042", "shipping_quote"],
+    ["buy the shipping label", "shipments_buy_label"],
+    ["verzendlabel kopen", "shipments_buy_label"],
+    ["nunua lebo ya usafirishaji", "shipments_buy_label"],
+    ["void the shipping label refund postage", "shipments_void_label"],
+    ["verzendlabel annuleren", "shipments_void_label"],
+    ["ghairi lebo ya usafirishaji", "shipments_void_label"],
+    ["where is order 1042 parcel tracking", "shipments_refresh_tracking"],
+    ["waar is het pakket track en trace", "shipments_refresh_tracking"],
+    ["kifurushi kiko wapi ufuatiliaji", "shipments_refresh_tracking"],
   ])("finds the right operation for %j", (query, id) => {
     expect(top(query)).toContain(id)
   })

@@ -1740,6 +1740,26 @@
     "nl": ["zending", "details"],
     "sw": ["usafirishaji"]
   },
+  "shipping_quote": {
+    "en": ["ship", "label", "carrier", "rates", "quote", "postage", "shipping"],
+    "nl": ["verzendlabel", "tarieven", "vervoerder", "verzendkosten", "verzenden", "label"],
+    "sw": ["lebo", "bei", "msafirishaji", "usafirishaji", "safirisha"]
+  },
+  "shipments_buy_label": {
+    "en": ["buy", "purchase", "label", "postage", "shipping"],
+    "nl": ["verzendlabel", "kopen", "label", "porto"],
+    "sw": ["nunua", "lebo", "usafirishaji"]
+  },
+  "shipments_void_label": {
+    "en": ["void", "refund", "label", "postage", "cancel"],
+    "nl": ["verzendlabel", "annuleren", "terugbetalen", "label"],
+    "sw": ["ghairi", "lebo", "rejesha", "usafirishaji"]
+  },
+  "shipments_refresh_tracking": {
+    "en": ["where", "track", "tracking", "parcel", "package", "delivered", "status"],
+    "nl": ["waar", "pakket", "track", "trace", "bezorgd", "volgen"],
+    "sw": ["wapi", "kifurushi", "ufuatiliaji", "fuatilia", "imefika"]
+  },
   "stocktakes_list": {
     "en": ["stocktakes", "counts", "count"],
     "nl": ["voorraadtellingen", "inventarisatie"],
