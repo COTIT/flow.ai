@@ -155,9 +155,6 @@ test("shipping settings: a delivery speed gets a country price, shows it, and is
 })
 
 test.describe(() => {
-  // Every quote stops on "no complete shipping address" until Office orders fall back to the
-  // relation's address (fix child ep-fix-office-address); the coordinator turns these on then.
-  test.fixme(true, "waits on Office address fallback")
   const late = allowLater()
   test.use({ allow: late.allow })
 
@@ -195,11 +192,15 @@ test.describe(() => {
     await expect(card.getByTestId("ship-label")).toBeVisible()
     await expect(card.getByTestId("ship-updated")).toBeVisible()
 
-    // Print opens the signed label file in a new tab.
+    // Print opens the signed label file in a new tab; headless Chromium has no PDF viewer, so
+    // the tab downloads it instead of showing it.
     const popup = page.waitForEvent("popup")
     await card.getByRole("button", { name: "Print PDF" }).click()
-    await expect.poll(async () => (await popup).url()).toMatch(/^https?:\/\//)
-    await (await popup).close()
+    const tab = await popup
+    const label = await tab.waitForEvent("download")
+    expect(label.url()).toMatch(/^https?:\/\/.*X-Amz-Signature=/)
+    expect(label.suggestedFilename()).toMatch(/^label-.*\.pdf$/)
+    await tab.close()
 
     // Refresh straight after the buy may be "too soon" (429): either way it ends readable.
     const [shipment] = (
@@ -216,10 +217,8 @@ test.describe(() => {
     await expectNoRawValues(page, { allow: [o.number] })
 
     await card.getByRole("button", { name: "Void label" }).click()
-    await page
-      .getByRole("alertdialog")
-      .getByRole("button", { name: "Void label" })
-      .click()
+    await card.getByLabel("Reason").fill("e2e: wrong box")
+    await card.getByRole("button", { name: "Void label" }).click()
     await expect(
       page.getByRole("status").filter({ hasText: "Label voided." })
     ).toBeVisible()
