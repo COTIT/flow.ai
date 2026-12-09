@@ -204,6 +204,9 @@ describe("voice trigger words", () => {
     ["where is order 1042 parcel tracking", "shipments_refresh_tracking"],
     ["waar is het pakket track en trace", "shipments_refresh_tracking"],
     ["kifurushi kiko wapi ufuatiliaji", "shipments_refresh_tracking"],
+    ["shipments of order 1042", "shipments_list"],
+    ["zendingen van order 1042", "shipments_list"],
+    ["mizigo iliyotumwa ya oda 1042", "shipments_list"],
   ])("finds the right operation for %j", (query, id) => {
     expect(top(query)).toContain(id)
   })
