@@ -2101,6 +2101,8 @@ fn key_and_webhook_lists_are_enums() {
             "passport.published",
             "product.changed",
             "sale.attributed",
+            "shipment.delivered",
+            "shipment.label_purchased",
             "stock.changed",
             "supply.corrected",
             "supply.source_status_changed"

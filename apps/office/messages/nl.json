@@ -277,7 +277,9 @@
       "sale_attributed": "Verkoop toegekend aan boer",
       "stock_changed": "Voorraad gewijzigd",
       "supply_source_status_changed": "Status van leveranciersbatch gewijzigd",
-      "supply_corrected": "Levering van boer gecorrigeerd"
+      "supply_corrected": "Levering van boer gecorrigeerd",
+      "shipment_label_purchased": "Verzendlabel gekocht",
+      "shipment_delivered": "Pakket bezorgd"
     }
   },
   "passport": {

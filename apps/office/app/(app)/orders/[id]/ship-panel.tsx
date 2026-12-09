@@ -12,8 +12,8 @@ import {
   useShipmentsList,
   useShipmentsRefreshTracking,
   useShipmentsVoidLabel,
-  useShippingQuote,
 } from "@verzo/api-client/endpoints/shipments"
+import { useShippingQuote } from "@verzo/api-client/endpoints/shipping"
 import type {
   OrderResource,
   ShipmentResource,

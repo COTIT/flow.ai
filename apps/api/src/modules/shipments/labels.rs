@@ -203,7 +203,7 @@ fn id(raw: &str) -> Result<Uuid, AppError> {
 
 /// shipping_quote: Quote carrier rates for an order's draft shipment.
 #[utoipa::path(
-    post, path = "/workspace/{workspace}/orders/{order}/shipping/quote", tag = "shipments",
+    post, path = "/workspace/{workspace}/orders/{order}/shipping/quote", tag = "shipping",
     operation_id = "shipping_quote",
     summary = "Quote carrier rates for an order's draft shipment",
     request_body = ShippingQuotePayload,
@@ -214,7 +214,7 @@ fn id(raw: &str) -> Result<Uuid, AppError> {
         (status = 404, body = MessageBody, description = "Unknown workspace, order or shipment, or not a member"),
         (status = 409, body = MessageBody, description = "Order not open"),
         (status = 422, body = ValidationErrorBody, description = "Invalid input; no EasyPost key; missing weight, HS code, address or ship-from warehouse; provider refused"),
-        (status = 503, body = MessageBody, description = "Shipping not configured for the workspace, or provider unavailable"),
+        (status = 503, body = MessageBody, description = "Shipping not configured for the workspace, or provider unavailable", headers(("Retry-After" = u64, description = "Seconds to wait before retrying"))),
     ),
     security(("bearer" = []))
 )]
@@ -244,7 +244,7 @@ pub async fn shipping_quote(
         (status = 404, body = MessageBody, description = "Unknown workspace, order, shipment or quote rate"),
         (status = 409, body = MessageBody, description = "`stale_document`, `check_done_no_postage`, quote expired, or reused client_ref"),
         (status = 422, body = ValidationErrorBody, description = "Invalid input, not a draft, provider refused, or accounting refused the post"),
-        (status = 503, body = MessageBody, description = "No provider on this server, or the carrier did not answer and the read-back failed"),
+        (status = 503, body = MessageBody, description = "No provider on this server, or the carrier did not answer and the read-back failed", headers(("Retry-After" = u64, description = "Seconds to wait before retrying"))),
     ),
     security(("bearer" = []))
 )]
@@ -270,7 +270,7 @@ pub async fn shipments_buy_label(
         (status = 404, body = MessageBody, description = "Unknown workspace, order or shipment, or no live label"),
         (status = 409, body = MessageBody, description = "`stale_document` or reused client_ref"),
         (status = 422, body = ValidationErrorBody, description = "Invalid input, or the provider refused the refund"),
-        (status = 503, body = MessageBody, description = "Shipping not configured, or provider unavailable"),
+        (status = 503, body = MessageBody, description = "Shipping not configured, or provider unavailable", headers(("Retry-After" = u64, description = "Seconds to wait before retrying"))),
     ),
     security(("bearer" = []))
 )]

@@ -24,7 +24,7 @@ permissions! {
 
 /// shipping_webhook: Carrier tracking event for one workspace.
 #[utoipa::path(
-    post, path = "/shipping/webhooks/{provider}/{workspace}", tag = "shipments",
+    post, path = "/shipping/webhooks/{provider}/{workspace}", tag = "shipping",
     operation_id = "shipping_webhook", summary = "Carrier tracking event",
     description = "EasyPost signs with `X-Hmac-Signature` (HMAC-SHA256 of the raw body, workspace webhook secret); the v2 headers are checked when present. Only the event and tracker ids are read; the tracker is re-fetched. Empty 200 whatever the body holds, within EasyPost's 7 s. At most 64 KiB.",
     params(("provider" = String, Path, description = "`easypost` (or `fake` in debug builds)"), ("workspace" = Uuid, Path, description = "Workspace id")),
@@ -51,8 +51,8 @@ pub async fn shipping_webhook(
         (status = 200, body = Envelope<ShipmentResource>, description = "Shipment with fresh `tracking`"),
         (status = 403, body = MessageBody, description = "Missing permission or inactive membership"),
         (status = 404, body = MessageBody, description = "Unknown workspace, order or shipment, or no label"),
-        (status = 429, body = MessageBody, description = "Refreshed too recently; `Retry-After`"),
-        (status = 503, body = MessageBody, description = "Shipping not configured, or provider unavailable"),
+        (status = 429, body = MessageBody, description = "Refreshed too recently; `Retry-After`", headers(("Retry-After" = u64, description = "Seconds to wait before retrying"))),
+        (status = 503, body = MessageBody, description = "Shipping not configured, or provider unavailable", headers(("Retry-After" = u64, description = "Seconds to wait before retrying"))),
     ),
     security(("bearer" = []))
 )]
