@@ -575,7 +575,10 @@
         "incidents": "Matatizo ya usawazishaji",
         "stock_checks": "Ukaguzi wa stoo Odoo na NetSuite",
         "customer_view": "Tulichopeleka na kutoza",
-        "cross_report": "Ripoti ya Odoo na NetSuite"
+        "cross_report": "Ripoti ya Odoo na NetSuite",
+        "shipping_stale": "Vifurushi bila taarifa ya msafirishaji",
+        "shipping_exception": "Vifurushi vyenye tatizo la kufikishwa",
+        "shipping_webhook": "Taarifa za ufuatiliaji za msafirishaji zimesimama"
       },
       "counts": {
         "open": "Wazi",

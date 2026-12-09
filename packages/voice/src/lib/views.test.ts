@@ -358,6 +358,22 @@ describe("resultView shipping", () => {
     expect(resultView("shipments_list", page([shipment({ label: null, tracking: null }).data]))).toBeUndefined()
   })
 
+  it("parcel attention: stale and exception parcels link their order; a disabled webhook links nowhere", () => {
+    const group = (kind: string, ref: string | null) => ({
+      kind, open_count: 1, acknowledged_count: 0, snoozed_count: 0,
+      items: [{ ref_id: ref, label: "ORD-9 · USPS EZ1", since: "2026-12-08T10:00:00Z" }],
+    })
+    const view = resultView("attention_priorities", {
+      data: { groups: [group("shipping.stale", a), group("shipping.exception", b), group("shipping.webhook", null)] },
+    })
+    if (view?.kind !== "attention") throw new Error("attention")
+    expect(view.sections.map((s) => [s.key, s.items[0]?.href])).toEqual([
+      ["shipping_stale", `/orders/${a}`],
+      ["shipping_exception", `/orders/${b}`],
+      ["shipping_webhook", null],
+    ])
+  })
+
   it("shows nothing for a shipment before any label", () => {
     expect(resultView("shipments_get", shipment({ label: null, tracking: null }))).toBeUndefined()
   })

@@ -66,6 +66,7 @@ describe("flowHref", () => {
         "/settings/scheduled-reports",
         "/settings/app-keys",
         "/settings/webhooks",
+        "/settings/shipping",
         "/search",
       ].sort()
     )

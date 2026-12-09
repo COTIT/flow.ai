@@ -27,12 +27,17 @@ const OFFICE: Partial<Record<string, (ref: string) => string>> = {
   "lots.quarantined": (ref) => `/lots/${ref}`,
   "till.open_shifts": () => "/till/shifts",
   "webhooks.failed": () => "/settings/webhooks",
+  "shipping.stale": (ref) => `/orders/${ref}`,
+  "shipping.exception": (ref) => `/orders/${ref}`,
+  "shipping.webhook": () => "/settings/shipping",
 }
 
 /** Where "Review" goes for a kind; kinds without a scene get no review link. */
 export const REVIEW: Partial<Record<string, string>> = {
   "stock.below_minimum": "/scenes/stock",
   "orders.open": "/scenes/orders",
+  "shipping.stale": "/scenes/orders",
+  "shipping.exception": "/scenes/orders",
 }
 
 function Group({ group }: { group: PriorityGroup }) {

@@ -27,6 +27,18 @@ describe("recordLinks", () => {
       )
     ).toEqual([{ label: null, href: `/invoices/${order}` }])
   })
+  it("a bought label links its order (where the label prints), named by carrier and tracking code", () => {
+    const label = (over: Record<string, unknown> = {}) => ({
+      data: { id: other, order_id: order, label: { carrier: "USPS", tracking_code: "9400111", ...over } },
+    })
+    const path = `/workspace/w1/orders/${order}/shipments/${other}/label`
+    expect(recordLinks({ write: true, path }, label())).toEqual([
+      { label: "USPS 9400111", href: `/orders/${order}` },
+    ])
+    expect(recordLinks({ write: true, path: `${path}/void` }, label({ tracking_code: null }))).toEqual([
+      { label: "USPS", href: `/orders/${order}` },
+    ])
+  })
   it("gives no link for reads, pages without a detail view, or ids that are not uuids", () => {
     expect(
       recordLinks({ write: false, path: "/workspace/w1/orders" }, { id: order })

@@ -322,6 +322,10 @@ const PRIORITIES: Record<string, Resource | null> = {
   "till.open_shifts": null,
   "lots.quarantined": "lots",
   "webhooks.failed": null,
+  // EasyPost tracking (docs/api/shipping.md): ref_id is the parcel's order.
+  "shipping.stale": "orders",
+  "shipping.exception": "orders",
+  "shipping.webhook": null,
 }
 const DAY = /^\d{4}-\d{2}-\d{2}$/
 

@@ -575,7 +575,10 @@
         "incidents": "Sync problems",
         "stock_checks": "Odoo and NetSuite stock check",
         "customer_view": "What we shipped and billed",
-        "cross_report": "Odoo and NetSuite report"
+        "cross_report": "Odoo and NetSuite report",
+        "shipping_stale": "Parcels without a carrier update",
+        "shipping_exception": "Parcels with a delivery problem",
+        "shipping_webhook": "Carrier tracking updates stopped"
       },
       "counts": {
         "open": "Open",

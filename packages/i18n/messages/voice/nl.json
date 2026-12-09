@@ -575,7 +575,10 @@
         "incidents": "Synchronisatieproblemen",
         "stock_checks": "Voorraadcontrole Odoo en NetSuite",
         "customer_view": "Wat we leverden en factureerden",
-        "cross_report": "Rapport Odoo en NetSuite"
+        "cross_report": "Rapport Odoo en NetSuite",
+        "shipping_stale": "Pakketten zonder update van de vervoerder",
+        "shipping_exception": "Pakketten met een bezorgprobleem",
+        "shipping_webhook": "Trackingupdates van de vervoerder gestopt"
       },
       "counts": {
         "open": "Open",
