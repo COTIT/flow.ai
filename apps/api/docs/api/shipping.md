@@ -47,6 +47,15 @@ Children add migrations only with these reserved timestamps: A2 `20261209100000`
 
 `ShipmentResource` gains `label` (`ShipmentLabelResource`) and `tracking` (`ShipmentTrackingResource`: status, status_detail, updated_at, last_checked_at, `stale` = no update for 24 h while not delivered, events newest first). Storefront order create takes `shipment_method_id`; `StorefrontOrder` gains `shipping` and `tracking` (A3).
 
+### Storefront shipping (A3)
+
+- `GET /storefront/shipping-options?country=XX`: 200 `[{shipment_method_id, name, currency, decimals, price_net, lead_time_hours, delivery_days}]` (`delivery_days` = hours / 24 rounded up), cheapest first. Only `can_be_selected`, not deleted, with a price in that country's first `countries` row. `price_net` = that price excl tax in minor units of the main currency (SQL). Empty array = no shipping there. Missing or invalid country = 422 `country`.
+- `POST /storefront/orders` `shipment_method_id?`: must be one of the above for the customer's country (shipping address, else billing); otherwise 422 `shipment_method_id` "The selected shipment method is invalid." and nothing is written. Absent = no fee.
+- Tax on the fee: the fee is split over the order lines by their net (cumulative rounding, shares sum to the fee) and each share is taxed like its line. Legacy book: the product's VAT group rate. Active book: `sale_tax_lines` with the line's product, so the same verified profile; a product nothing covers is refused as before (422 `unsupported_active_erp_operation`).
+- `orders.subtotal`, `vat`, `total` and `summary.vats` include the fee; `shipping_net` / `shipping_vat` are its part (`shipping_vat` = Σ share taxes). Active books: `summary.shipping.components`, one component list per share.
+- Invoicing (legacy book): one product-less `Shipping: <method>` item per VAT rate, from the same split, so invoice total = order total. Active books bill recognised shipments without the fee (open).
+- `StorefrontOrder.shipping`: `{shipment_method_id, name, lead_time_hours, net, vat, gross}` or null. `StorefrontOrder.tracking`: the newest purchased label's `{carrier, service, tracking_code, public_url, status, status_detail, updated_at, events}` (newest 100 scans first; never cost or label files) or null.
+
 ### shipping_quote
 
 Body `{shipment_id?, lines?, accounting_date?}`. Reuses the given or the order's open draft, or plans one for the remaining lines. Builds parcel (product weights + default box, ounces) and, abroad, customs (`hs_code`, `country_of_origin`, line net value) in SQL. Answer `ShippingQuote`: `rates` cheapest first, `recommended_rate_id`, `address {ok, messages}`, `charged_net`, `margin_minor`, `expires_at`, `post_review` (its `review_fingerprint` goes with the buy). Missing weight, HS code, address or ship-from warehouse = 422 with a readable message.

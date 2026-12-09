@@ -1,12 +1,16 @@
 //! SQL for orders and their lines. Writes run in the service's transaction; lines are written
-//! in one statement (UNNEST) whatever the count.
+//! in one statement (UNNEST) whatever the count. Web shipping: method prices per country, the
+//! fee split over lines, and the shop's view of the parcel.
 
 use chrono::{DateTime, Utc};
 use rust_decimal::Decimal;
 use serde_json::Value;
 use sqlx::{PgConnection, PgExecutor};
 
-use crate::modules::orders::dto::CurrencySales;
+use crate::modules::{
+    orders::dto::{CurrencySales, StorefrontShipping, StorefrontTracking},
+    shipments::labels::TrackingEventResource,
+};
 use uuid::Uuid;
 
 /// A catalog product as an order line prices it.
@@ -770,4 +774,229 @@ pub async fn price_lines_minor(
     )
     .fetch_all(db)
     .await
+}
+
+/// A selectable shipment method priced for one country.
+pub struct ShippingOption {
+    pub id: Uuid,
+    pub name: String,
+    /// Country price excl tax in minor units at the order's decimals; None past bigint.
+    pub price_minor: Option<i64>,
+    pub lead_time_hours: Option<i32>,
+    pub delivery_days: Option<i32>,
+}
+
+/// Live selectable methods (`method` = only that one) with a price for `country`, its first
+/// `countries` row; price in minor units at `dp`, cheapest first.
+pub async fn shipping_options(
+    db: impl PgExecutor<'_>,
+    workspace_id: Uuid,
+    country: &str,
+    dp: i32,
+    method: Option<Uuid>,
+) -> Result<Vec<ShippingOption>, sqlx::Error> {
+    sqlx::query_as!(
+        ShippingOption,
+        r#"SELECT m.id, m.name,
+                  CASE WHEN x.v BETWEEN -9223372036854775808 AND 9223372036854775807
+                       THEN x.v::bigint END AS price_minor,
+                  c.lead AS lead_time_hours, ceil(c.lead / 24.0)::int AS delivery_days
+           FROM shipment_methods m
+           CROSS JOIN LATERAL (
+               SELECT e -> 'price' AS price,
+                      CASE WHEN (e ->> 'lead_time_hours')::numeric <= 2147483647
+                           THEN (e ->> 'lead_time_hours')::int END AS lead
+               FROM jsonb_array_elements(coalesce(m.countries, '[]')) WITH ORDINALITY r(e, i)
+               WHERE e ->> 'country' = $2 AND jsonb_typeof(e -> 'price') IN ('number', 'string')
+               ORDER BY i LIMIT 1) c
+           CROSS JOIN LATERAL (
+               SELECT money_round_div((c.price #>> '{}')::numeric * 10::numeric ^ $3::int, 1) AS v) x
+           WHERE m.workspace_id = $1 AND m.can_be_selected AND m.deleted_at IS NULL
+             AND ($4::uuid IS NULL OR m.id = $4)
+           ORDER BY 3, m.name, m.id"#,
+        workspace_id,
+        country,
+        dp,
+        method,
+    )
+    .fetch_all(db)
+    .await
+}
+
+/// `net` split over `amounts` in proportion (equal shares when all are 0), cumulative rounding
+/// half away from zero so the shares sum to `net` exactly.
+pub async fn split_shipping(
+    db: impl PgExecutor<'_>,
+    net: i64,
+    amounts: &[i64],
+) -> Result<Vec<i64>, sqlx::Error> {
+    sqlx::query_scalar!(
+        r#"SELECT coalesce(array_agg(
+                      (money_round_div($1::int8 * cum, tot)
+                       - money_round_div($1::int8 * (cum - w), tot))::int8 ORDER BY o),
+                  '{}') AS "shares!"
+           FROM (SELECT o, w, sum(w) OVER (ORDER BY o) AS cum, sum(w) OVER () AS tot
+                 FROM (SELECT o, CASE WHEN sum(x) OVER () > 0 THEN x ELSE 1 END::numeric AS w
+                       FROM unnest($2::int8[]) WITH ORDINALITY u(x, o)) a) b"#,
+        net,
+        amounts,
+    )
+    .fetch_one(db)
+    .await
+}
+
+/// Σ `amounts`, in SQL.
+pub async fn sum_minor(db: impl PgExecutor<'_>, amounts: &[i64]) -> Result<i64, sqlx::Error> {
+    sqlx::query_scalar!(
+        r#"SELECT coalesce(sum(x), 0)::int8 AS "sum!" FROM unnest($1::int8[]) u(x)"#,
+        amounts
+    )
+    .fetch_one(db)
+    .await
+}
+
+/// Store the order's delivery speed and its fee (already in its totals).
+pub async fn set_shipping(
+    db: impl PgExecutor<'_>,
+    workspace_id: Uuid,
+    id: Uuid,
+    method: Uuid,
+    net: i64,
+    vat: i64,
+) -> Result<(), sqlx::Error> {
+    sqlx::query!(
+        "UPDATE orders SET shipment_method_id = $3, shipping_net = $4, shipping_vat = $5
+         WHERE workspace_id = $1 AND id = $2",
+        workspace_id,
+        id,
+        method,
+        net,
+        vat,
+    )
+    .execute(db)
+    .await
+    .map(|_| ())
+}
+
+/// The order's delivery speed and fee; lead time read now from the method for the order's
+/// country (shipping address, else billing).
+// shortcut: name and lead time are live, not snapshotted; snapshot them if methods get edited mid-order.
+pub async fn order_shipping(
+    db: impl PgExecutor<'_>,
+    workspace_id: Uuid,
+    id: Uuid,
+) -> Result<Option<StorefrontShipping>, sqlx::Error> {
+    sqlx::query_as!(
+        StorefrontShipping,
+        r#"SELECT m.id AS "shipment_method_id!", m.name AS "name!",
+                  c.lead AS lead_time_hours, o.shipping_net AS "net!", o.shipping_vat AS "vat!",
+                  (o.shipping_net + o.shipping_vat)::int8 AS "gross!"
+           FROM orders o
+           JOIN shipment_methods m ON m.workspace_id = o.workspace_id AND m.id = o.shipment_method_id
+           LEFT JOIN LATERAL (
+               SELECT CASE WHEN (e ->> 'lead_time_hours')::numeric <= 2147483647
+                           THEN (e ->> 'lead_time_hours')::int END AS lead
+               FROM jsonb_array_elements(coalesce(m.countries, '[]')) WITH ORDINALITY r(e, i)
+               WHERE e ->> 'country' = coalesce(o.customer -> 'shipping_address' ->> 'country',
+                                                o.customer -> 'billing_address' ->> 'country')
+               ORDER BY i LIMIT 1) c ON true
+           WHERE o.workspace_id = $1 AND o.id = $2"#,
+        workspace_id,
+        id,
+    )
+    .fetch_optional(db)
+    .await
+}
+
+/// The order's live label (newest), header only.
+struct LiveLabel {
+    id: Uuid,
+    carrier: String,
+    service: String,
+    tracking_code: Option<String>,
+    public_url: Option<String>,
+    status: String,
+    status_detail: Option<String>,
+    updated_at: Option<DateTime<Utc>>,
+}
+
+/// The parcel of the order's newest live label with its latest 100 scans, newest first.
+// shortcut: one parcel per web order shown; list every label once split shipments reach the shop.
+pub async fn order_tracking(
+    conn: &mut PgConnection,
+    workspace_id: Uuid,
+    order_id: Uuid,
+) -> Result<Option<StorefrontTracking>, sqlx::Error> {
+    let Some(l) = sqlx::query_as!(
+        LiveLabel,
+        r#"SELECT l.id, l.carrier, l.service, l.tracking_code, l.public_url, l.tracker_status AS status,
+                  l.tracker_status_detail AS status_detail, l.provider_updated_at AS updated_at
+           FROM shipment_labels l
+           JOIN shipments s ON s.workspace_id = l.workspace_id AND s.id = l.shipment_id
+           WHERE l.workspace_id = $1 AND s.order_id = $2 AND l.status = 'purchased'
+           ORDER BY l.purchased_at DESC, l.id DESC LIMIT 1"#,
+        workspace_id,
+        order_id,
+    )
+    .fetch_optional(&mut *conn)
+    .await?
+    else {
+        return Ok(None);
+    };
+    let events = sqlx::query_as!(
+        TrackingEventResource,
+        "SELECT occurred_at, status, status_detail, message, city, country
+         FROM shipment_tracking_events WHERE workspace_id = $1 AND label_id = $2
+         ORDER BY occurred_at DESC, id DESC LIMIT 100",
+        workspace_id,
+        l.id,
+    )
+    .fetch_all(&mut *conn)
+    .await?;
+    Ok(Some(StorefrontTracking {
+        carrier: l.carrier,
+        service: l.service,
+        tracking_code: l.tracking_code,
+        public_url: l.public_url,
+        status: l.status,
+        status_detail: l.status_detail,
+        updated_at: l.updated_at,
+        events,
+    }))
+}
+
+/// The order's shipping fee split over its lines like checkout did ([`split_shipping`] over
+/// `line_excl` in position order), summed per VAT rate in first-seen order: (rate, net).
+pub async fn shipping_per_rate(
+    conn: &mut PgConnection,
+    workspace_id: Uuid,
+    order_id: Uuid,
+) -> Result<Vec<(Decimal, i64)>, sqlx::Error> {
+    let lines = sqlx::query!(
+        r#"SELECT l.line_excl, l.vat_rate, o.shipping_net
+           FROM order_lines l
+           JOIN orders o ON o.workspace_id = l.workspace_id AND o.id = l.order_id
+           WHERE l.workspace_id = $1 AND l.order_id = $2 AND o.shipping_net > 0
+           ORDER BY l.position"#,
+        workspace_id,
+        order_id,
+    )
+    .fetch_all(&mut *conn)
+    .await?;
+    let Some(net) = lines.first().map(|l| l.shipping_net) else {
+        return Ok(Vec::new());
+    };
+    let amounts: Vec<i64> = lines.iter().map(|l| l.line_excl).collect();
+    let rates: Vec<Decimal> = lines.iter().map(|l| l.vat_rate).collect();
+    let shares = split_shipping(&mut *conn, net, &amounts).await?;
+    let rows = sqlx::query!(
+        r#"SELECT r AS "rate!", sum(x)::int8 AS "net!"
+           FROM unnest($1::numeric[], $2::int8[]) WITH ORDINALITY u(r, x, o)
+           GROUP BY r ORDER BY min(o)"#,
+        &rates,
+        &shares,
+    )
+    .fetch_all(&mut *conn)
+    .await?;
+    Ok(rows.into_iter().map(|r| (r.rate, r.net)).collect())
 }

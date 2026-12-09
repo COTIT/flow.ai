@@ -526,13 +526,23 @@ pub struct CheckoutRequest {
     #[schema(value_type=Vec<LineRequest>,required=true,nullable=false,min_items=1,max_items=50)]
     lines: Option<Vec<LineRequest>>,
     customer: Option<CustomerRequest>,
+    /// Delivery speed from `GET /storefront/shipping-options` for the customer's country
+    /// (shipping address, else billing). Absent = no shipping fee.
+    #[schema(value_type = Option<Uuid>)]
+    shipment_method_id: Option<String>,
 }
 
 /// Validated checkout.
 pub struct CheckoutInput {
     pub lines: Vec<LineInput>,
     pub customer: Value,
+    pub shipment_method_id: Option<Uuid>,
+    /// Where it ships: the shipping address's country, else the billing one's.
+    pub country: String,
 }
+
+/// Field error for a shipment method the customer can't pick.
+pub const INVALID_METHOD: &str = "The selected shipment method is invalid.";
 
 fn address(r: &mut Rules, field: &str, v: Option<Value>) -> Value {
     match v {
@@ -576,7 +586,24 @@ impl Validate for CheckoutRequest {
         if shipping.get("country").is_none() && billing.get("country").is_none() {
             r.missing("customer.shipping_address.country");
         }
+        let country = [&shipping, &billing]
+            .iter()
+            .find_map(|a| a.get("country").and_then(Value::as_str))
+            .unwrap_or_default()
+            .to_owned();
+        let shipment_method_id = match self.shipment_method_id {
+            Some(m) => match Uuid::parse_str(m.trim()) {
+                Ok(id) => Some(id),
+                Err(_) => {
+                    r.add("shipment_method_id", INVALID_METHOD);
+                    None
+                }
+            },
+            None => None,
+        };
         Some(CheckoutInput {
+            shipment_method_id,
+            country,
             lines,
             customer: serde_json::json!({
                 "email": email, "name": name, "phone": phone,
@@ -662,6 +689,52 @@ pub struct StorefrontOrder {
     /// Absent for legacy providers; this does not verify the provider login or connection.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub online_payment_enabled: Option<bool>,
+    /// The picked delivery speed and its fee (in `subtotal`, `vat` and `total`); null = none.
+    #[schema(required = true)]
+    pub shipping: Option<StorefrontShipping>,
+    /// The parcel once a label is bought; null before.
+    #[schema(required = true)]
+    pub tracking: Option<StorefrontTracking>,
+}
+
+/// A web order's delivery speed and fee, minor units.
+#[derive(Serialize, ToSchema)]
+pub struct StorefrontShipping {
+    pub shipment_method_id: Uuid,
+    #[schema(example = "Express")]
+    pub name: String,
+    /// Promised delivery time for the order's country.
+    #[schema(required = true, example = 48)]
+    pub lead_time_hours: Option<i32>,
+    /// Fee excl tax.
+    pub net: i64,
+    /// Tax on the fee: each share of it follows the tax of the goods it ships.
+    pub vat: i64,
+    /// `net + vat`.
+    pub gross: i64,
+}
+
+/// A web order's parcel, as the customer may see it: never cost or label files.
+#[derive(Serialize, ToSchema)]
+pub struct StorefrontTracking {
+    pub carrier: String,
+    #[schema(example = "Priority")]
+    pub service: String,
+    #[schema(required = true)]
+    pub tracking_code: Option<String>,
+    /// Carrier tracking page.
+    #[schema(required = true)]
+    pub public_url: Option<String>,
+    /// unknown, pre_transit, in_transit, out_for_delivery, delivered, available_for_pickup,
+    /// return_to_sender, failure, cancelled, error.
+    pub status: String,
+    #[schema(required = true)]
+    pub status_detail: Option<String>,
+    /// When the carrier last changed it.
+    #[schema(required = true)]
+    pub updated_at: Option<DateTime<Utc>>,
+    /// Newest first, at most 100.
+    pub events: Vec<crate::modules::shipments::labels::TrackingEventResource>,
 }
 
 /// One line of a web order, as the customer may see it.
@@ -938,8 +1011,6 @@ pub struct CurrencySales {
 }
 
 /// GET /storefront/shipping-options query.
-// shortcut: stub reads nothing yet; drop this allow when Wave 1 reads the fields.
-#[allow(dead_code)]
 #[derive(Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
 pub struct ShippingOptionsQuery {
@@ -958,10 +1029,14 @@ pub struct StorefrontShippingOption {
     #[schema(example = "USD")]
     pub currency: String,
     pub decimals: i16,
-    /// Shipping price incl VAT, minor units.
+    /// Shipping price excl tax, minor units. Its tax follows the cart's goods, so it shows on
+    /// the placed order (`shipping.vat`).
     #[schema(example = 1495)]
-    pub price_gross: i64,
+    pub price_net: i64,
     /// Promised delivery time.
     #[schema(required = true, example = 48)]
     pub lead_time_hours: Option<i32>,
+    /// `lead_time_hours` in whole days, rounded up.
+    #[schema(required = true, example = 2)]
+    pub delivery_days: Option<i32>,
 }
