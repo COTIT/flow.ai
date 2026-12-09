@@ -154,7 +154,8 @@
       "noneBody": "Choose another shipping country, or contact us.",
       "days": "Arrives in {days, plural, one {# day} other {# days}}",
       "required": "Please choose a delivery speed.",
-      "line": "Delivery · {name}"
+      "line": "Delivery · {name}",
+      "price": "{price} + tax"
     }
   },
   "order": {
@@ -233,7 +234,8 @@
         "cancelled": "Cancelled",
         "error": "Carrier problem"
       }
-    }
+    },
+    "shippingVat": "Tax on shipping"
   },
   "passport": {
     "recalledTitle": "This batch has been recalled",

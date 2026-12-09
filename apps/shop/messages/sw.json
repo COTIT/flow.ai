@@ -154,7 +154,8 @@
       "noneBody": "Chagua nchi nyingine ya usafirishaji, au wasiliana nasi.",
       "days": "Itafika ndani ya {days, plural, one {siku #} other {siku #}}",
       "required": "Tafadhali chagua kasi ya usafirishaji.",
-      "line": "Usafirishaji · {name}"
+      "line": "Usafirishaji · {name}",
+      "price": "{price} + kodi"
     }
   },
   "order": {
@@ -233,7 +234,8 @@
         "cancelled": "Imeghairiwa",
         "error": "Tatizo kwa msafirishaji"
       }
-    }
+    },
+    "shippingVat": "Kodi ya usafirishaji"
   },
   "passport": {
     "recalledTitle": "Fungu hili limerudishwa",

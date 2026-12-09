@@ -199,6 +199,8 @@ export default async function OrderPage({ params }: Props) {
                 {t("shipping", { name: shipping.name })}
               </dt>
               <dd className="text-right">{money(shipping.net)}</dd>
+              <dt className="text-muted-foreground">{t("shippingVat")}</dt>
+              <dd className="text-right">{money(shipping.vat)}</dd>
             </>
           ) : null}
           <dt className="text-muted-foreground">{t("vat")}</dt>

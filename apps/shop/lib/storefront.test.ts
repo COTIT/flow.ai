@@ -236,7 +236,7 @@ describe("listShippingOptions", () => {
   const standard = {
     shipment_method_id: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
     name: "Standard",
-    price_gross: 500,
+    price_net: 500,
     currency: "USD",
     decimals: 2,
     lead_time_hours: 72,

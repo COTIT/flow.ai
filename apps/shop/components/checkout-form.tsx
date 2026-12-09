@@ -330,6 +330,7 @@ export function CheckoutForm({
                       chosen?.shipment_method_id === o.shipment_method_id
                     }
                     onChange={() => setMethod(o.shipment_method_id)}
+                    required
                     aria-invalid={speedMessages ? true : undefined}
                     className="size-4 shrink-0 accent-(--color-primary)"
                   />
@@ -345,7 +346,14 @@ export function CheckoutForm({
                     ) : null}
                   </span>
                   <span className="text-[13px] font-semibold tabular-nums">
-                    {formatMoney(o.price_gross, o.decimals, o.currency, locale)}
+                    {t("delivery.price", {
+                      price: formatMoney(
+                        o.price_net,
+                        o.decimals,
+                        o.currency,
+                        locale
+                      ),
+                    })}
                   </span>
                 </label>
               ))}
@@ -405,12 +413,14 @@ export function CheckoutForm({
           <p className="flex justify-between gap-3 text-[13px]">
             <span>{t("delivery.line", { name: chosen.name })}</span>
             <span className="font-semibold tabular-nums">
-              {formatMoney(
-                chosen.price_gross,
-                chosen.decimals,
-                chosen.currency,
-                locale
-              )}
+              {t("delivery.price", {
+                price: formatMoney(
+                  chosen.price_net,
+                  chosen.decimals,
+                  chosen.currency,
+                  locale
+                ),
+              })}
             </span>
           </p>
         ) : null}

@@ -154,7 +154,8 @@
       "noneBody": "Kies een ander verzendland of neem contact met ons op.",
       "days": "Binnen {days, plural, one {# dag} other {# dagen}} bezorgd",
       "required": "Kies een bezorgsnelheid.",
-      "line": "Bezorging · {name}"
+      "line": "Bezorging · {name}",
+      "price": "{price} + btw"
     }
   },
   "order": {
@@ -233,7 +234,8 @@
         "cancelled": "Geannuleerd",
         "error": "Probleem bij de vervoerder"
       }
-    }
+    },
+    "shippingVat": "Btw op verzending"
   },
   "passport": {
     "recalledTitle": "Deze batch is teruggeroepen",

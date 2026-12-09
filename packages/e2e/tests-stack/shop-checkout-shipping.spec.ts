@@ -7,7 +7,7 @@ import { ownProduct, storefront } from "./shop/shop"
 type Option = {
   shipment_method_id: string
   name: string
-  price_gross: number
+  price_net: number
   currency: string
   decimals: number
   lead_time_hours: number | null
@@ -20,7 +20,7 @@ type Order = {
   vat: number
   currency: string
   decimals: number
-  shipping?: { name: string; net: number } | null
+  shipping?: { name: string; net: number; vat: number } | null
 }
 
 /** No test (and no seed) gives Iceland a delivery speed: the "we don't ship there" country. */
@@ -76,6 +76,12 @@ async function toCheckout(page: Page, productId: string) {
   await page.getByLabel("City").fill("New York")
 }
 
+// The parent removes this once A3 lands on plan/easypost.
+test.fixme(
+  true,
+  "storefront_shipping_options answers 503 and orders carry no shipping until A3 merges"
+)
+
 const speeds = (page: Page) =>
   page.getByRole("group", { name: "Delivery speed" })
 
@@ -102,7 +108,7 @@ test("pick Express at checkout: the order carries it and the order page shows th
   await expect(radio).toBeVisible()
   const row = speeds(page).locator("label").filter({ has: radio })
   await expect(row).toContainText("Arrives in 1 day")
-  await expect(row).toContainText(money(express, express.price_gross))
+  await expect(row).toContainText(`${money(express, express.price_net)} + tax`)
   await expect(
     speeds(page).locator("label").filter({ hasText: mine.standard })
   ).toContainText("Arrives in 3 days")
@@ -118,6 +124,7 @@ test("pick Express at checkout: the order carries it and the order page shows th
   // Every figure is the API's: the shop shows, never sums.
   await expect(totals).toContainText(`Shipping · ${mine.express}`)
   await expect(totals).toContainText(money(order, order.shipping!.net))
+  await expect(totals).toContainText(money(order, order.shipping!.vat))
   await expect(totals).toContainText(money(order, order.total))
   await expectNoRawValues(page)
 })
@@ -196,4 +203,5 @@ test.describe("errors", () => {
   })
 })
 
-test.fixme("a bought label: the order page shows status, carrier link and scans", async () => {}) // Needs A2's shipments_buy_label and A3's StorefrontOrder.tracking on plan/easypost.
+// Needs A2 (shipments_buy_label) and A4 (tracking) merged on plan/easypost.
+test.fixme("a bought label: the order page shows status, carrier link and scans", async () => {})

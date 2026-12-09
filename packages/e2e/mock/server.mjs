@@ -734,7 +734,7 @@ const handler = async (req, res) => {
               {
                 shipment_method_id: "5e000000-0000-4000-8000-000000000001",
                 name: "Standard",
-                price_gross: 500,
+                price_net: 500,
                 currency: "USD",
                 decimals: 2,
                 lead_time_hours: 72,

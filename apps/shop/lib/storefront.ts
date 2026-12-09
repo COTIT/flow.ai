@@ -186,11 +186,17 @@ export const getOrder = cache(async (id: string) => {
   ).data
 })
 
+// shortcut: hand-typed until A3's regenerated StorefrontShippingOption has `price_net`.
+export type ShippingOption = Omit<StorefrontShippingOption, "price_gross"> & {
+  /** Excl tax, minor units: the order page shows the tax on it. */
+  price_net: number
+}
+
 export type ShippingOptionsResult =
-  { ok: true; options: StorefrontShippingOption[] } | { ok: false }
+  { ok: true; options: ShippingOption[] } | { ok: false }
 
 /**
- * Delivery speeds (name, price with VAT, lead time) for a country; none = no shipping there.
+ * Delivery speeds (name, price excl tax, lead time) for a country; none = no shipping there.
  * Fresh, so a price change in the office shows at the next country pick.
  */
 export async function listShippingOptions(
@@ -202,7 +208,7 @@ export async function listShippingOptions(
     const { data } = await call("/storefront/shipping-options", (o) =>
       storefrontShippingOptions({ country }, fresh(o))
     )
-    return { ok: true, options: data }
+    return { ok: true, options: data as unknown as ShippingOption[] }
   } catch {
     // call() logged path and status; a 404 (not-found) means the same here: no answer.
     return { ok: false }
