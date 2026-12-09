@@ -121,7 +121,7 @@ pub fn from_reply(status: u16, bytes: &[u8]) -> ProviderError {
         417 => (ErrorClass::Validation, said("ERPNext refused the request.")),
         429 => (
             ErrorClass::Transient,
-            "ERPNext asked Verzo to slow down. It will be tried again.".to_owned(),
+            "ERPNext asked Sayla to slow down. It will be tried again.".to_owned(),
         ),
         500.. => (
             ErrorClass::Transient,

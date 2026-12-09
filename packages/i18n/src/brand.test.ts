@@ -25,6 +25,8 @@ const metadata = [
   ),
   join(root, "apps/landing/lib/seo.ts"),
   join(root, "deploy/assistant-agent.template.json"),
+  // OpenAPI text reaches people through API docs and the voice agent's tool catalog.
+  join(root, "apps/api/openapi.json"),
 ].filter((f) => {
   try {
     return statSync(f).isFile()

@@ -49,7 +49,7 @@ export const GARBAGE: readonly string[] = [
   // wake phrase alone and odd
   "hey genesy",
   "Hey Sayla,,,!!!",
-  "HEY VERZO hey genesy hey genesy",
+  "HEY SAYLA hey genesy hey genesy",
 ]
 
 /** Only zero-width characters: invisible, and `trim()` keeps them. */

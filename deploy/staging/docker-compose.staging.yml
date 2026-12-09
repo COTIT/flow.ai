@@ -38,7 +38,7 @@ x-api-env: &api-env
   # Mailpit catches every mail; nothing leaves the VPS.
   SMTP_URL: smtp://mailpit:1025
   SMTP_ALLOW_INSECURE: "true"
-  MAIL_FROM: Verzo Staging <no-reply@staging.genesy.app>
+  MAIL_FROM: Sayla Staging <no-reply@staging.genesy.app>
   MAIL_TRUSTED_SMTP_HOSTS: mailpit
   # Traefik replaces client-sent X-Forwarded-For, so the first entry is the real client.
   TRUST_PROXY_HEADERS: "true"
