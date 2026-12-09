@@ -256,6 +256,18 @@
         "label": "Inkoopgoedkeuringen",
         "description": "Inkoopaanvragen en voorstellen die op je beslissing wachten.",
         "example": "Open inkoopgoedkeuringen."
+      },
+      "ship_order": {
+        "label": "Order verzenden",
+        "description": "Vergelijk vervoerders en koop het goedkoopste label dat de levertijd haalt. Jij keurt goed voordat er iets gekocht wordt.",
+        "example": "Verzend order 1042.",
+        "prompt": "Ik wil een order verzenden."
+      },
+      "track_parcel": {
+        "label": "Pakket volgen",
+        "description": "Zie waar het pakket van een order is, met de laatste scan van de vervoerder.",
+        "example": "Waar is order 1042?",
+        "prompt": "Waar is deze order?"
       }
     }
   }

@@ -115,7 +115,7 @@ test("while a review waits, no row can start another request", async ({ page, ap
   await expect(restock(page, TEA)).toHaveCount(0)
 })
 
-test("Order Focus: Open in Office opens that order in a new tab; only record ids pass", async ({
+test("Order Focus: Ship is the row's step; Open in Office (under More) opens that order in a new tab; only record ids pass", async ({
   page,
   api,
 }) => {
@@ -125,9 +125,14 @@ test("Order Focus: Open in Office opens that order in a new tab; only record ids
     meta: { current_page: 1, last_page: 1, per_page: 10, total: 2 },
   }))
   await page.goto("/scenes/orders")
-  const open = page
-    .locator(`[data-row="${O1}"]`)
-    .getByRole("link", { name: /^Open in Office: ORD-0042/ })
+  const row = page.locator(`[data-row="${O1}"]`)
+  await expect(row.getByRole("button", { name: "Ship ORD-0042" })).toBeVisible()
+  // Narrow rows label the menu "More"; wider ones fold it into ⋯ ("Actions for …").
+  await row
+    .getByRole("button", { name: /^(More|Actions for) ORD-0042$/ })
+    .filter({ visible: true })
+    .click()
+  const open = page.getByRole("menuitem", { name: "Open in Office" })
   await expect(open).toBeVisible()
   await expect(open).toHaveAttribute("href", `${OFFICE}/orders/${O1}`)
   await expect(open).toHaveAttribute("target", "_blank")

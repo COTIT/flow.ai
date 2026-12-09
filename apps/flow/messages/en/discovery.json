@@ -256,6 +256,18 @@
         "label": "Purchase approvals",
         "description": "Purchase requests and proposals waiting for your decision.",
         "example": "Open purchase approvals."
+      },
+      "ship_order": {
+        "label": "Ship an order",
+        "description": "Quote carriers and buy the cheapest label that keeps the delivery promise. You approve before anything is bought.",
+        "example": "Ship order 1042.",
+        "prompt": "I want to ship an order."
+      },
+      "track_parcel": {
+        "label": "Track a parcel",
+        "description": "See where an order's parcel is, with the carrier's latest scan.",
+        "example": "Where is order 1042?",
+        "prompt": "Where is this order?"
       }
     }
   }
