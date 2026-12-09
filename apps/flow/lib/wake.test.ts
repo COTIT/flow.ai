@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest"
 
 import { parseWake } from "./wake"
 
-describe("typed Hey Verzo", () => {
+describe("typed Hey Sayla", () => {
   it("starts and sends the rest of the instruction", () => {
-    expect(parseWake("Hey Verzo, show my pending orders")).toEqual({
+    expect(parseWake("Hey Sayla, show my pending orders")).toEqual({
       wake: true,
       rest: "show my pending orders",
     })
@@ -12,16 +12,16 @@ describe("typed Hey Verzo", () => {
       wake: true,
       rest: "show sales",
     })
-    expect(parseWake("Hey, Verzo! what can you do?")).toEqual({
+    expect(parseWake("Hey, Sayla! what can you do?")).toEqual({
       wake: true,
       rest: "what can you do?",
     })
   })
 
   it("only starts when nothing follows", () => {
-    expect(parseWake("Hey Verzo")).toEqual({ wake: true, rest: "" })
+    expect(parseWake("Hey Sayla")).toEqual({ wake: true, rest: "" })
     expect(parseWake("Hey Sayla, show my orders")).toEqual({ wake: true, rest: "show my orders" })
-    expect(parseWake("Hey Verzo.")).toEqual({ wake: true, rest: "" })
+    expect(parseWake("Hey Sayla.")).toEqual({ wake: true, rest: "" })
   })
 
   it("leaves other text alone", () => {
@@ -32,6 +32,10 @@ describe("typed Hey Verzo", () => {
     expect(parseWake("Hey Genesys")).toEqual({
       wake: false,
       rest: "Hey Genesys",
+    })
+    expect(parseWake("Hey Verzo, show orders")).toEqual({
+      wake: false,
+      rest: "Hey Verzo, show orders",
     })
   })
 })
