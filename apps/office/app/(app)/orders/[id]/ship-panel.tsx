@@ -30,7 +30,7 @@ import { StatusBadge } from "@/components/status-badge"
 import { Done, LoadError, useDone } from "@/components/states"
 import { useCan } from "@/lib/can"
 import { useIdempotencyKey } from "@/lib/idempotency"
-import { buyAgain, safeFileUrl, trackingTone } from "@/lib/shipping"
+import { buyAgain, buyPending, safeFileUrl, trackingTone } from "@/lib/shipping"
 
 /**
  * The order's carrier label (docs/api/shipping.md): rates with the server's pick, one Buy label,
@@ -194,8 +194,13 @@ function Quote({
               </span>
             </p>
           )}
-          {buy.error && buyAgain(buy.error) ? (
+          {buyAgain(buy.error) ? (
             <Notice variant="warning" title={t("shipping.noPostage")} />
+          ) : null}
+          {buyPending(buy.error) ? (
+            <Notice variant="warning" title={t("shipping.pending")}>
+              {apiMessage(buy.error)}
+            </Notice>
           ) : null}
           <Button
             size="lg"
@@ -233,12 +238,22 @@ function Quote({
         </>
       )}
       <ApiError
-        error={buy.error && buyAgain(buy.error) ? null : (buy.error ?? quote.error)}
+        error={
+          buyAgain(buy.error) || buyPending(buy.error)
+            ? quote.error
+            : (buy.error ?? quote.error)
+        }
         fallback={t("common.error")}
         codes={codes}
       />
     </div>
   )
+}
+
+/** The API's own sentence on a failed call, if it sent one. */
+function apiMessage(error: unknown) {
+  return (error as { response?: { data?: { message?: string } } } | null)
+    ?.response?.data?.message
 }
 
 function Bought({

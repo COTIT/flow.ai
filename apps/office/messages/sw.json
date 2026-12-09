@@ -2801,10 +2801,6 @@
       "apiKey": "Ufunguo wa API wa EasyPost",
       "maskHint": "Ufunguo uliohifadhiwa unaonekana kama ********. Uache ili kuuhifadhi; andika mpya kuubadilisha.",
       "noKey": "Ongeza ufunguo wako wa API wa EasyPost ili kununua lebo.",
-      "webhookOk": "Taarifa za ufuatiliaji zinafika. Ya mwisho {ago}.",
-      "webhookWaiting": "Taarifa za ufuatiliaji zimeunganishwa. Bado hazijapokelewa.",
-      "webhookPending": "Inaunganisha taarifa za ufuatiliaji…",
-      "webhookDisabled": "EasyPost iliacha kutuma taarifa za ufuatiliaji {ago}. Sayla inaziwasha tena na inakagua vifurushi wakati huo.",
       "defaults": "Vifurushi",
       "warehouse": "Safirisha kutoka",
       "noWarehouse": "Chagua ghala",
@@ -2812,10 +2808,10 @@
       "cheapest": "Nafuu zaidi inayotimiza ahadi",
       "fastest": "Haraka zaidi",
       "box": "Sanduku tupu",
-      "weight": "Uzito",
-      "length": "Urefu",
-      "width": "Upana",
-      "height": "Kimo",
+      "weight": "Uzito (kg)",
+      "length": "Urefu (sm)",
+      "width": "Upana (sm)",
+      "height": "Kimo (sm)",
       "boxHint": "Huongezwa kwenye uzito wa bidhaa kwa kila kifurushi.",
       "saved": "Mipangilio ya usafirishaji imehifadhiwa.",
       "speeds": "Kasi za uwasilishaji",
@@ -2833,7 +2829,9 @@
       "addCountry": "Ongeza nchi",
       "priceLead": "{price} · saa {hours}",
       "speedSaved": "Kasi ya uwasilishaji imehifadhiwa.",
-      "speedRemoved": "Kasi ya uwasilishaji imeondolewa."
-    }
+      "speedRemoved": "Kasi ya uwasilishaji imeondolewa.",
+      "webhookIssue": "Taarifa za ufuatiliaji kutoka EasyPost zinahitaji uangalizi"
+    },
+    "pending": "Ununuzi bado haujathibitishwa. Usinunue tena: Nunua lebo inayofuata itakagua na msafirishaji kwanza."
   }
 }

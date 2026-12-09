@@ -1,9 +1,10 @@
 "use client"
 
 import * as React from "react"
-import { useFormatter, useTranslations } from "next-intl"
+import { useTranslations } from "next-intl"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { useSession } from "@verzo/api-client/auth"
+import { useAttentionPriorities } from "@verzo/api-client/endpoints/attention"
 import {
   settingsGet,
   settingsUpdate,
@@ -40,13 +41,7 @@ type ShippingSettings = Record<string, unknown> & {
   easypost?: { api_key?: string | null; webhook_secret?: string | null }
 }
 type Integrations = Record<string, unknown> & { shipping?: ShippingSettings }
-// shortcut: webhook health is read from `meta.shipping` if the API sends it (A2/A4 decide the shape).
-type Health = {
-  webhook_registered?: boolean
-  last_webhook_at?: string | null
-  webhook_disabled_at?: string | null
-}
-type SettingsResponse = { data: unknown; meta?: SettingsMeta & { shipping?: Health } }
+type SettingsResponse = { data: unknown; meta?: SettingsMeta }
 const PARCEL = ["weight", "length", "width", "height"] as const
 
 export default function ShippingSettingsPage() {
@@ -60,7 +55,6 @@ export default function ShippingSettingsPage() {
 
 function ShippingSettings({ workspace }: { workspace: string }) {
   const t = useTranslations()
-  const format = useFormatter()
   const queryClient = useQueryClient()
   const done = useDone()
   const queryKey = ["shipping-settings", workspace]
@@ -82,9 +76,12 @@ function ShippingSettings({ workspace }: { workspace: string }) {
   })
   const integrations = (settings.data?.data ?? {}) as Integrations
   const shipping = integrations.shipping ?? {}
-  const health = settings.data?.meta?.shipping
+  // Webhook trouble is an attention item (A4); nothing listed means nothing to say.
+  const attention = useAttentionPriorities(workspace)
+  const webhook = attention.data?.data.groups.find(
+    (g) => g.kind === "shipping.webhook" && g.count > 0
+  )
   const errors = fieldErrors(save.error)
-  const ago = (iso: string) => format.relativeTime(new Date(iso))
 
   return (
     <>
@@ -146,29 +143,14 @@ function ShippingSettings({ workspace }: { workspace: string }) {
             </p>
             {!shipping.easypost?.api_key ? (
               <Notice variant="info" title={t("shipping.settings.noKey")} />
-            ) : health?.webhook_disabled_at ? (
-              <Notice
-                variant="warning"
-                title={t("shipping.settings.webhookDisabled", {
-                  ago: ago(health.webhook_disabled_at),
-                })}
-              />
-            ) : health?.last_webhook_at ? (
-              <Notice
-                variant="success"
-                title={t("shipping.settings.webhookOk", {
-                  ago: ago(health.last_webhook_at),
-                })}
-              />
-            ) : health ? (
-              <Notice
-                variant="info"
-                title={t(
-                  health.webhook_registered
-                    ? "shipping.settings.webhookWaiting"
-                    : "shipping.settings.webhookPending"
-                )}
-              />
+            ) : webhook ? (
+              <Notice variant="warning" title={t("shipping.settings.webhookIssue")}>
+                <ul className="list-disc pl-5">
+                  {webhook.items.map((item) => (
+                    <li key={item.ref_id}>{item.label}</li>
+                  ))}
+                </ul>
+              </Notice>
             ) : null}
           </Tile>
           <Tile

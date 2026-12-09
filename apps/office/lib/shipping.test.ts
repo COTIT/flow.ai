@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { buyAgain, safeFileUrl, trackingTone } from "./shipping"
+import { buyAgain, buyPending, safeFileUrl, trackingTone } from "./shipping"
 
 describe("shipping presentation", () => {
   it("opens only http(s) label files", () => {
@@ -20,12 +20,21 @@ describe("shipping presentation", () => {
       expect(trackingTone(s)).toBe("red")
     expect(trackingTone("something_new")).toBe("slate")
   })
-  it("offers Buy again only when the server found no postage (503)", () => {
-    expect(buyAgain({ response: { status: 503 } })).toBe(true)
-    expect(buyAgain({ response: { status: 409 } })).toBe(false)
-    expect(buyAgain({ response: { status: 422 } })).toBe(false)
-    // No reply at all: the outcome is unknown, so never offer a second purchase.
+  it("offers Buy again only when the server checked and found no postage", () => {
+    const err = (status: number, code?: string) => ({
+      response: { status, data: { message: "m", code } },
+    })
+    expect(buyAgain(err(409, "check_done_no_postage"))).toBe(true)
+    // 503: the purchase could not be confirmed yet; the next buy checks first, so no second purchase.
+    expect(buyAgain(err(503))).toBe(false)
+    expect(buyAgain(err(409, "stale_document"))).toBe(false)
+    expect(buyAgain(err(422))).toBe(false)
     expect(buyAgain(new Error("network"))).toBe(false)
     expect(buyAgain(null)).toBe(false)
+  })
+  it("names a purchase still being confirmed", () => {
+    expect(buyPending({ response: { status: 503 } })).toBe(true)
+    expect(buyPending({ response: { status: 409 } })).toBe(false)
+    expect(buyPending(null)).toBe(false)
   })
 })

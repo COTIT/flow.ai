@@ -2801,10 +2801,6 @@
       "apiKey": "EasyPost API-sleutel",
       "maskHint": "Een opgeslagen sleutel toont als ********. Laat staan om te bewaren; typ een nieuwe om te vervangen.",
       "noKey": "Voeg je EasyPost API-sleutel toe om labels te kopen.",
-      "webhookOk": "Trackingupdates komen binnen. Laatste {ago}.",
-      "webhookWaiting": "Trackingupdates verbonden. Nog geen ontvangen.",
-      "webhookPending": "Trackingupdates verbinden…",
-      "webhookDisabled": "EasyPost stopte {ago} met trackingupdates. Sayla zet ze weer aan en controleert pakketten intussen.",
       "defaults": "Pakketten",
       "warehouse": "Verzenden vanuit",
       "noWarehouse": "Kies een magazijn",
@@ -2812,10 +2808,10 @@
       "cheapest": "Goedkoopste die de belofte haalt",
       "fastest": "Snelste",
       "box": "Lege doos",
-      "weight": "Gewicht",
-      "length": "Lengte",
-      "width": "Breedte",
-      "height": "Hoogte",
+      "weight": "Gewicht (kg)",
+      "length": "Lengte (cm)",
+      "width": "Breedte (cm)",
+      "height": "Hoogte (cm)",
       "boxHint": "Opgeteld bij het gewicht van de producten voor elk pakket.",
       "saved": "Verzendinstellingen opgeslagen.",
       "speeds": "Leversnelheden",
@@ -2833,7 +2829,9 @@
       "addCountry": "Land toevoegen",
       "priceLead": "{price} · {hours} u",
       "speedSaved": "Leversnelheid opgeslagen.",
-      "speedRemoved": "Leversnelheid verwijderd."
-    }
+      "speedRemoved": "Leversnelheid verwijderd.",
+      "webhookIssue": "Trackingupdates van EasyPost vragen aandacht"
+    },
+    "pending": "De aankoop is nog niet bevestigd. Koop niet opnieuw: de volgende Label kopen controleert eerst bij de vervoerder."
   }
 }

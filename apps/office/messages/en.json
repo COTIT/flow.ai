@@ -2801,10 +2801,6 @@
       "apiKey": "EasyPost API key",
       "maskHint": "A saved key shows as ********. Leave it to keep it; type a new one to replace it.",
       "noKey": "Add your EasyPost API key to buy labels.",
-      "webhookOk": "Tracking updates arriving. Last one {ago}.",
-      "webhookWaiting": "Tracking updates connected. None received yet.",
-      "webhookPending": "Connecting tracking updates…",
-      "webhookDisabled": "EasyPost stopped sending tracking updates {ago}. Sayla is turning them back on and checks parcels meanwhile.",
       "defaults": "Parcels",
       "warehouse": "Ship from",
       "noWarehouse": "Choose a warehouse",
@@ -2812,10 +2808,10 @@
       "cheapest": "Cheapest that keeps the promise",
       "fastest": "Fastest",
       "box": "Empty box",
-      "weight": "Weight",
-      "length": "Length",
-      "width": "Width",
-      "height": "Height",
+      "weight": "Weight (kg)",
+      "length": "Length (cm)",
+      "width": "Width (cm)",
+      "height": "Height (cm)",
       "boxHint": "Added to the products' weight for every parcel.",
       "saved": "Shipping settings saved.",
       "speeds": "Delivery speeds",
@@ -2833,7 +2829,9 @@
       "addCountry": "Add country",
       "priceLead": "{price} · {hours} h",
       "speedSaved": "Delivery speed saved.",
-      "speedRemoved": "Delivery speed removed."
-    }
+      "speedRemoved": "Delivery speed removed.",
+      "webhookIssue": "Tracking updates from EasyPost need attention"
+    },
+    "pending": "The purchase isn't confirmed yet. Don't buy again: the next Buy label checks with the carrier first."
   }
 }
