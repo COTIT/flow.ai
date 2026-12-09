@@ -338,6 +338,8 @@ function Document({ view }: { view: Of<"document"> }) {
   const lines =
     view.lineMoney === "excl" ? "results.document.linesExcl"
     : view.lineMoney === "incl" ? "results.document.linesIncl"
+    : view.lineMoney === "rates" ? "results.document.rates"
+    : view.lineMoney === "events" ? "results.document.events"
     : "results.document.stock"
   return (
     <section aria-label={`${t(`results.resources.${view.resource}`)} ${title}`} className="flex flex-col gap-3">
@@ -352,7 +354,13 @@ function Document({ view }: { view: Of<"document"> }) {
           {view.facts.map((fact) => (
             <div key={fact.key} className="contents">
               <dt className="text-muted-foreground">{t(`results.facts.${fact.key}`)}</dt>
-              <dd className="min-w-0 truncate text-right font-medium tabular-nums">{"text" in fact ? fact.text : "price" in fact ? formatPrice(fact.price, fact.decimals, fact.currency, locale) : day(fact.date)}</dd>
+              <dd className="min-w-0 truncate text-right font-medium tabular-nums">
+                {"href" in fact ? (
+                  <a href={fact.href} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-(--gold) focus-visible:outline-none">
+                    {fact.text}
+                  </a>
+                ) : "text" in fact ? fact.text : "price" in fact ? formatPrice(fact.price, fact.decimals, fact.currency, locale) : day(fact.date)}
+              </dd>
             </div>
           ))}
         </dl>
@@ -366,7 +374,7 @@ function Document({ view }: { view: Of<"document"> }) {
                 <span className="min-w-0 flex-1 truncate">{line.label ?? t("results.stock.noBin")}</span>
                 {line.quantity ? (
                   <span className="shrink-0 text-muted-foreground tabular-nums">
-                    {view.lineMoney ? `× ${formatQuantity(line.quantity, locale)}` : formatQuantity(line.quantity, locale)}
+                    {view.lineMoney === "excl" || view.lineMoney === "incl" ? `× ${formatQuantity(line.quantity, locale)}` : formatQuantity(line.quantity, locale)}
                   </span>
                 ) : null}
                 {line.money ? <span className="shrink-0 font-medium tabular-nums">{money(line.money)}</span> : null}

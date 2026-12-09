@@ -29433,5 +29433,225 @@
       "mode": "reconcile_only"
     },
     "confirmationFields": []
+  },
+  "shipping_quote": {
+    "method": "POST",
+    "path": "/workspace/{workspace}/orders/{order}/shipping/quote",
+    "disposition": "execute",
+    "reason": "EasyPost (docs/api/shipping.md): plans or reuses a draft shipment and stores carrier rates; parcel, customs and margin computed in SQL; buys nothing, posts nothing; backend rechecks shipment.create and the workspace",
+    "authorization": {
+      "schemes": [
+        "bearer"
+      ],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": [
+        "shipment.create"
+      ],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [
+        "Plans a draft shipment and stores rates only; the buy is a separate reviewed call"
+      ],
+      "authority": [
+        "apps/api/src/modules/shipments/labels.rs#shipping_quote",
+        "apps/api/src/modules/shipments/labels.rs",
+        "apps/api/src/modules/shipments/service.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "shipments_buy_label": {
+    "method": "POST",
+    "path": "/workspace/{workspace}/orders/{order}/shipments/{shipment}/label",
+    "disposition": "execute",
+    "reason": "EasyPost (docs/api/shipping.md): buys the reviewed rate and posts the shipment (stock out, sale recognised); the quote's post_review fingerprint is rechecked server side; never auto-retried, a lost reply is read back from the provider",
+    "authorization": {
+      "schemes": [
+        "bearer"
+      ],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": [
+        "shipment.post"
+      ],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [
+        "Backend rechecks review_fingerprint and the shipment state; a stale quote is refused"
+      ],
+      "authority": [
+        "apps/api/src/modules/shipments/labels.rs#shipments_buy_label",
+        "apps/api/src/modules/shipments/labels.rs",
+        "apps/api/src/modules/shipments/service.rs",
+        "apps/api/src/modules/assistant/preconditions.rs"
+      ]
+    },
+    "effects": [
+      "record"
+    ],
+    "risk": "high",
+    "handoff": null,
+    "reconciliation": [
+      "shipments_get"
+    ],
+    "retry": {
+      "mode": "idempotency_key"
+    },
+    "confirmationFields": [
+      "quote_rate_id",
+      "accounting_date"
+    ]
+  },
+  "shipments_void_label": {
+    "method": "POST",
+    "path": "/workspace/{workspace}/orders/{order}/shipments/{shipment}/label/void",
+    "disposition": "execute",
+    "reason": "EasyPost (docs/api/shipping.md): refunds the label's postage; backend rechecks shipment.cancel and the workspace",
+    "authorization": {
+      "schemes": [
+        "bearer"
+      ],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": [
+        "shipment.cancel"
+      ],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [],
+      "authority": [
+        "apps/api/src/modules/shipments/labels.rs#shipments_void_label",
+        "apps/api/src/modules/shipments/labels.rs"
+      ]
+    },
+    "effects": [
+      "record"
+    ],
+    "risk": "high",
+    "handoff": null,
+    "reconciliation": [
+      "shipments_get"
+    ],
+    "retry": {
+      "mode": "idempotency_key"
+    },
+    "confirmationFields": []
+  },
+  "shipments_refresh_tracking": {
+    "method": "POST",
+    "path": "/workspace/{workspace}/orders/{order}/shipments/{shipment}/tracking/refresh",
+    "disposition": "execute",
+    "reason": "EasyPost (docs/api/shipping.md): reads the carrier tracker once (rate limited) and stores new scans; changes no shipment",
+    "authorization": {
+      "schemes": [
+        "bearer"
+      ],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": [
+        "shipment.get"
+      ],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [],
+      "authority": [
+        "apps/api/src/modules/shipping_tracking/handlers.rs#shipments_refresh_tracking",
+        "apps/api/src/modules/shipping_tracking/handlers.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "shipping_webhook": {
+    "method": "POST",
+    "path": "/shipping/webhooks/{provider}/{workspace}",
+    "disposition": "external",
+    "reason": "Public identity, callback, customer or device flow; not an Office staff tool",
+    "authorization": {
+      "schemes": [],
+      "boundary": "public",
+      "allOf": [],
+      "anyOf": [],
+      "predicates": [],
+      "authority": [
+        "apps/api/src/modules/shipping_tracking/handlers.rs#shipping_webhook",
+        "apps/api/src/modules/shipping_tracking/handlers.rs"
+      ],
+      "roleAnyOf": [],
+      "requirements": []
+    },
+    "effects": [
+      "record"
+    ],
+    "risk": "write",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "storefront_shipping_options": {
+    "method": "GET",
+    "path": "/storefront/shipping-options",
+    "disposition": "external",
+    "reason": "Requires app key or till session, never substitute staff bearer credentials",
+    "authorization": {
+      "schemes": [
+        "app_key"
+      ],
+      "boundary": "device",
+      "allOf": [],
+      "anyOf": [],
+      "predicates": [],
+      "authority": [
+        "apps/api/src/modules/orders/storefront.rs#shipping_options",
+        "apps/api/src/modules/orders/storefront.rs"
+      ],
+      "roleAnyOf": [],
+      "requirements": [
+        {
+          "app_key": []
+        }
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
   }
 }

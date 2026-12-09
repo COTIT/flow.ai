@@ -1,0 +1,64 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT m.id, m.name,\n                  CASE WHEN x.v BETWEEN -9223372036854775808 AND 9223372036854775807\n                       THEN x.v::bigint END AS price_minor,\n                  c.lead AS lead_time_hours, ceil(c.lead / 24.0)::int AS delivery_days\n           FROM shipment_methods m\n           CROSS JOIN LATERAL (\n               SELECT e -> 'price' AS price,\n                      CASE WHEN (e ->> 'lead_time_hours')::numeric <= 2147483647\n                           THEN (e ->> 'lead_time_hours')::int END AS lead\n               FROM jsonb_array_elements(coalesce(m.countries, '[]')) WITH ORDINALITY r(e, i)\n               WHERE e ->> 'country' = $2 AND jsonb_typeof(e -> 'price') IN ('number', 'string')\n               ORDER BY i LIMIT 1) c\n           CROSS JOIN LATERAL (\n               SELECT money_round_div((c.price #>> '{}')::numeric * 10::numeric ^ $3::int, 1) AS v) x\n           WHERE m.workspace_id = $1 AND m.can_be_selected AND m.deleted_at IS NULL\n             AND ($4::uuid IS NULL OR m.id = $4)\n           ORDER BY 3, m.name, m.id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "shipment_methods",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "shipment_methods",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "price_minor",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "lead_time_hours",
+        "type_info": "Int4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "delivery_days",
+        "type_info": "Int4",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Int4",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "9e8fc57cddeabb18adaece66105d1ca6bd6e9c1705564cc3fea138194710a1b1"
+}

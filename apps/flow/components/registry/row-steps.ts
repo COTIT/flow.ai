@@ -52,6 +52,26 @@ export function useRestock() {
       : undefined
 }
 
+/**
+ * "Ship" on an open order: asks Verzo to ship it by number. Verzo quotes (cheapest rate that keeps
+ * the promise) and the buy comes back as the review card; nothing is bought from the row.
+ */
+export function useShip() {
+  const t = useTranslations("scenes")
+  const ask = useAskStep("ship_order")
+  return (row: { id: string; number: string }) =>
+    ask
+      ? ({
+          key: "ship",
+          label: t("rowAction.ship"),
+          onSelect: () => {
+            flowStore.getState().setSelected({ type: "order", ids: [row.id] })
+            ask(t("rowAction.shipAsk", { number: row.number }))
+          },
+        } satisfies RowAction)
+      : undefined
+}
+
 /** "Open in Office" on one record (a new tab); undefined when Flow knows no Office origin. */
 export function useOpenInOffice() {
   const t = useTranslations("scenes")

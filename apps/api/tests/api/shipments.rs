@@ -241,7 +241,7 @@ async fn capacity_counts_drafts_and_cancel_frees_it(pool: PgPool) {
     assert_eq!(st, StatusCode::CREATED, "{a}");
     assert_eq!(
         a["data"]["allowed_actions"],
-        json!(["update", "post", "cancel"])
+        json!(["update", "post", "cancel", "buy_label"])
     );
     let (st, b) = s.draft(&o, &[(&line, "7")]).await;
     assert_eq!(st, StatusCode::UNPROCESSABLE_ENTITY, "{b}");

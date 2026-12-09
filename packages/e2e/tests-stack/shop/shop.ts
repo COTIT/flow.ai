@@ -85,7 +85,15 @@ export async function buy(
   await page.getByLabel("Postal code").fill("10001")
   await page.getByLabel("City").fill("New York")
   await page.getByLabel("Country").selectOption("US")
-  await page.getByRole("button", { name: "Place order" }).click()
+  // Place order waits for the delivery speeds; then the first (cheapest listed) one is taken.
+  const place = page.getByRole("button", { name: "Place order" })
+  await expect(place).toBeEnabled()
+  await page
+    .getByRole("group", { name: "Delivery speed" })
+    .getByRole("radio")
+    .first()
+    .check()
+  await place.click()
   await page.waitForURL(/\/orders\/[0-9a-f-]{36}$/)
   return page.url().split("/").pop()!
 }

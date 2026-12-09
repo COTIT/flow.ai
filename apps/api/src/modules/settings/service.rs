@@ -20,6 +20,10 @@ use crate::{
     numbering::{self, Appendix},
 };
 
+/// The EasyPost key path: saving one queues the webhook health check.
+const EASYPOST_KEY: &str = "integrations.shipping.easypost.api_key";
+use crate::jobs::kinds::SHIPPING_WEBHOOK_HEALTH;
+
 /// Every section with defaults filled in, credentials masked or null (Laravel
 /// SettingResource printed them in plaintext).
 pub async fn all(state: &AppState, workspace_id: Uuid) -> Result<Value, AppError> {
@@ -179,6 +183,16 @@ pub async fn update(
     .await?;
     for (path, key_id, sealed) in &sets {
         repo::put_credential(&mut *tx, workspace_id, path, key_id, sealed, user_id).await?;
+    }
+    if sets.iter().any(|(p, ..)| *p == EASYPOST_KEY) {
+        // New key: register / check the tracking webhook (job body: shipping tracking).
+        let job = crate::jobs::repo::NewJob {
+            workspace_id: Some(workspace_id),
+            dedupe_key: Some(format!("{SHIPPING_WEBHOOK_HEALTH}:{workspace_id}")),
+            created_by: Some(user_id),
+            ..crate::jobs::repo::NewJob::new(SHIPPING_WEBHOOK_HEALTH)
+        };
+        crate::jobs::repo::enqueue(&mut tx, &job).await?;
     }
     let cleared = if clears.is_empty() {
         Vec::new()

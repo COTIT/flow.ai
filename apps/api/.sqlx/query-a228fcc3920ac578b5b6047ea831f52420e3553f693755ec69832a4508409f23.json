@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO shipping_accounts (workspace_id, provider) VALUES ($1, $2)\n         ON CONFLICT (workspace_id) DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a228fcc3920ac578b5b6047ea831f52420e3553f693755ec69832a4508409f23"
+}

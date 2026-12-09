@@ -83,6 +83,12 @@ export function parseCheckout(form: FormData): ParsedCheckout {
     errors["customer.shipping_address.country"] = ["Select a valid country."]
   if (Object.keys(errors).length) return { ok: false, missing: [], errors }
 
+  // After the address: speeds exist only once a valid country is chosen.
+  const method = text("shipment_method")
+  if (!method) return { ok: false, missing: ["shipment_method"] }
+  // Radio values are the API's ids: anything else was tampered with.
+  if (!isUuid(method)) return bad
+
   const { email, name, phone, line1, line2, postal_code, city, country } =
     fields
   return {
@@ -90,6 +96,7 @@ export function parseCheckout(form: FormData): ParsedCheckout {
     idempotencyKey: key,
     body: {
       lines,
+      shipment_method_id: method,
       customer: {
         email,
         name,

@@ -28,6 +28,8 @@ pub const PATHS: &[&str] = &[
     "integrations.payment.payment_providers.pay.api_token",
     "integrations.payment.payment_providers.pay.service_id",
     "integrations.mail.graph.client_secret",
+    "integrations.shipping.easypost.api_key",
+    "integrations.shipping.easypost.webhook_secret",
 ];
 
 /// Fields that say where a credential is sent: the mask keeps it only while they stay as
@@ -44,7 +46,7 @@ mod tests {
 
     #[test]
     fn the_table_check_lists_every_path() {
-        let migration = include_str!("../../../migrations/20261110060000_globadyme.up.sql");
+        let migration = include_str!("../../../migrations/20261209090000_shipping.up.sql");
         for path in PATHS {
             assert!(migration.contains(&format!("'{path}'")), "{path}");
         }

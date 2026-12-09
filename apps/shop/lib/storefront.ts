@@ -10,15 +10,18 @@ import {
   storefrontOrdersPayment,
   storefrontProductsGet,
   storefrontProductsList,
+  storefrontShippingOptions,
 } from "@verzo/api-client/endpoints/storefront"
 import { apiRequest } from "@verzo/api-client/mutator"
 import type {
-  CheckoutRequest,
   StorefrontOrder,
   StorefrontProduct,
+  CheckoutRequest,
+  StorefrontShippingOption,
 } from "@verzo/api-client/model"
 
 import "./api"
+import { COUNTRY_CODES } from "./countries"
 import { isUuid, isPublicCode } from "./passport"
 import { getShopBase } from "./shop-scope"
 
@@ -182,6 +185,29 @@ export const getOrder = cache(async (id: string) => {
     )
   ).data
 })
+
+export type ShippingOptionsResult =
+  { ok: true; options: StorefrontShippingOption[] } | { ok: false }
+
+/**
+ * Delivery speeds (name, price excl tax, lead time) for a country; none = no shipping there.
+ * Fresh, so a price change in the office shows at the next country pick.
+ */
+export async function listShippingOptions(
+  country: string
+): Promise<ShippingOptionsResult> {
+  // The code goes into the query: only a known country may.
+  if (!COUNTRY_CODES.includes(country)) return { ok: true, options: [] }
+  try {
+    const { data } = await call("/storefront/shipping-options", (o) =>
+      storefrontShippingOptions({ country }, fresh(o))
+    )
+    return { ok: true, options: data }
+  } catch {
+    // call() logged path and status; a 404 (not-found) means the same here: no answer.
+    return { ok: false }
+  }
+}
 
 export type CreateOrderResult =
   | { ok: true; order: StorefrontOrder }

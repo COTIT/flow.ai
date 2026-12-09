@@ -80,7 +80,7 @@ A stock-tracked product is below its minimum when its sellable `available` (the 
       "acknowledged": true }] }] } }
 ```
 
-- Kinds and gates: `stock.below_minimum` (`stock.list`), `orders.open` (draft and open; `order.list`), `invoices.overdue` (`invoice.list`), `till.open_shifts` (`cashregister.list`), `lots.quarantined` (any member), `webhooks.failed` (`workspace_admin`). A kind without permission is named in `restricted`; it never shows as zero. Empty groups are left out.
+- Kinds and gates: `stock.below_minimum` (`stock.list`), `orders.open` (draft and open; `order.list`), `invoices.overdue` (`invoice.list`), `till.open_shifts` (`cashregister.list`), `lots.quarantined` (any member), `webhooks.failed` (`workspace_admin`), `shipping.exception` and `shipping.stale` (`shipment.list`; ref = label id), `shipping.webhook` (`workspace_admin`; ref = workspace id); see `shipping.md`. A kind without permission is named in `restricted`; it never shows as zero. Empty groups are left out.
 - One statement per kind returns the items and the counts (window functions), so the headline and the list can't disagree.
 - Stock impact: item `open_orders` = draft or open orders with a line on the product; group `impact.open_orders` = distinct such orders over the not-snoozed listed products. Both null without `order.list`. Other kinds: null.
 - Items: at most 5, the caller's snoozed ones left out. Stock: most open orders, then largest shortfall, then name. Others as the summary.

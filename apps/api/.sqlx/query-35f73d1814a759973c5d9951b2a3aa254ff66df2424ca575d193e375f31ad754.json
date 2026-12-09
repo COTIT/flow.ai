@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO shipment_tracking_events\n               (workspace_id, label_id, occurred_at, status, status_detail, message, city, country)\n           SELECT $1, $2, d.at, d.status, d.detail, d.message, d.city, d.country\n           FROM unnest($3::timestamptz[], $4::text[], $5::text[], $6::text[], $7::text[], $8::text[])\n                AS d(at, status, detail, message, city, country)\n           ON CONFLICT (label_id, occurred_at, status, message) DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "TimestamptzArray",
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "TextArray",
+        "TextArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "35f73d1814a759973c5d9951b2a3aa254ff66df2424ca575d193e375f31ad754"
+}

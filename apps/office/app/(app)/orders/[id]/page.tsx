@@ -60,6 +60,7 @@ import { Freshness } from "@/components/freshness"
 
 import { customerName, initials } from "../shared"
 import { CachedImage } from "@/components/cached-image"
+import { ShipPanel } from "./ship-panel"
 
 // Display order of the actions; which of them show comes only from the API's `allowed_actions`.
 const actionOrder: OrderAction[] = [
@@ -326,7 +327,7 @@ export default function OrderPage({
               })}
             </span>
           }
-          span="col-span-8 row-span-2 max-md:row-span-1"
+          span="col-span-8 row-span-3 max-md:row-span-1"
           flush
         >
           <Table>
@@ -462,6 +463,10 @@ export default function OrderPage({
               lot_expired: t("lotErrors.orderExpired"),
             }}
           />
+        </SideCard>
+
+        <SideCard id="order-ship" title={t("shipping.title")}>
+          <ShipPanel order={o} onChange={onSuccess} />
         </SideCard>
 
         <SideCard id="order-customer" title={t("orders.customer")}>

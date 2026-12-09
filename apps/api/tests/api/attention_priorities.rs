@@ -231,7 +231,10 @@ async fn without_order_list_open_orders_are_null_everywhere(pool: PgPool) {
             "orders.open",
             "invoices.overdue",
             "till.open_shifts",
-            "webhooks.failed"
+            "webhooks.failed",
+            "shipping.exception",
+            "shipping.stale",
+            "shipping.webhook"
         ])
     );
     assert_eq!(

@@ -225,7 +225,7 @@ async fn every_eligible_bearer_capability_requires_authentication(pool: PgPool) 
         .iter()
         .map(|id| id.as_str().unwrap())
         .collect();
-    assert_eq!(selected.len(), 526, "reviewed capability count changed");
+    assert_eq!(selected.len(), 530, "reviewed capability count changed");
     let spec = verzo_360_api::openapi::spec().unwrap();
     let app = common::app(pool);
     let mut exercised = BTreeSet::new();
@@ -246,7 +246,7 @@ async fn every_eligible_bearer_capability_requires_authentication(pool: PgPool) 
         );
         assert!(exercised.insert(id));
     }
-    assert_eq!(exercised.len(), 526);
+    assert_eq!(exercised.len(), 530);
 }
 
 #[sqlx::test]
@@ -258,7 +258,7 @@ async fn every_effectful_capability_refuses_its_exact_unapproved_action(pool: Pg
         .iter()
         .map(|id| id.as_str().unwrap())
         .collect();
-    assert_eq!(selected.len(), 247, "reviewed effect count changed");
+    assert_eq!(selected.len(), 249, "reviewed effect count changed");
     let spec = verzo_360_api::openapi::spec().unwrap();
     let app = common::app(pool.clone());
     let (owner, workspace) =
@@ -366,7 +366,7 @@ async fn every_effectful_capability_refuses_its_exact_unapproved_action(pool: Pg
         );
         assert!(exercised.insert(case.id));
     }
-    assert_eq!(exercised.len(), 247);
+    assert_eq!(exercised.len(), 249);
 }
 
 #[sqlx::test]
@@ -385,7 +385,7 @@ async fn every_permission_protected_capability_refuses_an_active_member_without_
         .collect();
     assert_eq!(
         selected.len(),
-        378,
+        382,
         "reviewed permission-protected count changed"
     );
     let f = common::farm::Farm::new(pool.clone()).await;
@@ -433,7 +433,7 @@ async fn every_permission_protected_capability_refuses_an_active_member_without_
         );
         assert!(exercised.insert(case.id));
     }
-    assert_eq!(exercised.len(), 378);
+    assert_eq!(exercised.len(), 382);
 }
 
 #[sqlx::test]

@@ -177,6 +177,8 @@
     "shipment_methods_create",
     "shipment_methods_delete",
     "shipment_methods_update",
+    "shipments_buy_label",
+    "shipments_void_label",
     "special_offers_create",
     "special_offers_create_all",
     "special_offers_delete",

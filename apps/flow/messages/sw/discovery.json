@@ -256,6 +256,18 @@
         "label": "Idhini za ununuzi",
         "description": "Maombi na mapendekezo ya ununuzi yanayosubiri uamuzi wako.",
         "example": "Fungua idhini za ununuzi."
+      },
+      "ship_order": {
+        "label": "Safirisha oda",
+        "description": "Linganisha wasafirishaji na ununue lebo ya bei nafuu inayotimiza ahadi ya kufikisha. Unaidhinisha kabla ya kununua chochote.",
+        "example": "Safirisha oda 1042.",
+        "prompt": "Nataka kusafirisha oda."
+      },
+      "track_parcel": {
+        "label": "Fuatilia kifurushi",
+        "description": "Ona kifurushi cha oda kiko wapi, pamoja na taarifa ya mwisho ya msafirishaji.",
+        "example": "Oda 1042 iko wapi?",
+        "prompt": "Oda hii iko wapi?"
       }
     }
   }

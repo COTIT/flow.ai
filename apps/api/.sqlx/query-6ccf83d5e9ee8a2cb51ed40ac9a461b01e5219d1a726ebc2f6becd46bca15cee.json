@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE shipping_webhook_inbox\n         SET status = CASE WHEN $5::text IS NULL THEN 'processed' ELSE 'rejected' END,\n             reason = $5, processed_at = now()\n         WHERE workspace_id = $1 AND provider = $2 AND tracker_id = $3 AND status = 'pending'\n           AND received_at <= $4",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Timestamptz",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "6ccf83d5e9ee8a2cb51ed40ac9a461b01e5219d1a726ebc2f6becd46bca15cee"
+}

@@ -402,6 +402,7 @@ async fn assert_qr_blocked_without_http(w: &World, payment: Uuid) {
 
 fn context(w: &World) -> Ctx {
     Ctx {
+        shipping: None,
         invoice_state: Some(w.state.clone()),
         assistant_api_key: None,
         db: w.api.pool.clone(),

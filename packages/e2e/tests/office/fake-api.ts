@@ -80,6 +80,26 @@ export class FakeApi {
         body: reply.body === undefined ? "" : JSON.stringify(reply.body),
       })
     }
+    // Every order page loads its shipments (ship panel); specs that care fake their own.
+    if (
+      method === "GET" &&
+      /^\/workspace\/[^/]+\/orders\/[^/]+\/shipments$/.test(path)
+    )
+      return route.fulfill({
+        status: 200,
+        contentType: "application/json",
+        body: JSON.stringify({
+          data: [],
+          meta: {
+            current_page: 1,
+            from: null,
+            to: null,
+            last_page: 1,
+            per_page: 25,
+            total: 0,
+          },
+        }),
+      })
     return route.fulfill({ status: 501, body: `not faked: ${method} ${path}` })
   }
 

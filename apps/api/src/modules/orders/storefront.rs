@@ -1,7 +1,7 @@
 //! HTTP edge for /v1/storefront/orders: shops holding a `checkout:write` key place web orders,
-//! read their minimal view and start the payment.
+//! read their minimal view, start the payment and list delivery speeds per country.
 
-use axum::extract::{Path, State};
+use axum::extract::{Path, Query, State};
 
 use crate::{
     AppState,
@@ -16,7 +16,10 @@ use crate::{
         app_keys::secret::CHECKOUT_WRITE,
         orders::{
             checkout,
-            dto::{CheckoutRequest, PaymentIntentResource, PaymentRequest, StorefrontOrder},
+            dto::{
+                CheckoutRequest, PaymentIntentResource, PaymentRequest, ShippingOptionsQuery,
+                StorefrontOrder, StorefrontShippingOption,
+            },
         },
     },
 };
@@ -28,10 +31,10 @@ use crate::{
     params(("Idempotency-Key" = Option<String>, Header, description = "1 to 255 visible characters. A retry with the same key and request replays the first answer; another request or another key's use of it is a 422. Kept for a day.")),
     request_body = CheckoutRequest,
     responses(
-        (status = 201, body = Envelope<StorefrontOrder>, description = "Awaiting payment; the stock is held until `expires_at`"),
+        (status = 201, body = Envelope<StorefrontOrder>, description = "Awaiting payment; the stock is held until `expires_at`; a picked shipment method's fee is in the totals"),
         (status = 401, body = MessageBody, description = "Missing, unknown or revoked app key"),
         (status = 403, body = MessageBody, description = "Key lacks `checkout:write`"),
-        (status = 422, body = UnprocessableBody, description = "Invalid lines or customer, a price sent, not enough stock, or invalid Idempotency-Key"),
+        (status = 422, body = UnprocessableBody, description = "Invalid lines or customer, a price sent, not enough stock, or invalid Idempotency-Key, or a shipment method not selectable for the customer's country"),
     ),
     security(("app_key" = []))
 )]
@@ -90,4 +93,28 @@ pub async fn payment(
 ) -> Result<Data<PaymentIntentResource>, AppError> {
     key.require(CHECKOUT_WRITE)?;
     Ok(Data(checkout::intent(&state, &key, &id, input).await?))
+}
+
+/// GET /storefront/shipping-options?country=XX.
+#[utoipa::path(
+    get, path = "/storefront/shipping-options", tag = "storefront",
+    operation_id = "storefront_shipping_options", summary = "Delivery speeds for a country",
+    params(ShippingOptionsQuery),
+    responses(
+        (status = 200, body = Envelope<Vec<StorefrontShippingOption>>, description = "Selectable methods with price and lead time for the country; empty = no shipping there"),
+        (status = 401, body = MessageBody, description = "Missing, unknown or revoked app key"),
+        (status = 403, body = MessageBody, description = "Key lacks `checkout:write`"),
+        (status = 422, body = UnprocessableBody, description = "Missing or invalid country"),
+    ),
+    security(("app_key" = []))
+)]
+pub async fn shipping_options(
+    State(state): State<AppState>,
+    key: AppKey,
+    Query(q): Query<ShippingOptionsQuery>,
+) -> Result<Data<Vec<StorefrontShippingOption>>, AppError> {
+    key.require(CHECKOUT_WRITE)?;
+    Ok(Data(
+        checkout::shipping_options(&state, &key, q.country).await?,
+    ))
 }

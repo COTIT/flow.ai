@@ -226,6 +226,42 @@ describe("reviewed operation coverage", () => {
     expect(submit?.authorization.allOf).toEqual(["integration.view"])
   })
 
+  it("ship_label_requires_confirmation: quote and tracking read; buy and void are review cards", () => {
+    const tool = (id: string) => tools.find((t) => t.id === id)
+    const op = (id: string) => operationManifest.find((m) => m.id === id)
+    // Quote plans a draft shipment and stores rates; it buys nothing, like WF-08 check.
+    const reads: Record<string, string[]> = {
+      shipping_quote: ["shipment.create"],
+      shipments_refresh_tracking: ["shipment.get"],
+    }
+    for (const [id, allOf] of Object.entries(reads)) {
+      expect(tool(id)?.write, id).toBe(false)
+      expect(tool(id)?.risk, id).toBe("read")
+      expect(tool(id)?.authorization.allOf, id).toEqual(allOf)
+      expect(isToolAllowed(tool(id)!, ["order.list"]), id).toBe(false)
+      expect(isToolAllowed(tool(id)!, allOf), id).toBe(true)
+    }
+    const writes: Record<string, { allOf: string[]; confirm: string[] }> = {
+      shipments_buy_label: {
+        allOf: ["shipment.post"],
+        confirm: ["quote_rate_id", "accounting_date"],
+      },
+      shipments_void_label: { allOf: ["shipment.cancel"], confirm: [] },
+    }
+    for (const [id, { allOf, confirm }] of Object.entries(writes)) {
+      expect(tool(id)?.write, id).toBe(true)
+      expect(tool(id)?.risk, id).toBe("high")
+      expect(tool(id)?.effects, id).toEqual(["record"])
+      expect(tool(id)?.idempotent, id).toBe(true)
+      expect(op(id)?.retry.mode, id).toBe("idempotency_key")
+      expect(op(id)?.reconciliation, id).toEqual(["shipments_get"])
+      expect(op(id)?.confirmationFields, id).toEqual(confirm)
+      expect(tool(id)?.authorization.allOf, id).toEqual(allOf)
+      expect(isToolAllowed(tool(id)!, ["shipment.get"]), id).toBe(false)
+      expect(isToolAllowed(tool(id)!, allOf), id).toBe(true)
+    }
+  })
+
   it("wf08_approve_not_a_tool: the plan list and approvals stay off the assistant", () => {
     const op = (id: string) => operationManifest.find((m) => m.id === id)
     for (const id of [
@@ -635,8 +671,8 @@ describe("reviewed operation coverage", () => {
       )
     )
     expect(operationManifest.map((op) => op.id).sort()).toEqual(ids.sort())
-    expect(operationManifest).toHaveLength(869)
-    expect(tools).toHaveLength(511)
+    expect(operationManifest).toHaveLength(875)
+    expect(tools).toHaveLength(515)
     expect(
       operationManifest.filter((op) => op.disposition === "secure_ui")
     ).toHaveLength(15)
@@ -809,11 +845,15 @@ describe("reviewed operation coverage", () => {
       "workflows_returns_create",
       "workflows_returns_get",
       "workflows_returns_submit",
+      // EasyPost (docs/api/shipping.md): buy binds the quote's post_review fingerprint server side.
+      "shipments_buy_label",
+      "shipments_void_label",
+      "shipments_refresh_tracking",
     ])
     const rest = erp().filter(
       (op) => !(op.id in erpReads) && !flowVoice.has(op.id)
     )
-    expect(erp()).toHaveLength(265)
+    expect(erp()).toHaveLength(268)
     expect(rest).toHaveLength(186)
     for (const op of rest) {
       expect(op.disposition, op.id).toBe("internal")

@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT provider_shipment_id FROM shipment_quotes\n         WHERE workspace_id = $1 AND shipment_id = $2 LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "provider_shipment_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "shipment_quotes",
+            "name": "provider_shipment_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "9294aafb4b68bf21dc7758a4416c6e68bc5bd3fe80fb15b836c2c80803d452bc"
+}

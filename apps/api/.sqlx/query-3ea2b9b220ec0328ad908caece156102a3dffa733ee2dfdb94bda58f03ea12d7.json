@@ -1,0 +1,79 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT m.id AS \"shipment_method_id!\", m.name AS \"name!\",\n                  c.lead AS lead_time_hours, o.shipping_net AS \"net!\", o.shipping_vat AS \"vat!\",\n                  (o.shipping_net + o.shipping_vat)::int8 AS \"gross!\"\n           FROM orders o\n           JOIN shipment_methods m ON m.workspace_id = o.workspace_id AND m.id = o.shipment_method_id\n           LEFT JOIN LATERAL (\n               SELECT CASE WHEN (e ->> 'lead_time_hours')::numeric <= 2147483647\n                           THEN (e ->> 'lead_time_hours')::int END AS lead\n               FROM jsonb_array_elements(coalesce(m.countries, '[]')) WITH ORDINALITY r(e, i)\n               WHERE e ->> 'country' = coalesce(o.customer -> 'shipping_address' ->> 'country',\n                                                o.customer -> 'billing_address' ->> 'country')\n               ORDER BY i LIMIT 1) c ON true\n           WHERE o.workspace_id = $1 AND o.id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "shipment_method_id!",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "shipment_methods",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "name!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "shipment_methods",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "lead_time_hours",
+        "type_info": "Int4",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "net!",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "shipping_net"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "vat!",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "orders",
+            "name": "shipping_vat"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "gross!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "3ea2b9b220ec0328ad908caece156102a3dffa733ee2dfdb94bda58f03ea12d7"
+}

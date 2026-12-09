@@ -6,6 +6,7 @@ import { COUNTRY_CODES } from "./countries"
 const P = "11111111-1111-4111-8111-111111111111"
 const V = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"
 const KEY = "0b5c7c3e-2f5a-4d7a-9a51-7c1c1f1d2a3b"
+const M = "cccccccc-cccc-4ccc-8ccc-cccccccccccc"
 
 const form = (over: Record<string, string> = {}) => {
   const f = new FormData()
@@ -20,6 +21,7 @@ const form = (over: Record<string, string> = {}) => {
     postal_code: "10001",
     city: "New York",
     country: "US",
+    shipment_method: M,
     ...over,
   }
   for (const [k, v] of Object.entries(fields)) f.set(k, v)
@@ -33,6 +35,7 @@ describe("parseCheckout", () => {
       idempotencyKey: KEY,
       body: {
         lines: [{ product_id: P, product_variant_id: V, quantity: "2" }],
+        shipment_method_id: M,
         customer: {
           email: "buyer@example.com",
           name: "Ada Buyer",
@@ -51,6 +54,20 @@ describe("parseCheckout", () => {
   it("names each missing required field", () => {
     const r = parseCheckout(form({ email: "", name: " ", city: "" }))
     expect(r).toEqual({ ok: false, missing: ["email", "name", "city"] })
+  })
+
+  it("asks for a delivery speed when none is chosen", () => {
+    expect(parseCheckout(form({ shipment_method: "" }))).toEqual({
+      ok: false,
+      missing: ["shipment_method"],
+    })
+  })
+
+  it("refuses a tampered delivery speed", () => {
+    expect(parseCheckout(form({ shipment_method: "express" }))).toEqual({
+      ok: false,
+      missing: [],
+    })
   })
 
   it("normalizes a valid country code before checkout", () => {

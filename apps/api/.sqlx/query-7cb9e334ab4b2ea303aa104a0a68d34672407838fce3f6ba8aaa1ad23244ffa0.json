@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO shipping_webhook_inbox (provider, workspace_id, provider_event_id, tracker_id)\n         VALUES ($1, $2, 'sweep', $3)\n         ON CONFLICT (provider, workspace_id, provider_event_id, tracker_id) DO UPDATE\n             SET status = 'pending', reason = NULL, processed_at = NULL, attempts = 0,\n                 received_at = now()\n             WHERE shipping_webhook_inbox.status <> 'pending'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7cb9e334ab4b2ea303aa104a0a68d34672407838fce3f6ba8aaa1ad23244ffa0"
+}

@@ -201,13 +201,16 @@ pub struct AttentionDelivery {
 }
 
 /// Attention kinds, in their fixed priority order. Each is a mark `kind` too.
-pub const KINDS: [&str; 6] = [
+pub const KINDS: [&str; 9] = [
     "stock.below_minimum",
     "orders.open",
     "invoices.overdue",
     "till.open_shifts",
     "lots.quarantined",
     "webhooks.failed",
+    "shipping.exception",
+    "shipping.stale",
+    "shipping.webhook",
 ];
 
 /// Flow noticed: alert groups the caller may see, most urgent first.
@@ -257,9 +260,11 @@ pub struct PriorityImpact {
 /// One alert item. Fields a kind lacks are null.
 #[derive(Serialize, ToSchema)]
 pub struct PriorityItem {
-    /// Product, order, invoice, shift, lot or delivery id (the mark `ref_id`).
+    /// Product, order, invoice, shift, lot, delivery or shipment label id; workspace id for
+    /// `shipping.webhook` (the mark `ref_id`).
     pub ref_id: Uuid,
-    /// Product name, order number, invoice number (else customer), register, lot code or event.
+    /// Product name, order number, invoice number (else customer), register, lot code, event,
+    /// order number · carrier, or what is wrong with the tracking webhook.
     pub label: String,
     /// Stock: units, 2 decimals.
     #[schema(required = true, example = "2.00")]
@@ -274,7 +279,8 @@ pub struct PriorityItem {
     /// Order total or invoice open amount.
     #[schema(required = true)]
     pub money: Option<AttentionMoney>,
-    /// Order created, invoice due, shift opened, lot or delivery last changed.
+    /// Order created, invoice due, shift opened, lot or delivery last changed, parcel last
+    /// updated by the carrier, webhook disabled or last heard from.
     #[schema(required = true)]
     pub since: Option<DateTime<Utc>>,
     /// The caller acknowledged it (still listed until the condition clears).

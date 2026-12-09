@@ -33,10 +33,12 @@ import type {
   EnvelopeStorefrontOrder,
   EnvelopeStorefrontProduct,
   EnvelopeVecStorefrontCategory,
+  EnvelopeVecStorefrontShippingOption,
   MessageBody,
   PaginatedStorefrontProduct,
   PaymentRequest,
   StorefrontProductsListParams,
+  StorefrontShippingOptionsParams,
   StorefrontShopProductsListParams,
   UnprocessableBody
 } from '../model';
@@ -651,6 +653,99 @@ export function useStorefrontProductsGet<TData = Awaited<ReturnType<typeof store
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getStorefrontProductsGetQueryOptions(product,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * @summary Delivery speeds for a country
+ */
+export const storefrontShippingOptions = (
+    params?: StorefrontShippingOptionsParams,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeVecStorefrontShippingOption>(
+      {url: `/storefront/shipping-options`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+
+
+
+
+export const getStorefrontShippingOptionsQueryKey = (params?: StorefrontShippingOptionsParams,) => {
+    return [
+    `/storefront/shipping-options`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getStorefrontShippingOptionsQueryOptions = <TData = Awaited<ReturnType<typeof storefrontShippingOptions>>, TError = ErrorType<MessageBody | UnprocessableBody>>(params?: StorefrontShippingOptionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof storefrontShippingOptions>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getStorefrontShippingOptionsQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof storefrontShippingOptions>>> = ({ signal }) => storefrontShippingOptions(params, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof storefrontShippingOptions>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type StorefrontShippingOptionsQueryResult = NonNullable<Awaited<ReturnType<typeof storefrontShippingOptions>>>
+export type StorefrontShippingOptionsQueryError = ErrorType<MessageBody | UnprocessableBody>
+
+
+export function useStorefrontShippingOptions<TData = Awaited<ReturnType<typeof storefrontShippingOptions>>, TError = ErrorType<MessageBody | UnprocessableBody>>(
+ params: undefined |  StorefrontShippingOptionsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof storefrontShippingOptions>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof storefrontShippingOptions>>,
+          TError,
+          Awaited<ReturnType<typeof storefrontShippingOptions>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStorefrontShippingOptions<TData = Awaited<ReturnType<typeof storefrontShippingOptions>>, TError = ErrorType<MessageBody | UnprocessableBody>>(
+ params?: StorefrontShippingOptionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof storefrontShippingOptions>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof storefrontShippingOptions>>,
+          TError,
+          Awaited<ReturnType<typeof storefrontShippingOptions>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useStorefrontShippingOptions<TData = Awaited<ReturnType<typeof storefrontShippingOptions>>, TError = ErrorType<MessageBody | UnprocessableBody>>(
+ params?: StorefrontShippingOptionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof storefrontShippingOptions>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Delivery speeds for a country
+ */
+
+export function useStorefrontShippingOptions<TData = Awaited<ReturnType<typeof storefrontShippingOptions>>, TError = ErrorType<MessageBody | UnprocessableBody>>(
+ params?: StorefrontShippingOptionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof storefrontShippingOptions>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getStorefrontShippingOptionsQueryOptions(params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

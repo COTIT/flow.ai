@@ -131,6 +131,25 @@ async fn the_seed_runs_once_and_every_login_works(pool: PgPool) {
     )
     .await;
     assert_eq!(status, StatusCode::OK, "{res}");
+    // Checkout offers both delivery speeds in the US and the EU.
+    for country in ["US", "DE"] {
+        let (status, res) = send(
+            &app,
+            Method::GET,
+            &format!("/v1/storefront/shipping-options?country={country}"),
+            None,
+            Some(&key),
+        )
+        .await;
+        assert_eq!(status, StatusCode::OK, "{res}");
+        let names: Vec<&str> = res["data"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|o| o["name"].as_str().unwrap())
+            .collect();
+        assert_eq!(names, ["Standard", "Express"], "{country}: {res}");
+    }
     let passport = seeded.passport_path.clone().unwrap();
     let code = passport.trim_start_matches("/b/");
     let (status, res) = send(
@@ -251,6 +270,12 @@ async fn the_seed_fills_every_module(pool: PgPool) {
             afm,
             3,
             "SELECT count(*) FROM warehouses WHERE workspace_id = $1",
+        ),
+        (
+            afm,
+            1,
+            "SELECT count(*) FROM warehouses WHERE workspace_id = $1 AND default_warehouse
+               AND location->>'state' = 'CO' AND location->>'country' = 'US'",
         ),
         (
             afm,

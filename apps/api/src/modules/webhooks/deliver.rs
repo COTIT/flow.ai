@@ -275,6 +275,7 @@ mod tests {
             files: None,
             http: Outbound::new(&trusted).unwrap(),
             credentials: Some(key()),
+            shipping: None,
             payments: Default::default(),
         }
     }

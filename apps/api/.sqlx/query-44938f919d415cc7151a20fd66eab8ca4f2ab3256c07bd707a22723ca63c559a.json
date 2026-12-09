@@ -1,0 +1,144 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, provider_shipment_id, provider_rate_id, carrier, service, rate_minor,\n                  currency, delivery_days, eligible, expires_at, expires_at <= now() AS \"expired!\"\n           FROM shipment_quotes WHERE workspace_id = $1 AND shipment_id = $2\n           ORDER BY rate_minor, delivery_days NULLS LAST, id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "shipment_quotes",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "provider_shipment_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "shipment_quotes",
+            "name": "provider_shipment_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "provider_rate_id",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "shipment_quotes",
+            "name": "provider_rate_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "carrier",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "shipment_quotes",
+            "name": "carrier"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "service",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "shipment_quotes",
+            "name": "service"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "rate_minor",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "shipment_quotes",
+            "name": "rate_minor"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "currency",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "shipment_quotes",
+            "name": "currency"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "delivery_days",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "shipment_quotes",
+            "name": "delivery_days"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "eligible",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "shipment_quotes",
+            "name": "eligible"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "expires_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "shipment_quotes",
+            "name": "expires_at"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "expired!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "44938f919d415cc7151a20fd66eab8ca4f2ab3256c07bd707a22723ca63c559a"
+}

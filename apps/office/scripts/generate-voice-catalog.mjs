@@ -77,6 +77,9 @@ export function buildCatalog(spec, policies) {
     "workflows_access_review_runs_create",
     // WF-21 (contracts §16.14): reads every entity's exchange rates for one date, stores a Sayla run.
     "workflows_fx_rates_runs_create",
+    // EasyPost (docs/api/shipping.md): quote stores rates for a draft shipment; refresh reads the tracker once. No postage, no posting.
+    "shipping_quote",
+    "shipments_refresh_tracking",
   ])
   const security = (requirements) =>
     (requirements ?? [])

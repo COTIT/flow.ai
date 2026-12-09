@@ -33,6 +33,8 @@ mod assistant_product_quotes;
 mod assistant_review_rows;
 #[path = "api/assistant_review_safety.rs"]
 mod assistant_review_safety;
+#[path = "api/assistant_shipping_facts.rs"]
+mod assistant_shipping_facts;
 #[path = "api/assistant_storefront_design.rs"]
 mod assistant_storefront_design;
 #[path = "api/attention.rs"]
@@ -43,6 +45,8 @@ mod attention_priorities;
 mod bank_reconciliation;
 #[path = "api/cash_places.rs"]
 mod cash_places;
+#[path = "api/checkout_shipping_active.rs"]
+mod checkout_shipping_active;
 #[path = "api/fx_revaluation.rs"]
 mod fx_revaluation;
 #[path = "api/gateway_accounts.rs"]
@@ -119,6 +123,10 @@ mod settlement_schema;
 mod shipment_methods;
 #[path = "api/shipments.rs"]
 mod shipments;
+#[path = "api/shipping_labels.rs"]
+mod shipping_labels;
+#[path = "api/shipping_tracking.rs"]
+mod shipping_tracking;
 #[path = "api/stock_transfer.rs"]
 mod stock_transfer;
 #[path = "api/stocktakes.rs"]

@@ -2,6 +2,7 @@
 //! shop's minimal view, the payment intent and the expiry job. Provider calls never run
 //! inside a transaction or under a lock: the `creating` row is committed first and its id is
 //! the provider's idempotency key, so a retry (here or by the sweep) gets the same payment.
+//! Shipping: the customer's delivery speed per country, its fee priced in with the goods.
 
 use chrono::{Duration, Utc};
 use serde_json::json;
@@ -18,8 +19,8 @@ use crate::{
     jobs::runner::Step,
     modules::orders::{
         dto::{
-            CheckoutInput, PaymentInput, PaymentIntentResource, StorefrontOrder,
-            StorefrontOrderLine,
+            CheckoutInput, INVALID_METHOD, PaymentInput, PaymentIntentResource, StorefrontOrder,
+            StorefrontOrderLine, StorefrontShippingOption,
         },
         repo::{self, LineRow, OrderRow},
         service, trail,
@@ -62,7 +63,42 @@ pub fn minimal(o: &OrderRow, lines: &[LineRow]) -> StorefrontOrder {
         payment_status: None,
         payment_attention: None,
         online_payment_enabled: None,
+        shipping: None,
+        tracking: None,
     }
+}
+
+/// Delivery speeds the shop offers for `country` (ISO alpha-2), priced in the main currency.
+pub async fn shipping_options(
+    state: &AppState,
+    key: &AppKey,
+    country: Option<String>,
+) -> Result<Vec<StorefrontShippingOption>, AppError> {
+    let mut r = crate::http::json::Rules::default();
+    let country = r.country("country", country.as_deref().unwrap_or("").trim());
+    r.into_result()?;
+    let country = country.unwrap_or_default();
+    let ws = key.workspace_id;
+    let mut conn = state.db.acquire().await?;
+    let (currency_id, dp) = service::currency(&mut conn, ws, None).await?;
+    let currency = crate::modules::currencies::repo::find(&mut *conn, ws, currency_id)
+        .await?
+        .ok_or(AppError::NotFound)?;
+    let options = repo::shipping_options(&mut *conn, ws, &country, dp as i32, None).await?;
+    Ok(options
+        .into_iter()
+        .filter_map(|o| {
+            Some(StorefrontShippingOption {
+                shipment_method_id: o.id,
+                name: o.name,
+                currency: currency.asset_type.to_uppercase(),
+                decimals: dp as i16,
+                price_net: o.price_minor?,
+                lead_time_hours: o.lead_time_hours,
+                delivery_days: o.delivery_days,
+            })
+        })
+        .collect())
 }
 
 async fn awaiting(db: impl sqlx::PgExecutor<'_>, workspace_id: Uuid) -> Result<i64, sqlx::Error> {
@@ -94,7 +130,16 @@ pub async fn create(
     }
     let (currency_id, dp) = service::currency(&mut tx, ws, None).await?;
     let warehouse_id = service::warehouse(&mut tx, ws, None).await?;
-    let p = service::price(
+    let shipping = match input.shipment_method_id {
+        Some(m) => repo::shipping_options(&mut *tx, ws, &input.country, dp as i32, Some(m))
+            .await?
+            .into_iter()
+            .find_map(|o| o.price_minor.map(|net| (m, net)))
+            .map(Some)
+            .ok_or_else(|| AppError::field("shipment_method_id", INVALID_METHOD))?,
+        None => None,
+    };
+    let p = service::price_shipped(
         &mut tx,
         ws,
         currency_id,
@@ -102,6 +147,7 @@ pub async fn create(
         &input.lines,
         true,
         Default::default(),
+        shipping.map(|(_, net)| net),
     )
     .await?;
     let number = service::number(&mut tx, ws).await?;
@@ -133,13 +179,18 @@ pub async fn create(
         &p.summary,
     )
     .await?;
+    if let Some((method, net)) = shipping {
+        repo::set_shipping(&mut *tx, ws, id, method, net, p.shipping_vat).await?;
+    }
     let o = repo::lock(&mut tx, ws, id)
         .await?
         .ok_or(AppError::NotFound)?;
     let lines = repo::lines(&mut *tx, ws, &[id]).await?;
     service::hold(&mut tx, ws, &o, &lines).await?;
     service::created_event(&mut tx, ws, id, trail::Actor::AppKey(key.id), None).await?;
-    let answer = Answer::created(&json!({ "data": minimal(&o, &lines) }));
+    let mut view = minimal(&o, &lines);
+    view.shipping = repo::order_shipping(&mut *tx, ws, id).await?;
+    let answer = Answer::created(&json!({ "data": view }));
     idempotency::finish(&mut tx, ws, idem.as_ref(), &answer).await?;
     tx.commit().await?;
     Ok(answer)
@@ -181,6 +232,11 @@ pub async fn get(state: &AppState, key: &AppKey, id: &str) -> Result<StorefrontO
             .ok_or(AppError::NotFound)?;
     }
     let mut result = minimal(&o, &lines);
+    result.shipping = repo::order_shipping(&state.db, key.workspace_id, o.id).await?;
+    result.tracking = {
+        let mut conn = state.db.acquire().await?;
+        repo::order_tracking(&mut conn, key.workspace_id, o.id).await?
+    };
     let payment:Option<Operation>=sqlx::query_as("SELECT * FROM order_payments WHERE workspace_id=$1 AND order_id=$2 AND kind='payment' ORDER BY created_at DESC,id DESC LIMIT 1")
         .bind(key.workspace_id).bind(o.id).fetch_optional(&state.db).await?;
     if let Some(p) = payment.as_ref().filter(|p| p.provider == "globadyme") {

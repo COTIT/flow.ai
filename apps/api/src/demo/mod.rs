@@ -4,8 +4,8 @@
 //! both demo workspaces present = nothing to do; one of them alone = refused (wipe the staging
 //! volume and seed again; there is no in-CLI reset).
 //!
-//! - AFM shop `afm-demo` (USD): catalog, stock, customers, orders in every status, invoices,
-//!   lots and passports (`catalog`, `sales`), two tills with a week of shifts (`till`).
+//! - AFM shop `afm-demo` (USD): catalog, stock, Standard / Express shipping (US, EU), customers,
+//!   orders in every status, invoices, lots and passports (`catalog`, `sales`), two tills with a week of shifts (`till`).
 //! - RUAHA farm `ruaha-demo`: `farm_demo::run`, then more villages, people, seasons, surveys,
 //!   energy and market (`farm`).
 //! - Supply chain both ways (`supply`): links, verified harvests bought into lots, packed,
@@ -53,6 +53,11 @@ use crate::{
 /// The AFM shop demo workspace's name.
 pub const SHOP: &str = "afm-demo";
 const SHOP_OWNER: &str = "afm.owner@afm-demo.test";
+/// EU member states (ISO alpha-2): the shop's checkout ships there DAP.
+const EU: [&str; 27] = [
+    "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IE", "IT", "LV",
+    "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE",
+];
 
 /// One login to print: which app, which role, the login name, its secret, where to use it.
 pub struct Credential {
@@ -192,6 +197,7 @@ async fn drain_payments(state: &AppState, fake: &Fake) -> Result<(), AppError> {
         files: None,
         http: Outbound::new(&[]).map_err(|e| AppError::Internal(e.to_string()))?,
         credentials: None,
+        shipping: None,
         payments: Provider::Fake(fake.clone()).into(),
     };
     while let Some(job) = jobs::repo::claim(
@@ -352,7 +358,10 @@ pub async fn run_with_photos(
     let store = api
         .post(
             &shop.at("/warehouses"),
-            json!({ "name": "AFM store", "default_warehouse": true, "is_store": true }),
+            // Ship-from for carrier labels: AFM ships from Colorado (sample street address).
+            json!({ "name": "AFM store", "default_warehouse": true, "is_store": true,
+                    "location": { "address": "Blake St", "house_number": "1550", "zipcode": "80202",
+                                  "city": "Denver", "state": "CO", "country": "US" } }),
             &shop.owner,
         )
         .await?;
@@ -365,6 +374,22 @@ pub async fn run_with_photos(
         )
         .await?;
     let storefront_key = text(&key, "key")?;
+    // Checkout delivery speeds (sample prices, USD excl tax): US and every EU country.
+    for (name, us, eu) in [
+        ("Standard", ("6.95", 120), ("24.95", 240)),
+        ("Express", ("14.95", 48), ("49.95", 96)),
+    ] {
+        let row = |country: &str, (price, hours): (&str, i32)| json!({ "country": country, "price": price, "lead_time_hours": hours });
+        let mut countries = vec![row("US", us)];
+        countries.extend(EU.iter().map(|c| row(c, eu)));
+        api.post(
+            &shop.at("/shipment-methods"),
+            json!({ "name": name, "carrier": "EasyPost", "shipping_costs": 0, "min_weight": 0,
+                    "max_weight": 70, "can_be_selected": true, "countries": countries }),
+            &shop.owner,
+        )
+        .await?;
+    }
 
     // The shop catalog and the farm records don't touch each other: build them side by side.
     let (catalog, ruaha) = tokio::try_join!(

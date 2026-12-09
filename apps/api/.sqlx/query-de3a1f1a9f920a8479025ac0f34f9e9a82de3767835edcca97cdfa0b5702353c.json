@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE shipping_accounts\n         SET webhook_id = $2, webhook_url = $3,\n             webhook_disabled_at = coalesce($4, webhook_disabled_at),\n             last_health_at = now(), updated_at = now()\n         WHERE workspace_id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "de3a1f1a9f920a8479025ac0f34f9e9a82de3767835edcca97cdfa0b5702353c"
+}

@@ -59,6 +59,26 @@ const P33_FIELDS = [
   "company_name",
 ]
 const P33_VALUES = ["open", "returned", "partially_returned"]
+// Added since (EasyPost C): ship-order and track-parcel voice texts.
+const SHIPPING_FIELDS = [
+  "carrier",
+  "service",
+  "postage",
+  "delivery_days",
+  "margin",
+]
+const SHIPPING_VALUES = [
+  "pre_transit",
+  "in_transit",
+  "out_for_delivery",
+  "return_to_sender",
+]
+const SHIPPING_SECTIONS = [
+  "shipping_stale",
+  "shipping_exception",
+  "shipping_webhook",
+]
+const SHIPPING_CAPABILITIES = ["ship_order", "track_parcel"]
 const DESIGN_FIELDS = [
   "theme",
   "heading",
@@ -113,19 +133,19 @@ describe("Office messages", () => {
       expect(reviewFields[key], key).toBeDefined()
       delete reviewFields[key]
     }
-    for (const key of P33_FIELDS) {
+    for (const key of [...P33_FIELDS, ...SHIPPING_FIELDS]) {
       expect(reviewFields[key], key).toBeDefined()
       delete reviewFields[key]
     }
     const values = { ...voice.values }
-    for (const key of P33_VALUES) {
+    for (const key of [...P33_VALUES, ...SHIPPING_VALUES]) {
       expect(values[key], key).toBeDefined()
       delete values[key]
     }
     // Added since (Flow v9 V1): Flow noticed section and mark labels of the attention view.
     const results = voice.results
     const sections = { ...results.sections }
-    for (const key of FLOW_NOTICED_SECTIONS) {
+    for (const key of [...FLOW_NOTICED_SECTIONS, ...SHIPPING_SECTIONS]) {
       expect(sections[key], key).toBeDefined()
       delete sections[key]
     }
@@ -200,14 +220,24 @@ describe("Office messages", () => {
       microphoneMissing,
     ])
       expect(text).toBeDefined()
+    const capabilities = { ...(rest.capabilities as Record<string, unknown>) }
+    for (const key of SHIPPING_CAPABILITIES) {
+      expect(capabilities[key], key).toBeDefined()
+      delete capabilities[key]
+    }
+    const { shipments, ...resultResources } = (
+      unchanged as Record<string, unknown>
+    ).resources as Record<string, unknown>
+    expect(shipments).toBeDefined()
     expect(
       hash({
         ...rest,
+        capabilities,
         pages,
         resources,
         reviewFields,
         values,
-        results: { ...unchanged, sections, counts },
+        results: { ...unchanged, resources: resultResources, sections, counts },
       })
     ).toBe(VOICE[locale])
   })

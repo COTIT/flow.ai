@@ -14,6 +14,7 @@ use crate::{accounting::world, common};
 async fn run_jobs(pool: &PgPool) {
     let state = common::state(pool.clone(), verzo_360_api::mail::Mailer::capture().0);
     let ctx = Ctx {
+        shipping: None,
         invoice_state: Some(state.clone()),
         assistant_api_key: None,
         db: state.db.clone(),

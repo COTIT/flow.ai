@@ -19,4 +19,10 @@ export interface CheckoutRequest {
      * @maxItems 50
      */
   lines: LineRequest[];
+  /**
+     * Delivery speed from `GET /storefront/shipping-options` for the customer's country
+     * (shipping address, else billing). Absent = no shipping fee.
+     * @nullable
+     */
+  shipment_method_id?: string | null;
 }

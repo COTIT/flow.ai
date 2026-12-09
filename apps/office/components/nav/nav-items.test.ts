@@ -69,15 +69,16 @@ describe("navTree", () => {
       "/settings/storefront",
       "/settings/app-keys",
       "/settings/payments",
+      "/settings/shipping",
       "/settings/webhooks",
       "/settings/integrations",
       "/settings/invites",
       "/settings/members",
     ]
-    expect(old).toHaveLength(48)
+    expect(old).toHaveLength(49)
     const hrefs = flatten(navTree).map((x) => x.href)
-    expect(hrefs).toHaveLength(48)
-    expect(new Set(hrefs).size).toBe(48)
+    expect(hrefs).toHaveLength(49)
+    expect(new Set(hrefs).size).toBe(49)
     expect([...hrefs].sort()).toEqual([...old].sort())
   })
 

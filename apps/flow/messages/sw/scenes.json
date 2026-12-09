@@ -112,7 +112,10 @@
         "invoices_overdue": "{count, plural, one {ankara # iliyochelewa} other {ankara # zilizochelewa}}",
         "till_open_shifts": "{count, plural, one {zamu # ya kaunta bado iko wazi} other {zamu # za kaunta bado ziko wazi}}",
         "lots_quarantined": "{count, plural, one {kundi # katika karantini} other {makundi # katika karantini}}",
-        "webhooks_failed": "{count, plural, one {webhook # inashindwa} other {webhook # zinashindwa}}"
+        "webhooks_failed": "{count, plural, one {webhook # inashindwa} other {webhook # zinashindwa}}",
+        "shipping_stale": "{count, plural, one {kifurushi # bila taarifa ya msafirishaji} other {vifurushi # bila taarifa ya msafirishaji}}",
+        "shipping_exception": "{count, plural, one {kifurushi # chenye tatizo la kufikishwa} other {vifurushi # vyenye tatizo la kufikishwa}}",
+        "shipping_webhook": "{count, plural, one {Taarifa za ufuatiliaji zimesimama} other {Taarifa za ufuatiliaji zimesimama}}"
       },
       "snooze": "Nikumbushe baadaye",
       "untilTomorrow": "Kesho",
@@ -174,7 +177,10 @@
       "restock": "Ongeza akiba",
       "restockAsk": "Ongeza akiba ya {name}. Imepungua {shortfall} chini ya kiwango cha chini.",
       "openInOffice": "Fungua katika Office",
-      "newTab": "{action}: {name} (inafungua kichupo kipya)"
+      "newTab": "{action}: {name} (inafungua kichupo kipya)",
+      "ship": "Safirisha",
+      "shipAsk": "Safirisha oda {number}",
+      "more": "Zaidi"
     },
     "compare": {
       "button": "Linganisha na wiki iliyopita",

@@ -6,6 +6,8 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { StorefrontOrderLine } from './storefrontOrderLine';
+import type { StorefrontShipping } from './storefrontShipping';
+import type { StorefrontTracking } from './storefrontTracking';
 
 /**
  * What the shop sees of its order: ids, number, status, totals and currency; never the
@@ -41,10 +43,12 @@ export interface StorefrontOrder {
      * @nullable
      */
   payment_status?: string | null;
+  shipping: StorefrontShipping | null;
   /** `awaiting_payment`, `open` (paid), `cancelled` (expired), `completed`, ... */
   status: string;
   /** Minor units, excl VAT. */
   subtotal: number;
   total: number;
+  tracking: StorefrontTracking | null;
   vat: number;
 }

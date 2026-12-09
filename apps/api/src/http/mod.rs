@@ -60,6 +60,7 @@ pub(crate) fn test_state(pool: sqlx::PgPool) -> crate::AppState {
         anthropic_api_key: None,
         files: None,
         pdf: None,
+        shipping: None,
         payments: crate::payments::Payments::default()
             .with_globadyme_environment(Some(crate::payments::GlobadymeEnvironment::Sandbox)),
         checkout_hold_max: 500,

@@ -723,6 +723,26 @@ const handler = async (req, res) => {
       },
     })
   }
+  // One speed everywhere but Iceland, so checkout auto-picks it; Iceland = no shipping.
+  if (path === "/v1/storefront/shipping-options") {
+    const country = new URL(req.url, MOCK_ORIGIN).searchParams.get("country")
+    return send(res, 200, {
+      data:
+        country === "IS"
+          ? []
+          : [
+              {
+                shipment_method_id: "5e000000-0000-4000-8000-000000000001",
+                name: "Standard",
+                price_net: 500,
+                currency: "USD",
+                decimals: 2,
+                lead_time_hours: 72,
+                delivery_days: 3,
+              },
+            ],
+    })
+  }
   if (path === "/v1/storefront/orders" && req.method === "POST")
     return send(
       res,

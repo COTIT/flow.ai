@@ -19,6 +19,7 @@ use crate::{
         },
         invoices::actions::PAYABLE,
         settings,
+        shipping_tracking::service::{EXCEPTION_DETAILS, EXCEPTION_STATUSES},
         storefront::dto::LOW_STOCK_DEFAULT,
     },
     numbering::Appendix,
@@ -158,7 +159,8 @@ fn gate(kind: &str) -> Option<&'static str> {
         "orders.open" => Some("order.list"),
         "invoices.overdue" => Some("invoice.list"),
         "till.open_shifts" => Some("cashregister.list"),
-        "webhooks.failed" => Some("workspace_admin"),
+        "webhooks.failed" | "shipping.webhook" => Some("workspace_admin"),
+        "shipping.exception" | "shipping.stale" => Some("shipment.list"),
         _ => None,
     }
 }
@@ -312,6 +314,20 @@ pub async fn priorities(db: &PgPool, access: &WorkspaceAccess) -> Result<Priorit
         groups.push(item_group(
             "webhooks.failed",
             repo::failed_delivery_items(db, ws, user, ITEMS).await?,
+        ));
+    }
+    if may("shipping.exception") {
+        let statuses = EXCEPTION_STATUSES.map(String::from);
+        let details = EXCEPTION_DETAILS.map(String::from);
+        let rows = repo::shipping_items(db, ws, user, false, &statuses, &details, ITEMS).await?;
+        groups.push(item_group("shipping.exception", rows));
+        let rows = repo::shipping_items(db, ws, user, true, &[], &[], ITEMS).await?;
+        groups.push(item_group("shipping.stale", rows));
+    }
+    if may("shipping.webhook") {
+        groups.push(item_group(
+            "shipping.webhook",
+            repo::shipping_webhook_items(db, ws, user).await?,
         ));
     }
     groups.retain(|g| g.count > 0);

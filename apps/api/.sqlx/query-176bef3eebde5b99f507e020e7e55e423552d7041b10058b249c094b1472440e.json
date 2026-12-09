@@ -1,0 +1,17 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO shipping_webhook_inbox (provider, workspace_id, provider_event_id, tracker_id)\n         VALUES ($1, $2, $3, $4)\n         ON CONFLICT (provider, workspace_id, provider_event_id, tracker_id) DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Uuid",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "176bef3eebde5b99f507e020e7e55e423552d7041b10058b249c094b1472440e"
+}

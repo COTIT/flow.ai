@@ -1,0 +1,102 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT l.id, l.shipment_id, s.order_id, l.tracker_status, l.provider_updated_at,\n                l.tracking_code, l.carrier\n         FROM shipment_labels l\n         JOIN shipments s ON s.workspace_id = l.workspace_id AND s.id = l.shipment_id\n         WHERE l.workspace_id = $1 AND l.provider = $2 AND l.provider_tracker_id = $3\n         FOR UPDATE OF l",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "shipment_labels",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "shipment_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "shipment_labels",
+            "name": "shipment_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "order_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "shipments",
+            "name": "order_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "tracker_status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "shipment_labels",
+            "name": "tracker_status"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "provider_updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "shipment_labels",
+            "name": "provider_updated_at"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "tracking_code",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "shipment_labels",
+            "name": "tracking_code"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "carrier",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "shipment_labels",
+            "name": "carrier"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false
+    ]
+  },
+  "hash": "0c18d0822731b536d19d5e8e3f84a0cb49418325787ab59c0671e5fe530f73aa"
+}
