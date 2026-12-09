@@ -358,7 +358,10 @@ pub async fn run_with_photos(
     let store = api
         .post(
             &shop.at("/warehouses"),
-            json!({ "name": "AFM store", "default_warehouse": true, "is_store": true }),
+            // Ship-from for carrier labels: AFM ships from Colorado (sample street address).
+            json!({ "name": "AFM store", "default_warehouse": true, "is_store": true,
+                    "location": { "address": "Blake St", "house_number": "1550", "zipcode": "80202",
+                                  "city": "Denver", "state": "CO", "country": "US" } }),
             &shop.owner,
         )
         .await?;

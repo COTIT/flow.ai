@@ -124,6 +124,51 @@ pub async fn ends(
     .await
 }
 
+/// Ship-to of an office order: one `relations.addresses` item plus who receives it.
+#[derive(sqlx::FromRow)]
+pub struct RelationEnd {
+    pub address: Value,
+    /// Default (else first live) contact's full name.
+    pub name: Option<String>,
+    pub company: Option<String>,
+    pub phone: Option<String>,
+    pub email: Option<String>,
+}
+
+/// Order `order`'s relation address: type shipping/delivery, else main, else first.
+/// None without relation or address.
+pub async fn relation_end(
+    db: impl PgExecutor<'_>,
+    ws: Uuid,
+    order: Uuid,
+) -> Result<Option<RelationEnd>, sqlx::Error> {
+    // Runtime query: keeps the offline `.sqlx` cache unchanged.
+    sqlx::query_as(
+        r#"SELECT a.item AS address,
+                  nullif(trim(concat_ws(' ', c.first_name, c.middle_name, c.last_name)), '') AS name,
+                  nullif(trim(r.company_name), '') AS company,
+                  coalesce(nullif(trim(r.phone_number), ''), nullif(trim(c.phone_number), '')) AS phone,
+                  coalesce(nullif(trim(r.email), ''), nullif(trim(c.email), '')) AS email
+           FROM orders o
+           JOIN relations r ON r.workspace_id = o.workspace_id AND r.id = o.relation_id
+           CROSS JOIN LATERAL (
+               SELECT e.item FROM jsonb_array_elements(r.addresses) WITH ORDINALITY AS e (item, n)
+               WHERE jsonb_typeof(e.item) = 'object'
+               ORDER BY lower(e.item->>'type') IN ('shipping', 'delivery') DESC,
+                        coalesce(e.item->>'main_address', '') IN ('true', '1') DESC, e.n
+               LIMIT 1) a
+           LEFT JOIN LATERAL (
+               SELECT first_name, middle_name, last_name, phone_number, email FROM contacts
+               WHERE workspace_id = o.workspace_id AND relation_id = r.id AND deleted_at IS NULL
+               ORDER BY default_contact DESC, id LIMIT 1) c ON true
+           WHERE o.workspace_id = $1 AND o.id = $2"#,
+    )
+    .bind(ws)
+    .bind(order)
+    .fetch_optional(db)
+    .await
+}
+
 /// Full name of `user` (customs signer).
 pub async fn signer(db: impl PgExecutor<'_>, user: Uuid) -> Result<String, sqlx::Error> {
     sqlx::query_scalar!(

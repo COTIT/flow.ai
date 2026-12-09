@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Carrier labels for office orders (no migration, `docs/api/shipping.md`): `shipping_quote` falls back to the order's relation when the order has no web `shipping_address`: the `addresses` item typed `shipping` / `delivery`, else main, else first, picked in SQL within the workspace; name from `attn` or the default contact, company, phone and email from the relation. A relation without a complete address keeps the 422 "This order has no complete shipping address." Staging seed: `afm-demo`'s AFM store warehouse gets a sample Denver, CO `location`, so quotes have a ship-from.
 - Voice review of a label buy (`shipments_buy_label`, docs/api/shipping.md): the assistant review captures carrier, service, delivery days, label cost and shipping margin from this workspace's stored rate (the named `quote_rate_id`, else the cheapest eligible); margin = order `shipping_net` − rate, computed in SQL, left out when the rate is in another currency. Needs `shipment.post`; facts shown to members with `shipment.get`. Another workspace's order, shipment or rate answers 404.
 - EasyPost tracking reliability, A4 (migration `20261209120000_shipping_attention_kinds`, `docs/api/shipping.md`):
   - `shipping_webhook` checks the call with the workspace's webhook secret, records `(event id, tracker id)` once in `shipping_webhook_inbox`, marks the webhook alive (`last_webhook_at`, clears `webhook_disabled_at`) and queues the coalesced `shipping_inbox` drain. Unknown workspace, bad signature, other workspaces' trackers: empty 200, nothing stored.

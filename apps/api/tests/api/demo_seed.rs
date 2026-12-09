@@ -273,6 +273,12 @@ async fn the_seed_fills_every_module(pool: PgPool) {
         ),
         (
             afm,
+            1,
+            "SELECT count(*) FROM warehouses WHERE workspace_id = $1 AND default_warehouse
+               AND location->>'state' = 'CO' AND location->>'country' = 'US'",
+        ),
+        (
+            afm,
             24,
             "SELECT count(*) FROM warehouse_section_row_bins WHERE workspace_id = $1",
         ),

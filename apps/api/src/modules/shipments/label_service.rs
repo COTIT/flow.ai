@@ -106,7 +106,19 @@ fn text(v: &Value, key: &str) -> Option<String> {
 
 /// Ship-from address from a warehouse location; None when incomplete.
 fn from_address(location: Option<Value>, company: String) -> Option<Address> {
-    let l: Location = serde_json::from_value(location?).ok()?;
+    postal(serde_json::from_value(location?).ok()?, Some(company), None)
+}
+
+/// Office ship-to from the order's relation; address attn/phone first, then the relation's.
+fn relation_address(r: repo::RelationEnd) -> Option<Address> {
+    let mut a = postal(serde_json::from_value(r.address).ok()?, r.company, r.email)?;
+    a.name = a.name.or(r.name);
+    a.phone = a.phone.or(r.phone);
+    Some(a)
+}
+
+/// Provider address from a stored relations-model address; None when incomplete.
+fn postal(l: Location, company: Option<String>, email: Option<String>) -> Option<Address> {
     let street1 = [&l.address, &l.house_number, &l.house_number_addition]
         .into_iter()
         .flatten()
@@ -116,7 +128,7 @@ fn from_address(location: Option<Value>, company: String) -> Option<Address> {
         .join(" ");
     let a = Address {
         name: l.attn.filter(|s| !s.trim().is_empty()),
-        company: Some(company),
+        company,
         street1,
         street2: l.address2.filter(|s| !s.trim().is_empty()),
         city: l.city.unwrap_or_default(),
@@ -124,7 +136,7 @@ fn from_address(location: Option<Value>, company: String) -> Option<Address> {
         zip: l.zipcode.unwrap_or_default(),
         country: l.country.unwrap_or_default().trim().to_ascii_uppercase(),
         phone: l.phone_number.filter(|s| !s.trim().is_empty()),
-        email: None,
+        email,
     };
     complete(a)
 }
@@ -189,7 +201,14 @@ async fn facts(
             "Add a full address to the ship-from warehouse (Settings → Shipping).".into(),
         )
     })?;
-    let to = to_address(ends.customer).ok_or_else(|| {
+    // Web snapshot first; office orders ship to their relation.
+    let to = match to_address(ends.customer) {
+        Some(a) => Some(a),
+        None => repo::relation_end(&mut *conn, ws, order)
+            .await?
+            .and_then(relation_address),
+    };
+    let to = to.ok_or_else(|| {
         one(
             "shipping_address",
             "This order has no complete shipping address.".into(),
