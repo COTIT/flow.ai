@@ -362,6 +362,25 @@ export const FLOW_CAPABILITIES: FlowCapability[] = [
     scenes: ["stock"],
   },
   {
+    // EasyPost: quote picks the cheapest rate that keeps the promise; the buy is a review card.
+    id: "ship_order",
+    group: "operate",
+    ops: ["shipping_quote", "shipments_buy_label"],
+    rights: ["shipment.create", "shipment.post"],
+    write: true,
+    entry: { prompt: true },
+    scenes: ["orders"],
+  },
+  {
+    id: "track_parcel",
+    group: "operate",
+    ops: ["shipments_list", "shipments_refresh_tracking"],
+    rights: ["shipment.list", "shipment.get"],
+    write: false,
+    entry: { prompt: true },
+    scenes: ["orders"],
+  },
+  {
     id: "change_price",
     group: "operate",
     ops: ["products_update"],

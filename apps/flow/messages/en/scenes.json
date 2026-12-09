@@ -112,7 +112,10 @@
         "invoices_overdue": "{count, plural, one {# overdue invoice} other {# overdue invoices}}",
         "till_open_shifts": "{count, plural, one {# till shift still open} other {# till shifts still open}}",
         "lots_quarantined": "{count, plural, one {# lot in quarantine} other {# lots in quarantine}}",
-        "webhooks_failed": "{count, plural, one {# webhook failing} other {# webhooks failing}}"
+        "webhooks_failed": "{count, plural, one {# webhook failing} other {# webhooks failing}}",
+        "shipping_stale": "{count, plural, one {# parcel without a carrier update} other {# parcels without a carrier update}}",
+        "shipping_exception": "{count, plural, one {# parcel with a delivery problem} other {# parcels with a delivery problem}}",
+        "shipping_webhook": "{count, plural, one {Carrier tracking updates stopped} other {Carrier tracking updates stopped}}"
       },
       "snooze": "Remind me later",
       "untilTomorrow": "Tomorrow",
@@ -174,7 +177,10 @@
       "restock": "Restock",
       "restockAsk": "Restock {name}. It is {shortfall} below its minimum.",
       "openInOffice": "Open in Office",
-      "newTab": "{action}: {name} (opens a new tab)"
+      "newTab": "{action}: {name} (opens a new tab)",
+      "ship": "Ship",
+      "shipAsk": "Ship order {number}",
+      "more": "More"
     },
     "compare": {
       "button": "Compare with last week",

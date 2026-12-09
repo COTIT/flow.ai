@@ -1,0 +1,93 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT q.carrier, q.service, q.delivery_days, q.rate_minor, q.currency,\n          (SELECT c.decimals FROM currencies c WHERE c.workspace_id = $1 AND upper(c.asset_type) = q.currency\n             AND c.deleted_at IS NULL ORDER BY c.id LIMIT 1) AS decimals,\n          CASE WHEN upper(oc.asset_type) = q.currency THEN o.shipping_net - q.rate_minor END AS margin\n        FROM shipment_quotes q\n        JOIN shipments s ON s.workspace_id = q.workspace_id AND s.id = q.shipment_id\n        JOIN orders o ON o.workspace_id = s.workspace_id AND o.id = s.order_id\n        JOIN currencies oc ON oc.workspace_id = o.workspace_id AND oc.id = o.currency_id\n        WHERE q.workspace_id = $1 AND s.order_id = $2 AND q.shipment_id = $3\n          AND (q.id = $4 OR ($4::uuid IS NULL AND q.eligible))\n        ORDER BY q.rate_minor, q.id\n        LIMIT 1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "carrier",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "shipment_quotes",
+            "name": "carrier"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "service",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "shipment_quotes",
+            "name": "service"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "delivery_days",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "shipment_quotes",
+            "name": "delivery_days"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "rate_minor",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "shipment_quotes",
+            "name": "rate_minor"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "currency",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "shipment_quotes",
+            "name": "currency"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "decimals",
+        "type_info": "Int2",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "margin",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      false,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "e1932faaf80a45c41c72fc4f303b99d608fd6dadfb2c605723a0d2c19cde4e52"
+}

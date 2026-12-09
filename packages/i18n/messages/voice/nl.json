@@ -302,7 +302,12 @@
       "payment": "Betaling",
       "first_name": "Voornaam",
       "last_name": "Achternaam",
-      "company_name": "Bedrijfsnaam"
+      "company_name": "Bedrijfsnaam",
+      "carrier": "Vervoerder",
+      "service": "Dienst",
+      "delivery_days": "Levertijd (dagen)",
+      "postage": "Labelkosten",
+      "margin": "Verzendmarge"
     },
     "requestErrors": {
       "unsupported": "Sayla kan dit nog niet. Er is niets gewijzigd.",
@@ -469,7 +474,11 @@
       "unknown_outcome": "Uitkomst onbekend",
       "unmatched": "Niet gekoppeld",
       "ambiguous": "Onduidelijk",
-      "matched": "Gekoppeld"
+      "matched": "Gekoppeld",
+      "pre_transit": "Label aangemaakt",
+      "in_transit": "Onderweg",
+      "out_for_delivery": "Wordt vandaag bezorgd",
+      "return_to_sender": "Retour afzender"
     },
     "closeAssistant": "Assistent sluiten",
     "recordReference": "Geselecteerde verwijzing {number}",
@@ -521,7 +530,8 @@
         "orders": "Bestellingen",
         "invoices": "Facturen",
         "products": "Producten",
-        "lots": "Partijen"
+        "lots": "Partijen",
+        "shipments": "Zending"
       },
       "empty": {
         "orders": "Geen bestellingen gevonden",
@@ -570,7 +580,10 @@
         "incidents": "Synchronisatieproblemen",
         "stock_checks": "Voorraadcontrole Odoo en NetSuite",
         "customer_view": "Wat we leverden en factureerden",
-        "cross_report": "Rapport Odoo en NetSuite"
+        "cross_report": "Rapport Odoo en NetSuite",
+        "shipping_stale": "Pakketten zonder update van de vervoerder",
+        "shipping_exception": "Pakketten met een bezorgprobleem",
+        "shipping_webhook": "Trackingupdates van de vervoerder gestopt"
       },
       "counts": {
         "open": "Open",
@@ -654,7 +667,9 @@
         "linesExcl": "Regels (excl. btw)",
         "linesIncl": "Regels (incl. btw)",
         "stock": "Voorraad per plek",
-        "open": "Openen in Office"
+        "open": "Openen in Office",
+        "rates": "Tarieven vervoerders",
+        "events": "Track & trace"
       },
       "facts": {
         "customer": "Klant",
@@ -667,14 +682,24 @@
         "ean": "Streepjescode",
         "priceIncl": "Prijs incl. btw",
         "available": "Beschikbaar",
-        "reserved": "Gereserveerd"
+        "reserved": "Gereserveerd",
+        "carrier": "Vervoerder",
+        "service": "Dienst",
+        "deliveryDays": "Levertijd (dagen)",
+        "address": "Adrescontrole",
+        "trackingCode": "Trackingcode",
+        "updated": "Laatste update",
+        "stale": "Geen update van vervoerder sinds"
       },
       "totals": {
         "subtotal": "Subtotaal",
         "vat": "Btw",
         "total": "Totaal",
         "paid": "Betaald",
-        "open": "Nog te betalen"
+        "open": "Nog te betalen",
+        "charged": "Verzendkosten gerekend (excl.)",
+        "postage": "Labelkosten",
+        "margin": "Verzendmarge"
       },
       "till": {
         "sales": "Kassaverkopen",
@@ -787,6 +812,14 @@
       "stock_differences": {
         "label": "Voorraad Odoo en NetSuite",
         "prompt": "Zijn er voorraadverschillen tussen Odoo en NetSuite?"
+      },
+      "ship_order": {
+        "label": "Order verzenden",
+        "prompt": "Verzend deze order"
+      },
+      "track_parcel": {
+        "label": "Pakket volgen",
+        "prompt": "Waar is deze order?"
       }
     },
     "pages": {

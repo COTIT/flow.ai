@@ -1914,5 +1914,82 @@
   },
   "nav_prefs_visits_record": {
     "officeOnlyBecause": "Sidebar pins and recent pages are a personal menu preference set by using the Office menu itself; there is nothing to ask the assistant."
+  },
+  "shipping_quote": {
+    "ask": {
+      "en": ["ship order 1042 carrier label rates"],
+      "nl": ["verzendlabel tarieven voor order 1042"],
+      "sw": ["bei za lebo ya usafirishaji oda 1042"]
+    }
+  },
+  "shipments_buy_label": {
+    "ask": {
+      "en": ["buy the shipping label"],
+      "nl": ["verzendlabel kopen"],
+      "sw": ["nunua lebo ya usafirishaji"]
+    }
+  },
+  "shipments_void_label": {
+    "ask": {
+      "en": ["void the shipping label refund postage"],
+      "nl": ["verzendlabel annuleren"],
+      "sw": ["ghairi lebo ya usafirishaji"]
+    }
+  },
+  "shipments_refresh_tracking": {
+    "ask": {
+      "en": ["where is order 1042 parcel tracking"],
+      "nl": ["waar is het pakket track en trace"],
+      "sw": ["kifurushi kiko wapi ufuatiliaji"]
+    }
+  },
+  "shipments_list": {
+    "ask": {
+      "en": ["shipments of order 1042"],
+      "nl": ["zendingen van order 1042"],
+      "sw": ["mizigo iliyotumwa ya oda 1042"]
+    }
+  },
+  "attention_priorities": {
+    "ask": {
+      "en": ["what needs my attention first"],
+      "nl": ["wat heeft eerst prioriteit"],
+      "sw": ["nini ni kipaumbele kwanza"]
+    }
+  },
+  "files_get": {
+    "ask": {
+      "en": ["download the shipping label file"],
+      "nl": ["download het labelbestand"],
+      "sw": ["pakua faili la lebo"]
+    }
+  },
+  "shipment_methods_list": {
+    "ask": {
+      "en": ["list delivery speeds and shipping prices"],
+      "nl": ["toon verzendmethoden en verzendprijzen"],
+      "sw": ["orodha ya njia za usafirishaji na bei"]
+    }
+  },
+  "shipment_methods_create": {
+    "ask": {
+      "en": ["add an express delivery speed for germany"],
+      "nl": ["voeg een express verzendmethode toe"],
+      "sw": ["ongeza njia mpya ya usafirishaji"]
+    }
+  },
+  "shipment_methods_update": {
+    "ask": {
+      "en": ["change the express shipping price"],
+      "nl": ["wijzig de prijs van express verzending"],
+      "sw": ["badilisha bei ya usafirishaji wa haraka"]
+    }
+  },
+  "shipment_methods_delete": {
+    "ask": {
+      "en": ["delete the express delivery speed"],
+      "nl": ["verwijder de express verzendmethode"],
+      "sw": ["futa njia ya usafirishaji wa haraka"]
+    }
   }
 }

@@ -1740,6 +1740,51 @@
     "nl": ["zending", "details"],
     "sw": ["usafirishaji"]
   },
+  "files_get": {
+    "en": ["download", "file", "label", "pdf"],
+    "nl": ["download", "downloaden", "bestand", "labelbestand"],
+    "sw": ["pakua", "faili"]
+  },
+  "shipment_methods_list": {
+    "en": ["delivery", "speeds", "methods", "shipping", "prices"],
+    "nl": ["verzendmethoden", "verzendprijzen", "toon"],
+    "sw": ["orodha", "njia", "usafirishaji", "bei"]
+  },
+  "shipment_methods_create": {
+    "en": ["delivery", "speed", "express"],
+    "nl": ["voeg", "toe", "nieuwe", "verzendmethode", "express"],
+    "sw": ["ongeza", "njia", "mpya", "usafirishaji"]
+  },
+  "shipment_methods_update": {
+    "en": ["change", "express", "shipping", "price"],
+    "nl": ["wijzig", "prijs", "express", "verzending"],
+    "sw": ["badilisha", "bei", "haraka", "usafirishaji"]
+  },
+  "shipment_methods_delete": {
+    "en": ["delete", "remove", "delivery", "speed", "express"],
+    "nl": ["verwijder", "verzendmethode", "express"],
+    "sw": ["futa", "njia", "haraka", "usafirishaji"]
+  },
+  "shipping_quote": {
+    "en": ["ship", "label", "carrier", "rates", "quote", "postage", "shipping"],
+    "nl": ["verzendlabel", "tarieven", "vervoerder", "verzendkosten", "verzenden", "label"],
+    "sw": ["lebo", "bei", "msafirishaji", "usafirishaji", "safirisha"]
+  },
+  "shipments_buy_label": {
+    "en": ["buy", "purchase", "label", "postage", "shipping"],
+    "nl": ["verzendlabel", "kopen", "label", "porto"],
+    "sw": ["nunua", "lebo", "usafirishaji"]
+  },
+  "shipments_void_label": {
+    "en": ["void", "refund", "label", "postage", "cancel"],
+    "nl": ["verzendlabel", "annuleren", "terugbetalen", "label"],
+    "sw": ["ghairi", "lebo", "rejesha", "usafirishaji"]
+  },
+  "shipments_refresh_tracking": {
+    "en": ["where", "track", "tracking", "parcel", "package", "delivered", "status"],
+    "nl": ["waar", "pakket", "track", "trace", "bezorgd", "volgen"],
+    "sw": ["wapi", "kifurushi", "ufuatiliaji", "fuatilia", "imefika"]
+  },
   "stocktakes_list": {
     "en": ["stocktakes", "counts", "count"],
     "nl": ["voorraadtellingen", "inventarisatie"],

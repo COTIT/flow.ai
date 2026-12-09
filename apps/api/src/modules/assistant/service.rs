@@ -194,6 +194,7 @@ pub(super) fn public_review(
         Some("stock" | "stock_transfer") => granted.allows("stock.list"),
         Some("product" | "product_variant") => granted.allows("product.view"),
         Some("invoice") => granted.allows("invoice.view"),
+        Some("shipping_label") => granted.allows("shipment.get"),
         Some("mail" | "contact" | "relation") => granted.allows("relation.view"),
         // Farm roles aren't workspace permissions; farm_facts::capture refused callers
         // without the operation's role before reading any name.

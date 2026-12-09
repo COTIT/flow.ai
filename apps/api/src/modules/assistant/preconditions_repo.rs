@@ -1,4 +1,5 @@
-//! Bounded proposal snapshots: requested stock slots, delete targets and impact counts; no writes.
+//! Bounded proposal snapshots: requested stock slots, delete targets, impact counts and the
+//! carrier rate a label buy takes; no writes.
 
 use rust_decimal::Decimal;
 use serde_json::Value;
@@ -99,4 +100,47 @@ pub(super) async fn product_impact(
         FROM products p WHERE p.workspace_id=$1 AND p.id=$2 AND p.deleted_at IS NULL"#,
         workspace, id).fetch_optional(conn).await?;
     Ok(row.map(|r| (r.locked, r.impact)))
+}
+
+/// The stored rate a label buy takes (the named one, else the cheapest eligible), with shipping
+/// margin computed here: charged net minus label cost, only when both are in the order's currency.
+pub(super) async fn label_quote(
+    conn: &mut PgConnection,
+    workspace: Uuid,
+    order: Uuid,
+    shipment: Uuid,
+    rate: Option<Uuid>,
+) -> Result<Option<LabelQuote>, sqlx::Error> {
+    sqlx::query_as!(
+        LabelQuote,
+        r#"SELECT q.carrier, q.service, q.delivery_days, q.rate_minor, q.currency,
+          (SELECT c.decimals FROM currencies c WHERE c.workspace_id = $1 AND upper(c.asset_type) = q.currency
+             AND c.deleted_at IS NULL ORDER BY c.id LIMIT 1) AS decimals,
+          CASE WHEN upper(oc.asset_type) = q.currency THEN o.shipping_net - q.rate_minor END AS margin
+        FROM shipment_quotes q
+        JOIN shipments s ON s.workspace_id = q.workspace_id AND s.id = q.shipment_id
+        JOIN orders o ON o.workspace_id = s.workspace_id AND o.id = s.order_id
+        JOIN currencies oc ON oc.workspace_id = o.workspace_id AND oc.id = o.currency_id
+        WHERE q.workspace_id = $1 AND s.order_id = $2 AND q.shipment_id = $3
+          AND (q.id = $4 OR ($4::uuid IS NULL AND q.eligible))
+        ORDER BY q.rate_minor, q.id
+        LIMIT 1"#,
+        workspace,
+        order,
+        shipment,
+        rate
+    )
+    .fetch_optional(conn)
+    .await
+}
+
+/// One stored carrier rate as a buy review shows it; money in minor units.
+pub(super) struct LabelQuote {
+    pub carrier: String,
+    pub service: String,
+    pub delivery_days: Option<i32>,
+    pub rate_minor: i64,
+    pub currency: String,
+    pub decimals: Option<i16>,
+    pub margin: Option<i64>,
 }

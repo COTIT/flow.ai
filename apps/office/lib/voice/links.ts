@@ -26,6 +26,14 @@ export function recordLinks(
   const id = pathId && UUID.test(pathId) ? pathId : body?.id
   if (typeof id !== "string" || !UUID.test(id)) return []
   const own = body?.id === id ? body : undefined
+  // A carrier label (EasyPost): its order prints it; carrier and tracking code name it.
+  const parcel = /^shipments\/[^/]+\/label(\/void)?$/.test(action.path.split(/[/?]/).slice(5).join("/"))
+    ? (body?.label as Record<string, unknown> | undefined)
+    : undefined
+  if (parcel) {
+    const name = [parcel.carrier, parcel.tracking_code].filter((v) => typeof v === "string" && v.trim()).join(" ")
+    return [{ label: name || null, href: `/${resource}/${id.toLowerCase()}` }]
+  }
   const label = [own?.number, own?.name, own?.title, own?.reference].find(
     (item): item is string => typeof item === "string" && item.trim() !== ""
   )

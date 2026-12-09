@@ -44,6 +44,7 @@ export const OFFICE_PAGES: ReadonlySet<string> = new Set([
   "/settings/scheduled-reports",
   "/settings/app-keys",
   "/settings/webhooks",
+  "/settings/shipping",
   "/search",
 ])
 

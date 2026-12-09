@@ -302,7 +302,12 @@
       "payment": "Payment",
       "first_name": "First name",
       "last_name": "Last name",
-      "company_name": "Company name"
+      "company_name": "Company name",
+      "carrier": "Carrier",
+      "service": "Service",
+      "delivery_days": "Delivery days",
+      "postage": "Label cost",
+      "margin": "Shipping margin"
     },
     "requestErrors": {
       "unsupported": "Sayla can't do this yet. Nothing was changed.",
@@ -469,7 +474,11 @@
       "unknown_outcome": "Outcome unknown",
       "unmatched": "Not matched",
       "ambiguous": "Unclear",
-      "matched": "Matched"
+      "matched": "Matched",
+      "pre_transit": "Label created",
+      "in_transit": "In transit",
+      "out_for_delivery": "Out for delivery",
+      "return_to_sender": "Returned to sender"
     },
     "closeAssistant": "Close assistant",
     "recordReference": "Selected reference {number}",
@@ -521,7 +530,8 @@
         "orders": "Orders",
         "invoices": "Invoices",
         "products": "Products",
-        "lots": "Lots"
+        "lots": "Lots",
+        "shipments": "Shipment"
       },
       "empty": {
         "orders": "No orders found",
@@ -570,7 +580,10 @@
         "incidents": "Sync problems",
         "stock_checks": "Odoo and NetSuite stock check",
         "customer_view": "What we shipped and billed",
-        "cross_report": "Odoo and NetSuite report"
+        "cross_report": "Odoo and NetSuite report",
+        "shipping_stale": "Parcels without a carrier update",
+        "shipping_exception": "Parcels with a delivery problem",
+        "shipping_webhook": "Carrier tracking updates stopped"
       },
       "counts": {
         "open": "Open",
@@ -654,7 +667,9 @@
         "linesExcl": "Lines (excl. VAT)",
         "linesIncl": "Lines (incl. VAT)",
         "stock": "Stock per place",
-        "open": "Open in Office"
+        "open": "Open in Office",
+        "rates": "Carrier rates",
+        "events": "Tracking"
       },
       "facts": {
         "customer": "Customer",
@@ -667,14 +682,24 @@
         "ean": "Barcode",
         "priceIncl": "Price incl. VAT",
         "available": "Available",
-        "reserved": "Reserved"
+        "reserved": "Reserved",
+        "carrier": "Carrier",
+        "service": "Service",
+        "deliveryDays": "Delivery days",
+        "address": "Address check",
+        "trackingCode": "Tracking code",
+        "updated": "Last update",
+        "stale": "No carrier update for"
       },
       "totals": {
         "subtotal": "Subtotal",
         "vat": "VAT",
         "total": "Total",
         "paid": "Paid",
-        "open": "Still to pay"
+        "open": "Still to pay",
+        "charged": "Shipping charged (net)",
+        "postage": "Label cost",
+        "margin": "Shipping margin"
       },
       "till": {
         "sales": "Till sales",
@@ -787,6 +812,14 @@
       "stock_differences": {
         "label": "Odoo and NetSuite stock",
         "prompt": "Any stock differences between Odoo and NetSuite?"
+      },
+      "ship_order": {
+        "label": "Ship an order",
+        "prompt": "Ship this order"
+      },
+      "track_parcel": {
+        "label": "Track a parcel",
+        "prompt": "Where is this order?"
       }
     },
     "pages": {
