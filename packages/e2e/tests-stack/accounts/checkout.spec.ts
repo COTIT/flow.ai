@@ -36,6 +36,13 @@ test.describe("stock gone between cart and order", () => {
     await page.getByLabel("Postal code").fill("10001")
     await page.getByLabel("City").fill("New York")
     await page.getByLabel("Country").selectOption("US")
+    // Place order waits for the delivery speeds; take the first one.
+    await expect(page.getByRole("button", { name: "Place order" })).toBeEnabled()
+    await page
+      .getByRole("group", { name: "Delivery speed" })
+      .getByRole("radio")
+      .first()
+      .check()
 
     // Someone else buys the last one first.
     await stock(0)
