@@ -3,8 +3,13 @@ import type { CheckoutRequest } from "@verzo/api-client/model"
 import { isUuid } from "./passport"
 import { COUNTRY_CODES } from "./countries"
 
+// shortcut: hand-typed until A3's regenerated CheckoutRequest carries `shipment_method_id`.
+export type ShopCheckoutRequest = CheckoutRequest & {
+  shipment_method_id: string
+}
+
 export type ParsedCheckout =
-  | { ok: true; body: CheckoutRequest; idempotencyKey: string }
+  | { ok: true; body: ShopCheckoutRequest; idempotencyKey: string }
   /** `missing`: required fields left empty; empty list = tampered or malformed input. */
   | { ok: false; missing: string[]; errors?: Record<string, string[]> }
 
@@ -65,8 +70,12 @@ export function parseCheckout(form: FormData): ParsedCheckout {
   const fields = Object.fromEntries(
     [...REQUIRED, ...OPTIONAL].map((f) => [f, text(f)])
   ) as Record<(typeof REQUIRED)[number] | (typeof OPTIONAL)[number], string>
-  const missing = REQUIRED.filter((f) => !fields[f])
+  const method = text("shipment_method")
+  const missing: string[] = REQUIRED.filter((f) => !fields[f])
+  if (!method) missing.push("shipment_method")
   if (missing.length) return { ok: false, missing }
+  // Radio values are the API's ids: anything else was tampered with.
+  if (!isUuid(method)) return bad
 
   const errors: Record<string, string[]> = {}
   for (const [field, value] of Object.entries(fields)) {
@@ -90,6 +99,7 @@ export function parseCheckout(form: FormData): ParsedCheckout {
     idempotencyKey: key,
     body: {
       lines,
+      shipment_method_id: method,
       customer: {
         email,
         name,

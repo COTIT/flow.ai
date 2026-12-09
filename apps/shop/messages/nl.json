@@ -144,6 +144,17 @@
     "address": "Verzendadres",
     "hint": {
       "email": "Je bon en de link naar je bestelling komen hier."
+    },
+    "delivery": {
+      "title": "Bezorgsnelheid",
+      "pickCountry": "Kies een land om de bezorgopties te zien.",
+      "unavailable": "We konden de bezorgopties niet laden.",
+      "retry": "Opnieuw proberen",
+      "none": "We verzenden nog niet naar {country}",
+      "noneBody": "Kies een ander verzendland of neem contact met ons op.",
+      "days": "Binnen {days, plural, one {# dag} other {# dagen}} bezorgd",
+      "required": "Kies een bezorgsnelheid.",
+      "line": "Bezorging · {name}"
     }
   },
   "order": {
@@ -203,6 +214,25 @@
       "awaiting": "Wacht op betaling",
       "paid": "Betaald",
       "cancelled": "Geannuleerd"
+    },
+    "shipping": "Verzending · {name}",
+    "tracking": {
+      "title": "Track & trace",
+      "link": "Volg {code}",
+      "updated": "Bijgewerkt <time></time>",
+      "events": "Updates van de vervoerder",
+      "status": {
+        "unknown": "Wacht op de vervoerder",
+        "pre_transit": "Label aangemaakt",
+        "in_transit": "Onderweg",
+        "out_for_delivery": "Wordt vandaag bezorgd",
+        "delivered": "Bezorgd",
+        "available_for_pickup": "Klaar om op te halen",
+        "return_to_sender": "Retour naar ons",
+        "failure": "Bezorging mislukt",
+        "cancelled": "Geannuleerd",
+        "error": "Probleem bij de vervoerder"
+      }
     }
   },
   "passport": {

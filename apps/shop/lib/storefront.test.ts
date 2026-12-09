@@ -12,6 +12,7 @@ const api = vi.hoisted(() => ({
   storefrontOrdersCreate: vi.fn(),
   storefrontOrdersGet: vi.fn(),
   storefrontOrdersPayment: vi.fn(),
+  storefrontShippingOptions: vi.fn(),
 }))
 vi.mock("@verzo/api-client/endpoints/storefront", () => api)
 const mutator = vi.hoisted(() => ({ apiRequest: vi.fn() }))
@@ -32,6 +33,7 @@ const {
   getProduct,
   listCategories,
   listProducts,
+  listShippingOptions,
   startPayment,
   StorefrontUnavailable,
 } = await import("./storefront")
@@ -187,6 +189,7 @@ describe("createOrder", () => {
   const input = {
     lines: [{ product_id: "p1", product_variant_id: null, quantity: "2" }],
     customer: { email: "a@b.test", name: "A" },
+    shipment_method_id: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
   }
 
   it("posts the checkout with the app key and an idempotency key, never cached", async () => {
@@ -223,6 +226,43 @@ describe("createOrder", () => {
       ok: false,
       kind: "unavailable",
     })
+    expect(JSON.stringify(vi.mocked(console.error).mock.calls)).not.toContain(
+      "secret"
+    )
+  })
+})
+
+describe("listShippingOptions", () => {
+  const standard = {
+    shipment_method_id: "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+    name: "Standard",
+    price_gross: 500,
+    currency: "USD",
+    decimals: 2,
+    lead_time_hours: 72,
+  }
+
+  it("asks the API fresh for the country's delivery speeds", async () => {
+    api.storefrontShippingOptions.mockResolvedValue({ data: [standard] })
+    expect(await listShippingOptions("US")).toEqual({
+      ok: true,
+      options: [standard],
+    })
+    const [params, options] = api.storefrontShippingOptions.mock.calls[0]!
+    expect(params).toEqual({ country: "US" })
+    expect(options.fetchOptions).toEqual({ cache: "no-store" })
+  })
+
+  it("answers none for a code that is no country, without a call", async () => {
+    expect(await listShippingOptions("../x")).toEqual({ ok: true, options: [] })
+    expect(api.storefrontShippingOptions).not.toHaveBeenCalled()
+  })
+
+  it("says unavailable when the API fails, logging only path and status", async () => {
+    api.storefrontShippingOptions.mockRejectedValue(
+      errorWith(503, { message: "secret" })
+    )
+    expect(await listShippingOptions("US")).toEqual({ ok: false })
     expect(JSON.stringify(vi.mocked(console.error).mock.calls)).not.toContain(
       "secret"
     )

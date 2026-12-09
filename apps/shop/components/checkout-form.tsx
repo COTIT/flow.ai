@@ -12,6 +12,8 @@ import { formatMoney } from "@verzo/ui/lib/money"
 import { cn } from "@verzo/ui/lib/utils"
 
 import { placeOrder, type CheckoutState } from "@/app/actions"
+import { shippingOptions } from "@/app/shipping-actions"
+import type { ShippingOptionsResult } from "@/lib/storefront"
 import { card, cardTitle, honey } from "@/lib/look"
 import { useCart } from "@/lib/use-cart"
 
@@ -52,6 +54,26 @@ export function CheckoutForm({
   const [values, setValues] = React.useState<Record<string, string>>({})
   // One key per visit: a double submit or a retry places one order, not two.
   const [key] = React.useState(() => crypto.randomUUID())
+  // The API's delivery speeds for the chosen country; `key` says which pick they answer.
+  const [attempt, setAttempt] = React.useState(0)
+  const [speeds, setSpeeds] = React.useState<{
+    key: string
+    result: ShippingOptionsResult
+  } | null>(null)
+  const [method, setMethod] = React.useState("")
+  const country = values.country ?? ""
+  const speedsKey = `${country}:${attempt}`
+  React.useEffect(() => {
+    if (!country) return
+    let live = true // a slower reply for an earlier country never wins
+    shippingOptions(country).then(
+      (result) => live && setSpeeds({ key: speedsKey, result }),
+      () => live && setSpeeds({ key: speedsKey, result: { ok: false } })
+    )
+    return () => {
+      live = false
+    }
+  }, [country, speedsKey])
   const [state, action, pending] = React.useActionState<
     CheckoutState,
     FormData
@@ -70,6 +92,7 @@ export function CheckoutForm({
   const fieldMessages: Record<string, string[]> = {}
   const orderMessages: string[] = []
   for (const [path, messages] of Object.entries(state.errors ?? {})) {
+    if (path === "shipment_method_id") continue
     const field = /^customer\.(?:shipping_address\.)?(\w+)$/.exec(path)?.[1]
     if (field && FIELDS.some(([name]) => name === field))
       fieldMessages[field] = messages
@@ -79,8 +102,25 @@ export function CheckoutForm({
       orderMessages.push(...messages.map((m) => (name ? `${name}: ${m}` : m)))
     }
   }
+  const speedMessages = state.missing?.includes("shipment_method")
+    ? [t("delivery.required")]
+    : state.errors?.shipment_method_id && [
+        t("invalid"),
+        ...state.errors.shipment_method_id,
+      ]
   const fieldsWrong =
-    Object.keys(fieldMessages).length > 0 || (state.missing?.length ?? 0) > 0
+    Object.keys(fieldMessages).length > 0 ||
+    (state.missing?.length ?? 0) > 0 ||
+    Boolean(speedMessages)
+
+  const loaded = country && speeds?.key === speedsKey ? speeds.result : null
+  const options = loaded?.ok ? loaded.options : []
+  // One speed only: nothing to choose, so it is chosen.
+  const chosen =
+    options.find((o) => o.shipment_method_id === method) ??
+    (options.length === 1 ? options[0] : undefined)
+  const noShipping = loaded?.ok === true && !options.length
+  const countryName = countries.find((c) => c.code === country)?.name ?? country
 
   const field = ([name, type, autoComplete]: Field, className?: string) => {
     const missing = state.missing?.includes(name)
@@ -112,12 +152,14 @@ export function CheckoutForm({
             name={name}
             autoComplete={autoComplete}
             value={values[name] ?? ""}
-            onChange={(event) =>
+            onChange={(event) => {
+              // Speeds and prices are per country: the old pick may not exist here.
+              setMethod("")
               setValues((current) => ({
                 ...current,
                 [name]: event.target.value,
               }))
-            }
+            }}
             required
             aria-invalid={messages ? true : undefined}
             aria-describedby={described || undefined}
@@ -231,6 +273,91 @@ export function CheckoutForm({
             )}
           </div>
         </section>
+        <fieldset
+          aria-describedby={speedMessages ? "shipment_method-error" : undefined}
+          aria-busy={country && !loaded ? true : undefined}
+          className={cn(card, "min-w-0")}
+        >
+          <legend className={cn(cardTitle, "float-left w-full")}>
+            {t("delivery.title")}
+          </legend>
+          {!country ? (
+            <p className="text-[13px] text-muted-foreground">
+              {t("delivery.pickCountry")}
+            </p>
+          ) : !loaded ? (
+            <div aria-hidden className="flex flex-col gap-2">
+              <Skeleton className="h-14 w-full rounded-[12px]" />
+              <Skeleton className="h-14 w-full rounded-[12px]" />
+            </div>
+          ) : !loaded.ok ? (
+            <Notice
+              variant="error"
+              title={t("delivery.unavailable")}
+              action={
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setAttempt((n) => n + 1)}
+                >
+                  {t("delivery.retry")}
+                </Button>
+              }
+            />
+          ) : noShipping ? (
+            <Notice
+              variant="warning"
+              title={t("delivery.none", { country: countryName })}
+            >
+              {t("delivery.noneBody")}
+            </Notice>
+          ) : (
+            <div className="flex flex-col gap-2">
+              {options.map((o) => (
+                <label
+                  key={o.shipment_method_id}
+                  className="flex min-h-14 cursor-pointer items-center gap-3 rounded-[12px] border border-(--hair-2) px-4 py-3 has-checked:border-primary has-checked:bg-(--tint-success) has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
+                >
+                  <input
+                    type="radio"
+                    name="shipment_method"
+                    value={o.shipment_method_id}
+                    checked={
+                      chosen?.shipment_method_id === o.shipment_method_id
+                    }
+                    onChange={() => setMethod(o.shipment_method_id)}
+                    aria-invalid={speedMessages ? true : undefined}
+                    className="size-4 shrink-0 accent-(--color-primary)"
+                  />
+                  <span className="flex min-w-0 flex-auto flex-col">
+                    <span className="text-[13px] font-semibold">{o.name}</span>
+                    {o.lead_time_hours !== null ? (
+                      <span className="text-xs text-muted-foreground">
+                        {t("delivery.days", {
+                          // Display only: the API promises hours, the buyer reads days.
+                          days: Math.max(1, Math.ceil(o.lead_time_hours / 24)),
+                        })}
+                      </span>
+                    ) : null}
+                  </span>
+                  <span className="text-[13px] font-semibold tabular-nums">
+                    {formatMoney(o.price_gross, o.decimals, o.currency, locale)}
+                  </span>
+                </label>
+              ))}
+            </div>
+          )}
+          {speedMessages ? (
+            <p
+              id="shipment_method-error"
+              aria-live="polite"
+              className="text-xs font-medium text-(--tone-error)"
+            >
+              {speedMessages.join(" ")}
+            </p>
+          ) : null}
+        </fieldset>
       </div>
 
       <section
@@ -271,10 +398,23 @@ export function CheckoutForm({
           </div>
         )}
         <div className="h-px bg-(--hair)" />
+        {chosen ? (
+          <p className="flex justify-between gap-3 text-[13px]">
+            <span>{t("delivery.line", { name: chosen.name })}</span>
+            <span className="font-semibold tabular-nums">
+              {formatMoney(
+                chosen.price_gross,
+                chosen.decimals,
+                chosen.currency,
+                locale
+              )}
+            </span>
+          </p>
+        ) : null}
         <p className="text-xs text-muted-foreground">{t("totalNext")}</p>
         <Button
           type="submit"
-          disabled={!ready || pending}
+          disabled={!ready || pending || noShipping}
           size="lg"
           className="w-full"
         >

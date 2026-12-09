@@ -15,6 +15,29 @@ import { PayButton } from "@/components/pay-button"
 import { PaymentWatcher } from "@/components/payment-watcher"
 import { h2, tile } from "@/lib/look"
 import { getOrder } from "@/lib/storefront"
+import type { ShipmentTrackingResource } from "@verzo/api-client/model"
+
+// shortcut: hand-typed until A3's regenerated StorefrontOrder carries these; then use its types.
+type Shipping = { name: string; net: number; vat: number; gross: number }
+type Tracking = ShipmentTrackingResource & {
+  carrier: string
+  service: string | null
+  tracking_code: string
+  public_url: string | null
+}
+const STATUSES = [
+  "unknown",
+  "pre_transit",
+  "in_transit",
+  "out_for_delivery",
+  "delivered",
+  "available_for_pickup",
+  "return_to_sender",
+  "failure",
+  "cancelled",
+  "error",
+]
+const BAD = ["return_to_sender", "failure", "cancelled", "error"]
 
 type Props = { params: Promise<{ id: string }> }
 
@@ -36,6 +59,17 @@ export default async function OrderPage({ params }: Props) {
     getLocale(),
     getOrder(id),
   ])
+  const { shipping, tracking } = order as typeof order & {
+    shipping?: Shipping | null
+    tracking?: Tracking | null
+  }
+  const status = (s: string) =>
+    t(`tracking.status.${STATUSES.includes(s) ? s : "unknown"}`)
+  // The link comes from the carrier through the API: only ever http(s).
+  const trackingUrl =
+    tracking?.public_url && /^https?:\/\//.test(tracking.public_url)
+      ? tracking.public_url
+      : null
   const money = (minor: number) =>
     formatMoney(minor, order.decimals, order.currency, locale)
   const paid = order.status === "open" || order.status === "completed"
@@ -159,6 +193,14 @@ export default async function OrderPage({ params }: Props) {
         >
           <dt className="text-muted-foreground">{t("subtotal")}</dt>
           <dd className="text-right">{money(order.subtotal)}</dd>
+          {shipping ? (
+            <>
+              <dt className="text-muted-foreground">
+                {t("shipping", { name: shipping.name })}
+              </dt>
+              <dd className="text-right">{money(shipping.net)}</dd>
+            </>
+          ) : null}
           <dt className="text-muted-foreground">{t("vat")}</dt>
           <dd className="text-right">{money(order.vat)}</dd>
           <dt className="border-t border-(--hair) pt-2 text-sm font-semibold">
@@ -169,6 +211,85 @@ export default async function OrderPage({ params }: Props) {
           </dd>
         </dl>
       </div>
+
+      {tracking ? (
+        <section
+          aria-labelledby="order-tracking"
+          className={cn(tile, "flex flex-col gap-3")}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="order-tracking" className="text-sm font-semibold">
+              {t("tracking.title")}
+            </h2>
+            <Badge
+              variant={
+                tracking.status === "delivered"
+                  ? "teal"
+                  : BAD.includes(tracking.status)
+                    ? "red"
+                    : "gold"
+              }
+            >
+              {status(tracking.status)}
+            </Badge>
+          </div>
+          <p className="text-[13px] text-muted-foreground">
+            {[tracking.carrier, tracking.service].filter(Boolean).join(" · ")}
+            {" · "}
+            {trackingUrl ? (
+              <a
+                href={trackingUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-foreground underline underline-offset-2"
+              >
+                {t("tracking.link", { code: tracking.tracking_code })}
+              </a>
+            ) : (
+              <span className="tabular-nums">{tracking.tracking_code}</span>
+            )}
+          </p>
+          {tracking.updated_at ? (
+            <p className="text-xs text-muted-foreground">
+              {t.rich("tracking.updated", {
+                time: () => <LocalTime iso={tracking.updated_at!} withDate />,
+              })}
+            </p>
+          ) : null}
+          {tracking.events.length ? (
+            <ol
+              aria-label={t("tracking.events")}
+              className="flex flex-col gap-3"
+            >
+              {tracking.events.map((e, i) => (
+                <li
+                  key={`${e.occurred_at}:${e.status}:${i}`}
+                  className="grid grid-cols-[auto_1fr] gap-x-3 text-[13px]"
+                >
+                  <span
+                    aria-hidden
+                    className={cn(
+                      "mt-1.5 size-2 rounded-full",
+                      i ? "bg-(--hair-2)" : "bg-primary"
+                    )}
+                  />
+                  <div className="min-w-0">
+                    <p className="font-medium">
+                      {e.message || status(e.status)}
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      <LocalTime iso={e.occurred_at} withDate />
+                      {[e.city, e.country].filter(Boolean).length
+                        ? ` · ${[e.city, e.country].filter(Boolean).join(", ")}`
+                        : ""}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          ) : null}
+        </section>
+      ) : null}
     </OrderCard>
   )
 }

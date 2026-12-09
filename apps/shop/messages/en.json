@@ -144,6 +144,17 @@
     "address": "Shipping address",
     "hint": {
       "email": "Your receipt and order link go here."
+    },
+    "delivery": {
+      "title": "Delivery speed",
+      "pickCountry": "Choose a country to see delivery options.",
+      "unavailable": "We couldn't load delivery options.",
+      "retry": "Try again",
+      "none": "We don't ship to {country} yet",
+      "noneBody": "Choose another shipping country, or contact us.",
+      "days": "Arrives in {days, plural, one {# day} other {# days}}",
+      "required": "Please choose a delivery speed.",
+      "line": "Delivery · {name}"
     }
   },
   "order": {
@@ -203,6 +214,25 @@
       "awaiting": "Awaiting payment",
       "paid": "Paid",
       "cancelled": "Cancelled"
+    },
+    "shipping": "Shipping · {name}",
+    "tracking": {
+      "title": "Tracking",
+      "link": "Track {code}",
+      "updated": "Updated <time></time>",
+      "events": "Tracking updates",
+      "status": {
+        "unknown": "Waiting for the carrier",
+        "pre_transit": "Label created",
+        "in_transit": "On its way",
+        "out_for_delivery": "Out for delivery",
+        "delivered": "Delivered",
+        "available_for_pickup": "Ready for pickup",
+        "return_to_sender": "Returning to us",
+        "failure": "Delivery failed",
+        "cancelled": "Cancelled",
+        "error": "Carrier problem"
+      }
     }
   },
   "passport": {
