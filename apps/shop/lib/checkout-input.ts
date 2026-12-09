@@ -3,13 +3,8 @@ import type { CheckoutRequest } from "@verzo/api-client/model"
 import { isUuid } from "./passport"
 import { COUNTRY_CODES } from "./countries"
 
-// shortcut: hand-typed until A3's regenerated CheckoutRequest carries `shipment_method_id`.
-export type ShopCheckoutRequest = CheckoutRequest & {
-  shipment_method_id: string
-}
-
 export type ParsedCheckout =
-  | { ok: true; body: ShopCheckoutRequest; idempotencyKey: string }
+  | { ok: true; body: CheckoutRequest; idempotencyKey: string }
   /** `missing`: required fields left empty; empty list = tampered or malformed input. */
   | { ok: false; missing: string[]; errors?: Record<string, string[]> }
 

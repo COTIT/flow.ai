@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test"
 
 import { type Api, allowLater, expect, test, unique, urls } from "../src/stack"
 import { expectNoRawValues } from "../src/test"
-import { ownProduct, storefront } from "./shop/shop"
+import { ownProduct, payOnFakePage, storefront } from "./shop/shop"
 
 type Option = {
   shipment_method_id: string
@@ -76,12 +76,6 @@ async function toCheckout(page: Page, productId: string) {
   await page.getByLabel("City").fill("New York")
 }
 
-// The parent removes this once A3 lands on plan/easypost.
-test.fixme(
-  true,
-  "storefront_shipping_options answers 503 and orders carry no shipping until A3 merges"
-)
-
 const speeds = (page: Page) =>
   page.getByRole("group", { name: "Delivery speed" })
 
@@ -106,7 +100,7 @@ test("pick Express at checkout: the order carries it and the order page shows th
     name: new RegExp(mine.express),
   })
   await expect(radio).toBeVisible()
-  const row = speeds(page).locator("label").filter({ has: radio })
+  const row = speeds(page).locator("label").filter({ hasText: mine.express })
   await expect(row).toContainText("Arrives in 1 day")
   await expect(row).toContainText(`${money(express, express.price_net)} + tax`)
   await expect(
@@ -203,5 +197,120 @@ test.describe("errors", () => {
   })
 })
 
-// Needs A2 (shipments_buy_label) and A4 (tracking) merged on plan/easypost.
-test.fixme("a bought label: the order page shows status, carrier link and scans", async () => {})
+type Quote = {
+  shipment_id: string
+  shipment_version: number
+  post_review: { review_fingerprint: string }
+}
+type Tracking = {
+  carrier: string
+  tracking_code: string | null
+  public_url: string | null
+  status: string
+  events: { message: string }[]
+}
+
+/**
+ * What a label needs (docs/api/shipping.md): the fake carrier's key, an empty box, a ship-from
+ * warehouse with an address, and a weight on the product. Same values every run.
+ */
+async function readyToShip(owner: Api, productId: string) {
+  const [warehouse] = await owner.get<{ id: string; name: string }[]>(
+    owner.ws("/warehouses")
+  )
+  await owner.post(owner.ws(`/warehouses/${warehouse!.id}`), {
+    name: warehouse!.name,
+    location: {
+      address: "Main St",
+      house_number: "1",
+      zipcode: "80202",
+      city: "Denver",
+      country: "US",
+    },
+  })
+  await owner.post(owner.ws("/settings"), {
+    integrations: {
+      shipping: {
+        easypost: { api_key: "EZTK_test" },
+        default_parcel: { weight: "0.1" },
+        ship_from_warehouse_id: warehouse!.id,
+      },
+    },
+  })
+  await owner.post(owner.ws(`/products/${productId}`), { weight: "0.25" })
+}
+
+test("a bought label: the order page shows status, carrier link and scans", async ({
+  page,
+  request,
+}) => {
+  test.setTimeout(180_000)
+  const { owner, id } = await ownProduct(request)
+  const mine = await ownSpeeds(owner)
+  await readyToShip(owner, id)
+  const read = storefront(request)
+
+  await toCheckout(page, id)
+  await page.getByLabel("Country").selectOption("US")
+  await speeds(page)
+    .getByRole("radio", { name: new RegExp(mine.standard) })
+    .check()
+  await page.getByRole("button", { name: "Place order" }).click()
+  await page.waitForURL(/\/orders\/[0-9a-f-]{36}$/)
+  const orderId = page.url().split("/").pop()!
+  await payOnFakePage(page, "Pay")
+  await expect(
+    page
+      .getByRole("status")
+      .filter({ hasText: "Thank you! Your payment is in" })
+  ).toBeVisible({ timeout: 30_000 })
+  // No label yet: no tracking section.
+  await expect(page.getByRole("heading", { name: "Tracking" })).toHaveCount(0)
+
+  // The team buys the label in the office (the API path the Ship panel takes).
+  const quote = await owner.post<Quote>(
+    owner.ws(`/orders/${orderId}/shipping/quote`),
+    {}
+  )
+  const bought = await request.post(
+    `${urls.api}/v1${owner.ws(`/orders/${orderId}/shipments/${quote.shipment_id}/label`)}`,
+    {
+      headers: {
+        Authorization: `Bearer ${owner.token}`,
+        "Idempotency-Key": unique(),
+      },
+      data: {
+        client_ref: crypto.randomUUID(),
+        expected_version: quote.shipment_version,
+        payload: {
+          quote_rate_id: null,
+          accounting_date: new Date().toISOString().slice(0, 10),
+          review_fingerprint: quote.post_review.review_fingerprint,
+        },
+      },
+    }
+  )
+  expect(bought.status(), await bought.text()).toBeLessThan(300)
+
+  const { tracking } = await read<{ tracking: Tracking | null }>(
+    `/orders/${orderId}`
+  )
+  expect(tracking, "tracking once a label exists").toBeTruthy()
+  await page.reload()
+  const section = page.getByRole("region", { name: "Tracking" })
+  await expect(section).toBeVisible()
+  await expect(section).toContainText(tracking!.carrier)
+  if (tracking!.tracking_code)
+    await expect(section).toContainText(tracking!.tracking_code)
+  if (tracking!.public_url)
+    await expect(
+      section.getByRole("link", { name: "Track your parcel" })
+    ).toHaveAttribute("href", tracking!.public_url)
+  // Scans, newest first, as the API lists them.
+  await expect(
+    section
+      .getByRole("list", { name: "Tracking updates" })
+      .getByRole("listitem")
+  ).toHaveCount(tracking!.events.length)
+  await expectNoRawValues(page)
+})

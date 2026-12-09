@@ -16,11 +16,11 @@ import { apiRequest } from "@verzo/api-client/mutator"
 import type {
   StorefrontOrder,
   StorefrontProduct,
+  CheckoutRequest,
   StorefrontShippingOption,
 } from "@verzo/api-client/model"
 
 import "./api"
-import type { ShopCheckoutRequest } from "./checkout-input"
 import { COUNTRY_CODES } from "./countries"
 import { isUuid, isPublicCode } from "./passport"
 import { getShopBase } from "./shop-scope"
@@ -186,16 +186,8 @@ export const getOrder = cache(async (id: string) => {
   ).data
 })
 
-// shortcut: hand-typed until A3's regenerated StorefrontShippingOption has these.
-export type ShippingOption = Omit<StorefrontShippingOption, "price_gross"> & {
-  /** Excl tax, minor units: the order page shows the tax on it. */
-  price_net: number
-  /** Lead time in whole days, rounded up in SQL. */
-  delivery_days: number | null
-}
-
 export type ShippingOptionsResult =
-  { ok: true; options: ShippingOption[] } | { ok: false }
+  { ok: true; options: StorefrontShippingOption[] } | { ok: false }
 
 /**
  * Delivery speeds (name, price excl tax, lead time) for a country; none = no shipping there.
@@ -210,7 +202,7 @@ export async function listShippingOptions(
     const { data } = await call("/storefront/shipping-options", (o) =>
       storefrontShippingOptions({ country }, fresh(o))
     )
-    return { ok: true, options: data as unknown as ShippingOption[] }
+    return { ok: true, options: data }
   } catch {
     // call() logged path and status; a 404 (not-found) means the same here: no answer.
     return { ok: false }
@@ -227,7 +219,7 @@ export type CreateOrderResult =
  * reply is the only source of totals. The idempotency key makes a double submit one order.
  */
 export async function createOrder(
-  body: ShopCheckoutRequest,
+  body: CheckoutRequest,
   idempotencyKey: string
 ): Promise<CreateOrderResult> {
   const o = await options("/storefront/orders")
