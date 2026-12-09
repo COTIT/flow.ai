@@ -33,7 +33,9 @@ import { Done, LoadError, NoAccess, useDone } from "@/components/states"
 import { useRights } from "@/lib/can"
 import { allWarehouses } from "@/lib/warehouses"
 
-type Parcel = Partial<Record<"weight" | "length" | "width" | "height", string>>
+type Parcel = Partial<
+  Record<"weight" | "length" | "width" | "height", string | null>
+>
 type ShippingSettings = Record<string, unknown> & {
   rule?: "cheapest" | "fastest"
   ship_from_warehouse_id?: string | null
@@ -107,7 +109,7 @@ function ShippingSettings({ workspace }: { workspace: string }) {
             const form = new FormData(event.currentTarget)
             const text = (k: string) => String(form.get(k) ?? "").trim()
             const parcel: Parcel = {}
-            for (const k of PARCEL) parcel[k] = text(`parcel.${k}`)
+            for (const k of PARCEL) parcel[k] = text(`parcel.${k}`) || null
             save.mutate({
               ...integrations,
               shipping: {

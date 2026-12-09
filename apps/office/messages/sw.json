@@ -277,7 +277,9 @@
       "sale_attributed": "Mauzo yamehusishwa na mkulima",
       "stock_changed": "Akiba imebadilika",
       "supply_source_status_changed": "Hali ya bechi ya msambazaji imebadilika",
-      "supply_corrected": "Uwasilishaji wa mkulima umerekebishwa"
+      "supply_corrected": "Uwasilishaji wa mkulima umerekebishwa",
+      "shipment_label_purchased": "Lebo ya usafirishaji imenunuliwa",
+      "shipment_delivered": "Usafirishaji umewasilishwa"
     }
   },
   "passport": {

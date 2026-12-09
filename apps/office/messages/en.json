@@ -277,7 +277,9 @@
       "sale_attributed": "Sale credited to a farmer",
       "stock_changed": "Stock changed",
       "supply_source_status_changed": "Supplier batch status changed",
-      "supply_corrected": "Farmer delivery corrected"
+      "supply_corrected": "Farmer delivery corrected",
+      "shipment_label_purchased": "Shipment label bought",
+      "shipment_delivered": "Shipment delivered"
     }
   },
   "passport": {
