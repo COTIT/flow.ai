@@ -4,6 +4,7 @@
 //! Providers: the in-process fake (debug builds) and EasyPost; adding one = one `Provider`
 //! variant + one file. Contract: `docs/api/shipping.md`.
 
+pub mod easypost;
 pub mod fake;
 
 use axum::http::HeaderMap;
@@ -270,6 +271,8 @@ pub enum Error {
 pub enum Provider {
     /// In-process, scriptable, debug builds only (`SHIPPING_PROVIDER=fake`).
     Fake(fake::Fake),
+    /// EasyPost (`SHIPPING_PROVIDER=easypost`); key per workspace, passed per call.
+    EasyPost(easypost::EasyPost),
 }
 
 impl Provider {
@@ -277,6 +280,7 @@ impl Provider {
     pub fn name(&self) -> &'static str {
         match self {
             Self::Fake(_) => "fake",
+            Self::EasyPost(_) => "easypost",
         }
     }
 
@@ -284,6 +288,7 @@ impl Provider {
     pub async fn rates(&self, key: &ApiKey, s: &NewShipment<'_>) -> Result<Quoted, Error> {
         match self {
             Self::Fake(f) => f.rates(key, s),
+            Self::EasyPost(e) => e.rates(key, s).await,
         }
     }
 
@@ -297,6 +302,7 @@ impl Provider {
     ) -> Result<Label, Error> {
         match self {
             Self::Fake(f) => f.buy(key, shipment_id, rate_id, idempotency_key),
+            Self::EasyPost(e) => e.buy(key, shipment_id, rate_id).await,
         }
     }
 
@@ -304,6 +310,7 @@ impl Provider {
     pub async fn shipment(&self, key: &ApiKey, shipment_id: &str) -> Result<ShipmentState, Error> {
         match self {
             Self::Fake(f) => f.shipment(key, shipment_id),
+            Self::EasyPost(e) => e.shipment(key, shipment_id).await,
         }
     }
 
@@ -316,6 +323,7 @@ impl Provider {
     ) -> Result<Vec<u8>, Error> {
         match self {
             Self::Fake(f) => f.label_file(key, shipment_id, format),
+            Self::EasyPost(e) => e.label_file(key, shipment_id, format).await,
         }
     }
 
@@ -323,6 +331,7 @@ impl Provider {
     pub async fn void(&self, key: &ApiKey, shipment_id: &str) -> Result<VoidStatus, Error> {
         match self {
             Self::Fake(f) => f.void(key, shipment_id),
+            Self::EasyPost(e) => e.void(key, shipment_id).await,
         }
     }
 
@@ -330,6 +339,7 @@ impl Provider {
     pub async fn tracker(&self, key: &ApiKey, tracker_id: &str) -> Result<Tracker, Error> {
         match self {
             Self::Fake(f) => f.tracker(key, tracker_id),
+            Self::EasyPost(e) => e.tracker(key, tracker_id).await,
         }
     }
 
@@ -337,6 +347,7 @@ impl Provider {
     pub async fn webhooks(&self, key: &ApiKey) -> Result<Vec<Webhook>, Error> {
         match self {
             Self::Fake(f) => f.webhooks(key),
+            Self::EasyPost(e) => e.webhooks(key).await,
         }
     }
 
@@ -349,6 +360,7 @@ impl Provider {
     ) -> Result<Webhook, Error> {
         match self {
             Self::Fake(f) => f.create_webhook(key, url, secret),
+            Self::EasyPost(e) => e.create_webhook(key, url, secret).await,
         }
     }
 
@@ -356,6 +368,7 @@ impl Provider {
     pub async fn enable_webhook(&self, key: &ApiKey, id: &str) -> Result<Webhook, Error> {
         match self {
             Self::Fake(f) => f.enable_webhook(key, id),
+            Self::EasyPost(e) => e.enable_webhook(key, id).await,
         }
     }
 
@@ -370,19 +383,28 @@ impl Provider {
     ) -> Option<WebhookEvent> {
         match self {
             Self::Fake(_) => fake::webhook_event(secret, headers, path, body),
+            Self::EasyPost(_) => easypost::webhook_event(secret, headers, body),
         }
     }
 }
 
 /// `SHIPPING_PROVIDER`: unset or blank = none (shipping routes answer 503); `fake` only in
-/// debug builds (`release` false).
-pub fn select(name: Option<&str>, release: bool) -> Result<Option<Provider>, String> {
+/// debug builds (`release` false); `easypost` at `easypost_url` (`EASYPOST_API_URL`, checked
+/// loopback-only by `Config`) or EasyPost's own.
+pub fn select(
+    name: Option<&str>,
+    release: bool,
+    easypost_url: Option<&str>,
+) -> Result<Option<Provider>, String> {
     match name.map(str::trim).filter(|n| !n.is_empty()) {
         None => Ok(None),
         Some("fake") if release => {
             Err("SHIPPING_PROVIDER=fake is refused in a release build".into())
         }
         Some("fake") => Ok(Some(Provider::Fake(fake::Fake::default()))),
+        Some("easypost") => Ok(Some(Provider::EasyPost(easypost::EasyPost::new(
+            easypost_url.unwrap_or(easypost::API_URL),
+        )?))),
         Some(other) => Err(format!("SHIPPING_PROVIDER {other} is not a known provider")),
     }
 }
@@ -393,11 +415,18 @@ mod tests {
 
     #[test]
     fn select_takes_fake_in_debug_only_and_refuses_unknown_names() {
-        assert!(select(None, false).unwrap().is_none());
-        assert!(select(Some(" "), true).unwrap().is_none());
-        assert_eq!(select(Some("fake"), false).unwrap().unwrap().name(), "fake");
-        assert!(select(Some("fake"), true).unwrap_err().contains("release"));
-        assert!(select(Some("shippo"), false).is_err());
+        assert!(select(None, false, None).unwrap().is_none());
+        assert!(select(Some(" "), true, None).unwrap().is_none());
+        let fake = select(Some("fake"), false, None).unwrap().unwrap();
+        assert_eq!(fake.name(), "fake");
+        assert!(
+            select(Some("fake"), true, None)
+                .unwrap_err()
+                .contains("release")
+        );
+        assert!(select(Some("shippo"), false, None).is_err());
+        let ep = select(Some("easypost"), true, None).unwrap().unwrap();
+        assert_eq!(ep.name(), "easypost");
     }
 
     #[test]

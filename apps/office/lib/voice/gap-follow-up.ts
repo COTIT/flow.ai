@@ -129,6 +129,7 @@ export const ROUTE_SEGMENTS = new Set([
   "settings",
   "setup",
   "shifts",
+  "shipping",
   "stock",
   "storefront",
   "supplier-bills",

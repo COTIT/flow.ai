@@ -224,6 +224,19 @@ Staging runs the in-process fake until this is done. The staging image keeps deb
 
 Mail on staging stays on Mailpit; Resend is production only.
 
+## Turning on EasyPost (shipping)
+
+Carrier rates, labels and tracking. Contract: `apps/api/docs/api/shipping.md`. Runbook for fulfillment and on-call: `docs/integrations/easypost-runbook.md`. Status: the EasyPost adapter lands in Wave 1 (A1). Until then `SHIPPING_PROVIDER=easypost` is refused at boot as an unknown provider, so leave it unset.
+
+- **No deploy secrets.** Nothing goes in `secrets/`, no compose override, no `set-provider-keys.sh` step. Each workspace has its own EasyPost account and pays its own postage.
+- **Provider switch:** the API needs `SHIPPING_PROVIDER=easypost`. Unset means no carrier shipping (the ship routes answer 503). `fake` is the in-process fake for debug builds only; a release build refuses it. Today `docker-compose.staging.yml` does not set `SHIPPING_PROVIDER`; it goes in the shared API environment there once A1 ships.
+- **Key per workspace:** an owner enters the EasyPost API key in Sayla Office, shipping settings. It is stored sealed in `workspace_credentials` and shown masked. Use test keys only on staging; test labels cost nothing. A test tracker sends one event, then nothing more.
+- **Webhook registers itself.** Saving the key makes Sayla call EasyPost `POST /webhooks` with a generated secret. URL: `https://staging-api.genesy.app/v1/shipping/webhooks/easypost/{workspace}`, where `{workspace}` is the workspace id. No EasyPost dashboard step. The URL must be public HTTPS with a certificate from a public CA (Traefik's Let's Encrypt certificate is one). The host comes from `API_PUBLIC_URL`, the same as the payment webhooks.
+- **IP allowlist:** EasyPost has no fixed source IPs. If `STAGING_IP_ALLOWLIST` is set, its webhook calls are blocked; leave the list empty. The sweep still updates statuses by polling, more slowly.
+- **EasyPost status:** https://www.easypoststatus.com/
+
+To check it: in Sayla Office, buy one label on a test order, then watch the tracking on the order update. The shipping settings page shows the webhook health.
+
 ## Turning on file uploads
 
 Product images (the demo's AFM photos too) go to staging's own private B2 bucket, under `genesy/<workspace>/…`. It mirrors production (`../production/README.md`, "Turning on file uploads") with a bucket and key of its own:

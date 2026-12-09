@@ -45,6 +45,8 @@ mod attention_priorities;
 mod bank_reconciliation;
 #[path = "api/cash_places.rs"]
 mod cash_places;
+#[path = "api/checkout_shipping_active.rs"]
+mod checkout_shipping_active;
 #[path = "api/fx_revaluation.rs"]
 mod fx_revaluation;
 #[path = "api/gateway_accounts.rs"]

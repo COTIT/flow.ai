@@ -13,13 +13,21 @@ export interface StorefrontShippingOption {
   currency: string;
   decimals: number;
   /**
+     * `lead_time_hours` in whole days, rounded up.
+     * @nullable
+     */
+  delivery_days: number | null;
+  /**
      * Promised delivery time.
      * @nullable
      */
   lead_time_hours: number | null;
   name: string;
-  /** Shipping price incl VAT, minor units. */
-  price_gross: number;
+  /**
+     * Shipping price excl tax, minor units. Its tax follows the cart's goods, so it shows on
+     * the placed order (`shipping.vat`).
+     */
+  price_net: number;
   /** Send as `shipment_method_id` when placing the order. */
   shipment_method_id: string;
 }

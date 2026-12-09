@@ -185,6 +185,7 @@ export const navTree: NavTree = {
         items: [
           i("/settings/taxes", "nav.taxes", Percent),
           i("/settings/payments", "nav.paymentSettings", CreditCard),
+          i("/settings/shipping", "nav.shippingSettings", Truck),
           i("/settings/storefront", "nav.storefront", Globe),
           i("/settings/imports", "nav.imports", FileUp),
           i(

@@ -144,6 +144,18 @@
     "address": "Anwani ya kusafirisha",
     "hint": {
       "email": "Risiti yako na kiungo cha oda vitatumwa hapa."
+    },
+    "delivery": {
+      "title": "Kasi ya usafirishaji",
+      "pickCountry": "Chagua nchi ili kuona njia za usafirishaji.",
+      "unavailable": "Hatukuweza kupakia njia za usafirishaji.",
+      "retry": "Jaribu tena",
+      "none": "Bado hatusafirishi kwenda {country}",
+      "noneBody": "Chagua nchi nyingine ya usafirishaji, au wasiliana nasi.",
+      "days": "Itafika ndani ya {days, plural, one {siku #} other {siku #}}",
+      "required": "Tafadhali chagua kasi ya usafirishaji.",
+      "line": "Usafirishaji · {name}",
+      "price": "{price} + kodi"
     }
   },
   "order": {
@@ -203,7 +215,27 @@
       "awaiting": "Inasubiri malipo",
       "paid": "Imelipwa",
       "cancelled": "Imeghairiwa"
-    }
+    },
+    "shipping": "Usafirishaji · {name}",
+    "tracking": {
+      "title": "Ufuatiliaji",
+      "link": "Fuatilia kifurushi chako",
+      "updated": "Imesasishwa <time></time>",
+      "events": "Taarifa za ufuatiliaji",
+      "status": {
+        "unknown": "Inasubiri msafirishaji",
+        "pre_transit": "Lebo imeundwa",
+        "in_transit": "Iko njiani",
+        "out_for_delivery": "Inaletwa leo",
+        "delivered": "Imefika",
+        "available_for_pickup": "Iko tayari kuchukuliwa",
+        "return_to_sender": "Inarudishwa kwetu",
+        "failure": "Usafirishaji umeshindikana",
+        "cancelled": "Imeghairiwa",
+        "error": "Tatizo kwa msafirishaji"
+      }
+    },
+    "shippingVat": "Kodi ya usafirishaji"
   },
   "passport": {
     "recalledTitle": "Fungu hili limerudishwa",
