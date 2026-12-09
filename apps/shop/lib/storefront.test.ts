@@ -240,6 +240,7 @@ describe("listShippingOptions", () => {
     currency: "USD",
     decimals: 2,
     lead_time_hours: 72,
+    delivery_days: 3,
   }
 
   it("asks the API fresh for the country's delivery speeds", async () => {

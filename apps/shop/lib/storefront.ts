@@ -186,10 +186,12 @@ export const getOrder = cache(async (id: string) => {
   ).data
 })
 
-// shortcut: hand-typed until A3's regenerated StorefrontShippingOption has `price_net`.
+// shortcut: hand-typed until A3's regenerated StorefrontShippingOption has these.
 export type ShippingOption = Omit<StorefrontShippingOption, "price_gross"> & {
   /** Excl tax, minor units: the order page shows the tax on it. */
   price_net: number
+  /** Lead time in whole days, rounded up in SQL. */
+  delivery_days: number | null
 }
 
 export type ShippingOptionsResult =

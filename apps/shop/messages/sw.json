@@ -219,7 +219,7 @@
     "shipping": "Usafirishaji · {name}",
     "tracking": {
       "title": "Ufuatiliaji",
-      "link": "Fuatilia {code}",
+      "link": "Fuatilia kifurushi chako",
       "updated": "Imesasishwa <time></time>",
       "events": "Taarifa za ufuatiliaji",
       "status": {

@@ -738,6 +738,7 @@ const handler = async (req, res) => {
                 currency: "USD",
                 decimals: 2,
                 lead_time_hours: 72,
+                delivery_days: 3,
               },
             ],
     })

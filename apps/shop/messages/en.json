@@ -219,7 +219,7 @@
     "shipping": "Shipping · {name}",
     "tracking": {
       "title": "Tracking",
-      "link": "Track {code}",
+      "link": "Track your parcel",
       "updated": "Updated <time></time>",
       "events": "Tracking updates",
       "status": {

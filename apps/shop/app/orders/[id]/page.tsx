@@ -15,15 +15,20 @@ import { PayButton } from "@/components/pay-button"
 import { PaymentWatcher } from "@/components/payment-watcher"
 import { h2, tile } from "@/lib/look"
 import { getOrder } from "@/lib/storefront"
-import type { ShipmentTrackingResource } from "@verzo/api-client/model"
+import type { TrackingEventResource } from "@verzo/api-client/model"
 
 // shortcut: hand-typed until A3's regenerated StorefrontOrder carries these; then use its types.
 type Shipping = { name: string; net: number; vat: number; gross: number }
-type Tracking = ShipmentTrackingResource & {
+type Tracking = {
   carrier: string
   service: string | null
-  tracking_code: string
+  tracking_code: string | null
   public_url: string | null
+  status: string
+  status_detail: string | null
+  updated_at: string | null
+  /** Newest first. */
+  events: TrackingEventResource[]
 }
 const STATUSES = [
   "unknown",
@@ -236,20 +241,22 @@ export default async function OrderPage({ params }: Props) {
             </Badge>
           </div>
           <p className="text-[13px] text-muted-foreground">
-            {[tracking.carrier, tracking.service].filter(Boolean).join(" · ")}
-            {" · "}
+            {[tracking.carrier, tracking.service, tracking.tracking_code]
+              .filter(Boolean)
+              .join(" · ")}
             {trackingUrl ? (
-              <a
-                href={trackingUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-medium text-foreground underline underline-offset-2"
-              >
-                {t("tracking.link", { code: tracking.tracking_code })}
-              </a>
-            ) : (
-              <span className="tabular-nums">{tracking.tracking_code}</span>
-            )}
+              <>
+                {" · "}
+                <a
+                  href={trackingUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-foreground underline underline-offset-2"
+                >
+                  {t("tracking.link")}
+                </a>
+              </>
+            ) : null}
           </p>
           {tracking.updated_at ? (
             <p className="text-xs text-muted-foreground">

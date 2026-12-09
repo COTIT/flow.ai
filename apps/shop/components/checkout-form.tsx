@@ -336,12 +336,9 @@ export function CheckoutForm({
                   />
                   <span className="flex min-w-0 flex-auto flex-col">
                     <span className="text-[13px] font-semibold">{o.name}</span>
-                    {o.lead_time_hours !== null ? (
+                    {o.delivery_days !== null ? (
                       <span className="text-xs text-muted-foreground">
-                        {t("delivery.days", {
-                          // Display only: the API promises hours, the buyer reads days.
-                          days: Math.max(1, Math.ceil(o.lead_time_hours / 24)),
-                        })}
+                        {t("delivery.days", { days: o.delivery_days })}
                       </span>
                     ) : null}
                   </span>

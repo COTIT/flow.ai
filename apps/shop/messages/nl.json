@@ -219,7 +219,7 @@
     "shipping": "Verzending · {name}",
     "tracking": {
       "title": "Track & trace",
-      "link": "Volg {code}",
+      "link": "Volg je pakket",
       "updated": "Bijgewerkt <time></time>",
       "events": "Updates van de vervoerder",
       "status": {
