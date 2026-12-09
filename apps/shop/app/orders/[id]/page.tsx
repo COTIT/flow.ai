@@ -15,21 +15,7 @@ import { PayButton } from "@/components/pay-button"
 import { PaymentWatcher } from "@/components/payment-watcher"
 import { h2, tile } from "@/lib/look"
 import { getOrder } from "@/lib/storefront"
-import type { TrackingEventResource } from "@verzo/api-client/model"
 
-// shortcut: hand-typed until A3's regenerated StorefrontOrder carries these; then use its types.
-type Shipping = { name: string; net: number; vat: number; gross: number }
-type Tracking = {
-  carrier: string
-  service: string | null
-  tracking_code: string | null
-  public_url: string | null
-  status: string
-  status_detail: string | null
-  updated_at: string | null
-  /** Newest first. */
-  events: TrackingEventResource[]
-}
 const STATUSES = [
   "unknown",
   "pre_transit",
@@ -64,10 +50,7 @@ export default async function OrderPage({ params }: Props) {
     getLocale(),
     getOrder(id),
   ])
-  const { shipping, tracking } = order as typeof order & {
-    shipping?: Shipping | null
-    tracking?: Tracking | null
-  }
+  const { shipping, tracking } = order
   const status = (s: string) =>
     t(`tracking.status.${STATUSES.includes(s) ? s : "unknown"}`)
   // The link comes from the carrier through the API: only ever http(s).
