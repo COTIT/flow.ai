@@ -261,6 +261,18 @@ Payments answer 503 until this is done. Code and contract: `apps/api/docs/api/pa
 
 A wrong or missing key stops the API at boot with a message that names the variable, never the value. To turn Stripe off, move `secrets/stripe_secret_key` and `secrets/stripe_webhook_secret` out of `secrets/` and restart the API the same way. To roll a key, run the script again and restart.
 
+## Turning on EasyPost (shipping)
+
+Carrier rates, labels and tracking. Contract: `apps/api/docs/api/shipping.md`. Runbook for fulfillment and on-call: `docs/integrations/easypost-runbook.md`. Status: the EasyPost adapter lands in Wave 1 (A1). Until then `SHIPPING_PROVIDER=easypost` is refused at boot as an unknown provider, so leave it unset.
+
+- **No deploy secrets.** Nothing goes in `secrets/`, no compose override, no `set-provider-keys.sh` step. Each workspace has its own EasyPost account and pays its own postage.
+- **Provider switch:** the API needs `SHIPPING_PROVIDER=easypost`. Unset means no carrier shipping (the ship routes answer 503). `fake` is the in-process fake for debug builds only; a release build refuses it. Today `docker-compose.production.yml` does not set `SHIPPING_PROVIDER`; it goes in the shared API environment there once A1 ships.
+- **Key per workspace:** an owner enters the EasyPost API key in Sayla Office, shipping settings. It is stored sealed in `workspace_credentials` and shown masked. Live keys buy real postage on that workspace's EasyPost account.
+- **Webhook registers itself.** Saving the key makes Sayla call EasyPost `POST /webhooks` with a generated secret. URL: `https://api.genesy.app/v1/shipping/webhooks/easypost/{workspace}`, where `{workspace}` is the workspace id. No EasyPost dashboard step. The URL must be public HTTPS with a certificate from a public CA (Traefik's Let's Encrypt certificate is one). How Sayla learns its own public host for that URL is set in A4 (unverified).
+- **EasyPost status:** https://www.easypoststatus.com/
+
+To check it: in Sayla Office, buy one label on a test order, then watch the tracking on the order update. The shipping settings page shows the webhook health.
+
 ## Turning on Resend (mail)
 
 No code: Resend takes SMTP, so `secrets/smtp_url` becomes `smtps://resend:<API key>@smtp.resend.com:465`.
