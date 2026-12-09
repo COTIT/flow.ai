@@ -201,7 +201,8 @@ test("the menu shows one Accounting entry with its sections as pills", async ({
   await expect(page).toHaveURL(/\/accounting\/journals$/)
   await openMenu(page)
   const nav = page.getByRole("navigation", { name: "Main menu" })
-  await expect(nav.getByRole("link", { name: "Accounting" })).toHaveAttribute(
+  // .last(): the open page also leads Recent; the menu's own entry comes after it.
+  await expect(nav.getByRole("link", { name: "Accounting" }).last()).toHaveAttribute(
     "aria-current",
     "page"
   )
