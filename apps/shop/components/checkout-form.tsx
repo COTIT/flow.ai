@@ -61,7 +61,10 @@ export function CheckoutForm({
     result: ShippingOptionsResult
   } | null>(null)
   const [method, setMethod] = React.useState("")
-  const country = values.country ?? ""
+  // Only a country from the list has speeds; a tampered one is the server's to refuse.
+  const country = countries.some((c) => c.code === values.country)
+    ? values.country!
+    : ""
   const speedsKey = `${country}:${attempt}`
   React.useEffect(() => {
     if (!country) return
@@ -414,7 +417,9 @@ export function CheckoutForm({
         <p className="text-xs text-muted-foreground">{t("totalNext")}</p>
         <Button
           type="submit"
-          disabled={!ready || pending || noShipping}
+          disabled={
+            !ready || pending || noShipping || Boolean(country && !loaded)
+          }
           size="lg"
           className="w-full"
         >

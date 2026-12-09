@@ -70,12 +70,8 @@ export function parseCheckout(form: FormData): ParsedCheckout {
   const fields = Object.fromEntries(
     [...REQUIRED, ...OPTIONAL].map((f) => [f, text(f)])
   ) as Record<(typeof REQUIRED)[number] | (typeof OPTIONAL)[number], string>
-  const method = text("shipment_method")
-  const missing: string[] = REQUIRED.filter((f) => !fields[f])
-  if (!method) missing.push("shipment_method")
+  const missing = REQUIRED.filter((f) => !fields[f])
   if (missing.length) return { ok: false, missing }
-  // Radio values are the API's ids: anything else was tampered with.
-  if (!isUuid(method)) return bad
 
   const errors: Record<string, string[]> = {}
   for (const [field, value] of Object.entries(fields)) {
@@ -91,6 +87,12 @@ export function parseCheckout(form: FormData): ParsedCheckout {
   if (!COUNTRY_CODES.includes(fields.country))
     errors["customer.shipping_address.country"] = ["Select a valid country."]
   if (Object.keys(errors).length) return { ok: false, missing: [], errors }
+
+  // After the address: speeds exist only once a valid country is chosen.
+  const method = text("shipment_method")
+  if (!method) return { ok: false, missing: ["shipment_method"] }
+  // Radio values are the API's ids: anything else was tampered with.
+  if (!isUuid(method)) return bad
 
   const { email, name, phone, line1, line2, postal_code, city, country } =
     fields
