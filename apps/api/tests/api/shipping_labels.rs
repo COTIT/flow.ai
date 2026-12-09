@@ -241,6 +241,97 @@ async fn quote_names_what_is_missing(pool: PgPool) {
     assert!(message(&b).contains("ship-from"), "{b}");
 }
 
+/// Office order: no web snapshot, customer is relation `addresses` (same world as [`W::order`]).
+async fn office(w: &W, addresses: Value) -> String {
+    let (o, _) = w.order("1", "US").await;
+    let rel = w
+        .s
+        .api
+        .with_base("/relations")
+        .create(
+            json!({ "type": "business", "company_name": "Lodge Co", "email": "desk@lodge.example",
+                    "addresses": addresses,
+                    "contact": { "first_name": "Bo", "last_name": "Kim" } }),
+            "relation_id",
+        )
+        .await;
+    sqlx::query(
+        "UPDATE orders SET customer = NULL, relation_id = $3::uuid
+         WHERE workspace_id = $1::uuid AND id = $2::uuid",
+    )
+    .bind(w.s.ws())
+    .bind(&o)
+    .bind(&rel)
+    .execute(w.s.pool())
+    .await
+    .unwrap();
+    o
+}
+
+#[sqlx::test]
+async fn an_office_order_ships_to_its_relations_shipping_address(pool: PgPool) {
+    let w = ready(pool).await;
+    // First address abroad (would need customs facts); the shipping one is in the US.
+    let o = office(
+        &w,
+        json!([
+            { "address": "Hauptstr", "house_number": "1", "zipcode": "10115", "city": "Berlin",
+              "country": "DE", "type": "billing" },
+            { "address": "Pine Rd", "house_number": "7", "zipcode": "80301", "city": "Boulder",
+              "state": "CO", "country": "US", "type": "shipping" }
+        ]),
+    )
+    .await;
+
+    let q = w.quoted(&o).await;
+
+    assert_eq!(q["address"]["ok"], true);
+    let (_, customs) = w.fake.last_rated().unwrap();
+    assert!(
+        customs.is_none(),
+        "shipped inside the US: the shipping address won"
+    );
+}
+
+#[sqlx::test]
+async fn a_relation_without_an_address_keeps_the_readable_422(pool: PgPool) {
+    let w = ready(pool).await;
+    let o = office(&w, json!([])).await;
+
+    let (st, b) = w.quote(&o, json!({})).await;
+
+    assert_eq!(st, StatusCode::UNPROCESSABLE_ENTITY, "{b}");
+    assert!(message(&b).contains("no complete shipping address"), "{b}");
+}
+
+#[sqlx::test]
+async fn another_workspaces_relation_is_never_the_ship_to(pool: PgPool) {
+    let w = ready(pool).await;
+    let o = office(&w, json!([])).await;
+    let eve = w.s.api.as_new_owner("eve@example.com", "evil").await;
+    let theirs: String = sqlx::query_scalar(
+        r#"INSERT INTO relations (workspace_id, relation_type_id, company_name, addresses)
+           SELECT $1::uuid, id, 'Eve Co', '[{"address":"Elm","house_number":"2","zipcode":"80202",
+                  "city":"Denver","country":"US","main_address":true}]'
+           FROM custom_types WHERE workspace_id = $1::uuid AND domain = 'relation' LIMIT 1
+           RETURNING id::text"#,
+    )
+    .bind(&eve.ws)
+    .fetch_one(w.s.pool())
+    .await
+    .unwrap();
+
+    // The tenant FK refuses the link, and the quote never borrows eve's address.
+    let link = sqlx::query("UPDATE orders SET relation_id = $2::uuid WHERE id = $1::uuid")
+        .bind(&o)
+        .bind(&theirs)
+        .execute(w.s.pool())
+        .await;
+    assert!(link.is_err(), "cross-workspace relation link refused");
+    let (st, b) = w.quote(&o, json!({})).await;
+    assert_eq!(st, StatusCode::UNPROCESSABLE_ENTITY, "{b}");
+}
+
 #[sqlx::test]
 async fn abroad_needs_customs_facts_and_sends_them(pool: PgPool) {
     let w = ready(pool).await;
