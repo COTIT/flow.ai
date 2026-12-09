@@ -77,6 +77,8 @@ mod set_user_password;
 mod settings;
 #[path = "api/settings_credentials.rs"]
 mod settings_credentials;
+#[path = "api/shipping_easypost.rs"]
+mod shipping_easypost;
 #[path = "api/signup.rs"]
 mod signup;
 #[path = "api/stock.rs"]
