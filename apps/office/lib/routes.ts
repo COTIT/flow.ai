@@ -22,6 +22,7 @@ const routeRights: [prefix: string, right: string][] = [
   ["/settings/integrations", "integration.view"],
   ["/settings/storefront", "workspace_admin"],
   ["/settings/payments", "workspace_admin"],
+  ["/settings/shipping", "workspace_admin"],
   ["/settings/invites", "invite.list"],
   ["/settings/members", "workspace_admin"],
   ["/settings/imports", "import.list"],
