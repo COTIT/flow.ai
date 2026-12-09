@@ -36,6 +36,8 @@ use crate::{
                 ShipmentInput, ShipmentInvoicePayload, ShipmentInvoiced, ShipmentLineResource,
                 ShipmentPayload, ShipmentPostPayload, ShipmentPostReview, ShipmentResource,
             },
+            label_repo::{self, EventRow, LabelRow},
+            labels::{ShipmentLabelResource, ShipmentTrackingResource, TrackingEventResource},
             recognition,
             repo::{self, LineRow, ShipmentRow},
         },
@@ -46,9 +48,9 @@ use crate::{
     },
 };
 
-const NOT_OPEN: &str = "Only an open order can ship.";
+pub(crate) const NOT_OPEN: &str = "Only an open order can ship.";
 
-fn not_draft() -> AppError {
+pub(crate) fn not_draft() -> AppError {
     AppError::Unprocessable("Only draft shipments can change.".into())
 }
 
@@ -62,12 +64,55 @@ fn line_resource(l: &LineRow) -> ShipmentLineResource {
     }
 }
 
-fn resource(s: ShipmentRow, lines: &[LineRow], ws: Uuid, open: bool) -> ShipmentResource {
-    let allowed_actions = match (s.state.as_str(), open) {
-        ("draft", true) => vec!["update", "post", "cancel"],
-        ("draft", false) => vec!["cancel"],
+fn resource(
+    s: ShipmentRow,
+    lines: &[LineRow],
+    ws: Uuid,
+    open: bool,
+    (label, events): (Option<LabelRow>, Vec<EventRow>),
+) -> ShipmentResource {
+    let live = label.as_ref().is_some_and(|l| l.status == "purchased");
+    let mut allowed_actions = match (s.state.as_str(), open, live) {
+        ("draft", true, false) => vec!["update", "post", "cancel", "buy_label"],
+        // A label whose post failed: finish with buy_label, or void it before a cancel.
+        ("draft", true, true) => vec!["buy_label"],
+        ("draft", false, false) => vec!["cancel"],
         _ => vec![],
     };
+    if live {
+        allowed_actions.push("void_label");
+    }
+    let tracking = label.as_ref().map(|l| ShipmentTrackingResource {
+        status: l.tracker_status.clone(),
+        status_detail: l.tracker_status_detail.clone(),
+        updated_at: l.provider_updated_at,
+        last_checked_at: l.last_checked_at,
+        stale: l.stale,
+        events: events
+            .into_iter()
+            .map(|e| TrackingEventResource {
+                occurred_at: e.occurred_at,
+                status: e.status,
+                status_detail: e.status_detail,
+                message: e.message,
+                city: e.city,
+                country: e.country,
+            })
+            .collect(),
+    });
+    let label = label.map(|l| ShipmentLabelResource {
+        id: l.id,
+        status: l.status,
+        carrier: l.carrier,
+        service: l.service,
+        rate_minor: l.rate_minor,
+        currency: l.currency,
+        tracking_code: l.tracking_code,
+        public_url: l.public_url,
+        label_pdf_file_id: l.label_pdf_file_id,
+        label_zpl_file_id: l.label_zpl_file_id,
+        purchased_at: l.purchased_at,
+    });
     ShipmentResource {
         id: s.id,
         workspace_id: ws,
@@ -86,9 +131,8 @@ fn resource(s: ShipmentRow, lines: &[LineRow], ws: Uuid, open: bool) -> Shipment
         cancel_reason: s.cancel_reason,
         state: s.state,
         allowed_actions,
-        // shortcut: label/tracking filled by the label flow (Wave 1 A2).
-        label: None,
-        tracking: None,
+        label,
+        tracking,
     }
 }
 
@@ -104,11 +148,26 @@ async fn resources(
     for l in repo::lines(&mut *conn, ws, &ids).await? {
         by.entry(l.shipment_id).or_default().push(l);
     }
+    let mut labels: HashMap<Uuid, LabelRow> = label_repo::labels(&mut *conn, ws, &ids)
+        .await?
+        .into_iter()
+        .map(|l| (l.shipment_id, l))
+        .collect();
+    let label_ids: Vec<Uuid> = labels.values().map(|l| l.id).collect();
+    let mut scans: HashMap<Uuid, Vec<EventRow>> = HashMap::new();
+    for e in label_repo::events(&mut *conn, ws, &label_ids).await? {
+        scans.entry(e.label_id).or_default().push(e);
+    }
     Ok(rows
         .into_iter()
         .map(|s| {
             let lines = by.remove(&s.id).unwrap_or_default();
-            resource(s, &lines, ws, open)
+            let label = labels.remove(&s.id);
+            let events = label
+                .as_ref()
+                .and_then(|l| scans.remove(&l.id))
+                .unwrap_or_default();
+            resource(s, &lines, ws, open, (label, events))
         })
         .collect())
 }
@@ -153,7 +212,7 @@ pub async fn list(
 }
 
 /// Lock the order (404 outside the workspace); it and its lines.
-async fn lock_order(
+pub(crate) async fn lock_order(
     conn: &mut PgConnection,
     ws: Uuid,
     order: Uuid,
@@ -248,7 +307,7 @@ pub async fn create(
 
 /// Lock order then shipment, check the caller's version; the order, its lines and the
 /// shipment state.
-async fn lock_both(
+pub(crate) async fn lock_both(
     conn: &mut PgConnection,
     ws: Uuid,
     (order, id): (Uuid, Uuid),
@@ -311,6 +370,9 @@ pub async fn cancel(
     if st != "draft" {
         return Err(not_draft());
     }
+    if label_repo::live(&mut *tx, ws, id).await?.is_some() {
+        return Err(AppError::Unprocessable("Void the label first.".into()));
+    }
     repo::cancel(&mut *tx, ws, id, &cmd.input.payload, access.user_id).await?;
     let answer = ok(&get(&mut tx, ws, order, id).await?);
     idempotency::command_finish(&mut tx, ws, OP, &cmd, &answer, &[id]).await?;
@@ -319,7 +381,7 @@ pub async fn cancel(
 }
 
 /// What posting `id` does now, with its fingerprint (order locked by the caller).
-async fn prepare(
+pub(crate) async fn prepare(
     conn: &mut PgConnection,
     ws: Uuid,
     o: &OrderRow,

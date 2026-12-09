@@ -48,7 +48,9 @@ Only drafts change (posted or cancelled → 422). A cancelled draft frees its ca
 
 ## Resource
 
-`ShipmentResource`: `id`, `order_id`, `state` (`draft`, `posted`, `cancelled`), `version`, `note`, `lines[{id, order_line_id, product_id, title, quantity}]`, `accounting_date`, `recognition_id` (active books), `created_by/at`, `updated_at`, `posted_by/at`, `cancelled_at`, `cancel_reason`, `allowed_actions` (`update`, `post`, `cancel` on a draft of an open order; `cancel` only on a draft of another order state).
+`ShipmentResource`: `id`, `order_id`, `state` (`draft`, `posted`, `cancelled`), `version`, `note`, `lines[{id, order_line_id, product_id, title, quantity}]`, `accounting_date`, `recognition_id` (active books), `created_by/at`, `updated_at`, `posted_by/at`, `cancelled_at`, `cancel_reason`, `allowed_actions` (`update`, `post`, `cancel`, `buy_label` on a draft of an open order; `cancel` only on a draft of another order state; a draft whose label is recorded but not yet posted offers `buy_label` to finish; `void_label` while a label is live), `label` and `tracking` (carrier labels: `docs/api/shipping.md`; null before a buy).
+
+A draft with a live label cancels only after `shipments_void_label` (422 `Void the label first.`).
 
 `ShipmentPostReview`: `shipment_id`, `version`, `accounting_date`, `lines`, `recognition` (`{net, tax, gross}` in the order currency, null in setup books), `review_fingerprint`.
 

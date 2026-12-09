@@ -39,6 +39,8 @@ pub const SECRET_PATHS: &[&str] = &[
     "integrations.export.export_providers.modjo.api_key",
     "integrations.syncProviders.picqer.api_key",
     "integrations.mail.graph.client_secret",
+    "integrations.shipping.easypost.api_key",
+    "integrations.shipping.easypost.webhook_secret",
 ];
 
 /// Laravel validated `string` without a max; keeps junk-size text out of the row.
@@ -295,7 +297,31 @@ const GLOBADYME_SLOT: &[Field] = &[
     f("previous_callback_secret", Rule::Credential(1000)),
 ];
 
+/// Carrier labels (docs/api/shipping.md): pick rule, ship-from warehouse, empty box (kg, cm),
+/// EasyPost credentials (webhook secret generated when the webhook is registered).
+const SHIPPING: &[Field] = &[
+    f("rule", Rule::OneOf(&["cheapest", "fastest"])),
+    f("ship_from_warehouse_id", Rule::Ref(Table::Warehouses)),
+    f(
+        "default_parcel",
+        Rule::Object(&[
+            f("weight", Rule::Number),
+            f("length", Rule::Number),
+            f("width", Rule::Number),
+            f("height", Rule::Number),
+        ]),
+    ),
+    f(
+        "easypost",
+        Rule::Object(&[
+            f("api_key", Rule::Credential(255)),
+            f("webhook_secret", Rule::Credential(255)),
+        ]),
+    ),
+];
+
 const INTEGRATIONS: &[Field] = &[
+    f("shipping", Rule::Object(SHIPPING)),
     f(
         "fulfillment",
         Rule::Object(&[
@@ -574,6 +600,9 @@ pub fn defaults(section: &str) -> Option<Value> {
                                 "products_stock_sync": null, "products_data_sync": false },
                 "modjo": { "enabled": null, "api_key": null, "custom_type_id": null },
                 "hostbill": null } },
+            "shipping": { "rule": "cheapest", "ship_from_warehouse_id": null,
+                "default_parcel": { "weight": null, "length": null, "width": null, "height": null },
+                "easypost": { "api_key": null, "webhook_secret": null } },
             "syncProviders": { "picqer": {
                 "base_url": null, "api_key": null, "user_agent": null,
                 "order_export_warehouse_import_id": null, "order_export_start_date": null,
