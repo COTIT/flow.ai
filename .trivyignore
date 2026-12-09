@@ -9,3 +9,12 @@
 # Look again when the distroless digest moves: bump apps/api/Dockerfile then and drop these lines.
 CVE-2026-76844
 CVE-2026-85091
+
+# libc6 2.41-12+deb13u5 in gcr.io/distroless/cc-debian13 (API runtime base): OUTPUT_CHARSET handling.
+# The variable comes only from our own deploy environment, never from a request, so no outside
+# party can set it. Accepted by the owner on 2026-12-09 to ship EasyPost.
+# Debian fixed it in 2.41-12+deb13u6, but the distroless `nonroot` tag still resolves to the
+# pinned digest on 2026-12-09, so no rebuilt base exists yet.
+# Look again when the distroless digest moves (by 2026-12-23 at the latest): bump
+# apps/api/Dockerfile then and drop this line.
+CVE-2026-136270
