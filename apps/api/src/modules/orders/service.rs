@@ -78,6 +78,8 @@ pub struct Priced {
     pub vat: i64,
     pub total: i64,
     pub summary: Value,
+    /// Tax on the shipping fee (0 without one); the fee and its tax are in the totals.
+    pub shipping_vat: i64,
 }
 
 /// Exact defaults and minor-unit values shown before assistant order approval.
@@ -138,6 +140,24 @@ pub async fn price(
     web: bool,
     facts: sale_tax::Facts,
 ) -> Result<Priced, AppError> {
+    price_shipped(conn, workspace_id, currency_id, dp, lines, web, facts, None).await
+}
+
+/// [`price`] plus a shipping fee (`shipping`, net minor units). The fee is split over the lines
+/// by their net (SQL) and each share is taxed like its line: the product's VAT group in a
+/// legacy book, the product's verified profile in an active one. Shares are no order lines;
+/// they only move the totals, the rate buckets and `shipping_vat`.
+#[allow(clippy::too_many_arguments)]
+pub async fn price_shipped(
+    conn: &mut PgConnection,
+    workspace_id: Uuid,
+    currency_id: Uuid,
+    dp: u32,
+    lines: &[LineInput],
+    web: bool,
+    facts: sale_tax::Facts,
+    shipping: Option<i64>,
+) -> Result<Priced, AppError> {
     let ids: Vec<Uuid> = lines.iter().map(|l| l.product_id).collect();
     let found: HashMap<Uuid, repo::CatalogProduct> =
         repo::products(&mut *conn, workspace_id, &ids, dp as i32)
@@ -155,7 +175,7 @@ pub async fn price(
     let mut errors = std::collections::BTreeMap::<String, Vec<String>>::new();
     let mut add = |k: String, m: &str| errors.entry(k).or_default().push(m.to_owned());
     let mut priced = Vec::new();
-    let mut engine_lines = Vec::new();
+    let mut engine_lines: Vec<engine::Line> = Vec::new();
     for (n, l) in lines.iter().enumerate() {
         let Some(p) = found.get(&l.product_id).filter(|p| !web || p.sellable) else {
             add(
@@ -229,7 +249,7 @@ pub async fn price(
             format!("The lines.{n} is out of range."),
         )
     };
-    let rows = repo::price_lines_minor(&mut *conn, dp, &engine_lines).await?;
+    let mut rows = repo::price_lines_minor(&mut *conn, dp, &engine_lines).await?;
     if let Some(i) = rows.first().and_then(|r| r.overflow_at) {
         return Err(out_of_range(i as usize));
     }
@@ -237,11 +257,34 @@ pub async fn price(
         line.line_excl = r.excl.ok_or_else(|| out_of_range(n))?;
         line.line_vat = r.line_vat.ok_or_else(|| out_of_range(n))?;
     }
+    let goods = priced.len();
+    let amounts: Vec<i64> = priced.iter().map(|l| l.line_excl).collect();
+    let shares = match shipping {
+        Some(net) => repo::split_shipping(&mut *conn, net, &amounts).await?,
+        None => Vec::new(),
+    };
     if crate::modules::stock::value::active(&mut *conn, workspace_id).await? {
         // Active books: tax per line and component from the verified profile, totals in SQL.
-        let products: Vec<Option<Uuid>> = priced.iter().map(|l| Some(l.product_id)).collect();
-        let amounts: Vec<i64> = priced.iter().map(|l| l.line_excl).collect();
+        // Shipping shares carry their line's product, so they hit the same profile.
+        let products: Vec<Option<Uuid>> = priced
+            .iter()
+            .chain(priced.iter().take(shares.len()))
+            .map(|l| Some(l.product_id))
+            .collect();
+        let amounts: Vec<i64> = amounts.iter().chain(&shares).copied().collect();
         let t = sale_tax::lines(&mut *conn, workspace_id, facts, &products, &amounts).await?;
+        let shipped = &t.lines[goods.min(t.lines.len())..];
+        let shipping_vat = repo::sum_minor(
+            &mut *conn,
+            &shipped.iter().map(|l| l.tax).collect::<Vec<_>>(),
+        )
+        .await?;
+        let mut summary = json!({ "vats": t.vats.iter().map(|(rate, base, vat)| json!({
+            "rate": rate.to_string(), "base": base, "vat": vat })).collect::<Vec<_>>() });
+        if shipping.is_some() {
+            summary["shipping"] =
+                json!({ "components": shipped.iter().map(|l| &l.components).collect::<Vec<_>>() });
+        }
         for (line, tax) in priced.iter_mut().zip(t.lines) {
             line.vat_rate = tax.rate;
             line.line_vat = tax.tax;
@@ -252,9 +295,41 @@ pub async fn price(
             subtotal: t.subtotal,
             vat: t.vat,
             total: t.total,
-            summary: json!({ "vats": t.vats.iter().map(|(rate, base, vat)| json!({
-                "rate": rate.to_string(), "base": base, "vat": vat })).collect::<Vec<_>>() }),
+            summary,
+            shipping_vat,
         });
+    }
+    let mut shipping_vat = 0;
+    if !shares.is_empty() {
+        // Legacy books: each share priced as a one-off line at its line's VAT rate.
+        let share_lines: Vec<engine::Line> = engine_lines
+            .iter()
+            .zip(&shares)
+            .map(|(l, &share)| engine::Line {
+                quantity: Decimal::ONE,
+                price: Decimal::new(share, dp),
+                vat: l.vat,
+                discount: Decimal::ZERO,
+                purchase_price: None,
+                set_child: false,
+            })
+            .collect();
+        engine_lines.extend(share_lines);
+        rows = repo::price_lines_minor(&mut *conn, dp, &engine_lines).await?;
+        if rows.first().and_then(|r| r.overflow_at).is_some() {
+            return Err(AppError::field(
+                "shipment_method_id",
+                "The shipping is out of range.",
+            ));
+        }
+        let share_vats = rows[goods.min(rows.len())..]
+            .iter()
+            .map(|r| r.line_vat)
+            .collect::<Option<Vec<i64>>>()
+            .ok_or_else(|| {
+                AppError::field("shipment_method_id", "The shipping is out of range.")
+            })?;
+        shipping_vat = repo::sum_minor(&mut *conn, &share_vats).await?;
     }
     let last = priced.len().saturating_sub(1);
     let m = |v: Option<i64>| v.ok_or_else(|| out_of_range(last));
@@ -273,6 +348,7 @@ pub async fn price(
         vat: total(|r| r.vat_total)?,
         total: total(|r| r.total)?,
         summary: json!({ "vats": vats }),
+        shipping_vat,
     })
 }
 
@@ -1405,13 +1481,20 @@ async fn book_paid(
     Ok(())
 }
 
-/// Build conversion input once for native insertion and material review.
-fn invoice_input(o: &OrderRow, lines: &[LineRow]) -> Result<InvoiceInput, AppError> {
+/// Build conversion input once for native insertion and material review. A legacy book bills
+/// the web shipping fee as one product-less row per VAT rate, so the invoice matches the order.
+// shortcut: active books bill from recognised shipments, without the fee; add it there (A3 follow-up).
+async fn invoice_input(
+    conn: &mut PgConnection,
+    workspace_id: Uuid,
+    o: &OrderRow,
+    lines: &[LineRow],
+) -> Result<InvoiceInput, AppError> {
     let Some(relation_id) = o.relation_id else {
         return Err(AppError::field("relation_id", NO_RELATION));
     };
     let dp = u32::try_from(o.decimals).unwrap_or(2);
-    let items = lines
+    let mut items = lines
         .iter()
         .enumerate()
         .map(|(n, l)| ItemRow {
@@ -1430,7 +1513,39 @@ fn invoice_input(o: &OrderRow, lines: &[LineRow]) -> Result<InvoiceInput, AppErr
                 mutate_from_warehouse_id: Some(None),
             }),
         })
-        .collect();
+        .collect::<Vec<_>>();
+    if !stock::value::active(&mut *conn, workspace_id).await? {
+        let shipping = repo::shipping_per_rate(conn, workspace_id, o.id).await?;
+        let name = if shipping.is_empty() {
+            String::new()
+        } else {
+            repo::order_shipping(&mut *conn, workspace_id, o.id)
+                .await?
+                .map_or_else(
+                    || "Shipping".to_owned(),
+                    |s| format!("Shipping: {}", s.name),
+                )
+        };
+        for (rate, net) in shipping {
+            let n = items.len();
+            items.push(ItemRow {
+                index: n,
+                kind: RowKind::New(ItemFields {
+                    title: name.chars().take(255).collect(),
+                    description: None,
+                    quantity: Decimal::ONE,
+                    price: Some(Decimal::new(net, dp)),
+                    vat: rate,
+                    discount: Some(Decimal::ZERO),
+                    purchase_price: None,
+                    position: i32::try_from(n + 1).ok(),
+                    product_id: None,
+                    product_variant_id: None,
+                    mutate_from_warehouse_id: Some(None),
+                }),
+            });
+        }
+    }
     let input = InvoiceInput {
         relation_id: Some(relation_id),
         currency_id: Some(Some(o.currency_id)),
@@ -1457,7 +1572,7 @@ pub(crate) async fn review_invoice(
     order: &OrderRow,
     lines: &[LineRow],
 ) -> Result<Value, AppError> {
-    let input = invoice_input(order, lines)?;
+    let input = invoice_input(conn, workspace_id, order, lines).await?;
     invoices::service::review_create(conn, workspace_id, &input).await
 }
 
@@ -1498,7 +1613,7 @@ pub async fn invoice(
                 )
                 .await?
             } else {
-                let input = invoice_input(&o, &lines)?;
+                let input = invoice_input(conn, workspace_id, &o, &lines).await?;
                 invoices::service::create_in(conn, workspace_id, user_id, input).await?
             };
             repo::set_invoice(conn, workspace_id, o.id, invoice_id).await?;

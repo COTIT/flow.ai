@@ -1,5 +1,5 @@
 //! HTTP edge for /v1/storefront/orders: shops holding a `checkout:write` key place web orders,
-//! read their minimal view and start the payment.
+//! read their minimal view, start the payment and list delivery speeds per country.
 
 use axum::extract::{Path, Query, State};
 
@@ -31,10 +31,10 @@ use crate::{
     params(("Idempotency-Key" = Option<String>, Header, description = "1 to 255 visible characters. A retry with the same key and request replays the first answer; another request or another key's use of it is a 422. Kept for a day.")),
     request_body = CheckoutRequest,
     responses(
-        (status = 201, body = Envelope<StorefrontOrder>, description = "Awaiting payment; the stock is held until `expires_at`"),
+        (status = 201, body = Envelope<StorefrontOrder>, description = "Awaiting payment; the stock is held until `expires_at`; a picked shipment method's fee is in the totals"),
         (status = 401, body = MessageBody, description = "Missing, unknown or revoked app key"),
         (status = 403, body = MessageBody, description = "Key lacks `checkout:write`"),
-        (status = 422, body = UnprocessableBody, description = "Invalid lines or customer, a price sent, not enough stock, or invalid Idempotency-Key"),
+        (status = 422, body = UnprocessableBody, description = "Invalid lines or customer, a price sent, not enough stock, or invalid Idempotency-Key, or a shipment method not selectable for the customer's country"),
     ),
     security(("app_key" = []))
 )]
@@ -105,18 +105,16 @@ pub async fn payment(
         (status = 401, body = MessageBody, description = "Missing, unknown or revoked app key"),
         (status = 403, body = MessageBody, description = "Key lacks `checkout:write`"),
         (status = 422, body = UnprocessableBody, description = "Missing or invalid country"),
-        (status = 503, body = MessageBody, description = "Not built yet"),
     ),
     security(("app_key" = []))
 )]
 pub async fn shipping_options(
-    State(_state): State<AppState>,
+    State(state): State<AppState>,
     key: AppKey,
-    Query(_q): Query<ShippingOptionsQuery>,
+    Query(q): Query<ShippingOptionsQuery>,
 ) -> Result<Data<Vec<StorefrontShippingOption>>, AppError> {
     key.require(CHECKOUT_WRITE)?;
-    // shortcut: answers 503 until checkout shipping lands (Wave 1 A3).
-    Err(AppError::Unavailable(
-        crate::modules::shipments::labels::NOT_BUILT,
+    Ok(Data(
+        checkout::shipping_options(&state, &key, q.country).await?,
     ))
 }
