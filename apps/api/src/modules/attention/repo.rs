@@ -699,6 +699,102 @@ pub async fn failed_delivery_items(
     .await
 }
 
+/// Parcels of live labels: `stale` = not terminal and no carrier update for 24 h; else
+/// exceptions (status in `statuses`, or a not-delivered tracker whose detail is in
+/// `details`). Oldest first (snoozed last); label = order number + carrier.
+pub async fn shipping_items(
+    db: impl PgExecutor<'_>,
+    workspace_id: Uuid,
+    user_id: Uuid,
+    stale: bool,
+    statuses: &[String],
+    details: &[String],
+    limit: i64,
+) -> Result<Vec<ItemRow>, sqlx::Error> {
+    sqlx::query_as!(
+        ItemRow,
+        r#"WITH d AS (
+               SELECT l.id, o.number || ' · ' || l.carrier AS label,
+                      coalesce(l.provider_updated_at, l.purchased_at) AS since,
+                      coalesce(mk.state = 'acknowledged', false) AS acked,
+                      coalesce(mk.state = 'snoozed' AND mk.snoozed_until > now(), false) AS snoozed
+               FROM shipment_labels l
+               JOIN shipments s ON s.workspace_id = l.workspace_id AND s.id = l.shipment_id
+               JOIN orders o ON o.workspace_id = s.workspace_id AND o.id = s.order_id
+               LEFT JOIN attention_marks mk
+                      ON mk.workspace_id = $1 AND mk.user_id = $2
+                     AND mk.kind = CASE WHEN $3 THEN 'shipping.stale' ELSE 'shipping.exception' END
+                     AND mk.ref_id = l.id
+               WHERE l.workspace_id = $1 AND l.status = 'purchased'
+                 AND CASE WHEN $3
+                     THEN l.tracker_status NOT IN ('delivered', 'return_to_sender', 'failure', 'cancelled')
+                          AND coalesce(l.provider_updated_at, l.purchased_at) < now() - interval '24 hours'
+                     ELSE l.tracker_status = ANY($4)
+                          OR (l.tracker_status <> 'delivered' AND l.tracker_status_detail = ANY($5))
+                     END)
+           SELECT d.id AS "ref_id!", d.label AS "label!", NULL::bigint AS invoice_number,
+                  NULL::jsonb AS invoice_appendix, NULL::bigint AS amount,
+                  NULL::text AS currency, NULL::smallint AS decimals, d.since AS "since?",
+                  d.acked AS "acked!", d.snoozed AS "snoozed!",
+                  count(*) OVER () AS "total!",
+                  count(*) FILTER (WHERE d.acked) OVER () AS "acked_n!",
+                  count(*) FILTER (WHERE d.snoozed) OVER () AS "snoozed_n!"
+           FROM d
+           ORDER BY d.snoozed, d.since, d.id
+           LIMIT $6"#,
+        workspace_id,
+        user_id,
+        stale,
+        statuses,
+        details,
+        limit,
+    )
+    .fetch_all(db)
+    .await
+}
+
+/// The workspace's tracking webhook when it needs a person: disabled by the provider, or
+/// silent for 24 h while a live label is still being tracked. ref = workspace id.
+pub async fn shipping_webhook_items(
+    db: impl PgExecutor<'_>,
+    workspace_id: Uuid,
+    user_id: Uuid,
+) -> Result<Vec<ItemRow>, sqlx::Error> {
+    sqlx::query_as!(
+        ItemRow,
+        r#"WITH d AS (
+               SELECT a.workspace_id AS id,
+                      CASE WHEN a.webhook_disabled_at IS NOT NULL
+                           THEN 'Tracking webhook disabled by the carrier service'
+                           ELSE 'No tracking webhook calls for 24 hours' END AS label,
+                      coalesce(a.webhook_disabled_at, a.last_webhook_at, a.created_at) AS since,
+                      coalesce(mk.state = 'acknowledged', false) AS acked,
+                      coalesce(mk.state = 'snoozed' AND mk.snoozed_until > now(), false) AS snoozed
+               FROM shipping_accounts a
+               LEFT JOIN attention_marks mk
+                      ON mk.workspace_id = $1 AND mk.user_id = $2
+                     AND mk.kind = 'shipping.webhook' AND mk.ref_id = a.workspace_id
+               WHERE a.workspace_id = $1
+                 AND (a.webhook_disabled_at IS NOT NULL
+                      OR (coalesce(a.last_webhook_at, a.created_at) < now() - interval '24 hours'
+                          AND EXISTS (SELECT 1 FROM shipment_labels l
+                                      WHERE l.workspace_id = $1 AND l.status = 'purchased'
+                                        AND l.next_check_at IS NOT NULL))))
+           SELECT d.id AS "ref_id!", d.label AS "label!", NULL::bigint AS invoice_number,
+                  NULL::jsonb AS invoice_appendix, NULL::bigint AS amount,
+                  NULL::text AS currency, NULL::smallint AS decimals, d.since AS "since?",
+                  d.acked AS "acked!", d.snoozed AS "snoozed!",
+                  count(*) OVER () AS "total!",
+                  count(*) FILTER (WHERE d.acked) OVER () AS "acked_n!",
+                  count(*) FILTER (WHERE d.snoozed) OVER () AS "snoozed_n!"
+           FROM d"#,
+        workspace_id,
+        user_id,
+    )
+    .fetch_all(db)
+    .await
+}
+
 /// Does `ref_id` name a live record of `kind`'s type in the workspace (`attention_ref_exists`)?
 pub async fn ref_exists(
     db: impl PgExecutor<'_>,

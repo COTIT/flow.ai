@@ -1,6 +1,5 @@
 //! HTTP edge for tracking: the provider webhook (no bearer; signature checked with the
 //! workspace secret, ids only, always fast) and Refresh now (one rate-limited re-fetch).
-//! shortcut: webhook answers 200 and refresh 503 until tracking lands (Wave 1 A4).
 
 use axum::{
     body::Bytes,
@@ -15,8 +14,9 @@ use crate::{
         response::{Data, Envelope, MessageBody},
         workspace::{Can, permissions},
     },
-    modules::shipments::{dto::ShipmentResource, labels::NOT_BUILT},
+    modules::{shipments::dto::ShipmentResource, shipping_tracking::service},
 };
+use uuid::Uuid;
 
 permissions! {
     Get => "shipment.get",
@@ -32,11 +32,12 @@ permissions! {
     responses((status = 200, description = "Received (empty body)")),
 )]
 pub async fn shipping_webhook(
-    State(_state): State<AppState>,
-    Path((_provider, _workspace)): Path<(String, String)>,
-    _headers: HeaderMap,
-    _body: Bytes,
+    State(state): State<AppState>,
+    Path((provider, workspace)): Path<(String, String)>,
+    headers: HeaderMap,
+    body: Bytes,
 ) -> Result<StatusCode, AppError> {
+    service::receive(&state, &provider, &workspace, &headers, &body).await?;
     Ok(StatusCode::OK)
 }
 
@@ -56,9 +57,12 @@ pub async fn shipping_webhook(
     security(("bearer" = []))
 )]
 pub async fn shipments_refresh_tracking(
-    State(_state): State<AppState>,
-    _access: Can<Get>,
-    Path((_, _order, _shipment)): Path<(String, String, String)>,
+    State(state): State<AppState>,
+    access: Can<Get>,
+    Path((_, order, shipment)): Path<(String, String, String)>,
 ) -> Result<Data<ShipmentResource>, AppError> {
-    Err(AppError::Unavailable(NOT_BUILT))
+    let id = |raw: &str| Uuid::parse_str(raw).map_err(|_| AppError::NotFound);
+    let shipment =
+        service::refresh(&state, access.workspace_id, id(&order)?, id(&shipment)?).await?;
+    Ok(Data(shipment))
 }

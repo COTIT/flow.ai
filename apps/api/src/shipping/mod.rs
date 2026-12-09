@@ -5,6 +5,7 @@
 //! variant + one file. Contract: `docs/api/shipping.md`.
 
 pub mod fake;
+pub mod limits;
 
 use axum::http::HeaderMap;
 use chrono::{DateTime, Utc};
