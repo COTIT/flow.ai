@@ -39,6 +39,13 @@ pub const SALE_ATTRIBUTED: &str = "sale.attributed";
 /// An approved kg correction re-split a supply batch's credits (farm workspace).
 pub const SUPPLY_CORRECTED: &str = "supply.corrected";
 
+/// A carrier label was bought for a shipment (the shipment is posted with it). Ids, carrier,
+/// service and tracking code only: never the address.
+pub const SHIPMENT_LABEL_PURCHASED: &str = "shipment.label_purchased";
+
+/// A shipment's tracker reached `delivered` (emitted by the tracking drain).
+pub const SHIPMENT_DELIVERED: &str = "shipment.delivered";
+
 /// Events an endpoint may subscribe to.
 pub const EVENTS: &[&str] = &[
     LOT_CREATED,
@@ -47,6 +54,8 @@ pub const EVENTS: &[&str] = &[
     PASSPORT_PUBLISHED,
     PRODUCT_CHANGED,
     SALE_ATTRIBUTED,
+    SHIPMENT_DELIVERED,
+    SHIPMENT_LABEL_PURCHASED,
     STOCK_CHANGED,
     SUPPLY_CORRECTED,
     SUPPLY_SOURCE_STATUS_CHANGED,

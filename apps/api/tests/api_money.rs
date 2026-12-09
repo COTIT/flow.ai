@@ -121,6 +121,8 @@ mod settlement_schema;
 mod shipment_methods;
 #[path = "api/shipments.rs"]
 mod shipments;
+#[path = "api/shipping_labels.rs"]
+mod shipping_labels;
 #[path = "api/stock_transfer.rs"]
 mod stock_transfer;
 #[path = "api/stocktakes.rs"]

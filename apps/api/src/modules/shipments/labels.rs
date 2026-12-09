@@ -1,11 +1,8 @@
 //! Carrier labels for shipments (docs/api/shipping.md): quote rates for an order, buy the
-//! picked label (which posts the shipment), void it. Payloads, resources and HTTP edge.
-//! shortcut: handlers answer 503 until the label flow lands (Wave 1 A2).
+//! picked label (which posts the shipment), void it. Payloads, resources and HTTP edge;
+//! the flow lives in `label_service`.
 
-use axum::{
-    Json,
-    extract::{Path, State},
-};
+use axum::extract::{Path, State};
 use chrono::{DateTime, NaiveDate, Utc};
 use serde::{Deserialize, Serialize};
 use utoipa::ToSchema;
@@ -15,14 +12,17 @@ use crate::{
     AppState,
     error::{AppError, ValidationErrorBody},
     http::{
-        json::{Rules, Validate},
+        json::{Rules, Validate, ValidatedJson},
         response::{Data, Envelope, MessageBody},
         workspace::{Can, permissions},
     },
     idempotency::{Answer, Command},
     modules::{
         accounting::dto::{Action, date, opt_uuid},
-        shipments::dto::{ShipmentLinePayload, ShipmentPostReview, ShipmentResource},
+        shipments::{
+            dto::{ShipmentLinePayload, ShipmentPayload, ShipmentPostReview, ShipmentResource},
+            label_service::{self, QuoteInput},
+        },
     },
 };
 
@@ -32,12 +32,10 @@ permissions! {
     Void => "shipment.cancel",
 }
 
-/// 503 text until the label flow is built.
+/// 503 text of the routes other packages still stub (tracking refresh, storefront options).
 pub const NOT_BUILT: &str = "Carrier shipping isn't available yet.";
 
 /// POST .../shipping/quote body.
-// shortcut: stub reads nothing yet; drop this allow when Wave 1 reads the fields.
-#[allow(dead_code)]
 #[derive(Deserialize, ToSchema)]
 pub struct ShippingQuotePayload {
     /// Draft shipment to quote; omitted = reuse the order's open draft or plan one.
@@ -47,6 +45,32 @@ pub struct ShippingQuotePayload {
     pub lines: Option<Vec<ShipmentLinePayload>>,
     /// `YYYY-MM-DD` for the post review a buy needs; default today.
     pub accounting_date: Option<String>,
+}
+
+impl Validate for ShippingQuotePayload {
+    type Valid = QuoteInput;
+
+    fn validate(self, r: &mut Rules) -> Option<QuoteInput> {
+        let shipment_id = opt_uuid(r, "shipment_id", self.shipment_id);
+        let accounting_date = match self.accounting_date {
+            None => Some(None),
+            d => date(r, "accounting_date", d).map(Some),
+        };
+        let lines = match self.lines {
+            None => Some(None),
+            l => ShipmentPayload {
+                lines: l,
+                note: None,
+            }
+            .validate(r)
+            .map(Some),
+        };
+        Some(QuoteInput {
+            shipment_id: shipment_id?,
+            lines: lines?,
+            accounting_date: accounting_date?,
+        })
+    }
 }
 
 /// One carrier rate. Money in minor units of `currency`.
@@ -175,8 +199,9 @@ pub struct ShipmentTrackingResource {
     pub events: Vec<TrackingEventResource>,
 }
 
-fn not_built() -> AppError {
-    AppError::Unavailable(NOT_BUILT)
+/// A path id; malformed reads as missing.
+fn id(raw: &str) -> Result<Uuid, AppError> {
+    Uuid::parse_str(raw).map_err(|_| AppError::NotFound)
 }
 
 /// shipping_quote: Quote carrier rates for an order's draft shipment.
@@ -191,18 +216,21 @@ fn not_built() -> AppError {
         (status = 403, body = MessageBody, description = "Missing permission or inactive membership"),
         (status = 404, body = MessageBody, description = "Unknown workspace, order or shipment, or not a member"),
         (status = 409, body = MessageBody, description = "Order not open"),
-        (status = 422, body = ValidationErrorBody, description = "Invalid input; missing weight, HS code, address or ship-from warehouse; provider refused"),
+        (status = 422, body = ValidationErrorBody, description = "Invalid input; no EasyPost key; missing weight, HS code, address or ship-from warehouse; provider refused"),
         (status = 503, body = MessageBody, description = "Shipping not configured for the workspace, or provider unavailable"),
     ),
     security(("bearer" = []))
 )]
 pub async fn shipping_quote(
-    State(_state): State<AppState>,
-    _access: Can<Quote>,
-    Path((_, _order)): Path<(String, String)>,
-    Json(_body): Json<ShippingQuotePayload>,
+    State(state): State<AppState>,
+    access: Can<Quote>,
+    Path((_, order)): Path<(String, String)>,
+    ValidatedJson(input): ValidatedJson<ShippingQuotePayload>,
 ) -> Result<Data<ShippingQuote>, AppError> {
-    Err(not_built())
+    let order = id(&order)?;
+    Ok(Data(
+        label_service::quote(&state, &access, order, input).await?,
+    ))
 }
 
 /// shipments_buy_label: Buy the label and post the shipment.
@@ -210,26 +238,26 @@ pub async fn shipping_quote(
     post, path = "/workspace/{workspace}/orders/{order}/shipments/{shipment}/label", tag = "shipments",
     operation_id = "shipments_buy_label",
     summary = "Buy the label and post the shipment",
-    description = "Buys once (never retried automatically). After a timeout the provider's shipment is read back: postage found = the label is stored; none = 503 and the client may offer Buy again.",
+    description = "Buys once (never retried automatically). After a timeout the provider's shipment is read back: postage found = the label is stored; none = 409 `check_done_no_postage` and the client may offer Buy again; the read-back failing = 503.",
     request_body = Action<ShipmentLabelPayload>,
     params(("workspace" = Uuid, Path, description = "Workspace id"), ("order" = Uuid, Path, description = "Order id"), ("shipment" = Uuid, Path, description = "Shipment id"), ("Idempotency-Key" = String, Header, description = "Required; client retry identity")),
     responses(
         (status = 200, body = Envelope<ShipmentResource>, description = "Posted, with `label` and `tracking`"),
         (status = 403, body = MessageBody, description = "Missing permission or inactive membership"),
         (status = 404, body = MessageBody, description = "Unknown workspace, order, shipment or quote rate"),
-        (status = 409, body = MessageBody, description = "`stale_document`, quote expired, label already bought, or reused client_ref"),
+        (status = 409, body = MessageBody, description = "`stale_document`, `check_done_no_postage`, quote expired, or reused client_ref"),
         (status = 422, body = ValidationErrorBody, description = "Invalid input, not a draft, provider refused, or accounting refused the post"),
-        (status = 503, body = MessageBody, description = "Shipping not configured, or provider unavailable and no postage found"),
+        (status = 503, body = MessageBody, description = "No provider on this server, or the carrier did not answer and the read-back failed"),
     ),
     security(("bearer" = []))
 )]
 pub async fn shipments_buy_label(
-    State(_state): State<AppState>,
-    _access: Can<Buy>,
-    Path((_, _order, _shipment)): Path<(String, String, String)>,
-    _cmd: Command<Action<ShipmentLabelPayload>>,
+    State(state): State<AppState>,
+    access: Can<Buy>,
+    Path((_, order, shipment)): Path<(String, String, String)>,
+    cmd: Command<Action<ShipmentLabelPayload>>,
 ) -> Result<Answer, AppError> {
-    Err(not_built())
+    label_service::buy(&state, &access, (id(&order)?, id(&shipment)?), cmd).await
 }
 
 /// shipments_void_label: Void the label (refund the postage).
@@ -250,10 +278,10 @@ pub async fn shipments_buy_label(
     security(("bearer" = []))
 )]
 pub async fn shipments_void_label(
-    State(_state): State<AppState>,
-    _access: Can<Void>,
-    Path((_, _order, _shipment)): Path<(String, String, String)>,
-    _cmd: Command<Action<crate::modules::purchasing::dto::CancelPayload>>,
+    State(state): State<AppState>,
+    access: Can<Void>,
+    Path((_, order, shipment)): Path<(String, String, String)>,
+    cmd: Command<Action<crate::modules::purchasing::dto::CancelPayload>>,
 ) -> Result<Answer, AppError> {
-    Err(not_built())
+    label_service::void(&state, &access, (id(&order)?, id(&shipment)?), cmd).await
 }

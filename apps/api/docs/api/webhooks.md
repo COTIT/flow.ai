@@ -17,6 +17,8 @@ The spec lists the names as enum `WebhookEvent`.
 | `supply.source_status_changed` | a lot this workspace received (or is receiving) over a supply link changed status at the sender; sent in the receiving workspace only | `transfer_id, to_lot_id` (null until received), `from_lot_code, status` |
 | `passport.published` | a lot's passport is published (each new version) | `lot_id, product_id, public_code, version` |
 | `sale.attributed` | farmers of a supply lot were credited for a sale (`kind: sale`) or debited for a return (`kind: return`); sent in the farm workspace only | `attribution_id, kind, sold_workspace_id, order_number, sold_lot_id, batch_id, jars` (decimal string), `price_per_kg, currency_id, total` (minor units), `farmers` (count). Each farmer's amount is in their passbook. |
+| `shipment.label_purchased` | a carrier label was bought for a shipment (the shipment posts with it) | `shipment_id, order_id, label_id, carrier, service, tracking_code`. Never the address. |
+| `shipment.delivered` | a shipment's tracker reached `delivered` | `shipment_id, order_id, label_id, tracking_code, delivered_at` |
 
 Payloads are thin: re-read through `/storefront` for the details. Planned, not sent yet: `harvest.reported`.
 

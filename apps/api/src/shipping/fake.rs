@@ -13,8 +13,8 @@ use chrono::{DateTime, Utc};
 use uuid::Uuid;
 
 use super::{
-    ApiKey, Error, Label, LabelFormat, NewShipment, Quoted, Rate, ShipmentState, Tracker,
-    TrackerStatus, TrackingDetail, VoidStatus, Webhook, WebhookEvent,
+    ApiKey, Customs, Error, Label, LabelFormat, NewShipment, Parcel, Quoted, Rate, ShipmentState,
+    Tracker, TrackerStatus, TrackingDetail, VoidStatus, Webhook, WebhookEvent,
 };
 
 /// Header the fake's webhook calls carry: the workspace secret itself (debug builds only).
@@ -56,6 +56,8 @@ struct State {
     lose_next_buy_reply: bool,
     /// Destination check fails with this message.
     address_problem: Option<String>,
+    /// Parcel and customs of the last rate request.
+    last_rated: Option<(Parcel, Option<Customs>)>,
 }
 
 /// The fake provider; clones share state.
@@ -102,6 +104,11 @@ impl Fake {
         self.state().address_problem = message.map(str::to_owned);
     }
 
+    /// Parcel and customs the last rate request sent.
+    pub fn last_rated(&self) -> Option<(Parcel, Option<Customs>)> {
+        self.state().last_rated.clone()
+    }
+
     /// Buy calls sent with this idempotency key.
     pub fn buys(&self, idempotency_key: &str) -> u32 {
         self.state().buys.get(idempotency_key).copied().unwrap_or(0)
@@ -143,6 +150,7 @@ impl Fake {
 
     pub(super) fn rates(&self, key: &ApiKey, p: &NewShipment<'_>) -> Result<Quoted, Error> {
         let mut s = self.begin(key)?;
+        s.last_rated = Some((p.parcel.clone(), p.customs.cloned()));
         let abroad = p.from.country != p.to.country;
         if abroad && p.customs.is_none() {
             return Err(Error::Refused("Customs info is required abroad.".into()));
