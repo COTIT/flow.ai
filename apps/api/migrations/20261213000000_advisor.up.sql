@@ -69,8 +69,13 @@ CREATE TRIGGER advisor_changed AFTER INSERT OR UPDATE OR DELETE ON inventory_cos
 CREATE TRIGGER advisor_changed AFTER INSERT OR UPDATE OR DELETE ON purchase_orders FOR EACH ROW EXECUTE FUNCTION advisor_changed();
 CREATE TRIGGER advisor_changed AFTER INSERT OR UPDATE OR DELETE ON sales_recognitions FOR EACH ROW EXECUTE FUNCTION advisor_changed();
 CREATE TRIGGER advisor_changed AFTER INSERT OR UPDATE OR DELETE ON sales_returns FOR EACH ROW EXECUTE FUNCTION advisor_changed();
+-- WF-20 removes its own OR term on rollback. Keep that expression intact.
 ALTER TABLE scheduled_reports DROP CONSTRAINT scheduled_reports_report_check,
- ADD CONSTRAINT scheduled_reports_report_check CHECK (report IN ('sales_summary','attention','overdue_invoices','stock','cross_erp_exceptions','group_customer_statement','financial_advisor'));
+ ADD CONSTRAINT scheduled_reports_report_check CHECK (
+   report IN ('sales_summary','attention','overdue_invoices','stock','cross_erp_exceptions')
+   OR report = 'group_customer_statement'
+   OR report = 'financial_advisor'
+ );
 
 -- Generic file permissions cannot grant access to a financial export or invoice.
 CREATE FUNCTION visible_workspace_file(f files, may_export boolean, may_invoice boolean)

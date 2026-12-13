@@ -18,8 +18,12 @@ DROP FUNCTION assistant_set_scope();
 ALTER TABLE assistant_conversations DROP COLUMN access_scope;
 DROP FUNCTION assistant_access_scope(uuid,uuid);
 -- Refuse rollback if advisor schedules exist. Never silently discard a subscription.
+-- WF-20 removes its own OR term on rollback. Keep that expression intact.
 ALTER TABLE scheduled_reports DROP CONSTRAINT scheduled_reports_report_check,
- ADD CONSTRAINT scheduled_reports_report_check CHECK (report IN ('sales_summary','attention','overdue_invoices','stock','cross_erp_exceptions','group_customer_statement'));
+ ADD CONSTRAINT scheduled_reports_report_check CHECK (
+   report IN ('sales_summary','attention','overdue_invoices','stock','cross_erp_exceptions')
+   OR report = 'group_customer_statement'
+ );
 
 DROP INDEX invoice_pdf_visibility;
 DROP FUNCTION visible_workspace_file(files,boolean,boolean);

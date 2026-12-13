@@ -13140,18 +13140,6 @@
         ],
         "type": "object"
       },
-      "Envelope_Advisor": {
-        "description": "Success body: the result under `data`.",
-        "properties": {
-          "data": {
-            "$ref": "#/components/schemas/Advisor"
-          }
-        },
-        "required": [
-          "data"
-        ],
-        "type": "object"
-      },
       "Envelope_AgingResource": {
         "description": "Success body: the result under `data`.",
         "properties": {
@@ -14819,6 +14807,25 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/OpportunityResource"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "Envelope_Option_Advisor": {
+        "description": "Success body: the result under `data`.",
+        "properties": {
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Advisor"
+              }
+            ]
           }
         },
         "required": [
@@ -78315,11 +78322,11 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Envelope_Advisor"
+                  "$ref": "#/components/schemas/Envelope_Option_Advisor"
                 }
               }
             },
-            "description": "Authorized findings"
+            "description": "Authorized findings, or null when monitoring is disabled"
           },
           "400": {
             "content": {

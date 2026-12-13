@@ -10,6 +10,27 @@ use serde_json::{Value, json};
 use sqlx::PgPool;
 
 #[sqlx::test]
+async fn another_invoices_pdf_cannot_be_supplied_as_an_attachment(pool: PgPool) {
+    let f = setup(pool).await;
+    let first = draft(&f, chairs(&f, 1, None), false).await;
+    assert_eq!(send(&f, &first, message(&f, "email")).await, ok());
+    let pdf: uuid::Uuid = sqlx::query_scalar(
+        "SELECT pdf_file_id FROM invoices WHERE workspace_id=$1::uuid AND id=$2::uuid",
+    )
+    .bind(&f.api.ws)
+    .bind(first)
+    .fetch_one(&f.api.pool)
+    .await
+    .unwrap();
+    let second = draft(&f, chairs(&f, 1, None), false).await;
+    let mut input = message(&f, "email");
+    input["attachments"] = json!([pdf]);
+    let (status, body) = send(&f, &second, input).await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{body}");
+    assert!(body["errors"]["attachments.0"].is_array(), "{body}");
+}
+
+#[sqlx::test]
 async fn send_numbers_the_invoice_and_mails_its_pdf(pool: PgPool) {
     let f = setup(pool).await;
     let id = draft(&f, chairs(&f, 2, None), false).await;

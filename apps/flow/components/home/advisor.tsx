@@ -42,12 +42,8 @@ export function AdvisorCard() {
   const allowed =
     read &&
     Boolean(workspace) &&
-    [
-      "invoice.list",
-      "accounting.read",
-      "stock.list",
-      "purchaseorder.list",
-    ].some(may)
+    (["invoice.list", "accounting.read", "stock.list"].some(may) ||
+      (may("purchaseorder.list") && may("purchaseorder.get")))
   const query = useAttentionAdvisor(workspace, {
     query: {
       enabled: allowed,

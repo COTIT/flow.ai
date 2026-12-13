@@ -101,6 +101,12 @@ export async function advise(
             const outcome = await task
             if (outcome.status !== "completed")
               return { operation, status: "unavailable" }
+            if (
+              operation === "attention_advisor" &&
+              object(outcome.data) &&
+              outcome.data.data === null
+            )
+              return { operation, status: "disabled" }
             return { operation, status: "completed", data: outcome.data }
           })
         evidence.push(...(await Promise.all(batch)))
@@ -118,7 +124,7 @@ export async function advise(
               : "failed",
         data: { evidence },
         message:
-          "Answer each part separately. Denied means no access. Unknown amounts are not zero. Cite periods, currency and evidence. Recommend the next review. Never sum overlapping exposures.",
+          "Answer each part separately. Denied means no access. Disabled means monitoring is off, not that there are no issues. Unknown amounts are not zero. Cite periods, currency and evidence. Recommend the next review. Never sum overlapping exposures.",
       }
       return { answer }
     })

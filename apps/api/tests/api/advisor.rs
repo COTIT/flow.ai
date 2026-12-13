@@ -13,7 +13,9 @@ async fn financial_advisor_isolates_data_and_rechecks_assignment(pool: PgPool) {
         let url = url.clone();
         async move { send(&api.app, Method::GET, &url, None, Some(&token)).await }
     };
-    assert_eq!(read(&api.owner).await.0, StatusCode::FORBIDDEN);
+    let (status, disabled) = read(&api.owner).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(disabled, json!({"data": null}));
     sqlx::query("INSERT INTO advisor_workspaces(workspace_id,actions) VALUES ($1::uuid,true)")
         .bind(&api.ws)
         .execute(&api.pool)

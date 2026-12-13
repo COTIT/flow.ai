@@ -10,6 +10,6 @@ import type { Advisor } from './advisor';
 /**
  * Success body: the result under `data`.
  */
-export interface EnvelopeAdvisor {
-  data: Advisor;
+export interface EnvelopeOptionAdvisor {
+  data: null | Advisor;
 }

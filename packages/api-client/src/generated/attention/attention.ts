@@ -26,9 +26,9 @@ import type {
 
 import type {
   AdvisorUpdate,
-  EnvelopeAdvisor,
   EnvelopeAttention,
   EnvelopeMark,
+  EnvelopeOptionAdvisor,
   EnvelopePriorities,
   EnvelopeString,
   MarkBody,
@@ -163,7 +163,7 @@ export const attentionAdvisor = (
 ) => {
 
 
-      return apiRequest<EnvelopeAdvisor>(
+      return apiRequest<EnvelopeOptionAdvisor>(
       {url: `/workspace/${workspace}/attention/advisor`, method: 'GET', signal
     },
       options);

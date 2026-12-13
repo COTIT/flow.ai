@@ -56,10 +56,16 @@ fn permitted(kind: &str, may: impl Fn(&str) -> bool) -> bool {
         .iter()
         .any(|(k, needs)| kind == *k && needs.iter().all(|p| may(p)))
 }
+async fn enrollment(db: &PgPool, ws: Uuid) -> Result<Option<bool>, AppError> {
+    Ok(
+        sqlx::query_scalar("SELECT actions FROM advisor_workspaces WHERE workspace_id=$1")
+            .bind(ws)
+            .fetch_optional(db)
+            .await?,
+    )
+}
 pub(crate) async fn actions(db: &PgPool, ws: Uuid) -> Result<bool, AppError> {
-    sqlx::query_scalar("SELECT actions FROM advisor_workspaces WHERE workspace_id=$1")
-        .bind(ws)
-        .fetch_optional(db)
+    enrollment(db, ws)
         .await?
         .ok_or(AppError::Forbidden(NOT_ALLOWED))
 }
@@ -317,14 +323,16 @@ async fn analyze(db: &mut PgConnection, ws: Uuid, kinds: &[&str]) -> Result<Advi
 #[utoipa::path(get,path="/workspace/{workspace}/attention/advisor",tag="attention",operation_id="attention_advisor",
  summary="Financial advisor: where are we losing money, why, what should we do first? Profit trends, risks and opportunities",
  description="Today’s exposures and latest 30 completed days versus preceding 30. Signed posted profit, expense totals, outstanding invoices, supplier obligations, negative gross margins for matched sales only, stock idle for over 30 days, price increases, discounts of at least 20%, net return credits, customer over half of sales and accounting exceptions. Review source records before action. Null means unknown. Do not sum overlapping signals or treat exposure as loss.",
- params(("workspace"=Uuid,Path)), responses((status=200,body=Envelope<Advisor>,description="Authorized findings"),(status=403,body=MessageBody,description="Permission required"),(status=404,body=MessageBody,description="Workspace or finding unavailable")),security(("bearer"=[])))]
+ params(("workspace"=Uuid,Path)), responses((status=200,body=Envelope<Option<Advisor>>,description="Authorized findings, or null when monitoring is disabled"),(status=403,body=MessageBody,description="Permission required"),(status=404,body=MessageBody,description="Workspace or finding unavailable")),security(("bearer"=[])))]
 pub async fn advisor(
     State(state): State<AppState>,
     access: WorkspaceAccess,
-) -> Result<Data<Advisor>, AppError> {
+) -> Result<Data<Option<Advisor>>, AppError> {
     let kinds = authorize(&access)?;
     let ws = access.workspace_id;
-    let writable = actions(&state.db, ws).await?;
+    let Some(writable) = enrollment(&state.db, ws).await? else {
+        return Ok(Data(None));
+    };
     let mut tx = state.db.begin().await?;
     sqlx::query("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
         .execute(&mut *tx)
@@ -378,7 +386,7 @@ pub async fn advisor(
         item.can_update = writable && (access.is_admin() || item.assignee == Some(access.user_id));
     }
     tx.commit().await?;
-    Ok(Data(data))
+    Ok(Data(Some(data)))
 }
 
 #[derive(Deserialize, ToSchema)]

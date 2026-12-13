@@ -789,8 +789,6 @@ pub(super) async fn deliver_reserved(
     } else {
         input.to
     };
-    let mut attachments = input.attachments;
-    attachments.push(pdf_file);
     // A pay button while something is to pay (Laravel put one on every mail, credit notes too).
     let open = !row.is_credit && !matches!(row.status.as_str(), "paid" | "cancelled" | "credited");
     let link = open
@@ -810,7 +808,7 @@ pub(super) async fn deliver_reserved(
             bcc: input.bcc,
             subject: &subject,
             body: &body,
-            attachments: &attachments,
+            attachments: &input.attachments,
             email_profile_id: input.email_profile_id,
             message_type: Some(kind.message_type()),
             entity: Some(("invoice", id)),
@@ -818,6 +816,7 @@ pub(super) async fn deliver_reserved(
         },
         delivery,
         action,
+        pdf_file,
     )
     .await
 }

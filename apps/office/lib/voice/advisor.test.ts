@@ -46,6 +46,15 @@ describe("financial analysis graph", () => {
       ].map((status) => ({ status })),
     })
   })
+  it("distinguishes disabled monitoring from a clean report", async () => {
+    const outcome = await advise([overview], owner, async () => ({
+      status: "completed",
+      data: { data: null },
+    }))
+    expect(outcome.data).toEqual({
+      evidence: [{ operation: "attention_advisor", status: "disabled" }],
+    })
+  })
   it("returns a permitted order shipment without disclosing profit", async () => {
     const run = vi.fn(async () => ({
       status: "completed" as const,
