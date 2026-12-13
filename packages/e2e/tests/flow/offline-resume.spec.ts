@@ -64,7 +64,7 @@ test("Back to home tapped offline in a scene goes home once back online, draft k
   await flip(false)
   await expect(page).toHaveURL(/\/$/)
   await expect(notice(page)).toBeHidden()
-  await expect(page.getByLabel(v.message)).toHaveValue(
+  await expect(page.getByLabel(v.message)).toHaveText(
     "Draft I am still typing"
   )
 })

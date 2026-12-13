@@ -1,5 +1,21 @@
 {
   "shell": {
+    "format": {
+      "apply": "Tumia",
+      "toggle": "Onyesha au ficha umbizo",
+      "bold": "Koleza",
+      "italic": "Italiki",
+      "underline": "Pigia mstari",
+      "strike": "Piga mstari katikati",
+      "link": "Kiungo",
+      "orderedList": "Orodha ya nambari",
+      "bulletList": "Orodha ya vitone",
+      "blockquote": "Nukuu",
+      "code": "Msimbo ndani ya maandishi",
+      "codeBlock": "Kifungu cha msimbo",
+      "url": "Ingiza kiungo au futa ili ukiondoe",
+      "invalid": "Ingiza kiungo sahihi cha HTTP au HTTPS."
+    },
     "workspaceSwitched": "Umehamia {name}",
     "phaseLabel": "Sauti",
     "phase": {

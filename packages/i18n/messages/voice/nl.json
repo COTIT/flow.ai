@@ -3,7 +3,9 @@
     "endCall": "Oproep beëindigen",
     "delivery": {
       "queued": "In wachtrij",
-      "sent_unconfirmed": "Verzonden; bevestiging niet beschikbaar"
+      "sent_unconfirmed": "Verzonden · Lezen onbevestigd",
+      "read": "Gelezen door assistent",
+      "failed": "Verzenden mislukt"
     },
     "eyebrow": "Je kantoor, in gesprek",
     "title": "Spraakassistent",

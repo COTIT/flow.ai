@@ -1,12 +1,44 @@
 "use client"
 
 import { type ReactNode } from "react"
-import { useTranslations } from "next-intl"
-import { ExternalLink } from "lucide-react"
+import Markdown from "react-markdown"
+import remarkGfm from "remark-gfm"
+import { useLocale, useTranslations } from "next-intl"
+import { Check, CheckCheck, ExternalLink } from "lucide-react"
 import { splitLinks, type TranscriptRow } from "../lib/helpers"
 import { useVoice } from "./provider"
 import { VoiceResult } from "./results/index"
 import { ResultSelection } from "./conversation-results"
+
+// Tiptap serializes underline as <u>. Recognize only that exact pair, leaving raw HTML inert.
+type Node = {
+  type: string
+  value?: string
+  children?: Node[]
+  data?: { hName: string }
+}
+function underline() {
+  return function visit(node: Node) {
+    const children = node.children
+    if (!children) return
+    let start = -1
+    for (let i = 0; i < children.length; i++) {
+      const child = children[i]!
+      visit(child)
+      if (child.type !== "html") continue
+      if (child.value === "<u>") start = i
+      if (child.value === "</u>" && start >= 0) {
+        children.splice(start, i - start + 1, {
+          type: "emphasis",
+          data: { hName: "u" },
+          children: children.slice(start + 1, i),
+        })
+        i = start
+        start = -1
+      }
+    }
+  }
+}
 
 /**
  * The conversation lines: user and agent bubbles, action notes, record links and result cards.
@@ -21,6 +53,7 @@ export function TranscriptRows({
   renderResult?: (row: TranscriptRow) => ReactNode
 }) {
   const t = useTranslations("voice")
+  const locale = useLocale()
   const { resolveHref, historyEnabled } = useVoice()
   return rows.map((row) =>
     // voice-rich-results: server-built picture for a read result.
@@ -57,26 +90,81 @@ export function TranscriptRows({
         }
       >
         <span className="sr-only">{t(`roles.${row.role}`)}: </span>
-        {row.role === "agent"
-          ? splitLinks(row.text).map((part, i) => {
-              const href = part.href ? resolveHref(part.href) : ""
-              return href ? (
-                <a
-                  key={i}
-                  href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-medium underline underline-offset-4"
-                >
-                  {part.text}
-                </a>
-              ) : (
-                part.text
-              )
-            })
-          : row.text}
+        {row.role === "agent" ? (
+          splitLinks(row.text).map((part, i) => {
+            const href = part.href ? resolveHref(part.href) : ""
+            return href ? (
+              <a
+                key={i}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium underline underline-offset-4"
+              >
+                {part.text}
+              </a>
+            ) : (
+              part.text
+            )
+          })
+        ) : row.role === "user" && historyEnabled ? (
+          <div className="whitespace-normal [&_a]:underline [&_blockquote]:border-l-2 [&_blockquote]:pl-2 [&_code]:rounded [&_code]:bg-black/10 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:whitespace-pre-wrap [&_pre]:overflow-auto [&_ul]:list-disc [&_ul]:pl-5">
+            <Markdown
+              remarkPlugins={[remarkGfm, underline]}
+              allowedElements={[
+                "p",
+                "br",
+                "strong",
+                "em",
+                "del",
+                "u",
+                "pre",
+                "code",
+                "blockquote",
+                "ol",
+                "ul",
+                "li",
+                "a",
+              ]}
+              unwrapDisallowed
+              components={{
+                a: ({ href, children }) =>
+                  href && /^https?:\/\//i.test(href) ? (
+                    <a href={href} target="_blank" rel="noopener noreferrer">
+                      {children}
+                    </a>
+                  ) : (
+                    <>{children}</>
+                  ),
+              }}
+            >
+              {row.text}
+            </Markdown>
+          </div>
+        ) : (
+          row.text
+        )}
         {historyEnabled && row.delivery ? (
-          <span className="mt-1 block text-xs opacity-75" role="status">
+          <span
+            className="mt-1 flex items-center gap-1 text-xs opacity-75"
+            role="status"
+          >
+            {row.createdAt && Number.isFinite(Date.parse(row.createdAt)) ? (
+              <time
+                dateTime={row.createdAt}
+                title={new Date(row.createdAt).toLocaleString(locale)}
+              >
+                {new Date(row.createdAt).toLocaleTimeString(locale, {
+                  hour: "numeric",
+                  minute: "2-digit",
+                })}
+              </time>
+            ) : null}
+            {row.delivery === "read" ? (
+              <CheckCheck className="size-4" aria-hidden />
+            ) : row.delivery === "sent_unconfirmed" ? (
+              <Check className="size-4" aria-hidden />
+            ) : null}
             {t(`delivery.${row.delivery}`)}
           </span>
         ) : null}

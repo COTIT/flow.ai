@@ -16,6 +16,7 @@ import { Button } from "@verzo/ui/components/button"
 import { Input } from "@verzo/ui/components/input"
 import { ConfirmDialog } from "@verzo/ui/components/confirm-dialog"
 import { useVoice } from "@verzo/voice/components/provider"
+import { historyRows } from "@verzo/voice/lib/history"
 import { TranscriptRows } from "@verzo/voice/components/transcript"
 import { VoiceRequestError, voiceErrorMessage } from "@verzo/voice/lib/errors"
 import { requestFailureKey } from "@verzo/voice/lib/helpers"
@@ -329,15 +330,12 @@ function HistoryBrowser({ owner, ready }: { owner: string; ready: boolean }) {
             {rows.map((row) => (
               <div key={row.id} className="flex flex-col gap-1">
                 <TranscriptRows
-                  rows={[{ id: row.id, role: row.role, text: row.text }]}
+                  rows={historyRows([row])}
                 />
                 <p
                   className={`text-sm text-muted-foreground ${row.role === "user" ? "self-end" : "self-start"}`}
                 >
                   {t(`modality.${row.modality}`)}
-                  {row.status !== "complete"
-                    ? ` · ${t(`status.${row.status}`)}`
-                    : ""}
                   {row.provenance === "provisional"
                     ? ` · ${t("provisional")}`
                     : ""}

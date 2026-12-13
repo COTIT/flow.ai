@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO assistant_conversation_turns(workspace_id,conversation_id,source_id,key,ordinal,role,text,modality,status,interrupted,provenance,sent_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,'complete',$9,'final',$10)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Int8",
+        "Text",
+        "Text",
+        "Text",
+        "Bool",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f15b3faeb9f7e381356272190d2ab8531f9e784df35b6224acb85f2824f84b69"
+}

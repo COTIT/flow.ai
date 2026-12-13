@@ -139,7 +139,7 @@ test.describe("P9-4: a review or a voice upgrade never strands keyboard focus", 
     await page.waitForTimeout(300)
     // Never taken from someone typing; what they typed stays.
     await expect(box).toBeFocused()
-    await expect(box).toHaveValue("set honey to")
+    await expect(box).toHaveText("set honey to")
     // Said once, politely: a screen reader hears that a review is ready and how to reach it.
     await expect(
       page

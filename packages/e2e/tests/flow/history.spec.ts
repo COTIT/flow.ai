@@ -181,7 +181,7 @@ test("history browsing preserves live socket, draft and transcript; history neve
   await expect(
     page.getByText("Some conversation history may be missing.")
   ).toBeVisible()
-  await expect(page.getByLabel(v.message)).toHaveValue("Unsent draft")
+  await expect(page.getByLabel(v.message)).toHaveText("Unsent draft")
   expect(agent.connections).toBe(1)
   expect(sessions.filter((r) => r.method === "DELETE")).toHaveLength(0)
   expect(tools).toHaveLength(beforeTools)

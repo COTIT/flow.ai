@@ -35,10 +35,11 @@ describe("provider transcript trust boundary", () => {
         conversation_id: "conv_test",
         agent_id: "agent_test",
         status: "done",
-        metadata: { text_only: false },
+        metadata: { text_only: false, start_time_unix_secs: now },
         transcript: [
           {
             id: "m1",
+            time_in_call_secs: 7,
             role: "user",
             message: "Use a blue header",
             source_medium: "text",
@@ -74,6 +75,7 @@ describe("provider transcript trust boundary", () => {
     expect(result.turns).toHaveLength(3)
     expect(result.turns[0]).toMatchObject({
       key: "m1",
+      sent_at: new Date((now + 7) * 1000).toISOString(),
       role: "user",
       text: "Use a blue header",
       modality: "text",

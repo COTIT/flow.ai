@@ -50,6 +50,7 @@ type ProviderTurn = {
   role: "user" | "agent"
   text: string
   modality: "text" | "voice"
+  sent_at?: string
   interrupted: boolean
 }
 
@@ -74,7 +75,8 @@ export function providerTranscript(
     throw new VoiceError("Transcript is not finalized yet.", 503)
   if (!Array.isArray(data.transcript))
     throw new VoiceError("Provider transcript is unavailable.", 503)
-  const metadata = data.metadata as { text_only?: boolean } | undefined
+  const metadata = data.metadata as
+    { text_only?: boolean; start_time_unix_secs?: number } | undefined
   const turns: ProviderTurn[] = []
   for (const [index, item] of data.transcript.entries()) {
     const row = item as Record<string, unknown> | null
@@ -92,7 +94,19 @@ export function providerTranscript(
     const text = archiveText(row.message)
     if (Buffer.byteLength(text, "utf8") > 16384)
       throw new VoiceError("A transcript turn exceeds the archive limit.", 413)
+    const start = metadata?.start_time_unix_secs
+    const offset = row.time_in_call_secs
+    const time =
+      typeof start === "number" &&
+      start > 0 &&
+      typeof offset === "number" &&
+      offset >= 0
+        ? new Date((start + offset) * 1000)
+        : null
     turns.push({
+      ...(time && Number.isFinite(time.getTime())
+        ? { sent_at: time.toISOString() }
+        : {}),
       key:
         typeof row.id === "string" && opaque.test(row.id)
           ? row.id

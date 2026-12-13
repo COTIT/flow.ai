@@ -13,9 +13,9 @@
     "@alexanderolsen/libsamplerate-js": "2.1.2",
     "@elevenlabs/client": "1.35.0",
     "@elevenlabs/react": "^1.21.1",
+    "@tanstack/react-query": "^5.105.0",
     "@verzo/api-client": "workspace:*",
     "@verzo/ui": "workspace:*",
-    "@tanstack/react-query": "^5.105.0",
     "exceljs": "4.4.0",
     "jspdf": "4.2.1",
     "jszip": "3.10.2",
@@ -25,18 +25,20 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-is": "19.3.1",
+    "react-markdown": "^10.1.0",
     "recharts": "3.10.1",
+    "remark-gfm": "^4.0.1",
     "svg2pdf.js": "2.9.0"
   },
   "peerDependencies": {
     "next": "^16"
   },
   "devDependencies": {
-    "@verzo/eslint-config": "workspace:*",
-    "@verzo/typescript-config": "workspace:*",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@verzo/eslint-config": "workspace:*",
+    "@verzo/typescript-config": "workspace:*",
     "eslint": "^10",
     "next": "16.4.6",
     "typescript": "^5",

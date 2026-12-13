@@ -97,9 +97,9 @@ impl Validate for EventsInput {
                 "status",
                 matches!(
                     e.status.as_str(),
-                    "queued" | "sent_unconfirmed" | "complete"
+                    "queued" | "sent_unconfirmed" | "failed" | "complete"
                 ),
-                "Choose queued, sent_unconfirmed or complete.",
+                "Choose queued, sent_unconfirmed, failed or complete.",
             );
         }
         Some(self)
@@ -109,6 +109,8 @@ impl Validate for EventsInput {
 #[derive(Deserialize, Serialize, ToSchema)]
 #[serde(deny_unknown_fields)]
 pub struct FinalTurn {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub sent_at: Option<chrono::DateTime<chrono::Utc>>,
     pub key: String,
     pub role: String,
     pub text: String,
@@ -276,6 +278,8 @@ pub struct ConversationListResource {
 /// Exact stored user or assistant dialogue; delivery uncertainty stays explicit.
 #[derive(Serialize, ToSchema)]
 pub struct ConversationMessageResource {
+    /// First dispatch attempt or provider turn time. Unknown for legacy rows and queued input.
+    pub sent_at: Option<chrono::DateTime<chrono::Utc>>,
     pub id: Uuid,
     pub source_id: Uuid,
     pub key: String,

@@ -621,11 +621,13 @@ function Session({
     role: TranscriptRow["role"],
     text: string,
     id: string = crypto.randomUUID(),
-    href?: string
+    href?: string,
+    delivery?: TranscriptRow["delivery"]
   ) {
+    const metadata = delivery ? { delivery, createdAt: new Date().toISOString() } : {}
     if (active.current)
       setMessages((rows) =>
-        mergeTranscript(rows, { role, text, id, ...(href ? { href } : {}) })
+        mergeTranscript(rows, { role, text, id, ...metadata, ...(href ? { href } : {}) })
       )
   }
   function showLinks(outcome: VoiceOutcome, operation?: string, requestId = requests.current) {
@@ -1091,22 +1093,30 @@ function Session({
           : (response_id ?? agentEventIds.current.get(event_id) ?? event_id)
       if (historyEnabled && source !== "user")
         agentEventIds.current.set(event_id, eventId)
-      const historyKey = historyEnabled
-        ? liveEvent(
-            source === "user" ? "user" : "agent",
-            source === "user" ? message : spokenText(message),
-            eventId ?? crypto.randomUUID()
-          )
-        : undefined
       if (source === "user") {
         const finalizedEvent = Number.isSafeInteger(event_id) && event_id >= 0
         const replayed = finalizedEvent && seenUtterances.current.has(event_id)
         if (finalizedEvent) seenUtterances.current.add(event_id)
+        if (replayed && historyEnabled) return
         if (!replayed) {
           const request = requests.heard(
             message,
             finalizedEvent ? `event:${event_id}` : response_id === undefined ? undefined : `response:${response_id}`
           )
+          // A provider echo confirms this exact pending request. Never infer reads from another reply.
+          const sent = !request.fresh && finalizedEvent && sourceEvents.current.get(request.id)
+          if (sent && sent.status === "sent_unconfirmed" && sessionTextOnly.current) {
+            const acknowledged = { ...sent, status: "complete" as const }
+            sourceEvents.current.set(sent.key, acknowledged)
+            setMessages((rows) => rows.map((row) =>
+              row.id === sent.key ? { ...row, delivery: "read" } : row
+            ))
+            const before = generation.current
+            void persistEvent(acknowledged).catch(() => {
+              if (active.current && before === generation.current) setError(t("requestFailed"))
+            })
+            return
+          }
           if (request.fresh) beginResponse()
         }
         if (activeBatch.current && dispatching.current && !replayed)
@@ -1134,10 +1144,19 @@ function Session({
         if (turn.open) turn.agentLine()
         if (historyEnabled || !turn.open) setThinking(false)
       }
+      const historyKey = historyEnabled
+        ? liveEvent(
+            source === "user" ? "user" : "agent",
+            source === "user" ? message : spokenText(message),
+            eventId ?? crypto.randomUUID()
+          )
+        : undefined
       add(
         source === "user" ? "user" : "agent",
         source === "user" ? message : spokenText(message),
-        historyKey ?? `${source}:${response_id ?? event_id}`
+        historyKey ?? `${source}:${response_id ?? event_id}`,
+        undefined,
+        source === "user" && historyKey ? "read" : undefined
       )
     },
     onAgentResponseCorrection: ({ event_id, corrected_agent_response }) => {
@@ -1983,6 +2002,7 @@ function Session({
     sending.current = true
     const before = generation.current
     const queue = queued.current
+    let dispatch: HistoryEvent | undefined
     setBusy(true)
     setError("")
     const patch = (key: string, changes: Partial<Attachment>) =>
@@ -2095,8 +2115,9 @@ function Session({
         )
           return false
         sourceEvents.current.set(textEvent.key, textEvent)
+        dispatch = textEvent
       }
-      requests.typed(text.trim() || t(ids.length ? "attachmentRequest" : "sheetRequest"))
+      requests.typed(text.trim() || t(ids.length ? "attachmentRequest" : "sheetRequest"), textEvent?.key)
       beginResponse()
       if (ids.length || sheets.length) {
         conversation.sendContextualUpdate(
@@ -2133,17 +2154,29 @@ function Session({
           add("user", text.trim(), textEvent.key)
         } else if (!fromQueue) add("user", text.trim())
       }
-      if (historyEnabled && textEvent)
+      if (historyEnabled && textEvent) {
+        const createdAt = new Date().toISOString()
         setMessages((rows) =>
           rows.map((row) =>
             row.id === textEvent.key
-              ? { ...row, delivery: "sent_unconfirmed" }
+              ? { ...row, createdAt, delivery: "sent_unconfirmed" }
               : row
           )
         )
+      }
       return true
     } catch (e) {
       if (active.current && before === generation.current) {
+        if (dispatch) {
+          sourceEvents.current.delete(dispatch.key)
+          // The durable dispatch attempt must not look sent after a synchronous SDK error.
+          void persistEvent({ ...dispatch, status: "failed" }).catch(() => {
+            if (active.current && before === generation.current) setError(t("requestFailed"))
+          })
+          add("user", dispatch.text, dispatch.key, undefined, "failed")
+          turn.stop()
+          requests.finish()
+        }
         setThinking(false)
         setError(voiceErrorMessage(e, t))
       }

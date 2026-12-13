@@ -1,12 +1,12 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, useSyncExternalStore } from "react"
 import { usePathname } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { ExternalLink, Mic, MicOff, Paperclip, ArrowUp } from "lucide-react"
 
 import { Button, buttonVariants } from "@verzo/ui/components/button"
-import { Input } from "@verzo/ui/components/input"
+import { PromptEditor } from "./prompt-editor"
 import { Notice, type NoticeVariant } from "@verzo/ui/components/notice"
 import {
   AttachmentList,
@@ -27,6 +27,16 @@ import { flowStore, useFlow } from "@/lib/flow-store"
 import type { Readiness } from "@/lib/readiness"
 import { useReadiness } from "@/lib/use-readiness"
 import { parseWake } from "@/lib/wake"
+
+function screenSize() {
+  if ((window.visualViewport?.height ?? window.innerHeight) <= 500) return "short"
+  return window.innerWidth < 640 ? "narrow" : "wide"
+}
+function watchViewport(update: () => void) {
+  const viewport = window.visualViewport ?? window
+  viewport.addEventListener("resize", update)
+  return () => viewport.removeEventListener("resize", update)
+}
 
 const look: Record<
   Readiness,
@@ -63,7 +73,7 @@ export function Dock({ phase }: { phase: SessionPhase["phase"] }) {
   }, [voice])
   const picker = useRef<HTMLInputElement>(null)
   const previewReturn = useRef<HTMLElement | null>(null)
-  const composer = useRef<HTMLInputElement>(null)
+  const composer = useRef<HTMLElement>(null)
   const held = Boolean(voice.review)
   // A control turns disabled (upgrading, or held by a review) and the browser drops its focus to
   // the page: a keyboard user goes on at the review's button (K1), else in the message box (P9-4;
@@ -110,6 +120,14 @@ export function Dock({ phase }: { phase: SessionPhase["phase"] }) {
       (immersive || voice.starting)
     )
   const { query: readiness, state } = useReadiness()
+
+  function attach(files: File[]) {
+    if (!files.length || held || voice.upgrading) return
+    if (voice.connected) return voice.choose(files)
+    pendingFiles.current.push(...files)
+    if (!voice.starting && pendingFiles.current.length === files.length)
+      void voice.start(true)
+  }
 
   // Clears the box only if it still holds what was sent (typing during the send stays).
   const deliver = async (text: string, typed: string) => {
@@ -163,6 +181,8 @@ export function Dock({ phase }: { phase: SessionPhase["phase"] }) {
     void deliver(rest, text)
   }
 
+  const size = useSyncExternalStore(watchViewport, screenSize, () => "wide")
+  const compact = size !== "wide" || (pathname !== "/" && !voice.connected)
   const handoff = voice.outcome?.handoff?.route
   const handoffHref = handoff ? voice.resolveHref(handoff) : ""
   return (
@@ -171,10 +191,11 @@ export function Dock({ phase }: { phase: SessionPhase["phase"] }) {
       // Short screens (phone landscape, zoomed laptop): one row, suggestions beside the field.
       // Never taller than ~45% of the visible screen (P4-2): what sits above the field scrolls in
       // the dock's own pane; the field and Send always stay in view.
-      className="flex max-h-[calc(var(--flow-vh,100dvh)*0.45)] min-w-0 shrink-0 flex-col gap-2 rounded-2xl glass-strong p-3 [&_li_p]:min-w-0 [&_li_p]:truncate [@media(max-height:500px)]:flex-row [@media(max-height:500px)]:flex-wrap [@media(max-height:500px)]:items-center [@media(max-height:500px)]:p-2 [@media(max-height:500px)]:[&>*]:basis-full [@media(max-height:500px)]:[&>[data-flow-pane]]:flex-[2_1_0] [@media(max-height:500px)]:[&>[data-flow-pane]]:basis-0 [@media(max-height:500px)]:[&>form]:flex-[3_1_0] [@media(max-height:500px)]:[&>form]:basis-0"
+      className="flex max-h-[calc(var(--flow-vh,100dvh)*0.45)] min-w-0 shrink-0 flex-col gap-2 rounded-2xl glass-strong p-3 [&_[data-flow-pane]_li_p]:min-w-0 [&_[data-flow-pane]_li_p]:truncate [&_[data-flow-pane]>ul]:shrink-0 [@media(max-height:500px)]:flex-row [@media(max-height:500px)]:flex-wrap [@media(max-height:500px)]:items-center [@media(max-height:500px)]:p-2 [@media(max-height:500px)]:[&>*]:basis-full [@media(max-height:500px)]:[&>[data-flow-pane]]:flex-[2_1_0] [@media(max-height:500px)]:[&>[data-flow-pane]]:basis-0 [@media(max-height:500px)]:[&>form]:flex-[4_1_0] [@media(max-height:500px)]:[&>form]:basis-0"
     >
       <div
         data-flow-pane="dock"
+        style={size === "short" && sheetShown ? { maxHeight: "3rem" } : undefined}
         className="relative flex max-h-[calc(var(--flow-vh,100dvh)*0.45-5rem)] min-h-0 min-w-0 shrink flex-col gap-2 overflow-y-auto overscroll-y-contain [@media(max-height:500px)]:max-h-[calc(var(--flow-vh,100dvh)*0.45-1rem)]"
       >
         <ConversationResults
@@ -278,7 +299,22 @@ export function Dock({ phase }: { phase: SessionPhase["phase"] }) {
           accident; the field itself stays focused and keeps what the person is typing (SW9). */}
       <form
         data-held={held || undefined}
-        className="flex min-w-0 items-center gap-2"
+        className={`relative flex min-w-0 shrink-0 rounded-xl border-input bg-input/30 focus-within:border-ring focus-within:ring-1 focus-within:ring-ring ${compact ? "items-center" : "flex-col border p-1"}`}
+        onPasteCapture={(event) => {
+          if (!event.clipboardData.files.length) return
+          event.preventDefault()
+          event.stopPropagation()
+          attach(Array.from(event.clipboardData.files))
+        }}
+        onDragOverCapture={(event) => {
+          if (event.dataTransfer.types.includes("Files")) event.preventDefault()
+        }}
+        onDropCapture={(event) => {
+          if (!event.dataTransfer.files.length) return
+          event.preventDefault()
+          event.stopPropagation()
+          attach(Array.from(event.dataTransfer.files))
+        }}
         onSubmit={(e) => {
           e.preventDefault()
           if (!held) {
@@ -287,130 +323,115 @@ export function Dock({ phase }: { phase: SessionPhase["phase"] }) {
             void submit()
           }
         }}
-        onPaste={(e) => {
-          if (held || !voice.connected || !e.clipboardData.files.length) return
-          e.preventDefault()
-          voice.choose(Array.from(e.clipboardData.files))
-        }}
       >
-        {voice.connected || homeDash ? (
-          <>
-            <input
-              ref={picker}
-              type="file"
-              multiple
-              accept={ATTACHMENT_ACCEPT}
-              aria-label={t("voice.chooseFiles")}
-              hidden
-              onChange={(e) => {
-                const files = Array.from(e.target.files ?? [])
-                if (files.length && !held) {
-                  if (voice.connected) voice.choose(files)
-                  else {
-                    pendingFiles.current = files
-                    void voice.start(true)
-                  }
-                }
-                e.target.value = ""
-              }}
-            />
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              aria-label={t(voice.connected ? "voice.addFiles" : "design.startWithFiles")}
-              disabled={
-                !voice.connected && (state !== "available" || voice.starting)
-              }
-              aria-disabled={held || undefined}
-              className={`min-h-11 min-w-11 ${held ? "opacity-50" : ""}`}
-              onClick={() => {
-                if (!held) picker.current?.click()
-              }}
-            >
-              <Paperclip aria-hidden />
-            </Button>
-          </>
-        ) : null}
-        <Input
-          ref={composer}
-          data-flow-composer
-          aria-label={t("voice.message")}
-          placeholder={t("shell.placeholder")}
-          autoComplete="off"
-          value={draft}
-          onChange={(e) => {
-            flowStore.getState().setDraft(e.target.value)
+        <PromptEditor
+          inline={compact}
+          fieldRef={composer}
+          draft={draft}
+          change={(value) => {
+            flowStore.getState().setDraft(value)
             if (voice.connected) voice.activity()
           }}
-          className="min-h-11 min-w-0 flex-1"
         />
-        {/* Short screens: the sheet's line is too slim for End, so it sits here (one on screen). */}
-        {sheetShown ? (
-          <EndCall
-            tight
-            className="hidden [@media(max-height:500px)]:inline-flex"
+        <div className="flex min-w-0 items-center gap-1">
+          <input
+            ref={picker}
+            type="file"
+            multiple
+            accept={ATTACHMENT_ACCEPT}
+            aria-label={t("voice.chooseFiles")}
+            hidden
+            onChange={(e) => {
+              attach(Array.from(e.target.files ?? []))
+              e.target.value = ""
+            }}
           />
-        ) : null}
-        {!live ? (
           <Button
-            ref={startVoice}
             type="button"
-            variant="outline"
+            variant="ghost"
             size="icon"
-            className="min-h-11 min-w-11 aria-disabled:opacity-50"
-            aria-label={t("voice.start")}
+            aria-label={t(
+              voice.connected ? "voice.addFiles" : "design.startWithFiles"
+            )}
+            disabled={
+              !voice.connected && (state !== "available" || voice.starting)
+            }
             aria-disabled={held || undefined}
-            disabled={state !== "available"}
+            className={`min-h-11 min-w-11 ${held ? "opacity-50" : ""}`}
             onClick={() => {
-              if (!held) void voice.start(false)
+              if (!held) picker.current?.click()
             }}
           >
-            <Mic aria-hidden />
+            <Paperclip aria-hidden />
           </Button>
-        ) : voice.connected && voice.textOnly ? (
+          <span className="flex-1" />
+          {/* Short screens: the sheet's line is too slim for End, so it sits here (one on screen). */}
+          {sheetShown ? (
+            <EndCall
+              tight
+              className="hidden [@media(max-height:500px)]:inline-flex"
+            />
+          ) : null}
+          {!live ? (
+            <Button
+              ref={startVoice}
+              type="button"
+              variant="outline"
+              size="icon"
+              className="min-h-11 min-w-11 aria-disabled:opacity-50"
+              aria-label={t("voice.start")}
+              aria-disabled={held || undefined}
+              disabled={state !== "available"}
+              onClick={() => {
+                if (!held) void voice.start(false)
+              }}
+            >
+              <Mic aria-hidden />
+            </Button>
+          ) : voice.connected && voice.textOnly ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              className="min-h-11 min-w-11 aria-disabled:opacity-50"
+              aria-label={t("shell.switchVoice")}
+              // Held while a line is sent or a review waits, yet focusable: a send that starts
+              // while it has focus (a held line, sent when the answer lands) must not drop it.
+              aria-disabled={voice.busy || held || undefined}
+              disabled={voice.upgrading}
+              onClick={() => {
+                if (!voice.busy && !held) void voice.upgrade()
+              }}
+            >
+              <Mic aria-hidden />
+            </Button>
+          ) : voice.connected ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              className="min-h-11 min-w-11"
+              aria-label={t("shell.mic")}
+              aria-pressed={!voice.muted}
+              onClick={voice.toggleMute}
+            >
+              {voice.muted ? <MicOff aria-hidden /> : <Mic aria-hidden />}
+            </Button>
+          ) : null}
           <Button
-            type="button"
-            variant="outline"
+            type="submit"
             size="icon"
             className="min-h-11 min-w-11 aria-disabled:opacity-50"
-            aria-label={t("shell.switchVoice")}
-            // Held while a line is sent or a review waits, yet focusable: a send that starts
-            // while it has focus (a held line, sent when the answer lands) must not drop it.
-            aria-disabled={voice.busy || held || undefined}
-            disabled={voice.upgrading}
-            onClick={() => {
-              if (!voice.busy && !held) void voice.upgrade()
-            }}
+            aria-label={t("voice.send")}
+            // Unknown readiness still sends (Enter included); the start checks it first.
+            // While a review waits it stays focusable (aria-disabled): disabling it would drop
+            // the person's focus to <body> the moment the review arrives.
+            aria-disabled={held || undefined}
+            disabled={!live && !!state && state !== "available"}
           >
-            <Mic aria-hidden />
+            <ArrowUp aria-hidden />
           </Button>
-        ) : voice.connected ? (
-          <Button
-            type="button"
-            variant="outline"
-            size="icon"
-            className="min-h-11 min-w-11"
-            aria-label={t("shell.mic")}
-            aria-pressed={!voice.muted}
-            onClick={voice.toggleMute}
-          >
-            {voice.muted ? <MicOff aria-hidden /> : <Mic aria-hidden />}
-          </Button>
-        ) : null}
-        <Button
-          type="submit"
-          size="icon"
-          className="min-h-11 min-w-11 aria-disabled:opacity-50"
-          aria-label={t("voice.send")}
-          // Unknown readiness still sends (Enter included); the start checks it first.
-          // While a review waits it stays focusable (aria-disabled): disabling it would drop
-          // the person's focus to <body> the moment the review arrives.
-          aria-disabled={held || undefined}
-          disabled={!live && !!state && state !== "available"}
-        >
-          <ArrowUp aria-hidden />
-        </Button>
+        </div>
       </form>
       <AttachmentPreview
         previewKey={previewKey}

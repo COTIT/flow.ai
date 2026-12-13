@@ -17,9 +17,10 @@ export type HistoryMessage = {
   role: "user" | "agent"
   text: string
   modality: "text" | "voice"
-  status: "queued" | "sent_unconfirmed" | "complete"
+  status: "queued" | "sent_unconfirmed" | "failed" | "complete"
   interrupted?: boolean
   provenance: string
+  sent_at?: string | null
 }
 export type HistoryPage = {
   messages: HistoryMessage[]
@@ -63,12 +64,17 @@ export function sessionHistoryOptions(
 
 /** Archived text never enters live event handlers or carries approval capability. */
 export function historyRows(messages: HistoryMessage[]): TranscriptRow[] {
-  return messages.map(({ id, role, text, status }) => ({
+  return messages.map(({ id, role, text, status, sent_at, provenance }) => ({
     id: `history:${id}`,
     role,
     text,
     historical: true,
-    ...(status !== "complete" ? { delivery: status } : {}),
+    ...(sent_at ? { createdAt: sent_at } : {}),
+    ...(status !== "complete"
+      ? { delivery: status }
+      : role === "user" && (sent_at || provenance === "final")
+        ? { delivery: "read" as const }
+        : {}),
   }))
 }
 

@@ -1,5 +1,21 @@
 {
   "shell": {
+    "format": {
+      "apply": "Apply",
+      "toggle": "Toggle formatting",
+      "bold": "Bold",
+      "italic": "Italic",
+      "underline": "Underline",
+      "strike": "Strikethrough",
+      "link": "Link",
+      "orderedList": "Numbered list",
+      "bulletList": "Bulleted list",
+      "blockquote": "Quote",
+      "code": "Inline code",
+      "codeBlock": "Code block",
+      "url": "Enter a link or clear to remove",
+      "invalid": "Enter a valid HTTP or HTTPS link."
+    },
     "workspaceSwitched": "Switched to {name}",
     "phaseLabel": "Voice",
     "phase": {

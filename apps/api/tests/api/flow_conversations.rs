@@ -139,6 +139,8 @@ async fn final_replaces_complete_provisional_preserves_pending_and_rejects_stale
     );
     let uri = format!("/v1/workspace/{ws}/assistant/conversations/{cid}/messages");
     let (_, page) = send(&app, Method::GET, &uri, None, Some(&token)).await;
+    assert!(page["data"]["messages"][0]["sent_at"].is_string());
+    assert!(page["data"]["messages"][1]["sent_at"].is_null());
     let rev = page["data"]["revision"].as_i64().unwrap();
     assert_eq!(
         events(&app, &ws, &token, &cid, &sid, &src, input).await.0,
@@ -286,6 +288,36 @@ async fn source_binding_signed_immutable_and_matching_execution_only(pool: PgPoo
     assert_eq!(status, StatusCode::CREATED);
     assert_eq!(same["data"]["id"], src);
     assert_eq!(send(&app,Method::POST,"/v1/assistant/conversations/ingest",Some(json!({"provider_conversation_id":"conv_binding","agent_id":"agent_test","turns":[]})),None).await.0,StatusCode::FORBIDDEN);
+}
+
+#[sqlx::test]
+async fn dispatch_time_survives_failure_and_retries(pool: PgPool) {
+    let app = signed_app(pool);
+    let (token, ws) = signup(&app, "ada@example.com", "acme").await;
+    let cid = create(&app, &ws, &token).await;
+    let (sid, src) = source(&app, &ws, &token, &cid, "conv_failed").await;
+    let uri = format!("/v1/workspace/{ws}/assistant/conversations/{cid}/messages");
+    let mut sent = Value::Null;
+    for (status, expected) in [
+        ("queued", "queued"),
+        ("sent_unconfirmed", "sent_unconfirmed"),
+        ("failed", "failed"),
+        ("sent_unconfirmed", "failed"),
+    ] {
+        let entry = json!([{"key":"text","ordinal":0,"role":"user","text":"Sales","modality":"text","status":status}]);
+        assert_eq!(
+            events(&app, &ws, &token, &cid, &sid, &src, entry).await.0,
+            StatusCode::OK
+        );
+        let (_, page) = send(&app, Method::GET, &uri, None, Some(&token)).await;
+        let row = &page["data"]["messages"][0];
+        assert_eq!(row["status"], expected);
+        if expected == "sent_unconfirmed" {
+            sent = row["sent_at"].clone();
+            assert!(sent.is_string());
+        }
+        assert_eq!(row["sent_at"], sent);
+    }
 }
 
 #[sqlx::test]

@@ -26,7 +26,7 @@ export type TranscriptRow = {
   role: "user" | "agent" | "action" | "link" | "result"
   text: string
   historical?: boolean
-  delivery?: "queued" | "sent_unconfirmed"
+  delivery?: "queued" | "sent_unconfirmed" | "read" | "failed"
   /** Charts or cards a "result" row shows. */
   views?: ResultView[]
   /** Office page a "link" row opens. */
@@ -35,7 +35,7 @@ export type TranscriptRow = {
   operation?: string
   /** Canonical user request that produced this result, shared across its datasets. */
   requestId?: string
-  /** When the displayed result snapshot was received. */
+  /** When the message was sent or the result snapshot was received. */
   createdAt?: string
 }
 

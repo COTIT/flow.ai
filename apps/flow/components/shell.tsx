@@ -307,7 +307,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         </div>
         {bottomDock ? <DockSlot /> : null}
         {/* The one dock, placed over the slot the layout shows (bottom, rail or sheet). */}
-        <DockLayer phase={phase} />
+        <DockLayer key={owner} phase={phase} />
       </div>
     </Header>
   )

@@ -49,6 +49,12 @@ test("mobile thumb: one hand, edges, swipes, long-press, keyboard, rotation", as
   await page.goto("/")
   const touch = await Touch.on(page)
   const box = page.getByLabel(labels.message)
+  // ProseMirror restores its selection on focus. Select the existing draft after focus.
+  const replaceDraft = async (text: string) => {
+    await box.press("ControlOrMeta+a")
+    await page.keyboard.insertText(text)
+    await expect(box).toHaveText(text)
+  }
   const size = () => page.viewportSize()!
 
   /** Within a finger of Log out: the browser would snap there (P10-3), so a thumb avoids it. */
@@ -194,7 +200,7 @@ test("mobile thumb: one hand, edges, swipes, long-press, keyboard, rotation", as
         if ((bottom ?? 0) > vh) expect(bottom, `the message box went under the keyboard ${await where()}`).toBeLessThanOrEqual(vh)
         if (await page.evaluate(() => document.documentElement.scrollHeight > innerHeight))
           expect(0, `the page scrolls with the keyboard up ${await where()}`).toBe(1)
-        await box.fill(persona.pick(["Sales today?", "Which orders wait?", "Stock below minimum", "ok"]))
+        await replaceDraft(persona.pick(["Sales today?", "Which orders wait?", "Stock below minimum", "ok"]))
         const send = await page.getByRole("button", { name: labels.send }).boundingBox({ timeout: 1_000 }).catch(() => null)
         if (send && persona.chance(0.7)) await touch.tap(send.x + send.width / 2, send.y + send.height / 2)
         await keyboard(page, 0)
@@ -208,7 +214,7 @@ test("mobile thumb: one hand, edges, swipes, long-press, keyboard, rotation", as
       weight: 3,
       run: async () => {
         const draft = persona.chance(0.5) && (await editable(box))
-        if (draft) await box.fill("half a thought")
+        if (draft) await replaceDraft("half a thought")
         const { width, height } = size()
         // Known: P10-9 (rotating on a scene during a conversation zooms out) and P10-8 (667×375
         // status): a thumb that rotates there is already reported, so not again.
@@ -218,7 +224,7 @@ test("mobile thumb: one hand, edges, swipes, long-press, keyboard, rotation", as
         // A short landscape with the keyboard is P10-2; rotation alone is what is tested here.
         await page.setViewportSize({ width: height, height: width })
         await settledHeight()
-        if (draft) await expect(box, "the draft was lost on rotate").toHaveValue("half a thought")
+        if (draft) await expect(box, "the draft was lost on rotate").toHaveText("half a thought")
       },
     },
     {
@@ -615,7 +621,7 @@ for (const [name, size] of Object.entries({ phone: SIZES.phone, se: SIZES.se }))
     await page.setViewportSize({ width: size.height, height: size.width })
     await page.waitForTimeout(500)
     await expectDockReachable(page)
-    await expect(page.getByLabel(labels.message)).toHaveValue("half a thought")
+    await expect(page.getByLabel(labels.message)).toHaveText("half a thought")
     await expectSingleScroller(page)
     await page.setViewportSize(size)
     await page.waitForTimeout(500)

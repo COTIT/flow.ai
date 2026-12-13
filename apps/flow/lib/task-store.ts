@@ -17,6 +17,7 @@ type TaskState = {
   withdrawn: VoiceReview | null
   /** The resume prompt was dismissed for this ended conversation. */
   resumeDismissed: boolean
+  hiddenReceipt?: string
 }
 
 /** Business-task memory of the shell; the voice provider stays the only source of live state. */
@@ -178,7 +179,8 @@ export function useTaskWatch(voice: {
     last.current = review
     if (review && before?.ticket !== review.ticket) earlier.current = outcome
     const next = reviewLeft(before, review, outcome, earlier.current)
-    if (next && taskStore.getState().owner === owner) taskStore.setState(next)
+    if (next && taskStore.getState().owner === owner)
+      taskStore.setState({ ...next, hiddenReceipt: undefined })
   }, [review, outcome, owner])
   // P6-3: an approval on its way is kept as decided with no answer yet, so a reload finds it.
   const approving = Boolean(review && voice.busy && voice.progress?.status === "running")

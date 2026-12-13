@@ -92,8 +92,8 @@ export function createRequests(newId: () => string) {
   const words = (text: string) => text.trim().replace(/\s+/g, " ")
   return {
     get current() { return current },
-    typed(text: string) {
-      current = newId()
+    typed(text: string, id = newId()) {
+      current = id
       typed.push({ text: words(text), id: current })
       if (typed.length > 200) typed.shift()
       return current
