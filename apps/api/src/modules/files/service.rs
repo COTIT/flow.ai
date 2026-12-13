@@ -155,11 +155,21 @@ pub async fn get(state: &AppState, workspace_id: Uuid, id: &str) -> Result<FileR
 pub async fn list(
     state: &AppState,
     workspace_id: Uuid,
+    may_export: bool,
+    may_invoice: bool,
     limit: i64,
     offset: i64,
 ) -> Result<(Vec<FileResource>, i64), AppError> {
     let bucket = store(state)?;
-    let (rows, total) = repo::list(&state.db, workspace_id, limit, offset).await?;
+    let (rows, total) = repo::list(
+        &state.db,
+        workspace_id,
+        may_export,
+        may_invoice,
+        limit,
+        offset,
+    )
+    .await?;
     Ok((render(state, bucket, workspace_id, rows).await?, total))
 }
 
@@ -305,6 +315,17 @@ pub(crate) fn inline(content_type: &str) -> bool {
         content_type,
         "application/pdf" | "image/png" | "image/jpeg" | "image/gif" | "image/webp"
     )
+}
+
+pub async fn require_visible(
+    state: &AppState,
+    access: &crate::http::workspace::WorkspaceAccess,
+    id: &str,
+) -> Result<(), AppError> {
+    sqlx::query("SELECT 1 FROM files WHERE workspace_id=$1 AND id=$2 AND status='stored' AND visible_workspace_file(files,$3,$4)")
+        .bind(access.workspace_id).bind(parse(id)?).bind(access.allows("invoice.list")).bind(access.allows("invoice.view"))
+        .fetch_optional(&state.db).await?.ok_or(AppError::NotFound)?;
+    Ok(())
 }
 
 #[cfg(test)]

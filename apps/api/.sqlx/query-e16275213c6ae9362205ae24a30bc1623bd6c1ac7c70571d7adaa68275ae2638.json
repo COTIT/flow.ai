@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id,session_id,fingerprint,action_count,next_index,state,reason,expires_at,started_at,(expires_at<=clock_timestamp()) AS \"expired!\",coalesce(run_expires_at<=clock_timestamp(),false) AS \"lease_expired!\" FROM assistant_batches WHERE workspace_id=$1 AND user_id=$2 AND login_id=$3 AND id=$4",
+  "query": "SELECT id,session_id,fingerprint,action_count,next_index,state,reason,expires_at,started_at,(expires_at<=clock_timestamp()) AS \"expired!\",coalesce(run_expires_at<=clock_timestamp(),false) AS \"lease_expired!\" FROM assistant_batches WHERE workspace_id=$1 AND user_id=$2 AND login_id=$3 AND assistant_session_allowed($1,session_id) AND id=$4 FOR UPDATE",
   "describe": {
     "columns": [
       {
@@ -137,5 +137,5 @@
       null
     ]
   },
-  "hash": "2ee569fe29a66915c420dcaf91bc5ea5fd9dd1064d8f422959eee1ecf6989f4a"
+  "hash": "e16275213c6ae9362205ae24a30bc1623bd6c1ac7c70571d7adaa68275ae2638"
 }

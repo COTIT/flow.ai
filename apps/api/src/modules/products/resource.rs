@@ -332,7 +332,8 @@ pub struct ProductDoc {
     custom_fields: Value,
     id: Uuid,
     /// 4 decimals.
-    purchase_price: String,
+    #[schema(required = true)]
+    purchase_price: Option<String>,
     name: String,
     #[schema(required = true)]
     brand: Option<String>,
@@ -379,7 +380,8 @@ pub struct ProductDoc {
     business_price: String,
     business_price_incl: String,
     impact_on_price: String,
-    impact_on_wholesale_price: String,
+    #[schema(required = true)]
+    impact_on_wholesale_price: Option<String>,
     price: String,
     price_incl: String,
     /// Currency of the prices: upper-case ISO 4217 code; null if that currency was deleted.
@@ -398,14 +400,17 @@ pub struct ProductDoc {
     import_links: Vec<Value>,
     original_price: String,
     original_price_incl: String,
-    wholesale_price: String,
+    #[schema(required = true)]
+    wholesale_price: Option<String>,
     gross_price: String,
     gross_price_incl: String,
-    supplier_wholesale_price: String,
+    #[schema(required = true)]
+    supplier_wholesale_price: Option<String>,
     /// 8 decimals; null without a supplier discount.
     #[schema(required = true)]
     purchase_discount_percentage: Option<String>,
-    supplier_purchase_price_from_discount: String,
+    #[schema(required = true)]
+    supplier_purchase_price_from_discount: Option<String>,
     /// `0` or `1`.
     archived: i32,
     #[schema(required = true)]

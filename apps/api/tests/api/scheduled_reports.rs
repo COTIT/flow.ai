@@ -76,6 +76,9 @@ fn job_state(pool: &PgPool) -> (AppState, Outbox) {
 
 /// One `scheduled_reports` job run, as the worker would dispatch it.
 async fn run(state: &AppState) {
+    run_kind(state, kinds::SCHEDULED_REPORTS).await;
+}
+async fn run_kind(state: &AppState, kind: &str) {
     let ctx = kinds::Ctx {
         invoice_state: Some(state.clone()),
         assistant_api_key: None,
@@ -88,7 +91,7 @@ async fn run(state: &AppState) {
     };
     let job = Claimed {
         id: Uuid::now_v7(),
-        kind: kinds::SCHEDULED_REPORTS.into(),
+        kind: kind.into(),
         workspace_id: None,
         payload: json!({}),
         attempts: 1,
@@ -574,4 +577,47 @@ async fn unsubscribe_link_pauses_only_its_schedule(pool: PgPool) {
             "{bad}: {status} {res}"
         );
     }
+}
+
+#[sqlx::test]
+async fn financial_advisor_coalesces_reopens_and_mails_only_by_request(pool: PgPool) {
+    let f = invoicing::setup(pool.clone()).await;
+    let api = &f.api;
+    let id = invoicing::draft(&f, invoicing::chairs(&f, 1, None), false).await;
+    sqlx::query("INSERT INTO advisor_workspaces(workspace_id) VALUES($1::uuid)")
+        .bind(&api.ws)
+        .execute(&pool)
+        .await
+        .unwrap();
+    let (state, outbox) = job_state(&pool);
+    run_kind(&state, kinds::ADVISOR).await;
+    let due = |overdue: bool| {
+        sqlx::query("UPDATE invoices SET status='pending',due_date=now()+CASE WHEN $2 THEN interval '-3 days' ELSE interval '3 days' END WHERE id=$1::uuid").bind(id.clone()).bind(overdue).execute(&pool)
+    };
+    due(true).await.unwrap();
+    due(true).await.unwrap();
+    run_kind(&state, kinds::ADVISOR).await;
+    run_kind(&state, kinds::ADVISOR).await;
+    assert!(reports(&outbox).is_empty());
+    let schedules = api.with_base("/scheduled-reports");
+    create(
+        &schedules,
+        json!({"report":"financial_advisor","frequency":"daily","hour":8}),
+    )
+    .await;
+    make_due(&pool).await;
+    run(&state).await;
+    assert_eq!(reports(&outbox).len(), 1);
+    assert!(!reports(&outbox)[0].body.contains(&id));
+    due(false).await.unwrap();
+    run_kind(&state, kinds::ADVISOR).await;
+    due(true).await.unwrap();
+    run_kind(&state, kinds::ADVISOR).await;
+    let versions: Vec<i64> = sqlx::query_scalar(
+        "SELECT version FROM advisor_events WHERE key LIKE 'overdue:%' ORDER BY version",
+    )
+    .fetch_all(&pool)
+    .await
+    .unwrap();
+    assert_eq!(versions, [1, 2, 3]);
 }

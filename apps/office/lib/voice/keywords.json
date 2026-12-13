@@ -1155,7 +1155,7 @@
     "sw": ["fungua", "sarafu"]
   },
   "currencies_list": {
-    "en": [],
+    "en": ["currency", "exchange rate"],
     "nl": ["valuta"],
     "sw": ["sarafu"]
   },
@@ -1263,7 +1263,7 @@
   },
   "stock_movements": {
     "en": [],
-    "nl": ["voorraadmutaties"],
+    "nl": ["voorraadmutaties", "mutaties"],
     "sw": ["mabadiliko", "hisa"]
   },
   "stock_mutate": {
@@ -1423,11 +1423,7 @@
     "nl": ["verstuurde", "uitnodigingen"],
     "sw": ["onyesha", "mialiko", "niliyotuma"]
   },
-  "invites_send": {
-    "en": [],
-    "nl": ["nodig"],
-    "sw": ["alika", "meneja"]
-  },
+  "invites_send": { "en": [], "nl": ["nodig"], "sw": ["alika", "meneja"] },
   "settings_get": {
     "en": ["online", "payments", "switched"],
     "nl": ["online", "betalingen", "staan aan"],
@@ -1438,11 +1434,7 @@
     "nl": ["online", "betalingen", "aanzetten"],
     "sw": ["washa", "malipo", "mtandaoni"]
   },
-  "teams_list": {
-    "en": [],
-    "nl": [],
-    "sw": ["timu", "majukumu"]
-  },
+  "teams_list": { "en": [], "nl": [], "sw": ["timu", "majukumu"] },
   "till_registers_create": {
     "en": [],
     "nl": ["nieuwe", "kassa", "toevoegen"],
@@ -1464,7 +1456,7 @@
     "sw": ["tenganisha", "kaunta", "dukani"]
   },
   "till_sales_list": {
-    "en": [],
+    "en": ["cash register transactions", "daily totals"],
     "nl": ["kassaverkopen", "vandaag"],
     "sw": ["mauzo", "kaunta", "leo"]
   },
@@ -1508,30 +1500,18 @@
     "nl": ["toevoegen"],
     "sw": ["ongeza", "mpya"]
   },
-  "webhooks_delete": {
-    "en": [],
-    "nl": ["verwijderen"],
-    "sw": ["futa"]
-  },
-  "webhooks_list": {
-    "en": ["show"],
-    "nl": [],
-    "sw": ["onyesha"]
-  },
-  "webhooks_update": {
-    "en": ["pause"],
-    "nl": ["pauzeren"],
-    "sw": ["sitisha"]
-  },
+  "webhooks_delete": { "en": [], "nl": ["verwijderen"], "sw": ["futa"] },
+  "webhooks_list": { "en": ["show"], "nl": [], "sw": ["onyesha"] },
+  "webhooks_update": { "en": ["pause"], "nl": ["pauzeren"], "sw": ["sitisha"] },
   "relations_get": {
-    "en": ["open", "customer"],
+    "en": ["open", "customer", "account details", "business information"],
     "nl": ["open", "klant"],
     "sw": ["fungua", "mteja"]
   },
   "relations_list": {
     "en": ["supplier", "suppliers", "relation", "relations", "vendors"],
     "nl": ["leverancier", "leveranciers", "relatie", "relaties"],
-    "sw": ["msambazaji", "wasambazaji", "uhusiano"]
+    "sw": ["msambazaji", "wasambazaji", "uhusiano", "orodha ya wasambazaji"]
   },
   "accounting_setup_get": {
     "en": ["accounting", "setup", "book", "currency", "chart"],
@@ -1564,9 +1544,9 @@
     "sw": ["jarida", "ingizo", "debiti", "krediti"]
   },
   "accounting_close_checks": {
-    "en": ["close", "checks", "month", "end", "closing", "ready"],
-    "nl": ["afsluitcontrole", "maandafsluiting"],
-    "sw": ["ukaguzi", "kufunga", "mwisho", "mwezi"]
+    "en": ["period close checks"],
+    "nl": ["periodeafsluiting controleren"],
+    "sw": ["hakiki kufungwa kwa kipindi"]
   },
   "accounting_trial_balance": {
     "en": ["trial", "balance", "balances"],
@@ -1574,9 +1554,9 @@
     "sw": ["mizani", "majaribio", "salio"]
   },
   "accounting_general_ledger": {
-    "en": ["general", "ledger", "movements"],
-    "nl": ["grootboek"],
-    "sw": ["leja", "kuu"]
+    "en": ["show general ledger"],
+    "nl": ["toon grootboek"],
+    "sw": ["onyesha leja kuu"]
   },
   "accounting_profit_and_loss": {
     "en": ["profit", "loss", "income", "earnings"],
@@ -1584,29 +1564,29 @@
     "sw": ["faida", "hasara", "mapato"]
   },
   "accounting_balance_sheet": {
-    "en": ["balance", "sheet", "assets", "liabilities", "equity"],
-    "nl": ["balans", "activa", "passiva", "eigen", "vermogen"],
-    "sw": ["mizania", "mali", "madeni", "mtaji"]
+    "en": ["show balance sheet"],
+    "nl": ["balans"],
+    "sw": ["onyesha mizania"]
   },
   "accounting_receivables_aging": {
-    "en": ["receivables", "aging", "overdue", "owe", "debtors"],
-    "nl": ["debiteuren", "ouderdom", "openstaand", "achterstallig"],
-    "sw": ["wadaiwa", "madeni", "muda"]
+    "en": ["receivables aging"],
+    "nl": ["ouderdomsanalyse debiteuren"],
+    "sw": ["umri wa madeni ya wateja"]
   },
   "accounting_payables_aging": {
-    "en": ["payables", "aging", "suppliers", "owed", "creditors", "due"],
-    "nl": ["crediteuren", "ouderdom", "te", "betalen", "leveranciers"],
-    "sw": ["wadai", "madeni", "muda"]
+    "en": ["payables aging"],
+    "nl": ["ouderdomsanalyse crediteuren"],
+    "sw": ["umri wa madeni kwa wasambazaji"]
   },
   "accounting_party_ledger": {
-    "en": ["party", "ledger", "supplier"],
-    "nl": ["relatie", "grootboek", "rekeningoverzicht"],
-    "sw": ["leja", "mhusika", "taarifa", "akaunti"]
+    "en": ["customer supplier ledger"],
+    "nl": ["relatiegrootboek"],
+    "sw": ["leja ya mteja au msambazaji"]
   },
   "accounting_inventory_valuation": {
-    "en": ["valuation", "value", "cost"],
-    "nl": ["kostprijs"],
-    "sw": ["thamani", "hifadhi", "gharama", "bidhaa"]
+    "en": ["inventory valuation"],
+    "nl": ["voorraadwaardering"],
+    "sw": ["thamani ya hesabu ya bidhaa"]
   },
   "accounting_bank_accounts_list": {
     "en": ["bank"],
@@ -1767,7 +1747,14 @@
   },
   "shipping_quote": {
     "en": ["ship", "label", "carrier", "rates", "quote", "postage", "shipping"],
-    "nl": ["verzendlabel", "tarieven", "vervoerder", "verzendkosten", "verzenden", "label"],
+    "nl": [
+      "verzendlabel",
+      "tarieven",
+      "vervoerder",
+      "verzendkosten",
+      "verzenden",
+      "label"
+    ],
     "sw": ["lebo", "bei", "msafirishaji", "usafirishaji", "safirisha"]
   },
   "shipments_buy_label": {
@@ -1781,7 +1768,15 @@
     "sw": ["ghairi", "lebo", "rejesha", "usafirishaji"]
   },
   "shipments_refresh_tracking": {
-    "en": ["where", "track", "tracking", "parcel", "package", "delivered", "status"],
+    "en": [
+      "where",
+      "track",
+      "tracking",
+      "parcel",
+      "package",
+      "delivered",
+      "status"
+    ],
     "nl": ["waar", "pakket", "track", "trace", "bezorgd", "volgen"],
     "sw": ["wapi", "kifurushi", "ufuatiliaji", "fuatilia", "imefika"]
   },
@@ -2161,7 +2156,15 @@
   "workflows_ic_recon_runs_create": {
     "en": ["intercompany", "agree", "balances", "reconcile", "due", "owe"],
     "nl": ["intercompany", "saldi", "eens", "afstemmen", "verschuldigd"],
-    "sw": ["salio", "kundi", "kukubaliana", "wanakubaliana", "kiwanda", "kulinganisha", "deni"]
+    "sw": [
+      "salio",
+      "kundi",
+      "kukubaliana",
+      "wanakubaliana",
+      "kiwanda",
+      "kulinganisha",
+      "deni"
+    ]
   },
   "workflows_ic_recon_runs_get": {
     "en": ["intercompany", "result", "differences", "show", "check"],
@@ -2258,12 +2261,33 @@
     "en": ["credit", "exposure", "result", "check", "limit"],
     "nl": ["krediet", "kredietcontrole", "resultaat", "limiet"],
     "sw": ["mkopo", "matokeo", "onyesha", "ukaguzi", "kikomo"]
-  }
-,
+  },
   "workflows_in_transit_runs_create": {
-    "en": ["transit", "way", "shipped", "received", "manufacturing", "late", "arrived"],
-    "nl": ["onderweg", "verzonden", "ontvangen", "productie", "laat", "aangekomen"],
-    "sw": ["njiani", "imesafirishwa", "imepokelewa", "kiwanda", "kuchelewa", "imefika"]
+    "en": [
+      "transit",
+      "way",
+      "shipped",
+      "received",
+      "manufacturing",
+      "late",
+      "arrived"
+    ],
+    "nl": [
+      "onderweg",
+      "verzonden",
+      "ontvangen",
+      "productie",
+      "laat",
+      "aangekomen"
+    ],
+    "sw": [
+      "njiani",
+      "imesafirishwa",
+      "imepokelewa",
+      "kiwanda",
+      "kuchelewa",
+      "imefika"
+    ]
   },
   "workflows_in_transit_runs_get": {
     "en": ["transit", "shipments", "result", "check"],
@@ -2281,7 +2305,16 @@
     "sw": ["idhini", "ndani", "kundi", "ankara", "rasimu", "bili", "tuma"]
   },
   "workflows_item_onboarding_create": {
-    "en": ["create", "new", "item", "product", "every", "entities", "erp", "all"],
+    "en": [
+      "create",
+      "new",
+      "item",
+      "product",
+      "every",
+      "entities",
+      "erp",
+      "all"
+    ],
     "nl": ["maak", "nieuw", "artikel", "product", "alle", "entiteiten"],
     "sw": ["unda", "bidhaa", "mpya", "kampuni", "zote"]
   },
@@ -2320,13 +2353,44 @@
   },
   "workflows_ic_orders_submit": {
     "en": ["approve", "intercompany", "draft", "sales", "mirror", "send"],
-    "nl": ["goedkeuring", "intercompany", "conceptverkooporder", "verkooporder", "stuur", "versturen"],
+    "nl": [
+      "goedkeuring",
+      "intercompany",
+      "conceptverkooporder",
+      "verkooporder",
+      "stuur",
+      "versturen"
+    ],
     "sw": ["idhini", "ndani", "kundi", "rasimu", "mauzo", "tuma"]
   },
   "workflows_group_ar_runs_create": {
-    "en": ["paid", "payment", "wrong", "entity", "receivables", "unapplied", "customer"],
-    "nl": ["betaling", "betaald", "verkeerde", "entiteit", "debiteuren", "klant"],
-    "sw": ["malipo", "amelipa", "alilipa", "kampuni", "sahihi", "nyingine", "madeni", "mteja"]
+    "en": [
+      "paid",
+      "payment",
+      "wrong",
+      "entity",
+      "receivables",
+      "unapplied",
+      "customer"
+    ],
+    "nl": [
+      "betaling",
+      "betaald",
+      "verkeerde",
+      "entiteit",
+      "debiteuren",
+      "klant"
+    ],
+    "sw": [
+      "malipo",
+      "amelipa",
+      "alilipa",
+      "kampuni",
+      "sahihi",
+      "nyingine",
+      "madeni",
+      "mteja"
+    ]
   },
   "workflows_group_ar_runs_get": {
     "en": ["receivables", "payments", "result", "unapplied"],
@@ -2334,14 +2398,45 @@
     "sw": ["madeni", "malipo", "matokeo", "onyesha", "ukaguzi"]
   },
   "workflows_group_ar_statement_get": {
-    "en": ["statement", "owes", "across", "ageing", "aging", "overdue", "group", "customer"],
-    "nl": ["overzicht", "rekeningoverzicht", "ouderdom", "achterstallig", "groep", "klant"],
-    "sw": ["taarifa", "deni", "anadaiwa", "kiasi", "kundi", "zilizochelewa", "mteja"]
+    "en": [
+      "statement",
+      "owes",
+      "across",
+      "ageing",
+      "aging",
+      "overdue",
+      "group",
+      "customer"
+    ],
+    "nl": [
+      "overzicht",
+      "rekeningoverzicht",
+      "ouderdom",
+      "achterstallig",
+      "groep",
+      "klant"
+    ],
+    "sw": [
+      "taarifa",
+      "deni",
+      "anadaiwa",
+      "kiasi",
+      "kundi",
+      "zilizochelewa",
+      "mteja"
+    ]
   },
   "workflows_fx_rates_runs_create": {
     "en": ["exchange", "rate", "rates", "currency", "fx", "compare", "check"],
     "nl": ["wisselkoers", "koersen", "valuta", "vergelijk", "controleer"],
-    "sw": ["kiwango", "viwango", "ubadilishaji", "sarafu", "linganisha", "kagua"]
+    "sw": [
+      "kiwango",
+      "viwango",
+      "ubadilishaji",
+      "sarafu",
+      "linganisha",
+      "kagua"
+    ]
   },
   "workflows_fx_rates_runs_get": {
     "en": ["exchange", "rates", "result", "currency", "differ"],
@@ -2356,8 +2451,25 @@
     "sw": ["viwango", "ubadilishaji", "matokeo", "ukaguzi", "sarafu", "tofauti"]
   },
   "workflows_returns_create": {
-    "en": ["customer", "return", "returns", "returned", "invoice", "credit", "goods", "back"],
-    "nl": ["klant", "retour", "retourneert", "factuur", "creditnota", "goederen", "terug"],
+    "en": [
+      "customer",
+      "return",
+      "returns",
+      "returned",
+      "invoice",
+      "credit",
+      "goods",
+      "back"
+    ],
+    "nl": [
+      "klant",
+      "retour",
+      "retourneert",
+      "factuur",
+      "creditnota",
+      "goederen",
+      "terug"
+    ],
     "sw": ["mteja", "marejesho", "anarudisha", "ankara", "mkopo", "bidhaa"]
   },
   "workflows_returns_get": {
@@ -2384,5 +2496,169 @@
     "en": ["shop", "partner", "lookup", "supply", "link", "name"],
     "nl": ["winkel", "partner", "opzoeken", "levering"],
     "sw": ["duka", "mshirika", "tafuta", "muunganisho"]
+  },
+  "accounting_accounts_create": {
+    "en": ["create ledger account"],
+    "nl": ["grootboekrekening aanmaken"],
+    "sw": ["unda akaunti ya leja"]
+  },
+  "accounting_accounts_update": {
+    "en": ["edit ledger account"],
+    "nl": ["grootboekrekening wijzigen"],
+    "sw": ["rekebisha akaunti ya leja"]
+  },
+  "accounting_years_create": {
+    "en": ["create fiscal year"],
+    "nl": ["boekjaar aanmaken"],
+    "sw": ["unda mwaka wa fedha"]
+  },
+  "accounting_journals_create": {
+    "en": ["draft journal entry"],
+    "nl": ["journaalpost aanmaken"],
+    "sw": ["unda ingizo la jarida"]
+  },
+  "accounting_journals_update": {
+    "en": ["edit draft journal"],
+    "nl": ["conceptboeking wijzigen"],
+    "sw": ["badili rasimu ya jarida"]
+  },
+  "accounting_journals_post": {
+    "en": ["post journal entry"],
+    "nl": ["journaalpost boeken"],
+    "sw": ["chapisha ingizo la jarida"]
+  },
+  "accounting_journals_reverse": {
+    "en": ["reverse journal entry"],
+    "nl": ["journaalpost tegenboeken"],
+    "sw": ["batilisha ingizo la jarida"]
+  },
+  "accounting_periods_create": {
+    "en": ["create fiscal period"],
+    "nl": ["boekperiode aanmaken"],
+    "sw": ["unda kipindi cha fedha"]
+  },
+  "accounting_setup_update": {
+    "en": ["configure accounting settings"],
+    "nl": ["boekhouding instellen"],
+    "sw": ["sanidi uhasibu"]
+  },
+  "accounting_cash_adjustments_create": {
+    "en": ["adjust cash balance"],
+    "nl": ["kassaldo aanpassen"],
+    "sw": ["rekebisha salio la fedha"]
+  },
+  "purchase_orders_create": {
+    "en": ["create purchase order"],
+    "nl": ["inkooporder aanmaken"],
+    "sw": ["unda agizo la ununuzi"]
+  },
+  "purchase_orders_update": {
+    "en": ["edit purchase order"],
+    "nl": ["inkooporder wijzigen"],
+    "sw": ["badili agizo la ununuzi"]
+  },
+  "purchase_orders_cancel": {
+    "en": ["cancel purchase order"],
+    "nl": ["inkooporder annuleren"],
+    "sw": ["ghairi agizo la ununuzi"]
+  },
+  "purchase_orders_close_lines": {
+    "en": ["close purchase lines"],
+    "nl": ["inkoopregels sluiten"],
+    "sw": ["funga mistari ya ununuzi"]
+  },
+  "purchase_orders_confirm": {
+    "en": ["confirm purchase order"],
+    "nl": ["inkooporder bevestigen"],
+    "sw": ["thibitisha agizo la ununuzi"]
+  },
+  "purchase_receipts_create": {
+    "en": ["receive purchase delivery"],
+    "nl": ["inkoopzending ontvangen"],
+    "sw": ["pokea bidhaa zilizonunuliwa"]
+  },
+  "purchase_receipts_book": {
+    "en": ["book purchase receipt"],
+    "nl": ["goederenontvangst boeken"],
+    "sw": ["rekodi mapokezi ya ununuzi"]
+  },
+  "tax_profiles_create": {
+    "en": ["create tax profile"],
+    "nl": ["belastingprofiel aanmaken"],
+    "sw": ["unda wasifu wa kodi"]
+  },
+  "tax_profiles_update": {
+    "en": ["edit tax profile"],
+    "nl": ["belastingprofiel wijzigen"],
+    "sw": ["badili wasifu wa kodi"]
+  },
+  "tax_profiles_verify": {
+    "en": ["verify tax profile"],
+    "nl": ["belastingprofiel verifiëren"],
+    "sw": ["thibitisha wasifu wa kodi"]
+  },
+  "attention_advisor": {
+    "en": [
+      "financial advisor",
+      "losing money",
+      "losses",
+      "leaks",
+      "profitability",
+      "opportunities",
+      "expenses",
+      "cash flow",
+      "profit dropped",
+      "margins",
+      "risks"
+    ],
+    "nl": [
+      "financieel advies",
+      "geld verliezen",
+      "verliezen",
+      "winstgevendheid",
+      "kansen",
+      "kosten",
+      "kasstroom"
+    ],
+    "sw": [
+      "ushauri wa kifedha",
+      "tunapoteza pesa",
+      "kupoteza pesa",
+      "hasara",
+      "faida",
+      "fursa",
+      "gharama",
+      "mtiririko wa fedha"
+    ]
+  },
+  "attention_advisor_update": {
+    "en": [
+      "assign finding",
+      "resolve financial alert",
+      "delegate stock check",
+      "snooze priority"
+    ],
+    "nl": [
+      "bevinding toewijzen",
+      "financiële melding oplossen",
+      "voorraadtelling delegeren",
+      "prioriteit uitstellen"
+    ],
+    "sw": [
+      "kabidhi kazi",
+      "tatua tahadhari ya fedha",
+      "kabidhi hesabu ya bidhaa",
+      "ahirisha kipaumbele"
+    ]
+  },
+  "accounting_accounts_get": {
+    "en": ["show a ledger account"],
+    "nl": ["grootboekrekening"],
+    "sw": ["onyesha akaunti ya leja"]
+  },
+  "accounting_opening_baselines_list": {
+    "en": ["opening balances"],
+    "nl": ["openingssaldi"],
+    "sw": ["salio la ufunguzi"]
   }
 }

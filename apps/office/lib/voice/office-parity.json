@@ -1,9 +1,29 @@
 {
   "accounting_accounts_create": {
-    "officeOnlyBecause": "Accounting is done on the Office accounting screens, where every posting is reviewed first; the assistant keeps it internal until its milestone (masterplan section 17)."
+    "ask": {
+      "en": [
+        "create ledger account"
+      ],
+      "nl": [
+        "grootboekrekening aanmaken"
+      ],
+      "sw": [
+        "unda akaunti ya leja"
+      ]
+    }
   },
   "accounting_accounts_get": {
-    "officeOnlyBecause": "Accounting is done on the Office accounting screens, where every posting is reviewed first; the assistant keeps it internal until its milestone (masterplan section 17)."
+    "ask": {
+      "en": [
+        "show a ledger account"
+      ],
+      "nl": [
+        "toon een grootboekrekening"
+      ],
+      "sw": [
+        "onyesha akaunti ya leja"
+      ]
+    }
   },
   "accounting_accounts_list": {
     "ask": {
@@ -13,13 +33,33 @@
     }
   },
   "accounting_accounts_update": {
-    "officeOnlyBecause": "Accounting is done on the Office accounting screens, where every posting is reviewed first; the assistant keeps it internal until its milestone (masterplan section 17)."
+    "ask": {
+      "en": [
+        "edit ledger account"
+      ],
+      "nl": [
+        "grootboekrekening wijzigen"
+      ],
+      "sw": [
+        "rekebisha akaunti ya leja"
+      ]
+    }
   },
   "accounting_activate": {
     "officeOnlyBecause": "Activation and opening balances are done on the Office opening screen (review, then confirm); the assistant keeps them internal (masterplan M8)."
   },
   "accounting_balance_sheet": {
-    "officeOnlyBecause": "Accounting is done on the Office accounting screens, where every posting is reviewed first; the assistant keeps it internal until its milestone (masterplan section 17)."
+    "ask": {
+      "en": [
+        "show balance sheet"
+      ],
+      "nl": [
+        "toon balans"
+      ],
+      "sw": [
+        "onyesha mizania"
+      ]
+    }
   },
   "accounting_bank_accounts_list": {
     "ask": {
@@ -29,7 +69,17 @@
     }
   },
   "accounting_cash_adjustments_create": {
-    "officeOnlyBecause": "Accounting is done on the Office accounting screens, where every posting is reviewed first; the assistant keeps it internal until its milestone (masterplan section 17)."
+    "ask": {
+      "en": [
+        "adjust cash balance"
+      ],
+      "nl": [
+        "kassaldo aanpassen"
+      ],
+      "sw": [
+        "rekebisha salio la fedha"
+      ]
+    }
   },
   "accounting_cash_adjustments_create_review": {
     "officeOnlyBecause": "Accounting is done on the Office accounting screens, where every posting is reviewed first; the assistant keeps it internal until its milestone (masterplan section 17)."
@@ -65,13 +115,43 @@
     "officeOnlyBecause": "Provider exceptions post or write off money after a reviewed check on the Office exception screens; the assistant keeps them internal until its milestone (masterplan section 17)."
   },
   "accounting_general_ledger": {
-    "officeOnlyBecause": "Accounting is done on the Office accounting screens, where every posting is reviewed first; the assistant keeps it internal until its milestone (masterplan section 17)."
+    "ask": {
+      "en": [
+        "show general ledger"
+      ],
+      "nl": [
+        "toon grootboek"
+      ],
+      "sw": [
+        "onyesha leja kuu"
+      ]
+    }
   },
   "accounting_inventory_valuation": {
-    "officeOnlyBecause": "Accounting is done on the Office accounting screens, where every posting is reviewed first; the assistant keeps it internal until its milestone (masterplan section 17)."
+    "ask": {
+      "en": [
+        "inventory valuation"
+      ],
+      "nl": [
+        "voorraadwaardering"
+      ],
+      "sw": [
+        "thamani ya hesabu ya bidhaa"
+      ]
+    }
   },
   "accounting_journals_create": {
-    "officeOnlyBecause": "Accounting is done on the Office accounting screens, where every posting is reviewed first; the assistant keeps it internal until its milestone (masterplan section 17)."
+    "ask": {
+      "en": [
+        "draft journal entry"
+      ],
+      "nl": [
+        "journaalpost aanmaken"
+      ],
+      "sw": [
+        "unda ingizo la jarida"
+      ]
+    }
   },
   "accounting_journals_get": {
     "ask": {
@@ -88,22 +168,62 @@
     }
   },
   "accounting_journals_post": {
-    "officeOnlyBecause": "Accounting is done on the Office accounting screens, where every posting is reviewed first; the assistant keeps it internal until its milestone (masterplan section 17)."
+    "ask": {
+      "en": [
+        "post journal entry"
+      ],
+      "nl": [
+        "journaalpost boeken"
+      ],
+      "sw": [
+        "chapisha ingizo la jarida"
+      ]
+    }
   },
   "accounting_journals_post_review": {
     "officeOnlyBecause": "Accounting is done on the Office accounting screens, where every posting is reviewed first; the assistant keeps it internal until its milestone (masterplan section 17)."
   },
   "accounting_journals_reverse": {
-    "officeOnlyBecause": "Accounting is done on the Office accounting screens, where every posting is reviewed first; the assistant keeps it internal until its milestone (masterplan section 17)."
+    "ask": {
+      "en": [
+        "reverse journal entry"
+      ],
+      "nl": [
+        "journaalpost tegenboeken"
+      ],
+      "sw": [
+        "batilisha ingizo la jarida"
+      ]
+    }
   },
   "accounting_journals_reverse_review": {
     "officeOnlyBecause": "Accounting is done on the Office accounting screens, where every posting is reviewed first; the assistant keeps it internal until its milestone (masterplan section 17)."
   },
   "accounting_journals_update": {
-    "officeOnlyBecause": "Accounting is done on the Office accounting screens, where every posting is reviewed first; the assistant keeps it internal until its milestone (masterplan section 17)."
+    "ask": {
+      "en": [
+        "edit draft journal"
+      ],
+      "nl": [
+        "conceptboeking wijzigen"
+      ],
+      "sw": [
+        "badili rasimu ya jarida"
+      ]
+    }
   },
   "accounting_opening_baselines_list": {
-    "officeOnlyBecause": "Activation and opening balances are done on the Office opening screen (review, then confirm); the assistant keeps them internal (masterplan M8)."
+    "ask": {
+      "en": [
+        "opening balances"
+      ],
+      "nl": [
+        "openingssaldi"
+      ],
+      "sw": [
+        "salio la ufunguzi"
+      ]
+    }
   },
   "accounting_opening_corrections_create": {
     "officeOnlyBecause": "Activation and opening balances are done on the Office opening screen (review, then confirm); the assistant keeps them internal (masterplan M8)."
@@ -115,7 +235,17 @@
     "officeOnlyBecause": "Accounting is done on the Office accounting screens, where every posting is reviewed first; the assistant keeps it internal until its milestone (masterplan section 17)."
   },
   "accounting_periods_create": {
-    "officeOnlyBecause": "Accounting is done on the Office accounting screens, where every posting is reviewed first; the assistant keeps it internal until its milestone (masterplan section 17)."
+    "ask": {
+      "en": [
+        "create fiscal period"
+      ],
+      "nl": [
+        "boekperiode aanmaken"
+      ],
+      "sw": [
+        "unda kipindi cha fedha"
+      ]
+    }
   },
   "accounting_periods_list": {
     "ask": {
@@ -139,7 +269,17 @@
     }
   },
   "accounting_setup_update": {
-    "officeOnlyBecause": "Accounting is done on the Office accounting screens, where every posting is reviewed first; the assistant keeps it internal until its milestone (masterplan section 17)."
+    "ask": {
+      "en": [
+        "configure accounting settings"
+      ],
+      "nl": [
+        "boekhouding instellen"
+      ],
+      "sw": [
+        "sanidi uhasibu"
+      ]
+    }
   },
   "accounting_trial_balance": {
     "ask": {
@@ -149,7 +289,17 @@
     }
   },
   "accounting_years_create": {
-    "officeOnlyBecause": "Accounting is done on the Office accounting screens, where every posting is reviewed first; the assistant keeps it internal until its milestone (masterplan section 17)."
+    "ask": {
+      "en": [
+        "create fiscal year"
+      ],
+      "nl": [
+        "boekjaar aanmaken"
+      ],
+      "sw": [
+        "unda mwaka wa fedha"
+      ]
+    }
   },
   "accounting_years_list": {
     "ask": {
@@ -776,19 +926,59 @@
     "officeOnlyBecause": "Payables (supplier bills, supplier payments, purchase returns and cost adjustments) are ordinary ERP work done on the Office payables screens, where every posting is reviewed first; the assistant keeps them internal until its milestone (masterplan section 17)."
   },
   "purchase_orders_cancel": {
-    "officeOnlyBecause": "Purchasing is ordinary ERP work done on the Office purchase screens; the assistant keeps it internal until its milestone (masterplan section 17)."
+    "ask": {
+      "en": [
+        "cancel purchase order"
+      ],
+      "nl": [
+        "inkooporder annuleren"
+      ],
+      "sw": [
+        "ghairi agizo la ununuzi"
+      ]
+    }
   },
   "purchase_orders_close_lines": {
-    "officeOnlyBecause": "Purchasing is ordinary ERP work done on the Office purchase screens; the assistant keeps it internal until its milestone (masterplan section 17)."
+    "ask": {
+      "en": [
+        "close purchase lines"
+      ],
+      "nl": [
+        "inkoopregels sluiten"
+      ],
+      "sw": [
+        "funga mistari ya ununuzi"
+      ]
+    }
   },
   "purchase_orders_confirm": {
-    "officeOnlyBecause": "Purchasing is ordinary ERP work done on the Office purchase screens; the assistant keeps it internal until its milestone (masterplan section 17)."
+    "ask": {
+      "en": [
+        "confirm purchase order"
+      ],
+      "nl": [
+        "inkooporder bevestigen"
+      ],
+      "sw": [
+        "thibitisha agizo la ununuzi"
+      ]
+    }
   },
   "purchase_orders_confirm_review": {
     "officeOnlyBecause": "Purchasing is ordinary ERP work done on the Office purchase screens; the assistant keeps it internal until its milestone (masterplan section 17)."
   },
   "purchase_orders_create": {
-    "officeOnlyBecause": "Purchasing is ordinary ERP work done on the Office purchase screens; the assistant keeps it internal until its milestone (masterplan section 17)."
+    "ask": {
+      "en": [
+        "create purchase order"
+      ],
+      "nl": [
+        "inkooporder aanmaken"
+      ],
+      "sw": [
+        "unda agizo la ununuzi"
+      ]
+    }
   },
   "purchase_orders_events": {
     "ask": {
@@ -812,16 +1002,46 @@
     }
   },
   "purchase_orders_update": {
-    "officeOnlyBecause": "Purchasing is ordinary ERP work done on the Office purchase screens; the assistant keeps it internal until its milestone (masterplan section 17)."
+    "ask": {
+      "en": [
+        "edit purchase order"
+      ],
+      "nl": [
+        "inkooporder wijzigen"
+      ],
+      "sw": [
+        "badili agizo la ununuzi"
+      ]
+    }
   },
   "purchase_receipts_book": {
-    "officeOnlyBecause": "Purchasing is ordinary ERP work done on the Office purchase screens; the assistant keeps it internal until its milestone (masterplan section 17)."
+    "ask": {
+      "en": [
+        "book purchase receipt"
+      ],
+      "nl": [
+        "goederenontvangst boeken"
+      ],
+      "sw": [
+        "rekodi mapokezi ya ununuzi"
+      ]
+    }
   },
   "purchase_receipts_book_review": {
     "officeOnlyBecause": "Purchasing is ordinary ERP work done on the Office purchase screens; the assistant keeps it internal until its milestone (masterplan section 17)."
   },
   "purchase_receipts_create": {
-    "officeOnlyBecause": "Purchasing is ordinary ERP work done on the Office purchase screens; the assistant keeps it internal until its milestone (masterplan section 17)."
+    "ask": {
+      "en": [
+        "receive purchase delivery"
+      ],
+      "nl": [
+        "inkoopzending ontvangen"
+      ],
+      "sw": [
+        "pokea bidhaa zilizonunuliwa"
+      ]
+    }
   },
   "purchase_receipts_get": {
     "ask": {
@@ -1208,7 +1428,17 @@
     }
   },
   "tax_profiles_create": {
-    "officeOnlyBecause": "Tax rules are entered and verified with their evidence on the Office tax settings screens; the assistant keeps them internal until its milestone (masterplan section 17)."
+    "ask": {
+      "en": [
+        "create tax profile"
+      ],
+      "nl": [
+        "belastingprofiel aanmaken"
+      ],
+      "sw": [
+        "unda wasifu wa kodi"
+      ]
+    }
   },
   "tax_profiles_get": {
     "ask": {
@@ -1225,10 +1455,30 @@
     }
   },
   "tax_profiles_update": {
-    "officeOnlyBecause": "Tax rules are entered and verified with their evidence on the Office tax settings screens; the assistant keeps them internal until its milestone (masterplan section 17)."
+    "ask": {
+      "en": [
+        "edit tax profile"
+      ],
+      "nl": [
+        "belastingprofiel wijzigen"
+      ],
+      "sw": [
+        "badili wasifu wa kodi"
+      ]
+    }
   },
   "tax_profiles_verify": {
-    "officeOnlyBecause": "Tax rules are entered and verified with their evidence on the Office tax settings screens; the assistant keeps them internal until its milestone (masterplan section 17)."
+    "ask": {
+      "en": [
+        "verify tax profile"
+      ],
+      "nl": [
+        "belastingprofiel verifiëren"
+      ],
+      "sw": [
+        "thibitisha wasifu wa kodi"
+      ]
+    }
   },
   "tax_profiles_verify_review": {
     "officeOnlyBecause": "Tax rules are entered and verified with their evidence on the Office tax settings screens; the assistant keeps them internal until its milestone (masterplan section 17)."

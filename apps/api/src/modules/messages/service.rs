@@ -97,6 +97,7 @@ pub(crate) async fn send_reserved(
     o: Outgoing<'_>,
     delivery_id: Uuid,
     action_id: Option<Uuid>,
+    invoice_pdf: Uuid,
 ) -> Result<SendReceipt, AppError> {
     send_once(
         state,
@@ -105,7 +106,7 @@ pub(crate) async fn send_reserved(
         o,
         delivery_id,
         action_id,
-        Some(delivery_id),
+        Some(invoice_pdf),
     )
     .await
 }
@@ -117,7 +118,7 @@ async fn send_once(
     o: Outgoing<'_>,
     log_id: Uuid,
     action_id: Option<Uuid>,
-    delivery: Option<Uuid>,
+    invoice_pdf: Option<Uuid>,
 ) -> Result<SendReceipt, AppError> {
     if o.to.is_empty() && o.cc.is_empty() && o.bcc.is_empty() {
         return Ok(SendReceipt {
@@ -125,7 +126,16 @@ async fn send_once(
             send_log_id: None,
         });
     }
-    let rows = attachment_rows(state, workspace_id, o.attachments).await?;
+    // Only the reserved invoice sender supplies this server-selected PDF.
+    // All caller-supplied files still go through the normal visibility filter.
+    let mut rows = attachment_rows(state, workspace_id, o.attachments).await?;
+    if let Some(pdf) = invoice_pdf {
+        rows.push(
+            files::repo::find(&state.db, workspace_id, pdf)
+                .await?
+                .ok_or(AppError::NotFound)?,
+        );
+    }
     let route = route(state, workspace_id, o.email_profile_id, o.message_type).await?;
     let cap = if matches!(route.via, Via::Graph(_)) {
         GRAPH_CAP
@@ -159,8 +169,8 @@ async fn send_once(
         },
     )
     .await?;
-    if let Some(delivery) = delivery
-        && !crate::modules::invoices::delivery_repo::fence(&mut *tx, workspace_id, delivery, log_id)
+    if invoice_pdf.is_some()
+        && !crate::modules::invoices::delivery_repo::fence(&mut *tx, workspace_id, log_id, log_id)
             .await?
     {
         return Err(AppError::Conflict(

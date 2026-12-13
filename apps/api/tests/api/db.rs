@@ -149,7 +149,6 @@ async fn wave2_downs_revert_in_any_order(pool: PgPool) {
         20261206030000,
         20261207010000,
     );
-    let later = [20261209120000, 20261209090000, 20261207020000];
     for order in [
         [
             wf22, wf21, wf20, wf16, wf19, wf18, wf17, wf15, wf14, wf13, wf12, wf10, wf11, wf09,
@@ -165,8 +164,13 @@ async fn wave2_downs_revert_in_any_order(pool: PgPool) {
         ],
     ] {
         let mut conn = pool.acquire().await.unwrap();
-        // Migrations after wave 2 (shipping attention kinds, shipping, nav prefs) go first, as sqlx's LIFO undo would take them.
-        for version in later.into_iter().chain(order) {
+        // Undo all later migrations in SQLx order before permuting wave 2.
+        let later = migrator
+            .iter()
+            .rev()
+            .filter(|m| m.version > wf22 && m.migration_type.is_down_migration())
+            .map(|m| m.version);
+        for version in later.chain(order) {
             let down = migrator
                 .iter()
                 .find(|m| m.version == version && m.migration_type.is_down_migration())

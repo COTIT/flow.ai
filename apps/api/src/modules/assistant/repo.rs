@@ -49,7 +49,7 @@ pub async fn session_workspace(
     id: Uuid,
 ) -> Result<Option<Uuid>, sqlx::Error> {
     sqlx::query_scalar!(
-        "SELECT workspace_id FROM assistant_sessions WHERE user_id=$1 AND login_id=$2 AND id=$3",
+        "SELECT workspace_id FROM assistant_sessions WHERE access_scope=assistant_access_scope(workspace_id,user_id) AND user_id=$1 AND login_id=$2 AND id=$3",
         user,
         login,
         id
@@ -64,7 +64,7 @@ pub async fn session(
     o: Owner,
     id: Uuid,
 ) -> Result<Option<Session>, sqlx::Error> {
-    sqlx::query_as!(Session,r#"SELECT id,language,state,conversation_id,expires_at,last_seen_at,(state='active' AND expires_at>now() AND last_seen_at>now()-interval '15 minutes') AS "usable!" FROM assistant_sessions WHERE workspace_id=$1 AND user_id=$2 AND login_id=$3 AND id=$4"#,o.workspace_id,o.user_id,o.login_id,id).fetch_optional(db).await
+    sqlx::query_as!(Session,r#"SELECT id,language,state,conversation_id,expires_at,last_seen_at,(state='active' AND expires_at>now() AND last_seen_at>now()-interval '15 minutes') AS "usable!" FROM assistant_sessions WHERE access_scope=assistant_access_scope(workspace_id,user_id) AND workspace_id=$1 AND user_id=$2 AND login_id=$3 AND id=$4"#,o.workspace_id,o.user_id,o.login_id,id).fetch_optional(db).await
 }
 
 /// Owned session plus `/me/workspaces` ids and `/farm/me` roles here, one statement.
@@ -90,7 +90,7 @@ pub async fn session_identity(
                         GROUP BY f.role
                         ORDER BY array_position(ARRAY['admin','ops','field_officer','farmer'], f.role)) AS "farm_roles!"
            FROM assistant_sessions s
-           WHERE s.workspace_id=$1 AND s.user_id=$2 AND s.login_id=$3 AND s.id=$4"#,
+           WHERE s.workspace_id=$1 AND s.user_id=$2 AND s.login_id=$3 AND s.id=$4 AND s.access_scope=assistant_access_scope($1,$2)"#,
         o.workspace_id,
         o.user_id,
         o.login_id,
@@ -122,7 +122,7 @@ pub async fn lock_session(
     o: Owner,
     id: Uuid,
 ) -> Result<Option<Session>, sqlx::Error> {
-    sqlx::query_as!(Session,r#"SELECT id,language,state,conversation_id,expires_at,last_seen_at,(state='active' AND expires_at>now() AND last_seen_at>now()-interval '15 minutes') AS "usable!" FROM assistant_sessions WHERE workspace_id=$1 AND user_id=$2 AND login_id=$3 AND id=$4 FOR UPDATE"#,o.workspace_id,o.user_id,o.login_id,id).fetch_optional(db).await
+    sqlx::query_as!(Session,r#"SELECT id,language,state,conversation_id,expires_at,last_seen_at,(state='active' AND expires_at>now() AND last_seen_at>now()-interval '15 minutes') AS "usable!" FROM assistant_sessions WHERE access_scope=assistant_access_scope(workspace_id,user_id) AND workspace_id=$1 AND user_id=$2 AND login_id=$3 AND id=$4 FOR UPDATE"#,o.workspace_id,o.user_id,o.login_id,id).fetch_optional(db).await
 }
 
 /// Close without deleting cleanup references.
@@ -136,7 +136,7 @@ pub async fn close_session(
 
 /// Heartbeat cannot revive expired or abandoned sessions.
 pub async fn heartbeat(db: impl PgExecutor<'_>, o: Owner, id: Uuid) -> Result<u64, sqlx::Error> {
-    Ok(sqlx::query!("UPDATE assistant_sessions SET last_seen_at=now() WHERE workspace_id=$1 AND user_id=$2 AND login_id=$3 AND id=$4 AND state='active' AND expires_at>now() AND last_seen_at>now()-interval '15 minutes'",o.workspace_id,o.user_id,o.login_id,id).execute(db).await?.rows_affected())
+    Ok(sqlx::query!("UPDATE assistant_sessions SET last_seen_at=now() WHERE workspace_id=$1 AND user_id=$2 AND login_id=$3 AND id=$4 AND access_scope=assistant_access_scope($1,$2) AND state='active' AND expires_at>now() AND last_seen_at>now()-interval '15 minutes'",o.workspace_id,o.user_id,o.login_id,id).execute(db).await?.rows_affected())
 }
 
 /// Attach once; same provider reference is idempotent.
@@ -146,7 +146,7 @@ pub async fn attach(
     id: Uuid,
     conversation: &str,
 ) -> Result<u64, sqlx::Error> {
-    Ok(sqlx::query!("UPDATE assistant_sessions SET conversation_id=$5 WHERE workspace_id=$1 AND user_id=$2 AND login_id=$3 AND id=$4 AND state='active' AND expires_at>now() AND last_seen_at>now()-interval '15 minutes' AND (conversation_id IS NULL OR conversation_id=$5)",o.workspace_id,o.user_id,o.login_id,id,conversation).execute(db).await?.rows_affected())
+    Ok(sqlx::query!("UPDATE assistant_sessions SET conversation_id=$5 WHERE workspace_id=$1 AND user_id=$2 AND login_id=$3 AND id=$4 AND access_scope=assistant_access_scope($1,$2) AND state='active' AND expires_at>now() AND last_seen_at>now()-interval '15 minutes' AND (conversation_id IS NULL OR conversation_id=$5)",o.workspace_id,o.user_id,o.login_id,id,conversation).execute(db).await?.rows_affected())
 }
 
 /// Store bounded business draft; session lock makes step ordering stable.
@@ -168,7 +168,7 @@ pub async fn action(
     o: Owner,
     id: Uuid,
 ) -> Result<Option<Value>, sqlx::Error> {
-    sqlx::query_scalar!(r#"SELECT jsonb_build_object('id',id,'session_id',session_id,'operation_id',operation_id,'step_index',step_index,'batch_id',batch_id,'batch_index',batch_index,'batch_verdict',batch_verdict,'state',CASE WHEN state IN ('proposed','approved','batch_pending') AND expires_at<=now() THEN 'expired' WHEN batch_verdict IS NOT NULL THEN batch_verdict WHEN batch_id IS NOT NULL AND state='completed' THEN 'unknown' WHEN state='batch_pending' THEN 'proposed' ELSE state END,'expires_at',expires_at,'request_hash',encode(request_hash,'hex'),'proposal',CASE WHEN state IN ('proposed','approved','batch_pending') AND expires_at>now() THEN proposal ELSE NULL END,'http_status',http_status,'finished_at',finished_at,'review_facts',CASE WHEN state IN ('proposed','approved','batch_pending') AND expires_at>now() THEN review_facts ELSE NULL END,'evidence',evidence) AS "data!" FROM assistant_actions WHERE workspace_id=$1 AND user_id=$2 AND login_id=$3 AND id=$4"#,o.workspace_id,o.user_id,o.login_id,id).fetch_optional(db).await
+    sqlx::query_scalar!(r#"SELECT jsonb_build_object('id',id,'session_id',session_id,'operation_id',operation_id,'step_index',step_index,'batch_id',batch_id,'batch_index',batch_index,'batch_verdict',batch_verdict,'state',CASE WHEN state IN ('proposed','approved','batch_pending') AND expires_at<=now() THEN 'expired' WHEN batch_verdict IS NOT NULL THEN batch_verdict WHEN batch_id IS NOT NULL AND state='completed' THEN 'unknown' WHEN state='batch_pending' THEN 'proposed' ELSE state END,'expires_at',expires_at,'request_hash',encode(request_hash,'hex'),'proposal',CASE WHEN state IN ('proposed','approved','batch_pending') AND expires_at>now() THEN proposal ELSE NULL END,'http_status',http_status,'finished_at',finished_at,'review_facts',CASE WHEN state IN ('proposed','approved','batch_pending') AND expires_at>now() THEN review_facts ELSE NULL END,'evidence',evidence) AS "data!" FROM assistant_actions WHERE workspace_id=$1 AND user_id=$2 AND login_id=$3 AND assistant_session_allowed($1,session_id) AND id=$4"#,o.workspace_id,o.user_id,o.login_id,id).fetch_optional(db).await
 }
 
 /// Newest-first, indexed session history; no unbounded response.
@@ -178,7 +178,7 @@ pub async fn history(
     session: Uuid,
     before: i64,
 ) -> Result<Vec<Value>, sqlx::Error> {
-    sqlx::query_scalar!(r#"SELECT jsonb_build_object('id',id,'session_id',session_id,'operation_id',operation_id,'step_index',step_index,'batch_id',batch_id,'batch_index',batch_index,'batch_verdict',batch_verdict,'state',CASE WHEN state IN ('proposed','approved','batch_pending') AND expires_at<=now() THEN 'expired' WHEN batch_verdict IS NOT NULL THEN batch_verdict WHEN batch_id IS NOT NULL AND state='completed' THEN 'unknown' WHEN state='batch_pending' THEN 'proposed' ELSE state END,'expires_at',expires_at,'proposal',CASE WHEN state IN ('proposed','approved','batch_pending') AND expires_at>now() THEN proposal ELSE NULL END,'http_status',http_status,'finished_at',finished_at,'review_facts',CASE WHEN state IN ('proposed','approved','batch_pending') AND expires_at>now() THEN review_facts ELSE NULL END,'evidence',evidence) AS "data!" FROM assistant_actions WHERE workspace_id=$1 AND user_id=$2 AND login_id=$3 AND session_id=$4 AND step_index<$5 ORDER BY step_index DESC LIMIT 100"#,o.workspace_id,o.user_id,o.login_id,session,before).fetch_all(db).await
+    sqlx::query_scalar!(r#"SELECT jsonb_build_object('id',id,'session_id',session_id,'operation_id',operation_id,'step_index',step_index,'batch_id',batch_id,'batch_index',batch_index,'batch_verdict',batch_verdict,'state',CASE WHEN state IN ('proposed','approved','batch_pending') AND expires_at<=now() THEN 'expired' WHEN batch_verdict IS NOT NULL THEN batch_verdict WHEN batch_id IS NOT NULL AND state='completed' THEN 'unknown' WHEN state='batch_pending' THEN 'proposed' ELSE state END,'expires_at',expires_at,'proposal',CASE WHEN state IN ('proposed','approved','batch_pending') AND expires_at>now() THEN proposal ELSE NULL END,'http_status',http_status,'finished_at',finished_at,'review_facts',CASE WHEN state IN ('proposed','approved','batch_pending') AND expires_at>now() THEN review_facts ELSE NULL END,'evidence',evidence) AS "data!" FROM assistant_actions WHERE workspace_id=$1 AND user_id=$2 AND login_id=$3 AND assistant_session_allowed($1,session_id) AND session_id=$4 AND step_index<$5 ORDER BY step_index DESC LIMIT 100"#,o.workspace_id,o.user_id,o.login_id,session,before).fetch_all(db).await
 }
 
 /// Signed approval consumes event once; same-event retries report existing state.
@@ -189,7 +189,7 @@ pub async fn approve(
     session: Uuid,
     event: Option<&str>,
 ) -> Result<u64, sqlx::Error> {
-    Ok(sqlx::query!("UPDATE assistant_actions SET state=CASE WHEN state IN ('proposed','approved','batch_pending') THEN 'approved' ELSE state END,approved_at=coalesce(approved_at,now()),approval_event_sha256=coalesce(approval_event_sha256,$6::text) WHERE workspace_id=$1 AND user_id=$2 AND login_id=$3 AND id=$4 AND session_id=$5 AND batch_id IS NULL AND ((state IN ('proposed','approved','batch_pending') AND expires_at>now() AND (approval_event_sha256 IS NULL OR $6::text IS NULL OR approval_event_sha256=$6::text)) OR ($6::text IS NOT NULL AND approval_event_sha256=$6::text))",o.workspace_id,o.user_id,o.login_id,id,session,event).execute(db).await?.rows_affected())
+    Ok(sqlx::query!("UPDATE assistant_actions SET state=CASE WHEN state IN ('proposed','approved','batch_pending') THEN 'approved' ELSE state END,approved_at=coalesce(approved_at,now()),approval_event_sha256=coalesce(approval_event_sha256,$6::text) WHERE workspace_id=$1 AND user_id=$2 AND login_id=$3 AND id=$4 AND session_id=$5 AND assistant_session_allowed($1,$5) AND batch_id IS NULL AND ((state IN ('proposed','approved','batch_pending') AND expires_at>now() AND (approval_event_sha256 IS NULL OR $6::text IS NULL OR approval_event_sha256=$6::text)) OR ($6::text IS NOT NULL AND approval_event_sha256=$6::text))",o.workspace_id,o.user_id,o.login_id,id,session,event).execute(db).await?.rows_affected())
 }
 
 /// Cancellation wins only before dispatch; erase business draft immediately.
@@ -212,7 +212,7 @@ pub async fn claim(
     hash: &[u8],
     needs_facts: bool,
 ) -> Result<Option<Value>, sqlx::Error> {
-    sqlx::query_scalar!(r#"UPDATE assistant_actions SET state='dispatching',proposal=NULL,dispatched_at=now() WHERE workspace_id=$1 AND user_id=$2 AND login_id=$3 AND id=$4 AND session_id=$5 AND operation_id=$6 AND request_hash=$7 AND batch_id IS NULL AND state='approved' AND expires_at>clock_timestamp() AND (NOT $8 OR (review_facts->>'version'='1' AND review_facts->>'operation_id'=$6 AND review_facts->'facts'->>'kind' IS NOT NULL AND (coalesce(review_facts->'facts'->'locked','null'::jsonb)<>'null'::jsonb OR coalesce(review_facts->'facts'->'priced','null'::jsonb)<>'null'::jsonb))) AND EXISTS(SELECT 1 FROM assistant_sessions s WHERE s.workspace_id=$1 AND s.id=$5 AND s.user_id=$2 AND s.login_id=$3 AND s.state='active' AND s.expires_at>now() AND s.last_seen_at>now()-interval '15 minutes') AND EXISTS(SELECT 1 FROM access_tokens t WHERE t.id=$3 AND t.user_id=$2 AND t.expires_at>clock_timestamp()) RETURNING review_facts AS "facts!""#,o.workspace_id,o.user_id,o.login_id,id,session,operation,hash,needs_facts).fetch_optional(db).await
+    sqlx::query_scalar!(r#"UPDATE assistant_actions SET state='dispatching',proposal=NULL,dispatched_at=now() WHERE workspace_id=$1 AND user_id=$2 AND login_id=$3 AND id=$4 AND session_id=$5 AND operation_id=$6 AND request_hash=$7 AND batch_id IS NULL AND state='approved' AND expires_at>clock_timestamp() AND (NOT $8 OR (review_facts->>'version'='1' AND review_facts->>'operation_id'=$6 AND review_facts->'facts'->>'kind' IS NOT NULL AND (coalesce(review_facts->'facts'->'locked','null'::jsonb)<>'null'::jsonb OR coalesce(review_facts->'facts'->'priced','null'::jsonb)<>'null'::jsonb))) AND EXISTS(SELECT 1 FROM assistant_sessions s WHERE s.workspace_id=$1 AND s.id=$5 AND s.user_id=$2 AND s.login_id=$3 AND s.access_scope=assistant_access_scope($1,$2) AND s.state='active' AND s.expires_at>now() AND s.last_seen_at>now()-interval '15 minutes') AND EXISTS(SELECT 1 FROM access_tokens t WHERE t.id=$3 AND t.user_id=$2 AND t.expires_at>clock_timestamp()) RETURNING review_facts AS "facts!""#,o.workspace_id,o.user_id,o.login_id,id,session,operation,hash,needs_facts).fetch_optional(db).await
 }
 
 /// Record only bounded projected evidence; failure leaves consumed claim unresolved.
@@ -416,7 +416,7 @@ pub async fn batch_actions(
     o: Owner,
     id: Uuid,
 ) -> Result<Vec<Value>, sqlx::Error> {
-    sqlx::query_scalar!(r#"SELECT jsonb_build_object('id',id,'session_id',session_id,'operation_id',operation_id,'step_index',step_index,'batch_id',batch_id,'batch_index',batch_index,'batch_verdict',batch_verdict,'state',CASE WHEN state IN ('proposed','approved','batch_pending') AND expires_at<=now() THEN 'expired' WHEN batch_verdict IS NOT NULL THEN batch_verdict WHEN batch_id IS NOT NULL AND state='completed' THEN 'unknown' WHEN state='batch_pending' THEN 'proposed' ELSE state END,'expires_at',expires_at,'request_hash',encode(request_hash,'hex'),'proposal',CASE WHEN state IN ('proposed','approved','batch_pending') AND expires_at>now() THEN proposal ELSE NULL END,'http_status',http_status,'finished_at',finished_at,'review_facts',CASE WHEN state IN ('proposed','approved','batch_pending') AND expires_at>now() THEN review_facts ELSE NULL END,'evidence',evidence) AS "data!" FROM assistant_actions WHERE workspace_id=$1 AND user_id=$2 AND login_id=$3 AND batch_id=$4 ORDER BY batch_index LIMIT 10"#,o.workspace_id,o.user_id,o.login_id,id).fetch_all(db).await
+    sqlx::query_scalar!(r#"SELECT jsonb_build_object('id',id,'session_id',session_id,'operation_id',operation_id,'step_index',step_index,'batch_id',batch_id,'batch_index',batch_index,'batch_verdict',batch_verdict,'state',CASE WHEN state IN ('proposed','approved','batch_pending') AND expires_at<=now() THEN 'expired' WHEN batch_verdict IS NOT NULL THEN batch_verdict WHEN batch_id IS NOT NULL AND state='completed' THEN 'unknown' WHEN state='batch_pending' THEN 'proposed' ELSE state END,'expires_at',expires_at,'request_hash',encode(request_hash,'hex'),'proposal',CASE WHEN state IN ('proposed','approved','batch_pending') AND expires_at>now() THEN proposal ELSE NULL END,'http_status',http_status,'finished_at',finished_at,'review_facts',CASE WHEN state IN ('proposed','approved','batch_pending') AND expires_at>now() THEN review_facts ELSE NULL END,'evidence',evidence) AS "data!" FROM assistant_actions WHERE workspace_id=$1 AND user_id=$2 AND login_id=$3 AND assistant_session_allowed($1,session_id) AND batch_id=$4 ORDER BY batch_index LIMIT 10"#,o.workspace_id,o.user_id,o.login_id,id).fetch_all(db).await
 }
 
 /// One product found for a row key; lower `rank` wins (number, barcode, name).

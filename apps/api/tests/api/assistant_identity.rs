@@ -167,6 +167,11 @@ async fn farm_roles_follow_farm_me_for_this_workspace(pool: PgPool) {
     .execute(&pool)
     .await
     .unwrap();
+    for suffix in ["", "?with=identity", "/uploads", "/actions"] {
+        let (status, _) = get(&f.app, &uri(&f.ws, &id, suffix), &f.ops).await;
+        assert_eq!(status, StatusCode::NOT_FOUND, "{suffix}");
+    }
+    let id = session(&f.app, &f.ws, &f.ops).await;
     let (_, body) = get(&f.app, &uri(&f.ws, &id, "?with=identity"), &f.ops).await;
     assert_eq!(
         body["data"]["identity"]["farm_roles"],
@@ -328,6 +333,13 @@ async fn identity_read_is_three_statements_whatever_the_fan_out(pool: PgPool) {
         f.grant(&f.owner, &ops_id, "field_officer", Some(&village))
             .await;
     }
+    assert_eq!(
+        get(&f.app, &uri(&f.ws, &id, "?with=identity"), &f.ops)
+            .await
+            .0,
+        StatusCode::NOT_FOUND
+    );
+    let id = session(&f.app, &f.ws, &f.ops).await;
     let started = std::time::Instant::now();
     let big = statements(&f.app, &uri(&f.ws, &id, "?with=identity"), &f.ops).await;
     let elapsed = started.elapsed();

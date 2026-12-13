@@ -4,6 +4,7 @@ import { voiceMessages } from "@verzo/i18n/voice"
 
 /** One file per area (`messages/<locale>/<name>.json`), so each change owns its own texts. */
 const NAMESPACES = [
+  "advisor",
   "shell",
   "scenes",
   "discovery",

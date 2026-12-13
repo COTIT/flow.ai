@@ -1107,6 +1107,7 @@
     "reports": {
       "sales_summary": "Verkoopoverzicht",
       "attention": "Takenlijst",
+      "financial_advisor": "Financiële prioriteiten",
       "overdue_invoices": "Achterstallige facturen",
       "stock": "Lage voorraad",
       "cross_erp_exceptions": "Odoo- en NetSuite-uitzonderingen",

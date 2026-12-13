@@ -823,6 +823,38 @@
       }
     },
     "pages": {
+      "journals": {
+        "name": "Journaalposten controleren en boeken",
+        "purpose": "Journaalposten controleren en boeken"
+      },
+      "accounts": {
+        "name": "Rekeningschema",
+        "purpose": "Rekeningschema"
+      },
+      "periods": {
+        "name": "Boekjaren en perioden",
+        "purpose": "Boekjaren en perioden"
+      },
+      "cash": {
+        "name": "Kasmutaties controleren",
+        "purpose": "Kasmutaties controleren"
+      },
+      "book_setup": {
+        "name": "Boekhoudinstellingen",
+        "purpose": "Boekhoudinstellingen"
+      },
+      "payments": {
+        "name": "Betalingen afstemmen",
+        "purpose": "Betalingen afstemmen"
+      },
+      "taxes": {
+        "name": "Belastingprofielen controleren",
+        "purpose": "Belastingprofielen controleren"
+      },
+      "imports": {
+        "name": "Import controleren",
+        "purpose": "Import controleren"
+      },
       "overview": {
         "name": "Overzicht",
         "purpose": "Samenvatting van vandaag"

@@ -1107,6 +1107,7 @@
     "reports": {
       "sales_summary": "Sales summary",
       "attention": "To-do list",
+      "financial_advisor": "Financial priorities",
       "overdue_invoices": "Overdue invoices",
       "stock": "Low stock",
       "cross_erp_exceptions": "Odoo and NetSuite exceptions",

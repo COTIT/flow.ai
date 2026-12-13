@@ -104,7 +104,9 @@ async function start(onlyText = true) {
   await act(async () => options.onConnect!({ conversationId: "transport-1" }))
   return options
 }
+let denyHeartbeat = false
 beforeEach(() => {
+  denyHeartbeat = false
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true)
   calls = []
   failEvents = false
@@ -151,6 +153,8 @@ beforeEach(() => {
         typeof init.body === "string" ? JSON.parse(init.body) : {}
       const path = String(url).split("/").at(-1)!
       calls.push({ path, body })
+      if (denyHeartbeat && body.command === "heartbeat")
+        return Response.json({ message: "Unavailable" }, { status: 404 })
       if (path === "session" && init.method !== "DELETE" && !body.command) {
         sessionNumber++
         return Response.json({
@@ -1231,4 +1235,18 @@ describe("SDK startup error context", () => {
     expect(voice.error).toBe("microphoneDenied")
     expect(voice.error).not.toContain("Permission denied")
   })
+})
+
+it("drops the transcript and closes a live connection on a revoked session", async () => {
+  vi.useFakeTimers()
+  await mount()
+  await start()
+  await act(async () => { await voice.send("Confidential report") })
+  expect(voice.messages.length).toBeGreaterThan(0)
+  denyHeartbeat = true
+  await act(async () => { await vi.advanceTimersByTimeAsync(30001) })
+  expect(voice.connected).toBe(false)
+  expect(voice.messages).toEqual([])
+  expect(voice.logicalConversationId).toBeNull()
+  expect(sdk.endSession).toHaveBeenCalled()
 })

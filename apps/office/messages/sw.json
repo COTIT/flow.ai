@@ -1107,6 +1107,7 @@
     "reports": {
       "sales_summary": "Muhtasari wa mauzo",
       "attention": "Orodha ya kazi",
+      "financial_advisor": "Vipaumbele vya fedha",
       "overdue_invoices": "Ankara zilizochelewa",
       "stock": "Hisa ndogo",
       "cross_erp_exceptions": "Tofauti za Odoo na NetSuite",

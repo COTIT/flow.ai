@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT workspace_id FROM assistant_sessions WHERE user_id=$1 AND login_id=$2 AND id=$3",
+  "query": "SELECT workspace_id FROM assistant_sessions WHERE access_scope=assistant_access_scope(workspace_id,user_id) AND user_id=$1 AND login_id=$2 AND id=$3",
   "describe": {
     "columns": [
       {
@@ -26,5 +26,5 @@
       false
     ]
   },
-  "hash": "e18e1813e7d07b5ed84c63680c85001e4e9e903d73be14fa52719d7a28c25a38"
+  "hash": "a2c4b0edf5b57c2c0430d4b98d5fc9a78e407bd0a3e9c953e8d19e90d3c42ae6"
 }

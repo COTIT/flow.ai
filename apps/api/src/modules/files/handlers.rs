@@ -63,8 +63,15 @@ pub async fn list(
     Query(q): Query<ListQuery>,
 ) -> Result<Json<Paginated<FileResource>>, AppError> {
     let page = Page::parse(q.page.as_deref(), q.page_size.as_deref());
-    let (rows, total) =
-        service::list(&state, access.workspace_id, page.size, page.offset()).await?;
+    let (rows, total) = service::list(
+        &state,
+        access.workspace_id,
+        access.allows("invoice.list"),
+        access.allows("invoice.view"),
+        page.size,
+        page.offset(),
+    )
+    .await?;
     Ok(Json(Paginated::new(rows, total, page)))
 }
 
@@ -85,6 +92,7 @@ pub async fn get(
     access: Can<FileGet>,
     Path((_, id)): Path<(String, String)>,
 ) -> Result<Data<FileResource>, AppError> {
+    service::require_visible(&state, &access, &id).await?;
     Ok(Data(service::get(&state, access.workspace_id, &id).await?))
 }
 
@@ -162,6 +170,7 @@ pub async fn delete(
     access: Can<FileDelete>,
     Path((_, id)): Path<(String, String)>,
 ) -> Result<Message, AppError> {
+    service::require_visible(&state, &access, &id).await?;
     service::delete(&state, access.workspace_id, &id).await?;
     Ok(Message("ok"))
 }

@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id, key, document_name, extension, content_type, size, meta, uploaded_by,\n                created_at, updated_at\n         FROM files WHERE workspace_id = $1 AND id = ANY($2) AND status = 'stored'",
+  "query": "SELECT id, key, document_name, extension, content_type, size, meta, uploaded_by,\n                created_at, updated_at\n         FROM files WHERE workspace_id = $1 AND status = 'stored' AND visible_workspace_file(files,$4,$5)\n         ORDER BY created_at DESC, id DESC LIMIT $2 OFFSET $3",
   "describe": {
     "columns": [
       {
@@ -117,7 +117,10 @@
     "parameters": {
       "Left": [
         "Uuid",
-        "UuidArray"
+        "Int8",
+        "Int8",
+        "Bool",
+        "Bool"
       ]
     },
     "nullable": [
@@ -133,5 +136,5 @@
       false
     ]
   },
-  "hash": "899e0f67051bd350141f1e28440dc983975531a33a85856e5b018203e9f3d0e0"
+  "hash": "94f04e524f8b385d602e51be0e5f6d938ff495f3db14cffb3e116671ab9c1b7b"
 }

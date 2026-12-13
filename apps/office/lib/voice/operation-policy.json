@@ -1078,9 +1078,13 @@
     "disposition": "execute",
     "reason": "Workspace staff operation; backend rechecks current access and resource/business rules",
     "authorization": {
-      "schemes": ["bearer"],
+      "schemes": [
+        "bearer"
+      ],
       "boundary": "workspace",
-      "allOf": [],
+      "allOf": [
+        "accounting.read"
+      ],
       "anyOf": [],
       "predicates": [],
       "authority": [
@@ -18729,8 +18733,8 @@
   "accounting_accounts_create": {
     "method": "POST",
     "path": "/workspace/{workspace}/accounting/accounts",
-    "disposition": "internal",
-    "reason": "Flow ERP write: internal until an assistant capture step runs the native review and binds review_fingerprint server side (masterplan M7 known limit); Office only.",
+    "disposition": "secure_ui",
+    "reason": "Open the authenticated Office page to review and complete this action. No change has been made.",
     "authorization": {
       "schemes": [
         "bearer"
@@ -18741,11 +18745,14 @@
         }
       ],
       "boundary": "workspace",
-      "allOf": [],
+      "allOf": [
+        "accounting.read",
+        "accounting.configure"
+      ],
       "anyOf": [],
       "roleAnyOf": [],
       "predicates": [
-        "Internal until ERP M7 assistant review; native Office/Till use only"
+        "Native Office form validates the target, current access and all required approvals."
       ],
       "authority": [
         "apps/api/src/modules/accounting/handlers.rs#accounts_create",
@@ -18754,7 +18761,11 @@
     },
     "effects": [],
     "risk": "high",
-    "handoff": null,
+    "handoff": {
+      "route": "/accounting/accounts",
+      "operationId": "accounting_accounts_create",
+      "kind": "native_review"
+    },
     "reconciliation": [],
     "retry": {
       "mode": "reconcile_only"
@@ -18764,8 +18775,8 @@
   "accounting_accounts_update": {
     "method": "PATCH",
     "path": "/workspace/{workspace}/accounting/accounts/{account}",
-    "disposition": "internal",
-    "reason": "Flow ERP write: internal until an assistant capture step runs the native review and binds review_fingerprint server side (masterplan M7 known limit); Office only.",
+    "disposition": "secure_ui",
+    "reason": "Open the authenticated Office page to review and complete this action. No change has been made.",
     "authorization": {
       "schemes": [
         "bearer"
@@ -18776,11 +18787,14 @@
         }
       ],
       "boundary": "workspace",
-      "allOf": [],
+      "allOf": [
+        "accounting.read",
+        "accounting.configure"
+      ],
       "anyOf": [],
       "roleAnyOf": [],
       "predicates": [
-        "Internal until ERP M7 assistant review; native Office/Till use only"
+        "Native Office form validates the target, current access and all required approvals."
       ],
       "authority": [
         "apps/api/src/modules/accounting/handlers.rs#accounts_update",
@@ -18789,7 +18803,11 @@
     },
     "effects": [],
     "risk": "high",
-    "handoff": null,
+    "handoff": {
+      "route": "/accounting/accounts",
+      "operationId": "accounting_accounts_update",
+      "kind": "native_review"
+    },
     "reconciliation": [],
     "retry": {
       "mode": "reconcile_only"
@@ -18834,8 +18852,8 @@
   "accounting_years_create": {
     "method": "POST",
     "path": "/workspace/{workspace}/accounting/fiscal-years",
-    "disposition": "internal",
-    "reason": "Flow ERP write: internal until an assistant capture step runs the native review and binds review_fingerprint server side (masterplan M7 known limit); Office only.",
+    "disposition": "secure_ui",
+    "reason": "Open the authenticated Office page to review and complete this action. No change has been made.",
     "authorization": {
       "schemes": [
         "bearer"
@@ -18846,11 +18864,14 @@
         }
       ],
       "boundary": "workspace",
-      "allOf": [],
+      "allOf": [
+        "accounting.read",
+        "accounting.configure"
+      ],
       "anyOf": [],
       "roleAnyOf": [],
       "predicates": [
-        "Internal until ERP M7 assistant review; native Office/Till use only"
+        "Native Office form validates the target, current access and all required approvals."
       ],
       "authority": [
         "apps/api/src/modules/accounting/handlers.rs#years_create",
@@ -18859,7 +18880,11 @@
     },
     "effects": [],
     "risk": "high",
-    "handoff": null,
+    "handoff": {
+      "route": "/accounting/periods",
+      "operationId": "accounting_years_create",
+      "kind": "native_review"
+    },
     "reconciliation": [],
     "retry": {
       "mode": "reconcile_only"
@@ -18904,8 +18929,8 @@
   "accounting_journals_create": {
     "method": "POST",
     "path": "/workspace/{workspace}/accounting/journals",
-    "disposition": "internal",
-    "reason": "Flow ERP write: internal until an assistant capture step runs the native review and binds review_fingerprint server side (masterplan M7 known limit); Office only.",
+    "disposition": "secure_ui",
+    "reason": "Open the authenticated Office page to review and complete this action. No change has been made.",
     "authorization": {
       "schemes": [
         "bearer"
@@ -18916,11 +18941,14 @@
         }
       ],
       "boundary": "workspace",
-      "allOf": [],
+      "allOf": [
+        "accounting.read",
+        "accounting.journal_create"
+      ],
       "anyOf": [],
       "roleAnyOf": [],
       "predicates": [
-        "Internal until ERP M7 assistant review; native Office/Till use only"
+        "Native Office form validates the target, current access and all required approvals."
       ],
       "authority": [
         "apps/api/src/modules/accounting/handlers.rs#journals_create",
@@ -18929,7 +18957,11 @@
     },
     "effects": [],
     "risk": "high",
-    "handoff": null,
+    "handoff": {
+      "route": "/accounting/journals/new",
+      "operationId": "accounting_journals_create",
+      "kind": "native_review"
+    },
     "reconciliation": [],
     "retry": {
       "mode": "reconcile_only"
@@ -18974,8 +19006,8 @@
   "accounting_journals_update": {
     "method": "PATCH",
     "path": "/workspace/{workspace}/accounting/journals/{journal}",
-    "disposition": "internal",
-    "reason": "Flow ERP write: internal until an assistant capture step runs the native review and binds review_fingerprint server side (masterplan M7 known limit); Office only.",
+    "disposition": "secure_ui",
+    "reason": "Open the authenticated Office page to review and complete this action. No change has been made.",
     "authorization": {
       "schemes": [
         "bearer"
@@ -18986,11 +19018,14 @@
         }
       ],
       "boundary": "workspace",
-      "allOf": [],
+      "allOf": [
+        "accounting.read",
+        "accounting.journal_create"
+      ],
       "anyOf": [],
       "roleAnyOf": [],
       "predicates": [
-        "Internal until ERP M7 assistant review; native Office/Till use only"
+        "Native Office form validates the target, current access and all required approvals."
       ],
       "authority": [
         "apps/api/src/modules/accounting/handlers.rs#journals_update",
@@ -18999,7 +19034,11 @@
     },
     "effects": [],
     "risk": "high",
-    "handoff": null,
+    "handoff": {
+      "route": "/accounting/journals",
+      "operationId": "accounting_journals_update",
+      "kind": "native_review"
+    },
     "reconciliation": [],
     "retry": {
       "mode": "reconcile_only"
@@ -19009,8 +19048,8 @@
   "accounting_journals_post": {
     "method": "POST",
     "path": "/workspace/{workspace}/accounting/journals/{journal}/post",
-    "disposition": "internal",
-    "reason": "Flow ERP write: internal until an assistant capture step runs the native review and binds review_fingerprint server side (masterplan M7 known limit); Office only.",
+    "disposition": "secure_ui",
+    "reason": "Open the authenticated Office page to review and complete this action. No change has been made.",
     "authorization": {
       "schemes": [
         "bearer"
@@ -19021,11 +19060,14 @@
         }
       ],
       "boundary": "workspace",
-      "allOf": [],
+      "allOf": [
+        "accounting.read",
+        "accounting.post"
+      ],
       "anyOf": [],
       "roleAnyOf": [],
       "predicates": [
-        "Internal until ERP M7 assistant review; native Office/Till use only"
+        "Native Office form validates the target, current access and all required approvals."
       ],
       "authority": [
         "apps/api/src/modules/accounting/handlers.rs#journals_post",
@@ -19034,7 +19076,11 @@
     },
     "effects": [],
     "risk": "high",
-    "handoff": null,
+    "handoff": {
+      "route": "/accounting/journals",
+      "operationId": "accounting_journals_post",
+      "kind": "native_review"
+    },
     "reconciliation": [],
     "retry": {
       "mode": "reconcile_only"
@@ -19079,8 +19125,8 @@
   "accounting_journals_reverse": {
     "method": "POST",
     "path": "/workspace/{workspace}/accounting/journals/{journal}/reverse",
-    "disposition": "internal",
-    "reason": "Flow ERP write: internal until an assistant capture step runs the native review and binds review_fingerprint server side (masterplan M7 known limit); Office only.",
+    "disposition": "secure_ui",
+    "reason": "Open the authenticated Office page to review and complete this action. No change has been made.",
     "authorization": {
       "schemes": [
         "bearer"
@@ -19091,11 +19137,14 @@
         }
       ],
       "boundary": "workspace",
-      "allOf": [],
+      "allOf": [
+        "accounting.read",
+        "accounting.reverse"
+      ],
       "anyOf": [],
       "roleAnyOf": [],
       "predicates": [
-        "Internal until ERP M7 assistant review; native Office/Till use only"
+        "Native Office form validates the target, current access and all required approvals."
       ],
       "authority": [
         "apps/api/src/modules/accounting/handlers.rs#journals_reverse",
@@ -19104,7 +19153,11 @@
     },
     "effects": [],
     "risk": "high",
-    "handoff": null,
+    "handoff": {
+      "route": "/accounting/journals",
+      "operationId": "accounting_journals_reverse",
+      "kind": "native_review"
+    },
     "reconciliation": [],
     "retry": {
       "mode": "reconcile_only"
@@ -19184,8 +19237,8 @@
   "accounting_periods_create": {
     "method": "POST",
     "path": "/workspace/{workspace}/accounting/periods",
-    "disposition": "internal",
-    "reason": "Flow ERP write: internal until an assistant capture step runs the native review and binds review_fingerprint server side (masterplan M7 known limit); Office only.",
+    "disposition": "secure_ui",
+    "reason": "Open the authenticated Office page to review and complete this action. No change has been made.",
     "authorization": {
       "schemes": [
         "bearer"
@@ -19196,11 +19249,14 @@
         }
       ],
       "boundary": "workspace",
-      "allOf": [],
+      "allOf": [
+        "accounting.read",
+        "accounting.configure"
+      ],
       "anyOf": [],
       "roleAnyOf": [],
       "predicates": [
-        "Internal until ERP M7 assistant review; native Office/Till use only"
+        "Native Office form validates the target, current access and all required approvals."
       ],
       "authority": [
         "apps/api/src/modules/accounting/handlers.rs#periods_create",
@@ -19209,7 +19265,11 @@
     },
     "effects": [],
     "risk": "high",
-    "handoff": null,
+    "handoff": {
+      "route": "/accounting/periods",
+      "operationId": "accounting_periods_create",
+      "kind": "native_review"
+    },
     "reconciliation": [],
     "retry": {
       "mode": "reconcile_only"
@@ -19254,8 +19314,8 @@
   "accounting_setup_update": {
     "method": "PUT",
     "path": "/workspace/{workspace}/accounting/setup",
-    "disposition": "internal",
-    "reason": "Flow ERP write: internal until an assistant capture step runs the native review and binds review_fingerprint server side (masterplan M7 known limit); Office only.",
+    "disposition": "secure_ui",
+    "reason": "Open the authenticated Office page to review and complete this action. No change has been made.",
     "authorization": {
       "schemes": [
         "bearer"
@@ -19266,11 +19326,14 @@
         }
       ],
       "boundary": "workspace",
-      "allOf": [],
+      "allOf": [
+        "accounting.read",
+        "accounting.configure"
+      ],
       "anyOf": [],
       "roleAnyOf": [],
       "predicates": [
-        "Internal until ERP M7 assistant review; native Office/Till use only"
+        "Native Office form validates the target, current access and all required approvals."
       ],
       "authority": [
         "apps/api/src/modules/accounting/handlers.rs#setup_update",
@@ -19279,7 +19342,11 @@
     },
     "effects": [],
     "risk": "high",
-    "handoff": null,
+    "handoff": {
+      "route": "/accounting/setup",
+      "operationId": "accounting_setup_update",
+      "kind": "native_review"
+    },
     "reconciliation": [],
     "retry": {
       "mode": "reconcile_only"
@@ -19431,8 +19498,8 @@
   "accounting_cash_adjustments_create": {
     "method": "POST",
     "path": "/workspace/{workspace}/accounting/cash-adjustments",
-    "disposition": "internal",
-    "reason": "Flow ERP write: internal until an assistant capture step runs the native review and binds review_fingerprint server side (masterplan M7 known limit); Office only.",
+    "disposition": "secure_ui",
+    "reason": "Open the authenticated Office page to review and complete this action. No change has been made.",
     "authorization": {
       "schemes": [
         "bearer"
@@ -19443,11 +19510,14 @@
         }
       ],
       "boundary": "workspace",
-      "allOf": [],
+      "allOf": [
+        "accounting.read",
+        "cashregister.adjust"
+      ],
       "anyOf": [],
       "roleAnyOf": [],
       "predicates": [
-        "Internal until ERP M7 assistant review; native Office/Till use only"
+        "Native Office form validates the target, current access and all required approvals."
       ],
       "authority": [
         "apps/api/src/modules/cash/handlers.rs#office_adjust",
@@ -19456,7 +19526,11 @@
     },
     "effects": [],
     "risk": "high",
-    "handoff": null,
+    "handoff": {
+      "route": "/accounting/cash",
+      "operationId": "accounting_cash_adjustments_create",
+      "kind": "native_review"
+    },
     "reconciliation": [],
     "retry": {
       "mode": "reconcile_only"
@@ -19536,8 +19610,8 @@
   "accounting_balance_sheet": {
     "method": "GET",
     "path": "/workspace/{workspace}/accounting/reports/balance-sheet",
-    "disposition": "internal",
-    "reason": "Flow ERP route: activation and opening balances stay on the Office opening screen; hidden from the assistant (masterplan M8).",
+    "disposition": "execute",
+    "reason": "Workspace read guarded by accounting.read and native resource checks.",
     "authorization": {
       "schemes": [
         "bearer"
@@ -19548,12 +19622,12 @@
         }
       ],
       "boundary": "workspace",
-      "allOf": [],
+      "allOf": [
+        "accounting.read"
+      ],
       "anyOf": [],
       "roleAnyOf": [],
-      "predicates": [
-        "Internal until ERP M7 assistant review; native Office/Till use only"
-      ],
+      "predicates": [],
       "authority": [
         "apps/api/src/modules/accounting/handlers.rs#balance_sheet",
         "apps/api/src/modules/accounting/service.rs"
@@ -19571,8 +19645,8 @@
   "accounting_general_ledger": {
     "method": "GET",
     "path": "/workspace/{workspace}/accounting/reports/general-ledger",
-    "disposition": "internal",
-    "reason": "Flow ERP route: activation and opening balances stay on the Office opening screen; hidden from the assistant (masterplan M8).",
+    "disposition": "execute",
+    "reason": "Workspace read guarded by accounting.read and native resource checks.",
     "authorization": {
       "schemes": [
         "bearer"
@@ -19583,12 +19657,12 @@
         }
       ],
       "boundary": "workspace",
-      "allOf": [],
+      "allOf": [
+        "accounting.read"
+      ],
       "anyOf": [],
       "roleAnyOf": [],
-      "predicates": [
-        "Internal until ERP M7 assistant review; native Office/Till use only"
-      ],
+      "predicates": [],
       "authority": [
         "apps/api/src/modules/accounting/handlers.rs#general_ledger",
         "apps/api/src/modules/accounting/service.rs"
@@ -19711,8 +19785,8 @@
   "purchase_orders_create": {
     "method": "POST",
     "path": "/workspace/{workspace}/purchase-orders",
-    "disposition": "internal",
-    "reason": "Flow ERP write: internal until an assistant capture step runs the native review and binds review_fingerprint server side (masterplan M7 known limit); Office only.",
+    "disposition": "secure_ui",
+    "reason": "Open the authenticated Office page to review and complete this action. No change has been made.",
     "authorization": {
       "schemes": [
         "bearer"
@@ -19723,11 +19797,14 @@
         }
       ],
       "boundary": "workspace",
-      "allOf": [],
+      "allOf": [
+        "purchaseorder.list",
+        "purchaseorder.create"
+      ],
       "anyOf": [],
       "roleAnyOf": [],
       "predicates": [
-        "Internal until ERP M7 assistant review; native Office/Till use only"
+        "Native Office form validates the target, current access and all required approvals."
       ],
       "authority": [
         "apps/api/src/modules/purchasing/handlers.rs#orders_create",
@@ -19736,7 +19813,11 @@
     },
     "effects": [],
     "risk": "high",
-    "handoff": null,
+    "handoff": {
+      "route": "/purchases/new",
+      "operationId": "purchase_orders_create",
+      "kind": "native_review"
+    },
     "reconciliation": [],
     "retry": {
       "mode": "reconcile_only"
@@ -19781,8 +19862,8 @@
   "purchase_orders_update": {
     "method": "PATCH",
     "path": "/workspace/{workspace}/purchase-orders/{order}",
-    "disposition": "internal",
-    "reason": "Flow ERP write: internal until an assistant capture step runs the native review and binds review_fingerprint server side (masterplan M7 known limit); Office only.",
+    "disposition": "secure_ui",
+    "reason": "Open the authenticated Office page to review and complete this action. No change has been made.",
     "authorization": {
       "schemes": [
         "bearer"
@@ -19793,11 +19874,14 @@
         }
       ],
       "boundary": "workspace",
-      "allOf": [],
+      "allOf": [
+        "purchaseorder.list",
+        "purchaseorder.update"
+      ],
       "anyOf": [],
       "roleAnyOf": [],
       "predicates": [
-        "Internal until ERP M7 assistant review; native Office/Till use only"
+        "Native Office form validates the target, current access and all required approvals."
       ],
       "authority": [
         "apps/api/src/modules/purchasing/handlers.rs#orders_update",
@@ -19806,7 +19890,11 @@
     },
     "effects": [],
     "risk": "high",
-    "handoff": null,
+    "handoff": {
+      "route": "/purchases",
+      "operationId": "purchase_orders_update",
+      "kind": "native_review"
+    },
     "reconciliation": [],
     "retry": {
       "mode": "reconcile_only"
@@ -19816,8 +19904,8 @@
   "purchase_orders_cancel": {
     "method": "POST",
     "path": "/workspace/{workspace}/purchase-orders/{order}/cancel",
-    "disposition": "internal",
-    "reason": "Flow ERP write: internal until an assistant capture step runs the native review and binds review_fingerprint server side (masterplan M7 known limit); Office only.",
+    "disposition": "secure_ui",
+    "reason": "Open the authenticated Office page to review and complete this action. No change has been made.",
     "authorization": {
       "schemes": [
         "bearer"
@@ -19828,11 +19916,14 @@
         }
       ],
       "boundary": "workspace",
-      "allOf": [],
+      "allOf": [
+        "purchaseorder.list",
+        "purchaseorder.cancel"
+      ],
       "anyOf": [],
       "roleAnyOf": [],
       "predicates": [
-        "Internal until ERP M7 assistant review; native Office/Till use only"
+        "Native Office form validates the target, current access and all required approvals."
       ],
       "authority": [
         "apps/api/src/modules/purchasing/handlers.rs#orders_cancel",
@@ -19841,7 +19932,11 @@
     },
     "effects": [],
     "risk": "high",
-    "handoff": null,
+    "handoff": {
+      "route": "/purchases",
+      "operationId": "purchase_orders_cancel",
+      "kind": "native_review"
+    },
     "reconciliation": [],
     "retry": {
       "mode": "reconcile_only"
@@ -19851,8 +19946,8 @@
   "purchase_orders_close_lines": {
     "method": "POST",
     "path": "/workspace/{workspace}/purchase-orders/{order}/close-lines",
-    "disposition": "internal",
-    "reason": "Flow ERP write: internal until an assistant capture step runs the native review and binds review_fingerprint server side (masterplan M7 known limit); Office only.",
+    "disposition": "secure_ui",
+    "reason": "Open the authenticated Office page to review and complete this action. No change has been made.",
     "authorization": {
       "schemes": [
         "bearer"
@@ -19863,11 +19958,14 @@
         }
       ],
       "boundary": "workspace",
-      "allOf": [],
+      "allOf": [
+        "purchaseorder.list",
+        "purchaseorder.close"
+      ],
       "anyOf": [],
       "roleAnyOf": [],
       "predicates": [
-        "Internal until ERP M7 assistant review; native Office/Till use only"
+        "Native Office form validates the target, current access and all required approvals."
       ],
       "authority": [
         "apps/api/src/modules/purchasing/handlers.rs#orders_close_lines",
@@ -19876,7 +19974,11 @@
     },
     "effects": [],
     "risk": "high",
-    "handoff": null,
+    "handoff": {
+      "route": "/purchases",
+      "operationId": "purchase_orders_close_lines",
+      "kind": "native_review"
+    },
     "reconciliation": [],
     "retry": {
       "mode": "reconcile_only"
@@ -19886,8 +19988,8 @@
   "purchase_orders_confirm": {
     "method": "POST",
     "path": "/workspace/{workspace}/purchase-orders/{order}/confirm",
-    "disposition": "internal",
-    "reason": "Flow ERP write: internal until an assistant capture step runs the native review and binds review_fingerprint server side (masterplan M7 known limit); Office only.",
+    "disposition": "secure_ui",
+    "reason": "Open the authenticated Office page to review and complete this action. No change has been made.",
     "authorization": {
       "schemes": [
         "bearer"
@@ -19898,11 +20000,14 @@
         }
       ],
       "boundary": "workspace",
-      "allOf": [],
+      "allOf": [
+        "purchaseorder.list",
+        "purchaseorder.confirm"
+      ],
       "anyOf": [],
       "roleAnyOf": [],
       "predicates": [
-        "Internal until ERP M7 assistant review; native Office/Till use only"
+        "Native Office form validates the target, current access and all required approvals."
       ],
       "authority": [
         "apps/api/src/modules/purchasing/handlers.rs#orders_confirm",
@@ -19911,7 +20016,11 @@
     },
     "effects": [],
     "risk": "high",
-    "handoff": null,
+    "handoff": {
+      "route": "/purchases",
+      "operationId": "purchase_orders_confirm",
+      "kind": "native_review"
+    },
     "reconciliation": [],
     "retry": {
       "mode": "reconcile_only"
@@ -20026,8 +20135,8 @@
   "purchase_receipts_create": {
     "method": "POST",
     "path": "/workspace/{workspace}/purchase-orders/{order}/receipts",
-    "disposition": "internal",
-    "reason": "Flow ERP write: internal until an assistant capture step runs the native review and binds review_fingerprint server side (masterplan M7 known limit); Office only.",
+    "disposition": "secure_ui",
+    "reason": "Open the authenticated Office page to review and complete this action. No change has been made.",
     "authorization": {
       "schemes": [
         "bearer"
@@ -20038,11 +20147,14 @@
         }
       ],
       "boundary": "workspace",
-      "allOf": [],
+      "allOf": [
+        "purchaseorder.list",
+        "purchaseorder.receive"
+      ],
       "anyOf": [],
       "roleAnyOf": [],
       "predicates": [
-        "Internal until ERP M7 assistant review; native Office/Till use only"
+        "Native Office form validates the target, current access and all required approvals."
       ],
       "authority": [
         "apps/api/src/modules/purchasing/handlers.rs#receipts_create",
@@ -20051,7 +20163,11 @@
     },
     "effects": [],
     "risk": "high",
-    "handoff": null,
+    "handoff": {
+      "route": "/purchases",
+      "operationId": "purchase_receipts_create",
+      "kind": "native_review"
+    },
     "reconciliation": [],
     "retry": {
       "mode": "reconcile_only"
@@ -20096,8 +20212,8 @@
   "purchase_receipts_book": {
     "method": "POST",
     "path": "/workspace/{workspace}/purchase-orders/{order}/receipts/{receipt}/book",
-    "disposition": "internal",
-    "reason": "Flow ERP write: internal until an assistant capture step runs the native review and binds review_fingerprint server side (masterplan M7 known limit); Office only.",
+    "disposition": "secure_ui",
+    "reason": "Open the authenticated Office page to review and complete this action. No change has been made.",
     "authorization": {
       "schemes": [
         "bearer"
@@ -20108,11 +20224,14 @@
         }
       ],
       "boundary": "workspace",
-      "allOf": [],
+      "allOf": [
+        "purchaseorder.list",
+        "purchaseorder.book"
+      ],
       "anyOf": [],
       "roleAnyOf": [],
       "predicates": [
-        "Internal until ERP M7 assistant review; native Office/Till use only"
+        "Native Office form validates the target, current access and all required approvals."
       ],
       "authority": [
         "apps/api/src/modules/purchasing/handlers.rs#receipts_book",
@@ -20121,7 +20240,11 @@
     },
     "effects": [],
     "risk": "high",
-    "handoff": null,
+    "handoff": {
+      "route": "/purchases",
+      "operationId": "purchase_receipts_book",
+      "kind": "native_review"
+    },
     "reconciliation": [],
     "retry": {
       "mode": "reconcile_only"
@@ -20201,8 +20324,8 @@
   "tax_profiles_create": {
     "method": "POST",
     "path": "/workspace/{workspace}/tax-profiles",
-    "disposition": "internal",
-    "reason": "Flow ERP write: internal until an assistant capture step runs the native review and binds review_fingerprint server side (masterplan M7 known limit); Office only.",
+    "disposition": "secure_ui",
+    "reason": "Open the authenticated Office page to review and complete this action. No change has been made.",
     "authorization": {
       "schemes": [
         "bearer"
@@ -20213,11 +20336,14 @@
         }
       ],
       "boundary": "workspace",
-      "allOf": [],
+      "allOf": [
+        "taxprofile.read",
+        "taxprofile.configure"
+      ],
       "anyOf": [],
       "roleAnyOf": [],
       "predicates": [
-        "Internal until ERP M7 assistant review; native Office/Till use only"
+        "Native Office form validates the target, current access and all required approvals."
       ],
       "authority": [
         "apps/api/src/modules/tax_profiles/handlers.rs#create",
@@ -20226,7 +20352,11 @@
     },
     "effects": [],
     "risk": "high",
-    "handoff": null,
+    "handoff": {
+      "route": "/settings/taxes",
+      "operationId": "tax_profiles_create",
+      "kind": "native_review"
+    },
     "reconciliation": [],
     "retry": {
       "mode": "reconcile_only"
@@ -20271,8 +20401,8 @@
   "tax_profiles_update": {
     "method": "PATCH",
     "path": "/workspace/{workspace}/tax-profiles/{tax_profile}",
-    "disposition": "internal",
-    "reason": "Flow ERP write: internal until an assistant capture step runs the native review and binds review_fingerprint server side (masterplan M7 known limit); Office only.",
+    "disposition": "secure_ui",
+    "reason": "Open the authenticated Office page to review and complete this action. No change has been made.",
     "authorization": {
       "schemes": [
         "bearer"
@@ -20283,11 +20413,14 @@
         }
       ],
       "boundary": "workspace",
-      "allOf": [],
+      "allOf": [
+        "taxprofile.read",
+        "taxprofile.configure"
+      ],
       "anyOf": [],
       "roleAnyOf": [],
       "predicates": [
-        "Internal until ERP M7 assistant review; native Office/Till use only"
+        "Native Office form validates the target, current access and all required approvals."
       ],
       "authority": [
         "apps/api/src/modules/tax_profiles/handlers.rs#update",
@@ -20296,7 +20429,11 @@
     },
     "effects": [],
     "risk": "high",
-    "handoff": null,
+    "handoff": {
+      "route": "/settings/taxes",
+      "operationId": "tax_profiles_update",
+      "kind": "native_review"
+    },
     "reconciliation": [],
     "retry": {
       "mode": "reconcile_only"
@@ -20306,8 +20443,8 @@
   "tax_profiles_verify": {
     "method": "POST",
     "path": "/workspace/{workspace}/tax-profiles/{tax_profile}/verify",
-    "disposition": "internal",
-    "reason": "Flow ERP write: internal until an assistant capture step runs the native review and binds review_fingerprint server side (masterplan M7 known limit); Office only.",
+    "disposition": "secure_ui",
+    "reason": "Open the authenticated Office page to review and complete this action. No change has been made.",
     "authorization": {
       "schemes": [
         "bearer"
@@ -20318,11 +20455,14 @@
         }
       ],
       "boundary": "workspace",
-      "allOf": [],
+      "allOf": [
+        "taxprofile.read",
+        "taxprofile.verify"
+      ],
       "anyOf": [],
       "roleAnyOf": [],
       "predicates": [
-        "Internal until ERP M7 assistant review; native Office/Till use only"
+        "Native Office form validates the target, current access and all required approvals."
       ],
       "authority": [
         "apps/api/src/modules/tax_profiles/handlers.rs#verify",
@@ -20331,7 +20471,11 @@
     },
     "effects": [],
     "risk": "high",
-    "handoff": null,
+    "handoff": {
+      "route": "/settings/taxes",
+      "operationId": "tax_profiles_verify",
+      "kind": "native_review"
+    },
     "reconciliation": [],
     "retry": {
       "mode": "reconcile_only"
@@ -23320,8 +23464,8 @@
   "accounting_inventory_valuation": {
     "method": "GET",
     "path": "/workspace/{workspace}/accounting/reports/inventory-valuation",
-    "disposition": "internal",
-    "reason": "Flow ERP route: activation and opening balances stay on the Office opening screen; hidden from the assistant (masterplan M8).",
+    "disposition": "execute",
+    "reason": "Workspace accounting report guarded by accounting.read and native resource checks.",
     "authorization": {
       "schemes": [
         "bearer"
@@ -23332,12 +23476,12 @@
         }
       ],
       "boundary": "workspace",
-      "allOf": [],
+      "allOf": [
+        "accounting.read"
+      ],
       "anyOf": [],
       "roleAnyOf": [],
-      "predicates": [
-        "Internal until ERP M7 assistant review; native Office/Till use only"
-      ],
+      "predicates": [],
       "authority": [
         "apps/api/src/modules/accounting/handlers.rs#inventory_valuation",
         "apps/api/src/modules/accounting/reports.rs"
@@ -23355,8 +23499,8 @@
   "accounting_party_ledger": {
     "method": "GET",
     "path": "/workspace/{workspace}/accounting/reports/party-ledger",
-    "disposition": "internal",
-    "reason": "Flow ERP route: activation and opening balances stay on the Office opening screen; hidden from the assistant (masterplan M8).",
+    "disposition": "execute",
+    "reason": "Workspace accounting report guarded by accounting.read and native resource checks.",
     "authorization": {
       "schemes": [
         "bearer"
@@ -23367,12 +23511,12 @@
         }
       ],
       "boundary": "workspace",
-      "allOf": [],
+      "allOf": [
+        "accounting.read"
+      ],
       "anyOf": [],
       "roleAnyOf": [],
-      "predicates": [
-        "Internal until ERP M7 assistant review; native Office/Till use only"
-      ],
+      "predicates": [],
       "authority": [
         "apps/api/src/modules/accounting/handlers.rs#party_ledger",
         "apps/api/src/modules/accounting/reports.rs"
@@ -23390,8 +23534,8 @@
   "accounting_payables_aging": {
     "method": "GET",
     "path": "/workspace/{workspace}/accounting/reports/payables-aging",
-    "disposition": "internal",
-    "reason": "Flow ERP route: activation and opening balances stay on the Office opening screen; hidden from the assistant (masterplan M8).",
+    "disposition": "execute",
+    "reason": "Workspace accounting report guarded by accounting.read and native resource checks.",
     "authorization": {
       "schemes": [
         "bearer"
@@ -23402,12 +23546,12 @@
         }
       ],
       "boundary": "workspace",
-      "allOf": [],
+      "allOf": [
+        "accounting.read"
+      ],
       "anyOf": [],
       "roleAnyOf": [],
-      "predicates": [
-        "Internal until ERP M7 assistant review; native Office/Till use only"
-      ],
+      "predicates": [],
       "authority": [
         "apps/api/src/modules/accounting/handlers.rs#payables_aging",
         "apps/api/src/modules/accounting/reports.rs"
@@ -23495,8 +23639,8 @@
   "accounting_receivables_aging": {
     "method": "GET",
     "path": "/workspace/{workspace}/accounting/reports/receivables-aging",
-    "disposition": "internal",
-    "reason": "Flow ERP route: activation and opening balances stay on the Office opening screen; hidden from the assistant (masterplan M8).",
+    "disposition": "execute",
+    "reason": "Workspace accounting report guarded by accounting.read and native resource checks.",
     "authorization": {
       "schemes": [
         "bearer"
@@ -23507,12 +23651,12 @@
         }
       ],
       "boundary": "workspace",
-      "allOf": [],
+      "allOf": [
+        "accounting.read"
+      ],
       "anyOf": [],
       "roleAnyOf": [],
-      "predicates": [
-        "Internal until ERP M7 assistant review; native Office/Till use only"
-      ],
+      "predicates": [],
       "authority": [
         "apps/api/src/modules/accounting/handlers.rs#receivables_aging",
         "apps/api/src/modules/accounting/reports.rs"
@@ -23927,8 +24071,8 @@
   "accounting_close_checks": {
     "method": "GET",
     "path": "/workspace/{workspace}/accounting/reports/close-checks",
-    "disposition": "internal",
-    "reason": "Flow ERP route: activation and opening balances stay on the Office opening screen; hidden from the assistant (masterplan M8).",
+    "disposition": "execute",
+    "reason": "Workspace accounting report guarded by accounting.read and native resource checks.",
     "authorization": {
       "schemes": [
         "bearer"
@@ -23939,12 +24083,12 @@
         }
       ],
       "boundary": "workspace",
-      "allOf": [],
+      "allOf": [
+        "accounting.read"
+      ],
       "anyOf": [],
       "roleAnyOf": [],
-      "predicates": [
-        "Internal until ERP M7 assistant review; native Office/Till use only"
-      ],
+      "predicates": [],
       "authority": [
         "apps/api/src/modules/accounting/handlers.rs#close_checks",
         "apps/api/src/modules/accounting/close.rs"
@@ -25434,6 +25578,76 @@
     },
     "confirmationFields": []
   },
+  "accounting_activate": {
+    "method": "POST",
+    "path": "/workspace/{workspace}/accounting/activate",
+    "disposition": "internal",
+    "reason": "Flow ERP route: activation and opening balances stay on the Office opening screen; hidden from the assistant (masterplan M8).",
+    "authorization": {
+      "schemes": [
+        "bearer"
+      ],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": [],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [
+        "Internal until ERP M7 assistant review; native Office/Till use only"
+      ],
+      "authority": [
+        "apps/api/src/modules/accounting/handlers.rs#activate",
+        "apps/api/src/modules/accounting/opening.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "high",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "accounting_opening_baselines_list": {
+    "method": "GET",
+    "path": "/workspace/{workspace}/accounting/opening-baselines",
+    "disposition": "execute",
+    "reason": "Workspace accounting report guarded by accounting.read and native resource checks.",
+    "authorization": {
+      "schemes": [
+        "bearer"
+      ],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ],
+      "boundary": "workspace",
+      "allOf": [
+        "accounting.read"
+      ],
+      "anyOf": [],
+      "roleAnyOf": [],
+      "predicates": [],
+      "authority": [
+        "apps/api/src/modules/accounting/handlers.rs#opening_baselines_list",
+        "apps/api/src/modules/accounting/opening.rs"
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
   "bank_statements_line_candidates": {
     "method": "GET",
     "path": "/workspace/{workspace}/accounting/bank-statements/{statement}/lines/{line}/candidates",
@@ -25612,8 +25826,8 @@
   "accounting_accounts_get": {
     "method": "GET",
     "path": "/workspace/{workspace}/accounting/accounts/{account}",
-    "disposition": "internal",
-    "reason": "Flow ERP route: activation and opening balances stay on the Office opening screen; hidden from the assistant (masterplan M8).",
+    "disposition": "execute",
+    "reason": "Workspace accounting report guarded by accounting.read and native resource checks.",
     "authorization": {
       "schemes": [
         "bearer"
@@ -25624,12 +25838,12 @@
         }
       ],
       "boundary": "workspace",
-      "allOf": [],
+      "allOf": [
+        "accounting.read"
+      ],
       "anyOf": [],
       "roleAnyOf": [],
-      "predicates": [
-        "Internal until ERP M7 assistant review; native Office/Till use only"
-      ],
+      "predicates": [],
       "authority": [
         "apps/api/src/modules/accounting/handlers.rs#accounts_get",
         "apps/api/src/modules/accounting/service.rs"
@@ -29219,7 +29433,6 @@
     },
     "confirmationFields": ["target_entity_ids"]
   },
-
   "nav_prefs_get": {
     "method": "GET",
     "path": "/workspace/{workspace}/me/nav",
@@ -29647,6 +29860,86 @@
     },
     "effects": [],
     "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "attention_advisor": {
+    "method": "GET",
+    "path": "/workspace/{workspace}/attention/advisor",
+    "disposition": "execute",
+    "reason": "Workspace staff operation; backend rechecks current access and resource/business rules",
+    "authorization": {
+      "schemes": [
+        "bearer"
+      ],
+      "boundary": "workspace",
+      "allOf": [],
+      "anyOf": [
+        "accounting.read",
+        "invoice.list",
+        "stock.list",
+        "purchaseorder.list"
+      ],
+      "predicates": [
+        "Workspace rollout and individual finding permissions checked on every request"
+      ],
+      "authority": [
+        "apps/api/src/modules/attention/advisor.rs#advisor"
+      ],
+      "roleAnyOf": [],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "attention_advisor_update": {
+    "method": "PUT",
+    "path": "/workspace/{workspace}/attention/advisor",
+    "disposition": "execute",
+    "reason": "Review a versioned finding update. Use the latest advisor key and version. Assign only to a permitted member. For an isolated stock count set stock_check to the evidence product UUID. Never change a business record.",
+    "authorization": {
+      "schemes": [
+        "bearer"
+      ],
+      "boundary": "workspace",
+      "allOf": [],
+      "anyOf": [
+        "accounting.read",
+        "invoice.list",
+        "stock.list",
+        "purchaseorder.list"
+      ],
+      "predicates": [
+        "Workspace rollout and individual finding permissions checked on every request"
+      ],
+      "authority": [
+        "apps/api/src/modules/attention/advisor.rs#update"
+      ],
+      "roleAnyOf": [],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ]
+    },
+    "effects": [
+      "record"
+    ],
+    "risk": "write",
     "handoff": null,
     "reconciliation": [],
     "retry": {

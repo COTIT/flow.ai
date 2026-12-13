@@ -8,6 +8,8 @@
 #[path = "common/mod.rs"]
 mod common;
 
+#[path = "api/advisor.rs"]
+mod advisor;
 #[path = "api/approvals.rs"]
 mod approvals;
 #[path = "api/approvals_schema.rs"]

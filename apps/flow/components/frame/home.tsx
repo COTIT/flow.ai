@@ -16,6 +16,7 @@ import { useVoice } from "@verzo/voice/components/provider"
 import { DiscoveryHint } from "@/components/discovery/hint" // F3
 import { flowStore, useFlow } from "@/lib/flow-store"
 import { useReadiness } from "@/lib/use-readiness"
+import { AdvisorCard } from "@/components/home/advisor"
 import { Noticed } from "@/components/home/noticed" // F2
 import { YourFlow } from "@/components/home/your-flow" // F2
 import { StudioResume } from "@/components/studio/resume" // F5
@@ -202,6 +203,7 @@ export function Home() {
         <p className="text-xs text-muted-foreground">{t("voice.micHint")}</p>
       )}
       <Noticed />
+      <AdvisorCard key={workspaceId} />
       <YourFlow />
       <StudioResume /> {/* F5 */}
       <DiscoveryHint /> {/* F3 */}

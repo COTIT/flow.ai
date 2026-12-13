@@ -23,6 +23,7 @@ pub const MAX_PER_MEMBER: i64 = 10;
 /// The list permission a report reads under; the to-do list follows the reader's own.
 pub fn permission(report: &str) -> Option<&'static str> {
     match report {
+        "financial_advisor" => Some("workspace_admin"),
         "sales_summary" => Some("order.list"),
         "overdue_invoices" => Some("invoice.list"),
         "stock" => Some("stock.list"),
@@ -74,6 +75,9 @@ pub async fn create(
     input: NewSchedule,
 ) -> Result<ScheduledReport, AppError> {
     may_read(access, &input.report)?;
+    if input.report == "financial_advisor" {
+        crate::modules::attention::advisor::actions(&state.db, access.workspace_id).await?;
+    }
     let (ws, user) = (access.workspace_id, access.user_id);
     let mut tx = state.db.begin().await?;
     // Serialize one member's creates so two at once can't pass the cap together.
@@ -111,6 +115,9 @@ pub async fn set_active(
         .ok_or(AppError::NotFound)?;
     if active {
         may_read(access, &s.report)?;
+        if s.report == "financial_advisor" {
+            crate::modules::attention::advisor::actions(&state.db, access.workspace_id).await?;
+        }
         let next = repo::next_run(&state.db, ws, &s.rule(), Utc::now()).await?;
         repo::set_active(&state.db, ws, user, id, None, Some(next)).await?;
     } else {
