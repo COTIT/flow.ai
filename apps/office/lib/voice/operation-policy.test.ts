@@ -671,14 +671,14 @@ describe("reviewed operation coverage", () => {
       )
     )
     expect(operationManifest.map((op) => op.id).sort()).toEqual(ids.sort())
-    expect(operationManifest).toHaveLength(875)
-    expect(tools).toHaveLength(515)
+    expect(operationManifest).toHaveLength(877)
+    expect(tools).toHaveLength(526)
     expect(
       operationManifest.filter((op) => op.disposition === "secure_ui")
-    ).toHaveLength(15)
+    ).toHaveLength(35)
     expect(
       operationManifest.filter((op) => op.disposition === "internal")
-    ).toHaveLength(288)
+    ).toHaveLength(259)
     expect(new Set(operationManifest.map((op) => op.id)).size).toBe(ids.length)
     expect(
       operationManifest.every((op) => op.authorization.authority.length > 0)
@@ -687,6 +687,15 @@ describe("reviewed operation coverage", () => {
 
   // M7-E: ERP reads are model tools; ERP writes wait for an assistant capture of the native review.
   const erpReads: Record<string, string[]> = {
+    accounting_balance_sheet: ["accounting.read"],
+    accounting_general_ledger: ["accounting.read"],
+    accounting_accounts_get: ["accounting.read"],
+    accounting_inventory_valuation: ["accounting.read"],
+    accounting_party_ledger: ["accounting.read"],
+    accounting_receivables_aging: ["accounting.read"],
+    accounting_payables_aging: ["accounting.read"],
+    accounting_close_checks: ["accounting.read"],
+    accounting_opening_baselines_list: ["accounting.read"],
     accounting_setup_get: ["accounting.read"],
     accounting_accounts_list: ["accounting.read"],
     accounting_years_list: ["accounting.read"],
@@ -766,8 +775,8 @@ describe("reviewed operation coverage", () => {
         !WF07_TOOLS.includes(op.id)
     )
 
-  it("exposes the 37 workspace ERP reads as read tools with the handler's permission", () => {
-    expect(Object.keys(erpReads)).toHaveLength(37)
+  it("exposes the 46 workspace ERP reads as read tools with the handler's permission", () => {
+    expect(Object.keys(erpReads)).toHaveLength(46)
     for (const [id, allOf] of Object.entries(erpReads)) {
       const tool = tools.find((op) => op.id === id)
       expect(tool, id).toBeDefined()
@@ -850,11 +859,19 @@ describe("reviewed operation coverage", () => {
       "shipments_void_label",
       "shipments_refresh_tracking",
     ])
+    const native = erp().filter((op) => op.handoff?.kind === "native_review")
+    expect(native).toHaveLength(20)
+    for (const op of native) {
+      expect(op.disposition).toBe("secure_ui")
+      expect(isToolAllowed(op, ["farm:field_officer"])).toBe(false)
+      expect(() => prepareAction(op.id, {}, uuid)).toThrow()
+      expect(() => prepareSecureAction(op.id, {}, uuid)).toThrow()
+    }
     const rest = erp().filter(
-      (op) => !(op.id in erpReads) && !flowVoice.has(op.id)
+      (op) => !(op.id in erpReads) && !flowVoice.has(op.id) && !native.includes(op)
     )
     expect(erp()).toHaveLength(268)
-    expect(rest).toHaveLength(186)
+    expect(rest).toHaveLength(157)
     for (const op of rest) {
       expect(op.disposition, op.id).toBe("internal")
       expect(
@@ -865,7 +882,7 @@ describe("reviewed operation coverage", () => {
     // Every ERP write or native review stays out until an assistant capture binds the native fingerprint.
     // WF-02/03 decisions bind their own check instead (snapshot_seen; four-eyes, verified read-back).
     for (const op of erp().filter(
-      (op) => op.method !== "GET" && !flowVoice.has(op.id)
+      (op) => op.method !== "GET" && !flowVoice.has(op.id) && !native.includes(op)
     ))
       expect(op.disposition, op.id).toBe("internal")
   })

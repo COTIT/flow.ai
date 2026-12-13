@@ -900,6 +900,19 @@ async fn invoice_exports_expire_and_stay_in_their_workspace(pool: PgPool) {
     let (_, res) = export(&f, OCT).await;
     let file = res["data"]["file_id"].as_str().unwrap().to_owned();
 
+    let worker = crate::common::member_with(
+        &f.api.app,
+        &f.api.pool,
+        &f.api.ws,
+        "files@example.test",
+        &["file.list", "file.get"],
+    )
+    .await;
+    let (s, _) = get(&f.api, &worker, &f.api.ws, &format!("/files/{file}")).await;
+    assert_eq!(s, StatusCode::NOT_FOUND);
+    let (s, page) = get(&f.api, &worker, &f.api.ws, "/files").await;
+    assert_eq!(s, StatusCode::OK);
+    assert!(!page.to_string().contains(&file));
     let eve = f.api.as_new_owner("eve@example.com", "evil").await;
     let (s, _) = get(&f.api, &eve.owner, &eve.ws, &format!("/files/{file}")).await;
     assert_eq!(s, StatusCode::NOT_FOUND, "another workspace can't fetch it");

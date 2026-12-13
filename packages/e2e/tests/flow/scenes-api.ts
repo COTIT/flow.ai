@@ -282,6 +282,7 @@ export function sceneWorld(
         },
       },
     }))
+    .on("GET", `${base}/attention/advisor`, () => ({ data: null }))
     .on("GET", `${base}/attention/priorities`, () => {
       const items = visibleStock()
       const groups = [
@@ -549,6 +550,7 @@ export const sceneTable = (ws = "w1"): Record<string, MockReply> => ({
       },
     },
   },
+  [`GET /workspace/${ws}/attention/advisor`]: { body: { data: null } },
   [`GET /workspace/${ws}/attention/priorities`]: {
     body: {
       data: {

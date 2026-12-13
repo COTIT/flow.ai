@@ -1098,3 +1098,52 @@ describe("the agent's view choice", () => {
     expect(mocks.execute).not.toHaveBeenCalled()
   })
 })
+
+it("keeps authorized shipment evidence when the advisor overview is denied", async () => {
+  mocks.authorize.mockResolvedValue({
+    ...context,
+    permissions: ["shipment.list"],
+  })
+  const response = await execute("attention_advisor", {
+    reads: [
+      {
+        operationId: "shipments_list",
+        arguments: { path: { order: context.workspaceId } },
+      },
+      { operationId: "attention_advisor" },
+      { operationId: "accounting_profit_and_loss" },
+    ],
+  })
+  expect(await response.json()).toMatchObject({
+    status: "partial",
+    data: {
+      evidence: [
+        { operation: "shipments_list", status: "completed" },
+        { operation: "restricted", status: "denied" },
+        { operation: "restricted", status: "denied" },
+      ],
+    },
+  })
+  expect(mocks.execute).toHaveBeenCalledTimes(1)
+  expect((await execute("attention_advisor", {})).status).toBe(403)
+})
+
+it("routes a versioned finding change through review, never direct execution", async () => {
+  const body = { key: "overdue:EUR", version: 3, status: "resolved" }
+  const response = await execute("attention_advisor_update", { body })
+  expect(await response.json()).toMatchObject({
+    status: "requires_confirmation",
+  })
+  expect(mocks.propose.mock.calls[0]?.[0]).toMatchObject({
+    method: "PUT",
+    body,
+    write: true,
+  })
+  expect(mocks.execute).not.toHaveBeenCalled()
+  mocks.authorize.mockResolvedValue({
+    ...context,
+    permissions: ["farm:field_officer"],
+  })
+  expect((await execute("attention_advisor_update", { body })).status).toBe(403)
+  expect(mocks.propose).toHaveBeenCalledTimes(1)
+})

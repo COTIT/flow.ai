@@ -25,11 +25,15 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AdvisorUpdate,
   EnvelopeAttention,
   EnvelopeMark,
+  EnvelopeOptionAdvisor,
   EnvelopePriorities,
+  EnvelopeString,
   MarkBody,
   MessageBody,
+  UnprocessableBody,
   ValidationErrorBody
 } from '../model';
 
@@ -150,6 +154,167 @@ export function useAttentionSummary<TData = Awaited<ReturnType<typeof attentionS
 
 
 /**
+ * Today’s exposures and latest 30 completed days versus preceding 30. Signed posted profit, expense totals, outstanding invoices, supplier obligations, negative gross margins for matched sales only, stock idle for over 30 days, price increases, discounts of at least 20%, net return credits, customer over half of sales and accounting exceptions. Review source records before action. Null means unknown. Do not sum overlapping signals or treat exposure as loss.
+ * @summary Financial advisor: where are we losing money, why, what should we do first? Profit trends, risks and opportunities
+ */
+export const attentionAdvisor = (
+    workspace: string,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeOptionAdvisor>(
+      {url: `/workspace/${workspace}/attention/advisor`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getAttentionAdvisorQueryKey = (workspace: string,) => {
+    return [
+    `/workspace/${workspace}/attention/advisor`
+    ] as const;
+    }
+
+
+export const getAttentionAdvisorQueryOptions = <TData = Awaited<ReturnType<typeof attentionAdvisor>>, TError = ErrorType<MessageBody>>(workspace: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof attentionAdvisor>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getAttentionAdvisorQueryKey(workspace);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof attentionAdvisor>>> = ({ signal }) => attentionAdvisor(workspace, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspace !== null && workspace !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof attentionAdvisor>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type AttentionAdvisorQueryResult = NonNullable<Awaited<ReturnType<typeof attentionAdvisor>>>
+export type AttentionAdvisorQueryError = ErrorType<MessageBody>
+
+
+export function useAttentionAdvisor<TData = Awaited<ReturnType<typeof attentionAdvisor>>, TError = ErrorType<MessageBody>>(
+ workspace: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof attentionAdvisor>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof attentionAdvisor>>,
+          TError,
+          Awaited<ReturnType<typeof attentionAdvisor>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAttentionAdvisor<TData = Awaited<ReturnType<typeof attentionAdvisor>>, TError = ErrorType<MessageBody>>(
+ workspace: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof attentionAdvisor>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof attentionAdvisor>>,
+          TError,
+          Awaited<ReturnType<typeof attentionAdvisor>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useAttentionAdvisor<TData = Awaited<ReturnType<typeof attentionAdvisor>>, TError = ErrorType<MessageBody>>(
+ workspace: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof attentionAdvisor>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Financial advisor: where are we losing money, why, what should we do first? Profit trends, risks and opportunities
+ */
+
+export function useAttentionAdvisor<TData = Awaited<ReturnType<typeof attentionAdvisor>>, TError = ErrorType<MessageBody>>(
+ workspace: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof attentionAdvisor>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getAttentionAdvisorQueryOptions(workspace,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * @summary Track a financial finding without changing business records
+ */
+export const attentionAdvisorUpdate = (
+    workspace: string,
+    advisorUpdate: BodyType<AdvisorUpdate>,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeString>(
+      {url: `/workspace/${workspace}/attention/advisor`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: advisorUpdate, signal
+    },
+      options);
+    }
+
+
+
+
+export const getAttentionAdvisorUpdateMutationKey = () => ['attentionAdvisorUpdate'] as const;
+
+export const getAttentionAdvisorUpdateMutationOptions = <TError = ErrorType<MessageBody | UnprocessableBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof attentionAdvisorUpdate>>, TError,AttentionAdvisorUpdateMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof attentionAdvisorUpdate>>, TError,AttentionAdvisorUpdateMutationVariables, TContext> => {
+
+const mutationKey = getAttentionAdvisorUpdateMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof attentionAdvisorUpdate>>, AttentionAdvisorUpdateMutationVariables> = (props) => {
+          const {workspace,data} = props ?? {};
+
+          return  attentionAdvisorUpdate(workspace,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AttentionAdvisorUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof attentionAdvisorUpdate>>>
+    export type AttentionAdvisorUpdateMutationBody = BodyType<AdvisorUpdate>
+    export type AttentionAdvisorUpdateMutationError = ErrorType<MessageBody | UnprocessableBody>
+    export type AttentionAdvisorUpdateMutationVariables = {workspace: string;data: BodyType<AdvisorUpdate>}
+
+    /**
+ * @summary Track a financial finding without changing business records
+ */
+export const useAttentionAdvisorUpdate = <TError = ErrorType<MessageBody | UnprocessableBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof attentionAdvisorUpdate>>, TError,AttentionAdvisorUpdateMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof attentionAdvisorUpdate>>,
+        TError,
+        AttentionAdvisorUpdateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getAttentionAdvisorUpdateMutationOptions(options), queryClient);
+    }
+    /**
  * Marks one attention item for the caller only. `acknowledged` keeps it listed (flagged) until its condition clears; it never changes stock, orders or invoices. `snoozed` hides it from the caller's priorities until `until_tomorrow` (next local midnight in the workspace time zone) or `seven_days`. Marking again replaces the mark. `ref_id` is the item's product, order, invoice, shift, lot or delivery id.
  * @summary Acknowledge or snooze one noticed item for me (seen it, remind me tomorrow, snooze a week)
  */

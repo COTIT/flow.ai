@@ -5,6 +5,7 @@
   "effectOperationIds": [
     "app_keys_create",
     "app_keys_revoke",
+    "attention_advisor_update",
     "attention_marks_delete",
     "attention_marks_set",
     "contacts_create",

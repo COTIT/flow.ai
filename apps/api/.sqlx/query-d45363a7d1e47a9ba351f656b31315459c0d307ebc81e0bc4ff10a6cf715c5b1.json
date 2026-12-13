@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id,language,state,conversation_id,expires_at,last_seen_at,(state='active' AND expires_at>now() AND last_seen_at>now()-interval '15 minutes') AS \"usable!\" FROM assistant_sessions WHERE workspace_id=$1 AND user_id=$2 AND login_id=$3 AND id=$4",
+  "query": "SELECT id,language,state,conversation_id,expires_at,last_seen_at,(state='active' AND expires_at>now() AND last_seen_at>now()-interval '15 minutes') AS \"usable!\" FROM assistant_sessions WHERE access_scope=assistant_access_scope(workspace_id,user_id) AND workspace_id=$1 AND user_id=$2 AND login_id=$3 AND id=$4",
   "describe": {
     "columns": [
       {
@@ -94,5 +94,5 @@
       null
     ]
   },
-  "hash": "bbb97daac2c2e0ebb53d362724350f5a881f1646b86973ddeae2c1ce4c0c94f9"
+  "hash": "d45363a7d1e47a9ba351f656b31315459c0d307ebc81e0bc4ff10a6cf715c5b1"
 }

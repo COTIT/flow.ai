@@ -823,6 +823,38 @@
       }
     },
     "pages": {
+      "journals": {
+        "name": "Review and post journals",
+        "purpose": "Review and post journals"
+      },
+      "accounts": {
+        "name": "Chart of accounts",
+        "purpose": "Chart of accounts"
+      },
+      "periods": {
+        "name": "Fiscal years and periods",
+        "purpose": "Fiscal years and periods"
+      },
+      "cash": {
+        "name": "Review cash adjustments",
+        "purpose": "Review cash adjustments"
+      },
+      "book_setup": {
+        "name": "Accounting setup",
+        "purpose": "Accounting setup"
+      },
+      "payments": {
+        "name": "Reconcile payments",
+        "purpose": "Reconcile payments"
+      },
+      "taxes": {
+        "name": "Verify tax profiles",
+        "purpose": "Verify tax profiles"
+      },
+      "imports": {
+        "name": "Review spreadsheet imports",
+        "purpose": "Review spreadsheet imports"
+      },
       "overview": {
         "name": "Overview",
         "purpose": "Today's summary of the business"

@@ -84,6 +84,7 @@
     "report": {
       "sales_summary": "Sales report",
       "attention": "What needs attention",
+      "financial_advisor": "Financial priorities",
       "overdue_invoices": "Overdue invoices",
       "stock": "Stock report"
     },

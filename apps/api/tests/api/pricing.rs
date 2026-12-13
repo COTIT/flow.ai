@@ -708,11 +708,11 @@ async fn product_details_need_product_view(pool: PgPool) {
     let (_, res) = api.call(Method::POST, "", Some(line.clone()), &carl).await;
     assert_eq!(res["data"]["discounts"][0]["description"], "");
     assert_eq!(res["data"]["discounts"][0]["purchase_price"], Value::Null);
-    let (_, res) = api
+    let (status, _) = api
         .with_base("/calculate-marge")
         .call(Method::POST, "", Some(line.clone()), &carl)
         .await;
-    assert_eq!(res["data"]["total_purchase_price"], json!(0));
+    assert_eq!(status, StatusCode::FORBIDDEN);
 
     let dana = common::member_with(
         &api.app,
@@ -724,7 +724,7 @@ async fn product_details_need_product_view(pool: PgPool) {
     .await;
     let (_, res) = api.call(Method::POST, "", Some(line), &dana).await;
     assert_eq!(res["data"]["discounts"][0]["description"], "Drill");
-    assert_eq!(res["data"]["discounts"][0]["purchase_price"], json!(6));
+    assert_eq!(res["data"]["discounts"][0]["purchase_price"], Value::Null);
 }
 
 #[sqlx::test]

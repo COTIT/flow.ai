@@ -167,7 +167,7 @@
     "paidMultilingualAcceptance": "Deferred by user scope correction: exhaustive model/capability benchmark not completed and not a gate for initial deployment.",
     "environmentAgentBindings": "Production agent matches verified development conversation/platform settings; private credentials and single-workspace allowlist prepared on server, admission disabled. Applying runtime configuration remains pending deployment.",
     "physicalDevices": "user-owned after production deployment: Android/Chrome and iPhone/Safari microphone, speaker and camera; not tested",
-    "agentTemplateAhead": "Template 8c2f7a7720c4 is not yet published by deploy/assistant-agent.sh to: development. Published and read back: staging (agtvrsn_1901m8pqxspxe6atrrgkqnhvrszr), production (agtvrsn_6301m8pqy2jpfnyssn21rdee9spn)."
+    "agentTemplateAhead": "Template e680cab90173e29da122376e1bd39b97eb7cb66286726c9beb991de7f6f2a866 is pending publication to development, staging and production."
   },
   "scopeCorrection": "User directed stop scope creep: finish existing implementation and queued checks; no added features, test matrices or exhaustive model benchmark.",
   "continuity": {

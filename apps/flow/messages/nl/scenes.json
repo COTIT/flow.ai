@@ -84,6 +84,7 @@
     "report": {
       "sales_summary": "Verkooprapport",
       "attention": "Wat aandacht nodig heeft",
+      "financial_advisor": "Financiële prioriteiten",
       "overdue_invoices": "Achterstallige facturen",
       "stock": "Voorraadrapport"
     },

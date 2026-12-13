@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT revision,state,expires_at>now() AS \"live!\" FROM assistant_conversations WHERE workspace_id=$1 AND user_id=$2 AND id=$3 AND state<>'deleted' FOR UPDATE",
+  "query": "SELECT revision,state,expires_at>now() AS \"live!\" FROM assistant_conversations WHERE workspace_id=$1 AND user_id=$2 AND id=$3 AND state<>'deleted' AND access_scope=assistant_access_scope($1,$2) FOR UPDATE",
   "describe": {
     "columns": [
       {
@@ -45,5 +45,5 @@
       null
     ]
   },
-  "hash": "04b1a863192e458fc3bfcbe10ecf146e44fc59a14ba32b20ca092344591f56e1"
+  "hash": "3c00c3a8035e6aa7bfa8cea4fed8fdfe4c0228586a90670ba8d236f50008b1b7"
 }

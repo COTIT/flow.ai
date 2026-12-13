@@ -892,3 +892,34 @@ async fn expired_revoked_and_unlinked_legacy_sessions_do_not_block_fresh_history
     let cid4 = create(&app, &ws, fresh).await;
     source(&app, &ws, fresh, &cid4, "conv_after_legacy").await;
 }
+
+#[sqlx::test]
+async fn changed_grants_hide_transcript_search_and_resume(pool: PgPool) {
+    let app = signed_app(pool.clone());
+    let (_, ws) = signup(&app, "ada@example.com", "acme").await;
+    let token = common::member_with(&app, &pool, &ws, "finance@x.io", &["accounting.read"]).await;
+    let id = create(&app, &ws, &token).await;
+    let base = format!("/v1/workspace/{ws}/assistant/conversations");
+    sqlx::query("DELETE FROM team_permissions WHERE team_id IN (SELECT id FROM teams WHERE workspace_id=$1::uuid) AND permission='accounting.read'").bind(&ws).execute(&pool).await.unwrap();
+    for suffix in ["", "/messages"] {
+        let (status, _) = send(
+            &app,
+            Method::GET,
+            &format!("{base}/{id}{suffix}"),
+            None,
+            Some(&token),
+        )
+        .await;
+        assert_eq!(status, StatusCode::NOT_FOUND);
+    }
+    let (status, body) = send(
+        &app,
+        Method::GET,
+        &format!("{base}?q=Harvest"),
+        None,
+        Some(&token),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert!(!body.to_string().contains("Harvest"));
+}

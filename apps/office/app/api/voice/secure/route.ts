@@ -48,6 +48,7 @@ export async function POST(request: Request) {
     if (
       !operation ||
       operation.disposition !== "secure_ui" ||
+      operation.handoff?.kind === "native_review" ||
       !isToolAllowed(operation, context.permissions)
     )
       throw new VoiceError("This secure operation is not permitted.", 403)

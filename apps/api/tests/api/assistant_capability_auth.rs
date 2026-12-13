@@ -225,7 +225,7 @@ async fn every_eligible_bearer_capability_requires_authentication(pool: PgPool) 
         .iter()
         .map(|id| id.as_str().unwrap())
         .collect();
-    assert_eq!(selected.len(), 530, "reviewed capability count changed");
+    assert_eq!(selected.len(), 561, "reviewed capability count changed");
     let spec = verzo_360_api::openapi::spec().unwrap();
     let app = common::app(pool);
     let mut exercised = BTreeSet::new();
@@ -246,7 +246,7 @@ async fn every_eligible_bearer_capability_requires_authentication(pool: PgPool) 
         );
         assert!(exercised.insert(id));
     }
-    assert_eq!(exercised.len(), 530);
+    assert_eq!(exercised.len(), 561);
 }
 
 #[sqlx::test]
@@ -258,7 +258,7 @@ async fn every_effectful_capability_refuses_its_exact_unapproved_action(pool: Pg
         .iter()
         .map(|id| id.as_str().unwrap())
         .collect();
-    assert_eq!(selected.len(), 249, "reviewed effect count changed");
+    assert_eq!(selected.len(), 250, "reviewed effect count changed");
     let spec = verzo_360_api::openapi::spec().unwrap();
     let app = common::app(pool.clone());
     let (owner, workspace) =
@@ -366,7 +366,7 @@ async fn every_effectful_capability_refuses_its_exact_unapproved_action(pool: Pg
         );
         assert!(exercised.insert(case.id));
     }
-    assert_eq!(exercised.len(), 249);
+    assert_eq!(exercised.len(), 250);
 }
 
 #[sqlx::test]
@@ -385,7 +385,7 @@ async fn every_permission_protected_capability_refuses_an_active_member_without_
         .collect();
     assert_eq!(
         selected.len(),
-        382,
+        414,
         "reviewed permission-protected count changed"
     );
     let f = common::farm::Farm::new(pool.clone()).await;
@@ -433,7 +433,7 @@ async fn every_permission_protected_capability_refuses_an_active_member_without_
         );
         assert!(exercised.insert(case.id));
     }
-    assert_eq!(exercised.len(), 382);
+    assert_eq!(exercised.len(), 414);
 }
 
 #[sqlx::test]
@@ -554,7 +554,7 @@ async fn reviewed_collection_capabilities_refuse_a_real_outsider_on_a_live_works
         .collect();
     assert_eq!(
         selected.len(),
-        137,
+        156,
         "reviewed collection boundary count changed"
     );
     let f = common::farm::Farm::new(pool.clone()).await;
@@ -600,7 +600,17 @@ async fn reviewed_collection_capabilities_refuse_a_real_outsider_on_a_live_works
         let url = reqwest::Url::parse(&format!("http://127.0.0.1{}", case.uri)).unwrap();
         for (name, _) in url.query_pairs() {
             assert!(
-                matches!(name.as_ref(), "from" | "to" | "compare_from" | "compare_to"),
+                matches!(
+                    name.as_ref(),
+                    "from"
+                        | "to"
+                        | "compare_from"
+                        | "compare_to"
+                        | "as_of"
+                        | "account_id"
+                        | "relation_id"
+                        | "period_id"
+                ),
                 "{}: unresolved resource query {name}",
                 case.id
             );
@@ -622,7 +632,7 @@ async fn reviewed_collection_capabilities_refuse_a_real_outsider_on_a_live_works
         );
         assert!(exercised.insert(case.id));
     }
-    assert_eq!(exercised.len(), 137);
+    assert_eq!(exercised.len(), 156);
 }
 
 #[sqlx::test]

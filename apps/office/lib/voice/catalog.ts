@@ -33,7 +33,7 @@ export type Tool = {
   handoff: {
     route: string | null
     operationId: string
-    kind?: "credentials" | "physical_verification"
+    kind?: "credentials" | "physical_verification" | "native_review"
   } | null
   reconciliation: string[]
   retry: {
@@ -241,7 +241,18 @@ export function discoverTools(
         const text = discoveryText(tool, extra)
         return {
           tool,
-          score: terms.filter((term) => matchesTerm(text, term)).length,
+          // Generic display verbs help break ties but cannot outweigh the subject.
+          score:
+            terms.reduce(
+              (score, term) =>
+                score +
+                (matchesTerm(text, term) ? (term === "toon" ? 0.5 : 1) : 0),
+              0
+            ) +
+            (terms.length > 1 &&
+            terms.every((term) => matchesTerm(tool.id, term))
+              ? 1
+              : 0),
         }
       })
       .filter((item) => item.score > 0)
@@ -362,7 +373,11 @@ function prepare(
   secure: boolean
 ): PreparedAction {
   const tool = byId.get(operationId)
-  if (!tool || tool.disposition !== (secure ? "secure_ui" : "execute"))
+  if (
+    !tool ||
+    tool.handoff?.kind === "native_review" ||
+    tool.disposition !== (secure ? "secure_ui" : "execute")
+  )
     throw new Error("This operation is not available to the voice assistant.")
   if (tool.availability === "unavailable") throw new ToolUnavailableError()
   if (!object(value)) throw new Error("Arguments must be a JSON object.")
