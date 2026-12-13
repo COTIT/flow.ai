@@ -147,7 +147,8 @@ async function historyApi(page: Page) {
 
 async function openHistory(page: Page) {
   await expect(page).toHaveURL(/\/$/)
-  await page
+  const menu = await openNavigation(page)
+  await menu
     .getByRole("link", { name: "Conversation history", exact: true })
     .click()
   await expect(

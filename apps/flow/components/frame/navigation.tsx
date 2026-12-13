@@ -275,7 +275,7 @@ export function Navigation({
           </Link>
         )}
         {children}
-        <nav className="sf-tabs">
+        <nav className="sf-tabs" hidden={voice.connected || voice.starting}>
           {links.slice(0, voice.historyEnabled ? 4 : 3)}
         </nav>
       </div>

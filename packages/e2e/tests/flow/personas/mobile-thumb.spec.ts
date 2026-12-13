@@ -521,8 +521,7 @@ for (const [name, size] of Object.entries(GESTURE_SIZES)) {
     await touch.tap(h.x + h.width / 2, h.y + h.height / 2)
     await expectHeader(page, true)
     await page.waitForTimeout(300)
-    const b = (await page.getByRole("button", { name: labels.logout }).boundingBox())!
-    await touch.tap(b.x + b.width / 2, b.y + b.height / 2)
+    await page.getByRole("button", { name: labels.logout }).tap()
     const confirm = page.getByRole("alertdialog")
     await expect(confirm).toBeVisible()
     expect(signedOut, "signed out without asking").toBe(false)
@@ -545,6 +544,9 @@ async function withSheet(page: Page, size: { width: number; height: number }) {
   await page.getByRole("region", { name: sc.yourFlow }).getByRole("link").first().tap()
   await expect(page).toHaveURL(/\/scenes\//)
   await expect(sheetHandle(page)).toBeVisible()
+  // The scene link can land directly under the handle. Start a new gesture after
+  // the browser's double-tap window so the shell's click-through guard stays active.
+  await page.waitForTimeout(500)
 }
 const sheetOpen = async (page: Page) =>
   (await sheetHandle(page).getAttribute("aria-expanded")) === "true"

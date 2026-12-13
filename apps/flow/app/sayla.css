@@ -836,7 +836,7 @@ body.sayla {
 }
 
 /* The conversation provides its own way home. Give that space back to the transcript. */
-.sf-body:has([data-conversation-header]) > .sf-tabs {
+.sf-body > .sf-tabs[hidden] {
   display: none;
 }
 .sf-home [aria-labelledby="your-flow-title"] > div:last-child {

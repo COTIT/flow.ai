@@ -1,7 +1,7 @@
 import { seedSession } from "../../src/session"
 import { expect, expectNoHorizontalScroll, test } from "../../src/test"
 import { flowApi, mockApi } from "./api"
-import { s } from "./shell"
+import { openNavigation, s } from "./shell"
 import { chat, fakeAgent, send, startText, v, watch, typeInstead } from "./voice"
 
 // SIMULATED voice: mock upstream behind Flow's real proxy + a fake ElevenLabs socket.
@@ -78,6 +78,6 @@ test("a text conversation starts on click, carries messages both ways and ends",
 test("the header links to the storefront review", async ({ page }) => {
   await page.goto("/")
   // F2: Your Flow also has "Storefront Studio"
-  const link = page.getByRole("link", { name: chat.storefront , exact: true })
+  const link = (await openNavigation(page)).getByRole("link", { name: chat.storefront , exact: true })
   await expect(link).toHaveAttribute("href", "/storefront")
 })

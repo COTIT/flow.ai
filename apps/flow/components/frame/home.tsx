@@ -197,7 +197,7 @@ export function Home() {
           )}
         </div>
       )}
-      <InlineDock />
+      {!live && <InlineDock />}
       {!live && state === "available" && !started && (
         <p className="text-xs text-muted-foreground">{t("voice.micHint")}</p>
       )}

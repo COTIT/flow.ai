@@ -83,6 +83,27 @@ export function DockLayer({ phase }: { phase: SessionPhase["phase"] }) {
     }
     function place() {
       if (!box || !frame || !slot) return
+      const visible = scroll?.getBoundingClientRect()
+      // The floating composer cannot scroll itself into view when the keyboard opens.
+      if (scroll && visible && box.contains(document.activeElement)) {
+        const field = box
+          .querySelector("[data-flow-composer]")
+          ?.getBoundingClientRect()
+        if (
+          field &&
+          window.visualViewport &&
+          window.visualViewport.height < innerHeight
+        ) {
+          const top =
+            slot.getBoundingClientRect().top +
+            field.top -
+            box.getBoundingClientRect().top
+          scroll.scrollTop += Math.max(
+            0,
+            top + field.height - visible.bottom + 6
+          )
+        }
+      }
       const to = slot.getBoundingClientRect()
       const from = frame.getBoundingClientRect()
       box.style.left = `${to.left - from.left}px`
@@ -90,7 +111,6 @@ export function DockLayer({ phase }: { phase: SessionPhase["phase"] }) {
       // grows or a row that settles never leaves it hanging past the screen.
       box.style.bottom = `${from.bottom - to.bottom}px`
       box.style.width = `${to.width}px`
-      const visible = scroll?.getBoundingClientRect()
       box.style.clipPath = visible
         ? `inset(${Math.max(0, visible.top - to.top)}px -14px ${Math.max(0, to.bottom - visible.bottom)}px -14px)`
         : ""
