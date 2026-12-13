@@ -133,7 +133,7 @@ function HistoryBrowser({ owner, ready }: { owner: string; ready: boolean }) {
     conversation &&
     (conversation.coverage !== "complete" ||
       messages.data?.pages.some((page) => page.gaps?.length))
-  const busy = action.isPending || voice.historyRestoring
+  const busy = action.isPending || voice.historyRestoring || voice.starting
   const dates = (value: string) => {
     const date = new Date(value)
     return Number.isFinite(date.getTime())
