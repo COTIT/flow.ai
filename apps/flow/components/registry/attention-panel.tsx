@@ -1,18 +1,19 @@
 "use client"
 
+import { useState } from "react"
 import Link from "next/link"
 import { useLocale, useTranslations } from "next-intl"
-import { useQueryClient } from "@tanstack/react-query"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
 
 import {
   getAttentionPrioritiesQueryKey,
   getAttentionSummaryQueryKey,
-  useAttentionMarksSet,
+  attentionMarksSet,
 } from "@verzo/api-client/endpoints/attention"
 import type { PriorityGroup } from "@verzo/api-client/model"
-import { buttonVariants } from "@verzo/ui/components/button"
+import { Button, buttonVariants } from "@verzo/ui/components/button"
 import { Notice } from "@verzo/ui/components/notice"
-import { formatQty } from "@verzo/ui/lib/format"
+import { formatDateTime, formatQty } from "@verzo/ui/lib/format"
 import { usePriorities, useWorkspace } from "@/lib/use-scene-data"
 import { useSyncGuard } from "@/lib/use-sync-guard"
 import { DataState, Restricted } from "./data-state"
@@ -42,31 +43,73 @@ export const REVIEW: Partial<Record<string, string>> = {
   "shipping.exception": "/scenes/orders",
 }
 
+type Mark =
+  | { state: "acknowledged" }
+  | { state: "snoozed"; snooze: "until_tomorrow" | "seven_days" }
+
 function Group({ group }: { group: PriorityGroup }) {
   const t = useTranslations("scenes")
   const locale = useLocale()
   const ws = useWorkspace()
   const client = useQueryClient()
-  const mark = useAttentionMarksSet({
-    mutation: {
-      onSettled: () =>
-        Promise.all([
-          client.invalidateQueries({
-            queryKey: getAttentionPrioritiesQueryKey(ws),
-          }),
-          client.invalidateQueries({
-            queryKey: getAttentionSummaryQueryKey(ws),
-          }),
-        ]),
-    },
-  })
   const once = useSyncGuard()
   const restock = useRestock()
   const office = useOpenInOffice()
-  const send = (data: Parameters<typeof mark.mutate>[0]["data"]) =>
-    // A second click in the same frame must not send the same write again.
-    void once(() => mark.mutateAsync({ workspace: ws, data }).catch(() => null))
   const can = (action: string) => group.actions.includes(action)
+  const [ids, setIds] = useState<string[]>([])
+  const eligible = group.items.filter(
+    (i) => can("snooze") || (can("acknowledge") && !i.acknowledged)
+  )
+  const selected = eligible.filter((i) => ids.includes(i.ref_id))
+  const all = selected.length === eligible.length
+  const itemName = (item: PriorityGroup["items"][number]) => {
+    if (group.kind !== "webhooks.failed") return item.label
+    const key = `noticed.eventNames.${item.label.replaceAll(".", "_")}`
+    const words = item.label.replace(/[._-]+/g, " ")
+    const label = t.has(key)
+      ? t(key)
+      : words.charAt(0).toLocaleUpperCase(locale) + words.slice(1)
+    return item.since && Number.isFinite(Date.parse(item.since))
+      ? `${label} · ${formatDateTime(item.since, locale)}`
+      : label
+  }
+  const mark = useMutation({
+    mutationFn: async ({
+      targets,
+      data,
+    }: {
+      targets: string[]
+      data: Mark
+    }) => {
+      // Priorities returns at most five rows. Refresh once after all writes settle.
+      const results = await Promise.allSettled(
+        targets.map((ref_id) =>
+          attentionMarksSet(ws, { kind: group.kind, ref_id, ...data })
+        )
+      )
+      return targets.filter((_, i) => results[i]?.status === "rejected")
+    },
+    onSuccess: (failed) => {
+      setIds((current) => current.filter((id) => failed.includes(id)))
+    },
+    onSettled: () =>
+      Promise.all([
+        client.invalidateQueries({
+          queryKey: getAttentionPrioritiesQueryKey(ws),
+        }),
+        client.invalidateQueries({ queryKey: getAttentionSummaryQueryKey(ws) }),
+      ]),
+  })
+  const send = (data: Mark, targets = selected.map((i) => i.ref_id)) =>
+    void once(() => mark.mutateAsync({ targets, data }).catch(() => null))
+  const choose = (next: string[]) => {
+    mark.reset()
+    setIds(next)
+  }
+  const failures = mark.isError
+    ? mark.variables.targets.length
+    : mark.data?.length
+  const checkClass = "size-4 shrink-0 accent-primary"
   const review = REVIEW[group.kind]
   const kindKey = `noticed.kind.${group.kind.replace(".", "_")}`
   const heading = t.has(kindKey)
@@ -79,8 +122,8 @@ function Group({ group }: { group: PriorityGroup }) {
   const qty = (n: string | null) => (n === null ? "" : formatQty(n, locale))
   return (
     <li
-      data-group={group.kind}
       id={"priority-" + group.kind}
+      data-group={group.kind}
       className="flex flex-col gap-3 rounded-2xl border bg-card p-4 @max-[519px]:border-0 @max-[519px]:bg-transparent @max-[519px]:p-0 @min-[940px]:p-5"
     >
       {/* One title row: the title (and what it affects) left, the way to act right. */}
@@ -111,12 +154,120 @@ function Group({ group }: { group: PriorityGroup }) {
           </Link>
         ) : null}
       </div>
-      {mark.isError ? <Notice variant="error" title={t("saveFailed")} /> : null}
+      {eligible.length ? (
+        <div
+          role="group"
+          aria-label={heading}
+          className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm"
+        >
+          <label className="flex min-h-11 items-center gap-2 px-3 @max-[519px]:px-0">
+            <input
+              type="checkbox"
+              className={checkClass}
+              checked={all}
+              ref={(node) => {
+                if (node) node.indeterminate = selected.length > 0 && !all
+              }}
+              disabled={mark.isPending}
+              onChange={() => choose(all ? [] : eligible.map((i) => i.ref_id))}
+            />
+            {t("noticed.selectShown", { count: eligible.length })}
+          </label>
+          <span role="status">
+            {selected.length
+              ? t("noticed.selectedCount", { count: selected.length })
+              : null}
+          </span>
+          {selected.length ? (
+            <>
+              {can("acknowledge") && selected.some((i) => !i.acknowledged) ? (
+                <Button
+                  className="min-h-11"
+                  disabled={mark.isPending}
+                  onClick={() =>
+                    send(
+                      { state: "acknowledged" },
+                      selected
+                        .filter((i) => !i.acknowledged)
+                        .map((i) => i.ref_id)
+                    )
+                  }
+                >
+                  {t("noticed.acknowledge")}
+                </Button>
+              ) : null}
+              {can("snooze") ? (
+                <>
+                  <Button
+                    className="min-h-11"
+                    variant="outline"
+                    disabled={mark.isPending}
+                    onClick={() =>
+                      send({ state: "snoozed", snooze: "until_tomorrow" })
+                    }
+                  >
+                    {t("noticed.untilTomorrow")}
+                  </Button>
+                  <Button
+                    className="min-h-11"
+                    variant="outline"
+                    disabled={mark.isPending}
+                    onClick={() =>
+                      send({ state: "snoozed", snooze: "seven_days" })
+                    }
+                  >
+                    {t("noticed.forWeek")}
+                  </Button>
+                </>
+              ) : null}
+              <Button
+                className="min-h-11"
+                variant="ghost"
+                disabled={mark.isPending}
+                onClick={() => choose([])}
+              >
+                {t("noticed.clearSelection")}
+              </Button>
+            </>
+          ) : null}
+        </div>
+      ) : null}
+      {failures ? (
+        <Notice
+          variant="error"
+          title={t("noticed.updateFailed", { count: failures })}
+        />
+      ) : null}
       <RecordTable
         label={heading}
         rows={group.items}
         rowKey={(item) => item.ref_id}
-        name={(item) => item.label}
+        name={itemName}
+        rowSelector={
+          eligible.length
+            ? (item, index) => (
+                <label className="-mx-3 flex size-11 shrink-0 items-center justify-center">
+                  <input
+                    type="checkbox"
+                    className={checkClass}
+                    aria-label={t("noticed.selectRow", {
+                      name: itemName(item),
+                      row: index + 1,
+                    })}
+                    disabled={mark.isPending || !eligible.includes(item)}
+                    checked={selected.includes(item)}
+                    onChange={(e) =>
+                      choose(
+                        e.target.checked
+                          ? [...ids, item.ref_id]
+                          : ids.filter((id) => id !== item.ref_id)
+                      )
+                    }
+                  />
+                </label>
+              )
+            : undefined
+        }
         nameLabel={t(quantities ? "table.product" : "table.item")}
         columns={
           quantities
@@ -144,13 +295,7 @@ function Group({ group }: { group: PriorityGroup }) {
             : []
         }
         actions={(item) => {
-          const markAs = (
-            data:
-              | { state: "acknowledged" }
-              | { state: "snoozed"; snooze: "until_tomorrow" | "seven_days" }
-          ) =>
-            // P2-3a: through the same-frame guard, never mark.mutate directly.
-            send({ kind: group.kind, ref_id: item.ref_id, ...data })
+          const markAs = (data: Mark) => send(data, [item.ref_id])
           // The item's own next step: restock it, or open it where it is dealt with.
           const path = OFFICE[group.kind]?.(item.ref_id)
           const step: RowAction | undefined =
@@ -205,7 +350,7 @@ function Group({ group }: { group: PriorityGroup }) {
               : undefined)
           if (!inline && !later.length) return null
           return {
-            disabled: mark.isPending,
+            disabled: mark.isPending || selected.length > 0,
             status:
               can("acknowledge") && item.acknowledged
                 ? t("noticed.acknowledged")

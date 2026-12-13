@@ -65,6 +65,7 @@ export function RecordTable<R>({
   columns,
   actions,
   select,
+  rowSelector,
   itemAttr = "data-item",
 }: {
   label: string
@@ -76,6 +77,7 @@ export function RecordTable<R>({
   actions?: (row: R) => RowActions | null
   /** Rows the person can select for the conversation ("this one"). */
   select?: string
+  rowSelector?: (row: R, index: number) => ReactNode
   itemAttr?: "data-item" | "data-row"
 }) {
   const t = useTranslations("scenes")
@@ -122,7 +124,7 @@ export function RecordTable<R>({
         role="rowgroup"
         className="@max-[519px]:flex @max-[519px]:flex-col @max-[519px]:gap-2"
       >
-        {rows.map((row) => {
+        {rows.map((row, index) => {
           const id = rowKey(row)
           const act = actions?.(row) ?? null
           return (
@@ -137,7 +139,14 @@ export function RecordTable<R>({
                 scope="row"
                 className="px-3 py-1 text-left align-middle font-medium @max-[519px]:col-span-3 @max-[519px]:p-0"
               >
-                {select ? (
+                {rowSelector ? (
+                  <div className="flex items-center gap-2">
+                    {rowSelector(row, index)}
+                    <span className="min-w-0 py-2.5 text-[15px] break-words">
+                      {name(row)}
+                    </span>
+                  </div>
+                ) : select ? (
                   <SelectName type={select} id={id} name={name(row)} />
                 ) : (
                   <span className="block py-2.5 text-[15px] break-words">
