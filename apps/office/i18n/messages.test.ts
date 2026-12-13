@@ -92,6 +92,14 @@ const DESIGN_FIELDS = [
 ]
 
 const ERP_PAGES = [
+  "journals",
+  "accounts",
+  "periods",
+  "cash",
+  "book_setup",
+  "payments",
+  "taxes",
+  "imports",
   "accounting",
   "accounting_reports",
   "purchases",

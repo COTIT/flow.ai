@@ -823,14 +823,6 @@
       }
     },
     "pages": {
-      "accounting": {
-        "name": "Boekhouding",
-        "purpose": "Boekhouding"
-      },
-      "reports": {
-        "name": "Financiële rapporten",
-        "purpose": "Financiële rapporten"
-      },
       "journals": {
         "name": "Journaalposten controleren en boeken",
         "purpose": "Journaalposten controleren en boeken"
@@ -850,10 +842,6 @@
       "book_setup": {
         "name": "Boekhoudinstellingen",
         "purpose": "Boekhoudinstellingen"
-      },
-      "purchases": {
-        "name": "Inkooporders en ontvangsten",
-        "purpose": "Inkooporders en ontvangsten"
       },
       "payments": {
         "name": "Betalingen afstemmen",

@@ -7,14 +7,11 @@ import type { VoiceOutcome } from "@verzo/voice/lib/client-contract"
 
 /** Fixed office pages the assistant may point at; text in `voice.pages.<id>`. Never a model-built path. */
 export const PAGES: { id: string; route: string; record?: true }[] = [
-  { id: "accounting", route: "/accounting" },
-  { id: "reports", route: "/accounting/reports" },
   { id: "journals", route: "/accounting/journals" },
   { id: "accounts", route: "/accounting/accounts" },
   { id: "periods", route: "/accounting/periods" },
   { id: "cash", route: "/accounting/cash" },
   { id: "book_setup", route: "/accounting/setup" },
-  { id: "purchases", route: "/purchases" },
   { id: "payments", route: "/payments" },
   { id: "taxes", route: "/settings/taxes" },
   { id: "imports", route: "/settings/imports" },

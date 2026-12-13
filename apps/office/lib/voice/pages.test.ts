@@ -10,6 +10,14 @@ const appDir = join(__dirname, "../../app/(app)")
 const uuid = "0195aaaa-0000-7000-8000-000000000001"
 
 describe("office pages index", () => {
+  it("lists each page ID and destination once", () => {
+    expect(new Set(PAGES.map((page) => page.id)).size).toBe(PAGES.length)
+    expect(
+      new Set(PAGES.map((page) => page.route + (page.record ? "/[id]" : "")))
+        .size
+    ).toBe(PAGES.length)
+  })
+
   it("points only at real office pages", () => {
     for (const page of PAGES) {
       const dir = join(appDir, page.route, page.record ? "[id]" : "")

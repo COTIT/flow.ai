@@ -823,14 +823,6 @@
       }
     },
     "pages": {
-      "accounting": {
-        "name": "Uhasibu",
-        "purpose": "Uhasibu"
-      },
-      "reports": {
-        "name": "Ripoti za fedha",
-        "purpose": "Ripoti za fedha"
-      },
       "journals": {
         "name": "Kagua na chapisha majarida",
         "purpose": "Kagua na chapisha majarida"
@@ -850,10 +842,6 @@
       "book_setup": {
         "name": "Mipangilio ya uhasibu",
         "purpose": "Mipangilio ya uhasibu"
-      },
-      "purchases": {
-        "name": "Maagizo na mapokezi ya ununuzi",
-        "purpose": "Maagizo na mapokezi ya ununuzi"
       },
       "payments": {
         "name": "Linganisha malipo",

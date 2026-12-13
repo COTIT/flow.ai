@@ -823,14 +823,6 @@
       }
     },
     "pages": {
-      "accounting": {
-        "name": "Accounting",
-        "purpose": "Accounting"
-      },
-      "reports": {
-        "name": "Financial reports",
-        "purpose": "Financial reports"
-      },
       "journals": {
         "name": "Review and post journals",
         "purpose": "Review and post journals"
@@ -850,10 +842,6 @@
       "book_setup": {
         "name": "Accounting setup",
         "purpose": "Accounting setup"
-      },
-      "purchases": {
-        "name": "Purchase orders and receipts",
-        "purpose": "Purchase orders and receipts"
       },
       "payments": {
         "name": "Reconcile payments",
