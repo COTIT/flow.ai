@@ -54,6 +54,7 @@ export function PromptEditor({
         "aria-label": labels("voice.message"),
         "aria-placeholder": labels("shell.placeholder"),
         "data-flow-composer": "",
+        "data-flow-pane": "composer",
         class:
           "max-h-[clamp(2.75rem,calc(var(--flow-vh,100dvh)*0.45-9rem),8rem)] [@media(max-height:500px)]:max-h-11 min-h-11 overflow-y-auto px-3 py-2.5 text-base outline-none sm:text-sm [&_a]:underline [&_blockquote]:border-l-2 [&_blockquote]:pl-2 [&_code]:rounded [&_code]:bg-foreground/10 [&_li_p]:whitespace-pre-wrap [&_ol]:list-decimal [&_ol]:pl-5 [&_pre]:whitespace-pre-wrap [&_ul]:list-disc [&_ul]:pl-5",
       },
@@ -168,6 +169,7 @@ export function PromptEditor({
       </button>
       {expanded ? (
         <div
+          data-format-popover={inline || undefined}
           className={`flex min-w-0 overflow-x-auto text-muted-foreground ${inline ? "absolute inset-x-0 bottom-full z-10 rounded-lg bg-card shadow-lg" : ""}`}
         >
           {actions.map(([name, Icon, run]) => (

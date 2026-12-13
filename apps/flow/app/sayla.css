@@ -464,6 +464,14 @@ body.sayla {
     0 4px 16px var(--sf-shadow),
     0 1px 3px var(--sf-shadow);
 }
+/* The home dock clips anything outside its measured height. */
+[data-inline] form:has([data-format-popover]) {
+  padding-top: 3rem;
+}
+[data-inline] [data-format-popover] {
+  top: 0;
+  bottom: auto;
+}
 [data-inline] form:focus-within,
 .sf-command:focus-within {
   border-color: #9581e0;

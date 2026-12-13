@@ -28,9 +28,11 @@ import type { Readiness } from "@/lib/readiness"
 import { useReadiness } from "@/lib/use-readiness"
 import { parseWake } from "@/lib/wake"
 
-const shortScreen = () =>
-  (window.visualViewport?.height ?? window.innerHeight) <= 500
-function watchHeight(update: () => void) {
+function screenSize() {
+  if ((window.visualViewport?.height ?? window.innerHeight) <= 500) return "short"
+  return window.innerWidth < 640 ? "narrow" : "wide"
+}
+function watchViewport(update: () => void) {
   const viewport = window.visualViewport ?? window
   viewport.addEventListener("resize", update)
   return () => viewport.removeEventListener("resize", update)
@@ -179,8 +181,8 @@ export function Dock({ phase }: { phase: SessionPhase["phase"] }) {
     void deliver(rest, text)
   }
 
-  const short = useSyncExternalStore(watchHeight, shortScreen, () => false)
-  const compact = short || (pathname !== "/" && !voice.connected)
+  const size = useSyncExternalStore(watchViewport, screenSize, () => "wide")
+  const compact = size !== "wide" || (pathname !== "/" && !voice.connected)
   const handoff = voice.outcome?.handoff?.route
   const handoffHref = handoff ? voice.resolveHref(handoff) : ""
   return (
@@ -189,11 +191,11 @@ export function Dock({ phase }: { phase: SessionPhase["phase"] }) {
       // Short screens (phone landscape, zoomed laptop): one row, suggestions beside the field.
       // Never taller than ~45% of the visible screen (P4-2): what sits above the field scrolls in
       // the dock's own pane; the field and Send always stay in view.
-      className="flex max-h-[calc(var(--flow-vh,100dvh)*0.45)] min-w-0 shrink-0 flex-col gap-2 rounded-2xl glass-strong p-3 [&_[data-flow-pane]_li_p]:min-w-0 [&_[data-flow-pane]_li_p]:truncate [&_[data-flow-pane]>ul]:shrink-0 [@media(max-height:500px)]:flex-row [@media(max-height:500px)]:flex-wrap [@media(max-height:500px)]:items-center [@media(max-height:500px)]:p-2 [@media(max-height:500px)]:[&>*]:basis-full [@media(max-height:500px)]:[&>[data-flow-pane]]:flex-[2_1_0] [@media(max-height:500px)]:[&>[data-flow-pane]]:basis-0 [@media(max-height:500px)]:[&>form]:flex-[3_1_0] [@media(max-height:500px)]:[&>form]:basis-0"
+      className="flex max-h-[calc(var(--flow-vh,100dvh)*0.45)] min-w-0 shrink-0 flex-col gap-2 rounded-2xl glass-strong p-3 [&_[data-flow-pane]_li_p]:min-w-0 [&_[data-flow-pane]_li_p]:truncate [&_[data-flow-pane]>ul]:shrink-0 [@media(max-height:500px)]:flex-row [@media(max-height:500px)]:flex-wrap [@media(max-height:500px)]:items-center [@media(max-height:500px)]:p-2 [@media(max-height:500px)]:[&>*]:basis-full [@media(max-height:500px)]:[&>[data-flow-pane]]:flex-[2_1_0] [@media(max-height:500px)]:[&>[data-flow-pane]]:basis-0 [@media(max-height:500px)]:[&>form]:flex-[4_1_0] [@media(max-height:500px)]:[&>form]:basis-0"
     >
       <div
         data-flow-pane="dock"
-        style={short && sheetShown ? { maxHeight: "3rem" } : undefined}
+        style={size === "short" && sheetShown ? { maxHeight: "3rem" } : undefined}
         className="relative flex max-h-[calc(var(--flow-vh,100dvh)*0.45-5rem)] min-h-0 min-w-0 shrink flex-col gap-2 overflow-y-auto overscroll-y-contain [@media(max-height:500px)]:max-h-[calc(var(--flow-vh,100dvh)*0.45-1rem)]"
       >
         <ConversationResults

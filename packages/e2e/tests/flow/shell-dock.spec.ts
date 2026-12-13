@@ -1,3 +1,4 @@
+import { expectSingleScroller } from "../../src/test"
 import { expect, test, designs } from "./storefront-api"
 import { fakeAgent, startText, v, watch, typeInstead } from "./voice"
 import { dock, phase, s, openNavigation } from "./shell"
@@ -187,6 +188,8 @@ test("link editing rejects unsafe URLs and never submits the prompt", async ({pa
   await page.goto("/")
   const box = dock(page).getByLabel(v.message)
   await box.fill("Example")
+  const toggle = dock(page).getByRole("button", { name: "Toggle formatting" })
+  if ((await toggle.getAttribute("aria-expanded")) === "false") await toggle.click()
   await box.press("ControlOrMeta+a")
   await dock(page).getByRole("button", { name: "Link", exact: true }).click()
   const dialog = page.getByRole("dialog")
@@ -196,4 +199,15 @@ test("link editing rejects unsafe URLs and never submits the prompt", async ({pa
   await dialog.getByRole("textbox").press("Enter")
   await expect(box.locator("a")).toHaveAttribute("href", "https://example.com")
   expect(agent.connections).toBe(0)
+})
+
+test("a long draft scrolls inside the editor and keeps Send visible", async ({ page, api }) => {
+  designs(api)
+  await fakeAgent(page)
+  await page.goto("/")
+  const box = dock(page).getByLabel(v.message)
+  await box.fill("A long draft with several lines of text. ".repeat(50))
+  expect(await box.evaluate(el => el.scrollHeight > el.clientHeight)).toBe(true)
+  await expect(dock(page).getByRole("button", { name: v.send, exact: true })).toBeInViewport()
+  await expectSingleScroller(page)
 })

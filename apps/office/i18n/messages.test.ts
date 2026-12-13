@@ -219,6 +219,8 @@ describe("Office messages", () => {
     expect(delivery).toEqual({
       queued: expect.any(String),
       sent_unconfirmed: expect.any(String),
+      read: expect.any(String),
+      failed: expect.any(String),
     })
     expect(reports).toBeDefined()
     for (const text of [
