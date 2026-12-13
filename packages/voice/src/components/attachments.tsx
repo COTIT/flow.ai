@@ -51,7 +51,7 @@ export function AttachmentList({
               <img
                 src={file.preview}
                 alt={t("preview", { number: file.ordinal })}
-                className="size-11 shrink-0 rounded-xl object-cover [@media(min-width:40rem)_and_(min-height:40rem)]:size-14"
+                className="size-11 shrink-0 rounded-xl bg-foreground/5 object-contain [@media(min-width:40rem)_and_(min-height:40rem)]:size-14"
               />
             ) : sheetMime(file.file) ? (
               <FileSpreadsheet aria-hidden className="size-10 shrink-0" />
@@ -126,9 +126,12 @@ export function SentAttachments({
   const locale = useLocale()
   const [previewKey, setPreviewKey] = useState<string | null>(null)
   const opener = useRef<HTMLButtonElement>(null)
+  const grouped = files.length > 1
   return (
     <>
-      <ul className="my-1 grid min-w-0 gap-2">
+      <ul
+        className={`my-1 grid max-w-full min-w-0 gap-2 ${grouped ? "w-[28rem] grid-cols-2" : "w-72 grid-cols-1"}`}
+      >
         {files.map(({ key, name }) => {
           const file = attachments.find((item) => item.key === key)
           if (!file)
@@ -143,7 +146,8 @@ export function SentAttachments({
               <button
                 type="button"
                 aria-haspopup="dialog"
-                className="flex min-h-11 w-72 max-w-full flex-col gap-1 rounded-xl border border-black/15 bg-white/25 p-2 text-left hover:bg-white/40 focus-visible:outline-2"
+                aria-label={name}
+                className="flex min-h-11 w-full flex-col gap-1 rounded-xl border border-black/15 bg-white/25 p-2 text-left hover:bg-white/40 focus-visible:outline-2"
                 onClick={(event) => {
                   opener.current = event.currentTarget
                   setPreviewKey(key)
@@ -153,10 +157,12 @@ export function SentAttachments({
                   <img
                     src={file.preview}
                     alt={name}
-                    className="h-40 w-full rounded-lg bg-black/5 object-contain"
+                    className={`w-full rounded-lg bg-black/5 object-contain ${grouped ? "aspect-square max-h-40" : "h-40"}`}
                   />
                 ) : null}
-                <span className="flex w-full items-center gap-2 text-xs">
+                <span
+                  className={`flex w-full items-center text-xs ${grouped ? "flex-wrap gap-1" : "gap-2"}`}
+                >
                   {!file.file.type.startsWith("image/") ? (
                     <Icon aria-hidden className="size-5 shrink-0" />
                   ) : null}
@@ -166,7 +172,11 @@ export function SentAttachments({
                   >
                     {name}
                   </span>
-                  <span className="shrink-0 opacity-75">
+                  <span
+                    className={
+                      grouped ? "w-full opacity-75" : "shrink-0 opacity-75"
+                    }
+                  >
                     {referenceSize(file.file.size, locale)}
                   </span>
                 </span>
