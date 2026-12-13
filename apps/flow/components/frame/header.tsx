@@ -1,10 +1,7 @@
 "use client"
 
-import Link from "next/link"
-import { usePathname } from "next/navigation"
-import { useEffect, useRef, useState } from "react"
+import { useState } from "react"
 import { useTranslations } from "next-intl"
-import { LogOut } from "lucide-react"
 
 import { useLogout, useSession } from "@verzo/api-client/auth"
 import {
@@ -12,10 +9,7 @@ import {
   useUsersWorkspaces,
 } from "@verzo/api-client/endpoints/users"
 import { sessionStore } from "@verzo/api-client/session"
-import { LocaleSwitcher } from "@verzo/i18n/locale-switcher"
-import { Button, buttonVariants } from "@verzo/ui/components/button"
 import { ConfirmDialog } from "@verzo/ui/components/confirm-dialog"
-import { LogoIcon } from "@verzo/ui/components/logo"
 import {
   Select,
   SelectContent,
@@ -23,11 +17,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@verzo/ui/components/select"
-import { ThemeToggle } from "@verzo/ui/components/theme-toggle"
 import { useVoice } from "@verzo/voice/components/provider"
 import type { SessionPhase } from "@verzo/voice/lib/presentation"
 import { settleWithin } from "@/lib/settle"
-import { useHeaderReveal } from "./use-header-reveal"
+import { Navigation } from "./navigation"
 import { useWorkspaceSwitch } from "./use-workspace-switch"
 
 /** How long logout waits for the voice session to end with the still-valid login. */
@@ -42,39 +35,14 @@ export function useWorkspaceChoices() {
   return { query, choices }
 }
 
-/** First visit on touch, on the start screen only: a one-time hint that the header is a swipe away. */
-const HINT_KEY = "flow.headerHint.seen"
-
-/**
- * App bar: name, voice status (words, not only colour), workspace and account controls.
- * It floats over the frame and never pushes content: hidden until the pointer reaches the top
- * edge, focus enters it, the handle is pressed or (touch) a swipe down from just below the top.
- * Hidden it stays a focusable landmark (never aria-hidden), so Tab reaches and reveals it.
- */
-export function Header({ phase }: { phase: SessionPhase["phase"] }) {
+export function Header({
+  phase,
+  children,
+}: {
+  phase: SessionPhase["phase"]
+  children: React.ReactNode
+}) {
   const t = useTranslations()
-  const ref = useRef<HTMLElement>(null)
-  const pathname = usePathname()
-  const { shown, enter, leave, toggle } = useHeaderReveal(ref, pathname)
-  const [hint, setHint] = useState(false)
-  // Never over a scene's title: shown (and counted as seen) on the start screen only.
-  const home = pathname === "/"
-  useEffect(() => {
-    if (!home || !matchMedia("(pointer: coarse)").matches) return
-    try {
-      if (localStorage.getItem(HINT_KEY)) return
-      localStorage.setItem(HINT_KEY, "1")
-    } catch {
-      return
-    }
-    const show = setTimeout(() => setHint(true), 0)
-    const done = setTimeout(() => setHint(false), 4000)
-    return () => {
-      clearTimeout(show)
-      clearTimeout(done)
-      setHint(false)
-    }
-  }, [home])
   const logout = useLogout()
   const voice = useVoice()
   const [leaving, setLeaving] = useState(false)
@@ -106,161 +74,30 @@ export function Header({ phase }: { phase: SessionPhase["phase"] }) {
       >
         {t("shell.skipToContent")}
       </a>
-      <button
-        type="button"
-        data-flow-handle
-        aria-expanded={shown}
-        aria-controls="flow-header"
-        aria-label={t(shown ? "shell.hideHeader" : "shell.showHeader")}
-        // With no Menu button, this is the visible way to the menu on every device: named,
-        // with a tooltip for the mouse, a 44 px target and a bar that stands out (3:1).
-        title={t(shown ? "shell.hideHeader" : "shell.showHeader")}
-        onClick={toggle}
-        className="absolute top-0 left-1/2 z-50 flex h-11 w-24 -translate-x-1/2 justify-center pt-[calc(var(--flow-safe-top)+6px)] focus-visible:outline-2 focus-visible:outline-(--gold) [@media(max-height:500px)]:w-16 [@media(max-height:500px)]:pt-[calc(var(--flow-safe-top)+2px)]"
-      >
-        <span
-          aria-hidden
-          className="h-1.5 w-12 rounded-full bg-muted-foreground"
-        />
-      </button>
-      {/* Only away from a conversation, whose bar sits where the hint would (P10-8). */}
-      {hint && !shown && !live ? (
-        <p
-          role="status"
-          className="pointer-events-none absolute top-11 left-1/2 z-50 max-w-[calc(100vw-2rem)] -translate-x-1/2 truncate rounded-full glass-strong px-3 py-1.5 text-xs"
-        >
-          {t("shell.headerHint")}
-        </p>
-      ) : null}
-      <header
-        ref={ref}
-        id="flow-header"
-        data-flow-header
-        data-shown={shown || undefined}
-        onPointerEnter={(e) => e.pointerType === "mouse" && enter()}
-        // Sliding in, it passes under a pointer resting at the top edge: leaving upwards is not
-        // a leave (moving down into the page still is, via the page's own pointer moves).
-        onPointerLeave={(e) =>
-          e.pointerType === "mouse" &&
-          e.clientY > e.currentTarget.getBoundingClientRect().top &&
-          leave()
+      <Navigation
+        picker={
+          <WorkspacePicker className="max-w-36 min-w-0 max-sm:max-w-24" />
         }
-        // Focus inside shows it at once (no slide): a focused control is on screen the moment it
-        // has focus, also at 200% zoom (K2).
-        className={`absolute inset-x-3 top-[calc(var(--flow-safe-top)+0.75rem)] z-40 flex flex-wrap items-center gap-2 rounded-2xl glass-strong px-4 py-2.5 shadow-lg transition-[translate,opacity] duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-opacity md:inset-x-4 md:top-[calc(var(--flow-safe-top)+1rem)] ${shown ? "" : "pointer-events-none -translate-y-[calc(100%+2rem)] opacity-0 focus-within:pointer-events-auto focus-within:translate-y-0 focus-within:opacity-100 focus-within:transition-none motion-reduce:translate-y-0"}`}
+        user={user?.name}
+        workspace={current?.display_name}
+        phase={phase}
+        disabled={leaving || logout.isPending}
+        onLogout={() => {
+          if (live) setAsking(true)
+          else void signOut()
+        }}
       >
-        <Link href="/" className="mr-auto flex min-h-11 items-center gap-2">
-          <LogoIcon aria-hidden="true" className="size-7 shrink-0" />
-          <span className="text-[15px] font-semibold">{t("flow.name")}</span>
-        </Link>
-        <p className="min-w-0 truncate text-xs text-muted-foreground max-sm:order-last max-sm:basis-full">
-          {user ? (
-            <>
-              <span className="sr-only">{t("flow.signedInAs")} </span>
-              {user.name}
-            </>
-          ) : null}
-          {user && current ? " · " : null}
-          {current ? (
-            <>
-              <span className="sr-only">{t("flow.workspace")} </span>
-              {current.display_name}
-            </>
-          ) : null}
-        </p>
-        <p
-          data-phase={phase}
-          // A fixed minimum width: a status change never shifts the controls after it (P4).
-          className="flex min-h-11 min-w-40 items-center gap-2 text-xs font-medium tracking-wide whitespace-nowrap uppercase"
-        >
-          <span
-            aria-hidden
-            className={`size-2 rounded-full ${phase === "live" ? "bg-(--gold)" : phase === "ended" ? "bg-destructive" : "bg-muted-foreground"}`}
-          />
-          <span className="sr-only">{t("shell.phaseLabel")}: </span>
-          {t(`shell.phase.${phase}`)}
-        </p>
-        <Link
-          href="/storefront"
-          prefetch={false}
-          aria-current={pathname === "/storefront" ? "page" : undefined}
-          className={buttonVariants({
-            variant: "ghost",
-            size: "sm",
-            className: "min-h-11",
-          })}
-        >
-          {t("flow.chat.storefront")}
-        </Link>
-        {voice.historyEnabled ? (
-          <Link
-            href="/history"
-            prefetch={false}
-            aria-current={pathname === "/history" ? "page" : undefined}
-            className={buttonVariants({
-              variant: "ghost",
-              size: "sm",
-              className: "min-h-11",
-            })}
-          >
-            {t("history.title")}
-          </Link>
-        ) : null}
-        <Link
-          href="/workflows"
-          prefetch={false}
-          aria-current={pathname === "/workflows" ? "page" : undefined}
-          className={buttonVariants({
-            variant: "ghost",
-            size: "sm",
-            className: "min-h-11",
-          })}
-        >
-          {t("flowWorkflows.nav")}
-        </Link>
-        <Link
-          href="/imports/products"
-          prefetch={false}
-          aria-current={
-            pathname.startsWith("/imports/products") ? "page" : undefined
-          }
-          className={buttonVariants({
-            variant: "ghost",
-            size: "sm",
-            className: "min-h-11",
-          })}
-        >
-          {t("productBulk.title")}
-        </Link>
-        <WorkspacePicker />
-        {/* Every header control is a 44 px target (SW7). */}
-        <LocaleSwitcher className="min-h-11" />
-        <ThemeToggle label={t("common.theme")} className="size-11" />
-        <Button
-          variant="ghost"
-          size="sm"
-          // Last, 44 px, with clear space: a near-miss tap never lands on it (P10-3).
-          className="ml-2 min-h-11"
-          disabled={leaving || logout.isPending}
-          onClick={() => {
-            // While a conversation or a task is live, signing out ends it: ask first.
-            if (live) setAsking(true)
-            else void signOut()
-          }}
-        >
-          <LogOut aria-hidden="true" />
-          {t("common.logout")}
-        </Button>
-        <ConfirmDialog
-          open={asking}
-          onOpenChange={setAsking}
-          title={t("shell.signOutTitle")}
-          description={t("shell.signOutText")}
-          confirm={t("common.logout")}
-          cancel={t("shell.signOutStay")}
-          onConfirm={() => void signOut()}
-        />
-      </header>
+        {children}
+      </Navigation>
+      <ConfirmDialog
+        open={asking}
+        onOpenChange={setAsking}
+        title={t("shell.signOutTitle")}
+        description={t("shell.signOutText")}
+        confirm={t("common.logout")}
+        cancel={t("shell.signOutStay")}
+        onConfirm={() => void signOut()}
+      />
     </>
   )
 }

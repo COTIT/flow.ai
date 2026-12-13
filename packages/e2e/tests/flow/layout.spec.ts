@@ -8,7 +8,7 @@ import {
   expectTapTargets,
 } from "../../src/test"
 import { expect, test } from "./storefront-api"
-import { revealHeader, s } from "./shell"
+import { openNavigation, revealHeader, s } from "./shell"
 import { proposeStock, readBack, receipt, scene, stockRoutes } from "./task"
 import { fakeAgent, send, startText, v, watch, typeInstead } from "./voice"
 
@@ -53,16 +53,16 @@ async function talkThenPulse(page: Page) {
 }
 
 test.describe("header (D2)", () => {
-  test("floats hidden, never pushes content, and stays a landmark", async ({
+  test("stays visible above the scene and remains a landmark", async ({
     page,
   }) => {
     await page.goto("/scenes/pulse")
     const h1 = page.getByRole("heading", { level: 1 })
     await expect(h1).toBeVisible()
-    await expect(header(page)).not.toHaveAttribute("data-shown")
+    await expect(header(page)).toBeVisible()
     await expect(page.getByRole("banner")).toHaveCount(1)
     await expect(header(page)).not.toHaveAttribute("aria-hidden")
-    // Content starts at the top: no reserved header row above the scene bar.
+    // The compact bar leaves room for the scene controls.
     const top = await page
       .getByRole("button", { name: s.backHome })
       .evaluate((b) => b.getBoundingClientRect().top)
@@ -76,7 +76,7 @@ test.describe("header (D2)", () => {
     await expectNoHorizontalScroll(page)
   })
 
-  test("keyboard: Tab reveals it, Escape hides it and focus goes to the content", async ({
+  test("keyboard skip link moves focus to content, menu stays accessible", async ({
     page,
   }) => {
     await page.goto("/scenes/pulse")
@@ -85,82 +85,52 @@ test.describe("header (D2)", () => {
     await expect(
       page.getByRole("link", { name: s.skipToContent })
     ).toBeFocused()
-    // Touch screens have the handle next in order; then the header's own controls.
-    for (
-      let i = 0;
-      i < 3 &&
-      !(await header(page).evaluate((h) => h.contains(document.activeElement)));
-      i++
-    )
-      await page.keyboard.press("Tab")
-    await expect(header(page)).toHaveAttribute("data-shown", "true")
-    const focused = page.locator(":focus")
-    await expect(focused).toBeVisible()
-    expect(
-      await header(page).evaluate((h) => h.contains(document.activeElement))
-    ).toBe(true)
-    await page.keyboard.press("Escape")
-    await expect(header(page)).not.toHaveAttribute("data-shown")
+    await page.keyboard.press("Enter")
     await expect(page.locator("#flow-content")).toBeFocused()
+    await expect(header(page)).toBeVisible()
   })
 
-  test("pointer: the top edge reveals it, leaving hides it", async ({
+  test("pointer toggles the sidebar without moving the header", async ({
     page,
   }) => {
     test.skip(width(page) < 1024, "desktop pointer behaviour")
     await page.goto("/scenes/pulse")
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
-    await page.mouse.move(400, 2)
-    await expect(header(page)).toHaveAttribute("data-shown", "true")
-    await page.mouse.move(400, 600)
-    await expect(header(page)).not.toHaveAttribute("data-shown")
+    const menu = page.locator("[data-flow-handle]")
+    const sidebar = page.locator(".sf-layout > aside")
+    await expect(menu).toBeVisible()
+    const wasVisible = await sidebar.isVisible()
+    await menu.click()
+    if (wasVisible) {
+      await expect(sidebar).toBeHidden()
+      await menu.click()
+      await expect(sidebar).toBeVisible()
+    } else {
+      await expect(page.locator(".sf-drawer")).toBeVisible()
+      await page.keyboard.press("Escape")
+      await expect(page.locator(".sf-drawer")).toBeHidden()
+    }
+    await expect(header(page)).toBeInViewport()
   })
 
-  test("touch: the handle and a swipe down from just below the top show it; a tap outside hides it", async ({
+  test("touch menu opens a drawer and Escape returns focus to the opener", async ({
     page,
   }) => {
     test.skip(width(page) >= 1024, "touch projects")
     await page.goto("/scenes/pulse")
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
-    const handle = page.getByRole("button", { name: s.showHeader })
-    await expect(handle).toBeVisible()
-    await handle.click()
-    await expect(header(page)).toHaveAttribute("data-shown", "true")
-    await expect(
-      page.getByRole("button", { name: s.hideHeader })
-    ).toHaveAttribute("aria-expanded", "true")
-    await page.touchscreen.tap(width(page) / 2, 500)
-    await expect(header(page)).not.toHaveAttribute("data-shown")
-    // Option A: a swipe down starting just below the safe area.
-    await page.evaluate(() => {
-      const touch = (y: number) =>
-        new Touch({
-          identifier: 1,
-          target: document.body,
-          clientX: 200,
-          clientY: y,
-        })
-      document.dispatchEvent(
-        new TouchEvent("touchstart", {
-          touches: [touch(12)],
-          changedTouches: [touch(12)],
-        })
-      )
-      document.dispatchEvent(
-        new TouchEvent("touchend", { touches: [], changedTouches: [touch(90)] })
-      )
-    })
-    await expect(header(page)).toHaveAttribute("data-shown", "true")
+    await openNavigation(page)
+    await expect(page.locator(".sf-drawer")).toBeVisible()
+    await page.keyboard.press("Escape")
+    await expect(page.locator("[data-flow-handle]")).toBeFocused()
   })
 
-  test("reduced motion: it fades, never slides", async ({ page }) => {
+  test("reduced motion: the header never slides", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" })
     await page.goto("/scenes/pulse")
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
     const motion = await header(page).evaluate(
       (h) => getComputedStyle(h).transitionProperty
     )
-    expect(motion).toBe("opacity")
+    expect(motion).not.toContain("transform")
   })
 })
 
@@ -315,7 +285,9 @@ test("SW9: the composer is one stable field: focus and draft survive a review op
   const field = composer(page)
   await field.fill("half a thought")
   await field.focus()
-  await field.evaluate((el) => ((window as unknown as { kept: Element }).kept = el))
+  await field.evaluate(
+    (el) => ((window as unknown as { kept: Element }).kept = el)
+  )
   const same = () =>
     field.evaluate((el) => (window as unknown as { kept: Element }).kept === el)
 
@@ -332,7 +304,9 @@ test("SW9: the composer is one stable field: focus and draft survive a review op
   // The rail or sheet opens and closes; the field is the same element with the same draft.
   const w = page.viewportSize()!.width
   if (w >= 640) {
-    const toggle = page.getByRole("button", { name: s.hideConversation }).first()
+    const toggle = page
+      .getByRole("button", { name: s.hideConversation })
+      .first()
     if (await toggle.isVisible()) {
       await toggle.click()
       await page.getByRole("button", { name: s.showConversation }).click()
@@ -371,15 +345,23 @@ test("conversing: the orb steps aside (small, in the header row) and the transcr
     .poll(async () => {
       const o = (await page.locator("[data-orb]").boundingBox())!
       const h = (await header.boundingBox())!
-      return o.width <= 56 && o.y >= h.y - 1 && o.y + o.height <= h.y + h.height + 1
+      return (
+        o.width <= 56 && o.y >= h.y - 1 && o.y + o.height <= h.y + h.height + 1
+      )
     })
     .toBe(true)
   await expect(page.locator("[data-orb]")).toBeVisible()
   // The transcript has at least 70% of the screen above the dock.
   const room = await page.evaluate(() => {
-    const main = document.querySelector("[data-flow-scroll]")!.getBoundingClientRect()
-    const head = document.querySelector("[data-conversation-header]")!.getBoundingClientRect()
-    const dock = document.querySelector("[data-dock-layer]")!.getBoundingClientRect()
+    const main = document
+      .querySelector("[data-flow-scroll]")!
+      .getBoundingClientRect()
+    const head = document
+      .querySelector("[data-conversation-header]")!
+      .getBoundingClientRect()
+    const dock = document
+      .querySelector("[data-dock-layer]")!
+      .getBoundingClientRect()
     return (main.bottom - head.bottom) / (window.innerHeight - dock.height)
   })
   expect(room).toBeGreaterThanOrEqual(0.7)
@@ -396,17 +378,21 @@ for (const size of [
   }) => {
     await page.setViewportSize({ width: size.width, height: size.height })
     await page.goto("/scenes/pulse")
-    await expect(page.getByRole("heading", { level: 1, name: "Morning Pulse" })).toBeAttached()
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Morning Pulse" })
+    ).toBeAttached()
     await expect(page.locator("[data-dock-layer]")).toBeVisible()
     const share = await page.evaluate(
       () =>
-        document.querySelector("[data-flow-scroll]")!.getBoundingClientRect().height /
-        window.innerHeight
+        document.querySelector("[data-flow-scroll]")!.getBoundingClientRect()
+          .height / window.innerHeight
     )
     expect(share).toBeGreaterThanOrEqual(0.55)
     // The dock, the way home and (on request) the header stay reachable.
     await expect(composer(page)).toBeInViewport()
-    await expect(page.getByRole("button", { name: s.backHome })).toBeInViewport()
+    await expect(
+      page.getByRole("button", { name: s.backHome })
+    ).toBeInViewport()
     for (
       let i = 0;
       i < 4 &&
@@ -427,11 +413,16 @@ test("P3-2: a conversation started away from home shows there (rail, or the phon
   await fakeAgent(page, (text, a) =>
     a.emit({
       type: "agent_response",
-      agent_response_event: { agent_response: `Answer: ${text}`, event_id: ++event },
+      agent_response_event: {
+        agent_response: `Answer: ${text}`,
+        event_id: ++event,
+      },
     })
   )
   await page.goto("/scenes/pulse")
-  await expect(page.getByRole("heading", { level: 1, name: "Morning Pulse" })).toBeVisible()
+  await expect(
+    page.getByRole("heading", { level: 1, name: "Morning Pulse" })
+  ).toBeVisible()
   await composer(page).fill("How were sales this week?")
   await composer(page).press("Enter")
   await expect(page).toHaveURL(/\/scenes\/pulse$/)
@@ -446,7 +437,9 @@ test("P3-2: a conversation started away from home shows there (rail, or the phon
     await rail(page).getByRole("button", { name: s.hideConversation }).click()
     await expect(rail(page)).toHaveCount(0)
     await send(page, "And last week?")
-    await expect(rail(page).getByRole("log")).toContainText("Answer: And last week?")
+    await expect(rail(page).getByRole("log")).toContainText(
+      "Answer: And last week?"
+    )
   } else {
     // Phone: the sheet peeks with the last line.
     await expect(sheet(page)).toContainText("Answer: How were sales this week?")
@@ -476,11 +469,15 @@ for (const size of [
         buffer: png,
       }))
     )
-    await expect(page.getByRole("list", { name: v.attachments })).toContainText("shelf-10.png")
+    await expect(page.getByRole("list", { name: v.attachments })).toContainText(
+      "shelf-10.png"
+    )
     const dockBox = (await page.locator("[data-dock-layer]").boundingBox())!
     expect(dockBox.height).toBeLessThanOrEqual(size.height * 0.5)
     await expect(composer(page)).toBeInViewport()
-    await expect(page.getByRole("button", { name: v.send, exact: true })).toBeInViewport()
+    await expect(
+      page.getByRole("button", { name: v.send, exact: true })
+    ).toBeInViewport()
     await expectSingleScroller(page)
     await expectNoHorizontalScroll(page)
   })
@@ -491,8 +488,9 @@ test("P10-3: Log out asks first while a conversation is live; a near-miss tap ne
   await fakeAgent(page, (text, a) => a.say(`Answer: ${text}`))
   await page.goto("/")
   await startText(page)
-  await revealHeader(page)
-  const logout = header(page).getByRole("button", { name: "Log out" })
+  const logout = (await openNavigation(page)).getByRole("button", {
+    name: "Log out",
+  })
   const box = (await logout.boundingBox())!
   // 44 px, with clear space around it.
   expect(box.height).toBeGreaterThanOrEqual(44)
@@ -512,17 +510,21 @@ test("P10-3: Log out asks first while a conversation is live; a near-miss tap ne
 test("P4 / P10-1: header controls keep their place when the status changes, and are 44 px on touch at any width", async ({
   page,
 }) => {
-  if (test.info().project.use.hasTouch) await page.setViewportSize({ width: 812, height: 375 })
+  if (test.info().project.use.hasTouch)
+    await page.setViewportSize({ width: 812, height: 375 })
   await fakeAgent(page, (text, a) => a.say(`Answer: ${text}`))
   await page.goto("/")
   await page.waitForLoadState("networkidle")
   await revealHeader(page)
-  const logout = header(page).getByRole("button", { name: "Log out" })
+  const logout = header(page).locator("[data-flow-handle]")
   const before = (await logout.boundingBox())!
   await expectTapTargets(page, { within: "[data-flow-header]" })
   await startText(page)
   await revealHeader(page)
-  await expect(page.locator("[data-phase]")).toHaveAttribute("data-phase", "live")
+  await expect(page.locator("[data-phase]")).toHaveAttribute(
+    "data-phase",
+    "live"
+  )
   const after = (await logout.boundingBox())!
   expect(Math.round(after.x)).toBe(Math.round(before.x))
   expect(Math.round(after.y)).toBe(Math.round(before.y))
@@ -537,26 +539,38 @@ for (const size of [
   }) => {
     await page.setViewportSize({ width: size.width, height: size.height })
     await page.goto("/scenes/pulse")
-    await expect(page.getByRole("heading", { level: 1, name: "Morning Pulse" })).toBeAttached()
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Morning Pulse" })
+    ).toBeAttached()
     await composer(page).focus()
     const visible = Math.round(size.height * (1 - size.keyboard))
     // The on-screen keyboard: the visual viewport shrinks and says so.
     await page.evaluate((h) => {
-      Object.defineProperty(window.visualViewport, "height", { configurable: true, get: () => h })
+      Object.defineProperty(window.visualViewport, "height", {
+        configurable: true,
+        get: () => h,
+      })
       window.visualViewport!.dispatchEvent(new Event("resize"))
     }, visible)
     await expect
       .poll(async () => {
         const field = (await composer(page).boundingBox())!
-        const send = (await page.getByRole("button", { name: v.send, exact: true }).boundingBox())!
+        const send = (await page
+          .getByRole("button", { name: v.send, exact: true })
+          .boundingBox())!
         return Math.max(field.y + field.height, send.y + send.height)
       })
       .toBeLessThanOrEqual(visible)
-    await expect(header(page)).not.toHaveAttribute("data-shown")
+    await expect(header(page)).toBeVisible()
     // The frame fits the visible part: nothing of it hangs below the keyboard's edge.
     const frame = await page
       .locator("[data-dock-layer]")
-      .evaluate((el) => ((el as HTMLElement).offsetParent as HTMLElement).getBoundingClientRect().bottom)
+      .evaluate(
+        (el) =>
+          (
+            (el as HTMLElement).offsetParent as HTMLElement
+          ).getBoundingClientRect().bottom
+      )
     expect(frame).toBeLessThanOrEqual(visible + 1)
     await expect(composer(page)).toBeFocused()
   })
@@ -608,7 +622,9 @@ for (const size of [
     await start.click({ trial: true }) // reachable and not under the dock
     await room("home")
     await page.goto("/scenes/pulse")
-    await expect(page.getByRole("heading", { level: 1, name: "Morning Pulse" })).toBeAttached()
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Morning Pulse" })
+    ).toBeAttached()
     await page.getByRole("button", { name: s.backHome }).click({ trial: true })
     await room("scene")
     await page.goto("/")
@@ -616,7 +632,9 @@ for (const size of [
     await send(page, "Hello")
     await expect(page.getByRole("log").first()).toContainText("Answer: Hello")
     await composer(page).click({ trial: true })
-    await page.getByRole("button", { name: v.send, exact: true }).click({ trial: true })
+    await page
+      .getByRole("button", { name: v.send, exact: true })
+      .click({ trial: true })
     await room("conversation")
     // A scene while the conversation goes on (the phone sheet, or the rail).
     await page.getByRole("button", { name: s.backHome }).first().click()
@@ -626,7 +644,9 @@ for (const size of [
     await room("scene with the conversation")
   })
 
-test("P4-1: a draft of only invisible characters is never sent", async ({ page }) => {
+test("P4-1: a draft of only invisible characters is never sent", async ({
+  page,
+}) => {
   const agent = await fakeAgent(page, (text, a) => a.say(`Answer: ${text}`))
   await page.goto("/")
   await startText(page)
@@ -637,7 +657,9 @@ test("P4-1: a draft of only invisible characters is never sent", async ({ page }
   expect(typed).toEqual([])
 })
 
-test("P4-1: invisible characters typed on home start no conversation", async ({ page }) => {
+test("P4-1: invisible characters typed on home start no conversation", async ({
+  page,
+}) => {
   await fakeAgent(page)
   const sessions = watch(page, "session")
   await page.goto("/scenes/pulse") // orb-first home has no message box
@@ -660,15 +682,25 @@ for (const size of [
     await expect(page.locator("[data-chart] svg").first()).toBeVisible()
     await expect(page.locator("[data-dock-layer]")).toBeVisible()
     const cut = await page.evaluate(() => {
-      const dock = document.querySelector("[data-dock-layer]")!.getBoundingClientRect().top
+      const dock = document
+        .querySelector("[data-dock-layer]")!
+        .getBoundingClientRect().top
       return [...document.querySelectorAll<HTMLElement>("[data-component]")]
-        .map((el) => ({ id: el.dataset.component, box: el.getBoundingClientRect() }))
+        .map((el) => ({
+          id: el.dataset.component,
+          box: el.getBoundingClientRect(),
+        }))
         .filter(({ box }) => box.top < dock && box.bottom > dock + 1)
-        .map(({ id, box }) => `${id} ends ${Math.round(box.bottom - dock)} px under the dock`)
+        .map(
+          ({ id, box }) =>
+            `${id} ends ${Math.round(box.bottom - dock)} px under the dock`
+        )
     })
     expect(cut).toEqual([])
     // The chart's day labels are on screen.
-    await expect(page.locator("[data-chart] [data-day]").first()).toBeInViewport()
+    await expect(
+      page.locator("[data-chart] [data-day]").first()
+    ).toBeInViewport()
   })
 
 /** A touch swipe as the page sees it (start and end), from y0 to y1 at x. */
@@ -676,9 +708,17 @@ const swipe = (page: Page, x: number, y0: number, y1: number) =>
   page.evaluate(
     ({ x, y0, y1 }) => {
       const at = (y: number) =>
-        new Touch({ identifier: 7, target: document.body, clientX: x, clientY: y })
+        new Touch({
+          identifier: 7,
+          target: document.body,
+          clientX: x,
+          clientY: y,
+        })
       document.dispatchEvent(
-        new TouchEvent("touchstart", { touches: [at(y0)], changedTouches: [at(y0)] })
+        new TouchEvent("touchstart", {
+          touches: [at(y0)],
+          changedTouches: [at(y0)],
+        })
       )
       document.dispatchEvent(
         new TouchEvent("touchend", { touches: [], changedTouches: [at(y1)] })
@@ -693,17 +733,16 @@ test.describe("touch gestures (P10-5..7)", () => {
     void page
   })
 
-  test("P10-5: tapping the handle shows the header, tapping it again hides it", async ({
+  test("P10-5: tapping the handle opens the menu and tapping close restores the screen", async ({
     page,
   }) => {
     await page.goto("/scenes/pulse")
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
-    const handle = page.locator("[data-flow-handle]")
-    const box = (await handle.boundingBox())!
-    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2)
-    await expect(header(page)).toHaveAttribute("data-shown", "true")
-    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2)
-    await expect(header(page)).not.toHaveAttribute("data-shown")
+    await page.locator("[data-flow-handle]").tap()
+    const drawer = page.locator(".sf-drawer")
+    await expect(drawer).toBeVisible()
+    await drawer.getByRole("button", { name: s.hideHeader }).tap()
+    await expect(drawer).toBeHidden()
+    await expect(header(page)).toBeVisible()
   })
 
   test("P10-6: in a live conversation on a short screen, the first swipe from the top reveals the header", async ({
@@ -714,14 +753,19 @@ test.describe("touch gestures (P10-5..7)", () => {
     await fakeAgent(page, (text, a) =>
       a.emit({
         type: "agent_response",
-        agent_response_event: { agent_response: `Answer: ${text} ${"words ".repeat(30)}`, event_id: ++event },
+        agent_response_event: {
+          agent_response: `Answer: ${text} ${"words ".repeat(30)}`,
+          event_id: ++event,
+        },
       })
     )
     await page.goto("/")
     await startText(page)
     for (let i = 1; i <= 4; i++) {
       await send(page, `Line ${i}`)
-      await expect(page.getByRole("log").first()).toContainText(`Answer: Line ${i}`)
+      await expect(page.getByRole("log").first()).toContainText(
+        `Answer: Line ${i}`
+      )
     }
     // The conversation follows its newest line: the scroller is not at its top.
     expect(
@@ -742,7 +786,10 @@ test.describe("touch gestures (P10-5..7)", () => {
     await expect(page.getByRole("log")).toContainText("Answer: Hello")
     await page.getByRole("button", { name: s.backHome }).first().click()
     // Orb-first home has no sheet: it lives on scenes.
-    await page.getByRole("region", { name: /Your Flow/ }).getByRole("link", { name: /Morning Pulse/ }).click()
+    await page
+      .getByRole("region", { name: /Your Flow/ })
+      .getByRole("link", { name: /Morning Pulse/ })
+      .click()
     await page.getByRole("button", { name: s.raiseConversation }).click()
     const lower = page.getByRole("button", { name: s.lowerConversation })
     await expect(lower).toBeVisible()
@@ -752,14 +799,19 @@ test.describe("touch gestures (P10-5..7)", () => {
         const h = (await lower.boundingBox())!
         const s = (await sheet(page).boundingBox())!
         const overHandle =
-          o.x < h.x + h.width && o.x + o.width > h.x && o.y < h.y + h.height && o.y + o.height > h.y
+          o.x < h.x + h.width &&
+          o.x + o.width > h.x &&
+          o.y < h.y + h.height &&
+          o.y + o.height > h.y
         return !overHandle && o.y >= s.y - 1
       })
       .toBe(true)
     // A tap on the handle lowers the sheet (it never opens the full conversation instead).
     const h = (await lower.boundingBox())!
     await page.touchscreen.tap(h.x + h.width / 2, h.y + h.height / 2)
-    await expect(page.getByRole("button", { name: s.raiseConversation })).toBeVisible()
+    await expect(
+      page.getByRole("button", { name: s.raiseConversation })
+    ).toBeVisible()
     await expect(page.locator("[data-conversation-header]")).toHaveCount(0)
   })
 })
@@ -787,7 +839,10 @@ test("P10-1 / INT-2: the handle and the skip link are 44 px; status text never s
   await page.setViewportSize({ width: 375, height: 667 })
   // What is painted: resize events fire in the next rendering step.
   await page.evaluate(
-    () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
+    () =>
+      new Promise((done) =>
+        requestAnimationFrame(() => requestAnimationFrame(done))
+      )
   )
   const out = await page.evaluate(() =>
     [...document.querySelectorAll<HTMLElement>('[role="status"]')]
@@ -809,14 +864,21 @@ test("P10-1 / INT-2: the handle and the skip link are 44 px; status text never s
 /** Mobile Chrome zooms the page out when anything widens the layout: it must never happen. */
 async function expectNotZoomed(page: Page, width: number) {
   await page.evaluate(
-    () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
+    () =>
+      new Promise((done) =>
+        requestAnimationFrame(() => requestAnimationFrame(done))
+      )
   )
   const v = await page.evaluate(() => ({
     scale: window.visualViewport?.scale ?? 1,
     inner: window.innerWidth,
     scroll: document.documentElement.scrollWidth,
   }))
-  expect(v, "never zoomed out").toEqual({ scale: 1, inner: width, scroll: width })
+  expect(v, "never zoomed out").toEqual({
+    scale: 1,
+    inner: width,
+    scroll: width,
+  })
 }
 
 test("P10-9: rotating on a scene during a conversation never zooms the app out", async ({
@@ -861,19 +923,32 @@ test("P10-8: on a short, narrow screen the conversation bar's words never run in
   const bar = page.locator("[data-conversation-header]")
   await expect(bar).toBeVisible()
   const clash = await bar.evaluate((b) => {
-    const words = [...b.querySelectorAll<HTMLElement>("[role=status], p, span")].filter(
+    const words = [
+      ...b.querySelectorAll<HTMLElement>("[role=status], p, span"),
+    ].filter(
       (el) => el.getBoundingClientRect().width > 2 && el.textContent?.trim()
     )
-    const buttons = [...b.querySelectorAll("button")].map((x) => x.getBoundingClientRect())
+    const buttons = [...b.querySelectorAll("button")].map((x) =>
+      x.getBoundingClientRect()
+    )
     const hit = (a: DOMRect, c: DOMRect) =>
-      a.left < c.right && a.right > c.left && a.top < c.bottom && a.bottom > c.top
+      a.left < c.right &&
+      a.right > c.left &&
+      a.top < c.bottom &&
+      a.bottom > c.top
     return words
       .filter((w) => !w.closest("button"))
       .flatMap((w) => {
         const r = w.getBoundingClientRect()
         const over = buttons.some((x) => hit(r, x))
-        const cut = w.scrollWidth > w.clientWidth + 1 && getComputedStyle(w).textOverflow !== "ellipsis"
-        return over || cut ? [`${w.tagName} ${w.textContent?.slice(0, 20)} over=${over} cut=${cut}`] : []
+        const cut =
+          w.scrollWidth > w.clientWidth + 1 &&
+          getComputedStyle(w).textOverflow !== "ellipsis"
+        return over || cut
+          ? [
+              `${w.tagName} ${w.textContent?.slice(0, 20)} over=${over} cut=${cut}`,
+            ]
+          : []
       })
   })
   expect(clash).toEqual([])
@@ -895,7 +970,13 @@ test("P10-10: rotating during a conversation keeps it reachable at every size (s
   await page.getByRole("button", { name: s.backHome }).first().click()
   const reachable = async (w: number) => {
     // The conversation shows (rail or sheet), or a visible control opens it.
-    const pane = page.locator("aside#flow-rail, section[aria-label] [aria-label='" + s.raiseConversation + "'], section[aria-label] [aria-label='" + s.lowerConversation + "']")
+    const pane = page.locator(
+      "aside#flow-rail, section[aria-label] [aria-label='" +
+        s.raiseConversation +
+        "'], section[aria-label] [aria-label='" +
+        s.lowerConversation +
+        "']"
+    )
     // Orb-first home: the orb (named "Continue your conversation") opens it.
     const toggle = page
       .getByRole("button", { name: s.showConversation })
@@ -917,7 +998,10 @@ test("P10-10: rotating during a conversation keeps it reachable at every size (s
   ]) {
     await page.setViewportSize(size)
     await page.evaluate(
-      () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
+      () =>
+        new Promise((done) =>
+          requestAnimationFrame(() => requestAnimationFrame(done))
+        )
     )
     await reachable(size.width)
   }
@@ -936,13 +1020,18 @@ for (const size of [
     await proposeStock(page, agent)
     await expect(scene(page)).toContainText("Confirm action 135790")
     await page.evaluate(
-      () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))
+      () =>
+        new Promise((done) =>
+          requestAnimationFrame(() => requestAnimationFrame(done))
+        )
     )
     const h = await page
       .locator("[data-flow-scroll]")
       .evaluate((m) => m.getBoundingClientRect().height)
-    expect(h, "review content height").toBeGreaterThanOrEqual(Math.round(size.height * 0.55))
-    await expect(header(page)).not.toHaveAttribute("data-shown")
+    expect(h, "review content height").toBeGreaterThanOrEqual(
+      Math.round(size.height * 0.55)
+    )
+    await expect(header(page)).toBeVisible()
     await expectSingleScroller(page)
   })
 
@@ -958,18 +1047,26 @@ test("P10-2: with the phone sheet raised and the keyboard up, the field and Send
   await expect(page.getByRole("log").first()).toContainText("Answer: hi")
   await page.getByRole("button", { name: s.backHome }).first().click()
   // Orb-first home has no sheet: it lives on scenes.
-  await page.getByRole("region", { name: /Your Flow/ }).getByRole("link", { name: /Morning Pulse/ }).click()
+  await page
+    .getByRole("region", { name: /Your Flow/ })
+    .getByRole("link", { name: /Morning Pulse/ })
+    .click()
   await page.getByRole("button", { name: s.raiseConversation }).click()
   await composer(page).focus()
   const visible = Math.round(667 * 0.58)
   await page.evaluate((h) => {
-    Object.defineProperty(window.visualViewport, "height", { configurable: true, get: () => h })
+    Object.defineProperty(window.visualViewport, "height", {
+      configurable: true,
+      get: () => h,
+    })
     window.visualViewport!.dispatchEvent(new Event("resize"))
   }, visible)
   await expect
     .poll(async () => {
       const f = (await composer(page).boundingBox())!
-      const b = (await page.getByRole("button", { name: v.send, exact: true }).boundingBox())!
+      const b = (await page
+        .getByRole("button", { name: v.send, exact: true })
+        .boundingBox())!
       return Math.max(f.y + f.height, b.y + b.height)
     })
     .toBeLessThanOrEqual(visible)
@@ -989,8 +1086,14 @@ test("K2: at 200% zoom, every header control reached by Tab is on screen at once
       const el = document.activeElement as HTMLElement | null
       if (!el?.closest("[data-flow-header]")) return null
       const r = el.getBoundingClientRect()
-      const on = r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth
-      return on ? null : `${el.getAttribute("aria-label") ?? el.textContent?.trim()} at ${Math.round(r.top)}..${Math.round(r.bottom)}`
+      const on =
+        r.top >= 0 &&
+        r.bottom <= innerHeight &&
+        r.left >= 0 &&
+        r.right <= innerWidth
+      return on
+        ? null
+        : `${el.getAttribute("aria-label") ?? el.textContent?.trim()} at ${Math.round(r.top)}..${Math.round(r.bottom)}`
     })
     if (f) off.push(f)
   }
@@ -1012,7 +1115,9 @@ for (const size of [
     await composer(page).focus()
     await page.keyboard.type("Sales today?")
     await page.keyboard.press("Enter")
-    await expect(page.getByRole("button", { name: s.raiseConversation })).toBeVisible()
+    await expect(
+      page.getByRole("button", { name: s.raiseConversation })
+    ).toBeVisible()
     const send = page.getByRole("button", { name: v.send, exact: true })
     await send.focus()
     const b = (await send.boundingBox())!
@@ -1030,8 +1135,13 @@ test("R2: at 200% zoom, the receipt that takes focus after Approve is on screen"
   api,
 }) => {
   await page.setViewportSize({ width: 640, height: 400 })
-  const stock = readBack("120.00")["GET /workspace/w1/products/p-500/stock-with-bins"]!
-  api.on("GET", "/workspace/:ws/products/:id/stock-with-bins", () => stock.body as object)
+  const stock =
+    readBack("120.00")["GET /workspace/w1/products/p-500/stock-with-bins"]!
+  api.on(
+    "GET",
+    "/workspace/:ws/products/:id/stock-with-bins",
+    () => stock.body as object
+  )
   await stockRoutes(page)
   const agent = await fakeAgent(page)
   await proposeStock(page, agent)
@@ -1045,7 +1155,9 @@ test("R2: at 200% zoom, the receipt that takes focus after Approve is on screen"
         const el = document.activeElement as HTMLElement | null
         if (!el || el === document.body) return "body"
         const r = el.getBoundingClientRect()
-        return r.top >= 0 && r.bottom <= innerHeight ? "on screen" : `off ${Math.round(r.top)}..${Math.round(r.bottom)}`
+        return r.top >= 0 && r.bottom <= innerHeight
+          ? "on screen"
+          : `off ${Math.round(r.top)}..${Math.round(r.bottom)}`
       })
     )
     .toBe("on screen")

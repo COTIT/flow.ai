@@ -16,6 +16,21 @@ import { Dock } from "./dock"
  * remounts or moves in the DOM, so focus, the draft, an IME composition and a pending send all
  * survive every layout change. The slot reserves the dock's measured height.
  */
+let inline: HTMLElement | null = null
+export function InlineDock() {
+  return (
+    <div
+      data-inline-slot
+      aria-hidden
+      className="w-full shrink-0"
+      style={{ height: "var(--flow-dock-h)" }}
+      ref={useCallback((el: HTMLDivElement | null) => {
+        inline = el
+        listeners.forEach((l) => l())
+      }, [])}
+    />
+  )
+}
 let current: HTMLElement | null = null
 const listeners = new Set<() => void>()
 const subscribe = (l: () => void) => {
@@ -51,7 +66,7 @@ export function DockLayer({ phase }: { phase: SessionPhase["phase"] }) {
   const measured = useRef(-1)
   const slot = useSyncExternalStore(
     subscribe,
-    () => current,
+    () => inline ?? current,
     () => null
   )
   useLayoutEffect(() => {
@@ -60,6 +75,7 @@ export function DockLayer({ phase }: { phase: SessionPhase["phase"] }) {
     // Between two slots (one unmounts, the next mounts) it keeps its last place: hiding it,
     // even for a frame, would drop the person's focus.
     if (!box || !frame || !slot) return
+    const scroll = slot.closest<HTMLElement>("[data-flow-scroll]")
     let raf = 0
     const later = () => {
       cancelAnimationFrame(raf)
@@ -74,6 +90,10 @@ export function DockLayer({ phase }: { phase: SessionPhase["phase"] }) {
       // grows or a row that settles never leaves it hanging past the screen.
       box.style.bottom = `${from.bottom - to.bottom}px`
       box.style.width = `${to.width}px`
+      const visible = scroll?.getBoundingClientRect()
+      box.style.clipPath = visible
+        ? `inset(${Math.max(0, visible.top - to.top)}px -14px ${Math.max(0, to.bottom - visible.bottom)}px -14px)`
+        : ""
       const height = box.offsetHeight
       frame.style.setProperty("--flow-dock-h", `${height}px`)
       // First load: it appears once its height has settled (two equal measures), so the page
@@ -91,6 +111,11 @@ export function DockLayer({ phase }: { phase: SessionPhase["phase"] }) {
     place()
     const watch = new ResizeObserver(later)
     watch.observe(slot)
+    if (scroll) {
+      scroll.addEventListener("scroll", place, { passive: true })
+      watch.observe(scroll)
+      if (slot.parentElement) watch.observe(slot.parentElement)
+    }
     watch.observe(frame)
     watch.observe(box)
     window.visualViewport?.addEventListener("resize", later)
@@ -98,6 +123,7 @@ export function DockLayer({ phase }: { phase: SessionPhase["phase"] }) {
     window.addEventListener("resize", place)
     return () => {
       cancelAnimationFrame(raf)
+      scroll?.removeEventListener("scroll", place)
       watch.disconnect()
       window.visualViewport?.removeEventListener("resize", later)
       window.removeEventListener("resize", place)
@@ -106,6 +132,14 @@ export function DockLayer({ phase }: { phase: SessionPhase["phase"] }) {
   return (
     <div
       ref={layer}
+      data-inline={slot?.hasAttribute("data-inline-slot") || undefined}
+      onFocusCapture={() => {
+        if (!slot?.hasAttribute("data-inline-slot")) return
+        const view = slot.closest("[data-flow-scroll]")?.getBoundingClientRect()
+        const box = slot.getBoundingClientRect()
+        if (view && (box.top < view.top || box.bottom > view.bottom))
+          slot.scrollIntoView({ block: "nearest" })
+      }}
       data-dock-layer
       style={{ visibility: "hidden" }}
       className="absolute z-[36] min-w-0"

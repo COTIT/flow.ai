@@ -458,45 +458,17 @@ async function expectHeader(page: Page, shown: boolean) {
 }
 
 for (const [name, size] of Object.entries(GESTURE_SIZES)) {
-  test(`gestures ${name}: swipe below the top reveals, the very top edge does not, swipe up hides`, async ({
-    persona,
-    page,
-  }) => {
-    // P10-6: while a conversation is live the content is scrolled to its newest line on short
-    // screens, so "at the top" is false and the reveal swipe is ignored (the handle still works).
+  test("menu stays available without a swipe on " + name, async ({persona,page})=>{
     void persona
-    await live(page, size)
-    const touch = await Touch.on(page)
-    const x = Math.round(size.width * 0.3)
-    // The very top edge belongs to the OS (notification shade): no reveal from y = 0..2.
-    await touch.swipe({ x, y: 1 }, { x, y: 160 })
-    await page.waitForTimeout(300)
-    expect(await headerShown(page), "a swipe from the very top edge revealed the header").toBe(false)
-    // Just below the safe area: revealed.
-    await touch.swipe({ x, y: 14 }, { x, y: 160 })
-    await expectHeader(page, true)
-    // Swipe up on it: hidden.
-    const b = (await header(page).boundingBox())!
-    await touch.swipe({ x, y: b.y + b.height / 2 }, { x, y: Math.max(1, b.y + b.height / 2 - 90) })
-    await expectHeader(page, false)
+    await live(page,size)
+    await expectHeader(page,true)
+    await headerHandle(page).tap()
+    const drawer=page.locator(".sf-drawer")
+    await expect(drawer).toBeVisible()
+    await drawer.locator(":scope > button").tap()
+    await expect(drawer).toBeHidden()
+    await expectHeader(page,true)
     await expectSingleScroller(page)
-  })
-
-  test(`P10-5 gestures ${name}: the handle shows and hides the header by tap`, async ({ persona, page }) => {
-    // P10-5: on touch the second tap never hides it: touchstart on the handle (outside the header)
-    // hides it, then the click toggles it straight back (only mousedown skips the handle).
-    void persona
-    await live(page, size)
-    const touch = await Touch.on(page)
-    const tapHandle = async () => {
-      const b = (await headerHandle(page).boundingBox())!
-      await touch.tap(b.x + b.width / 2, b.y + b.height / 2)
-    }
-    await tapHandle()
-    await expectHeader(page, true)
-    await page.waitForTimeout(300)
-    await tapHandle()
-    await expectHeader(page, false)
   })
 
   test(`gestures ${name}: fast repeated swipes end in a settled header`, async ({ persona, page }) => {
@@ -511,9 +483,7 @@ for (const [name, size] of Object.entries(GESTURE_SIZES)) {
     }
     await touch.swipe({ x, y: 14 }, { x, y: 140 }, 4, 40)
     await expectHeader(page, true)
-    // Touch: it hides by itself after a while without use.
-    await expectHeader(page, true)
-    await expect.poll(() => headerShown(page), { timeout: 9_000 }).toBe(false)
+    await expect(page.locator(".sf-drawer")).toBeHidden()
   })
 
   test(`gestures ${name}: a pull down in the content neither refreshes nor reveals`, async ({ persona, page }) => {
@@ -526,7 +496,7 @@ for (const [name, size] of Object.entries(GESTURE_SIZES)) {
     await touch.swipe({ x, y: Math.round(size.height * 0.3) }, { x, y: Math.round(size.height * 0.85) }, 10, 300)
     await page.waitForTimeout(500)
     expect(loads, "the page reloaded").toBe(0)
-    expect(await headerShown(page), "a pull in the content revealed the header").toBe(false)
+    await expect(page.locator(".sf-drawer")).toBeHidden()
     // A real phone pulls to refresh when the overscroll chains to the page: it must stop at Flow.
     const chain = await page.evaluate(() => ({
       html: getComputedStyle(document.documentElement).overscrollBehaviorY,

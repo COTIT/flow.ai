@@ -520,6 +520,19 @@ async fn lots_count_quarantine_and_stuck_holds(pool: PgPool) {
     assert_eq!(l["items"][0]["code"], "OIL-Q");
     assert_eq!(l["items"][0]["product_name"], "Oil");
     assert_eq!(l["items"][0]["held_orders"], 1);
+    let blocked = |groups: &Value| {
+        groups["data"]["groups"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|g| g["kind"] == "shipping.blocked" && g["items"][0]["ref_id"] == o)
+    };
+    let priorities = format!("/v1/workspace/{}/attention/priorities", api.ws);
+    assert!(blocked(
+        &send(&api.app, Method::GET, &priorities, None, Some(&api.owner))
+            .await
+            .1
+    ));
     assert_eq!(
         detail(api, &format!("/lots/{held}/holds"))
             .await
@@ -528,6 +541,17 @@ async fn lots_count_quarantine_and_stuck_holds(pool: PgPool) {
         Some(1),
         "same hold the holds route lists"
     );
+    sql(
+        db,
+        "UPDATE lots SET status='released' WHERE id=$1::uuid",
+        &held,
+    )
+    .await;
+    assert!(!blocked(
+        &send(&api.app, Method::GET, &priorities, None, Some(&api.owner))
+            .await
+            .1
+    ));
 }
 
 /// Webhooks: failed deliveries (dead letters) for admins; delivered ones don't count.

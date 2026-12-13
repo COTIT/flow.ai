@@ -57,11 +57,29 @@ export default defineConfig({
       tablets: true,
     }),
     ...projectsFor("landing", { testDir: "tests/landing", baseURL: landing }),
+    // Existing Flow journeys start as returning members. Onboarding tests override storage.
     ...projectsFor("flow", {
       testDir: "tests/flow",
       baseURL: flow,
       tablet: true,
-    }),
+    }).map((project) => ({
+      ...project,
+      use: {
+        ...project.use,
+        storageState: {
+          cookies: [],
+          origins: [
+            {
+              origin: flow,
+              localStorage: ["w1", "w2"].map((ws) => ({
+                name: JSON.stringify(["flow", "u1", ws, "start"]),
+                value: "/",
+              })),
+            },
+          ],
+        },
+      },
+    })),
     // The shared checks themselves (tap targets, layout shift, motion), on inline pages.
     { name: "helpers", testDir: "tests/helpers", use: viewports.desktop },
   ],

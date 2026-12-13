@@ -1,3 +1,4 @@
+import { openNavigation } from "./shell"
 import { PORT_OFFSET } from "../../mock/fixtures.mjs"
 import { expect, test } from "../../src/test"
 import { flowApi, logIn, mockApi, readiness, savedToken } from "./api"
@@ -24,7 +25,7 @@ test("a Flow login never reaches Office's storage", async ({ page }) => {
   await readiness(page, 200, { enabled: true, ready: true })
   await page.goto("/login")
   await logIn(page)
-  await expect(page.locator("[data-flow-header]").getByText("Ilundo Honey Co.")).toBeVisible()
+  await expect((await openNavigation(page)).getByText("Ilundo Honey Co.")).toBeVisible()
   expect(await savedToken(page)).toBe("e2e-token")
   await page.goto(`${office}/login`)
   await expect(page.getByRole("heading", { name: "Log in" })).toBeVisible()

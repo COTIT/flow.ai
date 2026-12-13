@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react"
 import { usePathname } from "next/navigation"
 import { useTranslations } from "next-intl"
-import { ExternalLink, Mic, MicOff, Paperclip, Send } from "lucide-react"
+import { ExternalLink, Mic, MicOff, Paperclip, ArrowUp } from "lucide-react"
 
 import { Button, buttonVariants } from "@verzo/ui/components/button"
 import { Input } from "@verzo/ui/components/input"
@@ -54,6 +54,13 @@ export function Dock({ phase }: { phase: SessionPhase["phase"] }) {
   const resultOpen = useFlow((s) => s.resultOpen)
   const sheetShown = useFlow((s) => s.sheetShown)
   const immersive = useFlow((s) => s.immersive)
+  const pendingFiles = useRef<File[]>([])
+  useEffect(() => {
+    if (!pendingFiles.current.length || voice.starting) return
+    const files = pendingFiles.current
+    pendingFiles.current = []
+    if (voice.connected && !voice.review) voice.choose(files)
+  }, [voice])
   const picker = useRef<HTMLInputElement>(null)
   const previewReturn = useRef<HTMLElement | null>(null)
   const composer = useRef<HTMLInputElement>(null)
@@ -258,7 +265,7 @@ export function Dock({ phase }: { phase: SessionPhase["phase"] }) {
             {voice.error}
           </p>
         ) : null}
-        {voice.connected && !homeDash ? (
+        {voice.connected ? (
           <AttachmentList
             onPreview={(file, opener) => {
               previewReturn.current = opener
@@ -271,11 +278,14 @@ export function Dock({ phase }: { phase: SessionPhase["phase"] }) {
           accident; the field itself stays focused and keeps what the person is typing (SW9). */}
       <form
         data-held={held || undefined}
-        // Home's dashboard has no message box: the orb (or "Type instead") opens the conversation.
-        className={`${homeDash ? "hidden" : "flex"} min-w-0 items-center gap-2`}
+        className="flex min-w-0 items-center gap-2"
         onSubmit={(e) => {
           e.preventDefault()
-          if (!held) void submit()
+          if (!held) {
+            if (homeDash && voice.connected)
+              flowStore.setState({ immersive: true })
+            void submit()
+          }
         }}
         onPaste={(e) => {
           if (held || !voice.connected || !e.clipboardData.files.length) return
@@ -283,7 +293,7 @@ export function Dock({ phase }: { phase: SessionPhase["phase"] }) {
           voice.choose(Array.from(e.clipboardData.files))
         }}
       >
-        {voice.connected ? (
+        {voice.connected || homeDash ? (
           <>
             <input
               ref={picker}
@@ -293,7 +303,14 @@ export function Dock({ phase }: { phase: SessionPhase["phase"] }) {
               aria-label={t("voice.chooseFiles")}
               hidden
               onChange={(e) => {
-                voice.choose(Array.from(e.target.files ?? []))
+                const files = Array.from(e.target.files ?? [])
+                if (files.length && !held) {
+                  if (voice.connected) voice.choose(files)
+                  else {
+                    pendingFiles.current = files
+                    void voice.start(true)
+                  }
+                }
                 e.target.value = ""
               }}
             />
@@ -301,7 +318,10 @@ export function Dock({ phase }: { phase: SessionPhase["phase"] }) {
               type="button"
               variant="ghost"
               size="icon"
-              aria-label={t("voice.addFiles")}
+              aria-label={t(voice.connected ? "voice.addFiles" : "design.startWithFiles")}
+              disabled={
+                !voice.connected && (state !== "available" || voice.starting)
+              }
               aria-disabled={held || undefined}
               className={`min-h-11 min-w-11 ${held ? "opacity-50" : ""}`}
               onClick={() => {
@@ -389,7 +409,7 @@ export function Dock({ phase }: { phase: SessionPhase["phase"] }) {
           aria-disabled={held || undefined}
           disabled={!live && !!state && state !== "available"}
         >
-          <Send aria-hidden />
+          <ArrowUp aria-hidden />
         </Button>
       </form>
       <AttachmentPreview

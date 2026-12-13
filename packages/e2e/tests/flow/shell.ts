@@ -55,31 +55,18 @@ export async function expectOrbClear(page: Page, others: Locator[]) {
   }
 }
 
-/**
- * The header floats hidden until asked for (top edge, focus, handle): reveal it the pointer way
- * (to the top edge) before using one of its controls.
- */
 export async function revealHeader(page: Page) {
   const header = page.locator("[data-flow-header]")
-  const width = page.viewportSize()?.width ?? 1280
-  // From below, so a second call still crosses the top edge (a move to the same point fires nothing).
-  // Repeated until it shows: on a slow device the header listens only once the page has hydrated.
-  await expect(async () => {
-    await page.mouse.move(width / 3, 200)
-    await page.mouse.move(width / 3, 2)
-    await expect(header).toHaveAttribute("data-shown", "true", { timeout: 1_000 })
-  }).toPass({ timeout: 15_000 })
-  // Settled: it slides in, so wait until two reads of its place agree.
-  let last = -1
-  await expect
-    .poll(async () => {
-      const y = Math.round((await header.boundingBox())?.y ?? -1)
-      const same = y === last && y >= 0
-      last = y
-      return same
-    })
-    .toBe(true)
+  await expect(header).toBeVisible()
   return header
+}
+
+export async function openNavigation(page: Page) {
+  const header = await revealHeader(page)
+  const sidebar = page.locator(".sf-layout > aside")
+  if (await sidebar.isVisible()) return sidebar
+  if (!(await page.locator(".sf-drawer").isVisible())) await header.locator("[data-flow-handle]").click()
+  return page.locator(".sf-drawer")
 }
 
 /** Where the orb rests on home while a conversation is live: orb-first home has no sheet, so its big ambient place at every size. */

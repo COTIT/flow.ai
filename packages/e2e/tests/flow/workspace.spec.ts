@@ -1,7 +1,7 @@
 import { seedSession } from "../../src/session"
 import { expect, expectNoHorizontalScroll, test } from "../../src/test"
 import { flowApi, ILUNDO, mockApi, readiness, RUAHA } from "./api"
-import { revealHeader } from "./shell"
+import { openNavigation, revealHeader } from "./shell"
 
 test.beforeEach(async ({ page }) => {
   await readiness(page, 200, { enabled: true, ready: true })
@@ -16,9 +16,9 @@ test("one workspace: its name, no picker", async ({ page }) => {
   await seedSession(page)
   await mockApi(page, flowApi())
   await page.goto("/")
-  // In the header, and (P6) in the start screen's business line.
-  await expect(page.locator("[data-flow-header]").getByText(ILUNDO.display_name)).toBeVisible()
-  await expect(page.getByRole("group", { name: "Your business" })).toContainText(ILUNDO.display_name)
+  const menu = await openNavigation(page)
+  await expect(menu.getByText(ILUNDO.display_name)).toBeVisible()
+  await page.keyboard.press("Escape")
   await expect(page.getByRole("combobox", { name: "Workspace" })).toHaveCount(0)
 })
 
@@ -39,13 +39,6 @@ test("two workspaces: switching changes the shown and saved workspace", async ({
     .getByRole("option", { name: RUAHA.display_name, exact: true })
     .click()
   await expect(picker).toContainText(RUAHA.display_name)
-  // The header names who and where (the picker, when shown, also does). Its sr-only status line
-  // (P9-3) announces the switch; it is not the visible line.
-  await expect(
-    page.locator("[data-flow-header] p:not([role=status])", {
-      hasText: RUAHA.display_name,
-    })
-  ).toBeVisible()
   await expect(
     page.locator("[data-flow-header] p[role=status]")
   ).toContainText(RUAHA.display_name)
@@ -65,10 +58,8 @@ test("the saved workspace is gone: the member chooses another", async ({
   await expect(page.getByText("Choose a workspace")).toBeVisible()
   await page.getByRole("button", { name: RUAHA.display_name }).click()
   await expect(page.getByText("Choose a workspace")).toHaveCount(0)
-  // The header names who and where (the picker, when shown, also does).
-  await expect(
-    page.locator("[data-flow-header] p", { hasText: RUAHA.display_name })
-  ).toBeVisible()
+  const menu = await openNavigation(page)
+  await expect(menu.getByText(RUAHA.display_name)).toBeVisible()
   expect(await saved(page)).toBe("w2")
 })
 
@@ -106,6 +97,7 @@ test.describe("the workspace list fails", () => {
     ).toBeVisible({ timeout: 15_000 })
     fail = false
     await page.getByRole("button", { name: "Try again" }).click()
-    await expect(page.getByRole("group", { name: "Your business" })).toContainText(ILUNDO.display_name)
+    const menu = await openNavigation(page)
+    await expect(menu.getByText(ILUNDO.display_name)).toBeVisible()
   })
 })

@@ -1,3 +1,4 @@
+import { openNavigation } from "./shell"
 import type { Page } from "@playwright/test"
 
 import { seedSession } from "../../src/session"
@@ -175,7 +176,8 @@ test("another user signing in elsewhere ends this conversation and shows only th
   })
   const ends = voiceEnds(page)
   await talk(page, "Amina answer to")
-  await expect(page.getByText("Amina Tester")).toBeVisible()
+  await expect((await openNavigation(page)).getByText("Amina Tester")).toBeVisible()
+  await page.keyboard.press("Escape")
   const tab = await otherTab(page)
 
   await tab.replaceLogin("e2e-token-2")
@@ -185,7 +187,10 @@ test("another user signing in elsewhere ends this conversation and shows only th
     body: { workspaceId: "w1" },
     auth: "Bearer e2e-token",
   })
-  await expect(page.getByText(BARAKA.name)).toBeVisible()
+  await expect(page.getByRole("button",{name:"Continue",exact:true})).toBeVisible()
+  await page.getByRole("button",{name:"Continue",exact:true}).click()
+  await expect((await openNavigation(page)).getByText(BARAKA.name)).toBeVisible()
+  await page.keyboard.press("Escape")
   await expect(page.getByText("Amina Tester")).toHaveCount(0)
   await expect(page.getByText("Amina answer to")).toHaveCount(0)
   expect(meCalls.at(-1)).toBe("Bearer e2e-token-2")

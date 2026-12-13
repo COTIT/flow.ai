@@ -234,7 +234,9 @@ async fn without_order_list_open_orders_are_null_everywhere(pool: PgPool) {
             "webhooks.failed",
             "shipping.exception",
             "shipping.stale",
-            "shipping.webhook"
+            "shipping.webhook",
+            "shipping.blocked",
+            "invoices.delivery"
         ])
     );
     assert_eq!(
@@ -609,4 +611,108 @@ async fn overdue_invoice_label_falls_back_to_contact_name(pool: PgPool) {
     assert_eq!(g["items"][0]["ref_id"], id.as_str());
     assert_eq!(g["items"][0]["label"], want.as_str(), "{g}");
     assert!(!want.trim().is_empty());
+}
+
+#[sqlx::test]
+async fn delivery_failure_pushes_invalidation_then_clears_on_resend(pool: PgPool) {
+    use futures_util::{SinkExt, StreamExt};
+    use tokio::{
+        net::TcpListener,
+        time::{Duration, timeout},
+    };
+    use tokio_tungstenite::{connect_async, tungstenite::Message};
+    let f = invoicing::setup(pool).await;
+    let api = &f.api;
+    let invoice = invoicing::draft(&f, invoicing::chairs(&f, 1, None), false).await;
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let url = format!(
+        "ws://{}/v1/workspace/{}/attention/live",
+        listener.local_addr().unwrap(),
+        api.ws
+    );
+    let app = api.app.clone();
+    let server = tokio::spawn(async move {
+        axum::serve(
+            listener,
+            app.into_make_service_with_connect_info::<std::net::SocketAddr>(),
+        )
+        .await
+        .unwrap()
+    });
+    let (mut denied, _) = connect_async(&url).await.unwrap();
+    denied.send(Message::text("invalid")).await.unwrap();
+    assert!(!matches!(
+        timeout(Duration::from_secs(3), denied.next())
+            .await
+            .unwrap(),
+        Some(Ok(Message::Text(_)))
+    ));
+    let (mut socket, _) = connect_async(&url).await.unwrap();
+    socket.send(Message::text(api.owner.clone())).await.unwrap();
+    let wait = Duration::from_secs(5);
+    assert_eq!(
+        timeout(wait, socket.next())
+            .await
+            .unwrap()
+            .unwrap()
+            .unwrap(),
+        Message::text("ready")
+    );
+    sqlx::query("SELECT pg_notify('flow_attention',gen_random_uuid()::text)")
+        .execute(&api.pool)
+        .await
+        .unwrap();
+    assert!(
+        timeout(Duration::from_millis(300), socket.next())
+            .await
+            .is_err()
+    );
+    let mut tx = api.pool.begin().await.unwrap();
+    let insert = "INSERT INTO invoice_deliveries(workspace_id,invoice_id,user_id,kind,status) SELECT workspace_id,id,created_by,'send',$2 FROM invoices WHERE id=$1::uuid";
+    sqlx::query(insert)
+        .bind(&invoice)
+        .bind("failed")
+        .execute(&mut *tx)
+        .await
+        .unwrap();
+    assert!(
+        timeout(Duration::from_millis(300), socket.next())
+            .await
+            .is_err()
+    );
+    tx.commit().await.unwrap();
+    assert_eq!(
+        timeout(wait, socket.next())
+            .await
+            .unwrap()
+            .unwrap()
+            .unwrap(),
+        Message::text("changed")
+    );
+    let p = priorities(api, &api.owner).await;
+    assert_eq!(
+        group(&p, "invoices.delivery")["items"][0]["ref_id"],
+        invoice
+    );
+    let (status, _) = call(
+        api,
+        Method::PUT,
+        &api.ws,
+        "/marks",
+        Some(json!({"kind":"invoices.delivery","ref_id":invoice,"state":"acknowledged"})),
+        Some(&api.owner),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK);
+    let p = priorities(api, &api.owner).await;
+    assert_eq!(group(&p, "invoices.delivery")["acknowledged_count"], 1);
+    sqlx::query(insert)
+        .bind(&invoice)
+        .bind("accepted")
+        .execute(&api.pool)
+        .await
+        .unwrap();
+    assert!(group(&priorities(api, &api.owner).await, "invoices.delivery").is_null());
+    socket.close(None).await.unwrap();
+    server.abort();
 }

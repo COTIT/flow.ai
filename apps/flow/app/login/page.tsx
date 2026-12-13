@@ -7,7 +7,7 @@ import { useTranslations } from "next-intl"
 import { useLogin, useSession } from "@verzo/api-client/auth"
 import { LocaleSwitcher } from "@verzo/i18n/locale-switcher"
 import { LoginForm } from "@verzo/ui/components/login-form"
-import { Logo } from "@verzo/ui/components/logo"
+import { Wordmark } from "@/components/frame/preferences"
 import { Notice } from "@verzo/ui/components/notice"
 import { ThemeToggle } from "@verzo/ui/components/theme-toggle"
 import { takeLoginFocus } from "@/lib/login-focus"
@@ -60,7 +60,7 @@ export default function LoginPage() {
         className="flex w-[min(440px,100%)] flex-col gap-5 rounded-[20px] glass-strong p-8 max-md:p-6"
         aria-busy={login.isPending}
       >
-        <Logo className="h-auto w-[168px]" />
+        <Wordmark />
         <div className="gold-rule w-12" />
         <p className="text-[13px] text-muted-foreground">
           {t("flow.loginSubtitle")}

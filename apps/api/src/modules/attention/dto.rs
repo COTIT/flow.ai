@@ -201,7 +201,7 @@ pub struct AttentionDelivery {
 }
 
 /// Attention kinds, in their fixed priority order. Each is a mark `kind` too.
-pub const KINDS: [&str; 9] = [
+pub const KINDS: [&str; 11] = [
     "stock.below_minimum",
     "orders.open",
     "invoices.overdue",
@@ -211,6 +211,8 @@ pub const KINDS: [&str; 9] = [
     "shipping.exception",
     "shipping.stale",
     "shipping.webhook",
+    "shipping.blocked",
+    "invoices.delivery",
 ];
 
 /// Flow noticed: alert groups the caller may see, most urgent first.

@@ -6,8 +6,8 @@ import { headers } from "next/headers"
 import "@verzo/ui/globals.css"
 import "@verzo/voice/styles/voice.css"
 import { QueryProvider } from "@verzo/api-client/query-provider"
-import { fontSans } from "@verzo/ui/lib/fonts"
-import { cn } from "@verzo/ui/lib/utils"
+import "./sayla.css"
+
 import { OfflineNavigation } from "@/components/offline-navigation"
 import { ThemeProvider } from "@/components/theme-provider"
 
@@ -26,12 +26,8 @@ export default async function RootLayout({
   // Set by proxy.ts; next-themes' inline script needs it to pass the CSP.
   const nonce = (await headers()).get("x-nonce") ?? undefined
   return (
-    <html
-      lang={locale}
-      suppressHydrationWarning
-      className={cn("font-sans antialiased", fontSans.variable)}
-    >
-      <body className="theme-glass">
+    <html lang={locale} suppressHydrationWarning className="antialiased">
+      <body className="theme-glass sayla">
         <NextIntlClientProvider>
           <ThemeProvider nonce={nonce}>
             <QueryProvider>{children}</QueryProvider>

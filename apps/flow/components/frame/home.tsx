@@ -1,14 +1,15 @@
 "use client"
 
 import { useEffect, useSyncExternalStore } from "react"
-import Link from "next/link"
+import { usePreference } from "./preferences"
+import { InlineDock } from "./dock-layer"
 import { useTranslations } from "next-intl"
-import { ArrowRight, Mic } from "lucide-react"
+import { Mic, MessageSquare } from "lucide-react"
 
 import { useSession } from "@verzo/api-client/auth"
 import { useUsersMe } from "@verzo/api-client/endpoints/users"
 import { sessionStore } from "@verzo/api-client/session"
-import { Button, buttonVariants } from "@verzo/ui/components/button"
+import { Button } from "@verzo/ui/components/button"
 import { EmptyState } from "@verzo/ui/components/empty-state"
 import { Notice } from "@verzo/ui/components/notice"
 import { useVoice } from "@verzo/voice/components/provider"
@@ -19,22 +20,13 @@ import { Noticed } from "@/components/home/noticed" // F2
 import { YourFlow } from "@/components/home/your-flow" // F2
 import { StudioResume } from "@/components/studio/resume" // F5
 import { EndCall } from "./conversation"
-import { useWorkspaceChoices, WorkspacePicker } from "./header"
+import { useWorkspaceChoices } from "./header"
 import { Immersive } from "./immersive"
 import { OrbCaption } from "./orb-caption"
 import { OrbSlot } from "./orb-layer"
 import { ApprovalScene } from "@/components/task/approval-scene" // F4
 
-const greeting = (hour: number) =>
-  hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening"
 const noChange = () => () => {}
-/** The local hour on the client only; the server renders no greeting, so they never disagree. */
-const useLocalHour = () =>
-  useSyncExternalStore(
-    noChange,
-    () => new Date().getHours(),
-    () => null
-  )
 
 /** Set once a conversation has started on this device: the microphone note has done its job. */
 const STARTED = "genesy.flow.started"
@@ -61,7 +53,7 @@ export function Home() {
   const resultOpen = useFlow((s) => s.resultOpen)
   const live = voice.connected || voice.starting || voice.upgrading
   const { state } = useReadiness()
-  const hour = useLocalHour()
+  const bar = usePreference("bar").value === "bar"
   // The server renders no note; the client shows it until the first conversation (P6).
   const started = useSyncExternalStore(noChange, readStarted, () => true)
   useEffect(() => {
@@ -72,8 +64,6 @@ export function Home() {
       // Blocked storage: the note simply keeps showing.
     }
   }, [voice.connected])
-  const firstName = me.data?.data.user.name?.trim().split(/\s+/)[0]
-
   if (me.isError || workspaces.isError)
     return (
       <Notice
@@ -133,57 +123,7 @@ export function Home() {
       ? flowStore.setState({ immersive: true, resultOpen: false })
       : void voice.start(false)
   return (
-    <div className="flex flex-col items-center gap-5 py-6 text-center max-md:py-3">
-      <div className="flex flex-col gap-1">
-        {hour === null ? null : (
-          <p className="text-sm text-muted-foreground">
-            {firstName
-              ? t(`shell.greetingName.${greeting(hour)}`, { name: firstName })
-              : t(`shell.${greeting(hour)}`)}
-          </p>
-        )}
-        <h1 className="text-2xl font-semibold text-balance">
-          {t("shell.flowTitle")}
-        </h1>
-        <p className="max-w-md text-sm text-balance text-muted-foreground">
-          {t("shell.flowText")}
-        </p>
-      </div>
-      {/* P6: which business, and the shop, always in sight: one calm line, two things only. */}
-      {/* Its height is kept from the first paint: the orb's place below never jumps. */}
-      <div
-        role="group"
-        aria-label={t("shell.business")}
-        className="-my-2 flex min-h-11 max-w-full flex-wrap items-center justify-center gap-x-1 text-sm"
-      >
-        {current ? (
-          <>
-            {choices.length > 1 ? (
-              <WorkspacePicker
-                from="home"
-                label={t("shell.switchBusiness")}
-                className="min-h-11 max-w-56 border-transparent bg-transparent font-medium shadow-none hover:bg-accent dark:bg-transparent"
-              />
-            ) : (
-              <span className="px-3 font-medium">{current.display_name}</span>
-            )}
-            <span aria-hidden className="text-muted-foreground">
-              ·
-            </span>
-            <Link
-              href="/storefront"
-              prefetch={false}
-              className={buttonVariants({
-                variant: "ghost",
-                className: "min-h-11 font-medium",
-              })}
-            >
-              {t("shell.yourShop")}
-              <ArrowRight aria-hidden />
-            </Link>
-          </>
-        ) : null}
-      </div>
+    <div className="sf-home" data-bar={bar}>
       {/* The keyboard's and screen reader's orb: its place in the page, first in the content. */}
       <button
         type="button"
@@ -192,8 +132,10 @@ export function Home() {
         onClick={orbAction}
         className="rounded-full focus-visible:ring-4 focus-visible:ring-(--gold) focus-visible:ring-offset-4 focus-visible:ring-offset-background focus-visible:outline-none"
       >
-        <OrbSlot name="ambient" className="size-40 sm:size-56" />
+        <OrbSlot name="ambient" className="size-[108px] sm:size-[146px]" />
+        {bar && <strong>Sayla AI</strong>}
       </button>
+      <h1>{t("design.help")}</h1>
       {/* The orb is the one primary action; the words under it say what a tap does. */}
       {/* The words are a second, larger target for a pointer (the orb button above is the
           keyboard's and screen reader's one). */}
@@ -220,47 +162,49 @@ export function Home() {
       ) : live ? (
         <OrbCaption />
       ) : (
-        <Button
-          variant="ghost"
-          tabIndex={-1}
-          aria-hidden
-          className="min-h-11 text-base font-medium"
-          onClick={orbAction}
-        >
-          <Mic aria-hidden />
-          {t("shell.tapToTalk")}
-        </Button>
-      )}
-      {!live && state === "available" ? (
-        <>
+        <div className="flex items-center gap-1 text-muted-foreground">
           <Button
-            variant="outline"
-            className="min-h-11"
-            onClick={() =>
-              void voice
-                .start(true)
-                .then(() =>
-                  requestAnimationFrame(() =>
-                    document
-                      .querySelector<HTMLElement>("[data-flow-composer]")
-                      ?.focus()
-                  )
-                )
-            }
+            variant="ghost"
+            tabIndex={-1}
+            aria-hidden
+            className="min-h-11 text-base font-medium"
+            onClick={orbAction}
           >
-            {t("shell.typeInstead")}
+            <Mic aria-hidden />
+            {t("shell.tapToTalk")}
           </Button>
-          {started ? null : (
-            <p className="max-w-sm text-xs text-muted-foreground">
-              {t("voice.micHint")}
-            </p>
+          {state === "available" && (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="size-11"
+              title={t("shell.typeInstead")}
+              aria-label={t("shell.typeInstead")}
+              onClick={() =>
+                void voice
+                  .start(true)
+                  .then(() =>
+                    requestAnimationFrame(() =>
+                      document
+                        .querySelector<HTMLElement>("[data-flow-composer]")
+                        ?.focus()
+                    )
+                  )
+              }
+            >
+              <MessageSquare />
+            </Button>
           )}
-        </>
-      ) : null}
+        </div>
+      )}
+      <InlineDock />
+      {!live && state === "available" && !started && (
+        <p className="text-xs text-muted-foreground">{t("voice.micHint")}</p>
+      )}
+      <Noticed />
+      <YourFlow />
       <StudioResume /> {/* F5 */}
       <DiscoveryHint /> {/* F3 */}
-      <Noticed /> {/* F2 */}
-      <YourFlow /> {/* F2 */}
     </div>
   )
 }

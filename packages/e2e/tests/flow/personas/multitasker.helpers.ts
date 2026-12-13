@@ -14,7 +14,7 @@ import commonSw from "../../../../../packages/i18n/messages/sw.json" with { type
 import { expect, markInjected, watchProblems } from "../../../src/test"
 import type { FakeApi } from "../../office/fake-api"
 import { ACTION, stockReview } from "../task"
-import { revealHeader } from "../shell"
+import { openNavigation, revealHeader } from "../shell"
 import { fakeAgent, type Agent } from "../voice"
 import { openComposer, type Persona } from "./harness"
 
@@ -247,7 +247,7 @@ export async function switchWorkspace(page: Page, to: string) {
   return true
 }
 export async function setLanguage(page: Page, to: Locale) {
-  await showHeader(page)
+  await openNavigation(page)
   const t = L[await localeOf(page)]
   const select = page.getByRole("combobox", { name: t.language })
   if (!(await select.isVisible().catch(() => false))) return false
@@ -255,7 +255,7 @@ export async function setLanguage(page: Page, to: Locale) {
   return true
 }
 export async function logOut(page: Page) {
-  await showHeader(page)
+  await openNavigation(page)
   const label = L[await localeOf(page)].logout
   const done = await clickIf(page, label, false)
   // While a conversation or task is live, Log out asks first (P10-3): confirm.

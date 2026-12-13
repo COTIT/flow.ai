@@ -5,6 +5,8 @@ import { useQueryClient } from "@tanstack/react-query"
 
 import { useSession } from "@verzo/api-client/auth"
 import {
+  getAttentionPrioritiesQueryKey,
+  getAttentionSummaryQueryKey,
   useAttentionPriorities,
   useAttentionSummary,
 } from "@verzo/api-client/endpoints/attention"
@@ -64,10 +66,66 @@ export function useAttention() {
   })
 }
 
-export function usePriorities() {
+// Push only invalidates the guarded snapshot. Keep the timer for midnight, snooze expiry
+// and missed events. A fresh snapshot on every handshake closes the reconnect gap.
+export function useLiveAttention() {
+  const ws = useWorkspace()
+  const token = useSession((s) => s.token)
+  const client = useQueryClient()
+  useEffect(() => {
+    if (!ws || !token) return
+    let stopped = false
+    let socket: WebSocket | undefined
+    let timer: ReturnType<typeof setTimeout>
+    let delay = 1000
+    function connect() {
+      if (stopped) return
+      const url = new URL(
+        "/v1/workspace/" + encodeURIComponent(ws) + "/attention/live",
+        location.origin
+      )
+      url.protocol = location.protocol === "https:" ? "wss:" : "ws:"
+      const stream = new WebSocket(url)
+      socket = stream
+      stream.onopen = () => {
+        if (!stopped) stream.send(token!)
+      }
+      stream.onmessage = ({ data }) => {
+        if (stopped || (data !== "changed" && data !== "ready")) return
+        delay = 1000
+        for (const queryKey of [
+          getAttentionPrioritiesQueryKey(ws),
+          getAttentionSummaryQueryKey(ws),
+        ]) {
+          void client.invalidateQueries({ queryKey })
+        }
+      }
+      stream.onclose = () => {
+        if (stopped) return
+        timer = setTimeout(connect, delay + Math.random() * 500)
+        delay = Math.min(30000, delay * 2)
+      }
+    }
+    connect()
+    return () => {
+      stopped = true
+      clearTimeout(timer)
+      socket?.close()
+    }
+  }, [ws, token, client])
+}
+
+export function usePriorities(watch = false) {
   const ws = useWorkspace()
   return useAttentionPriorities(ws, {
-    query: { enabled: !!ws, ...live(TTL.attention) },
+    // The persistent bell owns polling. Other consumers share the same query.
+    query: {
+      enabled: !!ws,
+      ...live(TTL.attention),
+      refetchInterval: watch ? 30_000 : false,
+      refetchOnWindowFocus: watch ? "always" : false,
+      refetchOnReconnect: watch ? "always" : false,
+    },
   })
 }
 

@@ -10,7 +10,7 @@ import {
   RUAHA,
   savedToken,
 } from "./api"
-import { revealHeader } from "./shell"
+import { openNavigation } from "./shell"
 
 test("a visitor who is not signed in is sent to the login page", async ({
   page,
@@ -29,10 +29,10 @@ test("logging in opens the landing with who and where", async ({ page }) => {
   await page.goto("/login")
   await logIn(page)
   await expect(page).toHaveURL("/")
-  await expect(page.getByText(AMINA.name)).toBeVisible()
-  // Where: the header, and (P6) the start screen's business line.
-  await expect(page.locator("[data-flow-header]").getByText("Ilundo Honey Co.")).toBeVisible()
-  await expect(page.getByRole("group", { name: "Your business" })).toContainText("Ilundo Honey Co.")
+  const menu = await openNavigation(page)
+  await expect(menu.getByText(AMINA.name)).toBeVisible()
+  await expect(menu.getByText("Ilundo Honey Co.")).toBeVisible()
+  await page.keyboard.press("Escape")
   await expect(
     page.getByRole("button", { name: "Type instead", exact: true })
   ).toBeVisible()
@@ -92,9 +92,10 @@ test("logging out forgets the session and shows no earlier data to the next logi
   await readiness(page, 200, { enabled: true, ready: true })
   await page.goto("/login")
   await logIn(page)
-  await expect(page.getByText(AMINA.name)).toBeVisible()
+  const menu = await openNavigation(page)
+  await expect(menu.getByText(AMINA.name)).toBeVisible()
 
-  await (await revealHeader(page)).getByRole("button", { name: "Log out" }).click()
+  await menu.getByRole("button", { name: "Log out" }).click()
   await expect(page).toHaveURL("/login")
   await expect(page.getByText("Your session ended.")).toHaveCount(0)
   expect(await savedToken(page)).toBeNull()
@@ -126,12 +127,16 @@ test("logging out forgets the session and shows no earlier data to the next logi
   })
   await logIn(page, BARAKA.email)
   await expect(page).toHaveURL("/")
-  await expect(page.locator("[data-flow-header]").getByText(RUAHA.display_name)).toBeVisible()
-  await expect(page.getByRole("group", { name: "Your business" })).toContainText(RUAHA.display_name)
+  const loadingMenu = await openNavigation(page)
+  await expect(loadingMenu.getByText(RUAHA.display_name)).toBeVisible()
+  await page.keyboard.press("Escape")
   await expect(page.getByText(AMINA.name)).toHaveCount(0)
   await expect(page.getByText("Ilundo Honey Co.")).toHaveCount(0)
   release()
-  await expect(page.getByText(BARAKA.name)).toBeVisible()
+  await page.getByRole("button", { name: "Continue", exact: true }).click()
+  const nextMenu = await openNavigation(page)
+  await expect(nextMenu.getByText(BARAKA.name)).toBeVisible()
+  await expect(nextMenu.getByText(RUAHA.display_name)).toBeVisible()
 })
 
 test.describe("a token the API refuses (expired or revoked)", () => {

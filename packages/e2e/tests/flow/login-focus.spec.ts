@@ -7,7 +7,7 @@ import { seedSession } from "../../src/session"
 import { expect, test } from "../../src/test"
 import { flowApi, mockApi } from "./api"
 import { sc } from "./scenes-api"
-import { revealHeader } from "./shell"
+import { openNavigation } from "./shell"
 
 const heading = (page: Page) => page.getByRole("heading", { level: 1, name: "Log in" })
 const onBody = (page: Page) => page.evaluate(() => document.activeElement === document.body)
@@ -24,7 +24,7 @@ test("log out by keyboard, then browser Back and Forward: focus stays on the log
   // Somewhere in the app first, so Back after logging out leads into the signed-in app.
   await page.getByRole("region", { name: sc.yourFlow }).getByRole("link").first().click()
   await expect(page).toHaveURL(/\/scenes\//)
-  const logout = (await revealHeader(page)).getByRole("button", { name: "Log out" })
+  const logout = (await openNavigation(page)).getByRole("button", { name: "Log out" })
   await logout.focus()
   await page.keyboard.press("Enter")
   await expect(page).toHaveURL(/\/login$/)

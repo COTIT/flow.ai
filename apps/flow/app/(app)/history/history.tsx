@@ -1,7 +1,8 @@
 "use client"
 
 import { useState } from "react"
-import { useRouter } from "next/navigation"
+import Link from "next/link"
+import { useRouter, useSearchParams } from "next/navigation"
 import { useFormatter, useTranslations } from "next-intl"
 import {
   useInfiniteQuery,
@@ -34,9 +35,10 @@ type Detail = { conversation: HistoryConversation; sources: unknown[] }
 export function History() {
   const workspaceId = useSession((s) => s.workspaceId)
   const user = useUsersMe().data?.data.user
+  const params = useSearchParams()
   return (
     <HistoryBrowser
-      key={`${user?.id}:${workspaceId}`}
+      key={`${user?.id}:${workspaceId}:${params.get("conversation")}`}
       owner={`${user?.id}:${workspaceId}`}
       ready={Boolean(user?.id && workspaceId)}
     />
@@ -50,7 +52,10 @@ function HistoryBrowser({ owner, ready }: { owner: string; ready: boolean }) {
   const voice = useVoice()
   const router = useRouter()
   const client = useQueryClient()
-  const [selected, setSelected] = useState<string | null>(null)
+  const params = useSearchParams()
+  const [selected, setSelected] = useState<string | null>(
+    params.get("conversation")
+  )
   const [search, setSearch] = useState("")
   const [q, setQ] = useState("")
   const [messageSearch, setMessageSearch] = useState("")
@@ -58,19 +63,7 @@ function HistoryBrowser({ owner, ready }: { owner: string; ready: boolean }) {
   const [deleting, setDeleting] = useState(false)
   const base = ["conversation-history", owner]
   const enabled = ready && voice.historyEnabled
-  const list = useInfiniteQuery({
-    queryKey: [...base, "list", q],
-    enabled,
-    initialPageParam: undefined as string | undefined,
-    queryFn: ({ pageParam, signal }) =>
-      historyRequest<List>(
-        { command: "list", q, cursor: pageParam, limit: 30 },
-        signal
-      ),
-    getNextPageParam: (last) =>
-      last.has_more && last.cursor ? last.cursor : undefined,
-    retry: false,
-  })
+  const list = useHistoryList(owner, enabled, q)
   const detail = useQuery({
     queryKey: [...base, "get", selected],
     enabled: enabled && Boolean(selected),
@@ -117,8 +110,7 @@ function HistoryBrowser({ owner, ready }: { owner: string; ready: boolean }) {
         router.push("/")
         return
       }
-      if (command === "delete")
-        await voice.deleteConversation(selected)
+      if (command === "delete") await voice.deleteConversation(selected)
       else if (command === "end" && selected === voice.logicalConversationId)
         await voice.endConversation()
       else await historyRequest({ command, logicalConversationId: selected })
@@ -376,5 +368,45 @@ function HistoryBrowser({ owner, ready }: { owner: string; ready: boolean }) {
         onConfirm={() => action.mutate("delete")}
       />
     </section>
+  )
+}
+
+function useHistoryList(owner: string, enabled: boolean, q: string) {
+  const base = ["conversation-history", owner]
+  return useInfiniteQuery({
+    queryKey: [...base, "list", q],
+    enabled,
+    initialPageParam: undefined as string | undefined,
+    queryFn: ({ pageParam, signal }) =>
+      historyRequest<List>(
+        { command: "list", q, cursor: pageParam, limit: 30 },
+        signal
+      ),
+    getNextPageParam: (last) =>
+      last.has_more && last.cursor ? last.cursor : undefined,
+    retry: false,
+  })
+}
+export function Recent() {
+  const ws = useSession((s) => s.workspaceId)
+  const user = useUsersMe().data?.data.user
+  const t = useTranslations()
+  const list = useHistoryList(`${user?.id}:${ws}`, !!ws && !!user, "")
+  const rows = list.data?.pages[0]?.conversations.slice(0, 4)
+  if (!rows?.length) return null
+  return (
+    <div className="sf-recent">
+      <small>{t("design.recent")}</small>
+      {rows.map((item) => (
+        <Link
+          key={item.id}
+          prefetch={false}
+          onClick={(event) => event.currentTarget.closest("dialog")?.close()}
+          href={"/history?conversation=" + encodeURIComponent(item.id)}
+        >
+          {item.title || t("history.untitled")}
+        </Link>
+      ))}
+    </div>
   )
 }

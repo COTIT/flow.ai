@@ -104,7 +104,11 @@ export function useConversationLayout() {
   const resultOpen = useFlow((s) => s.resultOpen)
   const b = useBand()
   const store = useRailStore()
-  const viewport = useViewportWidth()
+  const widthAvailable = useViewportWidth()
+  const viewport =
+    widthAvailable > (pathname.startsWith("/scenes/") ? 1440 : 960)
+      ? widthAvailable - 238
+      : widthAvailable
   // Too narrow for a rail beside results that keep RESULTS_MIN (e.g. 640 px at 200% zoom): the
   // conversation is a sheet there, as on a phone (P9-7).
   const sheetOnly = b === "phone" || viewport < RAIL.min + RESULTS_MIN + FRAME

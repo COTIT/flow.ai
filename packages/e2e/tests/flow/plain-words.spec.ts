@@ -59,7 +59,7 @@ test("a file says Ready to send, then Sent to Sayla", async ({ page }) => {
 test("what needs attention reads plainly on home and in its scene", async ({ page }) => {
   await page.goto("/")
   const card = page.getByRole("region", { name: "Needs your attention" })
-  await expect(card).toContainText("things need your attention")
+  await expect(page.getByRole("link",{name:/things need your attention/})).toBeVisible()
   await expect(card).toContainText("orders waiting to be sent")
   await card.getByRole("link", { name: "See what needs attention" }).click()
   await expect(page.getByRole("heading", { level: 1, name: "Needs your attention" })).toBeVisible()
