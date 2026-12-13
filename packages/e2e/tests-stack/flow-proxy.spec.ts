@@ -45,12 +45,13 @@ test("a real Flow login shows the member, the workspace and Office's assistant s
   const me = await request.get(`${urls.api}/v1/me`, { headers })
   const { name } = (await me.json()).data.user as { name: string }
   await loginFlow(page, owner)
-  const sidebar = page.locator(".sf-layout > aside")
-  await expect(sidebar.getByText(name, { exact: true })).toBeVisible()
-  await expect(sidebar.getByText(afm.display_name, { exact: true })).toBeVisible()
   await expect(
     page.getByRole("status").filter({ hasText: "The assistant is turned off" })
   ).toBeVisible()
+  const menu = page.locator('[data-flow-pane="navigation"]:visible')
+  if (!(await menu.isVisible())) await page.locator("[data-flow-handle]").click()
+  await expect(menu.getByText(name, { exact: true })).toBeVisible()
+  await expect(menu.getByText(afm.display_name, { exact: true })).toBeVisible()
 })
 
 test("readiness through Flow equals Office's own answer", async ({
