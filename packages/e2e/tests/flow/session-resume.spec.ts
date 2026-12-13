@@ -85,7 +85,7 @@ test.describe("starting a conversation after the login expired", () => {
     await logInAgain(page)
     // Logging in again goes back to the scene the person was on (P8-3), the draft with it.
     await expect(page).toHaveURL(/\/scenes\//)
-    await expect(page.getByLabel(v.message)).toHaveValue(DRAFT)
+    await expect(page.getByLabel(v.message)).toHaveText(DRAFT)
   })
 
   test("P8-1 a draft is not given to another person who logs in on the same tab", async ({ page }) => {
@@ -103,7 +103,7 @@ test.describe("starting a conversation after the login expired", () => {
       route.fulfill({ json: { data: { user: { id: "u-other", first_name: "Other", permissions: [] } } } })
     )
     await logInAgain(page)
-    await expect(page.getByLabel(v.message)).toHaveValue("")
+    await expect(page.getByLabel(v.message)).toHaveText("")
   })
 })
 
@@ -123,7 +123,7 @@ test("P8-1 a draft is dropped when the person logs out by choice", async ({ page
   await page.getByLabel("Password").fill("e2e-password-only")
   await page.getByRole("button", { name: "Log in" }).click()
   await expect(page).toHaveURL(/\/$/)
-  await expect(page.getByLabel(v.message)).toHaveValue("")
+  await expect(page.getByLabel(v.message)).toHaveText("")
 })
 
 test.describe("approving after the login expired", () => {

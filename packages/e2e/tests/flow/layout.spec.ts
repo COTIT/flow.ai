@@ -295,11 +295,11 @@ test("SW9: the composer is one stable field: focus and draft survive a review op
   agent.call("orders_create", { body: { reference: "Flow e2e order" } })
   await expect(scene(page)).toContainText("Flow e2e order")
   await expect(field).toBeFocused()
-  await expect(field).toHaveValue("half a thought")
+  await expect(field).toHaveText("half a thought")
   expect(await same()).toBe(true)
   // Enter sends nothing while the action waits.
   await page.keyboard.press("Enter")
-  await expect(field).toHaveValue("half a thought")
+  await expect(field).toHaveText("half a thought")
 
   // The rail or sheet opens and closes; the field is the same element with the same draft.
   const w = page.viewportSize()!.width
@@ -320,12 +320,12 @@ test("SW9: the composer is one stable field: focus and draft survive a review op
       await page.getByRole("button", { name: s.lowerConversation }).click()
     }
   }
-  await expect(field).toHaveValue("half a thought")
+  await expect(field).toHaveText("half a thought")
   expect(await same()).toBe(true)
 
   // A scene change: still the same field, the draft kept.
   await page.getByRole("button", { name: s.backHome }).click()
-  await expect(field).toHaveValue("half a thought")
+  await expect(field).toHaveText("half a thought")
   expect(await same()).toBe(true)
   await expectSingleScroller(page)
 })

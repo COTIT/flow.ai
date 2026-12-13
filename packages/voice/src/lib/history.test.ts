@@ -71,6 +71,31 @@ describe("Flow history continuity", () => {
       },
     ])
   })
+  it("restores timestamps and keeps attempts distinct from confirmed provider turns", () => {
+    const sent_at = "2026-12-14T03:01:02Z"
+    const message = {
+      id: "m",
+      source_id: "s",
+      key: "k",
+      ordinal: 1,
+      role: "user",
+      text: "Sales",
+      modality: "text",
+      sent_at,
+      provenance: "provisional",
+    } as const
+    const rows = historyRows([
+      { ...message, status: "failed" },
+      { ...message, status: "sent_unconfirmed" },
+      { ...message, status: "complete", provenance: "final" },
+    ])
+    expect(rows.map((row) => row.delivery)).toEqual([
+      "failed",
+      "sent_unconfirmed",
+      "read",
+    ])
+    expect(rows.every((row) => row.createdAt === sent_at)).toBe(true)
+  })
   it("holds one non-queued microphone lease until released, fails closed without Web Locks", async () => {
     const held = new Set<string>()
     const locks = {

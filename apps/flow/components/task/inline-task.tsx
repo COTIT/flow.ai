@@ -27,6 +27,7 @@ export function InlineTask() {
   const voice = useVoice()
   const decided = useTask((s) => s.decided)
   const result = useTask((s) => s.result)
+  const hiddenReceipt = useTask((s) => s.hiddenReceipt)
   const pathname = usePathname()
   // Home's task screen shows it already (no live conversation, or "Show all"): never twice.
   const elsewhere = useFlow((s) => s.resultOpen) && pathname === "/"
@@ -72,7 +73,7 @@ export function InlineTask() {
           <Clarify />
           <BatchReview />
           <ReviewPanel withButtons />
-          {decided && result && !voice.review ? (
+          {decided && result && !voice.review && hiddenReceipt !== decided.ticket ? (
             <Receipt review={decided} outcome={result} />
           ) : null}
         </>

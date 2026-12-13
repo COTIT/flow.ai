@@ -3,7 +3,9 @@
     "endCall": "End call",
     "delivery": {
       "queued": "Queued",
-      "sent_unconfirmed": "Sent; confirmation unavailable"
+      "sent_unconfirmed": "Sent · Read unconfirmed",
+      "read": "Read by assistant",
+      "failed": "Send failed"
     },
     "eyebrow": "Your office, in conversation",
     "title": "Voice assistant",

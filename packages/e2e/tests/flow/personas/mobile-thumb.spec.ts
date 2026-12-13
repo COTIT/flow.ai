@@ -218,7 +218,7 @@ test("mobile thumb: one hand, edges, swipes, long-press, keyboard, rotation", as
         // A short landscape with the keyboard is P10-2; rotation alone is what is tested here.
         await page.setViewportSize({ width: height, height: width })
         await settledHeight()
-        if (draft) await expect(box, "the draft was lost on rotate").toHaveValue("half a thought")
+        if (draft) await expect(box, "the draft was lost on rotate").toHaveText("half a thought")
       },
     },
     {
@@ -615,7 +615,7 @@ for (const [name, size] of Object.entries({ phone: SIZES.phone, se: SIZES.se }))
     await page.setViewportSize({ width: size.height, height: size.width })
     await page.waitForTimeout(500)
     await expectDockReachable(page)
-    await expect(page.getByLabel(labels.message)).toHaveValue("half a thought")
+    await expect(page.getByLabel(labels.message)).toHaveText("half a thought")
     await expectSingleScroller(page)
     await page.setViewportSize(size)
     await page.waitForTimeout(500)

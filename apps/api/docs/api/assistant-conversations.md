@@ -29,7 +29,7 @@ A conversation can have several sources, including fresh sessions created after 
 
 ## Provisional events
 
-An event is `{key, ordinal, role, text, modality, status, interrupted?}`. Roles are `user|agent`, modalities `text|voice`, statuses `queued|sent_unconfirmed|complete`. `interrupted` defaults to false. Send 1–100 events per request, at most 128 KiB total. Each text is at most 16 KiB; keys are 1–256 bytes and ordinals 0–999999. Batch keys and ordinals must be unique. Unknown fields, including tool or approval data, are refused with 422.
+An event is `{key, ordinal, role, text, modality, status, interrupted?}`. Roles are `user|agent`, modalities `text|voice`, statuses `queued|sent_unconfirmed|failed|complete`. `interrupted` defaults to false. Send 1–100 events per request, at most 128 KiB total. Each text is at most 16 KiB; keys are 1–256 bytes and ordinals 0–999999. Batch keys and ordinals must be unique. Unknown fields, including tool or approval data, are refused with 422.
 
 Source, conversation, session and original login must all match. A closed session permits its last flush; a cleaned session cannot append. Exact retries leave revisions and activity unchanged. Delivery state never regresses, and existing event role, modality and ordinal are fixed. New user dialogue refreshes the 90-day inactivity window.
 
@@ -68,6 +68,8 @@ A transaction locks the logical conversation, removes complete provisional rows,
   }
 }
 ```
+
+`sent_at` is the first dispatch attempt time for provisional messages or the provider turn time for final messages. It is null while queued or when unavailable. An attempted dispatch alone does not confirm a read.
 
 Messages follow source ordinal, turn ordinal and id. `limit` defaults to 50 and is at most 100. Every complete response, including metadata, stays within 64 KiB; a smaller page carries `has_more` and a cursor. Searches are literal, case-insensitive text matches; SQL wildcard characters in `q` stay literal. `tail=true` selects the latest complete messages, excludes delivery-uncertain evidence, then returns ascending order. Its cursor walks toward older messages.
 

@@ -21,7 +21,7 @@ test("Back to home while offline keeps the scene, the draft and says why", async
   await expect(notice(page)).toBeVisible()
   expect(page.url(), "still in Flow").toMatch(/^http.*\/scenes\/orders$/)
   await expect(dock(page)).toBeVisible()
-  await expect(page.getByLabel(v.message)).toHaveValue(
+  await expect(page.getByLabel(v.message)).toHaveText(
     "Draft I am still typing"
   )
 
@@ -36,7 +36,7 @@ test("Back to home while offline keeps the scene, the draft and says why", async
   expect(await page.evaluate(() => history.length), "one navigation").toBe(
     before + 1
   )
-  await expect(page.getByLabel(v.message)).toHaveValue(
+  await expect(page.getByLabel(v.message)).toHaveText(
     "Draft I am still typing"
   )
 })

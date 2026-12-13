@@ -73,7 +73,7 @@ test("P3-5 a page that couldn't load keeps Flow around it and loads once back on
   // Flow stays: the header, the dock with the draft, a way home. Never "Nothing was changed" as a crash.
   await expect(page.getByRole("banner")).toBeAttached()
   await expect(dock(page)).toBeVisible()
-  await expect(page.getByLabel(v.message)).toHaveValue(DRAFT)
+  await expect(page.getByLabel(v.message)).toHaveText(DRAFT)
   await expect(page.getByRole("link", { name: "Go to the start" })).toBeVisible()
   await expect(page.getByText("This screen stopped working")).toHaveCount(0)
   await expectNoHorizontalScroll(page)
@@ -82,7 +82,7 @@ test("P3-5 a page that couldn't load keeps Flow around it and loads once back on
   await expect(page.getByRole("heading", { level: 1, name: "Storefront design" })).toBeVisible()
   await expect(page).toHaveURL(/\/storefront$/)
   await expect(dock(page)).toBeVisible()
-  await expect(page.getByLabel(v.message)).toHaveValue(DRAFT)
+  await expect(page.getByLabel(v.message)).toHaveText(DRAFT)
 })
 
 test("P3-5 Try again offline stays put and says why; online it loads the page", async ({ page, api }) => {
@@ -94,12 +94,12 @@ test("P3-5 Try again offline stays put and says why; online it loads the page", 
   await expect(failed(page)).toBeVisible()
   await expect(page.getByText("You're offline. This page loads again once you're back online.")).toBeVisible()
   await expect(dock(page)).toBeVisible()
-  await expect(page.getByLabel(v.message)).toHaveValue(DRAFT)
+  await expect(page.getByLabel(v.message)).toHaveText(DRAFT)
 
   // Back online: the `online` event loads it by itself.
   await back()
   await expect(page.getByRole("heading", { level: 1, name: "Storefront design" })).toBeVisible()
-  await expect(page.getByLabel(v.message)).toHaveValue(DRAFT)
+  await expect(page.getByLabel(v.message)).toHaveText(DRAFT)
 })
 
 test("P3-5 the code failed but the browser stayed online: Try again loads that page for real", async ({ page, api }) => {
@@ -112,7 +112,7 @@ test("P3-5 the code failed but the browser stayed online: Try again loads that p
   await expect(page.getByRole("heading", { level: 1, name: "Storefront design" })).toBeVisible()
   await expect(page).toHaveURL(/\/storefront$/)
   await expect(dock(page)).toBeVisible()
-  await expect(page.getByLabel(v.message)).toHaveValue(DRAFT)
+  await expect(page.getByLabel(v.message)).toHaveText(DRAFT)
 })
 
 test("P3-5 a scene whose code never arrived offers a real reload, not the same failure again", async ({ page, api }) => {
@@ -133,5 +133,5 @@ test("P3-5 a scene whose code never arrived offers a real reload, not the same f
   await expect(failed(page)).toHaveCount(0)
   await expect(page.getByText(sc.sceneError)).toHaveCount(0)
   await expect(page).toHaveURL(/\/scenes\//)
-  await expect(page.getByLabel(v.message)).toHaveValue(DRAFT)
+  await expect(page.getByLabel(v.message)).toHaveText(DRAFT)
 })

@@ -468,7 +468,7 @@ body.sayla {
 .sf-command:focus-within {
   border-color: #9581e0;
 }
-.sayla [data-inline] form :is(input, button:not([type="submit"])) {
+.sayla [data-inline] form :is(input, button:not([type="submit"], :focus-visible, [aria-pressed="true"])) {
   border: 0;
   box-shadow: none;
   background: transparent;

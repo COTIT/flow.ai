@@ -265,7 +265,7 @@ test("dumb breaker sweep: each garbage line shows as plain text; empty ones send
     // A send already on its way keeps the box; pressing again is what a person does.
     await expect(async () => {
       await box.press("Enter")
-      await expect(box).toHaveValue("", { timeout: 1_000 })
+      await expect(box).toHaveText("", { timeout: 1_000 })
     }, `box not cleared after ${JSON.stringify(text.slice(0, 30))}`).toPass({ timeout: 10_000 })
     await expectNotBroken(persona, dialogs)
     await persona.check()

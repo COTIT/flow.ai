@@ -1,5 +1,8 @@
 "use client"
 
+import { useCallback, useEffect } from "react"
+import { X } from "lucide-react"
+import { taskStore } from "@/lib/task-store"
 import { useTranslations } from "next-intl"
 
 import { useSession } from "@verzo/api-client/auth"
@@ -51,6 +54,17 @@ export function Receipt({
       )
     : undefined
   const receipt = receiptOf(review, outcome, readBack)
+  const task = useTranslations("task")
+  const close = useCallback(() => {
+    const current = taskStore.getState()
+    if (current.decided?.ticket !== review.ticket || current.result?.status !== "completed") return
+    taskStore.setState({ hiddenReceipt: review.ticket })
+  }, [review.ticket])
+  useEffect(() => {
+    if (receipt.status !== "completed") return
+    const timer = setTimeout(close, 30_000)
+    return () => clearTimeout(timer)
+  }, [close, receipt.status])
   const levels = stockLevels(review)
   const approved = (slot?: { warehouse: string }) => {
     const level = slot && levels.find((l) => l.warehouse === slot.warehouse)
@@ -64,16 +78,28 @@ export function Receipt({
       data-receipt={receipt.status}
       // The action id stays out of sight (no raw codes on screen); support can still read it.
       data-reference={receipt.reference ?? undefined}
-      className="flex min-w-0 flex-col gap-3 rounded-2xl border border-(--gold) p-4"
+      className="relative flex min-w-0 flex-col gap-3 rounded-2xl border border-(--gold) p-4"
     >
       <h2
         ref={heading}
         tabIndex={-1}
         id="flow-receipt-title"
-        className="text-sm font-semibold uppercase"
+        className="pr-10 text-sm font-semibold uppercase"
       >
         {t(`title.${receipt.status}`)}
       </h2>
+      {receipt.status === "completed" ? (
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          aria-label={task("dismiss")}
+          className="absolute top-1 right-1 size-11"
+          onClick={close}
+        >
+          <X aria-hidden />
+        </Button>
+      ) : null}
       {/* What changed, on the thing that changed: only values the server confirmed. */}
       {thing
         ? receipt.rows.map((row, i) =>

@@ -99,3 +99,17 @@ for (const [width, height, counts] of [
       })
   })
 }
+
+test("pasting an image before connecting opens a text session and attaches once", async ({ page }) => {
+  await fakeAgent(page)
+  await page.goto("/")
+  await page.getByLabel(v.message).evaluate((box, bytes) => {
+    const clipboardData = new DataTransfer()
+    clipboardData.items.add(new File([new Uint8Array(bytes)], "clipboard.png", { type: "image/png" }))
+    box.dispatchEvent(new ClipboardEvent("paste", { clipboardData, bubbles: true, cancelable: true }))
+  }, Array.from(PNG))
+  const tray = page.getByRole("list", { name: v.attachments })
+  await expect(tray.getByRole("listitem")).toHaveCount(1)
+  await tray.getByRole("button", { name: "clipboard.png" }).click()
+  await expect(tray.getByRole("listitem")).toHaveCount(0)
+})

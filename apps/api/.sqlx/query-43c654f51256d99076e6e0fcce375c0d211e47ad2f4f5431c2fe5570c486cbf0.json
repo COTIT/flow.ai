@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO assistant_conversation_turns(workspace_id,conversation_id,source_id,key,ordinal,role,text,modality,status,interrupted,provenance,sent_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,'provisional',CASE WHEN $9='queued' THEN NULL ELSE now() END) ON CONFLICT(workspace_id,source_id,key,provenance) DO UPDATE SET sent_at=COALESCE(assistant_conversation_turns.sent_at,EXCLUDED.sent_at),text=EXCLUDED.text,status=EXCLUDED.status,interrupted=assistant_conversation_turns.interrupted OR EXCLUDED.interrupted WHERE assistant_conversation_turns.workspace_id=$1 AND assistant_conversation_turns.conversation_id=$2 AND assistant_conversation_turns.role=EXCLUDED.role AND assistant_conversation_turns.modality=EXCLUDED.modality AND assistant_conversation_turns.ordinal=EXCLUDED.ordinal AND (CASE assistant_conversation_turns.status WHEN 'queued' THEN 0 WHEN 'sent_unconfirmed' THEN 1 WHEN 'failed' THEN 2 ELSE 3 END)<=(CASE EXCLUDED.status WHEN 'queued' THEN 0 WHEN 'sent_unconfirmed' THEN 1 WHEN 'failed' THEN 2 ELSE 3 END) AND (assistant_conversation_turns.text,assistant_conversation_turns.status,assistant_conversation_turns.interrupted) IS DISTINCT FROM (EXCLUDED.text,EXCLUDED.status,assistant_conversation_turns.interrupted OR EXCLUDED.interrupted)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Int8",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Bool"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "43c654f51256d99076e6e0fcce375c0d211e47ad2f4f5431c2fe5570c486cbf0"
+}

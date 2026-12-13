@@ -1,5 +1,21 @@
 {
   "shell": {
+    "format": {
+      "apply": "Toepassen",
+      "toggle": "Opmaak tonen of verbergen",
+      "bold": "Vet",
+      "italic": "Cursief",
+      "underline": "Onderstrepen",
+      "strike": "Doorhalen",
+      "link": "Link",
+      "orderedList": "Genummerde lijst",
+      "bulletList": "Opsomming",
+      "blockquote": "Citaat",
+      "code": "Code in tekst",
+      "codeBlock": "Codeblok",
+      "url": "Voer een link in of wis om te verwijderen",
+      "invalid": "Voer een geldige HTTP- of HTTPS-link in."
+    },
     "workspaceSwitched": "Overgeschakeld naar {name}",
     "phaseLabel": "Spraak",
     "phase": {

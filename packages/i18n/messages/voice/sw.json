@@ -3,7 +3,9 @@
     "endCall": "Maliza simu",
     "delivery": {
       "queued": "Kwenye foleni",
-      "sent_unconfirmed": "Imetumwa; uthibitisho haupatikani"
+      "sent_unconfirmed": "Imetumwa · Kusomwa hakujathibitishwa",
+      "read": "Imesomwa na msaidizi",
+      "failed": "Imeshindwa kutumwa"
     },
     "eyebrow": "Ofisi yako, kwa mazungumzo",
     "title": "Msaidizi wa sauti",

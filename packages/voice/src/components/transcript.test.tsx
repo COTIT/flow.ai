@@ -71,6 +71,27 @@ describe("TranscriptRows", () => {
     expect(out).not.toContain("completed")
   })
 
+  it("shows local send time, read state and safe user Markdown", () => {
+    const out = html(
+      [
+        {
+          id: "1",
+          role: "user",
+          text: "**Sales** <u>today</u> [unsafe](javascript:alert) ![x](https://tracker.test/p.png) <script>alert(1)</script>",
+          delivery: "read",
+          createdAt: "2026-12-12T12:30:00Z",
+        },
+      ],
+      { historyEnabled: true }
+    )
+    expect(out).toContain("<strong>Sales</strong>")
+    expect(out).toContain("<u>today</u>")
+    expect(out).not.toContain("javascript:")
+    expect(out).toContain("<time")
+    expect(out).toContain("delivery.read")
+    expect(out).not.toMatch(/<img|<script/)
+  })
+
   it("opens a record link row in a new tab without opener or referrer", () => {
     const out = html([
       {

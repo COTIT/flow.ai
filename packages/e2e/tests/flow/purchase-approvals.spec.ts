@@ -85,11 +85,11 @@ guarded("T37: the agent-task approval scene is unchanged", () => {
       .digest("hex")
   }
   expect(blob("components/task/approval-scene.tsx")).toBe(
-    "7a960b7ebf4bf6f00c452675e036429fef803205"
+    "2c2ae0428ca4593f4cb5d0c964ddde105bf81043"
   )
-  // The inline home composer now accepts attachments before a conversation starts.
+  // Reviewed receipt dismissal and rich composer changes. Purchase approval stays separate.
   expect(blob("components/frame/dock.tsx")).toBe(
-    "0a7e204a833b18b7570bd625ef0a988237297970"
+    "1a8cacb6ed5e745d61796bda0a595613ba0e7a9c"
   )
 })
 

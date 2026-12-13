@@ -416,7 +416,7 @@ test.describe("P6-6: a link or Back to home in a tunnel leaves Flow for the brow
     await page.waitForTimeout(1500)
     expect(page.url(), "Flow is gone (browser error page)").toMatch(/^http/)
     await expect(page.getByRole("region", { name: shell.dock })).toBeVisible()
-    await expect(page.getByLabel(v.message)).toHaveValue("Draft I am still typing")
+    await expect(page.getByLabel(v.message)).toHaveText("Draft I am still typing")
   })
   test("P6-6b: open a scene from Your Flow, offline", async ({ persona, page }) => {
     await page.goto("/")

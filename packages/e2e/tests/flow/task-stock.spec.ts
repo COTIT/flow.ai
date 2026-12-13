@@ -110,6 +110,8 @@ test("A: ambiguous honey → choose 500g → set 120 → 'actually 150' → only
   // Only the 150 action ran; its id is kept out of sight (J2).
   await expect(receipt(page)).toHaveAttribute("data-reference", "0193f6b0-1c2d-7e3f-8a9b-000000000150")
   await expectNoHorizontalScroll(page)
+  await receipt(page).getByRole("button", { name: k.dismiss }).click()
+  await expect(receipt(page)).toHaveCount(0)
   expect(agent.connections).toBe(1)
   expect(sessions.filter((s) => s.method === "POST").length).toBe(1)
 })
@@ -217,4 +219,17 @@ test("a task belongs to its workspace: after switching, nothing of it shows, als
     await expect(receipt(page)).toHaveCount(0)
     await expect(page.locator("[data-withdrawn]")).toHaveCount(0)
   }
+})
+
+test("completed receipt closes after thirty seconds", async ({ page }) => {
+  await page.clock.install()
+  const agent = await fakeAgent(page)
+  await stockRoutes(page)
+  await proposeStock(page, agent)
+  await scene(page).getByRole("button", { name: v.approve }).click()
+  await expect(receipt(page)).toHaveAttribute("data-receipt", "completed")
+  await page.clock.fastForward(28_000)
+  await expect(receipt(page)).toBeVisible()
+  await page.clock.fastForward(2_000)
+  await expect(receipt(page)).toHaveCount(0)
 })

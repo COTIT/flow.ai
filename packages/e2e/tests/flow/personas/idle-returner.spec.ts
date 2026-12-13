@@ -107,13 +107,16 @@ test.describe("comes back cleanly", () => {
     await persona.check()
   })
 
-  test("receipt shown, away an hour: the receipt is still there", async ({ persona, page, api }) => {
-    await setup(persona, page, api)
+  test("a completed receipt closes while away and reopens without another write", async ({ persona, page, api }) => {
+    const { confirms } = await setup(persona, page, api)
     await propose(persona, page)
     await scene(page).getByRole("button", { name: v.approve }).click()
     await expect(page.locator("[data-receipt]")).toBeVisible()
     await sleep(page, 60 * MIN)
+    await expect(page.locator("[data-receipt]")).toHaveCount(0)
+    await (await taskLine(page)).getByRole("button", { name: k.openReceipt }).click()
     await expect(page.locator("[data-receipt]")).toBeVisible()
+    expect(confirms).toHaveLength(1)
     await persona.check()
   })
 
@@ -218,7 +221,7 @@ test("idle returner: works, leaves mid-flow, comes back after expiry, sleep, hid
       // sends nothing, so it stays); an empty box gets a short question.
       if (expired && !onLogin(page)) {
         const box = page.getByLabel(v.message)
-        if (!(await box.inputValue().catch(() => "x"))) await box.fill("Are you there?").catch(() => {})
+        if (!(await box.textContent().catch(() => "x"))) await box.fill("Are you there?").catch(() => {})
         await box.press("Enter").catch(() => {})
       }
     }

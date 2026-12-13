@@ -407,6 +407,32 @@ describe("opt-in provider continuity", () => {
       modality: "text",
     })
   })
+  it("shows a failed send and keeps the draft retryable if the transport rejects it", async () => {
+    await mount()
+    await start()
+    sdk.sendUserMessage.mockImplementationOnce(() => { throw new Error("Disconnected") })
+    await act(async () => { expect(await voice.send("Sales")).toBe(false) })
+    expect(voice.messages.find((row) => row.text === "Sales")?.delivery).toBe("failed")
+    expect(calls.filter((c) => c.body.command === "events").at(-1)?.body.events[0]?.status).toBe("failed")
+  })
+  it("timestamps sends and associates a provider echo with the original message only", async () => {
+    await mount()
+    const options = await start()
+    await act(async () => { await voice.send("Sales") })
+    const sent = voice.messages.find((row) => row.text === "Sales")!
+    expect(sent.createdAt).toBeTruthy()
+    expect(sent.delivery).toBe("sent_unconfirmed")
+    await act(async () => options.onMessage!({
+      role: "agent", source: "ai", event_id: 21, message: "Welcome",
+    }))
+    expect(voice.messages.find((row) => row.id === sent.id)?.delivery).toBe("sent_unconfirmed")
+    await act(async () => options.onMessage!({
+      role: "user", source: "user", event_id: 22, message: "Sales",
+    }))
+    expect(voice.messages.filter((row) => row.text === "Sales")).toEqual([
+      expect.objectContaining({ id: sent.id, delivery: "read", createdAt: sent.createdAt }),
+    ])
+  })
   it("hydrates archived approval text without starting SDK or replaying input", async () => {
     await mount()
     await act(async () => voice.restoreConversation("logical-older"))

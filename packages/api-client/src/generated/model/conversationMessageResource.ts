@@ -17,6 +17,11 @@ export interface ConversationMessageResource {
   ordinal: number;
   provenance: string;
   role: string;
+  /**
+     * First dispatch attempt or provider turn time. Unknown for legacy rows and queued input.
+     * @nullable
+     */
+  sent_at?: string | null;
   source_id: string;
   status: string;
   text: string;

@@ -37,6 +37,7 @@ export function useOpenTask() {
   // P5: the task opens where the conversation is (home: the full conversation; a scene: its rail
   // or sheet). With no conversation (after a reload or a new login) it has only the task scene.
   return () => {
+    taskStore.setState({ hiddenReceipt: undefined })
     const asked = { taskAsked: Date.now() }
     if (pathname === "/")
       flowStore.setState(live ? { ...asked, immersive: true, resultOpen: false } : { ...asked, resultOpen: true })

@@ -92,7 +92,7 @@ test("an instruction pill starts a text conversation and sends it, never the mic
   expect(sessions.filter((r) => r.method === "POST")).toHaveLength(1)
   expect(agent.connections).toBe(1)
   expect(await page.evaluate(() => Reflect.get(window, "micRequests"))).toBe(0)
-  await expect(dock(page).getByLabel(v.message)).toHaveValue("")
+  await expect(dock(page).getByLabel(v.message)).toHaveText("")
 })
 
 test("a role never sees suggestions it cannot use, even with matching alerts", async ({

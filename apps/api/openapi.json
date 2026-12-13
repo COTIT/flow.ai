@@ -7278,6 +7278,14 @@
           "role": {
             "type": "string"
           },
+          "sent_at": {
+            "description": "First dispatch attempt or provider turn time. Unknown for legacy rows and queued input.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "source_id": {
             "format": "uuid",
             "type": "string"
@@ -18949,6 +18957,13 @@
           },
           "role": {
             "type": "string"
+          },
+          "sent_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "text": {
             "type": "string"

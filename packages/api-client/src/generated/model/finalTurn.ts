@@ -14,5 +14,7 @@ export interface FinalTurn {
   key: string;
   modality: string;
   role: string;
+  /** @nullable */
+  sent_at?: string | null;
   text: string;
 }
