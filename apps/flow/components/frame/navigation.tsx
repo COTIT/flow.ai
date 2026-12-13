@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react"
 import { useTranslations } from "next-intl"
 import {
   AudioLines,
+  House,
   Workflow,
   LayoutDashboard,
   Compass,
@@ -230,7 +231,17 @@ export function Navigation({
           >
             <PanelLeft />
           </button>
-          <strong>{active?.label ?? t("flow.name")}</strong>
+          {path !== "/" && (voice.connected || voice.starting) ? (
+            <Link
+              href="/"
+              aria-label={t("shell.backHome")}
+              onClick={() => visit("/")}
+            >
+              <House />
+            </Link>
+          ) : (
+            <strong>{active?.label ?? t("flow.name")}</strong>
+          )}
           {picker}
           <span className="ml-auto" data-phase={phase}>
             <span className={phase === "ready" ? "sr-only" : undefined}>
