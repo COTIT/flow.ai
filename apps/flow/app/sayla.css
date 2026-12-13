@@ -52,8 +52,8 @@ body.sayla {
   cursor: pointer;
 }
 .sayla :is(button, a, select):focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px var(--ring);
+  outline: 2px solid var(--ring);
+  outline-offset: 1px;
 }
 @media (forced-colors: active) {
   .sayla :is(button, a, select):focus-visible {
@@ -388,7 +388,7 @@ body.sayla {
 .sayla [data-orb] {
   position: absolute;
 }
-.sayla .genesy-orb {
+.sayla .verzo-orb {
   opacity: 0.54;
   mix-blend-mode: soft-light;
 }
@@ -551,14 +551,14 @@ body.sayla {
   border-radius: 10px;
   margin: 0 16px;
 }
-.sf-home [aria-labelledby="your-flow-title"] ul {
+.sf-home [aria-labelledby="your-flow-title"] > ul {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
 }
-.sf-home [aria-labelledby="your-flow-title"] li {
+.sf-home [aria-labelledby="your-flow-title"] > ul > li {
   width: auto;
 }
-.sf-home [aria-labelledby="your-flow-title"] li a {
+.sf-home [aria-labelledby="your-flow-title"] > ul > li a {
   min-height: 62px;
   padding: 12px;
 }
@@ -740,7 +740,7 @@ body.sayla {
     display: none;
   }
   .sf-top {
-    min-height: 42px;
+    min-height: 52px;
   }
   .sf-home {
     margin-top: 4px;
@@ -831,4 +831,42 @@ body.sayla {
 }
 .sf-settings button {
   min-width: 44px;
+}
+
+/* The conversation provides its own way home. Give that space back to the transcript. */
+.sf-body:has([data-conversation-header]) > .sf-tabs {
+  display: none;
+}
+.sf-home [aria-labelledby="your-flow-title"] > div:last-child {
+  column-gap: 10px;
+  font-size: 13px;
+}
+@media (max-height: 500px) {
+  .sf-layout .sf-switch {
+    padding: 0;
+    border: 0;
+  }
+  .sf-layout .sf-top {
+    min-height: 44px;
+  }
+  .sf-home [data-home-orb] {
+    margin-bottom: 0;
+  }
+  .sf-home [data-orb-slot="ambient"] {
+    width: 60px;
+    height: 60px;
+  }
+  .sf-home h1 {
+    font-size: 20px;
+  }
+  .sf-home {
+    gap: 3px;
+  }
+}
+@media (max-height: 500px) {
+  /* The inline dock stays vertical, so its children need their natural height. */
+  .sayla [data-inline] section[aria-label] > :is([data-flow-pane], form) {
+    flex: none;
+    width: 100%;
+  }
 }

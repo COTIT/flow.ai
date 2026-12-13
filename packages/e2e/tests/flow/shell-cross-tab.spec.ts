@@ -147,7 +147,7 @@ test("switching workspace in another tab ends the voice session and shows nothin
   await expect(
     page.getByRole("button", { name: typeInstead, exact: true })
   ).toBeVisible()
-  await expect(page.getByText(RUAHA.display_name).first()).toBeVisible()
+  await expect(page.getByRole("combobox", {name:"Workspace"})).toContainText(RUAHA.display_name)
   await expect(page.getByText("Ilundo answer to")).toHaveCount(0)
   await expect(page.getByText("private question")).toHaveCount(0)
   await expectNoHorizontalScroll(page)

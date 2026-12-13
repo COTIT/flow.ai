@@ -162,6 +162,7 @@ export async function loginFlow(page: Page, who: Credential) {
   await page.getByLabel("Password").fill(who.secret)
   await page.getByRole("button", { name: "Log in" }).click()
   await expect(page).toHaveURL(`${urls.flow}/`)
+  await page.getByRole("dialog").getByRole("button", { name: "Continue", exact: true }).click()
 }
 
 /** Logs into Field (staff by email, farmers by phone) through its login page. */

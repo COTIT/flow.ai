@@ -248,12 +248,21 @@ test("socket delivers shipping and invoice exceptions immediately and catches up
   await expect(
     page.getByText("Nothing needs your attention right now.")
   ).toBeVisible()
-  current = ["shipping.blocked", "invoices.delivery"]
+  current = [
+    "shipping.blocked",
+    "invoices.delivery",
+    "shipping.exception",
+    "shipping.stale",
+    "shipping.webhook",
+  ]
   streams[0]!.send("changed")
-  await expect(page.locator(".sf-top a")).toHaveText("2")
+  await expect(page.locator(".sf-top a")).toHaveText("5")
   await expect(page.locator(".sf-notices [data-issue=true]")).toContainText([
     "1 order blocked from shipping",
     "1 invoice delivery needs review",
+    "1 parcel with a delivery problem",
+    "1 parcel without a carrier update",
+    "Carrier tracking updates stopped",
   ])
   await streams[0]!.close()
   current = []
