@@ -58,9 +58,11 @@ describe("AttachmentList", () => {
     expect(out).toContain("truncate")
   })
 
-  it("cannot remove a file the agent already received", () => {
-    expect(html([file({ state: "submitted" })])).not.toContain(
-      "removeReference"
-    )
+  it("only keeps pending and failed files in the composer", () => {
+    const sent = file({ state: "submitted" })
+    expect(html([sent])).toBe("")
+    const mixed = html([sent, file({ key: "next", name: "next.csv" })])
+    expect(mixed).toContain("next.csv")
+    expect(mixed).not.toContain("price-list.csv")
   })
 })

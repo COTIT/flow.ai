@@ -25,6 +25,8 @@ export type TranscriptRow = {
   id: string
   role: "user" | "agent" | "action" | "link" | "result"
   text: string
+  /** Local references only. History keeps filenames, never object URLs. */
+  attachments?: { key: string; name: string }[]
   historical?: boolean
   delivery?: "queued" | "sent_unconfirmed" | "read" | "failed"
   /** Charts or cards a "result" row shows. */

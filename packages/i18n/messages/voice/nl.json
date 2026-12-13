@@ -3,7 +3,7 @@
     "endCall": "Oproep beëindigen",
     "delivery": {
       "queued": "In wachtrij",
-      "sent_unconfirmed": "Verzonden · Lezen onbevestigd",
+      "sent_unconfirmed": "Verzonden",
       "read": "Gelezen door assistent",
       "failed": "Verzenden mislukt"
     },

@@ -32,7 +32,16 @@ test("a reference file uploads through Flow with the message, and ending clears 
 
   await page.getByLabel(v.message).fill("What is on this shelf?")
   await page.getByRole("button", { name: v.send, exact: true }).click()
-  await expect(tray).toContainText(v.fileStates.submitted)
+  await expect(tray).toBeHidden()
+  const bubble = page.getByRole("log").locator('[data-role="user"]').filter({ hasText: "What is on this shelf?" })
+  await expect(bubble).not.toContainText(" · shelf.png")
+  const image = bubble.getByRole("img", { name: photo.name })
+  await expect(image).toBeVisible()
+  await image.click()
+  const dialog = page.getByRole("dialog")
+  await expect(dialog.getByRole("img", { name: photo.name })).toBeVisible()
+  await dialog.getByRole("button", { name: v.closePreview }).click()
+  await expectNoHorizontalScroll(page)
   expect(uploads.filter((u) => u.method === "POST")).toHaveLength(1)
   // The agent gets the provider's file id, never the file itself.
   await expect
@@ -86,6 +95,7 @@ test.describe("an upload the service refuses", () => {
       .getByRole("button", { name: /1/ })
       .filter({ hasText: v.retry })
       .click()
-    await expect(tray).toContainText(v.fileStates.submitted)
+    await expect(tray).toBeHidden()
+    await expect(page.getByRole("log").getByRole("img", { name: photo.name })).toHaveCount(1)
   })
 })

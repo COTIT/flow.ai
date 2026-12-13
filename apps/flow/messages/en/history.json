@@ -39,7 +39,7 @@
     },
     "status": {
       "queued": "Not sent",
-      "sent_unconfirmed": "Delivery unconfirmed"
+      "sent_unconfirmed": "Sent"
     }
   }
 }

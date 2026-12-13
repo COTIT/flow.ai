@@ -60,9 +60,8 @@ async function shareReference(
   await startText(page)
   await page.getByLabel(v.chooseFiles).setInputFiles(fixture(file))
   await send(page, text)
-  await expect(page.getByRole("list", { name: v.attachments })).toContainText(
-    v.fileStates.submitted
-  )
+  await expect(page.getByRole("list", { name: v.attachments })).toBeHidden()
+  await expect(page.getByRole("log").getByRole("button", { name: new RegExp(file) })).toBeVisible()
   // The agent gets the provider's file id with the message, never the file itself.
   await expect
     .poll(() => JSON.stringify(agent.sent))
