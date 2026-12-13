@@ -147,3 +147,127 @@ test("a restricted attention or report panel says so and never asks for its data
   // member; attention_panel needs no extra right), so only the report list proves the panel skipped.
   expect(api.callsTo("GET", "/workspace/w1/scheduled-reports")).toHaveLength(0)
 })
+
+test("bulk marks affect only selected rows, skip seen items and clear selection", async ({
+  page,
+  api,
+}) => {
+  sceneWorld(api)
+  await page.goto("/scenes/noticed")
+  const stock = page.locator('[data-group="stock.below_minimum"]')
+  const all = stock.getByRole("checkbox", { name: "Select 3 shown" })
+  const row = (id: string) =>
+    stock.locator(`[data-item="${id}"]`).getByRole("checkbox")
+  await all.check()
+  await stock.getByRole("button", { name: "Clear selection" }).click()
+  await expect(all).not.toBeChecked()
+  await row(HONEY).press("Space")
+  await row(TEA).check()
+  await expect(all).toHaveJSProperty("indeterminate", true)
+  await stock
+    .getByRole("button", { name: sc.noticed.acknowledge, exact: true })
+    .click()
+  await expect(stock.locator("[data-acknowledged]:visible")).toHaveCount(2)
+  await all.check()
+  await stock
+    .getByRole("button", { name: sc.noticed.acknowledge, exact: true })
+    .click()
+  await expect(stock.locator("[data-acknowledged]:visible")).toHaveCount(3)
+  await expect(all).not.toBeChecked()
+  await all.check()
+  await stock.getByRole("button", { name: "Tomorrow", exact: true }).click()
+  await expect(stock).toHaveCount(0)
+  const writes = api
+    .callsTo("PUT", "/workspace/w1/attention/marks")
+    .map((c) => c.body)
+  expect(writes).toHaveLength(6)
+  for (const ref_id of [HONEY, TEA, SPICES]) {
+    expect(writes).toContainEqual({
+      kind: "stock.below_minimum",
+      ref_id,
+      state: "acknowledged",
+    })
+    expect(writes).toContainEqual({
+      kind: "stock.below_minimum",
+      ref_id,
+      state: "snoozed",
+      snooze: "until_tomorrow",
+    })
+  }
+})
+
+test.describe("partial webhook update", () => {
+  test.use({
+    allow: {
+      responses: [{ url: "/v1/workspace/w1/attention/marks", status: 422 }],
+    },
+  })
+  test("webhooks show readable events and times, retry only failed visible deliveries", async ({
+    page,
+    api,
+  }) => {
+    sceneWorld(api)
+    const items = [
+      "product.changed",
+      "product.changed",
+      "shipment.status_changed",
+    ].map((label, index) => ({
+      label,
+      ref_id: String(index),
+      since: `2026-11-1${index}T06:00:00Z`,
+      acknowledged: false,
+      available: null,
+      minimum: null,
+    }))
+    api.on("GET", "/workspace/w1/attention/priorities", () => ({
+      data: {
+        restricted: [],
+        groups: [
+          {
+            kind: "webhooks.failed",
+            count: 36,
+            impact: { open_orders: null },
+            actions: ["snooze"],
+            items,
+          },
+        ],
+      },
+    }))
+    let fail = true
+    api.on("PUT", "/workspace/w1/attention/marks", ({ body }) => {
+      if ((body as { ref_id: string }).ref_id === "1" && fail) {
+        fail = false
+        return { status: 422, body: { message: "Failed" } }
+      }
+      return { data: body }
+    })
+    await page.goto("/scenes/noticed")
+    const group = page.locator('[data-group="webhooks.failed"]')
+    await expect(group).not.toContainText("product.changed")
+    await expect(group.getByText(/^Product changed · /)).toHaveCount(2)
+    await expect(group).toContainText("Shipment status changed")
+    await group.getByRole("checkbox", { name: "Select 3 shown" }).check()
+    await expect(
+      group.getByRole("button", { name: sc.noticed.acknowledge })
+    ).toHaveCount(0)
+    const week = group.getByRole("button", { name: "In a week", exact: true })
+    await week.click()
+    await expect(group.getByText(/Couldn’t update 1 item/)).toBeVisible()
+    await expect(
+      group.locator('[data-item="1"]').getByRole("checkbox")
+    ).toBeChecked()
+    await expect(group.getByText("1 selected")).toBeVisible()
+    await week.click()
+    await expect(week).toHaveCount(0)
+    const writes = api
+      .callsTo("PUT", "/workspace/w1/attention/marks")
+      .map((c) => c.body)
+    expect(writes).toHaveLength(4)
+    expect(writes[3]).toEqual({
+      kind: "webhooks.failed",
+      ref_id: "1",
+      state: "snoozed",
+      snooze: "seven_days",
+    })
+  })
+})
