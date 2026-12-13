@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, type RefObject } from "react"
+import { useRef, useState, type RefObject } from "react"
 import { useLocale, useTranslations } from "next-intl"
 import { FileSpreadsheet, FileText, Trash2 } from "lucide-react"
 import { Button } from "@verzo/ui/components/button"
@@ -12,7 +12,7 @@ import {
   DialogTitle,
   DialogFooter,
 } from "@verzo/ui/components/dialog"
-import { referenceSize, sheetMime } from "../lib/helpers"
+import { referenceSize, sheetMime, type TranscriptRow } from "../lib/helpers"
 import { useVoice, type Attachment } from "./provider"
 
 /** The chosen reference files: thumbnail (opens the preview), name, size, state, retry and remove. */
@@ -24,7 +24,8 @@ export function AttachmentList({
   const t = useTranslations("voice")
   const locale = useLocale()
   const voice = useVoice()
-  if (!voice.attachments.length) return null
+  const pending = voice.attachments.filter((file) => file.state !== "submitted")
+  if (!pending.length) return null
   // Narrow or short screens get one sideways row of chips, so ten files never push the
   // composer off a phone (P4-2); roomy screens (at least 40rem each way) keep the grid.
   return (
@@ -32,7 +33,7 @@ export function AttachmentList({
       aria-label={t("attachments")}
       className="flex min-w-0 gap-2 overflow-x-auto overscroll-x-contain [@media(min-width:40rem)_and_(min-height:40rem)]:grid [@media(min-width:40rem)_and_(min-height:40rem)]:grid-cols-2 [@media(min-width:40rem)_and_(min-height:40rem)]:overflow-visible"
     >
-      {voice.attachments.map((file) => (
+      {pending.map((file) => (
         <li
           key={file.key}
           className="flex w-64 min-w-0 shrink-0 gap-3 py-1 [@media(min-width:40rem)_and_(min-height:40rem)]:w-auto [@media(min-width:40rem)_and_(min-height:40rem)]:py-2"
@@ -50,7 +51,7 @@ export function AttachmentList({
               <img
                 src={file.preview}
                 alt={t("preview", { number: file.ordinal })}
-                className="size-11 shrink-0 rounded-xl object-cover [@media(min-width:40rem)_and_(min-height:40rem)]:size-14"
+                className="size-11 shrink-0 rounded-xl bg-foreground/5 object-contain [@media(min-width:40rem)_and_(min-height:40rem)]:size-14"
               />
             ) : sheetMime(file.file) ? (
               <FileSpreadsheet aria-hidden className="size-10 shrink-0" />
@@ -87,33 +88,109 @@ export function AttachmentList({
               </Button>
             ) : null}
           </div>
-          {file.state !== "submitted" ? (
-            <Button
-              className="min-h-11 min-w-11"
-              size="icon"
-              type="button"
-              variant="ghost"
-              disabled={voice.busy}
-              aria-label={t("removeReference", {
-                name: file.name,
-                number: file.ordinal,
-              })}
-              onClick={(event) => {
-                // Move focus before this button leaves the DOM: the dialog would otherwise
-                // pull it onto its popup a frame later, away from the tray.
-                const row = event.currentTarget.closest("li")
-                ;(row?.nextElementSibling ?? row?.previousElementSibling)
-                  ?.querySelector("button")
-                  ?.focus()
-                void voice.remove(file.key)
-              }}
-            >
-              <Trash2 aria-hidden />
-            </Button>
-          ) : null}
+          <Button
+            className="min-h-11 min-w-11"
+            size="icon"
+            type="button"
+            variant="ghost"
+            disabled={voice.busy}
+            aria-label={t("removeReference", {
+              name: file.name,
+              number: file.ordinal,
+            })}
+            onClick={(event) => {
+              // Move focus before this button leaves the DOM: the dialog would otherwise
+              // pull it onto its popup a frame later, away from the tray.
+              const row = event.currentTarget.closest("li")
+              ;(row?.nextElementSibling ?? row?.previousElementSibling)
+                ?.querySelector("button")
+                ?.focus()
+              void voice.remove(file.key)
+            }}
+          >
+            <Trash2 aria-hidden />
+          </Button>
         </li>
       ))}
     </ul>
+  )
+}
+
+/** Only stable keys and display names travel with the live message. */
+export function SentAttachments({
+  files,
+}: {
+  files: NonNullable<TranscriptRow["attachments"]>
+}) {
+  const { attachments } = useVoice()
+  const locale = useLocale()
+  const [previewKey, setPreviewKey] = useState<string | null>(null)
+  const opener = useRef<HTMLButtonElement>(null)
+  const grouped = files.length > 1
+  return (
+    <>
+      <ul
+        className={`my-1 grid max-w-full min-w-0 gap-2 ${grouped ? "w-[28rem] grid-cols-2" : "w-72 grid-cols-1"}`}
+      >
+        {files.map(({ key, name }) => {
+          const file = attachments.find((item) => item.key === key)
+          if (!file)
+            return (
+              <li key={key} className="break-all">
+                {name}
+              </li>
+            )
+          const Icon = sheetMime(file.file) ? FileSpreadsheet : FileText
+          return (
+            <li key={key} className="min-w-0">
+              <button
+                type="button"
+                aria-haspopup="dialog"
+                aria-label={name}
+                className="flex min-h-11 w-full flex-col gap-1 rounded-xl border border-black/15 bg-white/25 p-2 text-left hover:bg-white/40 focus-visible:outline-2"
+                onClick={(event) => {
+                  opener.current = event.currentTarget
+                  setPreviewKey(key)
+                }}
+              >
+                {file.preview && file.file.type.startsWith("image/") ? (
+                  <img
+                    src={file.preview}
+                    alt={name}
+                    className={`w-full rounded-lg bg-black/5 object-contain ${grouped ? "aspect-square max-h-40" : "h-40"}`}
+                  />
+                ) : null}
+                <span
+                  className={`flex w-full items-center text-xs ${grouped ? "flex-wrap gap-1" : "gap-2"}`}
+                >
+                  {!file.file.type.startsWith("image/") ? (
+                    <Icon aria-hidden className="size-5 shrink-0" />
+                  ) : null}
+                  <span
+                    className="min-w-0 flex-1 truncate font-medium"
+                    title={name}
+                  >
+                    {name}
+                  </span>
+                  <span
+                    className={
+                      grouped ? "w-full opacity-75" : "shrink-0 opacity-75"
+                    }
+                  >
+                    {referenceSize(file.file.size, locale)}
+                  </span>
+                </span>
+              </button>
+            </li>
+          )
+        })}
+      </ul>
+      <AttachmentPreview
+        previewKey={previewKey}
+        onClose={() => setPreviewKey(null)}
+        finalFocus={opener}
+      />
+    </>
   )
 }
 

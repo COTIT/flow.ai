@@ -39,7 +39,7 @@
     },
     "status": {
       "queued": "Niet verzonden",
-      "sent_unconfirmed": "Bezorging niet bevestigd"
+      "sent_unconfirmed": "Verzonden"
     }
   }
 }

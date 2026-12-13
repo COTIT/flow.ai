@@ -742,3 +742,32 @@ test("recent conversations open the selected record and close the menu", async (
     ).toHaveAttribute("aria-pressed", "true")
   }
 })
+
+test("pasted files stay with their own messages and show only the send time and Sent", async ({ page }) => {
+  const commands = await historyApi(page)
+  const agent = await fakeAgent(page)
+  await page.goto("/")
+  await startText(page)
+  const box = page.getByLabel(v.message)
+  const tray = page.getByRole("list", { name: v.attachments })
+  for (const caption of ["First image", "Second image"]) {
+    await box.fill(caption)
+    await box.evaluate((el) => {
+      const clipboardData = new DataTransfer()
+      const bytes = Uint8Array.from(atob("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="), c => c.charCodeAt(0))
+      clipboardData.items.add(new File([bytes], "image.png", { type: "image/png" }))
+      el.dispatchEvent(new ClipboardEvent("paste", { clipboardData, bubbles: true, cancelable: true }))
+    })
+    await expect(tray.getByRole("listitem")).toHaveCount(1)
+    await box.press("Enter")
+    const message = page.getByRole("log").locator('[data-role="user"]').filter({ hasText: caption })
+    const status = message.getByRole("status")
+    await expect(status.locator("time")).toBeVisible()
+    await expect(status).toHaveText(/Sent$/)
+    await expect(tray).toBeHidden()
+    await expect(message.getByRole("img", { name: "image.png" })).toHaveCount(1)
+    await agent.say("Received")
+  }
+  await expect(page.getByRole("log").getByRole("img", { name: "image.png" })).toHaveCount(2)
+  expect(JSON.stringify(commands)).not.toMatch(/blob:|data:image/)
+})

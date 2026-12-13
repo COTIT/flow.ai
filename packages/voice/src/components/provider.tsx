@@ -621,18 +621,19 @@ function Session({
     role: TranscriptRow["role"],
     text: string,
     id: string = crypto.randomUUID(),
-    href?: string,
-    delivery?: TranscriptRow["delivery"]
+    details: Pick<TranscriptRow, "href" | "delivery" | "attachments"> = {}
   ) {
-    const metadata = delivery ? { delivery, createdAt: new Date().toISOString() } : {}
     if (active.current)
       setMessages((rows) =>
-        mergeTranscript(rows, { role, text, id, ...metadata, ...(href ? { href } : {}) })
+        mergeTranscript(rows, {
+          role, text, id, ...details,
+          ...(details.delivery ? { createdAt: new Date().toISOString() } : {}),
+        })
       )
   }
   function showLinks(outcome: VoiceOutcome, operation?: string, requestId = requests.current) {
     for (const link of outcome.links ?? [])
-      add("link", link.label ?? t("openRecord"), undefined, resolveHref(link.href))
+      add("link", link.label ?? t("openRecord"), undefined, { href: resolveHref(link.href) })
     // voice-rich-results: a chart or cards the server built from the API reply; shown, never spoken.
     const view = outcome.view
     if (view && active.current) {
@@ -1155,8 +1156,7 @@ function Session({
         source === "user" ? "user" : "agent",
         source === "user" ? message : spokenText(message),
         historyKey ?? `${source}:${response_id ?? event_id}`,
-        undefined,
-        source === "user" && historyKey ? "read" : undefined
+        source === "user" && historyKey ? { delivery: "read" } : undefined
       )
     },
     onAgentResponseCorrection: ({ event_id, corrected_agent_response }) => {
@@ -1775,7 +1775,7 @@ function Session({
       updateFiles(
         files.current.map((file) => ({
           ...file,
-          state: "selected",
+          state: file.state === "submitted" ? "submitted" : "selected",
           receipt: undefined,
           error: undefined,
         }))
@@ -2140,14 +2140,14 @@ function Session({
             fileIds: ids,
           })
         else conversation.sendUserMessage(text.trim() || t("sheetRequest"))
-        selected.forEach((file) => patch(file.key, { state: "submitted" }))
-        add(
-          "user",
-          [text.trim(), ...selected.map((file) => file.name)]
-            .filter(Boolean)
-            .join(" · "),
-          textEvent?.key
-        )
+        // Keep originals for tool calls and previews until session teardown.
+        const sent = new Set(selected.map((file) => file.key))
+        updateFiles(files.current.map((file) =>
+          sent.has(file.key) ? { ...file, state: "submitted" } : file
+        ))
+        add("user", text.trim(), textEvent?.key, {
+          attachments: selected.map(({ key, name }) => ({ key, name })),
+        })
       } else {
         conversation.sendUserMessage(text.trim())
         if (historyEnabled && textEvent) {
@@ -2173,7 +2173,7 @@ function Session({
           void persistEvent({ ...dispatch, status: "failed" }).catch(() => {
             if (active.current && before === generation.current) setError(t("requestFailed"))
           })
-          add("user", dispatch.text, dispatch.key, undefined, "failed")
+          add("user", dispatch.text, dispatch.key, { delivery: "failed" })
           turn.stop()
           requests.finish()
         }

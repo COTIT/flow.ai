@@ -3,7 +3,7 @@
     "endCall": "Maliza simu",
     "delivery": {
       "queued": "Kwenye foleni",
-      "sent_unconfirmed": "Imetumwa · Kusomwa hakujathibitishwa",
+      "sent_unconfirmed": "Imetumwa",
       "read": "Imesomwa na msaidizi",
       "failed": "Imeshindwa kutumwa"
     },

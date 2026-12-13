@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from "next-intl"
 import { Check, CheckCheck, ExternalLink } from "lucide-react"
 import { splitLinks, type TranscriptRow } from "../lib/helpers"
 import { useVoice } from "./provider"
+import { SentAttachments } from "./attachments"
 import { VoiceResult } from "./results/index"
 import { ResultSelection } from "./conversation-results"
 
@@ -144,6 +145,9 @@ export function TranscriptRows({
         ) : (
           row.text
         )}
+        {row.role === "user" && row.attachments?.length ? (
+          <SentAttachments files={row.attachments} />
+        ) : null}
         {historyEnabled && row.delivery ? (
           <span
             className="mt-1 flex items-center gap-1 text-xs opacity-75"
