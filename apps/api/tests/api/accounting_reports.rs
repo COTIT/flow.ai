@@ -586,3 +586,82 @@ async fn each_report_needs_accounting_read(pool: PgPool) {
         assert_eq!(s, StatusCode::OK, "{path} with accounting.read: {b}");
     }
 }
+
+#[sqlx::test]
+async fn advisor_matches_office_for_posted_periods_and_ignores_drafts(pool: PgPool) {
+    let mut w = world(pool.clone()).await;
+    w.ready().await;
+    // Place the disposable fiscal calendar around today, then use real native reviews.
+    let today: chrono::NaiveDate = sqlx::query_scalar("SELECT (now() AT TIME ZONE 'UTC')::date")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    for query in [
+        "UPDATE accounting_fiscal_years SET start_date=$2::date-70,end_date=$2::date+5 WHERE workspace_id=$1::uuid",
+        "UPDATE accounting_periods SET start_date=$2::date-70,end_date=$2::date+5 WHERE workspace_id=$1::uuid",
+    ] {
+        sqlx::query(query)
+            .bind(&w.ws)
+            .bind(today)
+            .execute(&pool)
+            .await
+            .unwrap();
+    }
+    w.activate().await;
+    let cash = w.account("1000", "asset").await;
+    let date = |days: u64| (today - chrono::Days::new(days)).to_string();
+    post(
+        &w,
+        &date(44),
+        &[(&cash, "80.00", "0"), (&w.income, "0", "80.00")],
+    )
+    .await;
+    post(
+        &w,
+        &date(14),
+        &[(&cash, "99.75", "0"), (&w.income, "0", "99.75")],
+    )
+    .await;
+    post(
+        &w,
+        &date(10),
+        &[(&w.expense, "120.25", "0"), (&cash, "0", "120.25")],
+    )
+    .await;
+    w.draft(&date(5), "999", "999").await;
+    sqlx::query("INSERT INTO advisor_workspaces(workspace_id) VALUES ($1::uuid)")
+        .bind(&w.ws)
+        .execute(&pool)
+        .await
+        .unwrap();
+    let (status, body) = send(
+        &w.app,
+        Method::GET,
+        &format!("/v1/workspace/{}/attention/advisor", w.ws),
+        None,
+        Some(&w.owner),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let data = &body["data"];
+    for (start, end, field) in [
+        ("from", "to_exclusive", "profit"),
+        ("previous_from", "from", "previous_profit"),
+    ] {
+        let pl = report(
+            &w,
+            &format!(
+                "profit-and-loss?from={}&to={}",
+                data[start].as_str().unwrap(),
+                data[end].as_str().unwrap()
+            ),
+        )
+        .await;
+        assert_eq!(data[field], pl["net_profit"]);
+    }
+    assert_eq!(data["profit"], "-20.50");
+    assert_eq!(data["previous_profit"], "80.00");
+    assert_eq!(data["drivers"][0]["account_id"], w.expense);
+    assert_eq!(data["items"][0]["kind"], "loss");
+    assert_eq!(data["items"][0]["can_update"], false);
+}

@@ -28,6 +28,7 @@ pub struct Rendered {
 /// Human name of a report kind.
 pub fn title(report: &str) -> &'static str {
     match report {
+        "financial_advisor" => "Financial priorities",
         "sales_summary" => "Sales summary",
         "attention" => "To-do",
         "overdue_invoices" => "Overdue invoices",
@@ -83,6 +84,19 @@ pub async fn build(
 ) -> Result<Option<Rendered>, AppError> {
     let ws = due.workspace_id;
     let text = match due.report.as_str() {
+        "financial_advisor" if may("workspace_admin") => {
+            // Omit record identifiers and amounts from email. Reauthorize live evidence in Flow.
+            let count = sqlx::query_scalar::<_, i64>(
+                "SELECT count(*) FROM advisor_items i JOIN advisor_workspaces a USING(workspace_id)
+                 WHERE i.workspace_id=$1 AND i.active AND i.status<>'resolved'
+                 AND (i.snoozed_until IS NULL OR i.snoozed_until<=now())",
+            )
+            .bind(ws)
+            .fetch_one(db)
+            .await?;
+            (count>0).then(||format!("Open financial priorities: {count}. Review live evidence and assign next steps in Flow."))
+        }
+        "financial_advisor" => None,
         "sales_summary" => Some(sales(db, due, now).await?),
         "attention" => Some(todo(&attention::sections(db, ws, may).await?)),
         "overdue_invoices" => overdue(db, ws).await?,

@@ -17,7 +17,7 @@ use crate::{
         json::ValidatedJson,
         list::{Page, Paginated, search as pattern_of},
         response::{Data, Envelope, MessageBody},
-        workspace::{Can, permissions},
+        workspace::{Can, WorkspaceAccess, permissions},
     },
     modules::products::{
         dto::{
@@ -38,6 +38,35 @@ permissions! {
     ProductUpdate => "product.update",
     ProductDelete => "product.delete",
     ProductDuplicate => "product.duplicate",
+}
+
+fn may_view_cost(access: &WorkspaceAccess) -> bool {
+    access.allows("accounting.read") || access.allows("purchaseorder.get")
+}
+
+// Product bundles and variants can embed other catalog records.
+fn redact_costs(value: &mut Value) {
+    match value {
+        Value::Object(map) => {
+            for field in [
+                "purchase_price",
+                "supplier_wholesale_price",
+                "supplier_purchase_price_from_discount",
+                "wholesale_price",
+                "impact_on_wholesale_price",
+                "purchase_discount_percentage",
+            ] {
+                if let Some(price) = map.get_mut(field) {
+                    *price = Value::Null;
+                }
+            }
+            for child in map.values_mut() {
+                redact_costs(child)
+            }
+        }
+        Value::Array(items) => items.iter_mut().for_each(redact_costs),
+        _ => {}
+    }
 }
 
 type ProductPath = Path<(String, String)>;
@@ -150,7 +179,10 @@ pub async fn list(
         offset: page.offset(),
     };
     let pos = pos_warehouse(q.warehouse_id.as_deref());
-    let (data, total) = service::list(&state, access.workspace_id, &filter, pos).await?;
+    let (mut data, total) = service::list(&state, access.workspace_id, &filter, pos).await?;
+    if !may_view_cost(&access) {
+        data.iter_mut().for_each(redact_costs);
+    }
     Ok(Json(Paginated::new(data, total, page)))
 }
 
@@ -173,9 +205,11 @@ pub async fn get(
     Query(q): Query<GetQuery>,
 ) -> Result<Data<Value>, AppError> {
     let pos = pos_warehouse(q.warehouse_id.as_deref());
-    Ok(Data(
-        service::get(&state, access.workspace_id, &id, pos).await?,
-    ))
+    let mut value = service::get(&state, access.workspace_id, &id, pos).await?;
+    if !may_view_cost(&access) {
+        redact_costs(&mut value);
+    }
+    Ok(Data(value))
 }
 
 /// POST /products/search `{query}` -> one product by barcode, EAN or id, else 404.
@@ -197,9 +231,11 @@ pub async fn search(
     access: Can<ProductList>,
     ValidatedJson(query): ValidatedJson<SearchBody>,
 ) -> Result<Data<Value>, AppError> {
-    Ok(Data(
-        service::search(&state, access.workspace_id, &query).await?,
-    ))
+    let mut value = service::search(&state, access.workspace_id, &query).await?;
+    if !may_view_cost(&access) {
+        redact_costs(&mut value);
+    }
+    Ok(Data(value))
 }
 
 /// POST /products -> 201 `{data:{product_id}}`.
@@ -328,7 +364,18 @@ pub async fn price_history(
     {
         page.size = 25;
     }
-    let (data, total) = service::history(&state, access.workspace_id, &id, page).await?;
+    let (mut data, total) = service::history(&state, access.workspace_id, &id, page).await?;
+    if !may_view_cost(&access) {
+        for row in &mut data {
+            if !matches!(
+                row["field"].as_str(),
+                Some("price" | "business_price" | "gross_price" | "impact_on_price")
+            ) {
+                row["old_value"] = Value::Null;
+                row["new_value"] = Value::Null;
+            }
+        }
+    }
     Ok(Json(Paginated::new(data, total, page)))
 }
 

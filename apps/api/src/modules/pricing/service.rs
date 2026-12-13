@@ -38,6 +38,7 @@ pub async fn price(
     state: &AppState,
     workspace_id: Uuid,
     view_products: bool,
+    view_cost: bool,
     mut input: Calculate,
 ) -> Result<Priced, AppError> {
     let dp = decimals(state, workspace_id, input.currency_id).await?;
@@ -53,7 +54,7 @@ pub async fn price(
             ));
         }
     }
-    apply_products(state, workspace_id, &mut input, view_products).await?;
+    apply_products(state, workspace_id, &mut input, view_products, view_cost).await?;
     let lines: Vec<engine::Line> = input.items.iter().map(|i| i.line).collect();
     let mut conn = state.db.acquire().await?;
     let engine::Priced {
@@ -127,6 +128,7 @@ async fn apply_products(
     workspace_id: Uuid,
     input: &mut Calculate,
     view_products: bool,
+    view_cost: bool,
 ) -> Result<(), AppError> {
     let wanted: Vec<Uuid> = input
         .items
@@ -148,7 +150,7 @@ async fn apply_products(
             .into_iter()
             .map(|p| (p.id, p))
             .collect();
-    let purchase: HashMap<Uuid, Option<Decimal>> = if view_products {
+    let purchase: HashMap<Uuid, Option<Decimal>> = if view_products && view_cost {
         let discount: HashMap<Uuid, Decimal> =
             discounts::repo::purchase_discounts(&state.db, workspace_id, &wanted)
                 .await?
@@ -203,7 +205,7 @@ async fn apply_products(
         };
         if view_products {
             item.description = Some(p.name.clone());
-            if item.line.purchase_price.is_none_or(|v| v.is_zero()) {
+            if view_cost && item.line.purchase_price.is_none_or(|v| v.is_zero()) {
                 item.line.purchase_price = purchase.get(&p.id).copied().flatten();
             }
         }

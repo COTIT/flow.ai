@@ -1,3 +1,4 @@
+import { advise } from "@/lib/voice/advisor"
 import { randomUUID } from "node:crypto"
 import {
   discoverTools,
@@ -458,8 +459,22 @@ async function handle(request: Request, scope: GapScope) {
         400
       )
     }
-    if (!isToolAllowed(operation, context.permissions))
+    // The envelope can contain only operational reads. planReads authorizes
+    // every branch, including the advisor overview, before any backend call.
+    const compound =
+      operationId === "attention_advisor" && Array.isArray(argumentsValue.reads)
+    if (!compound && !isToolAllowed(operation, context.permissions))
       throw new VoiceError("You do not have permission for this action.", 403)
+    if (operationId === "attention_advisor") {
+      if (files.size)
+        throw new VoiceError("Financial lookups do not accept attachments.")
+      const reads = argumentsValue.reads ?? [
+        { operationId, arguments: argumentsValue },
+      ]
+      return voiceResponse(
+        narrate(await advise(reads, context), "lookup", language)
+      )
+    }
     const choice = viewChoice(input, operation)
     if (operation.disposition === "secure_ui") {
       const route = operation.handoff?.route
@@ -468,7 +483,9 @@ async function handle(request: Request, scope: GapScope) {
       return voiceResponse({
         status: "handoff",
         message:
-          "Open the secure Office form. The conversation will stop before confidential input.",
+          operation.handoff?.kind === "native_review"
+            ? operation.reason
+            : "Open the secure Office form. The conversation will stop before confidential input.",
         handoff: { route, operationId: operation.id },
       })
     }

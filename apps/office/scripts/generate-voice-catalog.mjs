@@ -145,6 +145,20 @@ export function buildCatalog(spec, policies) {
         policy.disposition === "secure_ui" &&
         (!policy.handoff ||
           !(
+            (policy.handoff.kind === "native_review" &&
+              policy.handoff.operationId === id &&
+              policy.authorization.allOf.length >= 2 &&
+              [
+                "/accounting/accounts",
+                "/accounting/cash",
+                "/accounting/journals",
+                "/accounting/journals/new",
+                "/accounting/periods",
+                "/accounting/setup",
+                "/purchases",
+                "/purchases/new",
+                "/settings/taxes",
+              ].includes(policy.handoff.route)) ||
             policy.effects.includes("credential") ||
             (policy.handoff.kind === "physical_verification" &&
               policy.confirmationFields.includes("name_confirmed"))

@@ -1,5 +1,4 @@
-//! HTTP edge for /v1/workspace/{workspace}/calculate-items and /calculate-marge. Any active
-//! member may call them (Laravel `authorize()` returned true); product details on the lines
+//! HTTP edge for /v1/workspace/{workspace}/calculate-items and /calculate-marge. Margin requires accounting.read; product details on the lines
 //! need `product.view`.
 
 use axum::extract::State;
@@ -10,7 +9,7 @@ use crate::{
     http::{
         json::ValidatedJson,
         response::{Data, Envelope, MessageBody},
-        workspace::WorkspaceAccess,
+        workspace::{Can, WorkspaceAccess, permissions},
     },
     modules::pricing::{
         dto::{CalculateRequest, MarginResource, SummaryResource},
@@ -41,6 +40,7 @@ pub async fn calculate_items(
         &state,
         access.workspace_id,
         access.allows("product.view"),
+        access.allows("accounting.read") || access.allows("purchaseorder.get"),
         input,
     )
     .await?;
@@ -49,6 +49,8 @@ pub async fn calculate_items(
         &priced.summary,
     )))
 }
+
+permissions! { ReadMargin => "accounting.read", }
 
 /// POST /calculate-marge -> `{data: ItemsMargeCalculationSummary}`.
 #[utoipa::path(
@@ -66,13 +68,14 @@ pub async fn calculate_items(
 )]
 pub async fn calculate_marge(
     State(state): State<AppState>,
-    access: WorkspaceAccess,
+    access: Can<ReadMargin>,
     ValidatedJson(input): ValidatedJson<CalculateRequest>,
 ) -> Result<Data<MarginResource>, AppError> {
     let priced = service::price(
         &state,
         access.workspace_id,
         access.allows("product.view"),
+        true,
         input,
     )
     .await?;

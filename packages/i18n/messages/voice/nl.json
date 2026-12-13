@@ -823,6 +823,50 @@
       }
     },
     "pages": {
+      "accounting": {
+        "name": "Boekhouding",
+        "purpose": "Boekhouding"
+      },
+      "reports": {
+        "name": "Financiële rapporten",
+        "purpose": "Financiële rapporten"
+      },
+      "journals": {
+        "name": "Journaalposten controleren en boeken",
+        "purpose": "Journaalposten controleren en boeken"
+      },
+      "accounts": {
+        "name": "Rekeningschema",
+        "purpose": "Rekeningschema"
+      },
+      "periods": {
+        "name": "Boekjaren en perioden",
+        "purpose": "Boekjaren en perioden"
+      },
+      "cash": {
+        "name": "Kasmutaties controleren",
+        "purpose": "Kasmutaties controleren"
+      },
+      "book_setup": {
+        "name": "Boekhoudinstellingen",
+        "purpose": "Boekhoudinstellingen"
+      },
+      "purchases": {
+        "name": "Inkooporders en ontvangsten",
+        "purpose": "Inkooporders en ontvangsten"
+      },
+      "payments": {
+        "name": "Betalingen afstemmen",
+        "purpose": "Betalingen afstemmen"
+      },
+      "taxes": {
+        "name": "Belastingprofielen controleren",
+        "purpose": "Belastingprofielen controleren"
+      },
+      "imports": {
+        "name": "Import controleren",
+        "purpose": "Import controleren"
+      },
       "overview": {
         "name": "Overzicht",
         "purpose": "Samenvatting van vandaag"

@@ -1927,6 +1927,119 @@
         ],
         "type": "object"
       },
+      "Advisor": {
+        "properties": {
+          "can_assign": {
+            "type": "boolean"
+          },
+          "currency": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "drivers": {
+            "items": {
+              "$ref": "#/components/schemas/ProfitDriver"
+            },
+            "type": "array"
+          },
+          "from": {
+            "format": "date",
+            "type": "string"
+          },
+          "generated_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Finding"
+            },
+            "type": "array"
+          },
+          "outlook": {
+            "items": {
+              "$ref": "#/components/schemas/Outlook"
+            },
+            "type": "array"
+          },
+          "previous_from": {
+            "format": "date",
+            "type": "string"
+          },
+          "previous_profit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "profit": {
+            "description": "Empty periods are unknown, never assumed to represent zero profit.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "to_exclusive": {
+            "format": "date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "outlook",
+          "generated_at",
+          "from",
+          "to_exclusive",
+          "previous_from",
+          "drivers",
+          "items",
+          "can_assign"
+        ],
+        "type": "object"
+      },
+      "AdvisorUpdate": {
+        "additionalProperties": false,
+        "properties": {
+          "assignee": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "due": {
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "key": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "stock_check": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "version": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "version",
+          "status"
+        ],
+        "type": "object"
+      },
       "AgingColumns": {
         "description": "Aging columns; functional major-unit strings. Buckets count days past due (no due date:\ndays since issue). Credits, deposits and unbilled are not aged.",
         "properties": {
@@ -13027,6 +13140,18 @@
         ],
         "type": "object"
       },
+      "Envelope_Advisor": {
+        "description": "Success body: the result under `data`.",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/Advisor"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
       "Envelope_AgingResource": {
         "description": "Success body: the result under `data`.",
         "properties": {
@@ -16150,6 +16275,18 @@
         ],
         "type": "object"
       },
+      "Envelope_String": {
+        "description": "Success body: the result under `data`.",
+        "properties": {
+          "data": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
       "Envelope_Submitted": {
         "description": "Success body: the result under `data`.",
         "properties": {
@@ -18820,6 +18957,86 @@
       },
       "FinancialSummary": {
         "description": "Placeholder money figures until invoices are ported; keys depend on `lite`.",
+        "type": "object"
+      },
+      "Finding": {
+        "properties": {
+          "amount": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "assignee": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "baseline": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "can_update": {
+            "type": "boolean"
+          },
+          "currency": {
+            "description": "Exact major units. Never sum across signals. Exposure and anomalies are not losses.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "due": {
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "key": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "records": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "reference": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "snoozed_until": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "version": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "key",
+          "kind",
+          "records",
+          "status",
+          "version",
+          "can_update"
+        ],
         "type": "object"
       },
       "FingerprintPayload": {
@@ -28142,6 +28359,56 @@
         ],
         "type": "object"
       },
+      "Outlook": {
+        "properties": {
+          "currency": {
+            "type": "string"
+          },
+          "expected_net": {
+            "description": "Scheduled seven-day receipts less obligations, including overdue bills. Excludes opening balances.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "incoming": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "late_payments": {
+            "description": "Net cash payments after due date. No causal attribution to task completion.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "outgoing": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "previous_return_percent": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "return_percent": {
+            "description": "Posted return credits divided by same-period sales, not a unit or cohort rate.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "currency"
+        ],
+        "type": "object"
+      },
       "OwedResource": {
         "description": "A farmer with a positive passbook balance: money the co-op owes them.",
         "properties": {
@@ -34486,7 +34753,10 @@
             "type": "string"
           },
           "impact_on_wholesale_price": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "import_id": {
             "type": [
@@ -34584,7 +34854,10 @@
           },
           "purchase_price": {
             "description": "4 decimals.",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "reference": {
             "type": [
@@ -34764,7 +35037,10 @@
             ]
           },
           "supplier_purchase_price_from_discount": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "supplier_relation": {
             "type": [
@@ -34773,7 +35049,10 @@
             ]
           },
           "supplier_wholesale_price": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "thumbnail": {
             "oneOf": [
@@ -34854,7 +35133,10 @@
             "type": "string"
           },
           "wholesale_price": {
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
@@ -35644,6 +35926,39 @@
           "total_income",
           "total_expenses",
           "net_profit"
+        ],
+        "type": "object"
+      },
+      "ProfitDriver": {
+        "description": "Adverse changes on posted ledger accounts. These explain, but do not add to, net profit.",
+        "properties": {
+          "account": {
+            "type": "string"
+          },
+          "account_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "adverse_change": {
+            "type": "string"
+          },
+          "current": {
+            "type": "string"
+          },
+          "expense": {
+            "type": "boolean"
+          },
+          "previous": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "account_id",
+          "account",
+          "expense",
+          "current",
+          "previous",
+          "adverse_change"
         ],
         "type": "object"
       },
@@ -43383,12 +43698,13 @@
         "type": "string"
       },
       "ScheduledReportKind": {
-        "description": "Report mailed: `sales_summary` (sales of the past day, 7 days or month; needs `order.list`), `attention` (today's to-do, sections by your permissions), `overdue_invoices` (needs `invoice.list`; only sent when something is overdue), `stock` (sold out or at/below the low-stock threshold; needs `stock.list`; only sent when something is low), `cross_erp_exceptions` (your saved Odoo/NetSuite report definitions: unmatched and ambiguous counts of each latest run; needs `integration.view`; only sent when something is unmatched or ambiguous), `group_customer_statement` (each group customer's open invoices across every entity, total and past due per currency; needs `integration.view`; only sent when something is open; each mail also starts a fresh read for the next one).",
+        "description": "Report mailed: `financial_advisor` (open finding counts for workspace administrators), `sales_summary` (sales of the past day, 7 days or month; needs `order.list`), `attention` (today's to-do, sections by your permissions), `overdue_invoices` (needs `invoice.list`; only sent when something is overdue), `stock` (sold out or at/below the low-stock threshold; needs `stock.list`; only sent when something is low), `cross_erp_exceptions` (your saved Odoo/NetSuite report definitions: unmatched and ambiguous counts of each latest run; needs `integration.view`; only sent when something is unmatched or ambiguous), `group_customer_statement` (each group customer's open invoices across every entity, total and past due per currency; needs `integration.view`; only sent when something is open; each mail also starts a fresh read for the next one).",
         "enum": [
           "sales_summary",
           "attention",
           "overdue_invoices",
           "stock",
+          "financial_advisor",
           "cross_erp_exceptions",
           "group_customer_statement"
         ],
@@ -77974,6 +78290,311 @@
           }
         ],
         "summary": "Today's to-do: what needs attention, anything urgent or overdue (vandaag, taken, dringend; leo, kazi, haraka)",
+        "tags": [
+          "attention"
+        ]
+      }
+    },
+    "/workspace/{workspace}/attention/advisor": {
+      "get": {
+        "description": "Today’s exposures and latest 30 completed days versus preceding 30. Signed posted profit, expense totals, outstanding invoices, supplier obligations, negative gross margins for matched sales only, stock idle for over 30 days, price increases, discounts of at least 20%, net return credits, customer over half of sales and accounting exceptions. Review source records before action. Null means unknown. Do not sum overlapping signals or treat exposure as loss.",
+        "operationId": "attention_advisor",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_Advisor"
+                }
+              }
+            },
+            "description": "Authorized findings"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Malformed optional assistant action headers"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Permission required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Workspace or finding unavailable"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Optional assistant action approval unavailable, changed, expired or consumed"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Busy or timed out; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Financial advisor: where are we losing money, why, what should we do first? Profit trends, risks and opportunities",
+        "tags": [
+          "attention"
+        ]
+      },
+      "put": {
+        "operationId": "attention_advisor_update",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdvisorUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_String"
+                }
+              }
+            },
+            "description": "Saved finding key"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Malformed optional assistant action headers"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Permission required"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Workspace or finding unavailable"
+          },
+          "408": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Request body arrived too slowly"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Stale version"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Request body too large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableBody"
+                }
+              }
+            },
+            "description": "Invalid workflow update"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Busy or timed out; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Track a financial finding without changing business records",
         "tags": [
           "attention"
         ]

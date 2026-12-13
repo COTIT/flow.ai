@@ -823,6 +823,50 @@
       }
     },
     "pages": {
+      "accounting": {
+        "name": "Uhasibu",
+        "purpose": "Uhasibu"
+      },
+      "reports": {
+        "name": "Ripoti za fedha",
+        "purpose": "Ripoti za fedha"
+      },
+      "journals": {
+        "name": "Kagua na chapisha majarida",
+        "purpose": "Kagua na chapisha majarida"
+      },
+      "accounts": {
+        "name": "Mpangilio wa akaunti",
+        "purpose": "Mpangilio wa akaunti"
+      },
+      "periods": {
+        "name": "Miaka na vipindi vya fedha",
+        "purpose": "Miaka na vipindi vya fedha"
+      },
+      "cash": {
+        "name": "Kagua marekebisho ya pesa",
+        "purpose": "Kagua marekebisho ya pesa"
+      },
+      "book_setup": {
+        "name": "Mipangilio ya uhasibu",
+        "purpose": "Mipangilio ya uhasibu"
+      },
+      "purchases": {
+        "name": "Maagizo na mapokezi ya ununuzi",
+        "purpose": "Maagizo na mapokezi ya ununuzi"
+      },
+      "payments": {
+        "name": "Linganisha malipo",
+        "purpose": "Linganisha malipo"
+      },
+      "taxes": {
+        "name": "Thibitisha wasifu wa kodi",
+        "purpose": "Thibitisha wasifu wa kodi"
+      },
+      "imports": {
+        "name": "Kagua uingizaji wa data",
+        "purpose": "Kagua uingizaji wa data"
+      },
       "overview": {
         "name": "Muhtasari",
         "purpose": "Muhtasari wa biashara wa leo"

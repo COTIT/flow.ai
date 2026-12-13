@@ -145,7 +145,7 @@ pub async fn find_many(
         FileRow,
         "SELECT id, key, document_name, extension, content_type, size, meta, uploaded_by,
                 created_at, updated_at
-         FROM files WHERE workspace_id = $1 AND id = ANY($2) AND status = 'stored'",
+         FROM files WHERE workspace_id = $1 AND id = ANY($2) AND status = 'stored' AND visible_workspace_file(files,false,false)",
         workspace_id,
         ids,
     )
@@ -157,6 +157,8 @@ pub async fn find_many(
 pub async fn list(
     db: &sqlx::PgPool,
     workspace_id: Uuid,
+    may_export: bool,
+    may_invoice: bool,
     limit: i64,
     offset: i64,
 ) -> Result<(Vec<FileRow>, i64), sqlx::Error> {
@@ -164,17 +166,19 @@ pub async fn list(
         FileRow,
         "SELECT id, key, document_name, extension, content_type, size, meta, uploaded_by,
                 created_at, updated_at
-         FROM files WHERE workspace_id = $1 AND status = 'stored'
+         FROM files WHERE workspace_id = $1 AND status = 'stored' AND visible_workspace_file(files,$4,$5)
          ORDER BY created_at DESC, id DESC LIMIT $2 OFFSET $3",
         workspace_id,
         limit,
         offset,
+        may_export,
+        may_invoice,
     )
     .fetch_all(db)
     .await?;
     let total = sqlx::query_scalar!(
-        r#"SELECT count(*) AS "n!" FROM files WHERE workspace_id = $1 AND status = 'stored'"#,
-        workspace_id,
+        r#"SELECT count(*) AS "n!" FROM files WHERE workspace_id = $1 AND status = 'stored' AND visible_workspace_file(files,$2,$3)"#,
+        workspace_id, may_export, may_invoice,
     )
     .fetch_one(db)
     .await?;

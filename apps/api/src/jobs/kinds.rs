@@ -69,6 +69,9 @@ pub const SHIPPING_SWEEP: &str = "shipping_sweep";
 /// when an API key is saved, `shipping_tracking::service::health`).
 pub const SHIPPING_WEBHOOK_HEALTH: &str = "shipping_webhook_health";
 
+/// Daily and change-triggered financial checks.
+pub const ADVISOR: &str = "financial_advisor";
+
 /// Mails due scheduled reports (every 5 min, `scheduled_reports::runner`).
 pub const SCHEDULED_REPORTS: &str = "scheduled_reports";
 /// Revisioned product preparation and approved native writes.
@@ -179,6 +182,7 @@ pub const KINDS: &[&str] = &[
     SHIPPING_INBOX,
     SHIPPING_SWEEP,
     SHIPPING_WEBHOOK_HEALTH,
+    ADVISOR,
     SCHEDULED_REPORTS,
     PRODUCT_BULK,
     PRODUCT_BULK_PRUNE,
@@ -230,7 +234,7 @@ pub const KINDS: &[&str] = &[
 pub use crate::modules::stock::repo::seed_chunk;
 
 /// Recurring jobs.
-pub static SCHEDULES: [Schedule; 25] = [
+pub static SCHEDULES: [Schedule; 26] = [
     Schedule {
         name: WF01_TICK,
         kind: WF01_TICK,
@@ -290,6 +294,11 @@ pub static SCHEDULES: [Schedule; 25] = [
         name: SHIPPING_WEBHOOK_HEALTH,
         kind: SHIPPING_WEBHOOK_HEALTH,
         every: Every::Minutes(60),
+    },
+    Schedule {
+        name: ADVISOR,
+        kind: ADVISOR,
+        every: Every::Minutes(5),
     },
     Schedule {
         name: SCHEDULED_REPORTS,
@@ -428,6 +437,7 @@ pub async fn dispatch(ctx: &Ctx, job: Claimed) -> Result<Step, AppError> {
         SHIPPING_INBOX => return tracking::drain(ctx, &job).await,
         SHIPPING_SWEEP => return tracking::sweep(ctx).await,
         SHIPPING_WEBHOOK_HEALTH => return tracking::health(ctx, &job).await,
+        ADVISOR => return crate::modules::attention::advisor::sweep(&ctx.db).await,
         SCHEDULED_REPORTS => match &ctx.invoice_state {
             Some(state) => return crate::modules::scheduled_reports::runner::run(state).await,
             None => tracing::warn!("scheduled reports wait: no mailer in the job context"),

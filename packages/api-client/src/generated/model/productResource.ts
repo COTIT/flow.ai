@@ -96,7 +96,8 @@ export interface ProductResource {
   /** Always empty; see `thumbnail`. */
   images: unknown[];
   impact_on_price: string;
-  impact_on_wholesale_price: string;
+  /** @nullable */
+  impact_on_wholesale_price: string | null;
   /** @nullable */
   import_id: string | null;
   /** Always empty. */
@@ -131,8 +132,11 @@ export interface ProductResource {
      * @nullable
      */
   purchase_discount_percentage: string | null;
-  /** 4 decimals. */
-  purchase_price: string;
+  /**
+     * 4 decimals.
+     * @nullable
+     */
+  purchase_price: string | null;
   /** @nullable */
   reference: string | null;
   /** @nullable */
@@ -174,10 +178,12 @@ export interface ProductResource {
      * @nullable
      */
   supplier_discount_group: ProductResourceSupplierDiscountGroup;
-  supplier_purchase_price_from_discount: string;
+  /** @nullable */
+  supplier_purchase_price_from_discount: string | null;
   /** @nullable */
   supplier_relation: ProductResourceSupplierRelation;
-  supplier_wholesale_price: string;
+  /** @nullable */
+  supplier_wholesale_price: string | null;
   thumbnail: Link | null;
   total_available_stock: number;
   /** Units open orders hold, over every stock row of the product. */
@@ -204,5 +210,6 @@ export interface ProductResource {
   warranty_duration_value: number | null;
   /** 2 decimals; `"0.1"` when unset. */
   weight: string;
-  wholesale_price: string;
+  /** @nullable */
+  wholesale_price: string | null;
 }

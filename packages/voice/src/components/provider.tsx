@@ -1854,8 +1854,11 @@ function Session({
         if (!active.current || before !== generation.current) return
         if (
           e instanceof VoiceRequestError &&
-          [401, 403, 410].includes(e.status)
+          [401, 403, 404, 410].includes(e.status)
         ) {
+          // Rust hides a session after grant changes. Ordinary end() retains history.
+          clearConversationState()
+          scene.reset()
           setError(t("sessionClosed"))
           void end().catch(() => undefined)
         }
@@ -2405,6 +2408,33 @@ function Session({
     await request("history", { command: "end", logicalConversationId: id })
     if (logicalId.current === id) logicalEnded.current = true
   }
+  function clearConversationState() {
+    generation.current++
+    selectConversation(null)
+    logicalEnded.current = false
+    queued.current = []
+    lastAsk.current = ""
+    sourceEvents.current.clear()
+    sourceOrdinal.current = 0
+    lastAgentEvent.current = null
+    agentEventIds.current.clear()
+    taskReferences.current = []
+    uncertain.current = null
+    recovered.current = null
+    reviewSession.current = null
+    setRecovery(null)
+    setRecoveredTasks([])
+    try {
+      saveRecovery(window.sessionStorage, null)
+    } catch {
+      /* Tab storage may be disabled. */
+    }
+    setMessages([])
+    setOutcome(null)
+    setDecided(null)
+    setProgress(null)
+    setHistoryRestoring(false)
+  }
   async function deleteConversation(id: string) {
     if (!historyEnabled) return
     const selected = logicalId.current === id
@@ -2418,31 +2448,7 @@ function Session({
         before !== generation.current ||
         logicalId.current !== id
       ) return
-      generation.current++
-      selectConversation(null)
-      logicalEnded.current = false
-      queued.current = []
-      lastAsk.current = ""
-      sourceEvents.current.clear()
-      sourceOrdinal.current = 0
-      lastAgentEvent.current = null
-      agentEventIds.current.clear()
-      taskReferences.current = []
-      uncertain.current = null
-      recovered.current = null
-      reviewSession.current = null
-      setRecovery(null)
-      setRecoveredTasks([])
-      try {
-        saveRecovery(window.sessionStorage, null)
-      } catch {
-        /* Tab storage may be disabled. */
-      }
-      setMessages([])
-      setOutcome(null)
-      setDecided(null)
-      setProgress(null)
-      setHistoryRestoring(false)
+      clearConversationState()
       setError("")
     } catch (error) {
       if (selected && active.current && before === generation.current)
