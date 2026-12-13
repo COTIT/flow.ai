@@ -16,8 +16,12 @@ const tip = (page: Page) => page.getByRole("complementary", { name: "Not sure wh
 
 /** Two controls on one calm line: their middles at the same height, nothing scrolls sideways. */
 async function oneLine(a: Locator, b: Locator) {
-  const [x, y] = [(await a.boundingBox())!, (await b.boundingBox())!]
-  expect(Math.abs(x.y + x.height / 2 - (y.y + y.height / 2))).toBeLessThan(4)
+  // The alert response above these links can move both while the page settles.
+  await expect.poll(async () => {
+    const [x, y] = await Promise.all([a.boundingBox(), b.boundingBox()])
+    if (!x || !y) return Infinity
+    return Math.abs(x.y + x.height / 2 - (y.y + y.height / 2))
+  }).toBeLessThan(4)
 }
 
 test.describe("two businesses", () => {
