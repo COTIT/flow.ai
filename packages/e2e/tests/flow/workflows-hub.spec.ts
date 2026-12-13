@@ -1,3 +1,4 @@
+import { openNavigation } from "./shell"
 import type { Page } from "@playwright/test"
 
 import {
@@ -108,11 +109,11 @@ test("every group workflow, grouped, with what waits on you", async ({
   await expectFits(page)
 })
 
-test("the header opens the hub", async ({ page, api }) => {
+test("navigation opens the hub", async ({ page, api }) => {
   waiting(api)
   await page.goto("/")
   await expect(
-    page.locator("#flow-header").getByRole("link", { name: "Workflows" })
+    (await openNavigation(page)).getByRole("link", { name: "Workflows" })
   ).toHaveAttribute("href", "/workflows")
 })
 

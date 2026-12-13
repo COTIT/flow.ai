@@ -1,63 +1,178 @@
 "use client"
-
 import Link from "next/link"
-import { useTranslations } from "next-intl"
+import { useEffect, useRef, useState } from "react"
+import { useLocale, useTranslations } from "next-intl"
+import {
+  Bell,
+  ChevronRight,
+  Clock3,
+  Package,
+  Truck,
+  FileSpreadsheet,
+  TriangleAlert,
+} from "lucide-react"
+import { formatMoney } from "@verzo/ui/lib/money"
+import {
+  useLiveAttention,
+  usePriorities,
+  useWorkspace,
+} from "@/lib/use-scene-data"
+import type { PriorityGroup } from "@verzo/api-client/model"
 
-import { buttonVariants } from "@verzo/ui/components/button"
-import { usePriorities } from "@/lib/use-scene-data"
+function visible(groups: PriorityGroup[] = []) {
+  return groups.filter((g) => !g.snoozed && g.open_count > 0)
+}
 
-/** Home's Flow noticed card: the top two groups, grounded counts, one way in. No conversation needed. */
-export function Noticed() {
-  const t = useTranslations("scenes")
-  const query = usePriorities()
-  // Snoozed groups never lead on home; the API already orders the rest.
-  const groups = (query.data?.data.groups ?? []).filter(
-    (g) => g.count > 0 && !g.snoozed
-  )
-  if (!query.data) return null
-  const top = groups.slice(0, 2)
-  const impact = top[0]?.impact.open_orders
+// Compare successful snapshots within the same workspace. Acknowledgement,
+// snoozing and a lower count must not generate another notification.
+export function useNotices() {
+  useLiveAttention()
+  const query = usePriorities(true)
+  const groups = visible(query.isSuccess ? query.data.data.groups : [])
+  const t = useTranslations("scenes.noticed")
+  const ws = useWorkspace()
+  const [notice, setAlert] = useState({ ws: "", text: "" })
+  const previous = useRef<{ ws: string; groups: PriorityGroup[] } | null>(null)
+  const data = query.isSuccess ? query.data.data : null
+  useEffect(() => {
+    if (!data) return
+    const before = previous.current
+    const next = visible(data.groups)
+    previous.current = { ws, groups: next }
+    const changed =
+      before?.ws === ws &&
+      next.find((group) => {
+        const old = before.groups.find((g) => g.kind === group.kind)
+        return (
+          !old ||
+          old.open_count < group.open_count ||
+          (old.open_count === group.open_count &&
+            group.headline_ref &&
+            !old.items.some((i) => i.ref_id === group.headline_ref) &&
+            old.headline_ref !== group.headline_ref)
+        )
+      })
+    const key = changed ? "kind." + changed.kind.replace(".", "_") : ""
+    const text =
+      changed && t.has(key)
+        ? t(key, { count: changed.open_count })
+        : changed
+          ? t("headline", { count: next.length })
+          : ""
+    const timer = setTimeout(() => setAlert({ ws, text }), 0)
+    const end = setTimeout(() => setAlert({ ws, text: "" }), 12000)
+    return () => {
+      clearTimeout(timer)
+      clearTimeout(end)
+    }
+  }, [data, t, ws])
+  return { groups, alert: data && notice.ws === ws ? notice.text : "", query }
+}
+
+function needsAttention(group: PriorityGroup) {
   return (
-    <section
-      aria-labelledby="flow-noticed-label"
-      className="flex w-full flex-col gap-2 rounded-2xl border bg-card/70 p-4 text-left"
+    Boolean(group.impact.open_orders) ||
+    group.kind === "invoices.overdue" ||
+    group.kind.startsWith("shipping.") ||
+    group.kind === "invoices.delivery" ||
+    group.kind === "webhooks.failed" ||
+    group.kind === "lots.quarantined"
+  )
+}
+
+function Priority({ group: g }: { group: PriorityGroup }) {
+  const t = useTranslations()
+  const locale = useLocale()
+  const item = g.items[0]
+  const money = item?.money
+  const key = "scenes.noticed.kind." + g.kind.replace(".", "_")
+  const overdue = g.kind === "invoices.overdue"
+  const issue = needsAttention(g)
+  const Icon =
+    overdue || g.kind === "invoices.delivery"
+      ? FileSpreadsheet
+      : g.kind === "orders.open" || g.kind.startsWith("shipping.")
+        ? Truck
+        : g.kind === "stock.below_minimum"
+          ? Package
+          : issue
+            ? TriangleAlert
+            : Bell
+  const date = overdue && item?.since ? new Date(item.since) : null
+  const dateLabel =
+    date && Number.isFinite(date.getTime())
+      ? date.toLocaleDateString(locale, {
+          dateStyle: "medium",
+          timeZone: "UTC",
+        })
+      : null
+  return (
+    <Link
+      className="sf-row"
+      href={"/scenes/noticed#priority-" + encodeURIComponent(g.kind)}
+      prefetch={false}
+      data-issue={issue}
     >
-      <h2
-        id="flow-noticed-label"
-        className="text-xs font-semibold tracking-wide text-muted-foreground uppercase"
-      >
-        {t("noticed.label")}
-      </h2>
-      {top.length ? (
-        <>
-          <p className="font-medium">
-            {t("noticed.headline", { count: groups.length })}
-            {impact ? ` ${t("noticed.impact", { count: impact })}` : null}
-          </p>
-          <ul className="flex flex-col gap-0.5 text-sm text-muted-foreground">
-            {top.map((g) => {
-              const key = `noticed.kind.${g.kind.replace(".", "_")}`
-              return (
-                <li key={g.kind}>
-                  {t.has(key) ? t(key, { count: g.count }) : g.kind}
-                </li>
-              )
-            })}
-          </ul>
-          <Link
-            href="/scenes/noticed"
-            className={buttonVariants({
-              variant: "outline",
-              size: "sm",
-              className: "min-h-11 self-start",
-            })}
-          >
-            {t("noticed.review")}
-          </Link>
-        </>
-      ) : (
-        <p className="text-sm text-muted-foreground">{t("noticed.calm")}</p>
-      )}
+      <span>
+        <Icon />
+      </span>
+      <div>
+        <strong>{t.has(key) ? t(key, { count: g.open_count }) : g.kind}</strong>
+        <small>
+          {[
+            item?.label,
+            money &&
+              formatMoney(money.amount, money.decimals, money.currency, locale),
+            g.impact.open_orders
+              ? t("scenes.noticed.impact", { count: g.impact.open_orders })
+              : null,
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        </small>
+      </div>
+      <em>
+        {dateLabel ? (
+          <>
+            <Clock3 />
+            {t("design.due", { date: dateLabel })}
+          </>
+        ) : (
+          t("design.review")
+        )}
+      </em>
+      <ChevronRight />
+    </Link>
+  )
+}
+export function Noticed() {
+  const t = useTranslations()
+  const query = usePriorities()
+  const groups = visible(query.isSuccess ? query.data.data.groups : [])
+  if (!query.data && !query.isError) return null
+  return (
+    <section className="sf-notices" aria-label={t("scenes.noticed.label")}>
+      <div className="sf-heading">
+        <h2 id="flow-noticed-label">
+          {t("design.attention")}{" "}
+          {query.isSuccess && <small>{groups.length}</small>}
+        </h2>
+        <Link aria-label={t("scenes.noticed.review")} href="/scenes/noticed">
+          {t("design.all")} <ChevronRight />
+        </Link>
+      </div>
+      {query.isError ? (
+        <button onClick={() => void query.refetch()}>
+          {t("flow.error")} · {t("flow.retry")}
+        </button>
+      ) : !groups.length ? (
+        <p>{t("scenes.noticed.calm")}</p>
+      ) : null}
+      {groups
+        .filter((group, index) => index < 3 || needsAttention(group))
+        .map((g) => (
+          <Priority key={g.kind} group={g} />
+        ))}
     </section>
   )
 }

@@ -64,7 +64,7 @@ async function expectNoDeadEnd(page: Page) {
   // Polled: a step may end mid-navigation, before the next page drew its way back.
   if (path !== "/")
     await expect
-      .poll(async () => (await home.count()) + (await back.count()), {
+      .poll(async () => new URL(page.url()).pathname === "/" ? 1 : (await home.count()) + (await back.count()), {
         message: `dead end at ${path}: no way back home`,
         timeout: 3_000,
       })

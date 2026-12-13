@@ -719,6 +719,10 @@ test("cross-workspace read, source and approval are refused without leaking cach
   await expect(
     page.getByRole("heading", { name: secretName, exact: true })
   ).toBeVisible()
+  if (!(await page.locator(".sf-layout > aside").isVisible())) {
+    await tabTo(page, page.locator("[data-flow-handle]"))
+    await page.keyboard.press("Enter")
+  }
   await tabTo(page, page.getByRole("button", { name: "Log out", exact: true }))
   await page.keyboard.press("Enter")
   await expect(page).toHaveURL(/\/login$/)

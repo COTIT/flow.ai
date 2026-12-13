@@ -1,6 +1,6 @@
 import { expect, test, designs } from "./storefront-api"
 import { fakeAgent, startText, typeInstead } from "./voice"
-import { dock, expectOrbClear, orb, orbAt, phase, s, revealHeader, homeOrb } from "./shell"
+import { dock, expectOrbClear, orb, orbAt, phase, s, openNavigation, homeOrb } from "./shell"
 
 // SIMULATED voice: mock upstream behind Flow's real proxy + a fake ElevenLabs socket.
 // Design tests 1, 2 (storefront as the scene), 6, 7 and 10 (every project width).
@@ -39,7 +39,7 @@ test("one orb moves home → conversation → scene → conversation → home, n
   await expect(phase(page)).toHaveText(new RegExp(s.phase.live))
 
   // 2: a scene opens: the orb shrinks to the upper right of the content, same connection.
-  await (await revealHeader(page)).getByRole("link", { name: "Storefront" }).click()
+  await (await openNavigation(page)).getByRole("link", { name: "Storefront" }).click()
   await expect(page).toHaveURL(/\/storefront$/)
   await orbAt(page, "compact")
   const heading = page.getByRole("heading", { level: 1 })
@@ -92,7 +92,7 @@ test("opening the conversation from the orb moves focus into it, never onto a hi
   await fakeAgent(page)
   await page.goto("/")
   await startText(page)
-  await (await revealHeader(page)).getByRole("link", { name: "Storefront" }).click()
+  await (await openNavigation(page)).getByRole("link", { name: "Storefront" }).click()
   await orbAt(page, "compact")
   await page.getByRole("button", { name: s.orbOpen }).click()
   await orbAt(page, "immersive")

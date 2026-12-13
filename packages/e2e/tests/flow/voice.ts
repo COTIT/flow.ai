@@ -119,7 +119,7 @@ export function watch(page: Page, route: string) {
 /** Starts a text conversation from the start controls; returns once it is connected. */
 export async function startText(page: Page) {
   await page.getByRole("button", { name: typeInstead, exact: true }).click()
-  // The dock's attach button exists only while connected.
+  await expect(page.locator("[data-phase]")).toHaveAttribute("data-phase", "live")
   await expect(page.getByRole("button", { name: v.addFiles })).toBeVisible()
 }
 

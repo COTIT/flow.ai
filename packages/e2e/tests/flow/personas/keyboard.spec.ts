@@ -479,6 +479,12 @@ test.describe("forced colours", () => {
     void persona
     await setup(page, api)
     await page.goto("/")
+    const menu = page.locator("[data-flow-handle]")
+    await expect(menu).toBeVisible()
+    if (!(await page.locator(".sf-layout > aside").isVisible())) {
+      expect(await tabTo(page, menu)).toBe(true)
+      await page.keyboard.press("Enter")
+    }
     const logout = page.getByRole("button", { name: /log out/i })
     expect(await tabTo(page, logout)).toBe(true)
     expect((await focusOf(page)).indicator, "focus invisible on Log out").toBe(
@@ -621,8 +627,14 @@ test("probe: the first Tab lands on a visible control, and the whole page is rea
   await expect(page.getByRole("region", { name: sc.yourFlow })).toBeVisible()
   await page.keyboard.press("Tab")
   await expectKeyboardSane(page, "", [])
+  const collapsed = !(await page.locator(".sf-layout > aside").isVisible())
+  if (collapsed) {
+    expect(await tabTo(page, page.locator("[data-flow-handle]"))).toBe(true)
+    await page.keyboard.press("Enter")
+  }
+  expect(await tabTo(page, page.getByRole("link", { name: "Storefront", exact: true }))).toBe(true)
+  if (collapsed) await page.keyboard.press("Escape")
   for (const target of [
-    page.getByRole("link", { name: "Storefront", exact: true }),
     page.getByRole("button", { name: typeInstead, exact: true }),
     page.getByRole("link", { name: d.hint.explore }),
     page.getByRole("region", { name: sc.yourFlow }).getByRole("link").first(),

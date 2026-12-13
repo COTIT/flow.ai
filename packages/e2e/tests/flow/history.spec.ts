@@ -3,7 +3,7 @@ import type { Page } from "@playwright/test"
 import { expect, test } from "./storefront-api"
 import { fakeAgent, startText, send, v, watch, FLOW_SIGNED_URL } from "./voice"
 import { expectTapTargets } from "../../src/test"
-import { s } from "./shell"
+import { openNavigation } from "./shell"
 
 test.beforeEach(({ api }) => void api)
 
@@ -72,6 +72,10 @@ async function historyApi(page: Page) {
     const body = route.request().postDataJSON() as Record<string, unknown>
     commands.push(body)
     expect(route.request().headers().authorization).toBe("Bearer e2e-token")
+    if (body.workspaceId === "w2") {
+      expect(body.command).toBe("list")
+      return route.fulfill({ json: { conversations: [] } })
+    }
     expect(body.workspaceId).toBe("w1")
     let response: unknown
     if (body.command === "list")
@@ -143,8 +147,8 @@ async function historyApi(page: Page) {
 
 async function openHistory(page: Page) {
   await expect(page).toHaveURL(/\/$/)
-  await page.getByRole("button", { name: s.showHeader, exact: true }).click()
-  await page
+  const menu = await openNavigation(page)
+  await menu
     .getByRole("link", { name: "Conversation history", exact: true })
     .click()
   await expect(
@@ -261,7 +265,7 @@ test.describe("authenticated continuity bootstrap", () => {
       )
       .toBe(true)
     await page.getByRole("button", { name: v.endCall, exact: true }).click()
-    await expect(page.getByRole("button", { name: v.addFiles })).toHaveCount(0)
+    await expect(page.getByRole("button", { name: v.endCall })).toHaveCount(0)
     expect(commands.some((c) => c.command === "end")).toBe(false)
     await expect
       .poll(() =>
@@ -438,7 +442,6 @@ for (const change of ["workspace", "logout"] as const) {
       )
       .not.toBeNull()
     await page.getByRole("button", { name: v.endCall, exact: true }).click()
-    await page.getByRole("button", { name: s.showHeader, exact: true }).click()
     if (change === "workspace") {
       await page
         .getByRole("combobox", { name: "Workspace", exact: true })
@@ -447,7 +450,11 @@ for (const change of ["workspace", "logout"] as const) {
         .getByRole("option", { name: "Ruaha Growers", exact: true })
         .click()
     } else {
-      await page.getByRole("button", { name: "Log out", exact: true }).click()
+      await (
+        await openNavigation(page)
+      )
+        .getByRole("button", { name: "Log out", exact: true })
+        .click()
       await expect(page).toHaveURL(/\/login$/)
     }
     await expect
@@ -702,7 +709,6 @@ test("history is available without a rollout setting and starts no call while br
   const agent = await fakeAgent(page)
   const sessions = watch(page, "session")
   await page.goto("/")
-  await page.getByRole("button", { name: s.showHeader, exact: true }).click()
   await page
     .getByRole("link", { name: "Conversation history", exact: true })
     .click()
@@ -716,4 +722,23 @@ test("history is available without a rollout setting and starts no call while br
   expect(sessions.filter((request) => request.method === "POST")).toHaveLength(
     0
   )
+})
+
+test("recent conversations open the selected record and close the menu", async ({
+  page,
+}) => {
+  await historyApi(page)
+  await page.goto("/history")
+  for (const [name, id] of [
+    ["Harvest planning", first],
+    ["Last week's delivery", second],
+  ] as const) {
+    const menu = await openNavigation(page)
+    await menu.getByRole("link", { name }).click()
+    await expect(page).toHaveURL("/history?conversation=" + id)
+    await expect(page.locator(".sf-drawer")).not.toBeVisible()
+    await expect(
+      page.getByRole("button", { name: new RegExp(name) })
+    ).toHaveAttribute("aria-pressed", "true")
+  }
 })

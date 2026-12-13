@@ -5,7 +5,7 @@
 import type { Locator, Page, Route } from "@playwright/test"
 
 import { menuItem, moreMenu, sc } from "../scenes-api"
-import { phase, revealHeader, s as shell } from "../shell"
+import { phase, openNavigation, s as shell } from "../shell"
 import {
   ACTION,
   capsule,
@@ -596,8 +596,8 @@ test("P2: capsule Review double-clicked from another page is one step in history
   await startText(page)
   proposeStock(persona.agent, 110)
   await expect(scene(page)).toContainText("Confirm action 135790")
-  await revealHeader(page)
-  await page.getByRole("link", { name: "Storefront", exact: true }).click()
+  const menu = await openNavigation(page)
+  await menu.getByRole("link", { name: "Storefront", exact: true }).click()
   await expect(page).toHaveURL(/\/storefront$/)
   // P5: the card shows in the conversation beside the page; hidden, the capsule is the way back.
   const line = await taskLine(page)
@@ -660,8 +660,8 @@ test("P2: the compact orb triple-clicked in a scene is one step in history", asy
 }) => {
   await page.goto("/")
   await startText(page)
-  await revealHeader(page)
-  await page.getByRole("link", { name: "Storefront", exact: true }).click()
+  const menu = await openNavigation(page)
+  await menu.getByRole("link", { name: "Storefront", exact: true }).click()
   await expect(page).toHaveURL(/\/storefront$/)
   const orbButton = page.locator('[data-orb="compact"]')
   await expect(orbButton).toBeVisible()

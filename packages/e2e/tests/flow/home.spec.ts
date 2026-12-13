@@ -17,9 +17,13 @@ test("home shows Flow noticed and Your Flow without starting any conversation", 
 }) => {
   const sessions = watch(page, "session")
   let sockets = 0
-  page.on("websocket", () => sockets++)
+  page.on("websocket", (socket) => {
+    if (!socket.url().endsWith("/attention/live")) sockets++
+  })
   await page.goto("/")
-  await expect(noticed(page)).toContainText("2 things need your attention.")
+  await expect(
+    page.getByRole("link", { name: "2 things need your attention." })
+  ).toBeVisible()
   await expect(noticed(page)).toContainText("affects 8 open orders")
   await expect(noticed(page)).toContainText(
     "3 products below their minimum stock levels"

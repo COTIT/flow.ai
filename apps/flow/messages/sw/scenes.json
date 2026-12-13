@@ -116,7 +116,9 @@
         "webhooks_failed": "{count, plural, one {webhook # inashindwa} other {webhook # zinashindwa}}",
         "shipping_stale": "{count, plural, one {kifurushi # bila taarifa ya msafirishaji} other {vifurushi # bila taarifa ya msafirishaji}}",
         "shipping_exception": "{count, plural, one {kifurushi # chenye tatizo la kufikishwa} other {vifurushi # vyenye tatizo la kufikishwa}}",
-        "shipping_webhook": "{count, plural, one {Taarifa za ufuatiliaji zimesimama} other {Taarifa za ufuatiliaji zimesimama}}"
+        "shipping_webhook": "{count, plural, one {Taarifa za ufuatiliaji zimesimama} other {Taarifa za ufuatiliaji zimesimama}}",
+        "shipping_blocked": "{count, plural, one {Agizo # limezuiwa kusafirishwa} other {Maagizo # yamezuiwa kusafirishwa}}",
+        "invoices_delivery": "{count, plural, one {Kagua utumaji wa ankara #} other {Kagua utumaji wa ankara #}}"
       },
       "snooze": "Nikumbushe baadaye",
       "untilTomorrow": "Kesho",

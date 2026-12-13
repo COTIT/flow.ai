@@ -213,101 +213,102 @@ export function Shell({ children }: { children: React.ReactNode }) {
   // The control the first click of a double-click pressed (P2-2 guard below).
   const firstClick = useRef<Element | null>(null)
   return (
-    <div
-      style={
-        {
-          height: "var(--flow-vh, 100dvh)",
-          "--flow-safe-top": "env(safe-area-inset-top, 0px)",
-          // The dock's height until it is measured (its slot reserves it from the first paint).
-          "--flow-dock-h": "68px",
-        } as React.CSSProperties
-      }
-      // A double-click acts once: the layout may change under the pointer after the first click,
-      // so the second click of a double-click never reaches a control (P2-2).
-      onClickCapture={(e) => {
-        const control =
-          e.target instanceof Element
-            ? e.target.closest("button, a, [role=menuitem]")
-            : null
-        if (e.detail <= 1) firstClick.current = control
-        // A toggle (handle, show/hide, select) flips back on the next press by design (P10-5),
-        // but only the one pressed first: a toggle that appeared under the pointer is not (P5).
-        if (
-          e.detail > 1 &&
-          control &&
-          (!control.matches("[aria-expanded], [aria-pressed]") ||
-            control !== firstClick.current)
-        ) {
-          e.preventDefault()
-          e.stopPropagation()
+    <Header phase={phase}>
+      <div
+        data-sayla-frame
+        style={
+          {
+            height: "var(--flow-vh, 100dvh)",
+            "--flow-safe-top": "env(safe-area-inset-top, 0px)",
+            // The dock's height until it is measured (its slot reserves it from the first paint).
+            "--flow-dock-h": "68px",
+          } as React.CSSProperties
         }
-      }}
-      className={`relative grid grid-cols-[minmax(0,1fr)] gap-3 overflow-clip p-3 pt-[calc(var(--flow-safe-top)+0.75rem)] md:gap-4 md:p-4 [@media(max-height:500px)]:gap-2 [@media(max-height:500px)]:p-2 [@media(max-height:500px)]:pt-[calc(var(--flow-safe-top)+0.5rem)] [@media(pointer:coarse)_and_(min-height:501px)]:pt-[calc(var(--flow-safe-top)+2.25rem)] ${bottomDock ? "grid-rows-[minmax(0,1fr)_auto]" : "grid-rows-[minmax(0,1fr)]"}`}
-    >
-      {/* Floats over the frame; never takes a row, so it never pushes content. */}
-      <Header phase={phase} />
-      {/* Split view: results and the conversation are panes side by side (a sheet on a phone);
-          each pane scrolls on its own, the page never does. */}
-      <div // With the sheet (phones, and anything under 728 px) the panes stack: the sheet sits
-        // under the scene at full width, never a narrow column beside it (K4).
-        className={`relative flex min-h-0 min-w-0 gap-4 ${pane.sheet ? "flex-col gap-0" : "max-sm:flex-col max-sm:gap-0"}`}
+        // A double-click acts once: the layout may change under the pointer after the first click,
+        // so the second click of a double-click never reaches a control (P2-2).
+        onClickCapture={(e) => {
+          const control =
+            e.target instanceof Element
+              ? e.target.closest("button, a, [role=menuitem]")
+              : null
+          if (e.detail <= 1) firstClick.current = control
+          // A toggle (handle, show/hide, select) flips back on the next press by design (P10-5),
+          // but only the one pressed first: a toggle that appeared under the pointer is not (P5).
+          if (
+            e.detail > 1 &&
+            control &&
+            (!control.matches("[aria-expanded], [aria-pressed]") ||
+              control !== firstClick.current)
+          ) {
+            e.preventDefault()
+            e.stopPropagation()
+          }
+        }}
+        className={`relative grid grid-cols-[minmax(0,1fr)] gap-3 overflow-clip p-3 pt-[calc(var(--flow-safe-top)+0.75rem)] md:gap-4 md:p-4 [@media(max-height:500px)]:gap-2 [@media(max-height:500px)]:p-2 [@media(max-height:500px)]:pt-[calc(var(--flow-safe-top)+0.5rem)] [@media(pointer:coarse)_and_(min-height:501px)]:pt-[calc(var(--flow-safe-top)+2.25rem)] ${bottomDock ? "grid-rows-[minmax(0,1fr)_auto]" : "grid-rows-[minmax(0,1fr)]"}`}
       >
-        <div className="@container relative flex min-h-0 min-w-0 flex-1 flex-col">
-          {!home || resultOpen ? (
-            <SceneBar
-              orb={!railShown && !pane.sheet}
-              conversation={
-                pane.rail ? (
-                  <ConversationToggle
-                    open={pane.open}
-                    unread={pane.unread}
-                    onToggle={() => pane.setOpen(!pane.open)}
-                  />
-                ) : null
-              }
+        {/* Split view: results and the conversation are panes side by side (a sheet on a phone);
+          each pane scrolls on its own, the page never does. */}
+        <div // With the sheet (phones, and anything under 728 px) the panes stack: the sheet sits
+          // under the scene at full width, never a narrow column beside it (K4).
+          className={`relative flex min-h-0 min-w-0 gap-4 ${pane.sheet ? "flex-col gap-0" : "max-sm:flex-col max-sm:gap-0"}`}
+        >
+          <div className="@container relative flex min-h-0 min-w-0 flex-1 flex-col">
+            {!home || resultOpen ? (
+              <SceneBar
+                orb={!railShown && !pane.sheet}
+                conversation={
+                  pane.rail ? (
+                    <ConversationToggle
+                      open={pane.open}
+                      unread={pane.unread}
+                      onToggle={() => pane.setOpen(!pane.open)}
+                    />
+                  ) : null
+                }
+              />
+            ) : null}
+            {/* The results pane's one scroller; positioned so nothing inside (e.g. sr-only text)
+              stretches the page. */}
+            <main
+              ref={scroller}
+              data-flow-scroll
+              data-flow-pane="results"
+              data-flow-content
+              id="flow-content"
+              tabIndex={-1}
+              className="relative min-h-0 flex-1 overflow-y-auto overscroll-y-contain focus:outline-none"
+            >
+              <div
+                className={`mx-auto flex w-full min-w-0 flex-col gap-5 max-md:gap-3 ${home && !resultOpen && !pane.conversationView ? "max-w-3xl" : ""}`}
+              >
+                {children}
+              </div>
+            </main>
+          </div>
+          {railShown ? (
+            <Rail
+              phase={phase}
+              width={pane.width}
+              maxWidth={pane.maxWidth}
+              onWidth={pane.setWidth}
+              onHide={() => {
+                pane.setOpen(false)
+                // The hide button leaves with the rail: focus goes on at its way back, not <body>.
+                requestAnimationFrame(() =>
+                  document
+                    .querySelector<HTMLElement>("[data-flow-show-conversation]")
+                    ?.focus()
+                )
+              }}
             />
           ) : null}
-          {/* The results pane's one scroller; positioned so nothing inside (e.g. sr-only text)
-              stretches the page. */}
-          <main
-            ref={scroller}
-            data-flow-scroll
-            data-flow-pane="results"
-            data-flow-content
-            id="flow-content"
-            tabIndex={-1}
-            className="relative min-h-0 flex-1 overflow-y-auto overscroll-y-contain focus:outline-none"
-          >
-            <div
-              className={`mx-auto flex w-full min-w-0 flex-col gap-5 max-md:gap-3 ${home && !resultOpen && !pane.conversationView ? "max-w-3xl" : ""}`}
-            >
-              {children}
-            </div>
-          </main>
+          {pane.sheet ? <Sheet phase={phase} /> : null}
+          <OrbLayer />
         </div>
-        {railShown ? (
-          <Rail
-            phase={phase}
-            width={pane.width}
-            maxWidth={pane.maxWidth}
-            onWidth={pane.setWidth}
-            onHide={() => {
-              pane.setOpen(false)
-              // The hide button leaves with the rail: focus goes on at its way back, not <body>.
-              requestAnimationFrame(() =>
-                document
-                  .querySelector<HTMLElement>("[data-flow-show-conversation]")
-                  ?.focus()
-              )
-            }}
-          />
-        ) : null}
-        {pane.sheet ? <Sheet phase={phase} /> : null}
-        <OrbLayer />
+        {bottomDock ? <DockSlot /> : null}
+        {/* The one dock, placed over the slot the layout shows (bottom, rail or sheet). */}
+        <DockLayer phase={phase} />
       </div>
-      {bottomDock ? <DockSlot /> : null}
-      {/* The one dock, placed over the slot the layout shows (bottom, rail or sheet). */}
-      <DockLayer phase={phase} />
-    </div>
+    </Header>
   )
 }

@@ -87,8 +87,19 @@ export function watchProblems(page: Page, allow: Allow, baseURL?: string) {
  * Playwright's `test` with a guard on every page: any console error, uncaught page error,
  * failed request or response >= 400 fails the test, unless listed in `allow`.
  */
-export const test = base.extend<Options & { guard: void }>({
+export const test = base.extend<Options & { guard: void; attentionSocket: void }>({
   allow: [{}, { option: true }],
+  attentionSocket: [
+    async ({ context }, use, info) => {
+      if (info.project.name.startsWith("flow-")) {
+        await context.routeWebSocket("**/v1/workspace/*/attention/live", (socket) => {
+          socket.onMessage(() => socket.send("ready"))
+        })
+      }
+      await use()
+    },
+    { auto: true },
+  ],
   guard: [
     async ({ page, allow, baseURL }, use) => {
       const problems = watchProblems(page, allow, baseURL)

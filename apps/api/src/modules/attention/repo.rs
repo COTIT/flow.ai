@@ -483,6 +483,7 @@ pub async fn below_minimum(
 }
 
 /// An alert item of a non-stock kind with the caller's mark and the group totals.
+#[derive(sqlx::FromRow)]
 pub struct ItemRow {
     pub ref_id: Uuid,
     pub label: String,
@@ -880,4 +881,54 @@ pub async fn prune_marks(db: impl PgExecutor<'_>) -> Result<u64, sqlx::Error> {
     .execute(db)
     .await?
     .rows_affected())
+}
+
+/// Orders held on unsellable lots, or the latest unresolved invoice send per invoice.
+/// Use the business record ID for links and marks. A new attempt supersedes the old mark.
+pub async fn exceptions(
+    db: &sqlx::PgPool,
+    ws: Uuid,
+    user: Uuid,
+    kind: &str,
+    limit: i64,
+) -> Result<Vec<ItemRow>, sqlx::Error> {
+    sqlx::query_as(
+        r#"
+        WITH issues AS (
+            SELECT o.id, o.number AS label, NULL::bigint AS invoice_number,
+                   NULL::jsonb AS invoice_appendix, min(l.updated_at) AS since
+            FROM stock_reservations r
+            JOIN stocks s ON (s.workspace_id,s.id)=(r.workspace_id,r.stock_id)
+            JOIN lots l ON (l.workspace_id,l.id)=(s.workspace_id,s.lot_id)
+            JOIN orders o ON (o.workspace_id,o.id)=(r.workspace_id,r.related_id)
+            WHERE $3='shipping.blocked' AND r.workspace_id=$1 AND r.related_domain='order'
+              AND o.status IN ('draft','open')
+              AND (l.status <> 'released' OR l.expires_on < current_date)
+            GROUP BY o.id, o.number
+            UNION ALL
+            SELECT i.id, d.status, i.invoice_number, i.invoice_appendix, d.created_at
+            FROM (SELECT DISTINCT ON (invoice_id) invoice_id,status,created_at
+                  FROM invoice_deliveries WHERE workspace_id=$1
+                  ORDER BY invoice_id,created_at DESC,id DESC) d
+            JOIN invoices i ON i.workspace_id=$1 AND i.id=d.invoice_id
+            WHERE $3='invoices.delivery' AND i.deleted_at IS NULL
+              AND d.status IN ('failed','blocked','manual','unknown')
+        ), marked AS (
+            SELECT issues.*, coalesce(m.state='acknowledged',false) AS acked,
+                coalesce(m.state='snoozed' AND m.snoozed_until>now(),false) AS snoozed
+            FROM issues LEFT JOIN attention_marks m ON m.workspace_id=$1 AND m.user_id=$2
+                AND m.kind=$3 AND m.ref_id=issues.id AND m.created_at>=issues.since
+        )
+        SELECT id AS ref_id,label,invoice_number,invoice_appendix,since,acked,snoozed,
+               NULL::bigint AS amount,NULL::text AS currency,NULL::smallint AS decimals,
+               count(*) OVER() AS total,count(*) FILTER(WHERE acked) OVER() AS acked_n,
+               count(*) FILTER(WHERE snoozed) OVER() AS snoozed_n
+        FROM marked ORDER BY snoozed,since,id LIMIT $4"#,
+    )
+    .bind(ws)
+    .bind(user)
+    .bind(kind)
+    .bind(limit)
+    .fetch_all(db)
+    .await
 }

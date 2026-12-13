@@ -2,7 +2,7 @@ import { seedSession } from "../../src/session"
 import { expect, expectNoHorizontalScroll, test } from "../../src/test"
 import { flowApi, ILUNDO, mockApi, RUAHA } from "./api"
 import { fakeAgent, send, startText, v, watch, typeInstead } from "./voice"
-import { revealHeader } from "./shell"
+import { openNavigation, revealHeader } from "./shell"
 
 // SIMULATED voice: mock upstream behind Flow's real proxy + a fake ElevenLabs socket.
 
@@ -58,7 +58,7 @@ test("logging out ends the voice session first, then shows no conversation", asy
   await startText(page)
   await send(page, "private question")
   await expect(page.getByRole("log")).toContainText("Private answer")
-  await (await revealHeader(page)).getByRole("button", { name: "Log out" }).click()
+  await (await openNavigation(page)).getByRole("button", { name: "Log out" }).click()
   // A live conversation: Log out asks first (P10-3).
   await page
     .getByRole("alertdialog")
@@ -82,7 +82,7 @@ test("a voice end that hangs never blocks logging out", async ({ page }) => {
   await page.goto("/")
   await startText(page)
   const started = Date.now()
-  await (await revealHeader(page)).getByRole("button", { name: "Log out" }).click()
+  await (await openNavigation(page)).getByRole("button", { name: "Log out" }).click()
   // A live conversation: Log out asks first (P10-3).
   await page
     .getByRole("alertdialog")

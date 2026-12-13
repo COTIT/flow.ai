@@ -13,7 +13,21 @@ export function OrbCaption() {
   const voice = useVoice()
   const endedByUser = useFlow((s) => s.endedByUser)
   const { phase } = sessionPhase({ ...voice, endedByUser })
-  if (phase === "live") return <VoiceActivity compact />
+  if (phase === "live")
+    return (
+      <div className="flex items-center gap-2">
+        {!voice.textOnly && !voice.muted && !voice.busy && (
+          <span className="sf-wave" aria-hidden>
+            <i />
+            <i />
+            <i />
+            <i />
+            <i />
+          </span>
+        )}
+        <VoiceActivity compact />
+      </div>
+    )
   return (
     <p className="text-sm text-muted-foreground" data-caption={phase}>
       {phase === "ended" ? t("shell.ended") : t("voice.welcome")}

@@ -164,22 +164,21 @@ test("first-visit hint: under the orb, about this role, dismissed for good", asy
   await expect(hint).toHaveCount(0)
 })
 
-test("the hint opens the explorer; the composer does not move and nothing scrolls sideways", async ({
+test("the hint opens the explorer; the composer moves from inline to dock and nothing scrolls sideways", async ({
   page,
 }) => {
   await mockApi(page, api(OWNER))
   await page.goto("/")
-  // Orb-first home's dock holds only the suggestions; its bottom edge must not jump.
   const box = dock(page)
   await expect(pills(page)).toHaveCount(3)
-  const before = await box.boundingBox()
+  await expect(box).toBeVisible()
   await page.getByRole("link", { name: d.hint.explore }).click()
   await expect(
     page.getByRole("heading", { name: d.explorer.title })
   ).toBeVisible()
   await expect(pills(page)).toHaveCount(3)
-  const after = await box.boundingBox()
-  expect(Math.round(after!.y + after!.height)).toBe(Math.round(before!.y + before!.height))
+  await expect(box).toBeInViewport()
+  await expect(box.getByRole("textbox")).toBeVisible()
   await expectNoHorizontalScroll(page)
   if ((page.viewportSize()?.width ?? 0) < 600) {
     const row = dock(page).getByRole("list", { name: d.suggested })

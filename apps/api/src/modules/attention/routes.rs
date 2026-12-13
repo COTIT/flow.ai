@@ -8,6 +8,10 @@ use crate::{AppState, modules::attention::handlers};
 /// Routes for this module; the handler runs the workspace guard.
 pub fn private() -> OpenApiRouter<AppState> {
     OpenApiRouter::new()
+        .route(
+            "/workspace/{workspace}/attention/live",
+            super::stream::route(),
+        )
         .routes(routes!(advisor::advisor, advisor::update))
         .routes(routes!(handlers::summary))
         .routes(routes!(handlers::priorities))

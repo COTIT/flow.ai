@@ -116,7 +116,9 @@
         "webhooks_failed": "{count, plural, one {# webhook failing} other {# webhooks failing}}",
         "shipping_stale": "{count, plural, one {# parcel without a carrier update} other {# parcels without a carrier update}}",
         "shipping_exception": "{count, plural, one {# parcel with a delivery problem} other {# parcels with a delivery problem}}",
-        "shipping_webhook": "{count, plural, one {Carrier tracking updates stopped} other {Carrier tracking updates stopped}}"
+        "shipping_webhook": "{count, plural, one {Carrier tracking updates stopped} other {Carrier tracking updates stopped}}",
+        "shipping_blocked": "{count, plural, one {# order blocked from shipping} other {# orders blocked from shipping}}",
+        "invoices_delivery": "{count, plural, one {# invoice delivery needs review} other {# invoice deliveries need review}}"
       },
       "snooze": "Remind me later",
       "untilTomorrow": "Tomorrow",

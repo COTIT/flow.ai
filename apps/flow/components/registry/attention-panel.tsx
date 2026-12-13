@@ -22,6 +22,8 @@ import type { RegistryProps } from "./types"
 
 /** The Office page that deals with one item of a kind (its record, or the list). */
 const OFFICE: Partial<Record<string, (ref: string) => string>> = {
+  "shipping.blocked": (ref) => `/orders/${ref}`,
+  "invoices.delivery": (ref) => `/invoices/${ref}`,
   "orders.open": (ref) => `/orders/${ref}`,
   "invoices.overdue": (ref) => `/invoices/${ref}`,
   "lots.quarantined": (ref) => `/lots/${ref}`,
@@ -78,6 +80,7 @@ function Group({ group }: { group: PriorityGroup }) {
   return (
     <li
       data-group={group.kind}
+      id={"priority-" + group.kind}
       className="flex flex-col gap-3 rounded-2xl border bg-card p-4 @max-[519px]:border-0 @max-[519px]:bg-transparent @max-[519px]:p-0 @min-[940px]:p-5"
     >
       {/* One title row: the title (and what it affects) left, the way to act right. */}

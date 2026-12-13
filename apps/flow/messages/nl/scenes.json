@@ -116,7 +116,9 @@
         "webhooks_failed": "{count, plural, one {# webhook mislukt} other {# webhooks mislukken}}",
         "shipping_stale": "{count, plural, one {# pakket zonder update van de vervoerder} other {# pakketten zonder update van de vervoerder}}",
         "shipping_exception": "{count, plural, one {# pakket met een bezorgprobleem} other {# pakketten met een bezorgprobleem}}",
-        "shipping_webhook": "{count, plural, one {Trackingupdates van de vervoerder gestopt} other {Trackingupdates van de vervoerder gestopt}}"
+        "shipping_webhook": "{count, plural, one {Trackingupdates van de vervoerder gestopt} other {Trackingupdates van de vervoerder gestopt}}",
+        "shipping_blocked": "{count, plural, one {# bestelling geblokkeerd voor verzending} other {# bestellingen geblokkeerd voor verzending}}",
+        "invoices_delivery": "{count, plural, one {Verzending van # factuur controleren} other {Verzending van # facturen controleren}}"
       },
       "snooze": "Herinner me later",
       "untilTomorrow": "Morgen",

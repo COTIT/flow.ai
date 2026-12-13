@@ -78,7 +78,7 @@ test("J4: Back to home from the Results screen lands on the home screen, not the
     page.getByText(s.continueConversation, { exact: true })
   ).toBeVisible()
   await expect(
-    page.locator("[data-flow-composer]"),
+    page.locator("[data-home-orb]"),
     "home, not the conversation"
-  ).toBeHidden()
+  ).toBeVisible()
 })

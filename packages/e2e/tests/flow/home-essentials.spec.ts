@@ -1,6 +1,7 @@
 // P6: the start screen keeps the essentials in sight and stays short. Who and which business,
 // the shop one tap away, the microphone note and the tip only while they help, and the shop's
 // versions in plain words. SAMPLE data (fake API world), SIMULATED voice.
+import { openNavigation } from "./shell"
 import type { Locator, Page } from "@playwright/test"
 
 import { seedSession } from "../../src/session"
@@ -10,35 +11,34 @@ import { menuItem, moreMenu } from "./scenes-api"
 import { designs, expect, test } from "./storefront-api"
 import { fakeAgent, v } from "./voice"
 
-const business = (page: Page) => page.getByRole("group", { name: "Your business" })
 const micNote = (page: Page) => page.getByText(v.micHint)
 const tip = (page: Page) => page.getByRole("complementary", { name: "Not sure where to begin?" })
 
 /** Two controls on one calm line: their middles at the same height, nothing scrolls sideways. */
 async function oneLine(a: Locator, b: Locator) {
-  const [x, y] = [(await a.boundingBox())!, (await b.boundingBox())!]
-  expect(Math.abs(x.y + x.height / 2 - (y.y + y.height / 2))).toBeLessThan(4)
+  // The alert response above these links can move both while the page settles.
+  await expect.poll(async () => {
+    const [x, y] = await Promise.all([a.boundingBox(), b.boundingBox()])
+    if (!x || !y) return Infinity
+    return Math.abs(x.y + x.height / 2 - (y.y + y.height / 2))
+  }).toBeLessThan(4)
 }
 
 test.describe("two businesses", () => {
   test.beforeEach(({ api }) => void api)
 
-  test("the greeting names the person; the business switches and the shop opens from one line", async ({ page }) => {
+  test("the workspace picker switches the business shown beside the member and Storefront", async ({ page }) => {
     await page.goto("/")
-    await expect(page.getByText(/^Good (morning|afternoon|evening), Amina\.$/)).toBeVisible()
-    const line = business(page)
-    const pick = line.getByRole("combobox", { name: "Switch business" })
-    const shop = line.getByRole("link", { name: "Your shop" })
+    const pick = page.getByRole("combobox", { name: "Workspace" })
     await expect(pick).toContainText(ILUNDO.display_name)
-    await oneLine(pick, shop)
-    // No more than the two: the line stays calm (keep-simple rule).
-    await expect(line.getByRole("button")).toHaveCount(0)
-    await expect(line.getByRole("link")).toHaveCount(1)
-    await expectNoHorizontalScroll(page)
     await pick.click()
     await page.getByRole("option", { name: "Ruaha Growers", exact: true }).click()
     await expect(pick).toContainText("Ruaha Growers")
-    await shop.click()
+    const menu = await openNavigation(page)
+    await expect(menu.getByText("Ruaha Growers")).toBeVisible()
+    await expect(menu.getByText(/Amina/)).toBeVisible()
+    await expectNoHorizontalScroll(page)
+    await menu.getByRole("link", {name:"Storefront",exact:true}).click()
     await expect(page).toHaveURL(/\/storefront$/)
   })
 
@@ -111,8 +111,8 @@ single("one business: its name in the line, nothing to switch", async ({ page })
   await seedSession(page)
   await mockApi(page, flowApi())
   await page.goto("/")
-  const line = business(page)
+  const line = await openNavigation(page)
   await expect(line).toContainText(ILUNDO.display_name)
-  await expect(line.getByRole("combobox")).toHaveCount(0)
-  await expect(line.getByRole("link", { name: "Your shop" })).toBeVisible()
+  await expect(page.getByRole("combobox",{name:"Workspace"})).toHaveCount(0)
+  await expect(line.getByRole("link", { name: "Storefront",exact:true })).toBeVisible()
 })

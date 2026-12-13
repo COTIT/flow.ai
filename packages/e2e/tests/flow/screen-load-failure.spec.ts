@@ -5,7 +5,7 @@ import type { Page } from "@playwright/test"
 
 import { expectNoHorizontalScroll } from "../../src/test"
 import { designs, expect, test as base } from "./storefront-api"
-import { dock, revealHeader } from "./shell"
+import { dock, openNavigation } from "./shell"
 import { sc } from "./scenes-api"
 import { v } from "./voice"
 
@@ -39,8 +39,7 @@ const DRAFT = "Half a thought about the shop"
 const failed = (page: Page) => page.getByText("This page couldn't load")
 
 async function openStorefront(page: Page) {
-  await revealHeader(page)
-  await page.getByRole("link", { name: "Storefront", exact: true }).click()
+  await (await openNavigation(page)).getByRole("link", { name: "Storefront", exact: true }).click()
 }
 
 /**

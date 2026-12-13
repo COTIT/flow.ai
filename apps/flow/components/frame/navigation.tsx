@@ -1,0 +1,342 @@
+"use client"
+import Link from "next/link"
+import { usePathname, useRouter } from "next/navigation"
+import { useEffect, useRef, useState } from "react"
+import { useTranslations } from "next-intl"
+import {
+  AudioLines,
+  House,
+  Workflow,
+  LayoutDashboard,
+  Compass,
+  History,
+  Glasses,
+  Store,
+  FileSpreadsheet,
+  Settings2,
+  Check,
+  ArrowRight,
+  Bell,
+  PanelLeft,
+  X,
+  LogOut,
+} from "lucide-react"
+import { useVoice } from "@verzo/voice/components/provider"
+import { LocaleSwitcher } from "@verzo/i18n/locale-switcher"
+import { ThemeToggle } from "@verzo/ui/components/theme-toggle"
+import { Button } from "@verzo/ui/components/button"
+import { Series } from "@verzo/voice/components/results/series"
+import { flowStore, useFlow } from "@/lib/flow-store"
+import { usePreference, Wordmark } from "./preferences"
+
+import { useNotices } from "../home/noticed"
+import { Recent } from "@/app/(app)/history/history"
+
+export function Navigation({
+  picker,
+  user,
+  workspace,
+  phase,
+  onLogout,
+  disabled,
+  children,
+}: {
+  picker: React.ReactNode
+  user?: string
+  workspace?: string
+  phase: string
+  onLogout: () => void
+  disabled: boolean
+  children: React.ReactNode
+}) {
+  const t = useTranslations()
+  const path = usePathname()
+  const router = useRouter()
+  const voice = useVoice()
+  const home = usePreference("start")
+  const bar = usePreference("bar")
+  const [collapsed, collapse] = useState(false)
+  const [choice, choose] = useState("/")
+  const settings = useRef<HTMLDialogElement>(null)
+
+  const drawer = useRef<HTMLDialogElement>(null)
+  const initial = useRef(true)
+  const result = useFlow((s) => s.resultOpen)
+  const immersive = useFlow((s) => s.immersive)
+  const { groups, alert, query } = useNotices()
+  const nav = [
+    { href: "/", label: t("design.voice"), icon: AudioLines },
+    { href: "/dashboard", label: t("design.dashboard"), icon: LayoutDashboard },
+    { href: "/explore", label: t("design.explore"), icon: Compass },
+    ...(voice.historyEnabled
+      ? [{ href: "/history", label: t("history.title"), icon: History }]
+      : []),
+    { href: "/workflows", label: t("flowWorkflows.nav"), icon: Workflow },
+    { href: "/glass", label: "Sayla Glass", icon: Glasses },
+    { href: "/storefront", label: t("flow.chat.storefront"), icon: Store },
+    {
+      href: "/imports/products",
+      label: t("productBulk.title"),
+      icon: FileSpreadsheet,
+    },
+  ]
+  const active = nav.find((v) => v.href === path)
+  useEffect(() => {
+    if (!home.key || !initial.current) return
+    initial.current = false
+    if (
+      path !== "/" ||
+      location.search ||
+      location.hash ||
+      result ||
+      voice.review ||
+      voice.connected ||
+      voice.starting
+    )
+      return
+    if (home.value === "/dashboard") router.replace("/dashboard")
+    else if (home.value !== "/") settings.current?.showModal()
+  }, [
+    home.key,
+    home.value,
+    path,
+    result,
+    voice.review,
+    voice.connected,
+    voice.starting,
+    router,
+  ])
+  useEffect(() => {
+    drawer.current?.close()
+  }, [path])
+  function visit(href: string) {
+    if (href === "/")
+      flowStore.setState({ immersive: false, resultOpen: false })
+  }
+  function navLink({ href, label, icon: I }: (typeof nav)[number]) {
+    return (
+      <Link
+        key={href}
+        href={href}
+        prefetch={false}
+        aria-current={path === href ? "page" : undefined}
+        onClick={(e) => {
+          e.currentTarget.closest("dialog")?.close()
+          visit(href)
+        }}
+      >
+        <I />
+        {label}
+      </Link>
+    )
+  }
+  const links = nav.map(navLink)
+  const sidebar = (
+    <>
+      <Link
+        href="/"
+        aria-label="Sayla"
+        onClick={(e) => {
+          e.currentTarget.closest("dialog")?.close()
+          visit("/")
+        }}
+      >
+        <Wordmark />
+      </Link>
+      <div className="sf-company">
+        <b>{workspace?.slice(0, 2).toUpperCase()}</b>
+        <div>
+          <strong>{workspace}</strong>
+          <small>{t("common.workspace")}</small>
+        </div>
+      </div>
+      <nav>{links}</nav>
+      {voice.historyEnabled && <Recent />}
+      <div className="sf-settings">
+        <button
+          onClick={() => {
+            drawer.current?.close()
+            choose(home.value === "/dashboard" ? "/dashboard" : "/")
+            settings.current?.showModal()
+          }}
+        >
+          <Settings2 />
+          {t("design.opening")}
+        </button>
+        <div className="flex items-center gap-1">
+          <LocaleSwitcher />
+          <ThemeToggle label={t("common.theme")} />
+          <Button
+            className="min-h-11 min-w-11"
+            title={t("common.logout")}
+            aria-label={t("common.logout")}
+            variant="ghost"
+            size="icon"
+            disabled={disabled}
+            onClick={() => {
+              drawer.current?.close()
+              onLogout()
+            }}
+          >
+            <LogOut />
+          </Button>
+        </div>
+        <div className="sf-company">
+          <b>{user?.slice(0, 1)}</b>
+          <strong>{user}</strong>
+        </div>
+      </div>
+    </>
+  )
+  return (
+    <div
+      className="sf-layout"
+      data-scene={path.startsWith("/scenes/") || undefined}
+      data-collapsed={collapsed}
+    >
+      <aside data-flow-pane="navigation" className="sf-side">
+        {sidebar}
+      </aside>
+      <dialog className="sf-drawer" ref={drawer} aria-label={t("shell.menu")}>
+        <button
+          aria-label={t("shell.hideHeader")}
+          onClick={() => drawer.current?.close()}
+        >
+          <X />
+        </button>
+        <div data-flow-pane="navigation" className="sf-side">
+          {sidebar}
+        </div>
+      </dialog>
+      <div className="sf-body">
+        <header
+          id="flow-header"
+          data-flow-header
+          data-shown="true"
+          className="sf-top"
+        >
+          <button
+            data-flow-handle
+            title={t("shell.menu")}
+            aria-label={t("shell.menu")}
+            onClick={() => {
+              if (
+                matchMedia("(max-width: 960px)").matches ||
+                (path.startsWith("/scenes/") &&
+                  matchMedia("(max-width: 1440px)").matches)
+              ) {
+                drawer.current?.showModal()
+              } else collapse(!collapsed)
+            }}
+          >
+            <PanelLeft />
+          </button>
+          {path !== "/" && (voice.connected || voice.starting) ? (
+            <Link
+              href="/"
+              aria-label={t("shell.backHome")}
+              onClick={() => visit("/")}
+            >
+              <House />
+            </Link>
+          ) : (
+            <strong>{active?.label ?? t("flow.name")}</strong>
+          )}
+          {picker}
+          <span className="ml-auto" data-phase={phase}>
+            <span className={phase === "ready" ? "sr-only" : undefined}>
+              {t("shell.phase." + phase)}
+            </span>
+          </span>
+          <Link
+            href="/scenes/noticed"
+            prefetch={false}
+            onClick={() => void query.refetch({ cancelRefetch: false })}
+            aria-label={
+              query.isSuccess
+                ? t("scenes.noticed.headline", { count: groups.length })
+                : t("design.attention")
+            }
+          >
+            <Bell />
+            {query.isError ? (
+              <b>!</b>
+            ) : (
+              groups.length > 0 && <b>{groups.length}</b>
+            )}
+          </Link>
+          {path === "/" && !immersive && !result && (
+            <div className="sf-switch">
+              {["orb", "bar"].map((v) => (
+                <button
+                  key={v}
+                  aria-pressed={(bar.value === "bar" ? "bar" : "orb") === v}
+                  onClick={() => bar.save(v)}
+                >
+                  {t("design." + v)}
+                </button>
+              ))}
+            </div>
+          )}
+        </header>
+        {alert && (
+          <Link className="sf-alert" role="status" href="/scenes/noticed">
+            <Bell />
+            {alert}
+          </Link>
+        )}
+        {children}
+        <nav className="sf-tabs" hidden={voice.connected || voice.starting}>
+          {links.slice(0, voice.historyEnabled ? 4 : 3)}
+        </nav>
+      </div>
+      <dialog
+        ref={settings}
+        className="sf-welcome"
+        aria-labelledby="opening-title"
+      >
+        <Wordmark />
+        <h1 id="opening-title">{t("design.start")}</h1>
+        <p>{t("design.change")}</p>
+        <div>
+          {nav.slice(0, 2).map(({ href, label }, i) => (
+            <button
+              key={href}
+              aria-pressed={choice === href}
+              onClick={() => choose(href)}
+            >
+              <span className="sf-mini">
+                {i ? (
+                  <>
+                    <Series line values={[4, 8, 6, 9, 8, 12]} />
+                    <Series line={false} values={[6, 3, 8, 4, 9]} />
+                  </>
+                ) : (
+                  <span className="sf-ball" />
+                )}
+              </span>
+              <strong>
+                {label} {choice === href && <Check />}
+              </strong>
+              <small>
+                {t(i ? "design.dashboardText" : "design.voiceText")}
+              </small>
+            </button>
+          ))}
+        </div>
+        <Button
+          className="min-h-11"
+          onClick={() => {
+            home.save(choice)
+            settings.current?.close()
+            visit(choice)
+            router.push(choice)
+          }}
+        >
+          {t("design.continue")}
+          <ArrowRight />
+        </Button>
+      </dialog>
+    </div>
+  )
+}

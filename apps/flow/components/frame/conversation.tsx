@@ -104,7 +104,11 @@ export function useConversationLayout() {
   const resultOpen = useFlow((s) => s.resultOpen)
   const b = useBand()
   const store = useRailStore()
-  const viewport = useViewportWidth()
+  const widthAvailable = useViewportWidth()
+  const viewport =
+    widthAvailable > (pathname.startsWith("/scenes/") ? 1440 : 960)
+      ? widthAvailable - 238
+      : widthAvailable
   // Too narrow for a rail beside results that keep RESULTS_MIN (e.g. 640 px at 200% zoom): the
   // conversation is a sheet there, as on a phone (P9-7).
   const sheetOnly = b === "phone" || viewport < RAIL.min + RESULTS_MIN + FRAME
@@ -386,7 +390,7 @@ export function Sheet({ phase }: { phase: SessionPhase["phase"] }) {
             }
           : undefined
       }
-      className="relative flex min-h-0 shrink-0 flex-col gap-2 rounded-t-3xl glass-strong px-3 pb-3 shadow-[0_-8px_32px_rgb(28_27_24/0.14)] transition-[height] duration-240 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none max-sm:-mx-3 max-sm:-mb-3 [@media(max-height:500px)]:gap-1 [@media(max-height:500px)]:pb-2 max-sm:[@media(max-height:500px)]:-mx-2 max-sm:[@media(max-height:500px)]:-mb-2"
+      className="relative flex min-h-0 shrink-0 flex-col gap-2 rounded-t-3xl glass-strong px-3 pb-3 shadow-[0_-8px_32px_rgb(28_27_24/0.14)] transition-[height] duration-240 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none max-sm:-mx-3 max-sm:-mb-1 [@media(max-height:500px)]:gap-1 [@media(max-height:500px)]:pb-2 max-sm:[@media(max-height:500px)]:-mx-2 max-sm:[@media(max-height:500px)]:-mb-2"
     >
       <button
         ref={handle}

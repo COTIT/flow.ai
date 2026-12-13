@@ -87,9 +87,9 @@ guarded("T37: the agent-task approval scene is unchanged", () => {
   expect(blob("components/task/approval-scene.tsx")).toBe(
     "7a960b7ebf4bf6f00c452675e036429fef803205"
   )
-  // Re-pinned after the reviewed keyboard fix: "Switch to voice" stays focusable while busy (P9-4d).
+  // The inline home composer now accepts attachments before a conversation starts.
   expect(blob("components/frame/dock.tsx")).toBe(
-    "5759a6cdbe2693cfb566d3daa93467119476b6cb"
+    "0a7e204a833b18b7570bd625ef0a988237297970"
   )
 })
 

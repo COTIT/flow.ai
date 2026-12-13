@@ -156,8 +156,8 @@ async fn threshold(db: &PgPool, ws: Uuid) -> Result<i64, AppError> {
 fn gate(kind: &str) -> Option<&'static str> {
     match kind {
         "stock.below_minimum" => Some("stock.list"),
-        "orders.open" => Some("order.list"),
-        "invoices.overdue" => Some("invoice.list"),
+        "orders.open" | "shipping.blocked" => Some("order.list"),
+        "invoices.overdue" | "invoices.delivery" => Some("invoice.list"),
         "till.open_shifts" => Some("cashregister.list"),
         "webhooks.failed" | "shipping.webhook" => Some("workspace_admin"),
         "shipping.exception" | "shipping.stale" => Some("shipment.list"),
@@ -329,6 +329,14 @@ pub async fn priorities(db: &PgPool, access: &WorkspaceAccess) -> Result<Priorit
             "shipping.webhook",
             repo::shipping_webhook_items(db, ws, user).await?,
         ));
+    }
+    for kind in ["shipping.blocked", "invoices.delivery"] {
+        if may(kind) {
+            groups.push(item_group(
+                kind,
+                repo::exceptions(db, ws, user, kind, ITEMS).await?,
+            ));
+        }
     }
     groups.retain(|g| g.count > 0);
     // Stable sort: ties keep the fixed kind order they were pushed in.

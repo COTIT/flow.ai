@@ -36,7 +36,9 @@ test("Morning Pulse: pending orders first is saved and restored on the next visi
 }) => {
   const sessions = watch(page, "session")
   let sockets = 0
-  page.on("websocket", () => sockets++)
+  page.on("websocket", (socket) => {
+    if (!socket.url().endsWith("/attention/live")) sockets++
+  })
   await page.goto("/scenes/pulse")
   await expect(cards(page).first()).toHaveAttribute(
     "data-component",
@@ -101,7 +103,9 @@ test("Sales Perspective: keep a period's view in Your Flow once, then remove and
     yourFlow(page).getByRole("link", { name: /Scheduled reports/ })
   ).toHaveCount(0)
   await page.getByText(sc.hidden).click()
-  await page.getByRole("button", { name: `${sc.restore} Scheduled reports` }).click()
+  await page
+    .getByRole("button", { name: `${sc.restore} Scheduled reports` })
+    .click()
   await expect(
     yourFlow(page).getByRole("link", { name: /Scheduled reports/ })
   ).toBeVisible()
@@ -175,16 +179,33 @@ test("the agent quietly knows what the open scene shows (ids and types, never va
       .filter((text) => text.includes("flow_context"))
       .map((text) => JSON.parse(text).flow_context)
   await page.getByRole("button", { name: shell.backHome }).click()
-  await yourFlow(page).getByRole("link", { name: /Morning Pulse/ }).click()
+  await yourFlow(page)
+    .getByRole("link", { name: /Morning Pulse/ })
+    .click()
   await expect(page).toHaveURL(/\/scenes\/pulse$/)
   await expect
     .poll(() => contexts().at(-1))
     .toEqual({
       active_scene: "pulse",
       visible: [
-        { id: "sales-today", type: "metric_card", metric: "sales.gross", period: "today" },
-        { id: "orders-pending", type: "metric_card", metric: "orders.pending", period: "today" },
-        { id: "sales-trend", type: "line_chart", metric: "sales.gross", period: "last_7_days" },
+        {
+          id: "sales-today",
+          type: "metric_card",
+          metric: "sales.gross",
+          period: "today",
+        },
+        {
+          id: "orders-pending",
+          type: "metric_card",
+          metric: "orders.pending",
+          period: "today",
+        },
+        {
+          id: "sales-trend",
+          type: "line_chart",
+          metric: "sales.gross",
+          period: "last_7_days",
+        },
         { id: "attention", type: "attention_panel" },
       ],
     })
