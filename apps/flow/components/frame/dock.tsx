@@ -221,6 +221,9 @@ export function Dock({ phase }: { phase: SessionPhase["phase"] }) {
               ask={(text) => {
                 // On home the request and its answer show in the full conversation.
                 if (homeDash) flowStore.setState({ immersive: true })
+                // Typing hides the suggestion row. Keep keyboard focus in the editor.
+                if (document.activeElement?.matches("[data-pill]:focus-visible"))
+                  composer.current?.focus()
                 flowStore.getState().setDraft(text)
                 void submit(text)
               }}

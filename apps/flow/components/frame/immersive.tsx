@@ -20,7 +20,12 @@ export function Immersive() {
   // Likewise when the control that brought us here is gone (a review cancelled, P9-1).
   useEffect(() => {
     const active = document.activeElement
-    if (active === document.body || active?.closest("[data-orb]"))
+    // The shell may have already focused the scroller while this route loaded.
+    if (
+      active === document.body ||
+      active?.matches("[data-flow-content]") ||
+      active?.closest("[data-orb]")
+    )
       heading.current?.focus()
   }, [])
   // Switching to voice by keyboard: its button turns disabled (or goes) while upgrading, and the

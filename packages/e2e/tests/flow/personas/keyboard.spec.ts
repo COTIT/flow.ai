@@ -1015,3 +1015,21 @@ test("probe: the storefront studio tabs through, past the preview frame, to the 
     `the dock is never reached by Tab; last stops: ${seen.slice(-8).join(" | ")}`
   ).toBe(true)
 })
+
+test("Enter on the weekly report suggestion keeps focus in the composer", async ({
+  page,
+  api,
+  persona,
+}) => {
+  void persona
+  await setup(page, api)
+  await page.goto("/scenes/routines")
+  const suggestion = page.getByRole("button", {
+    name: d.capabilities.schedule_weekly_report.label,
+    exact: true,
+  })
+  await expect(suggestion).toBeVisible()
+  expect(await tabTo(page, suggestion)).toBe(true)
+  await page.keyboard.press("Enter")
+  await expect(page.getByLabel(v.message)).toBeFocused()
+})
