@@ -10,6 +10,8 @@ test("combo: double-clicker, flaky network, two tabs", async ({
   api,
   context,
 }) => {
+  // Injected 429s without Retry-After allow three five-second waits.
+  persona.options.settleMs = 20_000
   const stock =
     readBack("120.00")["GET /workspace/w1/products/p-500/stock-with-bins"]!
   api.on(
