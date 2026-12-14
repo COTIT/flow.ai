@@ -1,4 +1,5 @@
 "use client"
+import { eventLabel, fieldName } from "@verzo/voice/lib/helpers"
 import Link from "next/link"
 import { useEffect, useRef, useState } from "react"
 import { useLocale, useTranslations } from "next-intl"
@@ -85,6 +86,7 @@ function Priority({ group: g }: { group: PriorityGroup }) {
   const locale = useLocale()
   const item = g.items[0]
   const money = item?.money
+  const labels = useTranslations("voice.results")
   const key = "scenes.noticed.kind." + g.kind.replace(".", "_")
   const overdue = g.kind === "invoices.overdue"
   const issue = needsAttention(g)
@@ -117,10 +119,14 @@ function Priority({ group: g }: { group: PriorityGroup }) {
         <Icon />
       </span>
       <div>
-        <strong>{t.has(key) ? t(key, { count: g.open_count }) : g.kind}</strong>
+        <strong>
+          {t.has(key) ? t(key, { count: g.open_count }) : fieldName(g.kind)}
+        </strong>
         <small>
           {[
-            item?.label,
+            item && g.kind === "webhooks.failed"
+              ? eventLabel(item.label, labels)
+              : item?.label,
             money &&
               formatMoney(money.amount, money.decimals, money.currency, locale),
             g.impact.open_orders

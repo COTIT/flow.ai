@@ -4,11 +4,9 @@ import { Fragment, useEffect, useRef } from "react"
 import { useTranslations } from "next-intl"
 
 import { Button } from "@verzo/ui/components/button"
-import { VoiceThinking } from "@verzo/voice/components/activity"
+import { PaneLog, TaskPane } from "./conversation"
 import { VoiceControls } from "@verzo/voice/components/controls"
-import { InlineResult, InlineTask } from "@/components/task/inline-task"
 import { useVoice } from "@verzo/voice/components/provider"
-import { TranscriptRows } from "@verzo/voice/components/transcript"
 import { flowStore } from "@/lib/flow-store"
 import { OrbSlot } from "./orb-layer"
 import { OrbCaption } from "./orb-caption"
@@ -17,7 +15,6 @@ import { OrbCaption } from "./orb-caption"
 export function Immersive() {
   const t = useTranslations()
   const voice = useVoice()
-  const log = useRef<HTMLDivElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
   // Opened from the orb: the orb becomes a picture here, so focus moves into the conversation.
   // Likewise when the control that brought us here is gone (a review cancelled, P9-1).
@@ -35,14 +32,7 @@ export function Immersive() {
   }, [voice.upgrading])
   // Once there is something to read the orb steps aside (user decision): a compact orb at the
   // start of a header row, and the transcript gets the full height between it and the dock.
-  const conversing = voice.messages.length > 0
-  // Keep the newest line in view; the page's one scroller scrolls, the log never has its own.
-  // Before the first line there is nothing to follow: the orb, its status and the focused heading
-  // stay in view (seed 1649203278 scrolled them away while connecting, at 200% zoom).
-  useEffect(() => {
-    const scroller = log.current?.closest("[data-flow-scroll]")
-    if (scroller && conversing) scroller.scrollTop = scroller.scrollHeight
-  }, [voice.messages, voice.thinking, conversing])
+  const conversing = voice.messages.length > 0 || !!voice.review
   const back = (
     <Button
       variant="ghost"
@@ -56,15 +46,15 @@ export function Immersive() {
     <section
       aria-labelledby="flow-conversation-title"
       data-conversing={conversing || undefined}
-      className={`flex min-h-full flex-col ${conversing ? "gap-3" : "items-center gap-4 py-4"}`}
+      className={`flex flex-col ${conversing ? "h-full min-h-0 gap-2" : "items-center gap-4 py-4"}`}
     >
-      {/* The heading rides in the sticky header while conversing, so focus on it stays in view
+      {/* The heading stays above the scrolling transcript while conversing, so focus on it stays in view
           as the page follows the newest line; before that this wrapper draws no box. */}
       <div
         data-conversation-header={conversing || undefined}
         className={
           conversing
-            ? "sticky top-0 z-10 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl glass-strong px-3 py-2"
+            ? "flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl glass-strong px-3 py-2"
             : "contents"
         }
       >
@@ -97,21 +87,8 @@ export function Immersive() {
           </Fragment>
         )}
       </div>
-      <div
-        ref={log}
-        role="log"
-        aria-label={t("voice.transcript")}
-        aria-live="polite"
-        className="flex min-h-16 w-full min-w-0 flex-1 flex-col gap-2 px-1 [&_p]:max-w-[72ch]"
-      >
-        <TranscriptRows
-          rows={voice.messages}
-          renderResult={(row) => <InlineResult row={row} />}
-        />
-        <VoiceThinking />
-      </div>
-      {/* The task under the transcript, not inside its live log (read out as one card). */}
-      <InlineTask />
+      {!voice.review ? <PaneLog pane="chat" /> : null}
+      <TaskPane active={!!voice.review} pane="chat-task" />
       <div className={conversing ? "self-center md:hidden" : "self-center"}>
         {back}
       </div>

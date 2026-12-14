@@ -42,6 +42,8 @@ const FLOW_NOTICED_SECTIONS = [
   "till_open_shifts",
   "lots_quarantined",
   "webhooks_failed",
+  "shipping_blocked",
+  "invoices_delivery",
 ]
 // Added since (P3-3): review-row labels and record states of "what changes".
 const P33_FIELDS = [
@@ -171,6 +173,7 @@ describe("Office messages", () => {
       facts,
       totals,
       till,
+      eventNames,
       ...unchanged
     } = results as typeof results &
       Record<
@@ -181,6 +184,7 @@ describe("Office messages", () => {
         | "document"
         | "facts"
         | "totals"
+        | "eventNames"
         | "till",
         unknown
       >
@@ -193,6 +197,7 @@ describe("Office messages", () => {
       facts,
       totals,
       till,
+      eventNames,
     ])
       expect(added).toBeDefined()
     // Added since (P6-1/SW6): plain-words lines for a dropped line, offline, no microphone.

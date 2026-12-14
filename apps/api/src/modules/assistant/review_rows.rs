@@ -214,6 +214,7 @@ mod tests {
         stock::dto::Entry {
             warehouse_id: uuid::Uuid::nil(),
             bin_id: None,
+            expected_stock_lvl: None,
             stock_lvl: level.map(|l| l.parse().unwrap()),
             reason: None,
             minimal,

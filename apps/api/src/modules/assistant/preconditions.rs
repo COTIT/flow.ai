@@ -382,6 +382,7 @@ fn entry(
         warehouse_id,
         bin_id,
         stock_lvl: None,
+        expected_stock_lvl: None,
         reason: None,
         minimal,
         maximum,

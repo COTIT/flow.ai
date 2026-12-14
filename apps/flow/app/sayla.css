@@ -51,6 +51,10 @@ body.sayla {
 .sayla select {
   cursor: pointer;
 }
+.sayla [data-inline-task] .voice-review-list :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
 .sayla :is(button, a, select):focus-visible {
   outline: none;
   /* Keyboard focus must be visible immediately, including on animated controls. */
@@ -772,18 +776,6 @@ body.sayla {
   min-height: 38px;
   color: var(--muted-foreground);
   font-weight: 500;
-}
-@media (max-width: 640px) and (min-height: 501px) {
-  [data-inline] [data-pills] ul {
-    flex-wrap: wrap;
-    height: auto;
-    gap: 5px;
-  }
-  .sayla [data-inline] [data-pill] {
-    padding-inline: 8px;
-    font-size: 11px;
-    min-height: 40px;
-  }
 }
 .sf-body:has(.sf-dashboard) [data-dock-layer]:not([data-inline]) [data-pills] {
   display: none;

@@ -39,7 +39,7 @@ export function ReviewDiff({ review, children }: { review: VoiceReview; children
         {summary.record ? (
           <p className="text-base font-semibold">
             {t("recordLine", {
-              type: type && v.has(`resources.${type}`) ? v(`resources.${type}`) : (type ?? "").replaceAll("_", " "),
+              type: type && v.has(`resources.${type}`) ? v(`resources.${type}`).replace(/^./u, c => c.toLocaleUpperCase()) : fieldName(type ?? ""),
               label: summary.record.label ?? t("nameUnavailable"),
             })}
           </p>

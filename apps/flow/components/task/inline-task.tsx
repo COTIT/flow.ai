@@ -10,6 +10,8 @@ import { VoiceResult } from "@verzo/voice/components/results/index"
 import type { TranscriptRow } from "@verzo/voice/lib/helpers"
 import { flowStore, useFlow } from "@/lib/flow-store"
 import { useTask } from "@/lib/task-store"
+import { PriorityRows } from "../registry/attention-panel"
+import { usePriorities } from "@/lib/use-scene-data"
 import { BatchReview } from "./batch-review"
 import { Clarify } from "./clarify"
 import { Expired } from "./expired"
@@ -64,7 +66,7 @@ export function InlineTask() {
     <div
       ref={box}
       data-inline-task=""
-      className="flex shrink-0 flex-col gap-2 empty:hidden [&_#flow-review-title]:scroll-my-4 [&_#flow-review-title]:text-base [&_[data-review-buttons]>button]:min-h-12 max-sm:[&_[data-review-buttons]]:flex-col-reverse max-sm:[&_[data-review-buttons]>button]:w-full [&_[data-review-diff]]:border-0 [&_[data-review-diff]]:bg-transparent [&_[data-review-diff]]:p-0 [@media(max-height:500px)]:[&_#flow-review-title]:sr-only [@media(max-height:500px)]:[&_[data-review-buttons]>button]:min-h-11 [@media(max-height:500px)]:[&_button[aria-controls]]:hidden [@media(max-height:500px)]:[&>section]:gap-1.5 [@media(max-height:500px)]:[&>section]:p-2"
+      className="flex shrink-0 flex-col gap-2 empty:hidden [&_#flow-review-title]:scroll-my-4 [&_#flow-review-title]:text-base [&_[data-review-buttons]>button]:min-h-12 [&_[data-review-diff]]:border-0 [&_[data-review-diff]]:bg-transparent [&_[data-review-diff]]:p-0 [@media(max-height:500px)]:[&_#flow-review-title]:sr-only [@media(max-height:500px)]:[&_[data-review-buttons]>button]:min-h-11 [@media(max-height:500px)]:[&>section]:gap-1.5 [@media(max-height:500px)]:[&>section]:p-2 [@media(max-width:639px)_and_(min-height:501px)]:[&_[data-review-buttons]]:flex-col-reverse [@media(max-width:639px)_and_(min-height:501px)]:[&_[data-review-buttons]>button]:w-full"
     >
       {elsewhere ? null : (
         <>
@@ -73,11 +75,55 @@ export function InlineTask() {
           <Clarify />
           <BatchReview />
           <ReviewPanel withButtons />
-          {decided && result && !voice.review && hiddenReceipt !== decided.ticket ? (
+          {decided &&
+          result &&
+          !voice.review &&
+          hiddenReceipt !== decided.ticket ? (
             <Receipt review={decided} outcome={result} />
           ) : null}
         </>
       )}
+    </div>
+  )
+}
+
+/** Replace only current priority sections with the permission-filtered live list. */
+function LiveAttention({ row }: { row: TranscriptRow }) {
+  const voice = useVoice()
+  const query = usePriorities()
+  const views = row.views ?? []
+  const first = views[0]
+  if (
+    first?.kind !== "attention" ||
+    first.presentation ||
+    [...voice.messages].reverse().find((m) => m.role === "result")?.id !==
+      row.id ||
+    !query.isSuccess
+  )
+    return <VoiceResult views={views} />
+  const groups = query.data.data.groups
+  return (
+    <div
+      data-role="result"
+      data-kind="attention"
+      className="@container flex min-w-0 flex-col gap-2"
+    >
+      {first.sections.map((section) => {
+        const group = groups.find(
+          (g) => g.kind.replace(".", "_") === section.key
+        )
+        return group ? (
+          <ul key={section.key}>
+            <PriorityRows group={group} source="chat" />
+          </ul>
+        ) : (
+          <VoiceResult
+            key={section.key}
+            views={[{ ...first, sections: [section] }]}
+          />
+        )
+      })}
+      <VoiceResult views={views.slice(1)} />
     </div>
   )
 }
@@ -99,7 +145,11 @@ export function InlineResult({ row }: { row: TranscriptRow }) {
       data-inline-result=""
       className="flex w-full min-w-0 flex-col gap-1 self-start [&_table]:text-sm"
     >
-      <VoiceResult views={views} />
+      {first?.kind === "attention" && first.sections.length ? (
+        <LiveAttention row={row} />
+      ) : (
+        <VoiceResult views={views} />
+      )}
       {more ? (
         <Button
           variant="link"

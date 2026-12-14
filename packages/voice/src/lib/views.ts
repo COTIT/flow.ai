@@ -323,6 +323,8 @@ const PRIORITIES: Record<string, Resource | null> = {
   "lots.quarantined": "lots",
   "webhooks.failed": null,
   // EasyPost tracking (docs/api/shipping.md): ref_id is the parcel's order.
+  "shipping.blocked": "orders",
+  "invoices.delivery": "invoices",
   "shipping.stale": "orders",
   "shipping.exception": "orders",
   "shipping.webhook": null,

@@ -293,6 +293,7 @@ export function Navigation({
       <dialog
         ref={settings}
         className="sf-welcome"
+        data-flow-pane="opening-settings"
         aria-labelledby="opening-title"
       >
         <Wordmark />

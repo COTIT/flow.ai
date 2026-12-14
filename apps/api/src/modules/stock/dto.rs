@@ -119,6 +119,7 @@ pub struct Entry {
     pub warehouse_id: Uuid,
     pub bin_id: Option<Uuid>,
     pub stock_lvl: Option<Decimal>,
+    pub expected_stock_lvl: Option<Decimal>,
     pub reason: Option<String>,
     pub minimal: Option<i32>,
     pub maximum: Option<i32>,
@@ -223,7 +224,12 @@ fn entries(r: &mut Rules, m: &Map<String, Value>, levels: bool) -> Option<Vec<En
         );
         let mut reason = None;
         let mut stock_lvl = None;
+        let mut expected_stock_lvl = None;
         if levels {
+            expected_stock_lvl = get("expected_stock_lvl").and_then(|v| {
+                let bound = Decimal::from(1_000_000_000_000_000_i64);
+                r.decimal(&k("expected_stock_lvl"), &v, -bound, bound)
+            });
             stock_lvl = r
                 .required_value(&k("stock_lvl"), get("stock_lvl"))
                 .and_then(|v| r.decimal(&k("stock_lvl"), &v, Decimal::ZERO, QTY_MAX));
@@ -286,6 +292,7 @@ fn entries(r: &mut Rules, m: &Map<String, Value>, levels: bool) -> Option<Vec<En
                 warehouse_id,
                 bin_id,
                 stock_lvl,
+                expected_stock_lvl,
                 reason,
                 minimal,
                 maximum,
@@ -583,6 +590,8 @@ struct EntryDoc {
     bin_id: Option<Uuid>,
     /// Set-stock-levels only (required there): decimal >= 0.
     stock_lvl: Option<String>,
+    /// Set-stock-levels only. Reject a change if the locked on-hand level differs.
+    expected_stock_lvl: Option<String>,
     /// Set-stock-levels only (required there).
     reason: Option<String>,
     /// Required on set-stock-requirements.

@@ -2,12 +2,13 @@
 
 import { useLocale, useTranslations } from "next-intl"
 
-import { formatDate, formatQty } from "@verzo/ui/lib/format"
+import { formatDate } from "@verzo/ui/lib/format"
 import { formatMoney } from "@verzo/ui/lib/money"
 import { useAttention, useOpenOrders } from "@/lib/use-scene-data"
 import { DataState, Restricted } from "./data-state"
 import { RecordTable } from "./record-table"
-import { useOpenInOffice, useRestock, useShip } from "./row-steps"
+import { useOpenInOffice, useShip } from "./row-steps"
+import { PriorityRows } from "./attention-panel"
 import type { RegistryProps } from "./types"
 
 function Panel({
@@ -81,53 +82,33 @@ export function OrderList({ restricted }: RegistryProps) {
 
 export function StockList({ restricted }: RegistryProps) {
   const t = useTranslations("scenes")
-  const locale = useLocale()
   const query = useAttention()
-  const restock = useRestock()
   if (restricted || query.data?.data.stock === null)
     return <Restricted title={t("stockTitle")} />
   const rows = query.data?.data.stock?.below_minimum.items ?? []
   return (
     <Panel title={t("stockTitle")}>
       <DataState query={query} empty={!rows.length} emptyTitle={t("noStock")}>
-        <RecordTable
-          label={t("stockTitle")}
-          rows={rows}
-          rowKey={(p) => p.product_id}
-          name={(p) => p.product_name}
-          nameLabel={t("table.product")}
-          select="product"
-          itemAttr="data-row"
-          columns={[
-            {
-              key: "available",
-              label: t("available"),
-              numeric: true,
-              value: (p) => formatQty(p.available, locale),
-            },
-            {
-              key: "minimum",
-              label: t("minimum"),
-              numeric: true,
-              value: (p) => formatQty(p.minimum, locale),
-            },
-            {
-              key: "shortfall",
-              label: t("shortfall"),
-              numeric: true,
-              strong: true,
-              value: (p) => formatQty(p.shortfall, locale),
-            },
-          ]}
-          actions={(p) => {
-            const step = restock({
-              id: p.product_id,
-              name: p.product_name,
-              shortfall: p.shortfall,
-            })
-            return step ? { inline: step } : null
-          }}
-        />
+        <ul>
+          <PriorityRows
+            source="stock"
+            group={{
+              kind: "stock.below_minimum",
+              count: rows.length,
+              actions: ["adjust"],
+              impact: { open_orders: null },
+              items: rows.map((row) => ({
+                ...row,
+                ref_id: row.product_id,
+                label: row.product_name,
+                acknowledged: false,
+                open_orders: null,
+                since: null,
+                money: null,
+              })),
+            }}
+          />
+        </ul>
       </DataState>
     </Panel>
   )

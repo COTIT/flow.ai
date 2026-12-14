@@ -250,6 +250,16 @@ test.describe("partial webhook update", () => {
     await expect(
       group.getByRole("button", { name: sc.noticed.acknowledge })
     ).toHaveCount(0)
+    await page.evaluate(() => {
+      window.open = (url) => {
+        document.body.dataset.tabs = (document.body.dataset.tabs ?? "") + String(url)
+        return null
+      }
+    })
+    await group.getByRole("button", { name: "Open in Office", exact: true }).click()
+    const fallback = group.getByRole("status").getByRole("link")
+    await expect(fallback).toHaveCount(1)
+    expect(await page.locator("body").getAttribute("data-tabs")).toEqual(await fallback.getAttribute("href"))
     const week = group.getByRole("button", { name: "In a week", exact: true })
     await week.click()
     await expect(group.getByText(/Couldn’t update 1 item/)).toBeVisible()

@@ -87,9 +87,9 @@ guarded("T37: the agent-task approval scene is unchanged", () => {
   expect(blob("components/task/approval-scene.tsx")).toBe(
     "2c2ae0428ca4593f4cb5d0c964ddde105bf81043"
   )
-  // Reviewed receipt dismissal and rich composer changes. Purchase approval stays separate.
+  // Reviewed compact suggestions and approval controls. Purchase approval stays separate.
   expect(blob("components/frame/dock.tsx")).toBe(
-    "31d08b08512062188f93fd097a8d1c4779158402"
+    "a5202cb987e04dff65057e09a2b480d6869503a6"
   )
 })
 

@@ -66,6 +66,7 @@ An optional `Idempotency-Key` header (1 to 255 visible characters, kept a day, p
 - **Body:** `warehouses[]` (1–100 entries), each with:
   - `warehouse_id`
   - `stock_lvl` (0 … 1e12)
+  - Optional `expected_stock_lvl` checks on-hand stock under the row lock. A mismatch returns 422 for that field and rolls back the entire request.
   - `reason` (required, ≤255)
   - optional `bin_id`
   - optional `minimal_stock_level` / `maximum_stock_level` (≥ 0; max ≥ min)

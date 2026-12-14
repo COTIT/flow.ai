@@ -279,7 +279,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
               className="relative min-h-0 flex-1 overflow-y-auto overscroll-y-contain focus:outline-none"
             >
               <div
-                className={`mx-auto flex w-full min-w-0 flex-col gap-5 max-md:gap-3 ${home && !resultOpen && !pane.conversationView ? "max-w-3xl" : ""}`}
+                className={`mx-auto flex w-full min-w-0 flex-col gap-5 has-[[data-conversing]]:h-full max-md:gap-3 ${home && !resultOpen && !pane.conversationView ? "max-w-3xl" : ""}`}
               >
                 {children}
               </div>

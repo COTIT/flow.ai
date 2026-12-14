@@ -272,7 +272,14 @@ test("conversation view: the orb stays pinned while the transcript scrolls (one 
     await expect(page.getByRole("log")).toContainText(`Answer: Line ${i}`)
   }
   await expect(page.getByLabel(v.message)).toBeVisible()
-  await expectSingleScroller(page, "[data-flow-scroll]", { strict: true })
+  const log = page.locator('[data-flow-pane="chat"]')
+  await expectSingleScroller(page, '[data-flow-pane="chat"]', { strict: true })
+  const header = page.locator("[data-conversation-header]")
+  const before = (await header.boundingBox())!
+  expect((await log.boundingBox())!.y).toBeGreaterThanOrEqual(before.y + before.height)
+  await log.evaluate(el => { el.scrollTop = 0 })
+  await expect(page.getByRole("button", { name: "Jump to latest" })).toBeVisible()
+  expect(await header.boundingBox()).toEqual(before)
   await expectNoHorizontalScroll(page)
 })
 
@@ -767,10 +774,8 @@ test.describe("touch gestures (P10-5..7)", () => {
         `Answer: Line ${i}`
       )
     }
-    // The conversation follows its newest line: the scroller is not at its top.
-    expect(
-      await page.locator("[data-flow-scroll]").evaluate((m) => m.scrollTop)
-    ).toBeGreaterThan(0)
+    // The transcript follows the newest line inside its own pane.
+    await expect.poll(() => page.locator('[data-flow-pane="chat"]').evaluate(m => m.scrollTop)).toBeGreaterThan(0)
     await swipe(page, 160, 14, 90)
     await expect(header(page)).toHaveAttribute("data-shown", "true")
   })

@@ -1,10 +1,9 @@
 "use client"
 
-import { useLocale, useTranslations } from "next-intl"
+import { useTranslations } from "next-intl"
 import { useStore } from "zustand"
 
 import { useRights } from "@verzo/api-client/rights"
-import { formatQty } from "@verzo/ui/lib/format"
 import { useVoice } from "@verzo/voice/components/provider"
 import { statusOf } from "@verzo/voice/lib/capabilities"
 import { flowStore } from "@/lib/flow-store"
@@ -21,35 +20,6 @@ export function useAskStep(capabilityId: string) {
   const held = Boolean(useVoice().review)
   const allowed = read && statusOf(capability(capabilityId), may) === "approval"
   return ask && allowed && !held ? ask : null
-}
-
-/**
- * "Restock" on a product below its minimum: names the product and its shortfall (API values) and
- * decides no amount, so Verzo asks what arrived before it prepares the review. The product is
- * selected for Verzo (id only).
- */
-export function useRestock() {
-  const t = useTranslations("scenes")
-  const locale = useLocale()
-  const ask = useAskStep("adjust_stock")
-  return (row: { id: string; name: string; shortfall: string | null }) =>
-    ask
-      ? ({
-          key: "restock",
-          label: t("rowAction.restock"),
-          onSelect: () => {
-            flowStore.getState().setSelected({ type: "product", ids: [row.id] })
-            ask(
-              t("rowAction.restockAsk", {
-                name: row.name,
-                shortfall: row.shortfall
-                  ? formatQty(row.shortfall, locale)
-                  : "",
-              })
-            )
-          },
-        } satisfies RowAction)
-      : undefined
 }
 
 /**

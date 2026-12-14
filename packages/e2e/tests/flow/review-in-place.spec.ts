@@ -84,6 +84,12 @@ function reviewTests() {
       card(page).getByRole("button", { name: v.cancel, exact: true })
     ).toBeVisible()
     await inReach(page)
+    const more = card(page).getByRole("button", { name: "More details" })
+    await more.click()
+    const pane = page.locator('[data-flow-pane$="-task"]:visible').first()
+    await pane.evaluate(el => { el.scrollTop = el.scrollHeight })
+    expect(await pane.evaluate(el => el.scrollTop + el.clientHeight >= el.scrollHeight - 1)).toBe(true)
+    await inReach(page)
     // The capsule would say the same thing: hidden while the card is on screen.
     await expect(capsule(page)).toBeHidden()
     await yes(page).click()

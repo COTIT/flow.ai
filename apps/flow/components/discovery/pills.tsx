@@ -71,19 +71,14 @@ export function Pills({
       aria-hidden={none || undefined}
       className="flex min-w-0 flex-col gap-1"
     >
-      <p
-        id="flow-pills-title"
-        className="min-h-4 text-xs text-muted-foreground [@media(max-height:500px)]:sr-only"
-        aria-live="polite"
-      >
+      <p id="flow-pills-title" className="sr-only" aria-live="polite">
         {none ? null : t(next ? "next" : "suggested")}
       </p>
       <ul
         ref={row}
         aria-labelledby="flow-pills-title"
-        // At most three (Keep Flow simple), wrapping where there is room; phones and short screens
-        // keep one sideways row so the message box stays above the keyboard (P10-2).
-        className="flex h-11 min-w-0 gap-2 overflow-x-auto overflow-y-hidden overscroll-x-contain sm:[@media(min-height:501px)]:h-auto sm:[@media(min-height:501px)]:min-h-11 sm:[@media(min-height:501px)]:flex-wrap sm:[@media(min-height:501px)]:overflow-visible"
+        // A single row keeps suggestions from displacing the composer.
+        className="flex h-11 min-w-0 gap-2 overflow-x-auto overflow-y-hidden overscroll-x-contain"
       >
         {pills.slice(0, 3).map((pill) => (
           <li
@@ -93,7 +88,7 @@ export function Pills({
             <Button
               variant="outline"
               data-pill={pill.id}
-              className="min-h-11 rounded-full"
+              className="min-h-11 rounded-full px-3 text-sm"
               onClick={pill.run}
             >
               {pill.label}

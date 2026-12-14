@@ -46032,6 +46032,13 @@
               "null"
             ]
           },
+          "expected_stock_lvl": {
+            "description": "Set-stock-levels only. Reject a change if the locked on-hand level differs.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "maximum_stock_level": {
             "description": "Required on set-stock-requirements; not below the minimum.",
             "format": "int32",
