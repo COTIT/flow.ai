@@ -28,9 +28,12 @@ if (typeof window !== "undefined") connectBrowser()
 export function QueryProvider({
   children,
   persist,
+  scoped = false,
 }: {
   children: React.ReactNode
   persist?: string
+  /** Authorization is resolved inside this provider, before mounting AuthorizedCache. */
+  scoped?: boolean
 }) {
   // One client per browser tab; useState keeps it across re-renders. Kept a day so the saved copy is too.
   const [client] = React.useState(
@@ -45,16 +48,20 @@ export function QueryProvider({
   React.useEffect(() => {
     void sessionStore.persist.rehydrate()
   }, [])
+  React.useLayoutEffect(
+    () => (scoped ? protectReads(client) : undefined),
+    [client, scoped]
+  )
   // Signing out wipes the saved copy too, so the next login never sees this one's data.
   React.useEffect(
     () =>
       clearOnSignOut({
         clear: () => {
           client.clear()
-          if (persist !== undefined) void idbPersister.removeClient()
+          if (persist !== undefined || scoped) void idbPersister.removeClient()
         },
       }),
-    [client, persist]
+    [client, persist, scoped]
   )
   if (persist === undefined)
     return <QueryClientProvider client={client}>{children}</QueryClientProvider>
@@ -87,44 +94,48 @@ export function AuthorizedCache({
   allow: (key: readonly unknown[]) => boolean
 }) {
   const client = useQueryClient()
-  const [lifetime] = React.useState(() => ({ active: true }))
-  const [persister] = React.useState(() => {
+  const [scope] = React.useState(() => {
+    let active = true
     const { token, workspaceId } = sessionStore.getState()
-    return scopedPersister(allow, () => {
+    const persister = scopedPersister(allow, () => {
       const current = sessionStore.getState()
       return (
-        lifetime.active &&
+        active &&
         !!token &&
         token === current.token &&
         workspaceId === current.workspaceId
       )
     })
+    return {
+      persister,
+      setActive(value: boolean) {
+        active = value
+      },
+    }
   })
   React.useLayoutEffect(() => {
-    lifetime.active = true
-    const stop = protectReads(client)
+    scope.setActive(true)
     const unsubscribe = sessionStore.subscribe((now, before) => {
       if (
         now.token !== before.token ||
         now.workspaceId !== before.workspaceId
       ) {
-        lifetime.active = false
+        scope.setActive(false)
         void idbPersister.removeClient()
       }
     })
     return () => {
-      lifetime.active = false
+      scope.setActive(false)
       unsubscribe()
-      stop()
       // Do not retain old permissions or data when the owner changes.
       client.removeQueries({ predicate: (q) => allow(q.queryKey) })
     }
-  }, [client, lifetime, allow])
+  }, [client, scope, allow])
   return (
     <PersistQueryClientProvider
       client={client}
       persistOptions={{
-        persister,
+        persister: scope.persister,
         buster: owner,
         maxAge: DAY,
         dehydrateOptions: {

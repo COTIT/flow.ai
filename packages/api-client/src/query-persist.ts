@@ -103,6 +103,45 @@ export function cacheOwner(
   return JSON.stringify([build, user, workspace, [...permissions].sort()])
 }
 
+/** A failed background retry can carry an HTTP request including authorization headers. */
+export function safeSnapshot(
+  saved: PersistedClient,
+  allowed: (key: readonly unknown[]) => boolean
+): PersistedClient {
+  const queries = saved.clientState.queries
+    .filter((query) => {
+      const { state, queryKey, queryHash } = query
+      const age = Date.now() - state.dataUpdatedAt
+      return (
+        age >= 0 &&
+        age < DAY &&
+        state.data != null &&
+        Array.isArray(queryKey) &&
+        hashKey(queryKey) === queryHash &&
+        shouldPersist(query) &&
+        allowed(queryKey)
+      )
+    })
+    .map(({ queryHash, queryKey, state, dehydratedAt }) => ({
+      dehydratedAt,
+      queryHash,
+      queryKey,
+      state: {
+        ...state,
+        error: null,
+        fetchFailureReason: null,
+        fetchMeta: null,
+        fetchFailureCount: 0,
+        fetchStatus: "idle" as const,
+      },
+    }))
+  return {
+    buster: saved.buster,
+    timestamp: saved.timestamp,
+    clientState: { queries, mutations: [] },
+  }
+}
+
 /** Validate stored reads again. Never restore paused mutations or a different query's hash. */
 export function scopedPersister(
   allowed: (key: readonly unknown[]) => boolean,
@@ -119,26 +158,13 @@ export function scopedPersister(
           saved.timestamp > Date.now()
         )
           return
-        const queries = saved.clientState.queries.filter((query) => {
-          const { state, queryKey, queryHash } = query
-          const age = Date.now() - state.dataUpdatedAt
-          return (
-            age >= 0 &&
-            age < DAY &&
-            state.data != null &&
-            Array.isArray(queryKey) &&
-            hashKey(queryKey) === queryHash &&
-            shouldPersist(query) &&
-            allowed(queryKey)
-          )
-        })
-        return { ...saved, clientState: { queries, mutations: [] } }
+        return safeSnapshot(saved, allowed)
       } catch {
         return undefined
       }
     },
     persistClient: (client) => {
-      if (active()) schedule(client, active)
+      if (active()) schedule(safeSnapshot(client, allowed), active)
     },
     async removeClient() {
       if (active()) await idbPersister.removeClient()
@@ -149,10 +175,14 @@ export function scopedPersister(
 /** TanStack normally keeps old data on refetch errors. Revoked or deleted data must disappear. */
 export function protectReads(client: QueryClient) {
   return client.getQueryCache().subscribe((event) => {
-    if (event.type !== "updated" || event.action.type !== "error") return
+    if (
+      event.type !== "updated" ||
+      (event.action.type !== "error" && event.action.type !== "failed")
+    )
+      return
     const query = event.query
     const status = (
-      query.state.error as { response?: { status?: number } } | null
+      event.action.error as { response?: { status?: number } } | null
     )?.response?.status
     if (
       (status === 401 || status === 403 || status === 404) &&

@@ -71,3 +71,60 @@ it("drops stale data on forbidden and missing responses, retains it after a tran
   }
   stop()
 })
+
+it("does not persist retry errors or request metadata alongside usable cached data", async () => {
+  const { safeSnapshot } = await import("./query-persist")
+  const saved = fixture()
+  const q = saved.clientState.queries[0]!
+  q.state.fetchFailureReason = new Error("private")
+  q.state.fetchMeta = { request: "private" } as typeof q.state.fetchMeta
+  q.meta = { header: "private" }
+  saved.clientState.mutations.push({} as never)
+  const result = safeSnapshot(saved, allowed)
+  expect(result.clientState.mutations).toEqual([])
+  expect(result.clientState.queries).toHaveLength(1)
+  expect(result.clientState.queries[0]?.state.fetchFailureReason).toBeNull()
+  expect(JSON.stringify(result)).not.toContain("private")
+  expect(q.state.fetchFailureReason).toBeInstanceOf(Error)
+})
+
+it("cancels throttled writes after a change of owner", async () => {
+  vi.useFakeTimers()
+  const open = vi.fn()
+  vi.stubGlobal("indexedDB", { open })
+  try {
+    let active = true
+    const cache = scopedPersister(allowed, () => active)
+    await cache.persistClient(fixture())
+    active = false
+    await vi.advanceTimersByTimeAsync(1100)
+    expect(open).not.toHaveBeenCalled()
+  } finally {
+    vi.unstubAllGlobals()
+    vi.useRealTimers()
+  }
+})
+
+it("evicts protected data on the first denial, before retry backoff", async () => {
+  const { protectReads } = await import("./query-persist")
+  const client = new QueryClient()
+  const stop = protectReads(client)
+  const key = ["/me/workspaces"]
+  client.setQueryData(key, 42)
+  const query = client.getQueryCache().find({ queryKey: key })!
+  let duringRetry: unknown
+  await client
+    .fetchQuery({
+      queryKey: key,
+      retry: 1,
+      retryDelay: 0,
+      queryFn: async () => {
+        if (query.state.fetchFailureCount)
+          duringRetry = client.getQueryData(key)
+        throw { response: { status: 403 } }
+      },
+    })
+    .catch(() => {})
+  stop()
+  expect(duringRetry).toBeUndefined()
+})
