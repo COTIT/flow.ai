@@ -28,10 +28,12 @@ const hash = (v: unknown) =>
 // submitted,failed}, activity.{failed,executing,uploading,checking,unknown,queued},
 // taskStates.unknown (en/nl/sw). Before it: en 7d992577…, nl d54d2135…, sw ef5c2c65… (still
 // match with those texts restored), so any other change to an existing text still fails here.
+// Flow approvals and platform help: approve, cancel, reviewHint, four review/link labels,
+// and six destination names and purposes. Previous hashes: d6cf46b3, cd85a971, bf405959.
 const VOICE = {
-  en: "d6cf46b3f17fc362235cb81c71383c33b94bca93483555ff98f411aee8a57bc7",
-  nl: "cd85a971243243c19761b202ccceb4a3387d5f3a0c723d19df4d48687ed0d27b",
-  sw: "bf4059591b6f80e1095c3c2dcb822258329681928752c5160bfbd1e4bf41da11",
+  en: "b4d2952ba0a4f6bca083e20e5f9a4340de69f6bd67a72f8494c02c09d6d8c069",
+  nl: "4d698224e352aa83a58278cb9de0db7b9dffe9b61bf961b3141d5828daeaee7c",
+  sw: "9773a5366733c1af0dd20df98d47d36e878eb82fd21676ea63d8bede7feb7b9e",
 }
 
 // Review-card field names added for storefront design facts (body, category_id existed).

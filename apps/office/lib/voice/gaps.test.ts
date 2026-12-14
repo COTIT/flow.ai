@@ -211,6 +211,7 @@ it("signs the follow-up cookie and turns record paths into route patterns", asyn
   expect(routePattern("/settings/storefront")).toBe("/settings/storefront")
   expect(routePattern("/invoices/1042")).toBe("/invoices/[id]")
   expect(routePattern("/products/afm-coffee-250g")).toBe("/products/[id]")
+  expect(routePattern("/sso")).toBeUndefined()
   expect(routePattern("/voice")).toBeUndefined()
   expect(routePattern("/voice/secure")).toBeUndefined()
   expect(routePattern("/api/voice/tools")).toBeUndefined()

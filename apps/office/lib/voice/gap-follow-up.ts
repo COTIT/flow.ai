@@ -130,6 +130,7 @@ export const ROUTE_SEGMENTS = new Set([
   "setup",
   "shifts",
   "shipping",
+  "sso",
   "stock",
   "storefront",
   "supplier-bills",
@@ -156,6 +157,7 @@ export function routePattern(pathname: string): string | undefined {
   // Home, voice pages, route handlers (/api/voice/*) and browser files (dot in a segment) are not a UI follow-up.
   if (
     !segments.length ||
+    segments[0] === "sso" || // Automatic login redirects are not page choices.
     segments[0] === "voice" ||
     segments[0] === "api" ||
     segments.some((s) => s.includes("."))
