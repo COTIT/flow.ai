@@ -182,7 +182,7 @@ const nearBottom = (el: HTMLElement) =>
  * The transcript in a pane of its own: it scrolls by itself (one scroller per pane), follows the
  * newest line, and offers "Jump to latest" once the person has scrolled up.
  */
-function PaneLog({ pane }: { pane: "rail" | "sheet" }) {
+export function PaneLog({ pane }: { pane: "rail" | "sheet" | "chat" }) {
   const t = useTranslations()
   const voice = useVoice()
   const log = useRef<HTMLDivElement>(null)
@@ -193,7 +193,7 @@ function PaneLog({ pane }: { pane: "rail" | "sheet" }) {
     if (el && follow.current) el.scrollTop = el.scrollHeight
   }, [voice.messages, voice.thinking])
   return (
-    <div className="relative flex min-h-0 flex-1 flex-col">
+    <div className="relative flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
       <div
         ref={log}
         data-flow-pane={pane}
@@ -214,7 +214,7 @@ function PaneLog({ pane }: { pane: "rail" | "sheet" }) {
         />
         <VoiceThinking />
       </div>
-      {following ? null : (
+      {following || voice.review ? null : (
         <Button
           variant="outline"
           size="sm"
@@ -249,6 +249,7 @@ export function Rail({
   onWidth: (width: number) => void
   onHide: () => void
 }) {
+  const { review } = useVoice()
   const t = useTranslations()
   const drag = useRef<{ x: number; width: number } | null>(null)
   return (
@@ -314,10 +315,26 @@ export function Rail({
           <PanelRightClose aria-hidden />
         </Button>
       </div>
-      <PaneLog pane="rail" />
-      <InlineTask />
+      {!review ? <PaneLog pane="rail" /> : null}
+      <TaskPane active={!!review} pane="rail-task" />
       <DockSlot />
     </aside>
+  )
+}
+
+/** The approval owns the space between the controls and the composer. */
+export function TaskPane({ active, pane }: { active: boolean; pane: string }) {
+  return (
+    <div
+      data-flow-pane={pane}
+      className={
+        active
+          ? "relative flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto overscroll-contain scroll-pb-16 max-sm:scroll-pb-28 [&_[data-review-buttons]]:sticky [&_[data-review-buttons]]:bottom-0 [&_[data-review-buttons]]:bg-card [&_[data-review-buttons]]:py-2"
+          : "min-h-0 max-h-[65%] min-w-0 overflow-y-auto overscroll-contain has-[[data-inline-task]:empty]:hidden"
+      }
+    >
+      <InlineTask />
+    </div>
   )
 }
 
@@ -447,20 +464,7 @@ export function Sheet({ phase }: { phase: SessionPhase["phase"] }) {
           <PaneLog pane="sheet" />
         </div>
       ) : null}
-      {/* A tall card (a batch, a short screen) scrolls in its own pane with its buttons pinned, so
-          "Yes, do it" stays above the message box. */}
-      {open ? (
-        <div
-          data-flow-pane="sheet-task"
-          className={
-            voice.review
-              ? "flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain [&_[data-review-buttons]]:sticky [&_[data-review-buttons]]:bottom-0 [&_[data-review-buttons]]:bg-card [&_[data-review-buttons]]:py-2"
-              : "contents"
-          }
-        >
-          <InlineTask />
-        </div>
-      ) : null}
+      {open ? <TaskPane active={!!voice.review} pane="sheet-task" /> : null}
       <DockSlot />
     </section>
   )

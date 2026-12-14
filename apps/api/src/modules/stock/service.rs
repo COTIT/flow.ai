@@ -287,6 +287,15 @@ pub async fn set_levels(
     for (i, (e, slot)) in entries.iter().zip(slots).enumerate() {
         let (row, _) = repo::lock_or_create(&mut tx, workspace_id, slot).await?;
         let existing = (!take(&mut created, &slot)).then_some(&row);
+        if e.expected_stock_lvl
+            .is_some_and(|expected| expected != row.stock_lvl)
+        {
+            held_errors.insert(
+                format!("warehouses.{i}.expected_stock_lvl"),
+                vec!["Stock changed. Review the current level before saving.".into()],
+            );
+            continue;
+        }
         let level = round(e.stock_lvl.unwrap_or_default(), 2);
         if level < row.reserved {
             held_errors.insert(

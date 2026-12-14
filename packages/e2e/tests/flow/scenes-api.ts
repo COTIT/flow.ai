@@ -297,7 +297,7 @@ export function sceneWorld(
               snoozed: false,
               headline_ref: items[0]!.product_id,
               impact: { open_orders: ops ? null : 8 },
-              actions: ["review", "acknowledge", "snooze"],
+              actions: ["review", "adjust", "acknowledge", "snooze"],
               items: items.map((i) => ({
                 ref_id: i.product_id,
                 label: i.product_name,

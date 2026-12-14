@@ -4,10 +4,10 @@ import { createContext, useContext, type ReactNode } from "react"
 import { useLocale, useTranslations } from "next-intl"
 import { ChevronRight, ExternalLink } from "lucide-react"
 import { EmptyState } from "@verzo/ui/components/empty-state"
-import { formatDate, formatShare } from "@verzo/ui/lib/format"
+import { formatDateTime, formatDate, formatShare } from "@verzo/ui/lib/format"
 import { formatMoney } from "@verzo/ui/lib/money"
 import { dailyAsSales, type Money, type ResultView, drawnAs } from "../../lib/views"
-import { fieldName, formatPrice, formatQuantity } from "../../lib/helpers"
+import { eventLabel, fieldName, formatPrice, formatQuantity } from "../../lib/helpers"
 import { useVoice } from "../provider"
 import { SalesChart } from "./sales-chart"
 import { KindChart } from "./kinds"
@@ -187,7 +187,8 @@ function Trail({ view }: { view: Of<"trail"> }) {
 }
 
 function Attention({ view }: { view: Of<"attention"> }) {
-  const { t, money, status, day } = useLabels()
+  const { t, money, status, day, locale } = useLabels()
+  const labels = useTranslations("voice.results")
   const sections = view.sections.filter((s) => s.items.length || Object.values(s.counts).some(Boolean))
   if (!sections.length)
     return <EmptyState title={t("results.allClear")} description={t("results.allClearHint")} className="py-6" />
@@ -210,11 +211,12 @@ function Attention({ view }: { view: Of<"attention"> }) {
                 <Row
                   key={`${item.label}${i}`}
                   href={item.href}
-                  label={item.label}
+                  label={s.key === "webhooks" || s.key === "webhooks_failed" ? eventLabel(item.label, labels) : item.label}
                   detail={[
                     item.detail,
                     status(item.status, s.key),
                     item.attempts !== null ? t("results.attempts", { count: item.attempts }) : null,
+                    (s.key === "webhooks" || s.key === "webhooks_failed") && item.at && Number.isFinite(Date.parse(item.at)) ? formatDateTime(item.at, locale) :
                     s.key === "till_shifts" && item.at ? t("results.opened", { date: day(item.at)! }) : day(item.at),
                   ]
                     .filter(Boolean)

@@ -142,9 +142,13 @@ export function RecordTable<R>({
                 {rowSelector ? (
                   <div className="flex items-center gap-2">
                     {rowSelector(row, index)}
-                    <span className="min-w-0 py-2.5 text-[15px] break-words">
-                      {name(row)}
-                    </span>
+                    {select ? (
+                      <SelectName type={select} id={id} name={name(row)} />
+                    ) : (
+                      <span className="min-w-0 py-2.5 text-[15px] break-words">
+                        {name(row)}
+                      </span>
+                    )}
                   </div>
                 ) : select ? (
                   <SelectName type={select} id={id} name={name(row)} />

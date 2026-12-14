@@ -13,6 +13,11 @@ export interface StockLevelEntry {
   /** @nullable */
   bin_id?: string | null;
   /**
+     * Set-stock-levels only. Reject a change if the locked on-hand level differs.
+     * @nullable
+     */
+  expected_stock_lvl?: string | null;
+  /**
      * Required on set-stock-requirements; not below the minimum.
      * @nullable
      */

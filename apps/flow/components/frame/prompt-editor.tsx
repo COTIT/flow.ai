@@ -35,7 +35,7 @@ export function PromptEditor({
   const t = useTranslations("shell.format")
   const labels = useTranslations()
   const [showTools, setShowTools] = useState<boolean>()
-  const expanded = showTools ?? !inline
+  const expanded = showTools ?? false
   const editor = useEditor({
     immediatelyRender: false,
     shouldRerenderOnTransaction: true,

@@ -30,6 +30,14 @@ const html = (node: React.ReactNode, resolveHref?: (href: string) => string) =>
   )
 
 describe("VoiceResult links", () => {
+  it.each(["webhooks", "webhooks_failed"])("labels %s events without rewriting names", (key) => {
+    const item = { label: "product.changed", at: "2026-11-15T10:33:00Z", attempts: null, level: null, href: null, status: null, money: null, detail: null }
+    const render = (key: string) => html(<VoiceResult views={[{kind:"attention",sections:[{key,counts:{},items:[item]}]} as ResultView]} />)
+    expect(render(key)).toContain("Product changed")
+    expect(render(key)).toContain(":33")
+    expect(render("stock")).toContain("product.changed")
+  })
+
   it("uses the available width without a fixed card cap", () => {
     const out = html(<VoiceResult views={orders} />)
     expect(out).not.toContain("max-w-[36rem]")

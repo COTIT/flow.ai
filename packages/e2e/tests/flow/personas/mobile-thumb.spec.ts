@@ -51,6 +51,11 @@ test("mobile thumb: one hand, edges, swipes, long-press, keyboard, rotation", as
   const box = page.getByLabel(labels.message)
   // ProseMirror restores its selection on focus. Select the existing draft after focus.
   const replaceDraft = async (text: string) => {
+    // A native modal makes the composer inert even when Playwright reports it editable.
+    if (await page.locator("dialog:modal").count()) {
+      await page.keyboard.press("Escape")
+      await expect(page.locator("dialog:modal")).toHaveCount(0)
+    }
     await box.press("ControlOrMeta+a")
     await page.keyboard.insertText(text)
     await expect(box).toHaveText(text)

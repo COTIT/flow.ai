@@ -15,6 +15,8 @@ import { useLocale, useTranslations } from "next-intl"
 import { useSession } from "@verzo/api-client/auth"
 import { useUsersWorkspaces } from "@verzo/api-client/endpoints/users"
 import { Button } from "@verzo/ui/components/button"
+import { MoreHorizontal } from "lucide-react"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@verzo/ui/components/dropdown-menu"
 import { Checkbox } from "@verzo/ui/components/checkbox"
 import {
   Dialog,
@@ -23,11 +25,12 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@verzo/ui/components/dialog"
-import { fieldName, type TranscriptRow } from "../lib/helpers"
+import { eventLabel, fieldName, type TranscriptRow } from "../lib/helpers"
 import {
   answerResultIds,
   latestChart,
   reportItems,
+  reportTables,
   reportPeriod,
   reportRows,
   retainedSelection,
@@ -156,7 +159,9 @@ export function ConversationResults({
   completedRequestId,
   reportOpen,
   onReportOpenChange,
+  menuLabel,
 }: {
+  menuLabel?: string
   rows: TranscriptRow[]
   completedRequestId: string | null
   reportOpen: boolean
@@ -178,6 +183,7 @@ export function ConversationResults({
   const [error, setError] = useState(false)
   const [exporting, setExporting] = useState<ReportItem[]>([])
   const exportRoot = useRef<HTMLDivElement>(null)
+  const menuButton = useRef<HTMLButtonElement>(null)
   const latestButton = useRef<HTMLButtonElement>(null)
   const reportButton = useRef<HTMLButtonElement>(null)
   const previewScroll = useRef<(() => void) | null>(null)
@@ -311,6 +317,22 @@ export function ConversationResults({
   const download = async (format: "pdf" | "xlsx") => {
     if (!selection || busy) return
     const items = reportItems(rows, selection.selected, title)
+    // Localize the frozen export copy, leaving conversation history intact.
+    for (const entry of items) {
+      const { row } = entry
+      for (const view of row.views ?? []) {
+        if (view.kind !== "attention") continue
+        for (const section of view.sections) {
+          for (const item of section.items) {
+            if (["webhooks", "webhooks_failed"].includes(section.key)) item.label = eventLabel(item.label, result)
+            if (item.status) item.status = fieldName(item.status)
+          }
+          section.key = result.has(`sections.${section.key}`) ? result(`sections.${section.key}`) : fieldName(section.key)
+          section.counts = Object.fromEntries(Object.entries(section.counts).map(([key, value]) => [result.has(`counts.${key}`) ? result(`counts.${key}`) : fieldName(key),value]))
+        }
+      }
+      entry.tables = (row.views ?? []).flatMap(reportTables)
+    }
     if (!items.length) return
     setBusy(true)
     setError(false)
@@ -371,6 +393,15 @@ export function ConversationResults({
   return (
     <div data-conversation-results className="flex min-w-0 flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
+        {menuLabel ? <DropdownMenu>
+          <DropdownMenuTrigger render={<Button ref={menuButton} variant="ghost" className="size-11" aria-label={menuLabel}/>}>
+            <MoreHorizontal aria-hidden/>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start">
+            {latest?<DropdownMenuItem className="min-h-11" onClick={()=>{previewScroll.current=captureScroll();setPreview(latest)}}>{t("latest")}</DropdownMenuItem>:null}
+            <DropdownMenuItem className="min-h-11" onClick={()=>{reportScroll.current=captureScroll();onReportOpenChange(true)}}>{t("report",{count:selection.selected.length})}</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>:null}
         <Dialog
           open={Boolean(preview)}
           onOpenChange={(open) => {
@@ -381,8 +412,9 @@ export function ConversationResults({
             render={
               <Button
                 ref={latestButton}
+                hidden={!!menuLabel}
                 variant="outline"
-                className="min-h-11"
+                className={menuLabel?"hidden":"min-h-11"}
                 disabled={!latest}
               />
             }
@@ -401,7 +433,8 @@ export function ConversationResults({
             finalFocus={() => {
               previewScroll.current?.()
               previewScroll.current = null
-              latestButton.current?.focus({ preventScroll: true })
+              const trigger = menuButton.current ?? latestButton.current
+              trigger?.focus({ preventScroll: true })
               return false
             }}
           >
@@ -418,8 +451,9 @@ export function ConversationResults({
             render={
               <Button
                 ref={reportButton}
+                hidden={!!menuLabel}
                 variant="outline"
-                className="min-h-11"
+                className={menuLabel?"hidden":"min-h-11"}
               />
             }
           >
@@ -431,7 +465,8 @@ export function ConversationResults({
             finalFocus={() => {
               reportScroll.current?.()
               reportScroll.current = null
-              reportButton.current?.focus({ preventScroll: true })
+              const trigger = menuButton.current ?? reportButton.current
+              trigger?.focus({ preventScroll: true })
               return false
             }}
           >

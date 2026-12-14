@@ -446,6 +446,27 @@ impl World {
 }
 
 #[sqlx::test]
+async fn set_stock_levels_rejects_stale_review(pool: PgPool) {
+    let w = world(pool).await;
+    let write = |expected: &str| {
+        w.post("set-stock-levels", json!({"warehouses": [{
+        "warehouse_id": w.main, "stock_lvl": "12.25", "expected_stock_lvl": expected, "reason": "count"
+    }]}))
+    };
+    let current = w
+        .levels()
+        .await
+        .first()
+        .map(|row| row.2.clone())
+        .unwrap_or_else(|| s("0"));
+    assert_eq!(write(&current).await.0, StatusCode::OK);
+    let (status, body) = write("4").await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+    assert!(body["errors"]["warehouses.0.expected_stock_lvl"].is_array());
+    assert_eq!(w.movements().await.len(), 1);
+}
+
+#[sqlx::test]
 async fn set_stock_levels_records_what_changed(pool: PgPool) {
     let w = world(pool).await;
     let set = |entries: Value| w.post("set-stock-levels", json!({ "warehouses": entries }));

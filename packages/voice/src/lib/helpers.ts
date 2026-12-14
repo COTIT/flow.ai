@@ -67,8 +67,14 @@ export function splitLinks(
 
 /** A field key without a label, in sentence case like the labelled ones: "purchase_price" → "Purchase price". */
 export function fieldName(key: string) {
-  const words = key.replaceAll("_", " ").replace(/([a-z0-9])([A-Z])/g, "$1 $2").toLowerCase()
+  const words = key.replace(/[._-]+/g, " ").replace(/([a-z0-9])([A-Z])/g, "$1 $2").toLowerCase()
   return words.charAt(0).toUpperCase() + words.slice(1)
+}
+
+/** Only use on event fields. Record names and free text are literal. */
+export function eventLabel(code: string, t: { (key: string): string; has(key: string): boolean }) {
+  const key = "eventNames." + code.replaceAll(".", "_")
+  return /^[a-z][a-z0-9_.-]*$/i.test(code) && t.has(key) ? t(key) : fieldName(code)
 }
 
 /** The result kinds the screen draws (VoiceResult), as the agent should think of them. */
