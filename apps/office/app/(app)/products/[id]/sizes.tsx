@@ -2,14 +2,14 @@
 
 import * as React from "react"
 import { useTranslations } from "next-intl"
-import { useQueryClient } from "@tanstack/react-query"
+import { useQueryClient, type UseQueryResult } from "@tanstack/react-query"
 
 import { useSession } from "@verzo/api-client/auth"
 import {
   getProductVariantsListQueryKey,
   useProductVariantsDelete,
   useProductVariantsGenerate,
-  useProductVariantsList,
+  type ProductVariantsListQueryResult,
   useProductVariantsUpdate,
 } from "@verzo/api-client/endpoints/product-variants"
 import type { ProductVariantResource } from "@verzo/api-client/model"
@@ -25,7 +25,6 @@ import {
   DialogTrigger,
 } from "@verzo/ui/components/dialog"
 import { Input } from "@verzo/ui/components/input"
-import { Skeleton } from "@verzo/ui/components/skeleton"
 import { Tile } from "@/components/bento"
 import { Field } from "@/components/field"
 import { ListPager } from "@/components/list"
@@ -54,9 +53,11 @@ function sizeLabels(variant: ProductVariantResource) {
 /** Search and manage the product's variants. */
 export function ProductSizes({
   productId,
+  variants,
   done,
 }: {
   productId: string
+  variants: UseQueryResult<ProductVariantsListQueryResult, unknown>
   done: ReturnType<typeof useDone>
 }) {
   const t = useTranslations()
@@ -67,9 +68,6 @@ export function ProductSizes({
   const canRemove = useCan("product.delete")
   const [search, setSearch] = React.useState("")
   const [page, setPage] = React.useState(1)
-  const variants = useProductVariantsList(workspaceId, productId, {
-    query: { enabled: Boolean(workspaceId) },
-  })
   const refresh = () =>
     queryClient.invalidateQueries({
       queryKey: getProductVariantsListQueryKey(workspaceId, productId),
@@ -130,16 +128,12 @@ export function ProductSizes({
           setPage(1)
         }}
       />
-      {variants.isPending ? (
-        <div aria-busy="true" className="flex flex-col gap-2">
-          <Skeleton className="h-11 md:h-8" />
-        </div>
-      ) : variants.isError ? (
+      {variants.isError ? (
         <LoadError
           error={variants.error}
           onRetry={() => void variants.refetch()}
         />
-      ) : variants.data.data.length === 0 ? (
+      ) : rows.length === 0 ? (
         <Empty title={t("products.noSizes")} />
       ) : (
         <div className="flex flex-col gap-3 text-sm">

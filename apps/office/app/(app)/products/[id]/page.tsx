@@ -20,6 +20,7 @@ import {
   useStockMutate,
   useStockWithBins,
 } from "@verzo/api-client/endpoints/stock"
+import { useProductVariantsList } from "@verzo/api-client/endpoints/product-variants"
 import { useProductCategoriesList } from "@verzo/api-client/endpoints/product-categories"
 import {
   getWarehousesListQueryKey,
@@ -102,6 +103,9 @@ export default function ProductPage({
   const images = useProductsImagesList(workspaceId, id, {
     query: { enabled: Boolean(workspaceId && product.data?.data) },
   })
+  const variants = useProductVariantsList(workspaceId, id, {
+    query: { enabled: Boolean(workspaceId && product.data?.data) },
+  })
   const stock = useStockWithBins(workspaceId, id, enabled)
   // shortcut: first 100 categories in the picker; page or search when a workspace has more.
   const categories = useProductCategoriesList(
@@ -160,6 +164,8 @@ export default function ProductPage({
         backHref="/products"
       />
     )
+  // Size rows can wrap. Settle them before drawing the note and images below.
+  if (variants.isPending) return <DetailSkeleton />
   const p = product.data.data
   const cover = images.data?.data[0]?.link?.url
 
@@ -506,7 +512,7 @@ export default function ProductPage({
               productName={p.name}
             />
           ) : null}
-          <ProductSizes productId={id} done={done} />
+          <ProductSizes productId={id} variants={variants} done={done} />
           <ProductImages productId={id} done={done} />
         </div>
 
