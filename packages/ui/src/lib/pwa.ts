@@ -92,22 +92,32 @@ self.addEventListener("install", (event) => {
 async function precache() {
   const pages = await caches.open(PAGES)
   const files = await caches.open(STATIC)
+  const assets = new Set()
   await Promise.all(
     PRECACHE.map(async (path) => {
       const res = await fetch(path)
       if (!res.ok) throw new Error("precache " + path + ": " + res.status)
       const html = await res.clone().text()
       await pages.put(key(path), res)
-      const assets = [...new Set(html.match(ASSET) || [])]
-      await Promise.all(assets.map((a) => keepFile(files, a)))
+      for (const asset of html.match(ASSET) || []) assets.add(asset)
     })
   )
+  await Promise.all([...assets].map((a) => keepFile(files, a)))
 }
 
 async function keepFile(files, path) {
-  if (await files.match(key(path))) return
-  const res = await fetch(path)
-  if (res.ok) await files.put(key(path), res)
+  let res = await files.match(key(path))
+  if (!res) {
+    res = await fetch(path)
+    if (!res.ok) return
+    await files.put(key(path), res.clone())
+  }
+  // Both wordmarks are referenced only by CSS. Keep them available for offline theme changes.
+  if (key(path).endsWith(".css")) {
+    const css = await res.text()
+    const icons = css.match(/(?:\.\.\/|\/_next\/static\/)media\/[\w.-]+\.svg/g) || []
+    await Promise.all([...new Set(icons)].map((icon) => keepFile(files, new URL(icon, key(path)).pathname)))
+  }
 }
 
 self.addEventListener("activate", (event) => {

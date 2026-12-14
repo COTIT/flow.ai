@@ -142,6 +142,23 @@ describe("serviceWorkerSource", () => {
     expect(await (await sw.request("/_next/static/chunks/b.js"))!.text()).toBe("b")
   })
 
+  it("keeps both CSS wordmarks offline, including when the stylesheet was already cached", async () => {
+    sw.network.set("/sale", '<link rel="stylesheet" href="/_next/static/chunks/theme.css">')
+    sw.network.set(
+      "/_next/static/chunks/theme.css",
+      '.logo{background:url(../media/light.svg)}.dark .logo{background:url("/_next/static/media/dark.svg")}'
+    )
+    sw.network.set("/_next/static/media/light.svg", "light")
+    sw.network.set("/_next/static/media/dark.svg", "dark")
+    await sw.lifecycle("install")
+    sw.stores.get("static")!.delete("https://app.test/_next/static/media/light.svg")
+    await sw.lifecycle("install")
+    sw.offline()
+    for (const tone of ["light", "dark"]) {
+      expect(await (await sw.request(`/_next/static/media/${tone}.svg`))!.text()).toBe(tone)
+    }
+  })
+
   it("shows the newest page when online, the kept copy when offline, else the offline page", async () => {
     await sw.lifecycle("install")
     sw.network.set("/orders", "fresh orders")

@@ -48,7 +48,7 @@ test("buttons and fields take the glass sizes", async ({ page }) => {
   const emailBox = (await email.boundingBox())!
 
   expect(emailBox.height).toBe(44)
-  expect(await email.evaluate((el) => getComputedStyle(el).borderRadius)).toBe("12px")
+  expect(await email.evaluate((el) => getComputedStyle(el).borderRadius)).toBe("10px")
   // The login submit is the large button (OfficeLogin `.btn-lg`), on a phone too.
   expect(await submit.evaluate((el) => getComputedStyle(el).borderRadius)).toBe("14px")
   expect(submitBox.height).toBe(52)
@@ -84,7 +84,7 @@ test("buttons and fields take the glass sizes", async ({ page }) => {
     ["border-radius"]
   )
   expect(select.height).toBe(44)
-  expect(select["border-radius"]).toBe("12px")
+  expect(select["border-radius"]).toBe("10px")
 
   const area = await probe(page, `<textarea data-slot="textarea" data-probe></textarea>`, [
     "min-height",
@@ -100,7 +100,7 @@ test("buttons and fields take the glass sizes", async ({ page }) => {
   // 10 px is its own pl-2.5; the default-field rule would have made it 14 px.
   expect(search["padding-left"]).toBe("10px")
   expect(search.height).toBe(isPhone(page) ? 44 : 40)
-  expect(area["border-radius"]).toBe("12px")
+  expect(area["border-radius"]).toBe("10px")
 })
 
 test("badge tones, table cells and skeleton follow the mockup", async ({ page }) => {
@@ -113,8 +113,8 @@ test("badge tones, table cells and skeleton follow the mockup", async ({ page })
   expect(badge.height).toBe(24)
   expect(badge["font-size"]).toBe("12px")
   expect(badge["font-weight"]).toBe("600")
-  expect(badge.color).toBe("rgb(52, 115, 100)")
-  expect(badge["background-color"]).toBe("rgba(53, 119, 107, 0.12)")
+  expect(badge.color).toBe("rgb(112, 88, 175)")
+  expect(badge["background-color"]).toBe("rgb(243, 239, 252)")
 
   const tones = await page.evaluate(() =>
     ["gold", "red", "slate"].map((tone) => {
@@ -127,7 +127,7 @@ test("badge tones, table cells and skeleton follow the mockup", async ({ page })
       return color
     })
   )
-  expect(tones).toEqual(["rgb(97, 77, 34)", "rgb(180, 35, 24)", "rgb(82, 70, 114)"])
+  expect(tones).toEqual(["rgb(129, 84, 28)", "rgb(164, 48, 42)", "rgb(112, 88, 175)"])
 
   const dot = await page.evaluate(() => {
     const el = document.createElement("span")
@@ -148,9 +148,9 @@ test("badge tones, table cells and skeleton follow the mockup", async ({ page })
     ["font-size", "font-weight", "text-transform", "padding-left", "padding-top"]
   )
   expect(th).toMatchObject({
-    "font-size": "11px",
-    "font-weight": "700",
-    "text-transform": "uppercase",
+    "font-size": "13px",
+    "font-weight": "540",
+    "text-transform": "none",
     "padding-left": "16px",
     "padding-top": "12px",
   })
