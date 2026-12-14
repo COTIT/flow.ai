@@ -18,9 +18,13 @@ test("a 503, then a short offline blip, then back: no skeleton is left behind", 
       ? route.fulfill({ status: 503, json: { message: "down" } })
       : route.fallback()
   )
+  const unavailable = page.waitForResponse(
+    (response) => READS.test(response.url()) && response.status() === 503
+  )
   await page.goto("/scenes/pulse")
-  // The first answers are 503 and their retries are waiting; now the line drops.
-  await page.waitForTimeout(500)
+  await unavailable
+  // Drop the line during retries, after the route chunks and link prefetches finish.
+  await page.waitForLoadState("networkidle")
   await context.setOffline(true)
   await page.waitForTimeout(3_000)
   await expect(page.locator("[data-loading]")).toHaveCount(0)
