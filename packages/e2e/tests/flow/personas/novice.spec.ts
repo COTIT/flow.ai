@@ -61,10 +61,17 @@ async function expectNoDeadEnd(page: Page) {
   const path = new URL(page.url()).pathname
   const home = page.locator('a[href="/"]:visible')
   const back = page.getByRole("button", { name: shell.backHome })
+  // Modal dialogs hide the underlying Back button from the accessibility tree.
+  const cancel = page.getByRole("dialog").getByRole("button", { name: "Cancel", exact: true, disabled: false })
+  const behind = page.getByRole("button", { name: shell.backHome, includeHidden: true })
   // Polled: a step may end mid-navigation, before the next page drew its way back.
   if (path !== "/")
     await expect
-      .poll(async () => new URL(page.url()).pathname === "/" ? 1 : (await home.count()) + (await back.count()), {
+      .poll(async () => {
+        if (new URL(page.url()).pathname === "/") return 1
+        if (await cancel.first().isVisible()) return (await home.count()) + (await behind.count())
+        return (await home.count()) + (await back.count())
+      }, {
         message: `dead end at ${path}: no way back home`,
         timeout: 3_000,
       })

@@ -6,7 +6,7 @@ import {
   markInjected,
   watchProblems,
 } from "../../../src/test"
-import type { FakeApi } from "../../office/fake-api"
+import { type FakeApi, paged } from "../../office/fake-api"
 import { test as flowTest } from "../storefront-api"
 import commonEn from "../../../../../packages/i18n/messages/en.json" with { type: "json" }
 import commonNl from "../../../../../packages/i18n/messages/nl.json" with { type: "json" }
@@ -514,7 +514,15 @@ export const test = flowTest.extend<{ persona: Persona }>({
     console.log(
       `[persona] ${info.title} · ${info.project.name} · PERSONA_SEED=${seed}`
     )
-    void api
+    // Random navigation can reach the workflow hub and its intercompany view.
+    for (const read of [
+      "review-cases",
+      "approvals/requests",
+      "workflows/incidents",
+      "workflows/runs",
+      "workflows/ic-recon/runs",
+    ]) api.on("GET", "/workspace/:ws/" + read, () => paged([]))
+    api.on("GET", "/workspace/:ws/group/entities", () => ({ data: [] }))
     const net = { down: false }
     const agent = await honestAgent(page, net)
     await use(new Persona(page, agent, seed, { foreign: [] }, net))
