@@ -18,6 +18,8 @@ export type Session = {
    * login page can say "your session ended". Cleared by the next login; not saved.
    */
   expired: boolean
+  /** An explicit logout must not carry a prior user’s URL into the next login. */
+  signedOut: boolean
   signIn: (login: TokenResponse) => void
   selectWorkspace: (id: string) => void
   /** `"expired"` is for the 401 handler; a logout button calls it with nothing. */
@@ -36,9 +38,11 @@ export const sessionStore = createStore<Session>()(
       ...loggedOut,
       hydrated: false,
       expired: false,
+      signedOut: false,
       signIn: (login) =>
         set({
           expired: false,
+          signedOut: false,
           token: login.access_token,
           workspaceIds: login.workspace_ids,
           workspaceId: login.workspace_ids[0] ?? null,
@@ -50,7 +54,7 @@ export const sessionStore = createStore<Session>()(
         // Parallel calls can each get the 401: the later ones (token already gone) keep the mark.
         const expired =
           reason === "expired" && (get().expired || Boolean(get().token))
-        set({ ...loggedOut, expired })
+        set({ ...loggedOut, expired, signedOut: reason !== "expired" })
         // Drop the saved copy too, not just the token inside it.
         sessionStore.persist.clearStorage()
       },

@@ -164,7 +164,7 @@ test("logout returns to login", async ({ page }) => {
 test("signed-out visitor is sent to login", async ({ page }) => {
   await page.addInitScript(() => localStorage.removeItem("genesy.session"))
   await page.goto("/products")
-  await expect(page).toHaveURL(/\/login$/)
+  await expect(page).toHaveURL("/login?next=%2Fproducts")
 })
 
 test("phone: the menu slides in, goes to a page and closes", async ({

@@ -15,6 +15,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter()
   const hydrated = useSession((s) => s.hydrated)
   const token = useSession((s) => s.token)
+  const signedOut = useSession((s) => s.signedOut)
   const workspaces = useUsersWorkspaces({ query: { enabled: Boolean(token) } })
   // A page whose list the member may not read: say so instead of letting it hit the API's 403.
   const right = rightFor(usePathname())
@@ -22,12 +23,15 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
   React.useEffect(() => {
     if (hydrated && !token) {
-      const target = location.pathname + location.search + location.hash
+      // Do not pass a previous user's location on to the next login.
+      const target = signedOut
+        ? "/"
+        : location.pathname + location.search + location.hash
       router.replace(
         target === "/" ? "/login" : "/login?next=" + encodeURIComponent(target)
       )
     }
-  }, [hydrated, token, router])
+  }, [hydrated, token, signedOut, router])
 
   if (!hydrated || !token) return null
 

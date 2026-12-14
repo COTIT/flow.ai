@@ -118,7 +118,7 @@ cc = live['conversation_config']
 cc['conversation']['max_duration_seconds'] = 600
 cc['turn']['silence_end_call_timeout'] = 60
 cc['agent']['prompt']['knowledge_base'] = [{'type':'text','id':'doc_UNRELATED','name':'Other document','usage_mode':'prompt'}]
-cc['agent']['prompt']['rag'] = {'enabled':False, 'max_documents_length':12345, 'knowledge_base_tool_info':{'enabled_strategies':['keyword']}}
+cc['agent']['prompt']['rag'] = {'enabled':False, 'max_documents_length':12345, 'optional_rag_enabled':False, 'knowledge_base_tool_info':{'enabled_strategies':['keyword']}}
 cc['agent']['prompt']['prompt'] = 'Old prompt.\nSecond line.'
 cc['agent']['prompt']['tool_ids'] = [IDS[t['name']] for t in t['clientTools'] if t['name'] != missing]
 cc['tts'] = {'voice_id': 'voice_FAKEVOICE000001', 'stability': 0.5}
@@ -211,7 +211,7 @@ body = agent[0]['body']
 assert set(body) == {'conversation_config'}, body.keys()
 cc = body['conversation_config']
 prompt=cc['agent']['prompt']
-assert prompt.pop('rag')=={'enabled':True,'embedding_model':'multilingual_e5_large_instruct','knowledge_base_tool_info':{'enabled_strategies':['keyword','semantic']}}
+assert prompt.pop('rag')=={'enabled':True,'optional_rag_enabled':True,'embedding_model':'multilingual_e5_large_instruct','knowledge_base_tool_info':{'enabled_strategies':['keyword','semantic']}}
 kb=prompt.pop('knowledge_base')
 assert len(kb)==22 and kb[0]=={'type':'text','id':'doc_UNRELATED','name':'Other document','usage_mode':'prompt'}
 assert len({d['id'] for d in kb})==22 and all(d['usage_mode']=='auto' for d in kb[1:])

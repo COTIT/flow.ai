@@ -55,6 +55,18 @@ describe("sessionStore", () => {
     expect(store.getState().workspaceId).toBe("w2")
   })
 
+  it("drops the return path on deliberate logout only, even across provider remounts", async () => {
+    const store = await load()
+    store.getState().signIn(login)
+    store.getState().signOut()
+    await store.persist.rehydrate()
+    expect(store.getState().signedOut).toBe(true)
+    store.getState().signIn(login)
+    expect(store.getState().signedOut).toBe(false)
+    store.getState().signOut("expired")
+    expect(store.getState().signedOut).toBe(false)
+  })
+
   it("forgets everything on logout", async () => {
     const store = await load()
     store.getState().signIn(login)

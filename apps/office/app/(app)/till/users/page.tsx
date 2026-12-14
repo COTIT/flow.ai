@@ -132,7 +132,7 @@ export default function TillUsersPage() {
                       ) : null}
                     </div>
                   </TableCell>
-                  <TableCell data-m="badge">
+                  <TableCell data-m="actions" className="max-md:col-span-full max-md:mt-2">
                     {may("cashregister.update") && (
                       <div className="flex flex-wrap justify-end gap-2">
                         {canLink && (

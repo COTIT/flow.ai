@@ -218,6 +218,10 @@ if bindings or existing:
     governed.append((KB, bindings))
 if docs:
     governed.extend([(RAG + ('enabled',), True), (RAG + ('embedding_model',), guides.MODEL)])
+    # Some agent versions also expose an explicit on-demand switch.
+    # Older API versions omit it, so do not send an unknown field to them.
+    if isinstance(get(before, RAG + ('optional_rag_enabled',)), bool):
+        governed.append((RAG + ('optional_rag_enabled',), True))
     # Opt into the provider's model-invoked knowledge_base tool. Preserve any
     # extra search strategies configured by the workspace.
     info_path = RAG + ('knowledge_base_tool_info',)

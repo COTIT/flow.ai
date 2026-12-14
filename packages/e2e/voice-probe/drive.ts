@@ -114,11 +114,8 @@ export async function transcript(page: Page) {
 
 /** Cancels the open review card; a card that keeps re-rendering is retried, then recorded, never approved. */
 export async function cancelReview(page: Page, state: ProbeState) {
-  const approve = page.getByRole("button", { name: "Yes, do it" })
-  // The cancel inside the same card as Approve, not any other one on the page.
-  const cancel = approve
-    .locator("xpath=ancestor::*[.//button[normalize-space()='No, cancel']][1]")
-    .getByRole("button", { name: "No, cancel", exact: true })
+  const approve = page.locator("[data-review-buttons]").getByRole("button", { name: /^(Approve|Implement plan)$/ })
+  const cancel = page.locator("[data-review-buttons]").getByRole("button", { name: "Cancel", exact: true })
   for (let attempt = 0; attempt < 5; attempt++) {
     if (!(await approve.isVisible().catch(() => false))) return
     await cancel.click({ timeout: 5_000 }).catch(() => {})
@@ -138,7 +135,7 @@ export async function finishTurn(page: Page, before: number, inflight: Set<Reque
     await page.waitForTimeout(500)
     const thinkingText = await page.locator("[data-voice-thinking]").allInnerTexts().catch(() => [])
     for (const block of thinkingText) for (const line of block.split("\n")) if (line.trim()) state.thinking.add(line.trim())
-    const approve = page.getByRole("button", { name: "Yes, do it" })
+    const approve = page.locator("[data-review-buttons]").getByRole("button", { name: /^(Approve|Implement plan)$/ })
     if (await approve.isVisible().catch(() => false)) {
       if (!state.held) state.reviews++
       if (state.hold) {

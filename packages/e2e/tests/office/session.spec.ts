@@ -15,7 +15,7 @@ test.describe(() => {
       body: { message: "Unauthenticated." },
     }))
     await page.goto("/products")
-    await expect(page).toHaveURL(/\/login$/)
+    await expect(page).toHaveURL("/login?next=%2Fproducts")
     await expect(
       page
         .getByRole("status")
@@ -44,6 +44,6 @@ bare("signed out, a back-office page sends no API call on its way to the login",
     if (new URL(r.url()).pathname.startsWith("/v1/")) calls.push(`${r.method()} ${r.url()}`)
   })
   await page.goto("/orders")
-  await expect(page).toHaveURL(/\/login$/)
+  await expect(page).toHaveURL("/login?next=%2Forders")
   expect(calls).toEqual([])
 })

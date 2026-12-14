@@ -239,7 +239,7 @@ test.describe("refusals", () => {
     await expect(page.locator("iframe")).toHaveCount(0)
     expect(statuses).toEqual([409])
     await expect(
-      page.getByRole("button", { name: "Yes, do it" }).first()
+      page.locator("[data-review-buttons]").getByRole("button", { name: "Approve", exact: true })
     ).toBeDisabled()
   })
 

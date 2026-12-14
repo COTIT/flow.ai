@@ -44,9 +44,9 @@ export function SignedIn({
     // After an expired login, back to the same place (the login page checks `next`); a logout by choice starts at home.
     const here =
       window.location.pathname + window.location.search + window.location.hash
+    const { expired, signedOut } = sessionStore.getState()
     const back =
-      (browserEnabled("flow") || sessionStore.getState().expired) &&
-      here !== "/"
+      (expired || (browserEnabled("flow") && !signedOut)) && here !== "/"
     focusLoginOnArrival()
     router.replace(back ? `/login?next=${encodeURIComponent(here)}` : "/login")
   }, [hydrated, token, router])

@@ -63,7 +63,10 @@ export function QueryProvider({
         return
       const saved = localStorage.getItem(name!)
       const next = saved ? JSON.parse(saved)?.state?.token : null
-      if (next !== sessionStore.getState().token) location.reload()
+      if (next !== sessionStore.getState().token) {
+        if (next) location.reload()
+        else location.replace("/login")
+      }
     }
     if (browserEnabled("office")) window.addEventListener("storage", sync)
     return () => {

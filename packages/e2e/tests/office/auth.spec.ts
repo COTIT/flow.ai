@@ -151,16 +151,13 @@ test.describe("a refused token", () => {
         return loggedIn((body as { email: string }).email)
       })
     await page.goto("/products")
-    await expect(page).toHaveURL(/\/login$/)
+    await expect(page).toHaveURL("/login?next=%2Fproducts")
     const ended = page
       .getByRole("status")
       .filter({ hasText: "Your session ended." })
     await expect(ended).toBeVisible()
     expect(await storedToken(page)).toBeNull()
 
-    await page.evaluate(() =>
-      history.replaceState(null, "", "/login?next=/products")
-    )
     await logIn(page, "e2e@genesy.test")
     await expect(page.getByText("No products yet.")).toBeVisible()
     await openMenu(page)
@@ -169,8 +166,7 @@ test.describe("a refused token", () => {
     await expect(ended).toHaveCount(0)
   })
 
-  // B3: an expired session goes to /login with no way back to the page it was on.
-  test.fail(
+  test(
     "keeps the page it was on as the login's next",
     async ({ page, api }) => {
       api.on("GET", "/workspace/:ws/products", () => ({

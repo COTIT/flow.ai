@@ -52,7 +52,12 @@ async function dropMidNavigation(page: Page, { offline = true, open = openStoref
     down.get(page) ? route.abort("internetdisconnected") : route.fallback()
   )
   await open(page)
-  if (offline) await page.context().setOffline(true)
+  if (offline) {
+    // Let the route payload arrive and the missing script reach the error boundary.
+    // Going offline before that point can abort navigation itself on slower runners.
+    await expect(failed(page)).toBeVisible()
+    await page.context().setOffline(true)
+  }
   return async () => {
     down.set(page, false)
     if (offline) await page.context().setOffline(false)

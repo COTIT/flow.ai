@@ -135,7 +135,7 @@ for (const scenario of selected) {
       if (finished !== "answered") break
     }
 
-    if (state.held && (await page.getByRole("button", { name: "Yes, do it" }).isVisible().catch(() => false)))
+    if (state.held && (await page.locator("[data-review-buttons]").getByRole("button", { name: /^(Approve|Implement plan)$/ }).isVisible().catch(() => false)))
       await cancelReview(page, state)
     const messages = await transcript(page)
     const record = {

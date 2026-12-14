@@ -347,6 +347,9 @@
   "auth_login": {
     "officeOnlyBecause": "Signing in happens on the login page; voice starts once you are signed in."
   },
+  "browser_authorize": {
+    "officeOnlyBecause": "Office verifies the browser session and issues a single-use authorization code outside the assistant."
+  },
   "auth_logout": {
     "officeOnlyBecause": "Logging out is the button in the Flow and Office header, not a voice action."
   },
