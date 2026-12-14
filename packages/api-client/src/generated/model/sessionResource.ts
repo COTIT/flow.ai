@@ -14,5 +14,7 @@ import type { TillUserBrief } from './tillUserBrief';
 export interface SessionResource {
   expires_at: string;
   register: RegisterBrief;
+  /** Switching this cashier also signs out the associated staff login. */
+  staff_session: boolean;
   user: TillUserBrief;
 }

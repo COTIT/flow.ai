@@ -40,7 +40,7 @@
     "suggested": "Imependekezwa kwako",
     "mic": "Maikrofoni",
     "switchVoice": "Badili kwenda sauti",
-    "reviewReady": "Badiliko liko tayari kukaguliwa: {summary}. \"Ndiyo, fanya\" na \"Hapana, ghairi\" viko juu kidogo.",
+    "reviewReady": "Badiliko liko tayari kukaguliwa. {summary}. Vitufe vya ukaguzi viko juu ya kisanduku cha ujumbe.",
     "orb": {
       "idle": "Msaidizi yuko tayari",
       "connecting": "Inaunganisha",

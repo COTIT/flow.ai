@@ -65,6 +65,18 @@
       "approved": "Approved: {value}"
     },
     "clarify": {
+      "easyPost": "EasyPost shipping",
+      "progress": "Question {current} of {total}",
+      "recommended": "Recommended",
+      "evidence": {
+        "match": "Matches your request “{words}”",
+        "default": "Workspace default warehouse"
+      },
+      "other": "Or type another answer",
+      "answer": "Your answer",
+      "back": "Back",
+      "next": "Next",
+      "submit": "Send answers",
       "title": "Which product did you mean?",
       "adjust": "How should I adjust the stock?",
       "type": "Adjustment type",

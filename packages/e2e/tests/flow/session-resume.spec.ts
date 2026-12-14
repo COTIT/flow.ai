@@ -260,7 +260,7 @@ test.describe("a run going when the login expired", () => {
     await startText(page)
     agent.call("assistant_batch_prepare", { calls: [{}, {}] })
     await expect(page.locator("[data-batch]")).toContainText("21 changes matched")
-    await scene(page).getByRole("button", { name: v.approve }).click()
+    await scene(page).getByRole("button", { name: v.implementPlan }).click()
     await expect.poll(() => confirms).toEqual(["approve"])
 
     // Office pauses the run when the conversation goes (8 done, 13 not run); the login expired.

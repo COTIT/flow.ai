@@ -274,7 +274,7 @@ export function ReviewHints() {
 }
 
 /** Cancel (or stop a running batch) and approve; both wait while a decision is on its way. */
-export function ReviewButtons() {
+export function ReviewButtons({ onRevise }: { onRevise?: () => void } = {}) {
   const t = useTranslations("voice")
   const voice = useVoice()
   const batchRunning = voice.busy && voice.review?.kind === "batch"
@@ -292,12 +292,24 @@ export function ReviewButtons() {
       >
         {t(batchRunning ? "batchStop" : "cancel")}
       </Button>
+      {onRevise && voice.connected && !voice.recoveredReview ? (
+        <Button
+          className="min-h-11"
+          variant="outline"
+          disabled={voice.busy}
+          onClick={async () => {
+            if ((await voice.confirm("cancel")) === "cancelled") onRevise()
+          }}
+        >
+          {t("requestChanges")}
+        </Button>
+      ) : null}
       <Button
         className="min-h-11"
         disabled={voice.busy || voice.approvalHeld}
         onClick={() => void voice.confirm("approve")}
       >
-        {t(voice.busy ? "working" : "approve")}
+        {t(voice.busy ? "working" : voice.review?.kind === "batch" ? "implementPlan" : "approve")}
       </Button>
     </>
   )

@@ -40,10 +40,12 @@ env_file="${ASSISTANT_AGENT_ENV_FILE:-$env_file}"
 # -e, not -s: a process-substituted pipe (<(ssh …)) must not be read twice.
 [[ -e "$key_file" ]] || die "no key file at $key_file; set ASSISTANT_AGENT_KEY_FILE (ASSISTANT.md)"
 
-python3 - "$HERE" "$env" "$mode" "$key_file" "$env_file" <<'PY'
+python3 -B - "$HERE" "$env" "$mode" "$key_file" "$env_file" <<'PY'
 import copy, datetime, hashlib, json, os, pathlib, re, sys, urllib.error, urllib.parse, urllib.request
 
 here, env, mode, key_file, env_file = pathlib.Path(sys.argv[1]), *sys.argv[2:]
+sys.path.insert(0, str(here))
+import assistant_agent_knowledge as guides
 apply = mode == '--apply'
 confirmed = os.environ.get('ASSISTANT_AGENT_CONFIRM') == 'production'
 ENVS = ['development', 'staging', 'production']
@@ -95,6 +97,8 @@ def call(method, path, label, body=None):
     except (urllib.error.URLError, OSError) as error:
         die('%s %s failed: %s' % (method, label, type(error).__name__))
     if len(raw) > 5_000_000: die('%s %s answered too much data' % (method, label))
+    if path.endswith('/content') and not raw.startswith(b'"'):
+        return raw.decode('utf-8')
     return json.loads(raw or b'{}')
 
 def leaves(value, prefix=()):
@@ -192,13 +196,52 @@ for tool, fields in tool_changes.items():
         shared.append(tool)
         print('!!! SHARED TOOL: %s is also used by %s%s.' % (tool, ', '.join(others) or 'other agents', ' and more' if deps.get('has_more') else ''))
         print('!!! Changing it changes those agents at the same time (Production and Staging share one).')
-if not changes and not tool_changes and not missing:
+if apply and shared and not confirmed:
+    die('changing a shared tool needs ASSISTANT_AGENT_CONFIRM=production (it changes Production too)')
+
+# Do not expose binding IDs in the diff. Index first, before any agent or tool changes.
+KB = ('conversation_config', 'agent', 'prompt', 'knowledge_base')
+RAG = KB[:-1] + ('rag',)
+knowledge_mode = os.environ.get('ASSISTANT_AGENT_KNOWLEDGE', 'sync')
+if knowledge_mode not in ('sync', 'detach'): die('ASSISTANT_AGENT_KNOWLEDGE must be sync or detach')
+docs = guides.documents(here) if knowledge_mode == 'sync' else {}
+guide_sha = guides.digest(docs)
+existing = get(before, KB)
+if existing is MISSING or existing is None: existing = []
+if docs and get(before, RAG + ('enabled',)) is True and get(before, RAG + ('embedding_model',)) != guides.MODEL:
+    if isinstance(existing, list) and any(isinstance(d, dict) and d.get('usage_mode') != 'prompt' and not guides.MANAGED.fullmatch(str(d.get('name'))) for d in existing):
+        die('existing knowledge uses a different embedding model; review unrelated automatic bindings first')
+bindings, staging = guides.sync(call, die, docs, existing, apply)
+if bindings != existing:
+    print('  knowledge base: %d current bindings, %d planned after staging' % (len(existing), len(bindings)))
+if bindings or existing:
+    governed.append((KB, bindings))
+if docs:
+    governed.extend([(RAG + ('enabled',), True), (RAG + ('embedding_model',), guides.MODEL)])
+    # Opt into the provider's model-invoked knowledge_base tool. Preserve any
+    # extra search strategies configured by the workspace.
+    info_path = RAG + ('knowledge_base_tool_info',)
+    info = get(before, info_path)
+    if info is MISSING or info is None: info = {}
+    if not isinstance(info, dict) or not isinstance(info.get('enabled_strategies', []), list):
+        die('invalid knowledge base search strategies')
+    strategies = info.get('enabled_strategies', [])
+    if 'semantic' not in strategies: strategies = [*strategies, 'semantic']
+    governed.append((info_path, {**info, 'enabled_strategies': strategies}))
+elif existing and not bindings:
+    governed.append((RAG + ('enabled',), False))
+for path, target in governed:
+    if path[:-1] == RAG and get(before, path) != target:
+        print('  rag.%s: %s' % (path[-1], show(target)))
+changes, tool_changes = diff(before, before_tools)
+if not changes and not tool_changes and not missing and not staging:
     print('  matches the template on %d governed fields and %d tools' % (len(governed), len(tool_governed)))
 if not apply:
-    if changes or tool_changes or missing: print('dry run: nothing sent. Review the diff, then re-run with --apply.')
+    if changes or tool_changes or missing or staging: print('dry run: nothing sent. Review the diff, then re-run with --apply.')
     sys.exit(0)
-if shared and not confirmed:
-    die('changing a shared tool needs ASSISTANT_AGENT_CONFIRM=production (it changes Production too)')
+# Indexing may take minutes. Refuse to overwrite a concurrent dashboard edit.
+if changes and call('GET', '/v1/convai/agents/' + agent_id, 'agent version').get('version_id') != before.get('version_id'):
+    die('agent version changed during staging; review a fresh dry run')
 
 created = []
 for tool in missing:
@@ -247,6 +290,7 @@ provider['templateSha256'] = template_sha
 now = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%S.000Z')
 provider.setdefault('applied', {})[env] = {
     'versionId': version, 'previousVersionId': before.get('version_id'),
+    'knowledgeSha256': guide_sha, 'knowledgeDocuments': len(docs),
     'governedSha256': hashlib.sha256(canonical(projection(after, after_tools)).encode()).hexdigest(),
     'templateSha256': template_sha, 'observedAt': now, 'by': 'deploy/assistant-agent.sh'}
 if created: provider['applied'][env]['createdTools'] = [tool for tool, _ in created]
@@ -266,6 +310,12 @@ if pending:
         % (template_sha[:12], ', '.join(pending), ', '.join(done) or 'none'))
 else:
     evidence['pendingGates'].pop('agentTemplateAhead', None)
+target_sha = guides.digest(guides.documents(here))
+pending_guides = [e for e in ENVS if provider['applied'].get(e, {}).get('knowledgeSha256') != target_sha]
+if pending_guides:
+    evidence['pendingGates']['agentKnowledgeAhead'] = 'Knowledge %s is pending publication to %s.' % (target_sha, ', '.join(pending_guides))
+else:
+    evidence['pendingGates'].pop('agentKnowledgeAhead', None)
 record.write_text(json.dumps(evidence, indent=2, ensure_ascii=False) + '\n')
 print('recorded %s in %s; commit it' % (env, record.name))
 PY

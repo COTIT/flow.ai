@@ -1,6 +1,9 @@
 //! HTTP edge for auth endpoints: extract, call service, wrap response.
 
-use axum::{extract::State, http::StatusCode};
+use axum::{
+    extract::State,
+    http::{HeaderMap, StatusCode, header::SET_COOKIE},
+};
 
 use crate::{
     AppState,
@@ -59,6 +62,7 @@ pub async fn create_workspace(
 #[utoipa::path(
     post, path = "/login", tag = "auth",
     operation_id = "auth_login", summary = "Log in",
+    description="Office browser clients send X-Sayla-Browser with a same-origin request. Browser responses bind the returned reference to an HttpOnly cookie.",
     request_body = LoginRequest,
     responses(
         (status = 200, body = Envelope<TokenResponse>, description = "Logged in"),
@@ -70,10 +74,12 @@ pub async fn create_workspace(
 )]
 pub async fn login(
     State(state): State<AppState>,
+    headers: HeaderMap,
     ValidatedJson(input): ValidatedJson<LoginRequest>,
-) -> Result<Data<TokenResponse>, AppError> {
+) -> Result<(HeaderMap, Data<TokenResponse>), AppError> {
+    let browser = super::browser::requested(&state, &headers)?;
     let session = service::login(&state, input).await?;
-    Ok(Data(session.into()))
+    super::browser::login_response(&state, &headers, session, browser).await
 }
 
 /// POST /v1/logout -> 200 `{"message":"ok"}`, current token dead.
@@ -86,7 +92,19 @@ pub async fn login(
 pub async fn logout(
     State(state): State<AppState>,
     AnyUser(user): AnyUser,
-) -> Result<Message, AppError> {
+) -> Result<(HeaderMap, Message), AppError> {
+    let client: Option<String> =
+        sqlx::query_scalar("SELECT browser_client FROM access_tokens WHERE id=$1")
+            .bind(user.token_id)
+            .fetch_one(&state.db)
+            .await?;
     service::logout(&state, user.token_id).await?;
-    Ok(Message("ok"))
+    let mut headers = HeaderMap::new();
+    if let Some(client) = client {
+        headers.insert(
+            SET_COOKIE,
+            super::browser::session_cookie(&client, "", chrono::Utc::now()),
+        );
+    }
+    Ok((headers, Message("ok")))
 }

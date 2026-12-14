@@ -62,7 +62,7 @@ test.describe("expired session", () => {
 test("a user's own logout shows no session-ended message", async ({ page }) => {
   await seedTill(page)
   await page.goto("/sale")
-  await page.getByRole("button", { name: "Lock" }).click()
+  await page.getByRole("button", { name: "Switch cashier" }).click()
   await expect(page).toHaveURL("/login")
   await expect(page.getByText("Your session ended.")).toHaveCount(0)
 })

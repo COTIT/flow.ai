@@ -17,6 +17,8 @@
     "codeHint": "Valid for 10 minutes, works once."
   },
   "login": {
+    "staff": "Continue with Office",
+    "staffFailed": "Office sign-in failed. Use your PIN or ask the office to check your cashier link.",
     "title": "Who’s at the till?",
     "who": "Till users",
     "submit": "Log in",
@@ -90,7 +92,8 @@
     "label": "Till menu",
     "sale": "Sale",
     "drawer": "Drawer",
-    "lock": "Lock",
+    "lock": "Switch cashier",
+    "switchFailed": "Couldn’t sign out of Office and Till. Check your connection and try again before handing over the register.",
     "returns": "Returns"
   },
   "drawer": {
@@ -114,7 +117,8 @@
     "noShift": "No shift",
     "floatHint": "Count what goes in the drawer to start the shift.",
     "closedBody": "The office sees this on the shift report. Nothing else to do here.",
-    "lock": "Lock till",
+    "lock": "Switch cashier",
+    "switchFailed": "Couldn’t sign out of Office and Till. Check your connection and try again before handing over the register.",
     "openNew": "Open new shift",
     "refused": "The drawer could not be changed.",
     "adjust": "Adjust drawer cash",
@@ -220,7 +224,7 @@
     "noAccount": "This login has no account to approve in.",
     "missingRight": "This person may not approve this. Ask a manager who may.",
     "otherAccount": "This person isn't part of this till's account.",
-    "tillEnded": "The till session ended. Lock and log in again.",
+    "tillEnded": "The till session ended. Sign in again to continue.",
     "failed": "Approval didn't work. Try again."
   },
   "returns": {

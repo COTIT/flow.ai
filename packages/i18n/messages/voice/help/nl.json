@@ -315,6 +315,468 @@
       ],
       "answer": "Open Inkoopgoedkeuringen, kies een verzoek om te beslissen en kies goedkeuren, afwijzen of terugsturen. Een verzoek dat je zelf deed, kun je niet zelf beslissen.",
       "office": "Inkoopgoedkeuringen"
+    },
+    "easypost": {
+      "questions": [
+        "Waar vul ik mijn EasyPost API-sleutel in?",
+        "EasyPost koppelen voor verzending",
+        "Mijn EasyPost-sleutel wijzigen"
+      ],
+      "answer": "Ga in Office via Instellingen naar Verzending en kies EasyPost. Vul de API-sleutel van EasyPost alleen in het beveiligde veld in en sla op. App-sleutels geven andere apps toegang tot Sayla, dus deel je EasyPost-sleutel daar of in de chat nooit.",
+      "office": "Office · Verzending · EasyPost"
+    },
+    "shipping": {
+      "questions": [
+        "Waar staan de verzendinstellingen?",
+        "Standaardpakket instellen",
+        "Verzendtarieven en bezorgtijden aanpassen"
+      ],
+      "answer": "Open Verzending in Office en stel het magazijn, de pakketafmetingen en de vervoerdersregel in. Controleer per bezorgsnelheid de landen, tarieven en levertijden.",
+      "office": "Office · Verzending"
+    },
+    "app_keys": {
+      "questions": [
+        "Hoe maak ik een Sayla-appsleutel?",
+        "App-sleutel intrekken",
+        "Externe app toegang geven tot de API van Sayla"
+      ],
+      "answer": "Open App-sleutels in Office en kies Nieuwe sleutel. Kies het type app en alleen de nodige rechten, sla op en bewaar de sleutel veilig. Deel hem nooit in de chat.",
+      "office": "Office · App-sleutels"
+    },
+    "webhooks": {
+      "questions": [
+        "Waar stel ik webhooks in?",
+        "Webhookstatus controleren",
+        "Welke gebeurtenissen bereiken mijn eindpunt?"
+      ],
+      "answer": "Open Webhooks in Office en zoek het eindpunt. Controleer de gekozen gebeurtenissen en de actieve status en houd ondertekeningsgeheimen buiten de chat.",
+      "office": "Office · Webhooks"
+    },
+    "payment_setup": {
+      "questions": [
+        "Hoe stel ik een betaalprovider in?",
+        "Betaalsleutels instellen",
+        "Instellingen van de betaalgateway wijzigen",
+        "Globadyme-betalingen instellen"
+      ],
+      "answer": "Open Betaalinstellingen in Office en controleer de aanbieder en omgeving. Vul de gegevens alleen in het beveiligde formulier in, sla op en controleer waarschuwingen voordat je betalingen inschakelt.",
+      "office": "Office · Betaalinstellingen"
+    },
+    "workflows": {
+      "questions": [
+        "Waar staan de uitgevoerde integratieworkflows?",
+        "Workflowgeschiedenis bekijken",
+        "Uitgevoerde automatiseringen vinden"
+      ],
+      "answer": "Open Workflows onder Integraties en controleer de status per uitvoering. Vraag Sayla om de actuele lijst met uitvoeringen.",
+      "office": "Office · Workflows"
+    },
+    "sync_incidents": {
+      "questions": [
+        "Synchronisatieproblemen zoeken",
+        "Waar staan de integratie-incidenten?",
+        "Mislukte synchronisaties bekijken"
+      ],
+      "answer": "Open Synchronisatieproblemen en kies de uitvoering om te zien wat er wanneer misging. Vraag Sayla naar gemelde incidenten voordat je een oplossing controleert.",
+      "office": "Office · Synchronisatieproblemen"
+    },
+    "integration_matching": {
+      "questions": [
+        "Waar vind ik de driewegcontrole?",
+        "Inkooporder met ontvangsten en facturen vergelijken",
+        "Koppelresultaten bekijken"
+      ],
+      "answer": "Open Vergelijken en controleer de inkooporder, ontvangst en factuur. Vraag Sayla om de geregistreerde resultaten en controleer het tijdstip.",
+      "office": "Office · Vergelijken"
+    },
+    "integration_stock": {
+      "questions": [
+        "Voorraad tussen systemen vergelijken",
+        "Voorraadverschillen bij integraties zoeken",
+        "ERP-voorraadverschillen controleren"
+      ],
+      "answer": "Open de voorraadcontroles onder Integraties om aantallen tussen systemen te vergelijken. Vraag Sayla om de opgeslagen controles en controleer eerst het tijdstip.",
+      "office": "Office · Voorraadcontroles"
+    },
+    "customer_group": {
+      "questions": [
+        "Hoe vind ik groepsklanten?",
+        "Groepsrelaties zoeken",
+        "Een klant in meerdere entiteiten vinden"
+      ],
+      "answer": "Zoek de klant op naam in het groepsoverzicht. Controleer de bijbehorende entiteit voordat je de klant opent.",
+      "office": "Office · Groepsklanten"
+    },
+    "group_close": {
+      "questions": [
+        "Waar is de groepsafsluiting?",
+        "Afsluitpakket voor de groep voorbereiden",
+        "Geconsolideerde afsluiting bekijken"
+      ],
+      "answer": "Open Groepsafsluiting in Office en controleer de periode en entiteiten. Bekijk het afsluitpakket voordat je de uitkomsten gebruikt.",
+      "office": "Office · Groepsafsluiting"
+    },
+    "cross_reports": {
+      "questions": [
+        "Rapport over meerdere systemen uitvoeren",
+        "Waar staan gecombineerde rapporten?",
+        "Sjablonen voor systeemoverstijgende rapporten"
+      ],
+      "answer": "Open de rapporten over meerdere systemen, kies een rapport en controleer de invoer. Bekijk het resultaat samen met de bronnen.",
+      "office": "Office · Systeemoverstijgende rapporten"
+    },
+    "supply_links": {
+      "questions": [
+        "Hoe werken leveringskoppelingen?",
+        "Coöperatie aan een winkel koppelen",
+        "Leveringspartners zoeken"
+      ],
+      "answer": "Controleer bij Leveringskoppelingen in Office het partneraccount en de status. De coöperatie geeft vanuit haar eigen account toegang en de winkel moet de koppeling eerst accepteren.",
+      "office": "Office · Leveringskoppelingen"
+    },
+    "purchase_return": {
+      "questions": [
+        "Hoe vind ik inkoopretouren?",
+        "Waar staan leveranciersretouren?",
+        "Goederen teruggestuurd naar leverancier bekijken"
+      ],
+      "answer": "Open Inkoopretouren in Office. Kies de retour en controleer de leverancier en de geretourneerde aantallen.",
+      "office": "Office · Inkoopretouren"
+    },
+    "payment_list": {
+      "questions": [
+        "Waar staat de lijst met betalingen?",
+        "Betaalgegevens bekijken",
+        "Inkomende betalingen terugzoeken"
+      ],
+      "answer": "Open Betalingen in Office en vergelijk het kenmerk, de datum en het bedrag met de gezochte betaling.",
+      "office": "Office · Betalingen"
+    },
+    "warehouses": {
+      "questions": [
+        "Magazijnen tonen",
+        "Waar staan mijn opslaglocaties?",
+        "Magazijnnamen bekijken"
+      ],
+      "answer": "Open Magazijnen onder Voorraad of vraag Sayla om de lijst met locaties. Controleer het magazijn voordat je goederen verplaatst.",
+      "office": "Office · Magazijnen"
+    },
+    "taxes": {
+      "questions": [
+        "Waar staan belastingprofielen?",
+        "Btw-profielen tonen",
+        "Belastinginstellingen controleren"
+      ],
+      "answer": "Open Belastingen in Office of vraag Sayla om de lijst met belastingprofielen. Controleer het juiste profiel voordat je het toewijst.",
+      "office": "Office · Belastingen"
+    },
+    "journals": {
+      "questions": [
+        "Waar staan de journaalposten?",
+        "Boekhoudkundige journaalposten tonen",
+        "Geboekte posten controleren"
+      ],
+      "answer": "Open Journaalposten onder Boekhouding en kies een post om de regels te controleren. Vraag Sayla om de lijst met posten.",
+      "office": "Office · Journaalposten"
+    },
+    "search": {
+      "questions": [
+        "Hele werkruimte doorzoeken",
+        "Waar is de algemene zoekfunctie?",
+        "Gegevens in heel Office zoeken"
+      ],
+      "answer": "Open Zoeken in Office en voer een naam of kenmerk in. Controleer het type en nummer voordat je een resultaat opent.",
+      "office": "Office · Zoeken"
+    },
+    "flow_explore": {
+      "questions": [
+        "Mogelijkheden van Flow ontdekken",
+        "Wat kan ik in Flow doen?",
+        "Waar staan de voorbeeldtaken?"
+      ],
+      "answer": "Open Ontdekken in Flow en kies een soort taak. Controleer welke voorbeelden je met jouw rol kunt gebruiken.",
+      "office": "Flow · Ontdekken"
+    },
+    "field_farm": {
+      "questions": [
+        "Waar is mijn boerderij in Ruaha Field?",
+        "Mijn percelen bekijken",
+        "Mijn teeltcycli vinden"
+      ],
+      "answer": "Meld je als boer aan bij Ruaha Field en open Mijn boerderij. Kies de boerderij en het perceel om de teeltcyclus te bekijken.",
+      "office": "Ruaha Field · Mijn boerderij"
+    },
+    "field_surveys": {
+      "questions": [
+        "Waar staan mijn boerenenquêtes?",
+        "Ruaha-vragenlijst invullen",
+        "Beschikbare landbouwenquêtes vinden"
+      ],
+      "answer": "Kies in Ruaha Field de rol van boer en open Enquêtes. Kies een beschikbare enquête en controleer je antwoorden voordat je ze verstuurt.",
+      "office": "Ruaha Field · Enquêtes"
+    },
+    "field_register": {
+      "questions": [
+        "Boer registreren in Ruaha Field",
+        "Teler inschrijven",
+        "Persoon aan dorp toevoegen"
+      ],
+      "answer": "Kies Registreren op het scherm van de veldmedewerker in Ruaha Field. Controleer dorp en persoonsgegevens voordat je ze verstuurt en bekijk daarna het opgeslagen dossier.",
+      "office": "Ruaha Field · Registreren"
+    },
+    "field_demand": {
+      "questions": [
+        "Vraag van kopers in Ruaha bekijken",
+        "Waar staan marktvragen?",
+        "Vraag per gewas zoeken"
+      ],
+      "answer": "Open Vraag in het beheermenu van Ruaha Field. Kies een aanvraag en controleer het gewas en de gevraagde hoeveelheid.",
+      "office": "Ruaha Field · Vraag"
+    },
+    "field_delivery": {
+      "questions": [
+        "Levering van boer boeken",
+        "Oogst inkopen in Ruaha",
+        "Gewassen van boeren ontvangen"
+      ],
+      "answer": "Open Verzending in Ruaha Field en kies Oogst inkopen. Kies het gewas en ontvangstmagazijn en controleer de beschikbare oogst, het gewicht en de prijs voordat je bevestigt. Is er geen oogst beschikbaar, controleer dan eerst de oogstregistratie.",
+      "office": "Ruaha Field · Verzending · Oogst inkopen"
+    },
+    "field_dispatch": {
+      "questions": [
+        "Partij naar een winkel versturen",
+        "Oogstvoorraad vanuit Ruaha verzenden",
+        "Partij versturen vanuit de coöperatie"
+      ],
+      "answer": "Open Verzending in Ruaha Field en kies Versturen. Controleer de actieve leveringskoppeling, partij, het magazijn en de beschikbare hoeveelheid voordat je verzendt.",
+      "office": "Ruaha Field · Verzending · Versturen"
+    },
+    "field_tower": {
+      "questions": [
+        "Waar is de Ruaha Tower?",
+        "Dorpsproductie vergelijken",
+        "Oogst per dorp bekijken"
+      ],
+      "answer": "Open Tower in Ruaha Field en kies Productie. Controleer het dorp en het gewas voordat je oogstcijfers vergelijkt.",
+      "office": "Ruaha Field · Tower · Productie"
+    },
+    "till_pair": {
+      "questions": [
+        "Hoe koppel ik een kassa?",
+        "POS-apparaat instellen",
+        "Koppelcode voor kassa ophalen"
+      ],
+      "answer": "Ga in Office naar Kassa, kies de kassa en kies Kassa koppelen. Voer de winkelnaam en eenmalige code alleen op dat apparaat in en meld je daar aan. Deel nooit een code of pincode in de chat.",
+      "office": "Office · Kassa · Kassa’s"
+    },
+    "till_sale": {
+      "questions": [
+        "Hoe sla ik een verkoop aan?",
+        "Betaling aannemen bij de POS",
+        "Barcode scannen op de kassa"
+      ],
+      "answer": "Meld je aan op de gekoppelde kassa en open Verkoop. Scan de artikelen, controleer de aantallen en kies Afrekenen. Voor contant geld moet de dienst open zijn en kaartbetalingen gaan eerst via de betaalautomaat.",
+      "office": "Till · Verkoop"
+    },
+    "till_drawer": {
+      "questions": [
+        "Kassadienst openen",
+        "Geldlade afsluiten",
+        "Wisselgeld bij de POS tellen"
+      ],
+      "answer": "Open Geldlade op de kassa en tel het startgeld voordat je de dienst opent. Tel bij het afsluiten opnieuw en controleer de totalen voordat je bevestigt.",
+      "office": "Till · Geldlade"
+    },
+    "till_refund": {
+      "questions": [
+        "Kassaverkoop terugbetalen",
+        "POS-aankoop retourneren",
+        "Kassabon terugbetalen"
+      ],
+      "answer": "Open Retouren op de kassa en zoek de verkoop op bonnummer. Controleer artikelen en aantallen, boek de retour en betaal het tegoed terug. Een manager moet online goedkeuren en een kaartterugbetaling vereist bevestiging op de betaalautomaat.",
+      "office": "Till · Retouren"
+    },
+    "till_offline": {
+      "questions": [
+        "Offline kassaverkopen synchroniseren",
+        "POS-wachtrij bekijken",
+        "Niet-verzonden kassaverkopen herstellen"
+      ],
+      "answer": "Verbind de oorspronkelijke kassa opnieuw en meld je aan als de kassamedewerker die de verkoop boekte. Open Offline verkopen en kies Nu synchroniseren. Laat conflicten eerst op kantoor beoordelen.",
+      "office": "Till · Offline verkopen"
+    },
+    "shop_checkout": {
+      "questions": [
+        "Hoe koop ik in de webshop?",
+        "Winkelwagen afrekenen",
+        "Bestellen in de webwinkel"
+      ],
+      "answer": "Kies een product in de winkel en voeg het toe aan je winkelwagen. Ga naar afrekenen, vul de gevraagde gegevens in en controleer het totaal voordat je bestelt. Volg de betaalinstructies op het scherm.",
+      "office": "Shop · Producten"
+    },
+    "shop_passport": {
+      "questions": [
+        "Waar controleer ik een partijcode?",
+        "Productpaspoort scannen",
+        "Aankoop in de winkel traceren"
+      ],
+      "answer": "Zoek het partijpaspoort op in de winkel met de openbare code op de verpakking. Controleer de code als er geen paspoort verschijnt. Je ziet alleen gepubliceerde informatie.",
+      "office": "Shop · Partij opzoeken"
+    },
+    "landing": {
+      "questions": [
+        "Hoe werkt Sayla?",
+        "Toon de openbare landingspagina",
+        "Leg de reis van boerderij naar winkel uit"
+      ],
+      "answer": "Open de website van Sayla en volg de reis van boerderij naar winkel. Het onderdeel over het paspoort laat zien hoe klanten gepubliceerde productinformatie kunnen controleren.",
+      "office": "Sayla · Zo werkt het"
+    },
+    "support": {
+      "questions": [
+        "Hoe bereik ik de helpdesk?",
+        "Met een medewerker praten",
+        "Een fout aan Sayla melden"
+      ],
+      "answer": "Mail {email} met de naam van de app, wat je probeerde en wat er gebeurde. Laat wachtwoorden, sleutels, pincodes en persoonsgegevens weg.",
+      "office": "Sayla · Ondersteuning"
+    },
+    "office": {
+      "questions": [
+        "Waar staat het Office-overzicht?",
+        "Startpagina van Office openen",
+        "Mijn bedrijfsdashboard zoeken"
+      ],
+      "answer": "Begin op het overzicht van Office. Open een kaart voor verkoop, voorraad of leveringen om de gegevens voor jouw rol te zien.",
+      "office": "Office · Overzicht"
+    },
+    "accounting": {
+      "questions": [
+        "Hoe werkt de boekhouding?",
+        "Waar is de financiële administratie?",
+        "Open het boekhoudoverzicht"
+      ],
+      "answer": "Boekhouding opent bij Journaalposten. Kies Rekeningen voor het rekeningschema, Bankzaken voor afschriften of Rapporten voor periodetotalen.",
+      "office": "Office · Boekhouding"
+    },
+    "finance": {
+      "questions": [
+        "Waar vind ik groepsfinanciën?",
+        "Groepsvorderingen controleren",
+        "Klantoverzichten per entiteit zoeken"
+      ],
+      "answer": "Open Groepsvorderingen in Office. Zoek de klant, controleer de entiteit en open het juiste overzicht.",
+      "office": "Office · Groepsvorderingen"
+    },
+    "products": {
+      "questions": [
+        "Productcatalogus bekijken",
+        "Waar staat de artikellijst?",
+        "Productpagina tonen"
+      ],
+      "answer": "Open Producten of vraag Sayla om de productlijst. Kies het artikel om de gegevens en opties te bekijken.",
+      "office": "Office · Producten"
+    },
+    "orders": {
+      "questions": [
+        "Waar staat de orderpagina?",
+        "Mijn orderlijst bekijken",
+        "Bestaande bestelling zoeken"
+      ],
+      "answer": "Open Orders of vraag Sayla om de lijst. Controleer klant, nummer en datum voordat je een order opent.",
+      "office": "Office · Orders"
+    },
+    "invoices": {
+      "questions": [
+        "Waar is de factuurlijst?",
+        "Alle verkoopfacturen bekijken",
+        "Bestaande factuur zoeken"
+      ],
+      "answer": "Open Facturen of vraag Sayla om de lijst. Controleer het factuurnummer, de klant en de datum voordat je het document opent.",
+      "office": "Office · Facturen"
+    },
+    "lots": {
+      "questions": [
+        "Waar staat de partijenlijst?",
+        "Partij in Office opzoeken",
+        "Voorraadpartijen bekijken"
+      ],
+      "answer": "Open Partijen of vraag Sayla om de lijst. Vergelijk de partijcode en het product voordat je de gegevens bekijkt.",
+      "office": "Office · Partijen"
+    },
+    "supply": {
+      "questions": [
+        "Hoe volg ik leveringen?",
+        "Binnenkomende zendingen zoeken",
+        "Toeleveringsketen controleren"
+      ],
+      "answer": "Open Leveringen en controleer de partner, partij en status van de overdracht. Vraag Sayla om de actuele lijst.",
+      "office": "Office · Leveringen"
+    },
+    "till_registers": {
+      "questions": [
+        "Kassa’s weergeven",
+        "Gekoppelde apparaten controleren",
+        "POS-kassa’s bekijken"
+      ],
+      "answer": "Open het kassaoverzicht in Office of vraag Sayla om de lijst. Controleer de naam en koppelstatus voordat je van apparaat wisselt.",
+      "office": "Office · Kassa’s"
+    },
+    "till_users": {
+      "questions": [
+        "Kassamedewerkers tonen",
+        "Waar staan de kassagebruikers?",
+        "Wie kan inloggen op de POS?"
+      ],
+      "answer": "Open Kassagebruikers in Office om de lijst te controleren. Vraag nooit om een pincode in de chat.",
+      "office": "Office · Kassagebruikers"
+    },
+    "till_vaults": {
+      "questions": [
+        "Waar staan de geldkluizen?",
+        "Kassakluizen bekijken",
+        "Kluizen weergeven"
+      ],
+      "answer": "Open Kluizen onder Kassa in Office of vraag Sayla om de lijst. Controleer de naam van de kluis voordat je de geldbewegingen bekijkt.",
+      "office": "Office · Kluizen"
+    },
+    "field_officer": {
+      "questions": [
+        "Overzicht voor veldmedewerkers openen",
+        "Welke dorpen zijn aan mij toegewezen?",
+        "Waar beginnen veldmedewerkers?"
+      ],
+      "answer": "Open het startscherm van de veldmedewerker in Ruaha Field en bekijk de toegewezen dorpen en te controleren dossiers. Vraag de projectbeheerder om je toewijzing te controleren als er geen dorp staat.",
+      "office": "Ruaha Field · Veldmedewerker"
+    },
+    "field_ops": {
+      "questions": [
+        "Beheeroverzicht openen",
+        "Waar is het beheerdashboard van Ruaha?",
+        "Wachtrijen van Field bekijken"
+      ],
+      "answer": "Open het startscherm voor beheer in Ruaha Field. Kies het aantal openstaande aanvragen om de bijbehorende lijst te bekijken.",
+      "office": "Ruaha Field · Beheer"
+    },
+    "integration_setup": {
+      "questions": [
+        "Waar vul ik de Odoo API-sleutel in?",
+        "Privésleutel voor NetSuite instellen",
+        "Zoho Inventory of ERPNext koppelen"
+      ],
+      "answer": "Open Integraties in Office en kies de aanbieder van de verbinding. Vul de gevraagde gegevens alleen in het beveiligde formulier in en controleer daar de verbindingsstatus. Deel nooit sleutels, geheimen of vernieuwingstokens in de chat.",
+      "office": "Office · Integraties · Verbindingen"
     }
+  },
+  "clarify": "Welke taak bedoel je?",
+  "clarifyKey": "Bedoel je een EasyPost-verzendsleutel, een Sayla-appsleutel of gegevens van een betaalprovider?",
+  "summaries": {
+    "office": "Office is de administratie voor verkoop, inkoop, voorraad, boekhouding, leveringen en teaminstellingen. Een verkoopfactuur hoort bij de verkoop en een leveranciersfactuur bij de inkoop. Orders, facturen en betalingen hebben elk een eigen status. Een verkoopretour verschilt van een terugbetaling aan de kassa.",
+    "integrations": "EasyPost verzorgt verzending. De sleutel hoort bij verzending, terwijl app-sleutels andere apps toegang tot Sayla geven. Betaalproviders hebben eigen gegevens. Vraag nooit om geheimen in de chat. Een opgeslagen controle bewijst geen actuele verbinding.",
+    "flow": "Flow groepeert taken in scènes. Ontdekken toont voorbeelden en beschikbaarheid per rol en de gespreksgeschiedenis bevat eerdere gesprekken. Een suggestie is geen goedkeuring. Alleen een gecontroleerd resultaat bevestigt een wijziging.",
+    "field": "Ruaha Field onderscheidt boeren, veldmedewerkers en beheerders. Boeren volgen hun eigen gewassen, veldmedewerkers registreren mensen en het beheerteam regelt inkoop en verzending. Oogst inkopen en een partij versturen zijn aparte taken.",
+    "till": "Till is de kassa. Koppelen, aanmelden en een dienst openen zijn aparte stappen. Offline verkopen wachten op de oorspronkelijke kassa. Retouren en terugbetalingen vereisen online goedkeuring van een manager. Vraag nooit om een koppelcode of pincode in de chat.",
+    "shop": "Shop is de openbare winkel. Het totaal in de winkelwagen is voorlopig tot het afrekenen. Een productpaspoort is pas na publicatie openbaar. Een webbestelling verschilt van een kassaverkoop.",
+    "landing": "De openbare website toont de reis van boerderij naar winkel en legt partijpaspoorten uit. Vraag de assistent om het actuele contactadres van de helpdesk om een probleem te melden. Deel geen geheime of persoonlijke gegevens."
   }
 }

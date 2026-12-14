@@ -315,6 +315,468 @@
       ],
       "answer": "Fungua Idhini za ununuzi, chagua ombi la kuamua, kisha idhinisha, kataa au rudisha. Huwezi kuamua ombi ulilotoa mwenyewe.",
       "office": "Idhini za ununuzi"
+    },
+    "easypost": {
+      "questions": [
+        "Naweka wapi ufunguo wa API wa EasyPost?",
+        "Unganisha EasyPost kwa usafirishaji",
+        "Badili ufunguo wangu wa EasyPost"
+      ],
+      "answer": "Katika Office fungua Mipangilio, Usafirishaji, kisha EasyPost. Weka ufunguo wa API wa EasyPost kwenye sehemu salama tu kisha uhifadhi. Funguo za programu huruhusu programu nyingine kufikia Sayla, hivyo usiweke ufunguo wa EasyPost huko au kwenye gumzo.",
+      "office": "Office · Usafirishaji · EasyPost"
+    },
+    "shipping": {
+      "questions": [
+        "Mipangilio ya usafirishaji iko wapi?",
+        "Weka kifurushi cha kawaida",
+        "Badili gharama na muda wa usafirishaji"
+      ],
+      "answer": "Fungua Usafirishaji katika Office na uweke ghala la kutuma, vipimo vya kifurushi na kanuni ya kuchagua msafirishaji. Angalia nchi, bei na muda wa kufikisha kwa kila chaguo.",
+      "office": "Office · Usafirishaji"
+    },
+    "app_keys": {
+      "questions": [
+        "Ninatengenezaje ufunguo wa programu ya Sayla?",
+        "Futa ufunguo wa programu",
+        "Ruhusu programu nyingine kutumia API ya Sayla"
+      ],
+      "answer": "Katika Office fungua Funguo za programu na uchague ufunguo mpya. Chagua aina ya programu na ruhusa zinazohitajika tu, kisha hifadhi ufunguo mahali salama. Usiushiriki kwenye gumzo.",
+      "office": "Office · Funguo za programu"
+    },
+    "webhooks": {
+      "questions": [
+        "Ninawekaje mipangilio ya webhooks?",
+        "Angalia hali ya webhook",
+        "Matukio gani yanafika kwenye anwani yangu?"
+      ],
+      "answer": "Fungua Webhooks katika Office na utafute anwani inayopokea taarifa. Kagua matukio yaliyochaguliwa na ikiwa huduma imewashwa bila kushiriki siri za uthibitishaji kwenye gumzo.",
+      "office": "Office · Webhooks"
+    },
+    "payment_setup": {
+      "questions": [
+        "Nawekaje mtoa huduma wa malipo?",
+        "Weka vitambulisho vya malipo",
+        "Badili mipangilio ya lango la malipo",
+        "Sanidi malipo ya Globadyme"
+      ],
+      "answer": "Fungua mipangilio ya malipo katika Office na uhakiki mtoa huduma na mazingira ya mfumo. Weka taarifa za siri kwenye fomu salama tu, hifadhi na ukague maonyo kabla ya kuwezesha malipo.",
+      "office": "Office · Mipangilio ya malipo"
+    },
+    "workflows": {
+      "questions": [
+        "Naonaje kazi za miunganisho zilizoendeshwa?",
+        "Historia ya mtiririko wa kazi",
+        "Tafuta kazi otomatiki"
+      ],
+      "answer": "Fungua mitiririko ya kazi chini ya Miunganisho na ukague hali ya kila kazi. Muulize Sayla akuonyeshe orodha ya sasa.",
+      "office": "Office · Mitiririko ya kazi"
+    },
+    "sync_incidents": {
+      "questions": [
+        "Tafuta matatizo ya usawazishaji",
+        "Matukio ya hitilafu za muunganisho yako wapi?",
+        "Kagua usawazishaji ulioshindikana"
+      ],
+      "answer": "Fungua matatizo ya usawazishaji na uchague kazi iliyoathirika kuona kilichoshindikana na wakati wake. Muulize Sayla kuhusu hitilafu zilizorekodiwa kabla ya kuthibitisha suluhisho.",
+      "office": "Office · Matatizo ya usawazishaji"
+    },
+    "integration_matching": {
+      "questions": [
+        "Ulinganishaji wa pande tatu uko wapi?",
+        "Linganisha agizo la ununuzi na risiti na bili",
+        "Kagua matokeo ya ulinganishaji"
+      ],
+      "answer": "Fungua Ulinganishaji na ulinganishe agizo la ununuzi, risiti na bili. Muulize Sayla matokeo yaliyorekodiwa na ukague muda wake.",
+      "office": "Office · Ulinganishaji"
+    },
+    "integration_stock": {
+      "questions": [
+        "Linganisha stoo kati ya mifumo",
+        "Tafuta tofauti za stoo kwenye miunganisho",
+        "Kagua tofauti za stoo za ERP"
+      ],
+      "answer": "Fungua ukaguzi wa stoo kwenye Miunganisho kulinganisha kiasi kati ya mifumo. Muulize Sayla kuhusu ukaguzi uliorekodiwa na uhakiki muda wake kabla ya kuchukua hatua.",
+      "office": "Office · Ukaguzi wa stoo"
+    },
+    "customer_group": {
+      "questions": [
+        "Naonaje wateja wa kundi?",
+        "Tafuta wahusika wa kundi",
+        "Tafuta mteja katika kampuni tofauti"
+      ],
+      "answer": "Tafuta mteja kwa jina katika orodha ya wateja wa kundi. Hakiki kampuni inayolingana kabla ya kufungua rekodi.",
+      "office": "Office · Wateja wa kundi"
+    },
+    "group_close": {
+      "questions": [
+        "Nafungaje hesabu za kundi?",
+        "Andaa kifurushi cha kufunga hesabu",
+        "Kagua matokeo ya kundi"
+      ],
+      "answer": "Fungua sehemu ya kufunga hesabu za kundi katika Office na uhakiki kipindi na kampuni. Kagua kifurushi cha hesabu kabla ya kutumia matokeo.",
+      "office": "Office · Kufunga hesabu za kundi"
+    },
+    "cross_reports": {
+      "questions": [
+        "Endesha ripoti ya mifumo mbalimbali",
+        "Ripoti zilizounganishwa ziko wapi?",
+        "Violezo vya ripoti za mifumo"
+      ],
+      "answer": "Fungua ripoti za mifumo mbalimbali, chagua ripoti na uhakiki vigezo. Kagua matokeo pamoja na vyanzo vyake.",
+      "office": "Office · Ripoti za mifumo mbalimbali"
+    },
+    "supply_links": {
+      "questions": [
+        "Viungo vya ugavi vinafanyaje kazi?",
+        "Unganisha ushirika na duka",
+        "Tafuta washirika wa ugavi"
+      ],
+      "answer": "Kagua akaunti ya mshirika na hali ya kiungo katika Viungo vya ugavi vya Office. Ushirika hutoa ruhusa kutoka kwenye akaunti yake na duka lazima likubali kiungo kabla ya kutuma bidhaa.",
+      "office": "Office · Viungo vya ugavi"
+    },
+    "purchase_return": {
+      "questions": [
+        "Napataje marejesho ya manunuzi?",
+        "Bidhaa zilizorudishwa kwa msambazaji ziko wapi?",
+        "Kagua bidhaa zilizorejeshwa kwa muuzaji"
+      ],
+      "answer": "Fungua marejesho ya manunuzi katika Office. Chagua rekodi na uhakiki msambazaji na kiasi kilichorudishwa.",
+      "office": "Office · Marejesho ya manunuzi"
+    },
+    "payment_list": {
+      "questions": [
+        "Orodha ya malipo iko wapi?",
+        "Kagua rekodi za malipo",
+        "Tafuta historia ya malipo yaliyopokelewa"
+      ],
+      "answer": "Fungua Malipo katika Office na ulinganishe namba ya kumbukumbu, tarehe na kiasi na malipo unayotafuta.",
+      "office": "Office · Malipo"
+    },
+    "warehouses": {
+      "questions": [
+        "Orodhesha maghala",
+        "Maeneo ya kuhifadhi yako wapi?",
+        "Onyesha majina ya maghala"
+      ],
+      "answer": "Fungua Maghala chini ya Stoo au muulize Sayla kuhusu orodha ya maeneo. Hakiki ghala kabla ya kuhamisha bidhaa.",
+      "office": "Office · Maghala"
+    },
+    "taxes": {
+      "questions": [
+        "Wasifu wa kodi uko wapi?",
+        "Orodhesha wasifu wa VAT",
+        "Kagua mipangilio ya kodi"
+      ],
+      "answer": "Fungua Kodi katika Office au muulize Sayla orodha ya wasifu wa kodi. Hakiki wasifu unaofaa kabla ya kuutumia.",
+      "office": "Office · Kodi"
+    },
+    "journals": {
+      "questions": [
+        "Maingizo ya jarida yako wapi?",
+        "Orodhesha majarida ya hesabu",
+        "Kagua rekodi za jarida"
+      ],
+      "answer": "Fungua Jarida chini ya Uhasibu na uchague rekodi kukagua mistari yake. Muulize Sayla orodha ya rekodi.",
+      "office": "Office · Jarida la hesabu"
+    },
+    "search": {
+      "questions": [
+        "Tafuta kwenye akaunti nzima",
+        "Utafutaji wa jumla uko wapi?",
+        "Tafuta rekodi katika Office nzima"
+      ],
+      "answer": "Fungua Tafuta katika Office na uandike jina au kumbukumbu. Kagua aina na namba ya rekodi kabla ya kufungua matokeo.",
+      "office": "Office · Tafuta"
+    },
+    "flow_explore": {
+      "questions": [
+        "Gundua uwezo wa Flow",
+        "Ninaweza kufanya nini katika Flow?",
+        "Mifano ya kazi iko wapi?"
+      ],
+      "answer": "Fungua Gundua katika Flow na uchague aina ya kazi. Angalia mifano inayoruhusiwa kwa jukumu lako kabla ya kujaribu.",
+      "office": "Flow · Gundua"
+    },
+    "field_farm": {
+      "questions": [
+        "Shamba langu liko wapi katika Ruaha Field?",
+        "Angalia vitalu vyangu",
+        "Tafuta misimu yangu ya kilimo"
+      ],
+      "answer": "Ingia Ruaha Field kama mkulima na ufungue Shamba langu. Chagua shamba na kitalu ili kuona msimu wa zao.",
+      "office": "Ruaha Field · Shamba langu"
+    },
+    "field_surveys": {
+      "questions": [
+        "Tafiti zangu za wakulima ziko wapi?",
+        "Jibu dodoso la Ruaha",
+        "Tafuta tafiti za kilimo zinazopatikana"
+      ],
+      "answer": "Katika Ruaha Field chagua jukumu la mkulima na ufungue Tafiti. Chagua utafiti unaopatikana na uhakiki majibu kabla ya kuwasilisha.",
+      "office": "Ruaha Field · Tafiti"
+    },
+    "field_register": {
+      "questions": [
+        "Sajili mkulima katika Ruaha Field",
+        "Mwandikishe mkulima",
+        "Ongeza mtu kwenye kijiji"
+      ],
+      "answer": "Chagua Sajili kwenye ukurasa wa afisa katika Ruaha Field. Hakiki kijiji na taarifa za mtu kabla ya kuwasilisha kisha ufungue rekodi iliyohifadhiwa kuikagua.",
+      "office": "Ruaha Field · Sajili"
+    },
+    "field_demand": {
+      "questions": [
+        "Kagua mahitaji ya wanunuzi wa Ruaha",
+        "Maombi ya soko yako wapi?",
+        "Tafuta mahitaji kwa zao"
+      ],
+      "answer": "Fungua Mahitaji kwenye menyu ya uendeshaji ya Ruaha Field. Chagua ombi na uhakiki zao na kiasi kinachohitajika.",
+      "office": "Ruaha Field · Mahitaji"
+    },
+    "field_delivery": {
+      "questions": [
+        "Rekodi mzigo wa mkulima",
+        "Nunua mavuno katika Ruaha",
+        "Pokea mazao ya wakulima"
+      ],
+      "answer": "Fungua Usafirishaji katika Ruaha Field na uchague Nunua mavuno. Chagua zao na ghala la kupokea kisha uhakiki mavuno yanayopatikana, uzito na bei kabla ya kuthibitisha. Ikiwa hakuna mavuno yanayopatikana, simama na ukague rekodi ya mavuno.",
+      "office": "Ruaha Field · Usafirishaji · Nunua mavuno"
+    },
+    "field_dispatch": {
+      "questions": [
+        "Tuma fungu la bidhaa dukani",
+        "Safirisha mavuno kutoka Ruaha",
+        "Tuma mzigo kutoka ushirikani"
+      ],
+      "answer": "Fungua Usafirishaji katika Ruaha Field na uchague Tuma. Hakiki kiungo hai cha ugavi, fungu la bidhaa, ghala na kiasi kilichopo kabla ya kutuma.",
+      "office": "Ruaha Field · Usafirishaji · Tuma"
+    },
+    "field_tower": {
+      "questions": [
+        "Mnara wa Ruaha uko wapi?",
+        "Linganisha uzalishaji wa vijiji",
+        "Angalia mavuno kwa kijiji"
+      ],
+      "answer": "Fungua Mnara katika Ruaha Field na uchague Uzalishaji. Kagua kijiji na zao kabla ya kulinganisha takwimu za mavuno.",
+      "office": "Ruaha Field · Mnara · Uzalishaji"
+    },
+    "till_pair": {
+      "questions": [
+        "Naunganishaje mashine ya kaunta?",
+        "Sanidi kifaa cha POS",
+        "Pata msimbo wa kuunganisha kaunta"
+      ],
+      "answer": "Katika Office fungua Kaunta, chagua mashine na uunganishe kaunta. Weka jina la duka na msimbo wa matumizi moja kwenye kifaa hicho tu kisha uingie humo. Usitume msimbo au PIN kwenye gumzo.",
+      "office": "Office · Kaunta · Mashine"
+    },
+    "till_sale": {
+      "questions": [
+        "Nauzaje bidhaa kauntani?",
+        "Pokea malipo kwenye POS",
+        "Soma msimbo pau kauntani"
+      ],
+      "answer": "Ingia kwenye kaunta iliyounganishwa na ufungue Mauzo. Soma misimbo ya bidhaa, hakiki idadi kisha uchague kupokea malipo. Malipo taslimu yanahitaji zamu iliyo wazi na malipo ya kadi yafanyike kwenye mashine ya kadi kwanza.",
+      "office": "Till · Mauzo"
+    },
+    "till_drawer": {
+      "questions": [
+        "Fungua zamu ya kaunta",
+        "Funga droo ya fedha",
+        "Hesabu chenji ya POS"
+      ],
+      "answer": "Fungua Droo kwenye kaunta na uhesabu fedha za kuanzia kabla ya kufungua zamu. Unapofunga, hesabu tena na uhakiki jumla kabla ya kuthibitisha.",
+      "office": "Till · Droo"
+    },
+    "till_refund": {
+      "questions": [
+        "Rejesha fedha za mauzo ya kaunta",
+        "Rudisha bidhaa ya POS",
+        "Rejesha fedha kwa risiti ya kaunta"
+      ],
+      "answer": "Fungua Marejesho kwenye kaunta na utafute mauzo kwa namba ya risiti. Hakiki bidhaa na idadi, rekodi marejesho kisha urudishe fedha. Meneja lazima aidhinishe mtandaoni na marejesho ya kadi yanahitaji uthibitisho wa mashine ya kadi.",
+      "office": "Till · Marejesho"
+    },
+    "till_offline": {
+      "questions": [
+        "Sawazisha mauzo ya kaunta nje ya mtandao",
+        "Kagua foleni ya POS",
+        "Rejesha mauzo ambayo hayajatumwa"
+      ],
+      "answer": "Unganisha kaunta ileile tena na uingie kama mhudumu aliyerekodi mauzo. Fungua mauzo ya nje ya mtandao na uchague kusawazisha sasa. Onyesha ofisi migongano kabla ya kuiondoa.",
+      "office": "Till · Mauzo nje ya mtandao"
+    },
+    "shop_checkout": {
+      "questions": [
+        "Ninanunuaje dukani mtandaoni?",
+        "Lipia kikapu cha ununuzi",
+        "Agiza kwenye duka la mtandaoni"
+      ],
+      "answer": "Chagua bidhaa dukani na uiongeze kwenye kikapu. Nenda kwenye malipo, jaza taarifa zinazohitajika na uhakiki jumla kabla ya kuagiza. Fuata maelekezo ya malipo kwenye skrini.",
+      "office": "Shop · Bidhaa"
+    },
+    "shop_passport": {
+      "questions": [
+        "Nakaguaje msimbo wa fungu la bidhaa?",
+        "Soma pasipoti ya bidhaa",
+        "Fuatilia ununuzi dukani"
+      ],
+      "answer": "Tumia msimbo wa umma kwenye kifurushi kutafuta pasipoti ya fungu dukani. Hakiki msimbo tena ikiwa pasipoti haionekani. Taarifa zilizochapishwa tu ndizo zinazoonekana.",
+      "office": "Shop · Fuatilia bidhaa"
+    },
+    "landing": {
+      "questions": [
+        "Sayla inafanyaje kazi?",
+        "Onyesha ukurasa wa kwanza wa umma",
+        "Eleza safari kutoka shambani hadi dukani"
+      ],
+      "answer": "Fungua tovuti ya Sayla na ufuate safari kutoka shambani hadi dukani. Sehemu ya pasipoti inaonyesha jinsi wateja wanavyoweza kuhakiki taarifa zilizochapishwa za bidhaa.",
+      "office": "Sayla · Jinsi inavyofanya kazi"
+    },
+    "support": {
+      "questions": [
+        "Nawasilianaje na huduma ya msaada?",
+        "Ongea na mhudumu",
+        "Ripoti hitilafu kwa Sayla"
+      ],
+      "answer": "Tuma barua pepe kwa {email} ukitaja programu, ulichojaribu na kilichotokea. Usitume nywila, funguo, PIN au taarifa binafsi.",
+      "office": "Sayla · Msaada"
+    },
+    "office": {
+      "questions": [
+        "Muhtasari wa Office uko wapi?",
+        "Fungua ukurasa mkuu wa Office",
+        "Tafuta dashibodi ya biashara"
+      ],
+      "answer": "Anza kwenye muhtasari wa Office. Fungua kadi ya mauzo, stoo au ugavi kuona maelezo yanayoruhusiwa kwa jukumu lako.",
+      "office": "Office · Muhtasari"
+    },
+    "accounting": {
+      "questions": [
+        "Uhasibu unafanyaje kazi?",
+        "Vitabu vya hesabu viko wapi?",
+        "Fungua muhtasari wa hesabu"
+      ],
+      "answer": "Uhasibu hufunguka kwenye jarida la hesabu. Chagua Akaunti kwa orodha ya akaunti, Benki kwa taarifa za benki au Ripoti kwa jumla za kipindi.",
+      "office": "Office · Uhasibu"
+    },
+    "finance": {
+      "questions": [
+        "Fedha za kundi ziko wapi?",
+        "Kagua madai ya kundi",
+        "Tafuta taarifa za mteja kwa kampuni"
+      ],
+      "answer": "Fungua madai ya kundi katika Office. Tafuta mteja, hakiki kampuni na ufungue taarifa inayolingana.",
+      "office": "Office · Madai ya kundi"
+    },
+    "products": {
+      "questions": [
+        "Angalia katalogi ya bidhaa",
+        "Orodha ya bidhaa iko wapi?",
+        "Onyesha ukurasa wa bidhaa"
+      ],
+      "answer": "Fungua Bidhaa au muulize Sayla orodha ya bidhaa. Chagua bidhaa kukagua maelezo na chaguo zake.",
+      "office": "Office · Bidhaa"
+    },
+    "orders": {
+      "questions": [
+        "Ukurasa wa maagizo uko wapi?",
+        "Onyesha orodha ya maagizo",
+        "Tafuta agizo lililopo"
+      ],
+      "answer": "Fungua Maagizo au muulize Sayla orodha yake. Hakiki mteja, namba na tarehe kabla ya kufungua agizo.",
+      "office": "Office · Maagizo"
+    },
+    "invoices": {
+      "questions": [
+        "Orodha ya ankara iko wapi?",
+        "Angalia ankara zote za mauzo",
+        "Tafuta ankara iliyopo"
+      ],
+      "answer": "Fungua Ankara au muulize Sayla orodha yake. Hakiki namba ya ankara, mteja na tarehe kabla ya kufungua hati.",
+      "office": "Office · Ankara"
+    },
+    "lots": {
+      "questions": [
+        "Orodha ya mafungu iko wapi?",
+        "Tafuta fungu katika Office",
+        "Kagua mafungu ya stoo"
+      ],
+      "answer": "Fungua Mafungu au muulize Sayla orodha yake. Linganisha msimbo wa fungu na bidhaa kabla ya kukagua maelezo.",
+      "office": "Office · Mafungu"
+    },
+    "supply": {
+      "questions": [
+        "Ninafuatiliaje uhamisho wa ugavi?",
+        "Tafuta mizigo inayowasili",
+        "Kagua mnyororo wa ugavi"
+      ],
+      "answer": "Fungua uhamisho wa ugavi na uhakiki mshirika, fungu na hali ya uhamisho. Muulize Sayla orodha ya sasa.",
+      "office": "Office · Uhamisho wa ugavi"
+    },
+    "till_registers": {
+      "questions": [
+        "Orodhesha mashine za kaunta",
+        "Kagua vifaa vilivyounganishwa",
+        "Angalia mashine za POS"
+      ],
+      "answer": "Fungua orodha ya mashine za kaunta katika Office au muulize Sayla orodha yake. Hakiki jina na hali ya muunganisho kabla ya kubadili kifaa.",
+      "office": "Office · Mashine za kaunta"
+    },
+    "till_users": {
+      "questions": [
+        "Orodhesha wahudumu wa kaunta",
+        "Watumiaji wa kaunta wako wapi?",
+        "Nani anaweza kuingia kwenye POS?"
+      ],
+      "answer": "Fungua watumiaji wa kaunta katika Office kukagua orodha ya wahudumu. Usiombe PIN kwenye gumzo.",
+      "office": "Office · Watumiaji wa kaunta"
+    },
+    "till_vaults": {
+      "questions": [
+        "Seifu za fedha ziko wapi?",
+        "Angalia seifu za kaunta",
+        "Orodhesha seifu"
+      ],
+      "answer": "Fungua Seifu chini ya Kaunta katika Office au muulize Sayla orodha yake. Hakiki jina la seifu kabla ya kukagua miamala ya fedha.",
+      "office": "Office · Seifu"
+    },
+    "field_officer": {
+      "questions": [
+        "Fungua muhtasari wa afisa",
+        "Nimepangiwa vijiji gani?",
+        "Maafisa wanaanzia wapi?"
+      ],
+      "answer": "Fungua ukurasa wa afisa katika Ruaha Field kuona vijiji ulivyopangiwa na rekodi zinazohitaji uhakiki. Ikiwa hakuna kijiji, muulize msimamizi wa mradi kuhusu mgawo wako.",
+      "office": "Ruaha Field · Afisa"
+    },
+    "field_ops": {
+      "questions": [
+        "Fungua muhtasari wa uendeshaji",
+        "Dashibodi ya uendeshaji wa Ruaha iko wapi?",
+        "Angalia foleni za uendeshaji wa Field"
+      ],
+      "answer": "Fungua ukurasa mkuu wa uendeshaji katika Ruaha Field. Chagua idadi ya mahitaji yaliyo wazi kukagua orodha yake.",
+      "office": "Ruaha Field · Uendeshaji"
+    },
+    "integration_setup": {
+      "questions": [
+        "Naweka wapi ufunguo wa API wa Odoo?",
+        "Sanidi ufunguo binafsi wa NetSuite",
+        "Unganisha Zoho Inventory au ERPNext"
+      ],
+      "answer": "Fungua Miunganisho katika Office na uchague mtoa huduma. Weka taarifa zinazohitajika kwenye fomu salama tu kisha uhakiki hali ya muunganisho huko. Usitume funguo, siri au tokeni kwenye gumzo.",
+      "office": "Office · Miunganisho · Huduma"
     }
+  },
+  "clarify": "Unamaanisha kazi ipi?",
+  "clarifyKey": "Unamaanisha ufunguo wa EasyPost, ufunguo wa programu ya Sayla au taarifa za mtoa huduma wa malipo?",
+  "summaries": {
+    "office": "Office husimamia mauzo, manunuzi, stoo, uhasibu, ugavi na timu. Ankara ya mauzo inahusu mteja na bili ya ununuzi inahusu msambazaji. Agizo, ankara na malipo yana hali tofauti. Kurejesha bidhaa na kurejesha fedha kauntani ni kazi tofauti.",
+    "integrations": "EasyPost ni mtoa huduma wa usafirishaji. Ufunguo wake unahusu usafirishaji na funguo za programu huruhusu programu nyingine kufikia Sayla. Watoa huduma za malipo wana taarifa zao za siri. Usiombe siri kwenye gumzo. Ukaguzi uliorekodiwa hauthibitishi muunganisho wa sasa.",
+    "flow": "Flow hupanga kazi katika sehemu mbalimbali. Gundua huonyesha mifano na ruhusa kwa kila jukumu na historia huhifadhi mazungumzo ya zamani. Pendekezo si idhini. Matokeo yaliyohakikiwa tu ndiyo yanayothibitisha mabadiliko.",
+    "field": "Ruaha Field hutenganisha wakulima, maafisa na waendeshaji. Mkulima hufuata mazao yake, afisa husajili watu na waendeshaji hushughulikia ununuzi na usafirishaji. Kununua mavuno na kuyatuma dukani ni kazi tofauti.",
+    "till": "Till ni sehemu ya mauzo. Kuunganisha kifaa, kuingia na kufungua zamu ni hatua tofauti. Mauzo ya nje ya mtandao husubiri kwenye kaunta ileile. Marejesho yanahitaji idhini ya meneja mtandaoni. Usiombe msimbo wa kuunganisha au PIN kwenye gumzo.",
+    "shop": "Shop ni duka la umma. Jumla ya kikapu ni ya makadirio hadi hatua ya malipo. Pasipoti ya bidhaa huonekana baada ya kuchapishwa. Agizo la dukani mtandaoni ni tofauti na mauzo kwenye kaunta.",
+    "landing": "Tovuti ya umma inaonyesha safari kutoka shambani hadi dukani na kueleza pasipoti za bidhaa. Muulize msaidizi anwani ya sasa ya huduma ya msaada ili kuripoti tatizo. Usishiriki taarifa za siri au rekodi binafsi."
   }
 }

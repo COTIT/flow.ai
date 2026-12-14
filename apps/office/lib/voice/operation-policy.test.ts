@@ -671,8 +671,11 @@ describe("reviewed operation coverage", () => {
       )
     )
     expect(operationManifest.map((op) => op.id).sort()).toEqual(ids.sort())
-    expect(operationManifest).toHaveLength(882)
+    expect(operationManifest).toHaveLength(885)
+    expect(operationManifest.find((op) => op.id === "browser_authorize")?.disposition).toBe("identity")
     for (const id of [
+      "browser_exchange",
+      "till_sso",
       "farm_logins_google_login",
       "farm_logins_google_challenge",
       "farm_logins_request_otp",

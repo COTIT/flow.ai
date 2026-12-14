@@ -215,12 +215,12 @@ async function handle(request: Request, scope: GapScope) {
       // "How do I…?": spoken how-to, permission-filtered; a read topic carries its live tool.
       const helpQuestion = /^help:\s*(.+)/is.exec(query)?.[1]
       if (helpQuestion) {
-        const { tools, ...help } = describeHelp(
+        const { tools, links, ...help } = describeHelp(
           helpQuestion,
           context.permissions,
           language
         )
-        return voiceResponse({ tools, help })
+        return voiceResponse({ tools, help, links })
       }
       const found = discoverTools(query, context.permissions)
       const canImport = isToolAllowed(

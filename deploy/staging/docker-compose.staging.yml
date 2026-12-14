@@ -152,6 +152,7 @@ services:
     image: ghcr.io/cotit/genesy-office:${GENESY_REF:-local}-staging
     environment:
       ASSISTANT_ENABLED: "false"
+      ASSISTANT_SUPPORT_EMAIL: ${ASSISTANT_SUPPORT_EMAIL:-romeo@cotit.eu}
       API_URL: http://api:8080/v1
       FILES_ORIGIN: ${FILES_ORIGIN:-}
     networks: [internal, edge]
@@ -191,6 +192,7 @@ services:
       args: { APP: flow }
     image: ghcr.io/cotit/genesy-flow:${GENESY_REF:-local}
     environment:
+      ASSISTANT_SUPPORT_EMAIL: ${ASSISTANT_SUPPORT_EMAIL:-romeo@cotit.eu}
       API_URL: http://api:8080/v1
       VOICE_UPSTREAM_URL: http://office:3000
       # Where assistant links to Office pages open (browser-facing); read per request.

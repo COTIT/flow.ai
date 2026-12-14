@@ -95,7 +95,7 @@ test("logging out ends the session with the till token and returns to the PIN sc
 }) => {
   await seedTill(page)
   await page.goto("/sale")
-  await page.getByRole("button", { name: "Lock" }).click()
+  await page.getByRole("button", { name: "Switch cashier" }).click()
 
   await expect(page).toHaveURL("/login")
   const [logout] = api.callsTo("POST", "/workspace/w1/till/logout")

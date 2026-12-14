@@ -22,12 +22,12 @@ string is not.
 ## Priority
 
 - **Required** — the farmer and officer surfaces, and the chrome both of
-  them render. 1040 strings. CLAUDE.md specifies these ship
+  them render. 1042 strings. CLAUDE.md specifies these ship
   complete Swahili.
 - **Optional** — Ops and Tower. 583 strings. These may ship
   English for the demo.
 
-1623 strings in total: 35 reviewed, 1588 draft, 0 missing. 468 flagged for a closer look (see the Flag note).
+1625 strings in total: 35 reviewed, 1590 draft, 0 missing. 468 flagged for a closer look (see the Flag note).
 
 ## How to read the table
 
@@ -398,6 +398,7 @@ string is not.
 | `myFarm.noPlots` | No plots recorded on this farm yet | Bado hakuna kipande cha shamba kilichorekodiwa katika shamba hili | draft |  |
 | `myFarm.readOnly` | This is a record of what has been registered. Ask your field officer to change anything. | Hizi ni taarifa za kile kilichosajiliwa. Mwombe afisa wako wa Ruaha abadilishe chochote. | draft |  |
 | `myFarm.title` | My farm | Shamba langu | draft |  |
+| `nav.askFlow` | Ask Flow | Uliza Flow | draft |  |
 | `nav.buyers` | Buyers | Wanunuzi | draft |  |
 | `nav.catalogue` | Resources | Rasilimali | draft | Flag: Drafter: 'Rasilimali' (resources) not in glossary: unverified. |
 | `nav.closeMenu` | Close menu | Funga menyu | draft |  |
@@ -408,6 +409,7 @@ string is not.
 | `nav.featureOff` | This feature isn't switched on for your project | Huduma hii haijawashwa kwa mradi wako | draft |  |
 | `nav.menu` | Menu | Menyu | draft |  |
 | `nav.myFarm` | My farm | Shamba langu | draft | Flag: Drafter: 'Shamba' (verified: farm) for the tab; shortened from 'Shamba langu' on 19 Oct 2026 because a two-word label wraps under the tab icon on a 375px phone. The screen heading keeps 'Shamba langu'. |
+| `nav.opensNewTab` | Opens in a new tab | Inafunguka kwenye kichupo kipya | draft |  |
 | `nav.opportunities` | Opportunities | Fursa | draft |  |
 | `nav.people` | People | Watu | draft |  |
 | `nav.redeem` | Redeem | Kabidhi | draft | Flag: Drafter: 'Kabidhi' (hand over) per glossary for the officer redeem action; unverified, sense is handing cash over at the office. Cross-check (meaning): 'Kabidhi' back-translates to 'Hand over', dropping the voucher/redeem sense; as a bare nav label it does not say what is being handed over or that it is a voucher claim at the office. |

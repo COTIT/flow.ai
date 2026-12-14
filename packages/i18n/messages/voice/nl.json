@@ -51,9 +51,13 @@
     "privacyHint": "Gesprek en referenties blijven in deze sessie. Operationele auditgegevens worden 90 dagen bewaard.",
     "taskEmpty": "Taakresultaten verschijnen hier.",
     "review": "Controleer deze wijziging",
-    "reviewHint": "Controleer de wijziging. Tik op \"Ja, doe het\" of zeg de woorden hieronder. Iets anders zeggen annuleert het.",
-    "approve": "Ja, doe het",
-    "cancel": "Nee, annuleren",
+    "reviewPlan": "Plan controleren",
+    "requestChanges": "Wijzigingen vragen",
+    "implementPlan": "Plan uitvoeren",
+    "newTab": "Opent in een nieuw tabblad",
+    "approve": "Goedkeuren",
+    "cancel": "Annuleren",
+    "reviewHint": "Controleer de voorgestelde wijzigingen voordat je ze goedkeurt. Andere gesproken antwoorden annuleren dit voorstel.",
     "requestFailed": "Het verzoek kon niet worden voltooid.",
     "finishReview": "Rond eerst de huidige controle af.",
     "expired": "Deze controle is verlopen. Vraag opnieuw om een vers voorstel.",
@@ -959,6 +963,30 @@
       "scheduled_reports": {
         "name": "Geplande rapporten",
         "purpose": "Je gemailde rapporten: pauzeren of verwijderen"
+      },
+      "shipping": {
+        "name": "Verzending",
+        "purpose": "Verzendinstellingen, bezorgtijden en de EasyPost-sleutel"
+      },
+      "payment_setup": {
+        "name": "Betaalinstellingen",
+        "purpose": "Veilig een betaalprovider instellen"
+      },
+      "integrations": {
+        "name": "Integraties",
+        "purpose": "Verbindingen met andere systemen controleren"
+      },
+      "members": {
+        "name": "Leden",
+        "purpose": "Toegang tot dit account beheren"
+      },
+      "banking": {
+        "name": "Bankzaken",
+        "purpose": "Bankafschriften en transacties bekijken"
+      },
+      "warehouses": {
+        "name": "Magazijnen",
+        "purpose": "Voorraadlocaties bekijken"
       },
       "app_keys": {
         "name": "App-sleutels",

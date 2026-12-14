@@ -6,7 +6,7 @@ use utoipa::ToSchema;
 use uuid::Uuid;
 
 use crate::{
-    http::json::{Rules, Validate},
+    http::json::{Rules, Validate, present},
     modules::{
         auth::password::Password,
         till::repo::{RegisterRow, SessionRow, UserRow},
@@ -198,6 +198,10 @@ pub struct UpdateTillUserRequest {
     #[schema(value_type = Option<String>, pattern = "^[0-9]{4,8}$")]
     pin: Option<Password>,
     active: Option<bool>,
+    /// Link to an active workspace member. Send null to unlink, omit to keep.
+    #[serde(default, deserialize_with = "present")]
+    #[schema(value_type = Option<Uuid>)]
+    user_id: Option<Option<String>>,
 }
 
 /// Validated patch.
@@ -205,6 +209,7 @@ pub struct TillUserPatch {
     pub name: Option<String>,
     pub pin: Option<Password>,
     pub active: Option<bool>,
+    pub user_id: Option<Option<Uuid>>,
 }
 
 impl Validate for UpdateTillUserRequest {
@@ -218,8 +223,18 @@ impl Validate for UpdateTillUserRequest {
                 None => None,
             },
             active: self.active,
+            user_id: self
+                .user_id
+                .map(|value| value.map(|id| Uuid::parse_str(&id).unwrap_or(Uuid::nil()))),
         })
     }
+}
+
+/// Single-use browser authorization for this register.
+#[derive(Deserialize, ToSchema)]
+pub struct TillSsoRequest {
+    pub code: String,
+    pub verifier: String,
 }
 
 /// POST /till/login.
@@ -289,7 +304,9 @@ pub struct RegisterCurrency {
 pub struct SessionResource {
     register: RegisterBrief,
     user: TillUserBrief,
-    expires_at: DateTime<Utc>,
+    /// Switching this cashier also signs out the associated staff login.
+    staff_session: bool,
+    pub expires_at: DateTime<Utc>,
 }
 
 impl SessionResource {
@@ -311,6 +328,7 @@ impl SessionResource {
                 id: s.till_user_id,
                 name: s.user_name.clone(),
             },
+            staff_session: s.staff_root_id.is_some(),
             expires_at: s.expires_at,
         }
     }

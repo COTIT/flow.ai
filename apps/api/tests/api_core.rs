@@ -15,6 +15,8 @@ mod afm_catalog;
 mod body_limits;
 #[path = "api/bootstrap.rs"]
 mod bootstrap;
+#[path = "api/browser_sessions.rs"]
+mod browser_sessions;
 #[path = "api/checkout.rs"]
 mod checkout;
 #[path = "api/cli_migrate.rs"]

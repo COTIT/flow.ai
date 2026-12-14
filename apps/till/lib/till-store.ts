@@ -18,6 +18,8 @@ export type TillState = {
   session: TillLoginResource | null
   /** `false` until the saved state was read back from localStorage. */
   hydrated: boolean
+  /** A shared register must stay at PIN entry after a cashier leaves, including on reload. */
+  manualLogin: boolean
   /** Why the last session ended, when it wasn't the user's own logout (for the PIN screen). */
   ended: "expired" | null
   pair: (device: Device) => void
@@ -28,7 +30,7 @@ export type TillState = {
 
 /**
  * Device pairing and till session, one per browser.
- * shortcut: the device key and token sit in localStorage like the member token; the CSP guards them.
+ * Device keys and legacy PIN tokens are local. Staff logins store only a cookie-bound handle.
  */
 export const tillStore = createStore<TillState>()(
   persist(
@@ -36,21 +38,27 @@ export const tillStore = createStore<TillState>()(
       device: null,
       session: null,
       hydrated: false,
+      manualLogin: false,
       ended: null,
-      pair: (device) => set({ device, session: null }),
+      pair: (device) => set({ device, session: null, manualLogin: false }),
       unpair: () => set({ device: null, session: null }),
       signIn: (session) => set({ session, ended: null }),
       // Only a live session can expire: a wrong PIN's 401 has none to end.
       signOut: (reason) =>
         set((s) => ({
           session: null,
+          manualLogin: true,
           ended: s.session ? (reason ?? null) : s.ended,
         })),
     }),
     {
       name: "genesy.till",
       storage: createJSONStorage(() => localStorage),
-      partialize: ({ device, session }) => ({ device, session }),
+      partialize: ({ device, session, manualLogin }) => ({
+        device,
+        session,
+        manualLogin,
+      }),
       // Read storage after the first render, so server and browser HTML match.
       skipHydration: true,
       onRehydrateStorage: () => () => tillStore.setState({ hydrated: true }),

@@ -3,12 +3,14 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useTranslations } from "next-intl"
-import { useQueryClient } from "@tanstack/react-query"
+import { useIsMutating, useQueryClient } from "@tanstack/react-query"
 
 import { useTillLogout } from "@sayla/api-client/endpoints/till"
 import { Button } from "@sayla/ui/components/button"
+import { Notice } from "@sayla/ui/components/notice"
 import { SaylaLogo } from "@sayla/ui/components/logo"
 import { QueueRunner } from "@/components/queue-runner"
+import { AskFlow } from "@sayla/ui/components/ask-flow"
 import { ThemeToggle } from "@sayla/ui/components/theme-toggle"
 import { tillStore, useTill } from "@/lib/till-store"
 
@@ -19,17 +21,37 @@ const nav = [
   { href: "/returns", label: "nav.returns", phone: false },
 ] as const
 
-/** Lock: ends the till user's session (the device stays paired), back to the PIN screen. */
+const switchKey = ["switch-cashier"]
+
+/** Staff handoff must revoke the browser family before another cashier can start. */
 export function useLock() {
   const device = useTill((s) => s.device)
+  const session = useTill((s) => s.session)
   const queryClient = useQueryClient()
+  const pending = useIsMutating({ mutationKey: switchKey }) > 0
   const logout = useTillLogout({
-    mutation: { onSettled: () => tillStore.getState().signOut() },
+    mutation: {
+      mutationKey: switchKey,
+      networkMode: "always",
+      retry: false,
+      onSettled: (_, error) => {
+        if (error && session?.staff_session) return
+        if (tillStore.getState().session?.token === session?.token)
+          tillStore.getState().signOut()
+      },
+    },
+    request: { timeout: 10000 },
   })
   return {
-    pending: logout.isPending,
+    pending,
+    failed: logout.isError,
     lock: () => {
-      if (!device) return
+      if (
+        !device ||
+        !session ||
+        queryClient.isMutating({ mutationKey: switchKey })
+      )
+        return
       // The catalog sync runs with the cashier's session: stop it before that session ends.
       void queryClient.cancelQueries({ queryKey: ["till-catalog"] })
       logout.mutate({ workspace: device.workspaceId })
@@ -41,39 +63,44 @@ export function useLock() {
 export function TillTop() {
   const t = useTranslations()
   const pathname = usePathname()
+  const workspace=useTill(s=>s.device?.workspaceId)
   const session = useTill((s) => s.session)
-  const { lock, pending } = useLock()
+  const { lock, pending, failed } = useLock()
   return (
-    <header className="till-top">
-      <SaylaLogo className="h-7 w-[108px]" />
-      <nav aria-label={t("nav.label")} className="flex gap-1">
-        {nav.map((item) => (
-          <Link
-            key={item.href}
-            href={item.href}
-            // No prefetch: a till runs on flaky networks and has few screens.
-            prefetch={false}
-            aria-current={pathname.startsWith(item.href) ? "page" : undefined}
-            className={"phone" in item ? "till-tab no-phone" : "till-tab"}
-          >
-            {t(item.label)}
-          </Link>
-        ))}
-      </nav>
-      <span className="grow" />
-      <QueueRunner />
-      <span className="who no-phone">
-        {session?.register.name} · {session?.user.name}
-      </span>
-      <ThemeToggle label={t("common.theme")} className="size-11" />
-      <Button
-        variant="outline"
-        className="btn-44"
-        disabled={pending}
-        onClick={lock}
-      >
-        {t("nav.lock")}
-      </Button>
-    </header>
+    <>
+      <header className="till-top">
+        <SaylaLogo className="h-7 w-[108px]" />
+        <nav aria-label={t("nav.label")} className="flex gap-1">
+          {nav.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              // No prefetch: a till runs on flaky networks and has few screens.
+              prefetch={false}
+              aria-current={pathname.startsWith(item.href) ? "page" : undefined}
+              className={"phone" in item ? "till-tab no-phone" : "till-tab"}
+            >
+              {t(item.label)}
+            </Link>
+          ))}
+        </nav>
+        <span className="grow" />
+        <AskFlow compact app="till" path={pathname} workspace={workspace} label={t("common.askFlow")} hint={t("common.opensNewTab")} />
+        <QueueRunner />
+        <span className="who no-phone">
+          {session?.register.name} · {session?.user.name}
+        </span>
+        <ThemeToggle label={t("common.theme")} className="size-11" />
+        <Button
+          variant="outline"
+          className="btn-44"
+          disabled={pending}
+          onClick={lock}
+        >
+          {t("nav.lock")}
+        </Button>
+      </header>
+      {failed && <Notice variant="error" title={t("nav.switchFailed")} />}
+    </>
   )
 }

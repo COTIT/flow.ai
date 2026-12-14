@@ -29,6 +29,8 @@
   },
   "nav": {
     "userMenu": "Account menu",
+    "askFlow": "Ask Flow",
+    "opensNewTab": "Opens in a new tab",
     "signOut": "Sign out",
     "myFarm": "My farm",
     "equipment": "Resources",

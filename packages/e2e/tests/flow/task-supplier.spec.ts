@@ -63,7 +63,11 @@ test("C: supplier prices: 21 matched, 3 exceptions kept out; leave and return; p
               actionId: s.data.actionId,
               operationId: "products_update",
               summary: s.data.summary,
-              details: {},
+              details: s.data.actionId === "a-0" ? {
+                record: { type: "products", label: "Honey 500g" },
+                current: { changes: [{ field: "price", before: "2.00", after: "3.50" }] },
+                impact: { orders: 2 },
+              } : {},
             })),
             expiresAt: new Date(Date.now() + 10 * 60_000).toISOString(),
           },
@@ -102,6 +106,15 @@ test("C: supplier prices: 21 matched, 3 exceptions kept out; leave and return; p
   const summary = page.locator("[data-batch]")
   await expect(summary).toContainText("21 changes matched")
   await expect(summary).toContainText("3 exceptions not included")
+  await expect(page.locator("#flow-review-title")).toContainText(v.reviewPlan)
+  const headings = scene(page).locator("h4")
+  await expect(headings).toHaveCount(21)
+  await expect(headings.last()).toContainText("21.")
+  await expect(scene(page).locator("del")).toHaveText("was 2.00")
+  await expect(scene(page).locator("ins")).toHaveText("now 3.50")
+  await expect(scene(page)).toContainText(v.results.impactTitle)
+  await expect(scene(page)).toContainText("Raw Honey 2kg")
+  await expect(scene(page).getByRole("button", { name: v.requestChanges })).toBeEnabled()
 
   // Leave for another scene: the task stays reachable and waits; nothing runs.
   const menu = await openNavigation(page)
@@ -117,7 +130,7 @@ test("C: supplier prices: 21 matched, 3 exceptions kept out; leave and return; p
   expect(confirms).toHaveLength(0)
 
   // Approve, then pause while it runs: done steps stay done, the rest does not run.
-  await scene(page).getByRole("button", { name: v.approve }).click()
+  await scene(page).getByRole("button", { name: v.implementPlan }).click()
   await scene(page).getByRole("button", { name: k.pause }).click()
   await expect(summary).toHaveAttribute("data-batch", "paused")
   await expect(summary).toContainText(

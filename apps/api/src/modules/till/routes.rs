@@ -20,6 +20,7 @@ pub fn private() -> OpenApiRouter<AppState> {
         .routes(routes!(handlers::update_user))
         .routes(routes!(handlers::login_users))
         .routes(routes!(handlers::login))
+        .routes(routes!(handlers::sso))
         .routes(routes!(handlers::logout))
         .routes(routes!(handlers::me))
         .routes(routes!(handlers::privileged_session))

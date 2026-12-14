@@ -3,16 +3,22 @@
 
 use utoipa_axum::{router::OpenApiRouter, routes};
 
-use crate::{AppState, modules::auth::handlers};
+use crate::{
+    AppState,
+    modules::auth::{browser, handlers},
+};
 
 /// No token needed; lib.rs puts these behind the rate limit.
 pub fn public() -> OpenApiRouter<AppState> {
     OpenApiRouter::new()
         .routes(routes!(handlers::create_workspace))
         .routes(routes!(handlers::login))
+        .routes(routes!(browser::exchange))
 }
 
 /// Bearer token required (checked by `AuthUser` in each handler).
 pub fn private() -> OpenApiRouter<AppState> {
-    OpenApiRouter::new().routes(routes!(handlers::logout))
+    OpenApiRouter::new()
+        .routes(routes!(handlers::logout))
+        .routes(routes!(browser::authorize))
 }

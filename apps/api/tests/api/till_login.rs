@@ -631,3 +631,201 @@ async fn till_login_scope_comes_only_with_a_register(pool: PgPool) {
     assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{res}");
     assert!(res["errors"]["scopes"].is_array(), "{res}");
 }
+
+/// A real paired register with an Office login and an eligible cashier.
+async fn staff_register(pool: PgPool) -> (Api, String, String, String) {
+    let mut api = world(pool).await;
+    let mut state = common::state(api.pool.clone(), sayla_360_api::mail::Mailer::capture().0);
+    state.frontend_url = "http://localhost:3001".into();
+    api.app = sayla_360_api::build_app(state);
+    let (register_id, unpaired) = register(&api, "Staff").await;
+    let user_id: uuid::Uuid =
+        sqlx::query_scalar("UPDATE access_tokens SET browser_client='office' RETURNING user_id")
+            .fetch_one(&api.pool)
+            .await
+            .unwrap();
+    let cashier = till_user(&api, "Ada", PIN).await;
+    let (status, data) = api
+        .call(
+            Method::PATCH,
+            &format!("/users/{cashier}"),
+            Some(json!({"user_id": user_id})),
+            &api.owner,
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{data}");
+    assert_eq!(data["data"]["user_id"], user_id.to_string());
+    assert_eq!(staff_login(&api, &unpaired).await.0, StatusCode::FORBIDDEN);
+    let (_, code) = api
+        .call(
+            Method::POST,
+            &format!("/registers/{register_id}/pairing"),
+            None,
+            &api.owner,
+        )
+        .await;
+    let (status, paired) = send(
+        &api.app,
+        Method::POST,
+        "/v1/till/pair",
+        Some(json!({
+            "workspace": "acme", "code": code["data"]["code"],
+        })),
+        None,
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{paired}");
+    (
+        api,
+        paired["data"]["device_key"].as_str().unwrap().to_owned(),
+        cashier,
+        user_id.to_string(),
+    )
+}
+
+async fn staff_login(api: &Api, key: &str) -> (StatusCode, String, Value) {
+    use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
+    use sha2::{Digest, Sha256};
+    let code = "a".repeat(64);
+    let verifier = "v".repeat(43);
+    sqlx::query(
+        "INSERT INTO browser_codes (code_hash, root_id, client, challenge, workspace_id)
+         SELECT $1, id, 'till', $2, $3::uuid FROM access_tokens WHERE browser_client='office'",
+    )
+    .bind(Sha256::digest(code.as_bytes()).to_vec())
+    .bind(URL_SAFE_NO_PAD.encode(Sha256::digest(verifier.as_bytes())))
+    .bind(&api.ws)
+    .execute(&api.pool)
+    .await
+    .unwrap();
+    let (status, headers, bytes) = common::send_full(
+        &api.app,
+        Method::POST,
+        &format!("/v1/workspace/{}/till/sso", api.ws),
+        Some(json!({"code":code,"verifier":verifier})),
+        Some(key),
+        &[("origin", "http://localhost:3003")],
+    )
+    .await;
+    let cookie = headers
+        .get("set-cookie")
+        .map(|v| v.to_str().unwrap())
+        .unwrap_or_default();
+    (
+        status,
+        cookie.into(),
+        serde_json::from_slice(&bytes).unwrap(),
+    )
+}
+
+#[sqlx::test]
+async fn staff_switch_ends_only_linked_browser_family_and_preserves_pairing(pool: PgPool) {
+    let (api, key, cashier, _) = staff_register(pool).await;
+    sqlx::query("UPDATE access_tokens SET expires_at = now() + interval '2 hours'")
+        .execute(&api.pool)
+        .await
+        .unwrap();
+    sqlx::query("INSERT INTO access_tokens (user_id,name,token_hash,expires_at,browser_client,browser_root_id)
+        SELECT user_id,'auth_token',repeat('x',32)::bytea,expires_at,'flow',id FROM access_tokens WHERE browser_client='office'")
+        .execute(&api.pool).await.unwrap();
+    let (status, cookie, body) = staff_login(&api, &key).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    assert_eq!(body["data"]["staff_session"], true);
+    assert_eq!(body["data"]["user"]["id"], cashier);
+    let handle = body["data"]["token"].as_str().unwrap();
+    assert!(handle.starts_with("browser.till."));
+    assert!(cookie.contains("HttpOnly") && cookie.contains("Secure"));
+    assert_eq!(me(&api, handle).await, StatusCode::UNAUTHORIZED);
+    let capped: bool = sqlx::query_scalar("SELECT s.expires_at = t.expires_at FROM till_sessions s JOIN access_tokens t ON t.id=s.staff_root_id")
+        .fetch_one(&api.pool).await.unwrap();
+    assert!(capped);
+    let cookie = cookie.split(';').next().unwrap();
+    let (status, headers, _) = common::send_full(
+        &api.app,
+        Method::POST,
+        &format!("/v1/workspace/{}/till/logout", api.ws),
+        None,
+        Some(handle),
+        &[("cookie", cookie)],
+    )
+    .await;
+    assert_eq!(status, StatusCode::NO_CONTENT);
+    assert!(
+        headers["set-cookie"]
+            .to_str()
+            .unwrap()
+            .contains("Max-Age=0")
+    );
+    let family: i64 =
+        sqlx::query_scalar("SELECT count(*) FROM access_tokens WHERE browser_client IS NOT NULL")
+            .fetch_one(&api.pool)
+            .await
+            .unwrap();
+    assert_eq!(family, 0);
+    assert_eq!(login(&api, &key, &cashier, PIN).await.0, StatusCode::OK);
+}
+
+#[sqlx::test]
+async fn staff_access_fails_closed_on_ambiguity_lock_or_unlink(pool: PgPool) {
+    let (api, key, cashier, member) = staff_register(pool).await;
+    let duplicate = till_user(&api, "Other", "9876").await;
+    let set = |id: &str, patch: Value| {
+        let path = format!("/users/{id}");
+        let api = &api;
+        async move {
+            api.call(Method::PATCH, &path, Some(patch), &api.owner)
+                .await
+                .0
+        }
+    };
+    assert_eq!(
+        set(&duplicate, json!({"user_id":member})).await,
+        StatusCode::OK
+    );
+    assert_eq!(staff_login(&api, &key).await.0, StatusCode::FORBIDDEN);
+    assert_eq!(
+        set(&duplicate, json!({"active":false})).await,
+        StatusCode::OK
+    );
+    for (lock, unlock) in [
+        (
+            "UPDATE till_users SET locked_until = now() + interval '1 minute'",
+            "UPDATE till_users SET locked_until = NULL",
+        ),
+        (
+            "UPDATE till_registers SET locked_until = now() + interval '1 minute'",
+            "UPDATE till_registers SET locked_until = NULL",
+        ),
+    ] {
+        sqlx::query(lock).execute(&api.pool).await.unwrap();
+        assert_eq!(
+            staff_login(&api, &key).await.0,
+            StatusCode::TOO_MANY_REQUESTS
+        );
+        sqlx::query(unlock).execute(&api.pool).await.unwrap();
+    }
+    let (status, cookie, body) = staff_login(&api, &key).await;
+    assert_eq!(status, StatusCode::OK, "{body}");
+    let capped: bool = sqlx::query_scalar("SELECT expires_at = created_at + interval '8 hours' FROM till_sessions WHERE staff_root_id IS NOT NULL")
+        .fetch_one(&api.pool).await.unwrap();
+    assert!(capped);
+    let handle = body["data"]["token"].as_str().unwrap();
+    let cookie = cookie.split(';').next().unwrap();
+    let check = || async {
+        common::send_raw(
+            &api.app,
+            Method::GET,
+            &format!("/v1/workspace/{}/till/me", api.ws),
+            None,
+            Some(handle),
+            &[("cookie", cookie)],
+        )
+        .await
+        .0
+    };
+    assert_eq!(check().await, StatusCode::OK);
+    assert_eq!(set(&cashier, json!({"user_id":null})).await, StatusCode::OK);
+    assert_eq!(check().await, StatusCode::UNAUTHORIZED);
+    assert_eq!(staff_login(&api, &key).await.0, StatusCode::FORBIDDEN);
+    assert_eq!(login(&api, &key, &cashier, PIN).await.0, StatusCode::OK);
+}

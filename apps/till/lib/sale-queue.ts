@@ -2,10 +2,7 @@ import { createJSONStorage, persist } from "zustand/middleware"
 import { createStore } from "zustand/vanilla"
 import { useStore } from "zustand"
 
-import {
-  tillSalesCreate,
-  tillSalesGet,
-} from "@sayla/api-client/endpoints/till"
+import { tillSalesCreate, tillSalesGet } from "@sayla/api-client/endpoints/till"
 import type { SaleRequest, SaleResource } from "@sayla/api-client/model"
 import type { CartLine } from "@/lib/cart-store"
 import { migrateQueue, whereFrom, type Origin } from "@/lib/queue-origin"
@@ -124,7 +121,14 @@ async function replayAll() {
       } catch (e) {
         if ((e as HttpError).response?.status !== 404 || where !== "here")
           throw e
-        sale = (await tillSalesCreate(item.workspace, item.body)).data
+        // A cashier can switch while the lookup is in flight.
+        const token = tillStore.getState().session?.token
+        if (!token || whereNow(item) !== "here") return
+        sale = (
+          await tillSalesCreate(item.workspace, item.body, {
+            headers: { Authorization: `Bearer ${token}` },
+          })
+        ).data
       }
       settle(ref, { status: "done", sale, message: undefined, code: undefined })
     } catch (e) {

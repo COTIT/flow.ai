@@ -150,3 +150,11 @@ describe("TranscriptRows", () => {
     ).toContain("View result")
   })
 })
+
+it("warns before opening page links and leaves email to the user's mail app", () => {
+  const page = html([{ id: "1", role: "link", text: "Orders", href: "/orders" }])
+  expect(page).toContain("newTab")
+  const email = html([{ id: "2", role: "link", text: "Support", href: "mailto:help@example.test" }])
+  expect(email).toContain('href="mailto:help@example.test"')
+  expect(email).not.toMatch(/target=|openRecordNamed|newTab/)
+})

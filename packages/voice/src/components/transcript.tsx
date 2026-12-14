@@ -68,13 +68,17 @@ export function TranscriptRows({
         key={row.id}
         data-role="link"
         href={row.href}
-        target="_blank"
+        target={row.href.startsWith("mailto:") ? undefined : "_blank"}
         rel="noopener noreferrer"
-        aria-label={t("openRecordNamed", { name: row.text })}
+        aria-label={row.href.startsWith("mailto:") ? undefined : t("openRecordNamed", { name: row.text })}
         className="inline-flex min-h-11 max-w-[80%] items-center gap-2 self-start rounded-2xl rounded-bl-md border border-(--gold) px-4 py-2 text-sm font-medium break-all text-foreground underline-offset-4 transition-transform duration-100 hover:underline focus-visible:ring-2 focus-visible:ring-(--gold) focus-visible:outline-none active:scale-[0.97] motion-reduce:transition-none"
       >
         {row.text}
-        <ExternalLink aria-hidden className="size-4 shrink-0" />
+        {row.href.startsWith("mailto:") ? null : (
+          <span aria-hidden className="inline-flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
+            {t("newTab")} <ExternalLink className="size-4" />
+          </span>
+        )}
       </a>
     ) : (
       <div
@@ -102,7 +106,7 @@ export function TranscriptRows({
                 rel="noopener noreferrer"
                 className="font-medium underline underline-offset-4"
               >
-                {part.text}
+                {part.text} <span className="text-xs">({t("newTab")})</span>
               </a>
             ) : (
               part.text

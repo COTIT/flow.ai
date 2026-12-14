@@ -1,5 +1,7 @@
 {
   "common": {
+    "askFlow": "Vraag Flow",
+    "opensNewTab": "Opent in een nieuw tabblad",
     "loading": "Laden…",
     "error": "Er ging iets mis. Probeer het opnieuw.",
     "logout": "Uitloggen",

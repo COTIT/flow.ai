@@ -4,6 +4,7 @@ import * as React from "react"
 import { useRouter } from "next/navigation"
 import { useQueryClient } from "@tanstack/react-query"
 
+import { browserEnabled } from "@sayla/api-client/browser"
 import { useSession } from "@sayla/api-client/auth"
 import { sessionStore } from "@sayla/api-client/session"
 import { SaylaVoiceProvider, useVoice } from "@sayla/voice/components/provider"
@@ -23,8 +24,10 @@ import { useOpenView } from "@/lib/use-open-view"
  */
 export function SignedIn({
   office,
+  support,
   children,
 }: {
+  support?: string
   office: string | null
   children: React.ReactNode
 }) {
@@ -39,8 +42,11 @@ export function SignedIn({
   React.useEffect(() => {
     if (!hydrated || token) return
     // After an expired login, back to the same place (the login page checks `next`); a logout by choice starts at home.
-    const here = window.location.pathname + window.location.search
-    const back = sessionStore.getState().expired && here !== "/"
+    const here =
+      window.location.pathname + window.location.search + window.location.hash
+    const back =
+      (browserEnabled("flow") || sessionStore.getState().expired) &&
+      here !== "/"
     focusLoginOnArrival()
     router.replace(back ? `/login?next=${encodeURIComponent(here)}` : "/login")
   }, [hydrated, token, router])
@@ -48,21 +54,25 @@ export function SignedIn({
   if (!hydrated || !token) return null
   return (
     <VerifiedCache key={token}>
-      <VoiceShell office={office}>{children}</VoiceShell>
+      <VoiceShell office={office} support={support}>
+        {children}
+      </VoiceShell>
     </VerifiedCache>
   )
 }
 
 function VoiceShell({
   office,
+  support,
   children,
 }: {
+  support?: string
   office: string | null
   children: React.ReactNode
 }) {
   const resolveHref = React.useCallback(
-    (href: string) => flowHref(href, office),
-    [office]
+    (href: string) => flowHref(href, office, support),
+    [office, support]
   )
   const openView = useOpenView() // P4: the assistant opens a scene or view by name
 

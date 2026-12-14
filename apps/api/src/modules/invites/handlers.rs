@@ -156,10 +156,14 @@ pub async fn status(
 )]
 pub async fn register(
     State(state): State<AppState>,
+    headers: axum::http::HeaderMap,
     ValidatedJson(input): ValidatedJson<RegisterRequest>,
-) -> Result<(StatusCode, Data<TokenResponse>), AppError> {
+) -> Result<(StatusCode, axum::http::HeaderMap, Data<TokenResponse>), AppError> {
+    use crate::modules::auth::browser;
+    let requested = browser::requested(&state, &headers)?;
     let session = service::register(&state, input).await?;
-    Ok((StatusCode::CREATED, Data(session.into())))
+    let (headers, body) = browser::login_response(&state, &headers, session, requested).await?;
+    Ok((StatusCode::CREATED, headers, body))
 }
 
 /// POST /v1/invites -> 200 `{"message":"ok"}`.

@@ -1,4 +1,5 @@
 import "server-only"
+import { serverAuthorization } from "@sayla/security/browser"
 
 import {
   getOperation,
@@ -106,7 +107,7 @@ export async function voiceBearer(
   request: Request,
   workspaceId: unknown
 ): Promise<VoiceContext> {
-  const auth = request.headers.get("authorization") ?? ""
+  const auth = serverAuthorization(request,"office")
   if (!/^Bearer \S+$/.test(auth))
     throw new VoiceError("Sign in to use the voice assistant.", 401)
   if (

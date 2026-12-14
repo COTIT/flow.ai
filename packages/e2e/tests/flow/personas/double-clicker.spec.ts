@@ -575,7 +575,7 @@ test("P2: Approve then Cancel in the same breath sends one decision", async ({
   // Two clicks dispatched in one task: no render between them.
   await s.evaluate((el) => {
     const buttons = [...el.querySelectorAll("button")]
-    const approve = buttons.find((b) => b.textContent?.trim() === "Yes, do it")
+    const approve = buttons.find((b) => b.textContent?.trim() === "Approve")
     const cancel = buttons.find((b) => b.textContent?.trim() === "Cancel")
     approve?.click()
     cancel?.click()
@@ -682,7 +682,7 @@ async function pausedBatch(persona: Persona, page: Page) {
   const summary = page.locator("[data-batch]")
   await expect(summary).toContainText("6 changes matched")
   await scene(page)
-    .getByRole("button", { name: v.approve })
+    .getByRole("button", { name: v.implementPlan })
     .click({ clickCount: 3 })
   const pause = scene(page).getByRole("button", { name: k.pause }).first()
   await expect(pause).toBeVisible()

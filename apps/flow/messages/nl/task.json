@@ -65,6 +65,18 @@
       "approved": "Goedgekeurd: {value}"
     },
     "clarify": {
+      "easyPost": "Verzending via EasyPost",
+      "progress": "Vraag {current} van {total}",
+      "recommended": "Aanbevolen",
+      "evidence": {
+        "match": "Komt overeen met je vraag ‘{words}’",
+        "default": "Standaardmagazijn van de werkruimte"
+      },
+      "other": "Of typ een ander antwoord",
+      "answer": "Je antwoord",
+      "back": "Terug",
+      "next": "Volgende",
+      "submit": "Antwoorden versturen",
       "title": "Welk product bedoelde je?",
       "adjust": "Hoe moet ik de voorraad aanpassen?",
       "type": "Soort aanpassing",

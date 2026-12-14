@@ -19,7 +19,7 @@ async function noJargon(page: Page) {
   await expect(page.locator("body")).not.toContainText(JARGON)
 }
 
-test("a review asks plainly: Check this change, Yes do it, No cancel, Or say", async ({ page }) => {
+test("a review asks plainly: Check this change, Approve, Cancel, Or say", async ({ page }) => {
   const agent = await fakeAgent(page)
   await stockRoutes(page)
   await page.goto("/")
@@ -31,8 +31,8 @@ test("a review asks plainly: Check this change, Yes do it, No cancel, Or say", a
   })
   const review = page.locator("#flow-review-title")
   await expect(review).toContainText("Check this change")
-  await expect(page.getByRole("button", { name: "Yes, do it", exact: true })).toBeVisible()
-  await expect(page.getByRole("button", { name: "No, cancel", exact: true })).toBeVisible()
+  await expect(page.getByRole("button", { name: "Approve", exact: true })).toBeVisible()
+  await expect(page.getByRole("button", { name: "Cancel", exact: true })).toBeVisible()
   await expect(page.getByText("Or say:", { exact: false })).toBeVisible()
   // P5: the task line shows once the conversation is hidden (the card says the rest in place).
   await noJargon(page)

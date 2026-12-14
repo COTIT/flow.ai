@@ -18,6 +18,7 @@ pub struct RegisterRow {
 }
 
 /// A till user as listed (never the PIN hash).
+#[derive(sqlx::FromRow)]
 pub struct UserRow {
     pub id: Uuid,
     pub name: String,
@@ -42,7 +43,9 @@ pub struct LoginUser {
 }
 
 /// A live session with its register and user.
+#[derive(sqlx::FromRow)]
 pub struct SessionRow {
+    pub staff_root_id: Option<Uuid>,
     pub id: Uuid,
     pub workspace_id: Uuid,
     pub register_id: Uuid,
@@ -226,12 +229,13 @@ pub async fn update_user(
     name: Option<&str>,
     pin_hash: Option<&str>,
     active: Option<bool>,
+    user_id: Option<Option<Uuid>>,
 ) -> Result<Option<UserRow>, sqlx::Error> {
-    sqlx::query_as!(
-        UserRow,
+    sqlx::query_as(
         r#"WITH u AS (
                UPDATE till_users SET name = coalesce($3, name), pin_hash = coalesce($4, pin_hash),
                       active = coalesce($5, active),
+                      user_id = CASE WHEN $6 THEN $7 ELSE user_id END,
                       failed_pins = CASE WHEN $4::text IS NULL THEN failed_pins ELSE 0 END,
                       locked_until = CASE WHEN $4::text IS NULL THEN locked_until END,
                       updated_at = now()
@@ -240,17 +244,20 @@ pub async fn update_user(
            ), ended AS (
                UPDATE till_sessions SET ended_at = now()
                WHERE workspace_id = $1 AND till_user_id = (SELECT id FROM u) AND ended_at IS NULL
-                 AND ($4::text IS NOT NULL OR $5::bool IS FALSE)
+                 AND ($4::text IS NOT NULL OR $5::bool IS FALSE
+                      OR ($6 AND staff_root_id IS NOT NULL))
            )
-           SELECT id AS "id!", name AS "name!", user_id, active AS "active!",
-                  coalesce(locked_until > now(), false) AS "locked!", created_at AS "created_at!"
+           SELECT id, name, user_id, active,
+                  coalesce(locked_until > now(), false) AS locked, created_at
            FROM u"#,
-        workspace_id,
-        id,
-        name,
-        pin_hash,
-        active,
     )
+    .bind(workspace_id)
+    .bind(id)
+    .bind(name)
+    .bind(pin_hash)
+    .bind(active)
+    .bind(user_id.is_some())
+    .bind(user_id.flatten())
     .fetch_optional(db)
     .await
 }
@@ -383,7 +390,30 @@ pub async fn login_ok(
     Ok(ok.is_some())
 }
 
-/// Open a session for 8 hours, ending the user's older ones on this register; its expiry.
+/// Stop at two. A locked linked cashier still counts toward ambiguity.
+pub async fn linked_cashiers(
+    db: impl PgExecutor<'_>,
+    workspace_id: Uuid,
+    app_key_id: Uuid,
+    user_id: Uuid,
+) -> Result<Vec<(Uuid, bool)>, sqlx::Error> {
+    sqlx::query_as(
+        "SELECT u.id, coalesce(u.locked_until > now(), false)
+           FROM till_users u
+           JOIN workspace_members m ON m.workspace_id = u.workspace_id AND m.user_id = u.user_id AND m.active
+          WHERE u.workspace_id = $1 AND u.user_id = $3 AND u.active
+            AND EXISTS (SELECT 1 FROM till_pairings
+                         WHERE workspace_id = $1 AND app_key_id = $2 AND redeemed_at IS NOT NULL)
+          LIMIT 2",
+    )
+    .bind(workspace_id)
+    .bind(app_key_id)
+    .bind(user_id)
+    .fetch_all(db)
+    .await
+}
+
+/// End older sessions for this cashier and register. Staff sessions cannot outlive their login.
 pub async fn insert_session(
     db: impl PgExecutor<'_>,
     workspace_id: Uuid,
@@ -391,24 +421,33 @@ pub async fn insert_session(
     till_user_id: Uuid,
     app_key_id: Uuid,
     token_hash: &[u8; 32],
-) -> Result<DateTime<Utc>, sqlx::Error> {
-    sqlx::query_scalar!(
-        "WITH old AS (
+    staff_root_id: Option<Uuid>,
+) -> Result<Option<DateTime<Utc>>, sqlx::Error> {
+    // Serialize with Office logout. A revoked grant must not end an existing PIN session.
+    sqlx::query_scalar(
+        "WITH parent AS (
+             SELECT expires_at FROM access_tokens
+             WHERE id = $6 AND browser_client = 'office' AND expires_at > now()
+             FOR KEY SHARE
+         ), old AS (
              UPDATE till_sessions SET ended_at = now()
              WHERE workspace_id = $1 AND till_user_id = $3 AND register_id = $2
-               AND ended_at IS NULL
+               AND ended_at IS NULL AND ($6 IS NULL OR EXISTS (SELECT 1 FROM parent))
          )
          INSERT INTO till_sessions (workspace_id, register_id, till_user_id, app_key_id,
-                                    token_hash, created_at, expires_at)
-         VALUES ($1, $2, $3, $4, $5, now(), now() + interval '8 hours')
+                                    token_hash, created_at, expires_at, staff_root_id)
+         SELECT $1, $2, $3, $4, $5, now(),
+                least(now() + interval '8 hours', (SELECT expires_at FROM parent)), $6
+         WHERE $6 IS NULL OR EXISTS (SELECT 1 FROM parent)
          RETURNING expires_at",
-        workspace_id,
-        register_id,
-        till_user_id,
-        app_key_id,
-        &token_hash[..],
     )
-    .fetch_one(db)
+    .bind(workspace_id)
+    .bind(register_id)
+    .bind(till_user_id)
+    .bind(app_key_id)
+    .bind(&token_hash[..])
+    .bind(staff_root_id)
+    .fetch_optional(db)
     .await
 }
 
@@ -418,10 +457,9 @@ pub async fn live_session(
     db: impl PgExecutor<'_>,
     token_hash: &[u8; 32],
 ) -> Result<Option<SessionRow>, sqlx::Error> {
-    sqlx::query_as!(
-        SessionRow,
-        r#"SELECT s.id, s.workspace_id, s.register_id, r.name AS register_name, r.warehouse_id,
-                r.currency_id, upper(c.asset_type) AS "currency_code!",
+    sqlx::query_as(
+        "SELECT s.id, s.staff_root_id, s.workspace_id, s.register_id, r.name AS register_name, r.warehouse_id,
+                r.currency_id, upper(c.asset_type) AS currency_code,
                 c.decimals AS currency_decimals, s.till_user_id, u.name AS user_name, s.expires_at
          FROM till_sessions s
          JOIN till_registers r ON r.workspace_id = s.workspace_id AND r.id = s.register_id
@@ -431,9 +469,23 @@ pub async fn live_session(
          JOIN till_users u ON u.workspace_id = s.workspace_id AND u.id = s.till_user_id
                           AND u.active
          JOIN workspaces w ON w.id = s.workspace_id AND w.deleted_at IS NULL
-         WHERE s.token_hash = $1 AND s.ended_at IS NULL AND s.expires_at > now()"#,
-        &token_hash[..],
+         WHERE s.token_hash = $1 AND s.ended_at IS NULL AND s.expires_at > now()
+           AND (s.staff_root_id IS NULL OR (
+               (r.locked_until IS NULL OR r.locked_until <= now())
+               AND (u.locked_until IS NULL OR u.locked_until <= now())
+               AND 'till:login' = ANY(a.scopes)
+               AND EXISTS (
+                   SELECT 1 FROM access_tokens t
+                   JOIN users member ON member.id = t.user_id AND member.deleted_at IS NULL
+                   JOIN workspace_members m ON m.user_id = t.user_id AND m.workspace_id = s.workspace_id
+                   WHERE t.id = s.staff_root_id AND t.expires_at > now() AND m.active AND t.user_id = u.user_id)
+               AND NOT EXISTS (
+                   SELECT 1 FROM till_users other
+                   WHERE other.workspace_id = u.workspace_id AND other.user_id = u.user_id
+                     AND other.active AND other.id <> u.id)
+           ))",
     )
+    .bind(&token_hash[..])
     .fetch_optional(db)
     .await
 }

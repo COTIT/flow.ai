@@ -109,8 +109,10 @@ export function ensureSession(queryClient: QueryClient) {
  */
 export async function signOut(queryClient: QueryClient) {
   await queryClient.cancelQueries()
-  // Ends the token on the API; signed out here even if that call fails.
-  await authLogout().catch(() => undefined)
+  const token = sessionStore.getState().token
+  await authLogout().catch((error) => {
+    if (token?.startsWith('browser.') && apiStatus(error) !== 401) throw error
+  })
   sessionStore.getState().signOut()
   queryClient.clear()
 }

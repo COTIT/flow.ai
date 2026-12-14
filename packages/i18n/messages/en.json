@@ -1,5 +1,7 @@
 {
   "common": {
+    "askFlow": "Ask Flow",
+    "opensNewTab": "Opens in a new tab",
     "loading": "Loading…",
     "error": "Something went wrong. Try again.",
     "logout": "Log out",

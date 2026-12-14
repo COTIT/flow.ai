@@ -22,16 +22,36 @@ export default function TillLayout({
   const hydrated = useTill((s) => s.hydrated)
   const device = useTill((s) => s.device)
   const session = useTill((s) => s.session)
+  const manualLogin = useTill((s) => s.manualLogin)
   const online = useOnline()
   React.useEffect(() => {
     if (!hydrated) return
     if (!device) router.replace("/setup")
-    else if (!session) router.replace("/login")
-  }, [hydrated, device, session, router])
+    else if (!session) {
+      // A switch starts a fresh sale. A deep link can resume its intended screen.
+      router.replace(
+        manualLogin || pathname === "/sale"
+          ? "/login"
+          : `/login?next=${encodeURIComponent(pathname)}`
+      )
+    }
+  }, [hydrated, device, session, router, manualLogin, pathname])
 
   // The stored login may predate a field (currency, accepted cash) or a settings change:
   // refresh the register from /till/me on start and whenever the till comes back online.
   const token = session?.token
+  const staffExpiry = session?.staff_session ? session.expires_at : undefined
+  React.useEffect(() => {
+    if (!staffExpiry) return
+    const timer = window.setTimeout(
+      () => {
+        if (tillStore.getState().session?.token === token)
+          tillStore.getState().signOut("expired")
+      },
+      Math.max(0, Date.parse(staffExpiry) - Date.now())
+    )
+    return () => window.clearTimeout(timer)
+  }, [staffExpiry, token])
   React.useEffect(() => {
     if (!token || !device) return
     const refresh = () =>
@@ -44,8 +64,16 @@ export default function TillLayout({
         .catch(() => undefined) // offline or ended: the stored copy stands, a 401 logs out
     void refresh()
     window.addEventListener("online", refresh)
-    return () => window.removeEventListener("online", refresh)
-  }, [token, device])
+    if (staffExpiry) {
+      window.addEventListener("focus", refresh)
+      window.addEventListener("pageshow", refresh)
+    }
+    return () => {
+      window.removeEventListener("online", refresh)
+      window.removeEventListener("focus", refresh)
+      window.removeEventListener("pageshow", refresh)
+    }
+  }, [token, device, staffExpiry])
 
   if (!hydrated || !device || !session)
     return <main className="till" aria-busy aria-label={t("common.loading")} />

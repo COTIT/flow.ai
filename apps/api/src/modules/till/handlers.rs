@@ -5,7 +5,8 @@
 use axum::{
     Json,
     extract::{Path, Query, State},
-    http::StatusCode,
+    http::{HeaderMap, StatusCode, header::SET_COOKIE},
+    response::IntoResponse,
 };
 
 use crate::{
@@ -21,12 +22,13 @@ use crate::{
     },
     modules::{
         app_keys::dto::ListQuery,
+        auth::browser,
         till::{
             dto::{
                 CreateRegisterRequest, CreateTillUserRequest, PairRequest, PairedResource,
                 PairingCode, PrivilegedSessionResource, RegisterKeyed, RegisterResource,
-                SessionResource, TillLoginRequest, TillLoginResource, TillUserBrief,
-                TillUserResource, UpdateTillUserRequest,
+                SessionResource, TillLoginRequest, TillLoginResource, TillSsoRequest,
+                TillUserBrief, TillUserResource, UpdateTillUserRequest,
             },
             privileged::PrivilegedTill,
             service,
@@ -237,6 +239,35 @@ pub async fn login(
     Ok(Data(body))
 }
 
+/// POST /till/sso -> cashier session bound to the browser login and paired key.
+#[utoipa::path(
+    post, path = "/workspace/{workspace}/till/sso", tag = "till",
+    operation_id = "till_sso", summary = "Sign in the linked cashier on a paired register",
+    params(("workspace" = Uuid, Path, description = "Workspace id")),
+    request_body = TillSsoRequest,
+    responses(
+        (status = 200, body = Envelope<TillLoginResource>, description = "Cookie-bound session, valid up to eight hours"),
+        (status = 401, body = MessageBody, description = "Invalid device key or browser authorization"),
+        (status = 403, body = MessageBody, description = "Not paired, missing device scope or no unique active cashier link"),
+        (status = 404, body = MessageBody, description = "Workspace mismatch"),
+        (status = 429, body = MessageBody, description = "Register or cashier locked"),
+    ),
+    security(("app_key" = []))
+)]
+pub async fn sso(
+    State(state): State<AppState>,
+    key: AppKey,
+    Path(workspace): Path<String>,
+    headers: HeaderMap,
+    Json(input): Json<TillSsoRequest>,
+) -> Result<impl IntoResponse, AppError> {
+    let grant = browser::redeem(&state, &headers, "till", &input.code, &input.verifier).await?;
+    let mut body = service::sso(&state, &key, &workspace, &grant).await?;
+    let cookie = browser::session_cookie("till", &body.token, body.session.expires_at);
+    body.token = browser::handle("till", &body.token);
+    Ok(([(SET_COOKIE, cookie)], Data(body)))
+}
+
 /// POST /till/logout -> 204.
 #[utoipa::path(
     post, path = "/workspace/{workspace}/till/logout", tag = "till",
@@ -252,9 +283,16 @@ pub async fn login(
 pub async fn logout(
     State(state): State<AppState>,
     session: TillSession,
-) -> Result<StatusCode, AppError> {
+) -> Result<impl IntoResponse, AppError> {
     service::logout(&state, &session.row).await?;
-    Ok(StatusCode::NO_CONTENT)
+    let mut response = StatusCode::NO_CONTENT.into_response();
+    if session.row.staff_root_id.is_some() {
+        response.headers_mut().insert(
+            SET_COOKIE,
+            browser::session_cookie("till", "", chrono::Utc::now()),
+        );
+    }
+    Ok(response)
 }
 
 /// GET /till/me -> `{data:{register, user, expires_at}}`.

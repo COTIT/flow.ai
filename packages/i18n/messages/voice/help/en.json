@@ -316,6 +316,468 @@
       ],
       "answer": "Open Purchase approvals, pick a request under To decide, and choose Approve, Reject or Send back. You can't decide a request you made yourself.",
       "office": "Purchase approvals, then To decide"
+    },
+    "easypost": {
+      "questions": [
+        "Where do I enter my EasyPost API key?",
+        "Connect EasyPost for shipping",
+        "Update my EasyPost key"
+      ],
+      "answer": "In Office, open Settings, Shipping, then EasyPost. Enter the EasyPost API key only in its secure field and save. App keys give other apps access to Sayla, so never put an EasyPost key there or in chat.",
+      "office": "Office · Shipping · EasyPost"
+    },
+    "shipping": {
+      "questions": [
+        "Where are shipping settings?",
+        "Set a default parcel",
+        "Change shipping speeds and rates"
+      ],
+      "answer": "In Office, open Shipping and set the dispatch warehouse, parcel dimensions and carrier rule. Under delivery speeds, check the countries, prices and lead times.",
+      "office": "Office · Shipping"
+    },
+    "app_keys": {
+      "questions": [
+        "How do I create a Sayla app key?",
+        "Revoke an application key",
+        "Give an external app access to the Sayla API"
+      ],
+      "answer": "Open App keys in Office and choose New key. Select the app type and only the permissions it needs, then save and store the key securely. Never share it in chat.",
+      "office": "Office · App keys"
+    },
+    "webhooks": {
+      "questions": [
+        "Where do I configure webhooks?",
+        "Check webhook status",
+        "Which events reach my endpoint?"
+      ],
+      "answer": "Open Webhooks in Office and find the endpoint. Check its subscribed events and active status there, keeping signing secrets out of chat.",
+      "office": "Office · Webhooks"
+    },
+    "payment_setup": {
+      "questions": [
+        "How do I set up a payment provider?",
+        "Configure payment credentials",
+        "Change payment gateway settings",
+        "Set up Globadyme payments"
+      ],
+      "answer": "In Office, open Payment settings and check the provider and deployment environment. Enter credentials only in the secure form, save and check the setup warnings before enabling payments.",
+      "office": "Office · Payment settings"
+    },
+    "workflows": {
+      "questions": [
+        "Where are integration workflow runs?",
+        "View workflow history",
+        "Find automation runs"
+      ],
+      "answer": "Open Workflows under Integrations and check the run status. Ask Sayla to list runs for current results.",
+      "office": "Office · Workflows"
+    },
+    "sync_incidents": {
+      "questions": [
+        "Find integration sync problems",
+        "Where are synchronisation incidents?",
+        "Check failed syncs"
+      ],
+      "answer": "Open Sync problems and select the affected run to see what failed and when. Ask Sayla for recorded incidents before deciding whether to verify a fix.",
+      "office": "Office · Sync problems"
+    },
+    "integration_matching": {
+      "questions": [
+        "Where are three-way matches?",
+        "Match a purchase order to receipts and bills",
+        "Check integration matching results"
+      ],
+      "answer": "Open Matching and compare the purchase order, receipt and bill. Ask Sayla to list recorded matches and check the time of the result.",
+      "office": "Office · Matching"
+    },
+    "integration_stock": {
+      "questions": [
+        "Compare stock across systems",
+        "Find integration stock differences",
+        "Check ERP stock discrepancies"
+      ],
+      "answer": "Open the integration stock checks to compare quantities between systems. Ask Sayla for recorded checks and verify the timestamp before acting.",
+      "office": "Office · Integration stock checks"
+    },
+    "customer_group": {
+      "questions": [
+        "How do I find group customers?",
+        "Search group parties",
+        "Find a customer across entities"
+      ],
+      "answer": "Search for a customer by name in the group customer view. Check the matching entity before opening the record.",
+      "office": "Office · Group customers"
+    },
+    "group_close": {
+      "questions": [
+        "Where is group close?",
+        "Prepare the group closing pack",
+        "Review consolidated closing results"
+      ],
+      "answer": "Open Group close in Office and check the reporting period and entities. Review the closing pack before using the results.",
+      "office": "Office · Group close"
+    },
+    "cross_reports": {
+      "questions": [
+        "Run a cross-system report",
+        "Where are combined reports?",
+        "Find cross reporting templates"
+      ],
+      "answer": "Open cross-system reports, choose a report and check its inputs. Review the run and its sources together.",
+      "office": "Office · Cross-system reports"
+    },
+    "supply_links": {
+      "questions": [
+        "How do supply links work?",
+        "Connect a farm co-op to a shop",
+        "Find supply partners"
+      ],
+      "answer": "Check Supply links in Office for the partner account and status. The co-op grants access from its own account and the shop must accept the link before dispatch.",
+      "office": "Office · Supply links"
+    },
+    "purchase_return": {
+      "questions": [
+        "How do I find purchase returns?",
+        "Where are supplier returns?",
+        "Review goods sent back to a vendor"
+      ],
+      "answer": "Open Purchase returns in Office. Choose the return and check the supplier and returned quantities.",
+      "office": "Office · Purchase returns"
+    },
+    "payment_list": {
+      "questions": [
+        "Where is the payments list?",
+        "Review payment records",
+        "Find incoming payment history"
+      ],
+      "answer": "Open Payments in Office and check the reference, date and amount against the payment you need.",
+      "office": "Office · Payments"
+    },
+    "warehouses": {
+      "questions": [
+        "List warehouses",
+        "Where are my storage locations?",
+        "Show warehouse names"
+      ],
+      "answer": "Open Warehouses under Stock to review locations, or ask Sayla to list them. Check the warehouse before moving goods.",
+      "office": "Office · Warehouses"
+    },
+    "taxes": {
+      "questions": [
+        "Where are tax profiles?",
+        "List VAT profiles",
+        "Check tax settings"
+      ],
+      "answer": "Open Taxes in Office to check the tax profiles, or ask Sayla for the list. Confirm the relevant profile before assigning it.",
+      "office": "Office · Taxes"
+    },
+    "journals": {
+      "questions": [
+        "Where are journal entries?",
+        "List accounting journals",
+        "Check posted journals"
+      ],
+      "answer": "Open Journals under Accounting and choose an entry to check its lines. Ask Sayla to list the entries.",
+      "office": "Office · Journals"
+    },
+    "search": {
+      "questions": [
+        "Search the whole workspace",
+        "Where is global search?",
+        "Find records across Office"
+      ],
+      "answer": "Open Search in Office and enter a name or reference. Check the record type and number before opening a result.",
+      "office": "Office · Search"
+    },
+    "flow_explore": {
+      "questions": [
+        "Explore Flow capabilities",
+        "What can I do in Flow?",
+        "Where are the task examples?"
+      ],
+      "answer": "Open Explore in Flow and choose a kind of task. Check which examples your role can use before trying one.",
+      "office": "Flow · Explore"
+    },
+    "field_farm": {
+      "questions": [
+        "Where is my farm in Ruaha Field?",
+        "View my plots",
+        "Find my crop cycles"
+      ],
+      "answer": "Sign in to Ruaha Field as a farmer and open My farm. Select the farm and plot to check the crop cycle.",
+      "office": "Ruaha Field · My farm"
+    },
+    "field_surveys": {
+      "questions": [
+        "Where are my farmer surveys?",
+        "Answer a Ruaha questionnaire",
+        "Find available farm surveys"
+      ],
+      "answer": "In Ruaha Field, choose the farmer role and open Surveys. Pick an available survey and check your answers before submitting.",
+      "office": "Ruaha Field · Surveys"
+    },
+    "field_register": {
+      "questions": [
+        "Register a farmer in Ruaha Field",
+        "Enrol a grower",
+        "Add a person to a village"
+      ],
+      "answer": "Use Register on the officer screen in Ruaha Field. Check the village and the person's details before submitting, then open the saved record to verify it.",
+      "office": "Ruaha Field · Register"
+    },
+    "field_demand": {
+      "questions": [
+        "Check buyer demand in Ruaha",
+        "Where are market requests?",
+        "Find farm demand by crop"
+      ],
+      "answer": "In Ruaha Field, open Demand in the operations menu. Select a demand and check the requested crop and quantity.",
+      "office": "Ruaha Field · Demand"
+    },
+    "field_delivery": {
+      "questions": [
+        "Record a farmer delivery",
+        "Buy harvest in Ruaha",
+        "Receive crop deliveries from farmers"
+      ],
+      "answer": "In Ruaha Field, open Dispatch and choose Buy harvest. Pick the crop and receiving warehouse, then check the available harvest, weight and price before confirming. If no harvest is available, stop and check the harvest record.",
+      "office": "Ruaha Field · Dispatch · Buy harvest"
+    },
+    "field_dispatch": {
+      "questions": [
+        "Dispatch a lot to a shop",
+        "Send harvest stock from Ruaha",
+        "Ship a batch from the co-op"
+      ],
+      "answer": "In Ruaha Field, open Dispatch and choose Send. Check the active supply link, lot, warehouse and available quantity before sending.",
+      "office": "Ruaha Field · Dispatch · Send"
+    },
+    "field_tower": {
+      "questions": [
+        "Where is the Ruaha tower?",
+        "Compare village production",
+        "See harvest production by village"
+      ],
+      "answer": "Open Tower in Ruaha Field and choose Production. Check the village and crop context before comparing harvest figures.",
+      "office": "Ruaha Field · Tower · Production"
+    },
+    "till_pair": {
+      "questions": [
+        "How do I pair a till?",
+        "Set up a POS device",
+        "Get a register pairing code"
+      ],
+      "answer": "In Office, open Till, Registers and choose Pair a till. Enter the shop name and one-time code on that device only, then sign in there. Never send a code or PIN in chat.",
+      "office": "Office · Till · Registers"
+    },
+    "till_sale": {
+      "questions": [
+        "How do I ring up a sale?",
+        "Take payment at the POS",
+        "Scan a barcode on the till"
+      ],
+      "answer": "On the paired till, sign in and open Sale. Scan the items, check quantities and choose Take payment. Cash needs an open shift and card payments must run on the terminal first.",
+      "office": "Till · Sale"
+    },
+    "till_drawer": {
+      "questions": [
+        "Open a till shift",
+        "Close the cash drawer",
+        "Count the POS float"
+      ],
+      "answer": "On the till, open Drawer and count the starting cash before opening a shift. To close, count the drawer again and check the totals before confirming.",
+      "office": "Till · Drawer"
+    },
+    "till_refund": {
+      "questions": [
+        "Refund a till sale",
+        "Return a POS purchase",
+        "Refund a cash register receipt"
+      ],
+      "answer": "On the till, open Returns and find the sale by receipt number. Check the items and quantities, book the return and refund the credit. A manager must approve online, and a card refund needs terminal confirmation.",
+      "office": "Till · Returns"
+    },
+    "till_offline": {
+      "questions": [
+        "Sync offline till sales",
+        "Check the POS queue",
+        "Recover unsent register sales"
+      ],
+      "answer": "Reconnect the original till and sign in as the cashier who booked the sale. Open Offline sales and choose Sync now. Show conflicts to the office before dismissing them.",
+      "office": "Till · Offline sales"
+    },
+    "shop_checkout": {
+      "questions": [
+        "How do I buy from the online shop?",
+        "Check out my shopping cart",
+        "Order from the webshop"
+      ],
+      "answer": "Choose a product in the shop and add it to your cart. Go to checkout, enter the requested details and check the final total before placing the order. Follow the payment instructions shown there.",
+      "office": "Shop · Products"
+    },
+    "shop_passport": {
+      "questions": [
+        "Where can I check a batch code?",
+        "Scan a product passport",
+        "Trace a purchase in the shop"
+      ],
+      "answer": "Use the public code on the package to look up its batch passport in the shop. Check the code again if no passport appears. Only published information is visible.",
+      "office": "Shop · Trace a batch"
+    },
+    "landing": {
+      "questions": [
+        "How does Sayla work?",
+        "Show the public landing page",
+        "Explain the journey from farm to shop"
+      ],
+      "answer": "Open the Sayla website and follow the journey from farm to shop. The passport section shows how customers can check published product information.",
+      "office": "Sayla · How it works"
+    },
+    "support": {
+      "questions": [
+        "How can I contact support?",
+        "Talk to a human",
+        "Report a bug to Sayla"
+      ],
+      "answer": "Email {email} with the app name, what you tried and what happened. Leave out passwords, keys, PINs and personal records.",
+      "office": "Sayla · Support"
+    },
+    "office": {
+      "questions": [
+        "Where is the Office overview?",
+        "Open the Office home page",
+        "Find my business dashboard"
+      ],
+      "answer": "Start on the Office overview. Open a sales, stock or supply card to see details available to your role.",
+      "office": "Office · Overview"
+    },
+    "accounting": {
+      "questions": [
+        "How does accounting work?",
+        "Where is bookkeeping?",
+        "Open the accounts overview"
+      ],
+      "answer": "Accounting opens at Journals. Use Accounts to inspect the chart of accounts, Banking to review statements or Reports for period totals.",
+      "office": "Office · Accounting"
+    },
+    "finance": {
+      "questions": [
+        "Where is group finance?",
+        "Check group receivables",
+        "Find customer statements by entity"
+      ],
+      "answer": "Open Group receivables in Office. Search for the customer, check the entity and open the matching statement.",
+      "office": "Office · Group receivables"
+    },
+    "products": {
+      "questions": [
+        "Browse the product catalogue",
+        "Where is the item list?",
+        "Show the products page"
+      ],
+      "answer": "Open Products or ask Sayla for the product list. Select the item to check its details and options.",
+      "office": "Office · Products"
+    },
+    "orders": {
+      "questions": [
+        "Where is the orders page?",
+        "Show my order list",
+        "Find an existing order"
+      ],
+      "answer": "Open Orders or ask Sayla for the list. Check the customer, number and date before opening an order.",
+      "office": "Office · Orders"
+    },
+    "invoices": {
+      "questions": [
+        "Where is the invoice list?",
+        "Browse all sales invoices",
+        "Find an existing invoice"
+      ],
+      "answer": "Open Invoices or ask Sayla to list them. Check the invoice number, customer and date before opening the document.",
+      "office": "Office · Invoices"
+    },
+    "lots": {
+      "questions": [
+        "Where is the batch list?",
+        "Look up a lot in Office",
+        "Review stock batches"
+      ],
+      "answer": "Open Batches or ask Sayla to list the lots. Match the batch code and product before checking its details.",
+      "office": "Office · Batches"
+    },
+    "supply": {
+      "questions": [
+        "How do I track supply transfers?",
+        "Find incoming consignments",
+        "Check the supply chain"
+      ],
+      "answer": "Open Supply transfers and check the partner, lot and transfer status. Ask Sayla for the current transfer list.",
+      "office": "Office · Supply transfers"
+    },
+    "till_registers": {
+      "questions": [
+        "List cash registers",
+        "Check paired devices",
+        "Review POS registers"
+      ],
+      "answer": "Open Registers under Till in Office or ask Sayla for the list. Check the register name and pairing status before changing devices.",
+      "office": "Office · Till · Registers"
+    },
+    "till_users": {
+      "questions": [
+        "List cashiers",
+        "Where are till users?",
+        "Who can sign in to the POS?"
+      ],
+      "answer": "Open Till users in Office to check the cashier list. Never ask a cashier to send a PIN in chat.",
+      "office": "Office · Till · Users"
+    },
+    "till_vaults": {
+      "questions": [
+        "Where are cash vaults?",
+        "View till safes",
+        "List the vaults"
+      ],
+      "answer": "Open Vaults under Till in Office or ask Sayla for the list. Confirm the vault name before reviewing cash activity.",
+      "office": "Office · Till · Vaults"
+    },
+    "field_officer": {
+      "questions": [
+        "Open the field officer overview",
+        "Which villages are assigned to me?",
+        "Where do officers start?"
+      ],
+      "answer": "Open the officer home in Ruaha Field to check assigned villages and records needing verification. If no village appears, ask the project administrator about your assignment.",
+      "office": "Ruaha Field · Officer"
+    },
+    "field_ops": {
+      "questions": [
+        "Open the operations overview",
+        "Where is the Ruaha operations dashboard?",
+        "Show Field operations queues"
+      ],
+      "answer": "Open the operations home in Ruaha Field. Select the open demand count to review the corresponding list.",
+      "office": "Ruaha Field · Operations"
+    },
+    "integration_setup": {
+      "questions": [
+        "Where do I put the Odoo API key?",
+        "Configure a NetSuite private key",
+        "Connect Zoho Inventory or ERPNext"
+      ],
+      "answer": "In Office, open Integrations and choose the connection provider. Enter the requested credentials in its secure form only, then check the connection status there. Never send provider keys, secrets or refresh tokens in chat.",
+      "office": "Office · Integrations · Connections"
     }
+  },
+  "clarify": "Which task do you mean?",
+  "clarifyKey": "Do you mean an EasyPost shipping key, a Sayla app key or payment provider credentials?",
+  "summaries": {
+    "office": "Office is the back office for sales, purchases, stock, accounting, supply and team settings. An invoice records a sale, while a supplier bill records a purchase. An order, invoice and payment have separate statuses. A sales return and a till refund follow different processes.",
+    "integrations": "EasyPost is a shipping provider. Its credentials belong to shipping, while Sayla app keys grant other applications access to Sayla. Payment providers have their own credentials. Never request secrets in chat. A stored integration check is not proof of a current live connection.",
+    "flow": "Flow groups business tasks into scenes. Explore shows examples and availability for each role, while conversation history holds earlier discussions. A suggestion is not an approval. Only a verified tool result can establish that a change was saved.",
+    "field": "Ruaha Field separates farmers, field officers and operations. A farmer can follow their own crops, an officer registers people and the operations team handles buying and dispatch. Buying a harvest and sending a lot to a shop are distinct tasks.",
+    "till": "Till is the point of sale. Pairing a device, signing in and opening a shift are separate steps. Offline sales wait on the original register. Returns and refunds require an online manager approval. Never request a pairing code or PIN in conversation.",
+    "shop": "Shop is the public storefront. Cart totals are provisional until checkout. A product passport is public only after publication. A shop order is different from a sale at a physical till.",
+    "landing": "The public site introduces the journey from farm to shop and shows how batch passports work. Ask the assistant for the current support contact to report a problem. Never share credentials or private records with support."
   }
 }

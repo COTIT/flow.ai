@@ -5,6 +5,7 @@ import { onlineManager, useQueryClient } from "@tanstack/react-query"
 
 import { configureApi } from "@sayla/api-client/mutator"
 import { approvalStore } from "@/lib/approval"
+import { cartStore } from "@/lib/cart-store"
 import { catalogStore } from "@/lib/use-catalog"
 import { queueStore } from "@/lib/sale-queue"
 import { tillStore } from "@/lib/till-store"
@@ -42,11 +43,21 @@ export function TillProvider({ children }: { children: React.ReactNode }) {
     void tillStore.persist.rehydrate()
     void queueStore.persist.rehydrate()
     void catalogStore.persist.rehydrate()
+    const sync = (event: StorageEvent) => {
+      if (event.key === tillStore.persist.getOptions().name)
+        void tillStore.persist.rehydrate()
+    }
+    window.addEventListener("storage", sync)
+    return () => window.removeEventListener("storage", sync)
   }, [])
   React.useEffect(
     () =>
       tillStore.subscribe((now, before) => {
-        if (before.session && !now.session) queryClient.clear()
+        if (before.session && now.session?.token !== before.session.token) {
+          approvalStore.getState().end()
+          cartStore.getState().clear()
+          queryClient.clear()
+        }
       }),
     [queryClient]
   )

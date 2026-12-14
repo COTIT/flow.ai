@@ -1,5 +1,5 @@
 // P5: a review opens where the person is (the conversation beside the scene, the phone sheet, home's full
-// conversation), with "Yes, do it" in thumb reach; its receipt replaces it in place. SIMULATED voice + API.
+// conversation), with Approve in thumb reach; its receipt replaces it in place. SIMULATED voice + API.
 import type { Page } from "@playwright/test"
 
 import { s } from "./shell"
@@ -71,7 +71,7 @@ async function inReach(page: Page) {
 }
 
 function reviewTests() {
-  test("a review on a scene opens in place: Yes, do it in reach; the receipt replaces it; the URL stays", async ({
+  test("a review on a scene opens in place: Approve in reach; the receipt replaces it; the URL stays", async ({
     page,
     api,
   }) => {

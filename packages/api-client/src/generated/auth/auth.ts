@@ -25,7 +25,10 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  BrowserAuthorize,
+  BrowserExchange,
   CreateWorkspaceRequest,
+  EnvelopeBrowserCode,
   EnvelopeTokenResponse,
   LoginRequest,
   MessageBody,
@@ -56,6 +59,140 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
 };
 
 /**
+ * @summary Authorize a staff application with an S256 challenge
+ */
+export const browserAuthorize = (
+    browserAuthorizeBody: BodyType<BrowserAuthorize>,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeBrowserCode>(
+      {url: `/browser/authorize`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: browserAuthorizeBody, signal
+    },
+      options);
+    }
+
+
+
+
+export const getBrowserAuthorizeMutationKey = () => ['browserAuthorize'] as const;
+
+export const getBrowserAuthorizeMutationOptions = <TError = ErrorType<MessageBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof browserAuthorize>>, TError,BrowserAuthorizeMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof browserAuthorize>>, TError,BrowserAuthorizeMutationVariables, TContext> => {
+
+const mutationKey = getBrowserAuthorizeMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof browserAuthorize>>, BrowserAuthorizeMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  browserAuthorize(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type BrowserAuthorizeMutationResult = NonNullable<Awaited<ReturnType<typeof browserAuthorize>>>
+    export type BrowserAuthorizeMutationBody = BodyType<BrowserAuthorize>
+    export type BrowserAuthorizeMutationError = ErrorType<MessageBody>
+    export type BrowserAuthorizeMutationVariables = {data: BodyType<BrowserAuthorize>}
+
+    /**
+ * @summary Authorize a staff application with an S256 challenge
+ */
+export const useBrowserAuthorize = <TError = ErrorType<MessageBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof browserAuthorize>>, TError,BrowserAuthorizeMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof browserAuthorize>>,
+        TError,
+        BrowserAuthorizeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getBrowserAuthorizeMutationOptions(options), queryClient);
+    }
+    /**
+ * @summary Redeem an Office login for Flow or Field
+ */
+export const browserExchange = (
+    browserExchangeBody: BodyType<BrowserExchange>,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeTokenResponse>(
+      {url: `/browser/exchange`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: browserExchangeBody, signal
+    },
+      options);
+    }
+
+
+
+
+export const getBrowserExchangeMutationKey = () => ['browserExchange'] as const;
+
+export const getBrowserExchangeMutationOptions = <TError = ErrorType<MessageBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof browserExchange>>, TError,BrowserExchangeMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof browserExchange>>, TError,BrowserExchangeMutationVariables, TContext> => {
+
+const mutationKey = getBrowserExchangeMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof browserExchange>>, BrowserExchangeMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  browserExchange(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type BrowserExchangeMutationResult = NonNullable<Awaited<ReturnType<typeof browserExchange>>>
+    export type BrowserExchangeMutationBody = BodyType<BrowserExchange>
+    export type BrowserExchangeMutationError = ErrorType<MessageBody>
+    export type BrowserExchangeMutationVariables = {data: BodyType<BrowserExchange>}
+
+    /**
+ * @summary Redeem an Office login for Flow or Field
+ */
+export const useBrowserExchange = <TError = ErrorType<MessageBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof browserExchange>>, TError,BrowserExchangeMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof browserExchange>>,
+        TError,
+        BrowserExchangeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getBrowserExchangeMutationOptions(options), queryClient);
+    }
+    /**
  * @summary Sign up with a new workspace
  */
 export const authCreateWorkspace = (
@@ -188,6 +325,7 @@ export const useAuthResendVerification = <TError = ErrorType<MessageBody>,
       return useMutation(getAuthResendVerificationMutationOptions(options), queryClient);
     }
     /**
+ * Office browser clients send X-Sayla-Browser with a same-origin request. Browser responses bind the returned reference to an HttpOnly cookie.
  * @summary Log in
  */
 export const authLogin = (

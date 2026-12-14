@@ -64,10 +64,11 @@ export function Header({
       Promise.resolve().then(() => voice.end()),
       END_VOICE_MS
     )
-    logout.mutate()
+    logout.mutate(undefined,{onError:()=>setLeaving(false)})
   }
   return (
     <>
+      {logout.isError?<p role="alert">{t("common.error")}</p>:null}
       <a
         href="#flow-content"
         className="sr-only z-50 rounded-xl bg-foreground px-4 py-3 text-sm text-background focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:flex focus:min-h-11 focus:items-center"

@@ -5,6 +5,13 @@ import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
 
 import {
+  browserEnabled,
+  startSignIn,
+  takeSignIn,
+  takeReturnPath,
+} from "@sayla/api-client/browser"
+import {
+  tillSso,
   useTillLogin,
   useTillLoginUsers,
 } from "@sayla/api-client/endpoints/till"
@@ -15,6 +22,7 @@ import { Notice } from "@sayla/ui/components/notice"
 import { Skeleton } from "@sayla/ui/components/skeleton"
 import { AuthTop } from "@/components/auth-top"
 import { Keypad, type PadKey } from "@/components/keypad"
+import { loginPath } from "@/lib/login-path"
 import { deviceAuth, tillStore, useTill } from "@/lib/till-store"
 
 /** "AM" for Amina, "JM" for John Mwita: the tile's avatar. */
@@ -38,6 +46,11 @@ export default function LoginPage() {
   const ended = useTill((s) => s.ended)
   const [user, setUser] = React.useState<TillUserBrief | null>(null)
   const [pin, setPin] = React.useState("")
+  const [staff, setStaff] = React.useState<
+    "checking" | "disabled" | "ready" | "failed" | "locked"
+  >("checking")
+  const checked = React.useRef(false)
+  const destination = React.useRef("/sale")
 
   const users = useTillLoginUsers(device?.workspaceId ?? "", {
     query: { enabled: Boolean(device), retry: false },
@@ -54,10 +67,49 @@ export default function LoginPage() {
   React.useEffect(() => {
     if (!hydrated) return
     if (!device) router.replace("/setup")
-    else if (session) router.replace("/sale")
+    else if (session) router.replace(destination.current)
   }, [hydrated, device, session, router])
 
+  // A single attempt per visit, including React's development effect replay.
+  // Record the attempt before redirect so a lost callback cannot create a loop.
+  React.useEffect(() => {
+    if (!device || session || !users.isSuccess || checked.current) return
+    checked.current = true
+    async function check() {
+      destination.current = loginPath(
+        new URLSearchParams(location.search).get("next")
+      )
+      if (!device || !browserEnabled("till")) return setStaff("disabled")
+      const grant = await takeSignIn("till")
+      const current = tillStore.getState()
+      if (current.session || current.device?.deviceKey !== device.deviceKey)
+        return
+      const attempted = sessionStorage.getItem("sayla.till.signIn")
+      sessionStorage.removeItem("sayla.till.signIn")
+      if (attempted) destination.current = loginPath(attempted)
+      if (grant === "anonymous") return setStaff("ready")
+      if (!grant) {
+        if (attempted || current.manualLogin) return setStaff("ready")
+        sessionStorage.setItem("sayla.till.signIn", destination.current)
+        await startSignIn("till", destination.current)
+        return
+      }
+      destination.current = loginPath(takeReturnPath())
+      const { data } = await tillSso(device.workspaceId, grant, {
+        ...deviceAuth(device),
+        timeout: 10000,
+      })
+      const latest = tillStore.getState()
+      if (!latest.session && latest.device?.deviceKey === device.deviceKey)
+        latest.signIn(data)
+    }
+    void check().catch((error) =>
+      setStaff(error?.response?.status === 429 ? "locked" : "failed")
+    )
+  }, [device, session, users.isSuccess])
+
   if (!hydrated || !device) return null
+  const checking = users.isSuccess && staff === "checking"
 
   const keyRefused = [401, 403, 404].includes(
     users.error?.response?.status ?? 0
@@ -87,7 +139,7 @@ export default function LoginPage() {
           : (p + k).slice(0, MAX_PIN)
     )
   const submit = () => {
-    if (!user || !pin || login.isPending) return
+    if (checking || !user || !pin || login.isPending) return
     login.mutate({
       workspace: device.workspaceId,
       data: { till_user_id: user.id, pin },
@@ -125,7 +177,7 @@ export default function LoginPage() {
               </>
             ) : users.isError ? (
               <Notice variant="error" title={t("login.usersFailed")} />
-            ) : users.isPending ? (
+            ) : users.isPending || checking ? (
               <div
                 className="users"
                 role="status"
@@ -160,6 +212,29 @@ export default function LoginPage() {
               </ul>
             )}
           </div>
+          {staff === "failed" || staff === "locked" ? (
+            <Notice
+              variant="warning"
+              title={t(
+                staff === "locked" ? "login.locked" : "login.staffFailed"
+              )}
+            />
+          ) : null}
+          {users.isSuccess && !checking && staff !== "disabled" ? (
+            <Button
+              variant="outline"
+              className="btn-44"
+              disabled={login.isPending}
+              onClick={() => {
+                setStaff("checking")
+                void startSignIn("till", destination.current).catch(() =>
+                  setStaff("failed")
+                )
+              }}
+            >
+              {t("login.staff")}
+            </Button>
+          ) : null}
           <p className="mt-auto text-xs text-muted-foreground">
             {t("login.missing")}
           </p>
@@ -214,14 +289,14 @@ export default function LoginPage() {
           <Keypad
             fn="clear"
             keyboard
-            disabled={!user}
+            disabled={!user || checking}
             onKey={press}
             onEnter={submit}
           />
           <Button
             type="submit"
             className="btn-64 w-full"
-            disabled={!user || !pin || login.isPending}
+            disabled={checking || !user || !pin || login.isPending}
           >
             {t("login.submit")}
           </Button>

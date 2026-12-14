@@ -1,6 +1,7 @@
 "use client"
 
-import { useCallback } from "react"
+import { askFlowContext } from "@sayla/api-client/ask-flow"
+import { useCallback, useEffect, useState } from "react"
 import { useTranslations } from "next-intl"
 import { useUsersMe } from "@sayla/api-client/endpoints/users"
 import { cacheOwner } from "@sayla/api-client/query-persist"
@@ -25,6 +26,19 @@ export function VerifiedCache({ children }: { children: React.ReactNode }) {
     [ws]
   )
   const user = me.data?.data.user
+  const [requested, consume] = useState(() =>
+    typeof window !== "undefined"
+      ? askFlowContext(location.hash)?.workspace
+      : null
+  )
+  const target =
+    requested && choices.some((w) => w.id === requested) ? requested : null
+  useEffect(() => {
+    if (target && target !== ws) sessionStore.getState().selectWorkspace(target)
+  }, [target, ws])
+  // Consume once, so choosing a different workspace later remains possible.
+  if (requested && workspaces.data && (!target || target === ws)) consume(null)
+  if (target && target !== ws) return <p role="status">{t("common.loading")}</p>
   const current = choices.find((w) => w.id === ws)
   if ((!user || !workspaces.data) && (me.isPaused || workspaces.isPaused))
     return <p role="status">{t("flow.loadFailedOffline")}</p>

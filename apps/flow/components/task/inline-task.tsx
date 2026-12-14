@@ -22,7 +22,7 @@ import { Withdrawn } from "./withdrawn"
 /**
  * The task where the conversation is (P5): pinned under the transcript, just above the message box,
  * in place of the Results screen. The same parts that screen showed (a choice, a batch, an expired
- * or withdrawn notice, the review with "Yes, do it" / "No, cancel"), then the receipt in the same
+ * or withdrawn notice, the review and its decisions), then the receipt in the same
  * place. Details stay folded; on short screens it is compact so the buttons stay in reach.
  */
 export function InlineTask() {

@@ -19,7 +19,7 @@ function tillApi(api: FakeApi) {
     {
       id: "tu-1",
       name: "Amina",
-      user_id: null,
+      user_id: null as string | null,
       active: true,
       locked: true,
       created_at: "2026-10-01T08:00:00Z",
@@ -62,6 +62,12 @@ function tillApi(api: FakeApi) {
       registers.find((r) => r.id === params[1])!.key_prefix = "gtk_ef56"
       return { data: { key: "gtk_ef56_NEW_SECRET" } }
     })
+    .on("GET", "/workspace/:ws/users", () =>
+      paged([
+        { id: "m1", name: "Amina", email: "amina@example.com", active: true },
+        { id: "m2", name: "Former member", email: "former@example.com", active: false },
+      ])
+    )
     .on("GET", "/workspace/:ws/till/users", () => ({ data: users }))
     .on("POST", "/workspace/:ws/till/users", ({ body }) => {
       const b = body as { name: string }
@@ -70,7 +76,8 @@ function tillApi(api: FakeApi) {
     })
     .on("PATCH", "/workspace/:ws/till/users/:id", ({ params, body }) => {
       const u = users.find((x) => x.id === params[1])!
-      const b = body as { active?: boolean; pin?: string }
+      const b = body as { active?: boolean; pin?: string; user_id?: string | null }
+      if (b.user_id !== undefined) u.user_id = b.user_id
       if (b.pin) u.locked = false
       if (b.active !== undefined) u.active = b.active
       return { data: u }
@@ -262,6 +269,29 @@ test.describe("pairing without rights", () => {
     ).toContainText("This action is unauthorized.")
     await expect(page.getByLabel("Pairing code")).toHaveCount(0)
   })
+})
+
+test("till users can link and unlink active Office members without resetting the PIN", async ({ page, api }) => {
+  tillApi(api)
+  await page.goto("/till/users")
+  const action = page.getByRole("button", { name: "Office access for Amina" })
+  const member = page.getByRole("combobox", { name: "Office member" })
+  const save = page.getByRole("dialog").getByRole("button", { name: "Save" })
+  await action.click()
+  await expect(member.getByRole("option", { name: /Former member/ })).toHaveCount(0)
+  await member.selectOption({ label: "Amina · amina@example.com" })
+  await save.click()
+  await expect(page.getByText("Linked to Office")).toBeVisible()
+  await expect(page.getByText("Locked")).toBeVisible()
+  await action.click()
+  await expect(member).toHaveValue("m1")
+  await member.selectOption({ label: "PIN only" })
+  await save.click()
+  await expect(page.getByText("Linked to Office")).toHaveCount(0)
+  expect(api.callsTo("PATCH", "/workspace/:ws/till/users/:id").map((c) => c.body)).toEqual([
+    { user_id: "m1" }, { user_id: null },
+  ])
+  await expectFits(page)
 })
 
 test("till users: add, reset PIN, deactivate (cancel sends nothing)", async ({

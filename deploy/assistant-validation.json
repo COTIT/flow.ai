@@ -167,7 +167,8 @@
     "paidMultilingualAcceptance": "Deferred by user scope correction: exhaustive model/capability benchmark not completed and not a gate for initial deployment.",
     "environmentAgentBindings": "Production agent matches verified development conversation/platform settings; private credentials and single-workspace allowlist prepared on server, admission disabled. Applying runtime configuration remains pending deployment.",
     "physicalDevices": "user-owned after production deployment: Android/Chrome and iPhone/Safari microphone, speaker and camera; not tested",
-    "agentTemplateAhead": "Template e680cab90173e29da122376e1bd39b97eb7cb66286726c9beb991de7f6f2a866 is pending publication to development, staging and production."
+    "agentKnowledgeAhead": "Knowledge a5066619574a724a94a68491aee9a3f162845c30654a823bb25bb74215b0e35d is pending publication to development, staging and production.",
+    "agentTemplateAhead": "Template 60371908f9e865a8a8e8d3e094ea3a2098ac661330938131c3397a747cf7dc35 is pending publication to development, staging and production."
   },
   "scopeCorrection": "User directed stop scope creep: finish existing implementation and queued checks; no added features, test matrices or exhaustive model benchmark.",
   "continuity": {

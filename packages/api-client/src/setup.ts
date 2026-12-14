@@ -10,6 +10,13 @@ export function connectBrowser() {
   return configureApi({
     baseURL: "/v1",
     getToken: () => sessionStore.getState().token,
-    onUnauthorized: () => sessionStore.getState().signOut("expired"),
+    onUnauthorized: (error) => {
+      const session = sessionStore.getState()
+      if (
+        session.token &&
+        error.config?.headers.get("Authorization") === "Bearer " + session.token
+      )
+        session.signOut("expired")
+    },
   })
 }

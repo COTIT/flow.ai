@@ -76,6 +76,7 @@ import type {
   TillSalesListParams,
   TillSalesLookupParams,
   TillShiftsListParams,
+  TillSsoRequest,
   TransferRequest,
   UnprocessableBody,
   UpdateTillUserRequest,
@@ -2454,6 +2455,74 @@ export function useTillShiftsList<TData = Awaited<ReturnType<typeof tillShiftsLi
 
 
 /**
+ * @summary Sign in the linked cashier on a paired register
+ */
+export const tillSso = (
+    workspace: string,
+    tillSsoRequest: BodyType<TillSsoRequest>,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeTillLoginResource>(
+      {url: `/workspace/${workspace}/till/sso`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: tillSsoRequest, signal
+    },
+      options);
+    }
+
+
+
+
+export const getTillSsoMutationKey = () => ['tillSso'] as const;
+
+export const getTillSsoMutationOptions = <TError = ErrorType<MessageBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof tillSso>>, TError,TillSsoMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof tillSso>>, TError,TillSsoMutationVariables, TContext> => {
+
+const mutationKey = getTillSsoMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof tillSso>>, TillSsoMutationVariables> = (props) => {
+          const {workspace,data} = props ?? {};
+
+          return  tillSso(workspace,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type TillSsoMutationResult = NonNullable<Awaited<ReturnType<typeof tillSso>>>
+    export type TillSsoMutationBody = BodyType<TillSsoRequest>
+    export type TillSsoMutationError = ErrorType<MessageBody>
+    export type TillSsoMutationVariables = {workspace: string;data: BodyType<TillSsoRequest>}
+
+    /**
+ * @summary Sign in the linked cashier on a paired register
+ */
+export const useTillSso = <TError = ErrorType<MessageBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof tillSso>>, TError,TillSsoMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof tillSso>>,
+        TError,
+        TillSsoMutationVariables,
+        TContext
+      > => {
+      return useMutation(getTillSsoMutationOptions(options), queryClient);
+    }
+    /**
  * @summary Move cash between drawer and vault
  */
 export const tillTransfersCreate = (

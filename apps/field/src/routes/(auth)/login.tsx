@@ -1,8 +1,11 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
 
+import { browserEnabled, startSignIn, takeReturnPath, takeSignIn } from '@sayla/api-client/browser'
+import { sessionStore } from '@sayla/api-client/session'
+import { browserExchange } from '@sayla/api-client/endpoints/auth'
 import { LoginScreen } from '@/app/LoginScreen'
 import { resolveLanding, safeRedirect } from '@/app/membership'
-import { ensureSession } from '@/app/session'
+import { ensureSession, sessionQuery } from '@/app/session'
 
 export const Route = createFileRoute('/(auth)/login')({
   // Genuinely optional, so `navigate({ to: '/login' })` needs no search
@@ -16,8 +19,26 @@ export const Route = createFileRoute('/(auth)/login')({
    * mutually exclusive states. `resolveLanding` already does this everywhere
    * else.
    */
-  beforeLoad: async ({ context, search }) => {
-    const session = await ensureSession(context.queryClient)
+  beforeLoad: async ({ context, search, preload }) => {
+    let session = await ensureSession(context.queryClient)
+    if (!session && !preload && browserEnabled('field') && navigator.onLine) {
+      const grant = await takeSignIn('field')
+      if (grant === 'anonymous') return
+      if (!grant) {
+        await startSignIn('field', safeRedirect(search.redirect) ?? '/')
+        return
+      }
+      try {
+        const { data } = await browserExchange({ client: 'field', ...grant })
+        sessionStore.getState().signIn(data)
+        session = await context.queryClient.fetchQuery(sessionQuery)
+      } catch {
+        // Farm phone and Google login remain available during a failed Office handoff.
+        return
+      }
+      const next = safeRedirect(takeReturnPath() ?? undefined)
+      if (session && next && next !== '/') throw redirect({ href: next })
+    }
     if (!session) return
 
     // A signed-in user arriving with ?redirect= was sent here by a guard and

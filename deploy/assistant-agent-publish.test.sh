@@ -39,6 +39,26 @@ class H(BaseHTTPRequestHandler):
         if self.headers.get('xi-api-key') != key: return self.reply(401, {'detail': 'bad key'})
         parts = self.path.strip('/').split('/')
         mode = (state / 'mode').read_text().strip() if (state / 'mode').exists() else ''
+        if self.path.startswith('/v1/convai/knowledge-base?'):
+            docs = [load(p.name) for p in sorted(state.glob('doc_*.json'))]
+            rows = [{k: d[k] for k in ('id','type','name')} for d in docs]
+            if 'cursor=more' in self.path:
+                return self.reply(200, {'documents':rows[10:], 'has_more':False})
+            return self.reply(200, {'documents':rows[:10], 'has_more':len(rows)>10, 'next_cursor':'more'})
+        if parts[:3] == ['v1', 'convai', 'knowledge-base']:
+            if method == 'POST' and parts[3:] == ['text']:
+                doc_id = 'doc_PRIVATE%03d' % len(list(state.glob('doc_*.json')))
+                save(doc_id+'.json', dict(body, id=doc_id, type='text', indexes=[]))
+                return self.reply(200, {'id':doc_id,'name':body['name']})
+            d=load(parts[3]+'.json')
+            if method=='GET' and parts[4]=='content':
+                return self.reply(200, 'tampered' if mode=='tamper' else d['text'])
+            if parts[4]=='rag-index':
+                if method=='POST':
+                    d['indexes']=[{'model':body['model'],'status':'failed' if mode=='fail_index' else 'succeeded'}]
+                    save(parts[3]+'.json',d)
+                    return self.reply(200, {'model':body['model'],'status':'in_progress'})
+                return self.reply(200, {'indexes':d['indexes']})
         if method == 'GET' and parts == ['v1', 'workspace', 'webhooks']:
             return self.reply(200, load('webhooks.json'))
         if parts[:3] == ['v1', 'convai', 'agents'] and len(parts) == 4:
@@ -91,12 +111,14 @@ PY
   python3 - "$HERE" "$tmp/state" "$AGENT" "$1" "${2:-}" <<'PY'
 import copy, json, pathlib, sys
 here, state, agent_id, shared, missing = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]), sys.argv[3], sys.argv[4] == '1', sys.argv[5]
-IDS = {'discover_genesy_tools': 'tool_DISCOVERFAKE0001', 'execute_genesy_tool': 'tool_EXECUTEFAKE00001', 'open_flow_view': 'tool_OPENVIEWFAKE0001', 'open_conversation_report': 'tool_REPORTFAKE000001'}
+IDS = {'discover_genesy_tools': 'tool_DISCOVERFAKE0001', 'execute_genesy_tool': 'tool_EXECUTEFAKE00001', 'open_flow_view': 'tool_OPENVIEWFAKE0001', 'open_conversation_report': 'tool_REPORTFAKE000001', 'ask_flow_questions': 'tool_QUESTIONFAKE0001'}
 t = json.loads((here / 'assistant-agent.template.json').read_text())
 live = copy.deepcopy(t['configuration'])
 cc = live['conversation_config']
 cc['conversation']['max_duration_seconds'] = 600
 cc['turn']['silence_end_call_timeout'] = 60
+cc['agent']['prompt']['knowledge_base'] = [{'type':'text','id':'doc_UNRELATED','name':'Other document','usage_mode':'prompt'}]
+cc['agent']['prompt']['rag'] = {'enabled':False, 'max_documents_length':12345, 'knowledge_base_tool_info':{'enabled_strategies':['keyword']}}
 cc['agent']['prompt']['prompt'] = 'Old prompt.\nSecond line.'
 cc['agent']['prompt']['tool_ids'] = [IDS[t['name']] for t in t['clientTools'] if t['name'] != missing]
 cc['tts'] = {'voice_id': 'voice_FAKEVOICE000001', 'stability': 0.5}
@@ -139,8 +161,8 @@ rename() { python3 -c 'import json,sys; p=sys.argv[1]; a=json.load(open(p)); a["
 patches() { grep -c '"method": "PATCH"' "$tmp/state/log" || true; }
 no_secrets() {
   for secret in "$KEY" "$AGENT" voice_FAKEVOICE000001 tool_DISCOVERFAKE0001 tool_EXECUTEFAKE00001 \
-    tool_OPENVIEWFAKE0001 tool_REPORTFAKE000001 tool_CREATED \
-    agent_FAKEPROD00000001 hook_FAKESTAGING0001 hook_FAKEPRODUCTION01 fake-origin.test 'Old prompt'; do
+    tool_OPENVIEWFAKE0001 tool_REPORTFAKE000001 tool_QUESTIONFAKE0001 tool_CREATED \
+    agent_FAKEPROD00000001 hook_FAKESTAGING0001 hook_FAKEPRODUCTION01 doc_PRIVATE doc_UNRELATED fake-origin.test 'Old prompt'; do
     if grep -qF "$secret" "$tmp/out"; then fail "printed a private value: $secret"; fi
   done
 }
@@ -188,6 +210,11 @@ assert tools[0]['path'] == '/v1/convai/tools/tool_EXECUTEFAKE00001'
 body = agent[0]['body']
 assert set(body) == {'conversation_config'}, body.keys()
 cc = body['conversation_config']
+prompt=cc['agent']['prompt']
+assert prompt.pop('rag')=={'enabled':True,'embedding_model':'multilingual_e5_large_instruct','knowledge_base_tool_info':{'enabled_strategies':['keyword','semantic']}}
+kb=prompt.pop('knowledge_base')
+assert len(kb)==22 and kb[0]=={'type':'text','id':'doc_UNRELATED','name':'Other document','usage_mode':'prompt'}
+assert len({d['id'] for d in kb})==22 and all(d['usage_mode']=='auto' for d in kb[1:])
 assert cc == {'agent': {'prompt': {'prompt': cc['agent']['prompt']['prompt']}},
               'conversation': {'max_duration_seconds': 1800}, 'turn': {'silence_end_call_timeout': 180}}, cc
 tool = tools[0]['body']['tool_config']
@@ -196,6 +223,7 @@ assert tool['extra_server_field'] == 'kept' and tool['name'] == 'execute_genesy_
 live = json.loads((pathlib.Path(sys.argv[1]) / 'agent.json').read_text())
 assert live['conversation_config']['tts']['voice_id'] == 'voice_FAKEVOICE000001'
 assert live['platform_settings']['call_limits'] == {'daily_limit': 150}
+assert live['conversation_config']['agent']['prompt']['rag']['max_documents_length']==12345
 assert live['platform_settings']['auth']['require_origin_header'] is True
 PY
 grep -qF "read-back matches the template" "$tmp/out" || fail "no read-back confirmation"
@@ -219,6 +247,7 @@ run development --apply || fail "no-op apply failed"
 [[ "$(patches)" == 0 ]] || fail "no-op apply sent a PATCH"
 grep -qF "matches the template" "$tmp/out" || fail "no-op not reported"
 
+if grep -q '"method": "POST"' "$tmp/state/log"; then fail "no-op created documents or indexes"; fi
 # 6. Same live agent recorded as staging, then production (confirmed): the gate closes.
 run staging --apply && fail "applied to an agent whose name says another environment"
 grep -qF "does not look like the staging agent" "$tmp/out" || fail "wrong-environment name not named"
@@ -285,14 +314,14 @@ python3 - "$HERE" "$tmp/state" "$tmp/validation.json" <<'PY' || fail "new tool n
 import json, pathlib, sys
 here, state, record = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]), pathlib.Path(sys.argv[3])
 log = [json.loads(l) for l in (state / 'log').read_text().splitlines()]
-posts = [e for e in log if e['method'] == 'POST']
+posts = [e for e in log if e['method'] == 'POST' and '/knowledge-base/' not in e['path']]
 assert [e['path'] for e in posts] == ['/v1/convai/tools'], posts
 template = json.loads((here / 'assistant-agent.template.json').read_text())
 wanted = next(t for t in template['clientTools'] if t['name'] == 'open_flow_view')
 assert posts[0]['body'] == {'tool_config': wanted}, posts[0]['body']
 agent = json.loads((state / 'agent.json').read_text())
 ids = agent['conversation_config']['agent']['prompt']['tool_ids']
-assert ids[:3] == ['tool_DISCOVERFAKE0001', 'tool_EXECUTEFAKE00001', 'tool_REPORTFAKE000001'] and ids[3].startswith('tool_CREATED') and len(ids) == 4, ids
+assert ids[:4] == ['tool_DISCOVERFAKE0001', 'tool_EXECUTEFAKE00001', 'tool_REPORTFAKE000001', 'tool_QUESTIONFAKE0001'] and ids[4].startswith('tool_CREATED') and len(ids) == 5, ids
 ev = json.loads(record.read_text())
 assert ev['provider']['applied']['development']['createdTools'] == ['open_flow_view'], ev['provider']['applied']['development']
 PY
@@ -356,5 +385,53 @@ no_secrets
 fixture 0; rename "Sayla Staging"; echo drop_webhook > "$tmp/state/mode"
 ASSISTANT_AGENT_WEBHOOK_ID=hook_FAKESTAGING0001 run staging --apply && fail "ignored webhook read-back mismatch"
 cmp -s "$tmp/validation.start.json" "$tmp/validation.json" || fail "webhook mismatch wrote evidence"
+
+# Do not silently switch unrelated automatic knowledge to a different embedding model.
+fixture 0
+python3 - "$tmp/state/agent.json" <<'PYTEST'
+import json, sys
+p=sys.argv[1]
+a=json.load(open(p))
+prompt=a['conversation_config']['agent']['prompt']
+prompt['knowledge_base'][0]['usage_mode']='auto'
+prompt['rag']={'enabled':True,'embedding_model':'e5_mistral_7b_instruct'}
+json.dump(a,open(p,'w'))
+PYTEST
+run development --apply && fail "changed the embedding model of an unrelated binding"
+if grep -q '"method": "\(POST\|PATCH\)"' "$tmp/state/log"; then fail "model conflict wrote"; fi
+
+# Failed indexing and text mismatches must leave the agent and evidence alone.
+fixture 0
+echo fail_index > "$tmp/state/mode"
+run development --apply && fail "failed index accepted"
+grep -q 'indexing failed' "$tmp/out" || fail "indexing failure not explained"
+[[ "$(patches)" == 0 ]] || fail "failed index changed the agent"
+cmp -s "$tmp/validation.start.json" "$tmp/validation.json" || fail "failed index wrote evidence"
+echo tamper > "$tmp/state/mode"
+run development --apply && fail "trusted a copied guide name"
+grep -q 'content differs' "$tmp/out" || fail "guide content mismatch not detected"
+[[ "$(patches)" == 0 ]] || fail "guide mismatch changed the agent"
+no_secrets
+
+# Stale bindings are replaced without deleting old documents. Detach touches only managed guides.
+fixture 0
+run development --apply || fail "guide staging failed"
+: > "$tmp/state/log"
+ASSISTANT_AGENT_KNOWLEDGE=detach run development || fail "detach dry run failed"
+if grep -q '"method": "\(POST\|PATCH\)"' "$tmp/state/log"; then fail "detach dry run wrote"; fi
+ASSISTANT_AGENT_KNOWLEDGE=detach run development --apply || fail "guide rollback failed"
+python3 - "$tmp/state" "$tmp/validation.json" <<'PYTEST' || fail "rollback changed unrelated bindings or deleted documents"
+import json,pathlib,sys
+state=pathlib.Path(sys.argv[1])
+agent=json.loads((state/'agent.json').read_text())
+assert [b['id'] for b in agent['conversation_config']['agent']['prompt']['knowledge_base']]==['doc_UNRELATED']
+assert len(list(state.glob('doc_*.json')))==21
+evidence=json.load(open(sys.argv[2]))
+assert evidence['provider']['applied']['development']['knowledgeDocuments']==0
+assert 'agentKnowledgeAhead' in evidence['pendingGates']
+PYTEST
+run development --apply || fail "reattach failed"
+if grep -q '"method": "POST"' "$tmp/state/log"; then fail "reattach recreated documents"; fi
+no_secrets
 
 echo "assistant-agent-publish.test.sh: all tests passed"

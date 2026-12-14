@@ -523,6 +523,35 @@
     },
     "confirmationFields": []
   },
+  "browser_exchange": {
+    "method": "POST",
+    "path": "/browser/exchange",
+    "disposition": "external",
+    "reason": "Browser sign-in and cashier credentials are handled outside the assistant.",
+    "authorization": {
+      "schemes": [],
+      "boundary": "public",
+      "allOf": [],
+      "anyOf": [],
+      "predicates": [],
+      "authority": [
+        "apps/api/src/modules/auth/browser.rs#exchange",
+        "apps/api/src/modules/auth/repo.rs"
+      ],
+      "roleAnyOf": [],
+      "requirements": []
+    },
+    "effects": [
+      "record"
+    ],
+    "risk": "write",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
   "auth_login": {
     "method": "POST",
     "path": "/login",
@@ -542,6 +571,41 @@
       "requirements": []
     },
     "effects": ["record"],
+    "risk": "write",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "browser_authorize": {
+    "method": "POST",
+    "path": "/browser/authorize",
+    "disposition": "identity",
+    "reason": "Browser sign-in and cashier credentials are handled outside the assistant.",
+    "authorization": {
+      "schemes": [
+        "bearer"
+      ],
+      "boundary": "identity",
+      "allOf": [],
+      "anyOf": [],
+      "predicates": [],
+      "authority": [
+        "apps/api/src/modules/auth/browser.rs#authorize",
+        "apps/api/src/modules/auth/repo.rs"
+      ],
+      "roleAnyOf": [],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ]
+    },
+    "effects": [
+      "record"
+    ],
     "risk": "write",
     "handoff": null,
     "reconciliation": [],
@@ -12287,6 +12351,41 @@
     },
     "effects": [],
     "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "till_sso": {
+    "method": "POST",
+    "path": "/workspace/{workspace}/till/sso",
+    "disposition": "external",
+    "reason": "Browser sign-in and cashier credentials are handled outside the assistant.",
+    "authorization": {
+      "schemes": [
+        "app_key"
+      ],
+      "boundary": "device",
+      "allOf": [],
+      "anyOf": [],
+      "predicates": [],
+      "authority": [
+        "apps/api/src/modules/till/handlers.rs#sso",
+        "apps/api/src/modules/auth/browser.rs"
+      ],
+      "roleAnyOf": [],
+      "requirements": [
+        {
+          "app_key": []
+        }
+      ]
+    },
+    "effects": [
+      "record"
+    ],
+    "risk": "write",
     "handoff": null,
     "reconciliation": [],
     "retry": {

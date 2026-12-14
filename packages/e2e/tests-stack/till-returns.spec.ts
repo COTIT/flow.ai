@@ -241,7 +241,7 @@ test.describe("till returns and refunds", () => {
     await pair(page, w, w.register)
     const money = await tillMoney(page)
 
-    // The top bar has a Returns tab beside Lock on wider screens; phones go through the Drawer.
+    // The top bar has a Returns tab beside Switch cashier on wider screens; phones go through the Drawer.
     if (page.viewportSize()!.width > 760)
       await page.getByRole("link", { name: "Returns", exact: true }).click()
     else {
@@ -368,8 +368,8 @@ test.describe("till returns and refunds", () => {
     await expect(
       page.getByText("No till sale with number no-such-receipt.")
     ).toBeVisible()
-    // Lock ends the approval with the cashier's session.
-    await page.getByRole("button", { name: "Lock" }).click()
+    // Switching cashier ends the approval with the cashier's session.
+    await page.getByRole("button", { name: "Switch cashier" }).click()
     await expect(page).toHaveURL(`${urls.till}/login`)
   })
 

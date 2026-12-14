@@ -15,7 +15,10 @@ export const KILL_RULE =
 
 /** Problems found under a `.next/static` folder; empty when the bundle is still. */
 export function findMotion(dir) {
-  const files = readdirSync(dir, { recursive: true }).map(String)
+  // Webpack may put route chunks under a directory named sw.js.
+  const files = readdirSync(dir, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => relative(dir, join(entry.parentPath, entry.name)))
   const problems = files
     .filter((f) => f.endsWith(".js"))
     .flatMap((f) => {
@@ -24,7 +27,13 @@ export function findMotion(dir) {
     })
   const killed = files
     .filter((f) => f.endsWith(".css"))
-    .some((f) => readFileSync(join(dir, f), "utf8").includes(KILL_RULE))
+    .some((f) => {
+      const css = readFileSync(join(dir, f), "utf8")
+      // Webpack sorts pseudo-selectors alphabetically.
+      return css.includes(KILL_RULE) || css.includes(
+        KILL_RULE.replace(":before,.till-app :after", ":after,.till-app :before")
+      )
+    })
   return killed
     ? problems
     : [...problems, "no stylesheet carries the till's no-animation rule"]

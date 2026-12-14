@@ -31,7 +31,7 @@
   .till { height: 100dvh; display: flex; flex-direction: column; overflow: hidden; }
   .till-top { min-height: 60px; flex: none; background: var(--background); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; padding: 0 10px 0 18px; }
   .till-top .who { font-size: 13px; color: var(--muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-  .till-tab { height: 44px; padding: 0 16px; border-radius: 14px; display: inline-flex; align-items: center; gap: 8px; font-weight: 500; }
+  .till-tab { height: 44px; min-width: 44px; justify-content: center; padding: 0 16px; border-radius: 14px; display: inline-flex; align-items: center; gap: 8px; font-weight: 500; }
   .till-card { background: var(--glass); border: 1px solid var(--glass-border); box-shadow: var(--hl), var(--shadow); border-radius: var(--r-card); padding: 24px; display: flex; flex-direction: column; gap: 16px; min-width: 0; -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(150%); backdrop-filter: blur(var(--glass-blur)) saturate(150%); }
   .till-card.strong { background: var(--glass-strong); }
   .till-card.tight { padding: 16px; gap: 12px; }
@@ -149,7 +149,7 @@
   /* ---------- Phone ---------- */
   @media (max-width: 760px) {
     .till-top .no-phone { display: none; }
-    .till-top { gap: 8px; padding-left: 10px; }
+    .till-top { gap: 8px; padding: 8px 10px; flex-wrap: wrap; }
     .till-tab { padding: 0 12px; }
     .sale { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
     .ptiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -181,6 +181,11 @@
 .till-app.theme-glass .group\/button.btn-44 { height: 44px; min-width: 44px; }
 .till-app.theme-glass .group\/button.btn-76 { height: 76px; border-radius: 14px; font-size: 16px; }
 
+/* Leave room for Switch cashier alongside the main tabs. */
+@media (max-width: 500px) {
+  .till-top:has(nav) > .sayla-wordmark { display: none; }
+}
+
 /* The till never animates (README §3): no transition or animation on anything, sale actions
    included. Keep this the last rule; scripts/no-motion.mjs looks for it in the build. */
 .till-app *,
@@ -188,9 +193,4 @@
 .till-app ::after {
   transition: none !important;
   animation: none !important;
-}
-
-/* Keep the lock action visible when there is only room for the two main tabs. */
-@media (max-width: 500px) {
-  .till-top:has(nav) > .sayla-wordmark { display: none; }
 }

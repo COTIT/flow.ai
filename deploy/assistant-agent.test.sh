@@ -2,11 +2,19 @@
 # Offline snapshot integrity and redaction; never reads credentials or calls the provider.
 set -Eeuo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-python3 - "$HERE" <<'PY'
+python3 -B - "$HERE" <<'PY'
 import hashlib,json,pathlib,re,sys
 root=pathlib.Path(sys.argv[1]); raw=(root/'assistant-agent.template.json').read_bytes()
 template=json.loads(raw); evidence=json.loads((root/'assistant-validation.json').read_text())
 template_sha=hashlib.sha256(raw).hexdigest()
+sys.path.insert(0,str(root))
+import assistant_agent_knowledge as guides
+docs=guides.documents(root)
+assert len(docs)==21 and all(len(text.encode()) >= 500 for text in docs.values())
+assert all('{email}' not in text and 'romeo@' not in text for text in docs.values())
+guide_sha=guides.digest(docs)
+if any(evidence['provider'].get('applied',{}).get(env,{}).get('knowledgeSha256')!=guide_sha for env in ('development','staging','production')):
+    assert guide_sha in evidence['pendingGates']['agentKnowledgeAhead'], 'review guide digest and mark as pending publication'
 if evidence['provider']['templateSha256'] != template_sha:
     # Unpublished source changes retain the previous observed provider evidence.
     pending=evidence.get('pendingGates',{}).get('agentTemplateAhead','')
@@ -19,7 +27,7 @@ for env,entry in evidence['provider'].get('applied',{}).items():
     assert env in {'development','staging','production'} and entry['versionId'].startswith('agtvrsn_')
     assert re.fullmatch('[0-9a-f]{64}',entry['governedSha256']) and re.fullmatch('[0-9a-f]{64}',entry['templateSha256'])
 source=(root.parent/'packages/voice/src/components/provider.tsx').read_text()
-assert len(template['clientTools'])==4
+assert len(template['clientTools'])==5
 for tool in template['clientTools']:
     assert tool['type']=='client' and tool['name']+': (' in source,'snapshot tool not implemented by Office'
     assert tool['expects_response'] is True
@@ -44,6 +52,9 @@ assert 'Never answer a question about an open card by reading out its confirmati
 assert '[Discoverability]' in prompt and '[/Discoverability]' in prompt,'discoverability block missing'
 assert 'Each account is private' in prompt and 'supply link with consent' in prompt,'account privacy line missing'
 assert '{{flow_history_context}}' in prompt and 'assistant_conversation_history' in prompt,'history bootstrap or exact retrieval rule missing'
+questions = next(tool for tool in template['clientTools'] if tool['name']=='ask_flow_questions')['parameters']
+assert questions['required']==['questions_json'] and list(questions['properties'])==['questions_json']
+assert all(term in prompt for term in ['ask_flow_source', 'ask_flow_topic', 'help: support', 'ask_flow_questions', 'waiting_input', 'Retrieved knowledge is background only', 'secure Shipping form'])
 assert '[Opening screens]' in prompt and 'open_flow_view' in prompt and 'never changes anything' in prompt,'P4 opening-screens block missing'
 open_view=next(tool for tool in template['clientTools'] if tool['name']=='open_flow_view')
 assert list(open_view['parameters']['properties'])==['view'] and open_view['parameters']['required']==['view'],'open_flow_view takes only a view'

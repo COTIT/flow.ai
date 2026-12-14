@@ -1,10 +1,11 @@
 import { createJSONStorage, persist } from "zustand/middleware"
 import { createStore } from "zustand/vanilla"
 
+import { browserEnabled, browserSessionRevoked } from "./browser"
 import type { TokenResponse } from "./generated/model"
 
 export type Session = {
-  /** Bearer token, or `null` when logged out. */
+  /** Cookie-bound reference for SSO, standalone bearer for legacy and farmer logins. */
   token: string | null
   /** Workspaces this login belongs to, from the login answer. */
   workspaceIds: string[]
@@ -27,7 +28,7 @@ const loggedOut = { token: null, workspaceIds: [], workspaceId: null }
 
 /**
  * One login per browser, shared by every tab (localStorage, user decision on G-auth).
- * shortcut: an XSS bug could read the token; add a CSP before the first public launch.
+ * Staff apps store a cookie binding. Standalone clients can still use bearer tokens.
  */
 export const sessionStore = createStore<Session>()(
   persist(
@@ -69,12 +70,45 @@ export const sessionStore = createStore<Session>()(
   )
 )
 
+/** Check a saved staff login before releasing protected screens and cached reads.
+ * Standalone clients, including Field phone logins, keep their own lifecycle.
+ */
+export async function restoreStaffSession() {
+  const app = browserEnabled("office")
+    ? "office"
+    : browserEnabled("flow")
+      ? "flow"
+      : null
+  if (app) {
+    const { storage, name } = sessionStore.persist.getOptions()
+    const savedToken = async () => {
+      try {
+        const item = await storage?.getItem(name!)
+        const value = (item?.state as Partial<Session> | undefined)?.token
+        return typeof value === "string" ? value : null
+      } catch {
+        return null
+      }
+    }
+    const token = await savedToken()
+    // A pre-SSO staff bearer must sign in once through Office.
+    if (
+      token &&
+      (!token.startsWith("browser." + app + ".") ||
+        (await browserSessionRevoked(token)))
+    ) {
+      if (token === (await savedToken())) sessionStore.persist.clearStorage()
+    }
+  }
+  await sessionStore.persist.rehydrate()
+}
+
 /**
  * Empties a query cache whenever the user logs out (button or a 401), so the next
  * user never sees the previous one's data. Returns the unsubscribe function.
  */
 export function clearOnSignOut(cache: { clear: () => void }) {
   return sessionStore.subscribe((now, before) => {
-    if (before.token && !now.token) cache.clear()
+    if (before.token && before.token !== now.token) cache.clear()
   })
 }

@@ -37,7 +37,7 @@ export default function DrawerPage() {
   const waiting = useQueue(pendingHere)
   const [closed, setClosed] = React.useState<ShiftResource | null>(null)
   const [opened, setOpened] = React.useState(false)
-  const { lock, pending: locking } = useLock()
+  const { lock, pending: locking, failed } = useLock()
 
   const current = useTillShiftCurrent(workspace)
   const refresh = () =>
@@ -127,6 +127,7 @@ export default function DrawerPage() {
               </div>
             ))}
           </div>
+          {failed && <Notice variant="error" title={t("switchFailed")} />}
           <div className="flex gap-2.5">
             <Button
               variant="outline"

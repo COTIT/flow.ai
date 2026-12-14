@@ -48,9 +48,9 @@ pub async fn find_active_by_hash(
     .await
 }
 
-/// Revoke one token (logout). Other sessions of same user stay live.
+/// Revoke the browser family or the standalone bearer. Other devices stay live.
 pub async fn delete(db: impl PgExecutor<'_>, token_id: Uuid) -> Result<(), sqlx::Error> {
-    sqlx::query!("DELETE FROM access_tokens WHERE id = $1", token_id)
+    sqlx::query("DELETE FROM access_tokens WHERE id = (SELECT COALESCE(browser_root_id, id) FROM access_tokens WHERE id = $1)").bind(token_id)
         .execute(db)
         .await
         .map(|_| ())
@@ -114,7 +114,10 @@ pub async fn clear_login_attempts(db: impl PgExecutor<'_>, email: &str) -> Resul
 }
 
 /// Cleanup: expired tokens never authenticate again.
-pub async fn prune_expired_tokens(db: impl PgExecutor<'_>) -> Result<u64, sqlx::Error> {
+pub async fn prune_expired_tokens(db: impl PgExecutor<'_> + Copy) -> Result<u64, sqlx::Error> {
+    sqlx::query("DELETE FROM browser_codes WHERE expires_at <= now()")
+        .execute(db)
+        .await?;
     sqlx::query!("DELETE FROM access_tokens WHERE expires_at < now()")
         .execute(db)
         .await

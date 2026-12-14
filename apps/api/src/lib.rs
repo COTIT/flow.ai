@@ -172,6 +172,7 @@ pub fn build_app(state: AppState) -> Router {
     let public = http::timeout::request_timeout(public, state.request_timeout);
     let v1 = public
         .merge(private)
+        .layer(axum::middleware::from_fn(modules::auth::browser::resolve))
         // Responses carry bearer tokens and invite data: never cache, never sniff.
         .layer(SetResponseHeaderLayer::overriding(
             header::CACHE_CONTROL,

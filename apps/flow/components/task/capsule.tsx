@@ -24,7 +24,7 @@ export function useTaskView() {
     // A decided task ends with its own answer, never a later one.
     outcome: decided ? result : voice.outcome,
     decided,
-    clarifying: Boolean(clarifyOf(voice.messages)),
+    clarifying: voice.connected && Boolean(voice.questions || clarifyOf(voice.messages)),
   })
 }
 

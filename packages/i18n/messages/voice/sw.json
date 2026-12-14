@@ -51,9 +51,13 @@
     "privacyHint": "Mazungumzo na rejea hubaki katika kipindi hiki. Rekodi za ukaguzi wa shughuli huhifadhiwa kwa siku 90.",
     "taskEmpty": "Matokeo ya kazi yataonekana hapa.",
     "review": "Kagua badiliko hili",
-    "reviewHint": "Kagua badiliko. Gusa \"Ndiyo, fanya\", au sema maneno yaliyo hapa chini. Ukisema kitu kingine litaghairiwa.",
-    "approve": "Ndiyo, fanya",
-    "cancel": "Hapana, ghairi",
+    "reviewPlan": "Kagua mpango",
+    "requestChanges": "Omba marekebisho",
+    "implementPlan": "Tekeleza mpango",
+    "newTab": "Hufunguka kwenye kichupo kipya",
+    "approve": "Idhinisha",
+    "cancel": "Ghairi",
+    "reviewHint": "Kagua mabadiliko yaliyopendekezwa kabla ya kuidhinisha. Ukisema maneno mengine, pendekezo hili litaghairiwa.",
     "requestFailed": "Ombi halikuweza kukamilishwa.",
     "finishReview": "Maliza ukaguzi wa sasa kwanza.",
     "expired": "Ukaguzi huu umeisha muda. Omba pendekezo jipya.",
@@ -959,6 +963,30 @@
       "scheduled_reports": {
         "name": "Ripoti zilizopangwa",
         "purpose": "Ripoti zako za barua pepe: sitisha au futa"
+      },
+      "shipping": {
+        "name": "Usafirishaji",
+        "purpose": "Mipangilio ya usafirishaji, muda wa kufikisha na ufunguo wa EasyPost"
+      },
+      "payment_setup": {
+        "name": "Mipangilio ya malipo",
+        "purpose": "Sanidi mtoa huduma wa malipo kwa usalama"
+      },
+      "integrations": {
+        "name": "Miunganisho",
+        "purpose": "Kagua miunganisho na mifumo mingine"
+      },
+      "members": {
+        "name": "Wanachama",
+        "purpose": "Dhibiti ufikiaji wa akaunti hii"
+      },
+      "banking": {
+        "name": "Benki",
+        "purpose": "Angalia taarifa na miamala ya benki"
+      },
+      "warehouses": {
+        "name": "Maghala",
+        "purpose": "Kagua maeneo ya stoo"
       },
       "app_keys": {
         "name": "Funguo za programu",

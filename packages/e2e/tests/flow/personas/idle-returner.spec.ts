@@ -323,7 +323,7 @@ test.describe("a running batch", () => {
     await talk(page)
     persona.agent.call("assistant_batch_prepare", { calls: [{}, {}] })
     await expect(page.locator("[data-batch]")).toContainText("21 changes matched")
-    await scene(page).getByRole("button", { name: v.approve }).click()
+    await scene(page).getByRole("button", { name: v.implementPlan }).click()
     await expect.poll(() => batch.confirms).toEqual(["approve"])
     return { batch, server }
   }

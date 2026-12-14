@@ -33,7 +33,18 @@ catalog caching and commerce routes keep their contracts.
 See [Sayla Flow handoff](sayla-flow/CURRENT_HANDOFF.md) for the test fixture, API workflow,
 architecture, validation evidence, rollout/rollback and proposed Phases 2–6.
 
+## Staff browser sign-in
+
+Use the registered localhost ports for Office (3001), Flow (3005), Ruaha (3002) and Till (3003). All four must proxy same-origin `/v1` requests to the same API, preserving Origin, Cookie and Set-Cookie. Keep the deployment origins in `packages/api-client/src/browser.ts` and `apps/api/src/modules/auth/browser.rs` aligned. Other hosts retain standalone login. Use HTTPS outside localhost. Legacy Office and Flow users sign in once again after the upgrade.
+
+Office holds the root session. A top-level visit to `/sso` authorizes a registered client's S256 challenge for 60 seconds. The fixed callback returns in the URL fragment, and the client verifies state before exchanging the code. Each app needs both its host-only HttpOnly cookie and its matching session reference. The parent lasts at most 30 days. Only a paired Till with one active linked cashier may redeem a grant for a session lasting at most eight hours. Switching cashiers revokes the linked family and keeps pairing. A PIN login alone does not establish a staff session.
+
+Apply the browser and Till migrations in timestamp order, then deploy the API before the clients. In staging, verify deep links with third-party cookies blocked, restart the browser, switch cashiers, and recheck other tabs, another device, offline drafts and pending sales. Check standalone farmer login too. To roll back, revert clients and API before reversing migrations in reverse order. Rollback drops linked sessions and pending codes. Preserve independent logins and register pairing.
+
 ## Flow assistant and Office secure forms
+
+Use the same `ASSISTANT_SUPPORT_EMAIL` on Office and Flow (default `romeo@cotit.eu`). Both use the reviewed destination registry. Ask Flow links carry only an app, a guide ID and an optional workspace ID. Flow checks workspace membership and Office authorizes each guide. The `ask_flow_questions` tool can rank records from authorized reads. Answers supply context and never approve work. See [guide publication and rollback](../deploy/ASSISTANT.md).
+
 
 Open Flow for voice or text conversations. Voice also accepts typed messages and temporary JPEG, PNG, WebP and PDF references. Flow restores conversations across authenticated visits. Rust enforces the signed-in staff member's current permissions and workspace on every operation. Credential entry and physical verification open secure native forms after the conversation ends.
 

@@ -24,7 +24,7 @@ use crate::{
             repo::{self as keys, NewKey},
             secret::{self, CATALOG_READ, TILL_LOGIN},
         },
-        auth::{password, repo as tokens, service::MAX_LOGIN_FAILURES, token},
+        auth::{browser::Grant, password, repo as tokens, service::MAX_LOGIN_FAILURES, token},
         currencies,
         farm_vouchers::rules::normalize,
         lots::service::public_code,
@@ -253,20 +253,25 @@ pub async fn pair(
     })
 }
 
-/// New till user; a linked user must be a member of the workspace.
+async fn check_link(state: &AppState, ws: Uuid, user_id: Option<Uuid>) -> Result<(), AppError> {
+    if let Some(user) = user_id
+        && !permissions::repo::access(&state.db, ws, user)
+            .await?
+            .is_some_and(|m| m.active)
+    {
+        return Err(AppError::field("user_id", BAD_USER));
+    }
+    Ok(())
+}
+
+/// New till user; a linked user must be an active member of the workspace.
 pub async fn create_user(
     state: &AppState,
     access: &WorkspaceAccess,
     input: NewTillUser,
 ) -> Result<UserRow, AppError> {
     let ws = access.workspace_id;
-    if let Some(user) = input.user_id
-        && permissions::repo::access(&state.db, ws, user)
-            .await?
-            .is_none()
-    {
-        return Err(AppError::field("user_id", BAD_USER));
-    }
+    check_link(state, ws, input.user_id).await?;
     let hash = password::hash(input.pin).await?;
     Ok(repo::insert_user(
         &state.db,
@@ -292,6 +297,7 @@ pub async fn update_user(
     patch: TillUserPatch,
 ) -> Result<UserRow, AppError> {
     let id = parse(id)?;
+    check_link(state, workspace_id, patch.user_id.flatten()).await?;
     let hash = match patch.pin {
         Some(pin) => Some(password::hash(pin).await?),
         None => None,
@@ -303,6 +309,7 @@ pub async fn update_user(
         patch.name.as_deref(),
         hash.as_deref(),
         patch.active,
+        patch.user_id,
     )
     .await?
     .ok_or(AppError::NotFound)
@@ -368,8 +375,52 @@ pub async fn login(
     if !repo::login_ok(&state.db, ws, register.id, user.id).await? {
         return Err(AppError::TooManyRequests);
     }
+    open_session(state, key, register.id, user.id, None).await
+}
+
+/// Exchange a browser grant only on a register actually paired with this device key.
+pub async fn sso(
+    state: &AppState,
+    key: &AppKey,
+    workspace: &str,
+    grant: &Grant,
+) -> Result<TillLoginResource, AppError> {
+    let register = key_register(state, key, workspace).await?;
+    if grant.workspace_id != key.workspace_id {
+        return Err(AppError::NotFound);
+    }
+    if register.locked {
+        return Err(AppError::TooManyRequests);
+    }
+    let links = repo::linked_cashiers(&state.db, key.workspace_id, key.id, grant.user_id).await?;
+    let [(id, locked)] = links.as_slice() else {
+        return Err(AppError::Forbidden(NOT_ALLOWED));
+    };
+    if *locked {
+        return Err(AppError::TooManyRequests);
+    }
+    open_session(state, key, register.id, *id, Some(grant)).await
+}
+
+async fn open_session(
+    state: &AppState,
+    key: &AppKey,
+    register: Uuid,
+    cashier: Uuid,
+    staff: Option<&Grant>,
+) -> Result<TillLoginResource, AppError> {
     let (plain, hash) = token::generate()?;
-    repo::insert_session(&state.db, ws, register.id, user.id, key.id, &hash).await?;
+    repo::insert_session(
+        &state.db,
+        key.workspace_id,
+        register,
+        cashier,
+        key.id,
+        &hash,
+        staff.map(|grant| grant.root_id),
+    )
+    .await?
+    .ok_or(AppError::Unauthorized)?;
     let row = repo::live_session(&state.db, &hash)
         .await?
         .ok_or(AppError::Unauthorized)?;
@@ -416,7 +467,12 @@ fn minor_units(values: &[Value], dp: u32) -> Vec<i64> {
 
 /// End the caller's session.
 pub async fn logout(state: &AppState, session: &SessionRow) -> Result<(), AppError> {
-    Ok(repo::end_session(&state.db, session.workspace_id, session.id).await?)
+    if let Some(root) = session.staff_root_id {
+        tokens::delete(&state.db, root).await?;
+    } else {
+        repo::end_session(&state.db, session.workspace_id, session.id).await?;
+    }
+    Ok(())
 }
 
 /// Permissions a privileged Till approval can carry, sorted.

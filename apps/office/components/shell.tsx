@@ -33,6 +33,7 @@ import {
   SelectValue,
 } from "@sayla/ui/components/select"
 import { Sheet, SheetContent, SheetTitle } from "@sayla/ui/components/sheet"
+import { AskFlow } from "@sayla/ui/components/ask-flow"
 import { ThemeToggle } from "@sayla/ui/components/theme-toggle"
 import { cn } from "@sayla/ui/lib/utils"
 
@@ -131,6 +132,7 @@ function UserTile() {
           {workspace?.display_name}
         </p>
       </div>
+      {logout.isError?<span role="alert" className="text-xs">{t("common.error")}</span>:null}
       <Button
         variant="ghost"
         size="icon-sm"
@@ -280,6 +282,7 @@ function TopBar() {
         />
       </form>
       <WorkspacePicker className="w-[200px] max-lg:w-[160px]" />
+      <AskFlow app="office" path={pathname} workspace={workspaceId} label={t("common.askFlow")} hint={t("common.opensNewTab")} />
       <LocaleMenu />
       <ThemeToggle label={t("common.theme")} />
     </div>
@@ -289,6 +292,8 @@ function TopBar() {
 function MobileBar({ onMenu }: { onMenu: () => void }) {
   const t = useTranslations()
   const user = useUsersMe().data?.data.user
+  const pathname=usePathname()
+  const workspaceId=useSession(s=>s.workspaceId)
   const search = useSearchAllowed()
   return (
     <div className="flex min-h-[60px] items-center gap-2.5 border-b border-border py-2 md:hidden">
@@ -302,6 +307,7 @@ function MobileBar({ onMenu }: { onMenu: () => void }) {
       </Button>
       <SaylaLogo className="h-auto w-[112px]" />
       <span className="flex-1" />
+      <AskFlow compact app="office" path={pathname} workspace={workspaceId} label={t("common.askFlow")} hint={t("common.opensNewTab")} />
       {search ? (
         <Link
           href="/search"

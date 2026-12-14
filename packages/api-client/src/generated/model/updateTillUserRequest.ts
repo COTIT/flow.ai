@@ -22,4 +22,9 @@ export interface UpdateTillUserRequest {
      * @pattern ^[0-9]{4,8}$
      */
   pin?: string | null;
+  /**
+     * Link to an active workspace member. Send null to unlink, omit to keep.
+     * @nullable
+     */
+  user_id?: string | null;
 }

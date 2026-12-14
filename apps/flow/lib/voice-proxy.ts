@@ -1,5 +1,6 @@
 import "server-only"
 
+import { serverAuthorization } from "@sayla/security/browser"
 import { exactOrigin } from "./links"
 
 /**
@@ -30,7 +31,6 @@ export const UPSTREAM_BODY_LIMIT = 10 * 1024 * 1024 + 65536
 
 /** Browser headers Office's voice routes read; everything else (cookies, Host, x-forwarded-*, hop-by-hop) stays here. */
 const REQUEST_HEADERS = [
-  "authorization",
   "content-type",
   "content-length",
   "accept",
@@ -97,6 +97,8 @@ export async function forwardVoice(
   }
 
   const headers = new Headers()
+  const auth = serverAuthorization(request, "flow")
+  if (auth) headers.set("authorization", auth)
   for (const name of REQUEST_HEADERS) {
     const value = request.headers.get(name)
     if (value !== null) headers.set(name, value)

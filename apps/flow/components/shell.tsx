@@ -1,6 +1,7 @@
 "use client"
 
-import { useEffect, useRef } from "react"
+import { askFlowContext } from "@sayla/api-client/ask-flow"
+import { useEffect, useRef, useState } from "react"
 import { usePathname } from "next/navigation"
 
 import { useSession } from "@sayla/api-client/auth"
@@ -33,6 +34,10 @@ export { useWorkspaceChoices } from "@/components/frame/header"
 export function Shell({ children }: { children: React.ReactNode }) {
   const voice = useVoice()
   const pathname = usePathname()
+  const workspace = useSession((s) => s.workspaceId)
+  const [origin] = useState(() =>
+    typeof window !== "undefined" ? askFlowContext(location.hash) : null
+  )
   const endedByUser = useFlow((s) => s.endedByUser)
   const resultOpen = useFlow((s) => s.resultOpen)
   const immersive = useFlow((s) => s.immersive)
@@ -161,13 +166,27 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const results = !homeDashboard
     ? voice.messages.filter((row) => row.role === "result" && row.views?.[0])
     : []
-  const context = sceneContext({
-    pathname: onResults ? "/results" : pathname,
-    selected,
-    visible,
-    results,
-    reviewOpen: !!voice.review,
-  })
+  const source =
+    pathname === "/" &&
+    origin &&
+    (!origin.workspace || origin.workspace === workspace)
+      ? origin
+      : null
+  const context = {
+    ...(source
+      ? {
+          ask_flow_source: source.app,
+          ask_flow_topic: source.topic ?? undefined,
+        }
+      : {}),
+    ...sceneContext({
+      pathname: onResults ? "/results" : pathname,
+      selected,
+      visible,
+      results,
+      reviewOpen: !!voice.review,
+    }),
+  }
   // Sent again only when what it says changes (a redraw in place keeps ids but not the drawing).
   const contextKey = JSON.stringify(context)
   useEffect(() => {

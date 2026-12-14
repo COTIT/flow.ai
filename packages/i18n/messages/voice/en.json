@@ -51,9 +51,13 @@
     "privacyHint": "Conversation and references stay in this session. Operational audit records are kept for 90 days.",
     "taskEmpty": "Task results appear here.",
     "review": "Check this change",
-    "reviewHint": "Check the change. Tap \"Yes, do it\", or say the words below. Saying anything else cancels it.",
-    "approve": "Yes, do it",
-    "cancel": "No, cancel",
+    "reviewPlan": "Review plan",
+    "requestChanges": "Request changes",
+    "implementPlan": "Implement plan",
+    "newTab": "Opens in a new tab",
+    "approve": "Approve",
+    "cancel": "Cancel",
+    "reviewHint": "Review the proposed changes before you approve. Other spoken replies cancel this review.",
     "requestFailed": "The request could not be completed.",
     "finishReview": "Finish the current review first.",
     "expired": "This review expired. Ask again for a fresh proposal.",
@@ -959,6 +963,30 @@
       "scheduled_reports": {
         "name": "Scheduled reports",
         "purpose": "Your emailed reports: pause or delete"
+      },
+      "shipping": {
+        "name": "Shipping",
+        "purpose": "Shipping defaults, delivery speeds and EasyPost credentials"
+      },
+      "payment_setup": {
+        "name": "Payment settings",
+        "purpose": "Configure a payment provider securely"
+      },
+      "integrations": {
+        "name": "Integrations",
+        "purpose": "Check connections to other systems"
+      },
+      "members": {
+        "name": "Members",
+        "purpose": "Manage access to this account"
+      },
+      "banking": {
+        "name": "Banking",
+        "purpose": "View bank statements and transactions"
+      },
+      "warehouses": {
+        "name": "Warehouses",
+        "purpose": "Review stock locations"
       },
       "app_keys": {
         "name": "App keys",

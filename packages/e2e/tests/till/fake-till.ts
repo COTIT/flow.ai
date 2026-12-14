@@ -19,6 +19,7 @@ export const amina = { id: "tu-1", name: "Amina" }
 
 export const session = {
   token: TOKEN,
+  staff_session: false,
   expires_at: "2099-01-01T00:00:00Z",
   register,
   user: amina,
@@ -168,7 +169,7 @@ export async function fakeTill(page: Page) {
     .on("POST", "/workspace/:ws/till/logout", () => ({ status: 204 }))
     .on("GET", "/workspace/:ws/till/shift", () => ({ data: openShift }))
     .on("GET", "/workspace/:ws/till/me", () => ({
-      data: { expires_at: session.expires_at, register, user: amina },
+      data: { expires_at: session.expires_at, register, user: amina, staff_session: false },
     }))
     // The drawer asks the API for its count figures 300 ms after a tap; without a default a slow
     // run fires it unanswered and fails on "page problems". Specs that check figures override it.

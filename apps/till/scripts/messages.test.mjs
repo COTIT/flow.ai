@@ -12,6 +12,18 @@ const load = (locale) =>
 for (const locale of ["en", "nl", "sw"]) {
   const t = createTranslator({ locale, messages: load(locale) })
 
+  test(`${locale}: cashier handoff and PIN fallback have translations`, () => {
+    for (const key of [
+      "login.staff",
+      "login.staffFailed",
+      "nav.lock",
+      "nav.switchFailed",
+      "drawer.lock",
+      "drawer.switchFailed",
+    ])
+      assert.ok(t.has(key), `${key} missing`)
+  })
+
   test(`${locale}: queue counts agree with their number`, () => {
     for (const key of ["queue.needsOffice"]) {
       const one = t(key, { count: 1 })

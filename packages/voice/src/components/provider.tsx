@@ -25,6 +25,7 @@ import type {
   VoiceSession,
 } from "../lib/client-contract"
 import { failureReason } from "../lib/client-contract"
+import { parseQuestions, rememberCandidates, type Candidates, type Questions } from "../lib/questions"
 import { createRequests, createTurn, endedBy, type TurnEnd } from "../lib/turn"
 import { timeZoneUpdate } from "../lib/time-zone"
 import { agentOverride, greetingHint, type Opening } from "../lib/greeting"
@@ -125,6 +126,7 @@ type VoiceContextValue = {
   setReportOpen: (open: boolean) => void
   attachments: Attachment[]
   review: VoiceReview | null
+  questions: Questions | null
   /** The review last approved or cancelled (its proposed values), kept for the receipt after the card closes. */
   decided: VoiceReview | null
   outcome: VoiceOutcome | null
@@ -168,7 +170,7 @@ type VoiceContextValue = {
   choose: (files: File[]) => void
   remove: (key: string) => Promise<void>
   retryAttachment: (key: string) => Promise<boolean>
-  confirm: (decision: "approve" | "cancel") => Promise<void>
+  confirm: (decision: "approve" | "cancel") => Promise<string | undefined>
   /** The last request ended without an answer: the agent went quiet, or the provider dropped the call. */
   unfinished: "stalled" | "dropped" | null
   /** Ask the stalled request again, or continue a dropped call in a new conversation. */
@@ -310,6 +312,10 @@ function Session({
   const [messages, setMessages] = useState<TranscriptRow[]>([])
   const [completedRequestId, setCompletedRequestId] = useState<string | null>(null)
   const [attachments, setAttachments] = useState<Attachment[]>([])
+  const [questions, setQuestions] = useState<Questions | null>(null)
+  const questionSource = useRef<{ request: string; rows: Candidates; asked: boolean }>({
+    request: "", rows: {}, asked: false,
+  })
   const [review, setReview] = useState<VoiceReview | null>(null)
   const [decided, setDecided] = useState<VoiceReview | null>(null)
   /** A decision whose answer was lost (it may have reached Office): checked again, never re-sent. */
@@ -370,9 +376,13 @@ function Session({
   function updateReview(next: VoiceReview | null) {
     proposal.current = next
     setReview(next)
-    if (next) setDecided(null)
+    if (next) {
+      setQuestions(null)
+      setDecided(null)
+    }
   }
-  function beginResponse() {
+  function beginResponse(request: string) {
+    questionSource.current = { request, rows: {}, asked: false }
     turn.begin()
     setCompletedRequestId(null)
     setUnfinished(null)
@@ -632,8 +642,18 @@ function Session({
       )
   }
   function showLinks(outcome: VoiceOutcome, operation?: string, requestId = requests.current) {
-    for (const link of outcome.links ?? [])
-      add("link", link.label ?? t("openRecord"), undefined, { href: resolveHref(link.href) })
+    for (const link of outcome.links ?? []) {
+      const href = resolveHref(link.href)
+      if (!href) continue
+      const id = crypto.randomUUID()
+      setMessages((rows) => {
+        if (rows.some((row) => row.role === "link" && row.href === href && (row.requestId ?? null) === requestId)) return rows
+        return mergeTranscript(rows, {
+          id, role: "link", text: link.label ?? t("openRecord"), href,
+          ...(requestId ? { requestId } : {}),
+        })
+      })
+    }
     // voice-rich-results: a chart or cards the server built from the API reply; shown, never spoken.
     const view = outcome.view
     if (view && active.current) {
@@ -836,7 +856,11 @@ function Session({
       )
       if (!active.current || before !== generation.current)
         return JSON.stringify({ status: "cancelled" })
-      if (command === "execute") setProgress(progressOf("checking", result))
+      if (command === "execute") {
+        setProgress(progressOf("checking", result))
+        if (historyEnabled && requestId && requestId === requests.current)
+          rememberCandidates(questionSource.current.rows, String(body.operationId), result)
+      }
       if (
         result.status === "requires_confirmation" &&
         result.review &&
@@ -896,7 +920,7 @@ function Session({
         showLinks(result, String(body.operationId), requestId)
         if (result.reason && ["failed", "unknown"].includes(result.status))
           setError(t(`requestErrors.${result.reason}`))
-      }
+      } else if (result.links?.length) showLinks(result, undefined, requestId)
       // The model must not learn the challenge: its own speech can echo into ASR.
       if (result.status === "requires_confirmation" && result.review)
         return JSON.stringify({
@@ -910,6 +934,9 @@ function Session({
         })
       return JSON.stringify(outcomeForAgent(result))
     } catch (e) {
+      if (active.current && before === generation.current && command === "execute" &&
+          requestId && requestId === requests.current)
+        rememberCandidates(questionSource.current.rows, String(body.operationId), { status: "failed" })
       // A guessed lookup is retryable by the model; it is not a user-facing failure.
       if (e instanceof VoiceRequestError && e.hint) {
         if (active.current && before === generation.current)
@@ -1022,6 +1049,7 @@ function Session({
       if (!active.current) return
       void releaseMicrophone()
       if (historyEnabled) generation.current++
+      setQuestions(null)
       const kind = endedBy(details)
       const steps = turn.steps
       const midTurn = turn.open
@@ -1118,7 +1146,10 @@ function Session({
             })
             return
           }
-          if (request.fresh) beginResponse()
+          if (request.fresh) {
+            setQuestions(null)
+            beginResponse(message)
+          }
         }
         if (activeBatch.current && dispatching.current && !replayed)
           void stopBatch("pause")
@@ -1187,6 +1218,22 @@ function Session({
       if (dispatching.current && activeBatch.current) void stopBatch("pause")
     },
     clientTools: {
+      ask_flow_questions: ({ questions_json }) => {
+        const requestId = requests.current
+        const source = questionSource.current
+        if (!historyEnabled || !active.current || !verified.current || !requestId ||
+            proposal.current || dispatching.current || preparing.current !== null ||
+            source.asked || document.visibilityState !== "visible")
+          return JSON.stringify({ status: "unavailable" })
+        const items = parseQuestions(questions_json, source.rows, source.request)
+        if (!items) return JSON.stringify({ status: "invalid" })
+        source.asked = true
+        setQuestions({ requestId, items })
+        // The question is the answer to this turn. Never queue the user's reply behind it.
+        turn.stop()
+        turnEnd.current("answered", 0)
+        return JSON.stringify({ status: "waiting_input" })
+      },
       // P4: navigation only, answered here at once; never a request, never a write.
       open_conversation_report: () => {
         if (!active.current || !verified.current) return JSON.stringify({ status: "unavailable" })
@@ -1638,6 +1685,8 @@ function Session({
     }
   }
   function end(preserve = false): Promise<void> {
+    setQuestions(null)
+    questionSource.current = { request: "", rows: {}, asked: false }
     turn.stop()
     if (historyEnabled) {
       generation.current++
@@ -2118,7 +2167,7 @@ function Session({
         dispatch = textEvent
       }
       requests.typed(text.trim() || t(ids.length ? "attachmentRequest" : "sheetRequest"), textEvent?.key)
-      beginResponse()
+      beginResponse(text)
       if (ids.length || sheets.length) {
         conversation.sendContextualUpdate(
           JSON.stringify({
@@ -2154,6 +2203,7 @@ function Session({
           add("user", text.trim(), textEvent.key)
         } else if (!fromQueue) add("user", text.trim())
       }
+      setQuestions(null)
       if (historyEnabled && textEvent) {
         const createdAt = new Date().toISOString()
         setMessages((rows) =>
@@ -2302,6 +2352,7 @@ function Session({
           JSON.stringify({ trusted_action_outcome: outcomeForAgent(result) })
         )
       if (recoveredPointer) void loadRecovery(recoveredPointer)
+      return result.status
     } catch (e) {
       if (active.current && before === generation.current) {
         updateReview(null)
@@ -2515,6 +2566,7 @@ function Session({
         reportOpen,
         setReportOpen,
         attachments,
+        questions,
         review,
         decided,
         outcome,

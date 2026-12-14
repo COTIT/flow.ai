@@ -14,6 +14,7 @@ import {
   useInvitesStatus,
 } from "@sayla/api-client/endpoints/invites"
 import type { InviteStatusResponse } from "@sayla/api-client/model"
+import { officeRequest } from "@sayla/api-client/browser"
 import { sessionStore } from "@sayla/api-client/session"
 import { ApiError, fieldErrors } from "@sayla/ui/components/api-error"
 import { Button, buttonVariants } from "@sayla/ui/components/button"
@@ -180,6 +181,7 @@ function Register({
   const t = useTranslations()
   const router = useRouter()
   const register = useInvitesRegister({
+    request:officeRequest(),
     mutation: {
       onSuccess: ({ data }) => {
         sessionStore.getState().signIn(data)

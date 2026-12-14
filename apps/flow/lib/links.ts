@@ -1,3 +1,6 @@
+import { appOrigins } from "@sayla/api-client/browser"
+import { HELP_DESTINATIONS } from "@sayla/voice/lib/help"
+
 /**
  * Where a link the assistant shows may lead in Flow. Office builds its links as Office-relative
  * paths; Flow is another origin, so each one is checked against a fixed list and sent to the
@@ -58,6 +61,11 @@ export const OFFICE_PAGES: ReadonlySet<string> = new Set([
   "/settings/app-keys",
   "/settings/webhooks",
   "/settings/shipping",
+  "/settings/payments",
+  "/settings/integrations",
+  "/settings/members",
+  "/accounting/banking",
+  "/stock/warehouses",
   "/search",
 ])
 
@@ -68,7 +76,27 @@ const RECORD =
 const SECURE = /^\/voice\/secure\?operation=[a-z0-9_]{1,64}$/
 
 // Exact matches only: no prefix, decoding or normalising, so no path trick can widen the list.
-export function flowHref(href: string, office: string | null): string {
+export function flowHref(
+  href: string,
+  office: string | null,
+  support = "romeo@cotit.eu"
+): string {
+  if (
+    href === "mailto:" + support &&
+    /^[a-z0-9][a-z0-9._+-]{0,63}@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,63}$/i.test(
+      support
+    )
+  )
+    return href
+  if (href.startsWith("help:")) {
+    const id = href.slice(5)
+    if (!Object.hasOwn(HELP_DESTINATIONS, id)) return ""
+    const page = HELP_DESTINATIONS[id]!
+    if (page.app === "office") return office ? office + page.path : ""
+    const origins = office && appOrigins("office", office)
+    if (origins) return origins[page.app] + page.path
+    return page.app === "flow" ? page.path : ""
+  }
   if (href === "/settings/storefront") return "/storefront"
   if (
     /^\/imports\/products\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(

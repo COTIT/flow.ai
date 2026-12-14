@@ -21,7 +21,12 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   const rights = useRights()
 
   React.useEffect(() => {
-    if (hydrated && !token) router.replace("/login")
+    if (hydrated && !token) {
+      const target = location.pathname + location.search + location.hash
+      router.replace(
+        target === "/" ? "/login" : "/login?next=" + encodeURIComponent(target)
+      )
+    }
   }, [hydrated, token, router])
 
   if (!hydrated || !token) return null

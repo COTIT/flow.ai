@@ -40,7 +40,7 @@
     "suggested": "Suggested for you",
     "mic": "Microphone",
     "switchVoice": "Switch to voice",
-    "reviewReady": "A change is ready to check: {summary}. \"Yes, do it\" and \"No, cancel\" are just above.",
+    "reviewReady": "A change is ready to check. {summary}. Review controls are above the message box.",
     "orb": {
       "idle": "Assistant ready",
       "connecting": "Connecting",

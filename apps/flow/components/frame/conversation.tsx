@@ -140,7 +140,7 @@ export function useConversationLayout() {
   // A row ADDED is the signal (a reply updated in place keeps its id, so a hide holds while it
   // grows); a review card arriving counts as a reply.
   const lastId = last?.id
-  const ticket = voice.review?.ticket
+  const ticket = voice.review?.ticket ?? voice.questions?.requestId
   const asked = useFlow((s) => s.taskAsked) // P5: the capsule's way back to the card
   const turn = useRef({ lastId, ticket, asked })
   useEffect(() => {
@@ -369,7 +369,7 @@ export function Sheet({ phase }: { phase: SessionPhase["phase"] }) {
   // A send or a reply raises a lowered sheet (focus stays where it was).
   // A row added, not one updated in place (same id), so lowering holds while a reply grows.
   const newest = voice.messages.at(-1)?.id
-  const ticket = voice.review?.ticket
+  const ticket = voice.review?.ticket ?? voice.questions?.requestId
   const asked = useFlow((s) => s.taskAsked)
   const seen = useRef({ newest, ticket, asked })
   useEffect(() => {
@@ -399,7 +399,7 @@ export function Sheet({ phase }: { phase: SessionPhase["phase"] }) {
           ? // …and never so tall that the scene above loses its room (R1/R2: 5.5rem left).
             {
               // P5: a waiting review gets all the room the scene can spare, so its card and the
-              // message box both fit and "Yes, do it" stays in reach.
+              // message box both fit and approval stays in reach.
               height: voice.review
                 ? "calc(100% - 5.5rem)"
                 : "max(62%, 15.5rem)",

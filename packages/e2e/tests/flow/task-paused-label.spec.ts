@@ -60,7 +60,7 @@ test("P8-5: a paused batch shows its own state on the task line", async ({ page,
   await page.goto("/")
   await startText(page)
   agent.call("assistant_batch_prepare", { calls: [{}, {}] })
-  await scene(page).getByRole("button", { name: v.approve }).click()
+  await scene(page).getByRole("button", { name: v.implementPlan }).click()
   await scene(page).getByRole("button", { name: k.pause }).click()
   const line = await taskLine(page)
   await expect(line).toHaveAttribute("data-task-state", "paused")

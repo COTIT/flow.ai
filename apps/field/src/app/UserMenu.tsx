@@ -3,6 +3,8 @@ import { ChevronDown, User } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { AskFlow } from '@sayla/ui/components/ask-flow'
+import { sessionStore } from '@sayla/api-client/session'
 import { LanguageSwitch } from '@/app/LanguageSwitch'
 import { SignOutButton } from '@/app/SignOutButton'
 import { useSession } from '@/app/session'
@@ -76,6 +78,7 @@ export function UserMenu() {
                 {t('bugReport.open')}
               </button>
             )}
+            <AskFlow app="field" path={window.location.pathname} workspace={sessionStore.getState().workspaceId} label={t('nav.askFlow')} hint={t('nav.opensNewTab')} />
             <SignOutButton className="w-full" />
           </PopoverPrimitive.Popup>
         </PopoverPrimitive.Positioner>

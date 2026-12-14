@@ -28,6 +28,7 @@ describe("Flow namespace files", () => {
       (l) =>
         [
           [l, "shell"],
+          [l, "task"],
           [l, "scenes"],
           [l, "history"],
           [l, "productBulk"],

@@ -9,6 +9,7 @@ import { ReviewDiff } from "@sayla/voice/components/review-diff"
 import {
   NotIncluded,
   ReviewButtons,
+  ReviewDetails,
   ReviewHints,
   ReviewList,
   ReviewTitle,
@@ -43,17 +44,37 @@ export function ReviewPanel({ withButtons }: { withButtons: boolean }) {
   const heading = useTakeFocus<HTMLHeadingElement>(voice.review?.ticket)
   if (!voice.review) return null
   const design = designKind(voice.review)
+  const batch = voice.review.kind === "batch"
+  const steps = batch ? voice.review.steps : null
   return (
     <section
       aria-labelledby="flow-review-title"
       className="flex min-w-0 flex-col gap-3 rounded-2xl border border-(--gold) p-4"
     >
       <h3 ref={heading} tabIndex={-1} id="flow-review-title" className="text-sm font-semibold">
-        {t("review")}: <ReviewTitle review={voice.review} />
+        {t(batch ? "reviewPlan" : "review")} · <ReviewTitle review={voice.review} />
       </h3>
-      <ReviewDiff review={voice.review}>
-        <ReviewList review={voice.review} />
-      </ReviewDiff>
+      {steps?.length ? (
+        <>
+          <ReviewDiff review={voice.review} />
+          <ol className="flex min-w-0 flex-col gap-3">
+            {steps.map((step, i) => (
+              <li key={step.actionId} className="flex min-w-0 flex-col gap-2 rounded-xl border p-3">
+                <h4 className="break-words font-medium">
+                  {i + 1}. <ReviewTitle review={step} />
+                </h4>
+                <ReviewDiff review={step}>
+                  <ReviewDetails value={step.details} />
+                </ReviewDiff>
+              </li>
+            ))}
+          </ol>
+        </>
+      ) : (
+        <ReviewDiff key={voice.review.ticket} review={voice.review}>
+          <ReviewList review={voice.review} />
+        </ReviewDiff>
+      )}
       {/* A design review also shows the page it leads to; a new ticket mounts a fresh frame. */}
       {design ? (
         <StorefrontProposal key={voice.review.ticket} review={voice.review} kind={design} />
@@ -62,7 +83,12 @@ export function ReviewPanel({ withButtons }: { withButtons: boolean }) {
       <ReviewHints />
       {withButtons ? (
         <div data-review-buttons className="flex flex-wrap justify-end gap-2">
-          <ReviewButtons />
+          <ReviewButtons
+            onRevise={() => {
+              // Only a verified cancellation releases the old ticket for revision.
+              requestAnimationFrame(() => document.querySelector<HTMLElement>("[data-flow-composer]")?.focus())
+            }}
+          />
         </div>
       ) : null}
     </section>

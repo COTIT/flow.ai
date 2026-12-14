@@ -84,7 +84,7 @@ test.describe("wrong PINs", () => {
     // A cashier of the test's own, so the lock never stops another test's seeded cashier.
     const name = `e2e cashier ${unique()}`
     await owner.post(owner.ws("/till/users"), { name, pin: "4821" })
-    await page.getByRole("button", { name: "Lock", exact: true }).click()
+    await page.getByRole("button", { name: "Switch cashier", exact: true }).click()
     await expect(page).toHaveURL(`${urls.till}/login`)
     await page.getByRole("button", { name }).click()
 

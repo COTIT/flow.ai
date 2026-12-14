@@ -1,4 +1,5 @@
 import "server-only"
+import { serverAuthorization } from "@sayla/security/browser"
 import {
   readSheet,
   SHEET_LIMIT,
@@ -19,7 +20,7 @@ const refuse = (message: string, status: number) =>
 
 /** Plain member-login check: the bearer must list this workspace. No voice session, no writes. */
 async function requireMember(request: Request, workspaceId: string | null) {
-  const auth = request.headers.get("authorization") ?? ""
+  const auth = serverAuthorization(request,"office")
   if (!/^Bearer \S+$/.test(auth))
     throw new SheetError("Sign in to import a file.", 401)
   if (!workspaceId || !/^[a-zA-Z0-9-]{1,100}$/.test(workspaceId))

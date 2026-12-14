@@ -12,7 +12,7 @@ import { reviewSummary } from "../lib/review-changes"
 /** The review card leads with what the API says matters: the record, warnings, impact counts and
  * changed fields (old struck through → new). Everything else folds under "More details".
  * Without any of these the card stays as it was: old values are never guessed. */
-export function ReviewDiff({ review, children }: { review: VoiceReview; children: ReactNode }) {
+export function ReviewDiff({ review, children }: { review: Pick<VoiceReview, "details">; children?: ReactNode }) {
   const v = useTranslations("voice")
   const t = useTranslations("voice.results")
   const labels = useTranslations("voice.reviewFields")
@@ -111,7 +111,7 @@ export function ReviewDiff({ review, children }: { review: VoiceReview; children
           </div>
         ) : null}
       </section>
-      <button
+      {children ? <button
         type="button"
         aria-expanded={open}
         aria-controls={moreId}
@@ -120,7 +120,7 @@ export function ReviewDiff({ review, children }: { review: VoiceReview; children
       >
         <ChevronDown aria-hidden className={`size-4 transition-transform duration-150 motion-reduce:transition-none ${open ? "rotate-180" : ""}`} />
         {t(open ? "fewerDetails" : "moreDetails")}
-      </button>
+      </button> : null}
       {/* Mounted only when open: the details list measures its rows on mount. */}
       <div id={moreId}>{open ? children : null}</div>
     </div>

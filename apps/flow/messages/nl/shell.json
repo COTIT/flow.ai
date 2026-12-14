@@ -40,7 +40,7 @@
     "suggested": "Voorgesteld voor jou",
     "mic": "Microfoon",
     "switchVoice": "Overschakelen naar spraak",
-    "reviewReady": "Een wijziging staat klaar om te controleren: {summary}. \"Ja, doe het\" en \"Nee, annuleren\" staan er net boven.",
+    "reviewReady": "Een wijziging staat klaar om te controleren. {summary}. De knoppen staan boven het berichtveld.",
     "orb": {
       "idle": "Assistent klaar",
       "connecting": "Verbinden",

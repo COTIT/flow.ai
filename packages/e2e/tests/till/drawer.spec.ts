@@ -213,7 +213,7 @@ for (const [difference, words] of [
   })
 }
 
-test("Lock till on the close result ends the session", async ({
+test("Switch cashier on the close result ends the session", async ({
   page,
   api,
 }) => {
@@ -222,7 +222,7 @@ test("Lock till on the close result ends the session", async ({
   await page.goto("/drawer")
   await page.getByLabel("Pieces of €50.00").fill("1")
   await page.getByRole("button", { name: "Close shift" }).click()
-  await page.getByRole("button", { name: "Lock till" }).click()
+  await page.getByRole("main").getByRole("button", { name: "Switch cashier" }).click()
   await expect(page).toHaveURL("/login")
 })
 

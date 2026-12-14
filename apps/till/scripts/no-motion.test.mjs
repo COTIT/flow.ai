@@ -20,8 +20,15 @@ const cleanCss = `@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:var(
 
 test("a clean bundle passes, unused-by-rule @keyframes included", () => {
   const dir = bundle({
-    "chunks/app.js": 'console.log("till")',
+    "chunks/app/sw.js/route.js": 'console.log("till")',
     "chunks/app.css": cleanCss,
+  })
+  assert.deepEqual(findMotion(dir), [])
+})
+
+test("accepts the same complete rule with webpack selector ordering", () => {
+  const dir = bundle({
+    "chunks/app.css": ".till-app *,.till-app :after,.till-app :before{transition:none!important;animation:none!important}",
   })
   assert.deepEqual(findMotion(dir), [])
 })

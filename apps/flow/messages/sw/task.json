@@ -65,6 +65,18 @@
       "approved": "Imeidhinishwa: {value}"
     },
     "clarify": {
+      "easyPost": "Usafirishaji kupitia EasyPost",
+      "progress": "Swali la {current} kati ya {total}",
+      "recommended": "Inapendekezwa",
+      "evidence": {
+        "match": "Inalingana na ombi lako “{words}”",
+        "default": "Ghala chaguomsingi la nafasi ya kazi"
+      },
+      "other": "Au andika jibu lingine",
+      "answer": "Jibu lako",
+      "back": "Rudi",
+      "next": "Endelea",
+      "submit": "Tuma majibu",
       "title": "Ulimaanisha bidhaa ipi?",
       "adjust": "Nirekebishe hisa vipi?",
       "type": "Aina ya marekebisho",

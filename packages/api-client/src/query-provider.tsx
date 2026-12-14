@@ -15,7 +15,9 @@ import {
   scopedPersister,
   protectReads,
 } from "./query-persist"
-import { clearOnSignOut, sessionStore } from "./session"
+import { useStore } from "zustand"
+import { clearOnSignOut, restoreStaffSession, sessionStore } from "./session"
+import { browserEnabled, watchBrowserSession } from "./browser"
 import { connectBrowser } from "./setup"
 
 if (typeof window !== "undefined") connectBrowser()
@@ -46,7 +48,28 @@ export function QueryProvider({
   )
   // Read the saved login after the first render, so server and browser HTML match.
   React.useEffect(() => {
-    void sessionStore.persist.rehydrate()
+    void restoreStaffSession()
+    const unwatch = watchBrowserSession(
+      () => sessionStore.getState().token,
+      () => sessionStore.getState().signOut("expired")
+    )
+    // Restart Office providers on account changes, including the voice session.
+    const sync = (event: StorageEvent) => {
+      const { name } = sessionStore.persist.getOptions()
+      if (
+        event.storageArea !== localStorage ||
+        (event.key !== null && event.key !== name)
+      )
+        return
+      const saved = localStorage.getItem(name!)
+      const next = saved ? JSON.parse(saved)?.state?.token : null
+      if (next !== sessionStore.getState().token) location.reload()
+    }
+    if (browserEnabled("office")) window.addEventListener("storage", sync)
+    return () => {
+      unwatch()
+      window.removeEventListener("storage", sync)
+    }
   }, [])
   React.useLayoutEffect(
     () => (scoped ? protectReads(client) : undefined),
@@ -63,15 +86,19 @@ export function QueryProvider({
       }),
     [client, persist, scoped]
   )
-  if (persist === undefined)
+  const binding = useStore(sessionStore, (s) =>
+    s.token?.startsWith("browser.office.") ? s.token : null
+  )
+  if (persist === undefined || (browserEnabled("office") && !binding))
     return <QueryClientProvider client={client}>{children}</QueryClientProvider>
   return (
     <PersistQueryClientProvider
+      key={binding}
       client={client}
       persistOptions={{
         persister: idbPersister,
         maxAge: DAY,
-        buster: persist,
+        buster: binding ? persist + "." + binding : persist,
         dehydrateOptions: { shouldDehydrateQuery: shouldPersist },
       }}
       // Saved data is shown at once but never trusted: refresh every query, even one whose

@@ -1276,3 +1276,48 @@ it("drops the transcript and closes a live connection on a revoked session", asy
   expect(voice.logicalConversationId).toBeNull()
   expect(sdk.endSession).toHaveBeenCalled()
 })
+
+describe("Flow questions", () => {
+  it("only opens once for a live request and clears on spoken or typed input", async () => {
+    await mount()
+    const options = await start()
+    const ask = () => options.clientTools!.ask_flow_questions!({
+      questions_json: JSON.stringify([{ question: "Which warehouse?", resource: "warehouses" }]),
+    })
+    await act(async () => {
+      expect(await ask()).toContain("unavailable")
+      await voice.send("Review stock")
+      expect(await ask()).toContain("waiting_input")
+      expect(await ask()).toContain("unavailable")
+    })
+    expect(voice.questions?.items[0]?.question).toBe("Which warehouse?")
+    await act(async () => options.onMessage!({
+      role: "user", source: "user", message: "Main", event_id: 999,
+    }))
+    expect(voice.questions).toBeNull()
+    await act(async () => {
+      expect(await ask()).toContain("waiting_input")
+    })
+    await act(async () => { await voice.send("South") })
+    expect(voice.questions).toBeNull()
+    expect(sdk.sendUserMessage).toHaveBeenLastCalledWith("South")
+    expect(calls.filter(({ path }) => path === "confirm")).toHaveLength(0)
+  })
+
+  it("cannot replace an approval or issue a decision", async () => {
+    await mount()
+    const options = await start()
+    issueReview = true
+    await act(async () => {
+      await voice.send("Prepare a review")
+      await options.clientTools!.execute_genesy_tool!({ operation_id: "orders_create", arguments_json: "{}" })
+      const reply = await options.clientTools!.ask_flow_questions!({
+        questions_json: JSON.stringify([{ question: "Confirm?" }]),
+      })
+      expect(reply).toContain("unavailable")
+    })
+    expect(voice.review?.ticket).toBe("ticket-1")
+    expect(voice.questions).toBeNull()
+    expect(calls.filter(({ path }) => path === "confirm")).toHaveLength(0)
+  })
+})

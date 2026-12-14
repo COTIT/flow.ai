@@ -30,6 +30,7 @@ export function stubVoice(overrides: Partial<VoiceContextValue> = {}): VoiceCont
     setReportOpen: noop,
     attachments: [],
     review: null,
+    questions: null,
     decided: null,
     outcome: null,
     batchProgress: null,

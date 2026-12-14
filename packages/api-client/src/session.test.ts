@@ -126,3 +126,38 @@ describe("sessionStore", () => {
     expect(cache.clear).toHaveBeenCalledOnce()
   })
 })
+
+describe("restored Office login", () => {
+  beforeEach(() => {
+    saved.clear()
+    vi.stubGlobal("window", {
+      location: { origin: "https://office.genesy.app" },
+    })
+    return () => {
+      Reflect.deleteProperty(globalThis, "window")
+      vi.restoreAllMocks()
+    }
+  })
+
+  it.each([
+    ["old-bearer", 200, null],
+    ["browser.office.abc", 401, null],
+    ["browser.office.abc", 200, "browser.office.abc"],
+  ] as const)(
+    "checks %s before exposing cached data (status %s)",
+    async (access_token, status, expected) => {
+      const store = await load()
+      store.getState().signIn({ ...login, access_token })
+      vi.resetModules()
+      const { sessionStore, restoreStaffSession } = await import("./session")
+      const request = vi
+        .spyOn(globalThis, "fetch")
+        .mockResolvedValue(new Response(null, { status }))
+      await restoreStaffSession()
+      expect(sessionStore.getState().token).toBe(expected)
+      expect(request).toHaveBeenCalledTimes(
+        access_token.startsWith("browser.") ? 1 : 0
+      )
+    }
+  )
+})

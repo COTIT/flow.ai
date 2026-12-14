@@ -17,6 +17,8 @@
     "codeHint": "Unafaa kwa dakika 10, mara moja tu."
   },
   "login": {
+    "staff": "Endelea kwa kutumia Office",
+    "staffFailed": "Imeshindikana kuingia kupitia Office. Tumia PIN yako au uombe ofisi ikague uunganishaji wa akaunti yako ya kaunta.",
     "title": "Nani yuko kwenye kaunta?",
     "who": "Watumiaji wa kituo",
     "submit": "Ingia",
@@ -90,7 +92,8 @@
     "label": "Menyu ya kituo",
     "sale": "Mauzo",
     "drawer": "Droo",
-    "lock": "Funga",
+    "lock": "Badili mhudumu",
+    "switchFailed": "Imeshindikana kutoka kwenye Office na kaunta. Angalia muunganisho na ujaribu tena kabla ya kukabidhi kaunta.",
     "returns": "Marejesho"
   },
   "drawer": {
@@ -114,7 +117,8 @@
     "noShift": "Hakuna zamu",
     "floatHint": "Hesabu kinachowekwa kwenye droo kuanza zamu.",
     "closedBody": "Ofisi inaona hili kwenye ripoti ya zamu. Hakuna kingine cha kufanya hapa.",
-    "lock": "Funga kaunta",
+    "lock": "Badili mhudumu",
+    "switchFailed": "Imeshindikana kutoka kwenye Office na kaunta. Angalia muunganisho na ujaribu tena kabla ya kukabidhi kaunta.",
     "openNew": "Fungua zamu mpya",
     "refused": "Droo haikuweza kubadilishwa.",
     "adjust": "Rekebisha pesa za droo",
@@ -220,7 +224,7 @@
     "noAccount": "Akaunti hii haina mahali pa kuidhinisha.",
     "missingRight": "Mtu huyu hawezi kuidhinisha hili. Muulize meneja anayeruhusiwa.",
     "otherAccount": "Mtu huyu si wa akaunti ya kaunta hii.",
-    "tillEnded": "Kipindi cha kaunta kimeisha. Funga na uingie tena.",
+    "tillEnded": "Kipindi cha kaunta kimeisha. Ingia tena ili kuendelea.",
     "failed": "Idhini haikufanikiwa. Jaribu tena."
   },
   "returns": {

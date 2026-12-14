@@ -17,6 +17,8 @@
     "codeHint": "10 minuten geldig, werkt één keer."
   },
   "login": {
+    "staff": "Doorgaan met Office",
+    "staffFailed": "Aanmelden met Office is mislukt. Gebruik je pincode of vraag op kantoor om je kassakoppeling te controleren.",
     "title": "Wie staat er aan de kassa?",
     "who": "Kassagebruikers",
     "submit": "Inloggen",
@@ -90,7 +92,8 @@
     "label": "Kassamenu",
     "sale": "Verkoop",
     "drawer": "Lade",
-    "lock": "Vergrendelen",
+    "lock": "Kassier wisselen",
+    "switchFailed": "Afmelden bij Office en de kassa is mislukt. Controleer je verbinding en probeer opnieuw voordat je de kassa overdraagt.",
     "returns": "Retouren"
   },
   "drawer": {
@@ -114,7 +117,8 @@
     "noShift": "Geen dienst",
     "floatHint": "Tel wat er in de lade gaat om de dienst te beginnen.",
     "closedBody": "Het kantoor ziet dit in het dienstrapport. Je hoeft verder niets te doen.",
-    "lock": "Kassa vergrendelen",
+    "lock": "Kassier wisselen",
+    "switchFailed": "Afmelden bij Office en de kassa is mislukt. Controleer je verbinding en probeer opnieuw voordat je de kassa overdraagt.",
     "openNew": "Nieuwe dienst openen",
     "refused": "De lade kon niet worden aangepast.",
     "adjust": "Kassalade corrigeren",
@@ -220,7 +224,7 @@
     "noAccount": "Deze login hoort bij geen account om in goed te keuren.",
     "missingRight": "Deze persoon mag dit niet goedkeuren. Vraag een manager die het wel mag.",
     "otherAccount": "Deze persoon hoort niet bij het account van deze kassa.",
-    "tillEnded": "De kassasessie is beëindigd. Vergrendel en log opnieuw in.",
+    "tillEnded": "De kassasessie is beëindigd. Meld je opnieuw aan om verder te gaan.",
     "failed": "Goedkeuren lukte niet. Probeer het opnieuw."
   },
   "returns": {

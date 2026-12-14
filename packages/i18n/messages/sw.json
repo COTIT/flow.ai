@@ -1,5 +1,7 @@
 {
   "common": {
+    "askFlow": "Uliza Flow",
+    "opensNewTab": "Inafunguka kwenye kichupo kipya",
     "loading": "Inapakia…",
     "error": "Hitilafu imetokea. Jaribu tena.",
     "logout": "Toka",

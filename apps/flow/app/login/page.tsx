@@ -4,6 +4,14 @@ import * as React from "react"
 import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
 
+import {
+  browserEnabled,
+  startSignIn,
+  takeSignIn,
+  takeReturnPath,
+} from "@sayla/api-client/browser"
+import { browserExchange } from "@sayla/api-client/endpoints/auth"
+import { sessionStore } from "@sayla/api-client/session"
 import { useLogin, useSession } from "@sayla/api-client/auth"
 import { LocaleSwitcher } from "@sayla/i18n/locale-switcher"
 import { LoginForm } from "@sayla/ui/components/login-form"
@@ -19,12 +27,39 @@ export default function LoginPage() {
   const login = useLogin()
   const token = useSession((s) => s.token)
   const expired = useSession((s) => s.expired)
+  const hydrated = useSession((s) => s.hydrated)
+  const started = React.useRef(false)
+  const [failed, setFailed] = React.useState(false)
+  const destination = React.useRef<string | null>(null)
+  React.useEffect(() => {
+    if (!hydrated || token || started.current || !browserEnabled("flow")) return
+    started.current = true
+    const next = safeNext(
+      new URLSearchParams(location.search).get("next"),
+      location.origin
+    )
+    void (async () => {
+      const grant = await takeSignIn("flow")
+      if (!grant) {
+        await startSignIn("flow", next)
+        return
+      }
+      if (grant === "anonymous") {
+        setFailed(true)
+        return
+      }
+      const { data } = await browserExchange({ client: "flow", ...grant })
+      destination.current = takeReturnPath()
+      sessionStore.getState().signIn(data)
+    })().catch(() => setFailed(true))
+  }, [hydrated, token])
 
   React.useEffect(() => {
     if (token)
       router.replace(
         safeNext(
-          new URLSearchParams(window.location.search).get("next"),
+          destination.current ??
+            new URLSearchParams(window.location.search).get("next"),
           window.location.origin
         )
       )
@@ -51,6 +86,18 @@ export default function LoginPage() {
     heading.focus({ preventScroll: true })
   }, [])
 
+  if (hydrated && browserEnabled("flow"))
+    return (
+      <main className="grid min-h-svh place-items-center">
+        {failed ? (
+          <a href="/login" className="p-4 underline">
+            {t("common.error")}
+          </a>
+        ) : (
+          <p role="status">{t("common.loading")}</p>
+        )}
+      </main>
+    )
   return (
     <main
       ref={main}

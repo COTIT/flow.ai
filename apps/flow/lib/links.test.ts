@@ -30,6 +30,32 @@ describe("exactOrigin", () => {
 })
 
 describe("flowHref", () => {
+  it("resolves reviewed help targets only, including the EasyPost section", () => {
+    const office = "https://office.genesy.app"
+    expect(flowHref("help:easypost", office)).toBe(
+      office + "/settings/shipping#shipping-easypost"
+    )
+    expect(flowHref("help:app_keys", office)).toBe(
+      office + "/settings/app-keys"
+    )
+    expect(flowHref("help:field_register", office)).toBe(
+      "https://app.ruahaenergy.com/officer/register"
+    )
+    expect(
+      flowHref("help:till_sale", "https://staging-office.genesy.app")
+    ).toBe("https://staging-till.genesy.app/sale")
+    expect(flowHref("mailto:romeo@cotit.eu", office)).toBe(
+      "mailto:romeo@cotit.eu"
+    )
+    for (const forged of [
+      "mailto:other@example.org",
+      "help:__proto__",
+      "help:constructor",
+      "help:easypost?next=https://evil.test",
+      "help:https://evil.test",
+    ])
+      expect(flowHref(forged, office)).toBe("")
+  })
   it("keeps exact migration reviews in Flow without trusting arbitrary routes", () => {
     expect(flowHref(`/imports/products/${ID}`, null)).toBe(
       `/imports/products/${ID}`
@@ -80,6 +106,11 @@ describe("flowHref", () => {
         "/settings/app-keys",
         "/settings/webhooks",
         "/settings/shipping",
+        "/settings/payments",
+        "/settings/integrations",
+        "/settings/members",
+        "/accounting/banking",
+        "/stock/warehouses",
         "/search",
       ].sort()
     )
