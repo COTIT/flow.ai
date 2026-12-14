@@ -119,7 +119,7 @@ test("a farmer's harvest bought in Field, shipped to AFM and sold at its till co
     await page.goto(`${urls.field}/farm/passbook`)
     // Gift reads Swahili (the account's language): "Mapato ya mauzo" is "Sale credit".
     await expect(page.getByTestId("passbook-line").first()).toContainText("Mapato ya mauzo")
-    await expect(page.getByTestId("passbook-line").first()).toContainText("TSh 8,000.00")
+    await expect(page.getByTestId("passbook-line").first()).toContainText("TZS 8,000.00")
     await expectNoRawValues(page)
   })
 
