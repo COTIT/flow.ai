@@ -688,6 +688,8 @@ for (const size of [
     await page.goto("/scenes/pulse")
     await expect(page.locator("[data-chart] svg").first()).toBeVisible()
     await expect(page.locator("[data-dock-layer]")).toBeVisible()
+    await page.evaluate(() => document.fonts.ready.then(() => undefined))
+    await expectDockIn(page, page.locator("[data-dock-slot]"))
     const cut = await page.evaluate(() => {
       const dock = document
         .querySelector("[data-dock-layer]")!
