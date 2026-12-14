@@ -3,18 +3,18 @@
 import Link from "next/link"
 import { useTranslations } from "next-intl"
 
-import { useSession } from "@verzo/api-client/auth"
-import { useApprovalsRequestsList } from "@verzo/api-client/endpoints/approvals"
-import { useReviewCasesList } from "@verzo/api-client/endpoints/review-cases"
+import { useSession } from "@sayla/api-client/auth"
+import { useApprovalsRequestsList } from "@sayla/api-client/endpoints/approvals"
+import { useReviewCasesList } from "@sayla/api-client/endpoints/review-cases"
 import {
   useWorkflowsIncidentsList,
   useWorkflowsRunsList,
-} from "@verzo/api-client/endpoints/workflows"
-import { useRights } from "@verzo/api-client/rights"
-import { EmptyState } from "@verzo/ui/components/empty-state"
-import { Notice } from "@verzo/ui/components/notice"
-import { Skeleton } from "@verzo/ui/components/skeleton"
-import { FLOW_CAPABILITIES } from "@verzo/voice/lib/capabilities"
+} from "@sayla/api-client/endpoints/workflows"
+import { useRights } from "@sayla/api-client/rights"
+import { EmptyState } from "@sayla/ui/components/empty-state"
+import { Notice } from "@sayla/ui/components/notice"
+import { Skeleton } from "@sayla/ui/components/skeleton"
+import { FLOW_CAPABILITIES } from "@sayla/voice/lib/capabilities"
 import { hubSections, waitingByScreen } from "@/lib/workflow-hub"
 import { WorkflowPage } from "./workflow-page"
 

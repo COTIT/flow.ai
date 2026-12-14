@@ -1,4 +1,4 @@
-import { Badge } from "@verzo/ui/components/badge"
+import { Badge } from "@sayla/ui/components/badge"
 
 type Tone = "teal" | "gold" | "red" | "slate"
 

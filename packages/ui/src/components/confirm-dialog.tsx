@@ -12,8 +12,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@verzo/ui/components/alert-dialog"
-import { Button } from "@verzo/ui/components/button"
+} from "@sayla/ui/components/alert-dialog"
+import { Button } from "@sayla/ui/components/button"
 
 /**
  * A button that asks before an irreversible action. `onConfirm` runs only

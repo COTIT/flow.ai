@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl"
 
-import { VoiceOrb } from "@verzo/voice/components/voice-orb"
+import { VoiceOrb } from "@sayla/voice/components/voice-orb"
 
 /**
  * The one place that draws the orb: the Verzo orb wired to the session, in the app theme.

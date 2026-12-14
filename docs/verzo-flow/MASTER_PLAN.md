@@ -52,8 +52,8 @@ configuration; they must never generate and execute arbitrary production React c
 - `apps/office/lib/voice/`: `provider.ts`, `bridge.ts`, `server.ts`, `workflow.ts`,
   `checkpoint.ts`, `catalog.ts`, operation policy/authority/generated files and gap capture.
 - `apps/office/app/api/voice/`: session admission/binding, references and bridge routes (server stays in Office).
-- `apps/flow` (PR 2B): sign-in, workspace, shell, `/healthz`, and the restricted voice proxy `app/api/voice/[route]` → `lib/voice-proxy.ts` (allowlisted routes/methods/headers, fixed `VOICE_UPSTREAM_URL`, bounded streaming, no retries). Voice texts: `@verzo/i18n/voice` (opt-in for Office and Flow); audio: `packages/voice/scripts/prepare-voice-audio.mjs <publicDir>`.
-- `packages/voice` (`@verzo/voice`, PR 2A): client engine `components/provider.tsx` (host props
+- `apps/flow` (PR 2B): sign-in, workspace, shell, `/healthz`, and the restricted voice proxy `app/api/voice/[route]` → `lib/voice-proxy.ts` (allowlisted routes/methods/headers, fixed `VOICE_UPSTREAM_URL`, bounded streaming, no retries). Voice texts: `@sayla/i18n/voice` (opt-in for Office and Flow); audio: `packages/voice/scripts/prepare-voice-audio.mjs <publicDir>`.
+- `packages/voice` (`@sayla/voice`, PR 2A): client engine `components/provider.tsx` (host props
   `apiBase`, `audioBase`, `resolveHref`, `onUnauthorized`), reusable cards/results/controls, and pure
   `lib/*` contracts (`client-contract`, `views`, `confirmation`, `capabilities`) plus client helpers.
   `apps/office/components/voice/` keeps Office-only UI: `conversation.tsx`, `secure-form.tsx`, `design-preview.tsx`.
@@ -118,7 +118,7 @@ Goal: personalized, live business briefings with zero routine LLM calls on page 
 7. AI runs only for new instructions or explanations.
 8. Rendering a saved briefing never starts an ElevenLabs conversation.
 
-Reuse, don't duplicate: `apps/api/src/modules/{analytics,attention,scheduled_reports}`, the job scheduler (`apps/api/src/jobs`), existing reporting services, the API client with React Query, and `@verzo/ui` components.
+Reuse, don't duplicate: `apps/api/src/modules/{analytics,attention,scheduled_reports}`, the job scheduler (`apps/api/src/jobs`), existing reporting services, the API client with React Query, and `@sayla/ui` components.
 
 Caching: no Redis by default. Start with existing request caching, measure query cost, and add Redis only when measurements justify new infrastructure. Preserve workspace isolation, user authorization, metric correctness, the reporting timezone, currency semantics (integer cents), explicit freshness indicators and safe invalidation.
 

@@ -5,24 +5,24 @@ import Link from "next/link"
 import { useQueryClient } from "@tanstack/react-query"
 import { useLocale, useTranslations } from "next-intl"
 
-import { useSession } from "@verzo/api-client/auth"
-import { useProductCategoriesList } from "@verzo/api-client/endpoints/product-categories"
-import { useRelationsGet } from "@verzo/api-client/endpoints/relations"
+import { useSession } from "@sayla/api-client/auth"
+import { useProductCategoriesList } from "@sayla/api-client/endpoints/product-categories"
+import { useRelationsGet } from "@sayla/api-client/endpoints/relations"
 import {
   getTaxProfilesGetQueryKey,
   getTaxProfilesListQueryKey,
   useTaxProfilesGet,
   useTaxProfilesVerify,
   useTaxProfilesVerifyReview,
-} from "@verzo/api-client/endpoints/tax-profiles"
-import type { TaxProfileResource } from "@verzo/api-client/model"
-import { ApiError, fieldErrors } from "@verzo/ui/components/api-error"
-import { Button, buttonVariants } from "@verzo/ui/components/button"
-import { Card } from "@verzo/ui/components/card"
-import { DialogClose, DialogFooter } from "@verzo/ui/components/dialog"
-import { Input } from "@verzo/ui/components/input"
-import { Notice } from "@verzo/ui/components/notice"
-import { Skeleton } from "@verzo/ui/components/skeleton"
+} from "@sayla/api-client/endpoints/tax-profiles"
+import type { TaxProfileResource } from "@sayla/api-client/model"
+import { ApiError, fieldErrors } from "@sayla/ui/components/api-error"
+import { Button, buttonVariants } from "@sayla/ui/components/button"
+import { Card } from "@sayla/ui/components/card"
+import { DialogClose, DialogFooter } from "@sayla/ui/components/dialog"
+import { Input } from "@sayla/ui/components/input"
+import { Notice } from "@sayla/ui/components/notice"
+import { Skeleton } from "@sayla/ui/components/skeleton"
 import {
   Table,
   TableBody,
@@ -30,8 +30,8 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@verzo/ui/components/table"
-import { formatDateTime, formatDay } from "@verzo/ui/lib/format"
+} from "@sayla/ui/components/table"
+import { formatDateTime, formatDay } from "@sayla/ui/lib/format"
 import { Bento, DetailSkeleton, SubTile, Tile } from "@/components/bento"
 import { Field } from "@/components/field"
 import { PageHead } from "@/components/list"

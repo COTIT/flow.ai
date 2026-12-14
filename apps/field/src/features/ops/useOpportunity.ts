@@ -5,7 +5,7 @@ import {
   farmMarketOpportunitiesGet,
   farmMarketOpportunitiesStatus,
   farmMarketSupplyCreate,
-} from '@verzo/api-client/endpoints/farm-market'
+} from '@sayla/api-client/endpoints/farm-market'
 
 import { workspaceId } from '@/app/workspace'
 import { allPages } from '@/features/farmer/pages'

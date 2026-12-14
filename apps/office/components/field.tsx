@@ -1,7 +1,7 @@
 import * as React from "react"
 
-import { Checkbox } from "@verzo/ui/components/checkbox"
-import { Label } from "@verzo/ui/components/label"
+import { Checkbox } from "@sayla/ui/components/checkbox"
+import { Label } from "@sayla/ui/components/label"
 
 /** Label, control and the API's 422 messages for one form field. */
 export function Field({

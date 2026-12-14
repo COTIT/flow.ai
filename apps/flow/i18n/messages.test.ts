@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
-import { loadMessages, locales } from "@verzo/i18n/locales"
-import { voiceMessages } from "@verzo/i18n/voice"
+import { loadMessages, locales } from "@sayla/i18n/locales"
+import { voiceMessages } from "@sayla/i18n/voice"
 import { flowMessages } from "./request"
 
 describe("Flow messages", () => {

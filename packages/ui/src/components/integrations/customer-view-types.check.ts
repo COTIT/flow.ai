@@ -3,7 +3,7 @@ import type {
   CustomerView,
   CustomerViewRunSummary,
   Party,
-} from "@verzo/api-client/model"
+} from "@sayla/api-client/model"
 
 import type {
   CustomerViewRunView,

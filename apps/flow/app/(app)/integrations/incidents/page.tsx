@@ -5,12 +5,12 @@ import { useLocale, useTranslations } from "next-intl"
 import {
   useIncidents,
   useIncidentsScreen,
-} from "@verzo/api-client/business-approvals"
-import { IncidentsScreen } from "@verzo/ui/components/business-approvals/incidents-screen"
+} from "@sayla/api-client/business-approvals"
+import { IncidentsScreen } from "@sayla/ui/components/business-approvals/incidents-screen"
 import type {
   IncidentDetailView,
   IncidentView,
-} from "@verzo/ui/components/business-approvals/types"
+} from "@sayla/ui/components/business-approvals/types"
 import { WorkflowPage } from "@/components/workflows/workflow-page"
 import { NeedsYou } from "@/components/workflows/screen-extras"
 

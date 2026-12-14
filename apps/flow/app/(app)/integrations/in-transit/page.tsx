@@ -2,14 +2,14 @@
 
 import { useLocale, useTranslations } from "next-intl"
 
-import { useInTransitScreen } from "@verzo/api-client/in-transit"
-import { InTransitScreen } from "@verzo/ui/components/integrations/in-transit"
+import { useInTransitScreen } from "@sayla/api-client/in-transit"
+import { InTransitScreen } from "@sayla/ui/components/integrations/in-transit"
 import type {
   EntityView,
   InTransitRuleView,
   InTransitRunView,
   InTransitSummaryView,
-} from "@verzo/ui/components/integrations/in-transit-types"
+} from "@sayla/ui/components/integrations/in-transit-types"
 import { WorkflowPage } from "@/components/workflows/workflow-page"
 
 /** In transit (WF-10): stock shipped by one group entity and not yet booked in by the other. */

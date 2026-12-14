@@ -1,6 +1,6 @@
 import { prepared } from '@/lib/offlineStorage'
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
-import { currenciesList } from '@verzo/api-client/endpoints/currencies'
+import { currenciesList } from '@sayla/api-client/endpoints/currencies'
 import {
   farmSurveysAddQuestion,
   farmSurveysClose,
@@ -13,8 +13,8 @@ import {
   farmSurveysResults,
   farmSurveysUpdate,
   farmSurveysVouchers,
-} from '@verzo/api-client/endpoints/farm-surveys'
-import { farmVouchersVoid } from '@verzo/api-client/endpoints/farm-vouchers'
+} from '@sayla/api-client/endpoints/farm-surveys'
+import { farmVouchersVoid } from '@sayla/api-client/endpoints/farm-vouchers'
 import type {
   CurrencyResource,
   QuestionRequest,
@@ -23,7 +23,7 @@ import type {
   SurveyResource,
   SurveyResults,
   SurveyVoucher as SurveyVoucherRow,
-} from '@verzo/api-client/model'
+} from '@sayla/api-client/model'
 
 import { workspaceId } from '@/app/workspace'
 import { allPages } from '@/features/farmer/pages'
@@ -41,7 +41,7 @@ export type SurveyResultsData = SurveyResults
 export type SurveyVoucher = Omit<SurveyVoucherRow, 'status'> & { status: 'issued' | 'redeemed' | 'void' }
 /** A survey body as the forms send it: a blank or unreadable reward goes as null, for the API to refuse. */
 export type SurveyBody = Omit<SurveyRequest, 'reward_minor'> & { reward_minor?: number | null }
-export type { NumberSummary as NumberSummaryRow, TallyRow } from '@verzo/api-client/model'
+export type { NumberSummary as NumberSummaryRow, TallyRow } from '@sayla/api-client/model'
 
 /**
  * Surveys, results and vouchers for ops and admin, on the Verzo API.

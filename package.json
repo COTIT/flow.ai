@@ -14,8 +14,8 @@
     "test": "turbo run test"
   },
   "devDependencies": {
-    "@verzo/eslint-config": "workspace:*",
-    "@verzo/typescript-config": "workspace:*",
+    "@sayla/eslint-config": "workspace:*",
+    "@sayla/typescript-config": "workspace:*",
     "prettier": "^3.9.10",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "turbo": "2.11.10",

@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
-import { sessionStore } from '@verzo/api-client/session'
+import { sessionStore } from '@sayla/api-client/session'
 
 const authLogin = vi.fn()
 const farmLoginsLogin = vi.fn()
@@ -13,8 +13,8 @@ const navigate = vi.fn()
 /** The route's search params. Mutated by the redirect tests. */
 let search: { redirect?: string } = {}
 
-vi.mock('@verzo/api-client/endpoints/auth', () => ({ authLogin: (a: unknown) => authLogin(a) }))
-vi.mock('@verzo/api-client/endpoints/farm-logins', () => ({
+vi.mock('@sayla/api-client/endpoints/auth', () => ({ authLogin: (a: unknown) => authLogin(a) }))
+vi.mock('@sayla/api-client/endpoints/farm-logins', () => ({
   farmLoginsLogin: (a: unknown) => farmLoginsLogin(a),
   farmLoginsGoogleChallenge: () => googleChallenge(),
   farmLoginsGoogleLogin: (a: unknown) => googleLogin(a),

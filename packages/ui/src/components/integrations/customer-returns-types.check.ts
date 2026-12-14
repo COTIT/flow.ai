@@ -1,5 +1,5 @@
 // Compile-time only (tsc): each generated API model stays assignable to the narrower view.
-import type { Entity, ReturnProposal } from "@verzo/api-client/model"
+import type { Entity, ReturnProposal } from "@sayla/api-client/model"
 
 import type {
   ReturnEntityView,

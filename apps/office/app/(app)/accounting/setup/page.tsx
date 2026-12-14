@@ -4,19 +4,19 @@ import * as React from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import { useLocale, useTranslations } from "next-intl"
 
-import { useSession } from "@verzo/api-client/auth"
+import { useSession } from "@sayla/api-client/auth"
 import {
   getAccountingSetupGetQueryKey,
   useAccountingAccountsList,
   useAccountingSetupGet,
   useAccountingSetupUpdate,
-} from "@verzo/api-client/endpoints/accounting"
-import type { SetupResource } from "@verzo/api-client/model"
-import { ApiError, fieldErrors } from "@verzo/ui/components/api-error"
-import { Button } from "@verzo/ui/components/button"
-import { Card } from "@verzo/ui/components/card"
-import { Notice } from "@verzo/ui/components/notice"
-import { formatDateTime } from "@verzo/ui/lib/format"
+} from "@sayla/api-client/endpoints/accounting"
+import type { SetupResource } from "@sayla/api-client/model"
+import { ApiError, fieldErrors } from "@sayla/ui/components/api-error"
+import { Button } from "@sayla/ui/components/button"
+import { Card } from "@sayla/ui/components/card"
+import { Notice } from "@sayla/ui/components/notice"
+import { formatDateTime } from "@sayla/ui/lib/format"
 import { DetailSkeleton } from "@/components/bento"
 import { Field, selectClass } from "@/components/field"
 import { PageHead } from "@/components/list"

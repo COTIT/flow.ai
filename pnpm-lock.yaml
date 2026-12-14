@@ -11,10 +11,10 @@ importers:
 
   .:
     devDependencies:
-      '@verzo/eslint-config':
+      '@sayla/eslint-config':
         specifier: workspace:*
         version: link:packages/eslint-config
-      '@verzo/typescript-config':
+      '@sayla/typescript-config':
         specifier: workspace:*
         version: link:packages/typescript-config
       prettier:
@@ -52,10 +52,10 @@ importers:
       '@tanstack/react-table':
         specifier: ^8.21.3
         version: 8.21.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@verzo/api-client':
+      '@sayla/api-client':
         specifier: workspace:^
         version: link:../../packages/api-client
-      '@verzo/ui':
+      '@sayla/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       class-variance-authority:
@@ -191,19 +191,19 @@ importers:
       '@tiptap/starter-kit':
         specifier: ^3.35.2
         version: 3.35.2
-      '@verzo/api-client':
+      '@sayla/api-client':
         specifier: workspace:^
         version: link:../../packages/api-client
-      '@verzo/i18n':
+      '@sayla/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
-      '@verzo/security':
+      '@sayla/security':
         specifier: workspace:*
         version: link:../../packages/security
-      '@verzo/ui':
+      '@sayla/ui':
         specifier: workspace:*
         version: link:../../packages/ui
-      '@verzo/voice':
+      '@sayla/voice':
         specifier: workspace:*
         version: link:../../packages/voice
       lucide-react:
@@ -240,10 +240,10 @@ importers:
       '@types/react-dom':
         specifier: ^19
         version: 19.3.0(@types/react@19.3.0)
-      '@verzo/eslint-config':
+      '@sayla/eslint-config':
         specifier: workspace:*
         version: link:../../packages/eslint-config
-      '@verzo/typescript-config':
+      '@sayla/typescript-config':
         specifier: workspace:*
         version: link:../../packages/typescript-config
       eslint:
@@ -258,13 +258,13 @@ importers:
 
   apps/landing:
     dependencies:
-      '@verzo/i18n':
+      '@sayla/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
-      '@verzo/security':
+      '@sayla/security':
         specifier: workspace:*
         version: link:../../packages/security
-      '@verzo/ui':
+      '@sayla/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       lucide-react:
@@ -301,10 +301,10 @@ importers:
       '@types/react-dom':
         specifier: ^19
         version: 19.3.0(@types/react@19.3.0)
-      '@verzo/eslint-config':
+      '@sayla/eslint-config':
         specifier: workspace:*
         version: link:../../packages/eslint-config
-      '@verzo/typescript-config':
+      '@sayla/typescript-config':
         specifier: workspace:*
         version: link:../../packages/typescript-config
       eslint:
@@ -334,19 +334,19 @@ importers:
       '@tanstack/react-query':
         specifier: ^5.105.0
         version: 5.105.0(@types/react@19.3.0)(react@19.3.1)
-      '@verzo/api-client':
+      '@sayla/api-client':
         specifier: workspace:^
         version: link:../../packages/api-client
-      '@verzo/i18n':
+      '@sayla/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
-      '@verzo/security':
+      '@sayla/security':
         specifier: workspace:*
         version: link:../../packages/security
-      '@verzo/ui':
+      '@sayla/ui':
         specifier: workspace:*
         version: link:../../packages/ui
-      '@verzo/voice':
+      '@sayla/voice':
         specifier: workspace:*
         version: link:../../packages/voice
       ajv:
@@ -407,10 +407,10 @@ importers:
       '@types/react-dom':
         specifier: ^19
         version: 19.3.0(@types/react@19.3.0)
-      '@verzo/eslint-config':
+      '@sayla/eslint-config':
         specifier: workspace:*
         version: link:../../packages/eslint-config
-      '@verzo/typescript-config':
+      '@sayla/typescript-config':
         specifier: workspace:*
         version: link:../../packages/typescript-config
       eslint:
@@ -428,16 +428,16 @@ importers:
       '@tanstack/react-query':
         specifier: ^5.105.0
         version: 5.105.0(@types/react@19.3.0)(react@19.3.1)
-      '@verzo/api-client':
+      '@sayla/api-client':
         specifier: workspace:^
         version: link:../../packages/api-client
-      '@verzo/i18n':
+      '@sayla/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
-      '@verzo/security':
+      '@sayla/security':
         specifier: workspace:*
         version: link:../../packages/security
-      '@verzo/ui':
+      '@sayla/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       lucide-react:
@@ -477,10 +477,10 @@ importers:
       '@types/react-dom':
         specifier: ^19
         version: 19.3.0(@types/react@19.3.0)
-      '@verzo/eslint-config':
+      '@sayla/eslint-config':
         specifier: workspace:*
         version: link:../../packages/eslint-config
-      '@verzo/typescript-config':
+      '@sayla/typescript-config':
         specifier: workspace:*
         version: link:../../packages/typescript-config
       eslint:
@@ -498,16 +498,16 @@ importers:
       '@tanstack/react-query':
         specifier: ^5.105.0
         version: 5.105.0(@types/react@19.3.0)(react@19.3.1)
-      '@verzo/api-client':
+      '@sayla/api-client':
         specifier: workspace:^
         version: link:../../packages/api-client
-      '@verzo/i18n':
+      '@sayla/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
-      '@verzo/security':
+      '@sayla/security':
         specifier: workspace:*
         version: link:../../packages/security
-      '@verzo/ui':
+      '@sayla/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       lucide-react:
@@ -544,10 +544,10 @@ importers:
       '@types/react-dom':
         specifier: ^19
         version: 19.3.0(@types/react@19.3.0)
-      '@verzo/eslint-config':
+      '@sayla/eslint-config':
         specifier: workspace:*
         version: link:../../packages/eslint-config
-      '@verzo/typescript-config':
+      '@sayla/typescript-config':
         specifier: workspace:*
         version: link:../../packages/typescript-config
       eslint:
@@ -575,10 +575,10 @@ importers:
       '@types/react':
         specifier: ^19
         version: 19.3.0
-      '@verzo/eslint-config':
+      '@sayla/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
-      '@verzo/typescript-config':
+      '@sayla/typescript-config':
         specifier: workspace:*
         version: link:../typescript-config
       eslint:
@@ -605,10 +605,10 @@ importers:
       '@types/node':
         specifier: ^20
         version: 20.19.43
-      '@verzo/eslint-config':
+      '@sayla/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
-      '@verzo/typescript-config':
+      '@sayla/typescript-config':
         specifier: workspace:*
         version: link:../typescript-config
       eslint:
@@ -657,10 +657,10 @@ importers:
       '@types/react':
         specifier: ^19
         version: 19.3.0
-      '@verzo/eslint-config':
+      '@sayla/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
-      '@verzo/typescript-config':
+      '@sayla/typescript-config':
         specifier: workspace:*
         version: link:../typescript-config
       eslint:
@@ -684,10 +684,10 @@ importers:
       '@types/node':
         specifier: ^20
         version: 20.19.43
-      '@verzo/eslint-config':
+      '@sayla/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
-      '@verzo/typescript-config':
+      '@sayla/typescript-config':
         specifier: workspace:*
         version: link:../typescript-config
       eslint:
@@ -756,13 +756,13 @@ importers:
       '@types/react-dom':
         specifier: ^19
         version: 19.3.0(@types/react@19.3.0)
-      '@verzo/api-client':
+      '@sayla/api-client':
         specifier: workspace:*
         version: link:../api-client
-      '@verzo/eslint-config':
+      '@sayla/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
-      '@verzo/typescript-config':
+      '@sayla/typescript-config':
         specifier: workspace:*
         version: link:../typescript-config
       eslint:
@@ -795,10 +795,10 @@ importers:
       '@tanstack/react-query':
         specifier: ^5.105.0
         version: 5.105.0(@types/react@19.3.0)(react@19.3.1)
-      '@verzo/api-client':
+      '@sayla/api-client':
         specifier: workspace:*
         version: link:../api-client
-      '@verzo/ui':
+      '@sayla/ui':
         specifier: workspace:*
         version: link:../ui
       exceljs:
@@ -850,10 +850,10 @@ importers:
       '@types/react-dom':
         specifier: ^19
         version: 19.3.0(@types/react@19.3.0)
-      '@verzo/eslint-config':
+      '@sayla/eslint-config':
         specifier: workspace:*
         version: link:../eslint-config
-      '@verzo/typescript-config':
+      '@sayla/typescript-config':
         specifier: workspace:*
         version: link:../typescript-config
       eslint:

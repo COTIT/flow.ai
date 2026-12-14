@@ -11,11 +11,11 @@ Rust handlers ──▶ apps/api/openapi.json ──▶ orval ──▶ packages
 ```
 
 - After changing a backend route or its request/response types, regenerate both files:
-  `pnpm turbo run generate --filter=@verzo/api-client`. Commit `openapi.json` and `src/generated` with the change.
+  `pnpm turbo run generate --filter=@sayla/api-client`. Commit `openapi.json` and `src/generated` with the change.
 - Both are checked: `cargo test --test openapi` fails when `openapi.json` is stale, and
   `pnpm turbo run generate:check` fails when the generated client is.
 - In an app: `lib/api.ts` calls `configureApi(...)` once; then use the hooks, e.g.
-  `import { useCurrenciesList } from "@verzo/api-client/endpoints/currencies"` and types from `@verzo/api-client/model`.
+  `import { useCurrenciesList } from "@sayla/api-client/endpoints/currencies"` and types from `@sayla/api-client/model`.
 
 ## Storefront design foundation
 
@@ -47,23 +47,23 @@ Effects show an immutable review and expire after 120 seconds. LangGraph persist
 
 References are limited to 10 MiB each, ten per session and two concurrent uploads. Inspection never implicitly saves or sends a file. End/clear schedules durable provider cleanup; used references remain in model context until that conversation is deleted. Office reload restores task status through opaque IDs and requires a fresh review. Flow also restores owner-scoped conversation dialogue across reloads and authenticated return visits; original attachment bytes are not archived. See [conversation continuity](verzo-flow/CONVERSATION_CONTINUITY.md).
 
-After backend contract changes, run `pnpm --filter @verzo/office voice:generate`. `voice:check` and the Office unit tests detect a stale catalog. The assistant itself lives in Flow; Office keeps only `/voice/secure` (`/voice` redirects to the overview). Check it against an Office production build with `pnpm --filter @verzo/e2e exec playwright test --config voice.config.ts voice-off.spec.ts`; both desktop and 375px layouts are covered.
+After backend contract changes, run `pnpm --filter @sayla/office voice:generate`. `voice:check` and the Office unit tests detect a stale catalog. The assistant itself lives in Flow; Office keeps only `/voice/secure` (`/voice` redirects to the overview). Check it against an Office production build with `pnpm --filter @sayla/e2e exec playwright test --config voice.config.ts voice-off.spec.ts`; both desktop and 375px layouts are covered.
 
 ## End-to-end tests (Playwright)
 
 Every web change is checked headless in a real browser; no clicking through by hand.
 
 ```bash
-pnpm --filter @verzo/e2e exec playwright install chromium   # once per machine (downloads Chromium)
+pnpm --filter @sayla/e2e exec playwright install chromium   # once per machine (downloads Chromium)
 pnpm turbo run e2e                                            # builds shop + office, then runs every test
 ```
 
 - Each test runs twice: desktop (1280 px) and phone (375 px). Chromium only.
 - The shop runs `next start` against a mock storefront API (`packages/e2e/mock/server.mjs`, 127.0.0.1:8199).
   The office runs `next start` and its browser calls are answered by `mockApi` (`page.route`). No database, no Docker.
-- The field build needs `VITE_FEATURE_RESOURCES=on` (CI sets it in `.github/workflows/ci.yml`), or its equipment, loans and requests tests fail: `VITE_FEATURE_RESOURCES=on pnpm turbo run build --filter=@verzo/field --force` (force, because turbo caches the flag-off build).
+- The field build needs `VITE_FEATURE_RESOURCES=on` (CI sets it in `.github/workflows/ci.yml`), or its equipment, loans and requests tests fail: `VITE_FEATURE_RESOURCES=on pnpm turbo run build --filter=@sayla/field --force` (force, because turbo caches the flag-off build).
 - Two checkouts at once (e.g. two worktrees): give one `E2E_PORT_OFFSET=40` so its ports don't clash.
-- Debug: `pnpm --filter @verzo/e2e exec playwright test --ui` (or `--headed`, `-g "<test name>"`).
+- Debug: `pnpm --filter @sayla/e2e exec playwright test --ui` (or `--headed`, `-g "<test name>"`).
   CI uploads the HTML report and traces as the `playwright-report` artifact when the job fails.
 
 ### How to add a test

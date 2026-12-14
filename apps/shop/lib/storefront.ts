@@ -11,14 +11,14 @@ import {
   storefrontProductsGet,
   storefrontProductsList,
   storefrontShippingOptions,
-} from "@verzo/api-client/endpoints/storefront"
-import { apiRequest } from "@verzo/api-client/mutator"
+} from "@sayla/api-client/endpoints/storefront"
+import { apiRequest } from "@sayla/api-client/mutator"
 import type {
   StorefrontOrder,
   StorefrontProduct,
   CheckoutRequest,
   StorefrontShippingOption,
-} from "@verzo/api-client/model"
+} from "@sayla/api-client/model"
 
 import "./api"
 import { COUNTRY_CODES } from "./countries"

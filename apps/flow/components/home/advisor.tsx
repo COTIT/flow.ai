@@ -3,14 +3,14 @@
 import { useState } from "react"
 import { useTranslations } from "next-intl"
 import { useStore } from "zustand"
-import { useRights } from "@verzo/api-client/rights"
-import { useUsersList } from "@verzo/api-client/endpoints/users"
+import { useRights } from "@sayla/api-client/rights"
+import { useUsersList } from "@sayla/api-client/endpoints/users"
 import {
   useAttentionAdvisor,
   useAttentionAdvisorUpdate,
-} from "@verzo/api-client/endpoints/attention"
-import { useVoice } from "@verzo/voice/components/provider"
-import { Button, buttonVariants } from "@verzo/ui/components/button"
+} from "@sayla/api-client/endpoints/attention"
+import { useVoice } from "@sayla/voice/components/provider"
+import { Button, buttonVariants } from "@sayla/ui/components/button"
 import { useWorkspace } from "@/lib/use-scene-data"
 import { dockAsk } from "@/lib/pills"
 

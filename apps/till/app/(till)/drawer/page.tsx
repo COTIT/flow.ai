@@ -10,12 +10,12 @@ import {
   useTillShiftClose,
   useTillShiftCurrent,
   useTillShiftOpen,
-} from "@verzo/api-client/endpoints/till"
-import type { ShiftResource } from "@verzo/api-client/model"
-import { Button } from "@verzo/ui/components/button"
-import { Notice } from "@verzo/ui/components/notice"
-import { Skeleton } from "@verzo/ui/components/skeleton"
-import { cn } from "@verzo/ui/lib/utils"
+} from "@sayla/api-client/endpoints/till"
+import type { ShiftResource } from "@sayla/api-client/model"
+import { Button } from "@sayla/ui/components/button"
+import { Notice } from "@sayla/ui/components/notice"
+import { Skeleton } from "@sayla/ui/components/skeleton"
+import { cn } from "@sayla/ui/lib/utils"
 import { CountForm } from "@/components/count-form"
 import { useLock } from "@/components/till-top"
 import { pendingHere, useQueue } from "@/lib/sale-queue"

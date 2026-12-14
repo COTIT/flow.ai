@@ -1,5 +1,5 @@
 {
-  "extends": "@verzo/typescript-config/base.json",
+  "extends": "@sayla/typescript-config/base.json",
   "compilerOptions": {
     "module": "ESNext",
     "moduleResolution": "Bundler",

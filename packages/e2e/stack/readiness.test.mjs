@@ -140,7 +140,7 @@ test("CI checks reviewed voice contracts and pinned checkpoint schema before bui
 test("the stack Office build uses its package preparation while other build paths stay unchanged", () => {
   assert.deepEqual(nextBuildArgs("office"), [
     "--filter",
-    "@verzo/office",
+    "@sayla/office",
     "build",
   ])
   const office = JSON.parse(
@@ -154,11 +154,11 @@ test("the stack Office build uses its package preparation while other build path
       office.scripts.build.indexOf("next build")
   )
   // Flow runs its own package build too, so the voice audio step the parent adds is picked up.
-  assert.deepEqual(nextBuildArgs("flow"), ["--filter", "@verzo/flow", "build"])
+  assert.deepEqual(nextBuildArgs("flow"), ["--filter", "@sayla/flow", "build"])
   for (const app of ["shop", "till", "landing"])
     assert.deepEqual(nextBuildArgs(app), [
       "--filter",
-      `@verzo/${app}`,
+      `@sayla/${app}`,
       "exec",
       "next",
       "build",

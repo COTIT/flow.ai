@@ -3,20 +3,20 @@
 import * as React from "react"
 import { useLocale, useTranslations } from "next-intl"
 
-import { useSession } from "@verzo/api-client/auth"
+import { useSession } from "@sayla/api-client/auth"
 import {
   usePurchaseOrdersCancel,
   usePurchaseOrdersCloseLines,
   usePurchaseOrdersConfirm,
   usePurchaseOrdersConfirmReview,
-} from "@verzo/api-client/endpoints/purchase-orders"
+} from "@sayla/api-client/endpoints/purchase-orders"
 import {
   usePurchaseReceiptsCreate,
-} from "@verzo/api-client/endpoints/purchase-receipts"
-import { useWarehousesList } from "@verzo/api-client/endpoints/warehouses"
-import type { PurchaseOrderResource } from "@verzo/api-client/model"
-import { ApiError, fieldErrors } from "@verzo/ui/components/api-error"
-import { Button } from "@verzo/ui/components/button"
+} from "@sayla/api-client/endpoints/purchase-receipts"
+import { useWarehousesList } from "@sayla/api-client/endpoints/warehouses"
+import type { PurchaseOrderResource } from "@sayla/api-client/model"
+import { ApiError, fieldErrors } from "@sayla/ui/components/api-error"
+import { Button } from "@sayla/ui/components/button"
 import {
   Dialog,
   DialogClose,
@@ -26,12 +26,12 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@verzo/ui/components/dialog"
-import { Input } from "@verzo/ui/components/input"
-import { Notice } from "@verzo/ui/components/notice"
-import { Skeleton } from "@verzo/ui/components/skeleton"
-import { Textarea } from "@verzo/ui/components/textarea"
-import { formatQty } from "@verzo/ui/lib/format"
+} from "@sayla/ui/components/dialog"
+import { Input } from "@sayla/ui/components/input"
+import { Notice } from "@sayla/ui/components/notice"
+import { Skeleton } from "@sayla/ui/components/skeleton"
+import { Textarea } from "@sayla/ui/components/textarea"
+import { formatQty } from "@sayla/ui/lib/format"
 import { Field, selectClass } from "@/components/field"
 import { useIdempotencyKey } from "@/lib/idempotency"
 

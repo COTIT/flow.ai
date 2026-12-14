@@ -19,7 +19,7 @@ import { useIdempotencyKey } from "./idempotency"
 /**
  * Group customers (Y2) and the customer view across every ERP (WF-11, contracts §16). Totals and
  * suggestions come from the API (computed in SQL); these only fetch and send. Callers pass their
- * narrower view types (@verzo/ui integrations/customer-view-types).
+ * narrower view types (@sayla/ui integrations/customer-view-types).
  */
 
 type One<T> = { data: T }

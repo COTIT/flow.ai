@@ -7,8 +7,8 @@ import {
   farmPueRequestsGet,
   farmPueRequestsList,
   farmPueRequestsTransition,
-} from '@verzo/api-client/endpoints/farm-pue'
-import type { EnergyEstimatePreview, PueRequestResource } from '@verzo/api-client/model'
+} from '@sayla/api-client/endpoints/farm-pue'
+import type { EnergyEstimatePreview, PueRequestResource } from '@sayla/api-client/model'
 
 import { workspaceId } from '@/app/workspace'
 import { allPages } from '@/features/farmer/pages'

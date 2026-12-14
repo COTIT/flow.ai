@@ -8,8 +8,8 @@ import {
   farmRecordsHarvestReportsList,
   farmRecordsPlotsGet,
   farmRecordsPlotsList,
-} from '@verzo/api-client/endpoints/farm-records'
-import type { Provenance as ApiProvenance } from '@verzo/api-client/model'
+} from '@sayla/api-client/endpoints/farm-records'
+import type { Provenance as ApiProvenance } from '@sayla/api-client/model'
 
 import { workspaceId } from '@/app/workspace'
 import { allPages } from '@/features/farmer/pages'

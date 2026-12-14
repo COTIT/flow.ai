@@ -2,7 +2,7 @@ import type {
   FlowMetric,
   FlowPeriod,
   FlowComponentType,
-} from "@verzo/api-client/model"
+} from "@sayla/api-client/model"
 export const metrics: FlowMetric[] = [
   "sales.gross",
   "orders.pending",

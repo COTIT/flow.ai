@@ -75,8 +75,8 @@ Migrations are embedded in the binary and run at boot (`sqlx::migrate!`), so a f
 Every route carries a `#[utoipa::path]`, and `openapi.json` is generated from them. After changing a route or its request/response types:
 
 ```bash
-pnpm --filter @verzo/api openapi                 # rewrites openapi.json
-pnpm turbo run generate --filter=@verzo/api-client   # regenerates the TS client (runs the line above first)
+pnpm --filter @sayla/api openapi                 # rewrites openapi.json
+pnpm turbo run generate --filter=@sayla/api-client   # regenerates the TS client (runs the line above first)
 grep -ciE 'laravel|vimdesk' openapi.json          # must print 0
 ```
 

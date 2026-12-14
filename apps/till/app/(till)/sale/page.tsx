@@ -9,17 +9,17 @@ import {
   tillSalesGet,
   useTillSalesCreate,
   useTillShiftCurrent,
-} from "@verzo/api-client/endpoints/till"
+} from "@sayla/api-client/endpoints/till"
 import type {
   QuoteLine,
   SaleRequest,
   SaleResource,
-} from "@verzo/api-client/model"
-import { Button } from "@verzo/ui/components/button"
-import { EmptyState } from "@verzo/ui/components/empty-state"
-import { Notice } from "@verzo/ui/components/notice"
-import { Skeleton } from "@verzo/ui/components/skeleton"
-import { cn } from "@verzo/ui/lib/utils"
+} from "@sayla/api-client/model"
+import { Button } from "@sayla/ui/components/button"
+import { EmptyState } from "@sayla/ui/components/empty-state"
+import { Notice } from "@sayla/ui/components/notice"
+import { Skeleton } from "@sayla/ui/components/skeleton"
+import { cn } from "@sayla/ui/lib/utils"
 import { Keypad, type PadKey } from "@/components/keypad"
 import { Receipt, Saved } from "@/components/receipt"
 import {

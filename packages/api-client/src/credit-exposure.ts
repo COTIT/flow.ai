@@ -18,7 +18,7 @@ import { useIdempotencyKey } from "./idempotency"
 /**
  * Group credit limits and the credit exposure check (WF-17, contracts §16). Exposure and the
  * over / within answer come from the API (computed in SQL); these only fetch and send. Callers pass
- * their narrower view types (@verzo/ui integrations/credit-exposure-types).
+ * their narrower view types (@sayla/ui integrations/credit-exposure-types).
  */
 
 type One<T> = { data: T }

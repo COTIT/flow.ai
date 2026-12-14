@@ -1,4 +1,4 @@
-import { clearOnSignOut } from "@verzo/api-client/session"
+import { clearOnSignOut } from "@sayla/api-client/session"
 
 /** thumb: list cells (40 px at 3x and some); full: detail previews. Longest side in px. */
 export const SIZES = { thumb: 160, full: 1600 } as const

@@ -4,17 +4,17 @@ import * as React from "react"
 import { useTranslations } from "next-intl"
 import { useQueryClient } from "@tanstack/react-query"
 
-import { useSession } from "@verzo/api-client/auth"
+import { useSession } from "@sayla/api-client/auth"
 import {
   getLotsEventsQueryKey,
   getLotsStockQueryKey,
   useLotsStock,
   useLotsStockMutate,
-} from "@verzo/api-client/endpoints/lots"
-import { useWarehousesList } from "@verzo/api-client/endpoints/warehouses"
-import { ApiError, fieldErrors } from "@verzo/ui/components/api-error"
-import { Button } from "@verzo/ui/components/button"
-import { Checkbox } from "@verzo/ui/components/checkbox"
+} from "@sayla/api-client/endpoints/lots"
+import { useWarehousesList } from "@sayla/api-client/endpoints/warehouses"
+import { ApiError, fieldErrors } from "@sayla/ui/components/api-error"
+import { Button } from "@sayla/ui/components/button"
+import { Checkbox } from "@sayla/ui/components/checkbox"
 import {
   Dialog,
   DialogClose,
@@ -23,10 +23,10 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@verzo/ui/components/dialog"
-import { EmptyState } from "@verzo/ui/components/empty-state"
-import { Input } from "@verzo/ui/components/input"
-import { Skeleton } from "@verzo/ui/components/skeleton"
+} from "@sayla/ui/components/dialog"
+import { EmptyState } from "@sayla/ui/components/empty-state"
+import { Input } from "@sayla/ui/components/input"
+import { Skeleton } from "@sayla/ui/components/skeleton"
 import { SubTile } from "@/components/bento"
 import { Field, selectClass } from "@/components/field"
 import { Capped, LoadError } from "@/components/states"

@@ -1,4 +1,4 @@
-import type { TranscriptRow } from "@verzo/voice/lib/helpers"
+import type { TranscriptRow } from "@sayla/voice/lib/helpers"
 
 /** A lost answer never leaves a dead button: past this, the intent may be sent again. */
 export const INTENT_LIMIT_MS = 20_000

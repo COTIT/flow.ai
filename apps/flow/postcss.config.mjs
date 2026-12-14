@@ -1,1 +1,1 @@
-export { default } from "@verzo/ui/postcss.config"
+export { default } from "@sayla/ui/postcss.config"

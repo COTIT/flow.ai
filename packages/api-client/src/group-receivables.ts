@@ -15,7 +15,7 @@ import { useIdempotencyKey } from "./idempotency"
  * Group receivables (WF-20, contracts §16): a check across every entity for customer payments that
  * probably belong to another entity's invoice, and one group statement per customer. Matches,
  * ageing buckets and totals come from the API (computed in SQL); these only fetch and send.
- * Callers pass their narrower view types (@verzo/ui integrations/group-receivables-types).
+ * Callers pass their narrower view types (@sayla/ui integrations/group-receivables-types).
  */
 
 type One<T> = { data: T }

@@ -6,9 +6,9 @@ import { useRouter } from "next/navigation"
 import { useLocale, useTranslations } from "next-intl"
 import { Search } from "lucide-react"
 
-import { useSession } from "@verzo/api-client/auth"
-import { useInvoicesList } from "@verzo/api-client/endpoints/invoices"
-import { Input } from "@verzo/ui/components/input"
+import { useSession } from "@sayla/api-client/auth"
+import { useInvoicesList } from "@sayla/api-client/endpoints/invoices"
+import { Input } from "@sayla/ui/components/input"
 import {
   Table,
   TableBody,
@@ -16,8 +16,8 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@verzo/ui/components/table"
-import { formatDate } from "@verzo/ui/lib/format"
+} from "@sayla/ui/components/table"
+import { formatDate } from "@sayla/ui/lib/format"
 import {
   CardState,
   ListCard,

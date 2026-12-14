@@ -1,7 +1,7 @@
 import { type CSSProperties } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import type { Money } from '@verzo/api-client/model'
+import type { Money } from '@sayla/api-client/model'
 
 import { EmptyState } from '@/components/EmptyState'
 import { ErrorState } from '@/components/ErrorState'

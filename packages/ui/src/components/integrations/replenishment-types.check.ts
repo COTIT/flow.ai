@@ -1,5 +1,5 @@
 // Compile-time only (tsc): the view type stays assignable to the generated API model.
-import type { ReplenishProposal } from "@verzo/api-client/model"
+import type { ReplenishProposal } from "@sayla/api-client/model"
 
 import type { ReplenishProposalView } from "./replenishment-types"
 

@@ -1,1 +1,1 @@
-export { useIdempotencyKey } from "@verzo/api-client/idempotency"
+export { useIdempotencyKey } from "@sayla/api-client/idempotency"

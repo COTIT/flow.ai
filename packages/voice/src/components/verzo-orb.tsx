@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react"
-import { useMotionAllowed } from "@verzo/ui/components/island"
+import { useMotionAllowed } from "@sayla/ui/components/island"
 import {
   createOrb,
   orbFps,

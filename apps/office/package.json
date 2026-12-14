@@ -1,5 +1,5 @@
 {
-  "name": "@verzo/office",
+  "name": "@sayla/office",
   "type": "module",
   "private": true,
   "scripts": {
@@ -20,11 +20,11 @@
   "dependencies": {
     "@alexanderolsen/libsamplerate-js": "2.1.2",
     "@elevenlabs/client": "1.35.0",
-    "@verzo/api-client": "workspace:^",
-    "@verzo/i18n": "workspace:*",
-    "@verzo/security": "workspace:*",
-    "@verzo/ui": "workspace:*",
-    "@verzo/voice": "workspace:*",
+    "@sayla/api-client": "workspace:^",
+    "@sayla/i18n": "workspace:*",
+    "@sayla/security": "workspace:*",
+    "@sayla/ui": "workspace:*",
+    "@sayla/voice": "workspace:*",
     "@langchain/langgraph": "^1.7.1",
     "@langchain/langgraph-checkpoint-postgres": "1.1.2",
     "@tanstack/react-query": "^5.105.0",
@@ -44,8 +44,8 @@
     "zustand": "^5.0.16"
   },
   "devDependencies": {
-    "@verzo/eslint-config": "workspace:*",
-    "@verzo/typescript-config": "workspace:*",
+    "@sayla/eslint-config": "workspace:*",
+    "@sayla/typescript-config": "workspace:*",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/pg": "8",

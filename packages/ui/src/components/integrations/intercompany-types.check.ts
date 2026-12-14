@@ -4,7 +4,7 @@ import type {
   Entity,
   IcReconRun,
   IcReconRunSummary,
-} from "@verzo/api-client/model"
+} from "@sayla/api-client/model"
 
 import type {
   CounterpartyView,

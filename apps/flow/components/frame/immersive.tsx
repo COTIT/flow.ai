@@ -3,10 +3,10 @@
 import { Fragment, useEffect, useRef } from "react"
 import { useTranslations } from "next-intl"
 
-import { Button } from "@verzo/ui/components/button"
+import { Button } from "@sayla/ui/components/button"
 import { PaneLog, TaskPane } from "./conversation"
-import { VoiceControls } from "@verzo/voice/components/controls"
-import { useVoice } from "@verzo/voice/components/provider"
+import { VoiceControls } from "@sayla/voice/components/controls"
+import { useVoice } from "@sayla/voice/components/provider"
 import { flowStore } from "@/lib/flow-store"
 import { OrbSlot } from "./orb-layer"
 import { OrbCaption } from "./orb-caption"

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react"
 
-import { useVoice } from "@verzo/voice/components/provider"
+import { useVoice } from "@sayla/voice/components/provider"
 
 import { INTENT_LIMIT_MS, intentPending, type SentIntent } from "./once-intent"
 

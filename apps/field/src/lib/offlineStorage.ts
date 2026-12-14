@@ -1,4 +1,4 @@
-import { sessionStore } from '@verzo/api-client/session'
+import { sessionStore } from '@sayla/api-client/session'
 import type { FarmMe } from '@/lib/farmMe'
 import { apiStatus, isNoAnswer } from '@/lib/apiError'
 

@@ -5,9 +5,9 @@ import Link from "next/link"
 import { useTranslations } from "next-intl"
 import { ArrowLeft } from "lucide-react"
 
-import { Card } from "@verzo/ui/components/card"
-import { Pager } from "@verzo/ui/components/pager"
-import { Skeleton } from "@verzo/ui/components/skeleton"
+import { Card } from "@sayla/ui/components/card"
+import { Pager } from "@sayla/ui/components/pager"
+import { Skeleton } from "@sayla/ui/components/skeleton"
 import {
   Table,
   TableBody,
@@ -15,8 +15,8 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@verzo/ui/components/table"
-import { cn } from "@verzo/ui/lib/utils"
+} from "@sayla/ui/components/table"
+import { cn } from "@sayla/ui/lib/utils"
 
 import { Freshness, type Fresh } from "@/components/freshness"
 

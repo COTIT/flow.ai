@@ -16,7 +16,7 @@ import { useIdempotencyKey } from "./idempotency"
  * Customer returns when sale and stock sit apart (WF-22, contracts §16.10-§16.11): group
  * entities, proposals, create (a Sayla draft built from the invoice), submit for approval. Rules,
  * quantities and amounts live in the API; these only fetch and send. Callers pass their narrower
- * view types (@verzo/ui integrations/customer-returns-types).
+ * view types (@sayla/ui integrations/customer-returns-types).
  */
 
 type List<T> = { data: T[]; meta: { last_page: number; total: number } }

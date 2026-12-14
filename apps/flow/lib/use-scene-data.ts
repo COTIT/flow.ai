@@ -3,22 +3,22 @@
 import { useEffect, useRef } from "react"
 import { useQueryClient } from "@tanstack/react-query"
 
-import { useSession } from "@verzo/api-client/auth"
+import { useSession } from "@sayla/api-client/auth"
 import {
   getAttentionPrioritiesQueryKey,
   getAttentionSummaryQueryKey,
   useAttentionPriorities,
   useAttentionSummary,
-} from "@verzo/api-client/endpoints/attention"
+} from "@sayla/api-client/endpoints/attention"
 import {
   useOrdersList,
   useOrdersSalesCompare,
   useOrdersSalesDaily,
   useOrdersSalesSummary,
-} from "@verzo/api-client/endpoints/orders"
-import { useScheduledReportsList } from "@verzo/api-client/endpoints/scheduled-reports"
-import type { FlowPeriod } from "@verzo/api-client/model"
-import { useVoice } from "@verzo/voice/components/provider"
+} from "@sayla/api-client/endpoints/orders"
+import { useScheduledReportsList } from "@sayla/api-client/endpoints/scheduled-reports"
+import type { FlowPeriod } from "@sayla/api-client/model"
+import { useVoice } from "@sayla/voice/components/provider"
 import {
   comparePeriod,
   localToday,

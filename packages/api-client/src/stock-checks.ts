@@ -22,7 +22,7 @@ import { useIdempotencyKey } from "./idempotency"
 /**
  * Cross-system stock checks (WF-04, contracts §11.8): location scopes, checks, review cases.
  * Results and quantities come from the API (compared in SQL); these only fetch and send.
- * Callers pass their narrower view types (@verzo/ui integrations/stock-types).
+ * Callers pass their narrower view types (@sayla/ui integrations/stock-types).
  */
 
 type One<T> = { data: T }

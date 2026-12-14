@@ -3,9 +3,9 @@
 import * as React from "react"
 import { usePathname, useRouter } from "next/navigation"
 
-import { useSession } from "@verzo/api-client/auth"
-import { useUsersWorkspaces } from "@verzo/api-client/endpoints/users"
-import { VerzoVoiceProvider } from "@verzo/voice/components/provider"
+import { useSession } from "@sayla/api-client/auth"
+import { useUsersWorkspaces } from "@sayla/api-client/endpoints/users"
+import { VerzoVoiceProvider } from "@sayla/voice/components/provider"
 import { AppShell } from "@/components/shell"
 import { LoadError, NoAccess } from "@/components/states"
 import { rightFor, useRights } from "@/lib/can"

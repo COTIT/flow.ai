@@ -10,16 +10,16 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query"
-import { useSession } from "@verzo/api-client/auth"
-import { useUsersMe } from "@verzo/api-client/endpoints/users"
-import { Button } from "@verzo/ui/components/button"
-import { Input } from "@verzo/ui/components/input"
-import { ConfirmDialog } from "@verzo/ui/components/confirm-dialog"
-import { useVoice } from "@verzo/voice/components/provider"
-import { historyRows } from "@verzo/voice/lib/history"
-import { TranscriptRows } from "@verzo/voice/components/transcript"
-import { VoiceRequestError, voiceErrorMessage } from "@verzo/voice/lib/errors"
-import { requestFailureKey } from "@verzo/voice/lib/helpers"
+import { useSession } from "@sayla/api-client/auth"
+import { useUsersMe } from "@sayla/api-client/endpoints/users"
+import { Button } from "@sayla/ui/components/button"
+import { Input } from "@sayla/ui/components/input"
+import { ConfirmDialog } from "@sayla/ui/components/confirm-dialog"
+import { useVoice } from "@sayla/voice/components/provider"
+import { historyRows } from "@sayla/voice/lib/history"
+import { TranscriptRows } from "@sayla/voice/components/transcript"
+import { VoiceRequestError, voiceErrorMessage } from "@sayla/voice/lib/errors"
+import { requestFailureKey } from "@sayla/voice/lib/helpers"
 import {
   historyRequest,
   type HistoryConversation,

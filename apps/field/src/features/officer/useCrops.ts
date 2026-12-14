@@ -2,8 +2,8 @@ import { prepared } from '@/lib/offlineStorage'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
-import { farmCropsList } from '@verzo/api-client/endpoints/farm-crops'
-import type { CropResource } from '@verzo/api-client/model'
+import { farmCropsList } from '@sayla/api-client/endpoints/farm-crops'
+import type { CropResource } from '@sayla/api-client/model'
 
 import { workspaceId } from '@/app/workspace'
 import type { Enums } from '@/lib/enums'

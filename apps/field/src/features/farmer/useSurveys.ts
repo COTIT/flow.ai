@@ -1,6 +1,6 @@
 import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
-import { farmSurveysAnswer, farmSurveysGet } from '@verzo/api-client/endpoints/farm-surveys'
-import type { Money, QuestionOption, QuestionResource, Submitted, SurveyResource } from '@verzo/api-client/model'
+import { farmSurveysAnswer, farmSurveysGet } from '@sayla/api-client/endpoints/farm-surveys'
+import type { Money, QuestionOption, QuestionResource, Submitted, SurveyResource } from '@sayla/api-client/model'
 
 import { prepared, writeOptions } from '@/lib/offlineStorage'
 import { sendOrQueue } from '@/lib/outbox'

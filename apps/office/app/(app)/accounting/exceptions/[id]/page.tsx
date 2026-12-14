@@ -5,7 +5,7 @@ import Link from "next/link"
 import { useQueryClient } from "@tanstack/react-query"
 import { useLocale, useTranslations } from "next-intl"
 
-import { useSession } from "@verzo/api-client/auth"
+import { useSession } from "@sayla/api-client/auth"
 import {
   getAccountingExceptionsGetQueryKey,
   getAccountingExceptionsListQueryKey,
@@ -13,18 +13,18 @@ import {
   useAccountingExceptionsResolve,
   useAccountingExceptionsResolveReview,
   useAccountingExceptionsRetry,
-} from "@verzo/api-client/endpoints/accounting"
-import { useRelationsList } from "@verzo/api-client/endpoints/relations"
-import type { ExceptionResource } from "@verzo/api-client/model"
-import { ApiError, fieldErrors } from "@verzo/ui/components/api-error"
-import { Button } from "@verzo/ui/components/button"
-import { Card } from "@verzo/ui/components/card"
-import { DialogClose, DialogFooter } from "@verzo/ui/components/dialog"
-import { Input } from "@verzo/ui/components/input"
-import { Notice } from "@verzo/ui/components/notice"
-import { Skeleton } from "@verzo/ui/components/skeleton"
-import { Textarea } from "@verzo/ui/components/textarea"
-import { formatDateTime, formatDay } from "@verzo/ui/lib/format"
+} from "@sayla/api-client/endpoints/accounting"
+import { useRelationsList } from "@sayla/api-client/endpoints/relations"
+import type { ExceptionResource } from "@sayla/api-client/model"
+import { ApiError, fieldErrors } from "@sayla/ui/components/api-error"
+import { Button } from "@sayla/ui/components/button"
+import { Card } from "@sayla/ui/components/card"
+import { DialogClose, DialogFooter } from "@sayla/ui/components/dialog"
+import { Input } from "@sayla/ui/components/input"
+import { Notice } from "@sayla/ui/components/notice"
+import { Skeleton } from "@sayla/ui/components/skeleton"
+import { Textarea } from "@sayla/ui/components/textarea"
+import { formatDateTime, formatDay } from "@sayla/ui/lib/format"
 import { Bento, DetailSkeleton, SubTile } from "@/components/bento"
 import { Field, selectClass } from "@/components/field"
 import { PageHead } from "@/components/list"

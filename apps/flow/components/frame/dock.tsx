@@ -5,19 +5,19 @@ import { usePathname } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { ExternalLink, Mic, MicOff, Paperclip, ArrowUp } from "lucide-react"
 
-import { Button, buttonVariants } from "@verzo/ui/components/button"
+import { Button, buttonVariants } from "@sayla/ui/components/button"
 import { PromptEditor } from "./prompt-editor"
-import { Notice, type NoticeVariant } from "@verzo/ui/components/notice"
+import { Notice, type NoticeVariant } from "@sayla/ui/components/notice"
 import {
   AttachmentList,
   AttachmentPreview,
-} from "@verzo/voice/components/attachments"
-import { useVoice } from "@verzo/voice/components/provider"
-import { VoiceUnfinished } from "@verzo/voice/components/unfinished"
-import { ConversationResults } from "@verzo/voice/components/conversation-results"
-import { isBlankMessage } from "@verzo/voice/lib/blank"
-import { ATTACHMENT_ACCEPT } from "@verzo/voice/lib/helpers"
-import type { SessionPhase } from "@verzo/voice/lib/presentation"
+} from "@sayla/voice/components/attachments"
+import { useVoice } from "@sayla/voice/components/provider"
+import { VoiceUnfinished } from "@sayla/voice/components/unfinished"
+import { ConversationResults } from "@sayla/voice/components/conversation-results"
+import { isBlankMessage } from "@sayla/voice/lib/blank"
+import { ATTACHMENT_ACCEPT } from "@sayla/voice/lib/helpers"
+import type { SessionPhase } from "@sayla/voice/lib/presentation"
 import { Pills } from "@/components/discovery/pills" // F3
 import { EndCall } from "@/components/frame/conversation"
 import { TaskCapsule } from "@/components/task/capsule" // F4

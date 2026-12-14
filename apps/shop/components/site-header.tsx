@@ -1,8 +1,8 @@
 import Link from "@/components/shop-link"
 import { getTranslations } from "next-intl/server"
 
-import { LocaleSwitcher } from "@verzo/i18n/locale-switcher"
-import { ThemeToggle } from "@verzo/ui/components/theme-toggle"
+import { LocaleSwitcher } from "@sayla/i18n/locale-switcher"
+import { ThemeToggle } from "@sayla/ui/components/theme-toggle"
 
 import { NAV } from "@/lib/nav"
 

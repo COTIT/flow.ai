@@ -3,29 +3,29 @@
 import * as React from "react"
 import { useTranslations } from "next-intl"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { useSession } from "@verzo/api-client/auth"
-import { useAttentionPriorities } from "@verzo/api-client/endpoints/attention"
+import { useSession } from "@sayla/api-client/auth"
+import { useAttentionPriorities } from "@sayla/api-client/endpoints/attention"
 import {
   settingsGet,
   settingsUpdate,
-} from "@verzo/api-client/endpoints/settings"
+} from "@sayla/api-client/endpoints/settings"
 import {
   getShipmentMethodsListQueryKey,
   useShipmentMethodsCreate,
   useShipmentMethodsDelete,
   useShipmentMethodsList,
   useShipmentMethodsUpdate,
-} from "@verzo/api-client/endpoints/shipment-methods"
-import { useWarehousesList } from "@verzo/api-client/endpoints/warehouses"
+} from "@sayla/api-client/endpoints/shipment-methods"
+import { useWarehousesList } from "@sayla/api-client/endpoints/warehouses"
 import type {
   SettingsMeta,
   ShipmentMethodResource,
-} from "@verzo/api-client/model"
-import { ApiError, fieldErrors } from "@verzo/ui/components/api-error"
-import { Button } from "@verzo/ui/components/button"
-import { EmptyState } from "@verzo/ui/components/empty-state"
-import { Input } from "@verzo/ui/components/input"
-import { Notice } from "@verzo/ui/components/notice"
+} from "@sayla/api-client/model"
+import { ApiError, fieldErrors } from "@sayla/ui/components/api-error"
+import { Button } from "@sayla/ui/components/button"
+import { EmptyState } from "@sayla/ui/components/empty-state"
+import { Input } from "@sayla/ui/components/input"
+import { Notice } from "@sayla/ui/components/notice"
 import { Tile } from "@/components/bento"
 import { Field, selectClass } from "@/components/field"
 import { PageHead } from "@/components/list"

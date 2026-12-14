@@ -49,12 +49,12 @@ Development readback at `2026-11-13T13:17:46.276Z` confirmed the history prompt 
 Reproducible checks:
 
 ```sh
-pnpm --filter @verzo/voice test
-pnpm --filter @verzo/office test
-pnpm --filter @verzo/flow test
-pnpm --filter @verzo/office voice:check
-pnpm --filter @verzo/api-client generate:check
-pnpm --filter @verzo/e2e exec playwright test history.spec.ts --project=flow-desktop --project=flow-mobile --project=flow-tablet
+pnpm --filter @sayla/voice test
+pnpm --filter @sayla/office test
+pnpm --filter @sayla/flow test
+pnpm --filter @sayla/office voice:check
+pnpm --filter @sayla/api-client generate:check
+pnpm --filter @sayla/e2e exec playwright test history.spec.ts --project=flow-desktop --project=flow-mobile --project=flow-tablet
 ```
 
 The browser command requires current production builds and the configured mock servers. The provider smoke command below needs an explicitly selected development environment file and incurs provider usage; it validates the agent name before starting synthetic text sessions:

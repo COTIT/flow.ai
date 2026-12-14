@@ -1,5 +1,5 @@
 // Compile-time only (tsc): each view type stays assignable to the generated API model.
-import type { GroupArRun, GroupArStatement } from "@verzo/api-client/model"
+import type { GroupArRun, GroupArStatement } from "@sayla/api-client/model"
 
 import type {
   GroupArRunView,

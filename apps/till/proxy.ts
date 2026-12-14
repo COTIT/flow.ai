@@ -1,4 +1,4 @@
-import { cspProxy } from "@verzo/security/proxy"
+import { cspProxy } from "@sayla/security/proxy"
 
 export const proxy = cspProxy()
 

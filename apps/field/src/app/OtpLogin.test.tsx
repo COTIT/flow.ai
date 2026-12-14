@@ -5,7 +5,7 @@ import { beforeEach, expect, test, vi } from 'vitest'
 const request = vi.fn()
 const verify = vi.fn()
 const success = vi.fn()
-vi.mock('@verzo/api-client/endpoints/farm-logins', () => ({
+vi.mock('@sayla/api-client/endpoints/farm-logins', () => ({
   farmLoginsRequestOtp: (input: unknown) => request(input),
   farmLoginsVerifyOtp: (input: unknown) => verify(input),
 }))

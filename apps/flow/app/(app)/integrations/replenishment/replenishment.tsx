@@ -2,14 +2,14 @@
 
 import { useLocale, useTranslations } from "next-intl"
 
-import { useIntegrationList } from "@verzo/api-client/business-approvals"
-import { useReplenishmentScreen } from "@verzo/api-client/replenishment"
-import type { ConnectionView } from "@verzo/ui/components/business-approvals/types"
-import { ReplenishmentScreen } from "@verzo/ui/components/integrations/replenishment"
+import { useIntegrationList } from "@sayla/api-client/business-approvals"
+import { useReplenishmentScreen } from "@sayla/api-client/replenishment"
+import type { ConnectionView } from "@sayla/ui/components/business-approvals/types"
+import { ReplenishmentScreen } from "@sayla/ui/components/integrations/replenishment"
 import type {
   ProposalStatus,
   ReplenishProposalView,
-} from "@verzo/ui/components/integrations/replenishment-types"
+} from "@sayla/ui/components/integrations/replenishment-types"
 import { WorkflowPage } from "@/components/workflows/workflow-page"
 
 /**

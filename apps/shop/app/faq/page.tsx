@@ -2,8 +2,8 @@ import type { Metadata } from "next"
 import { getTranslations } from "next-intl/server"
 import { MinusIcon, PlusIcon, MailIcon } from "lucide-react"
 
-import { buttonVariants } from "@verzo/ui/components/button"
-import { cn } from "@verzo/ui/lib/utils"
+import { buttonVariants } from "@sayla/ui/components/button"
+import { cn } from "@sayla/ui/lib/utils"
 
 import { PageIntro } from "@/components/page-intro"
 import { pageMetadata } from "@/lib/seo"

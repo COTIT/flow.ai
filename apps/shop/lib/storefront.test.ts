@@ -14,9 +14,9 @@ const api = vi.hoisted(() => ({
   storefrontOrdersPayment: vi.fn(),
   storefrontShippingOptions: vi.fn(),
 }))
-vi.mock("@verzo/api-client/endpoints/storefront", () => api)
+vi.mock("@sayla/api-client/endpoints/storefront", () => api)
 const mutator = vi.hoisted(() => ({ apiRequest: vi.fn() }))
-vi.mock("@verzo/api-client/mutator", async (real) => ({
+vi.mock("@sayla/api-client/mutator", async (real) => ({
   ...(await real<object>()),
   ...mutator,
 }))

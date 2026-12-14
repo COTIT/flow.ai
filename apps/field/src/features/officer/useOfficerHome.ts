@@ -6,7 +6,7 @@ import {
   farmRecordsHouseholdsList,
   farmRecordsPersonsList,
   farmRecordsPlotsList,
-} from '@verzo/api-client/endpoints/farm-records'
+} from '@sayla/api-client/endpoints/farm-records'
 
 import { useScopeNames } from '@/app/scope'
 import { useSession } from '@/app/session'

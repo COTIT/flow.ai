@@ -5,22 +5,22 @@ import { useTranslations } from "next-intl"
 import { useQueryClient } from "@tanstack/react-query"
 import { Plus } from "lucide-react"
 
-import { useSession } from "@verzo/api-client/auth"
+import { useSession } from "@sayla/api-client/auth"
 import {
   getWebhooksListQueryKey,
   useWebhooksCreate,
   useWebhooksDelete,
   useWebhooksList,
   useWebhooksUpdate,
-} from "@verzo/api-client/endpoints/webhooks"
+} from "@sayla/api-client/endpoints/webhooks"
 import {
   type WebhookEndpointResource,
   WebhookEvent,
-} from "@verzo/api-client/model"
-import { ApiError, fieldErrors } from "@verzo/ui/components/api-error"
-import { Badge } from "@verzo/ui/components/badge"
-import { Button } from "@verzo/ui/components/button"
-import { ConfirmDialog } from "@verzo/ui/components/confirm-dialog"
+} from "@sayla/api-client/model"
+import { ApiError, fieldErrors } from "@sayla/ui/components/api-error"
+import { Badge } from "@sayla/ui/components/badge"
+import { Button } from "@sayla/ui/components/button"
+import { ConfirmDialog } from "@sayla/ui/components/confirm-dialog"
 import {
   Dialog,
   DialogContent,
@@ -28,8 +28,8 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@verzo/ui/components/dialog"
-import { Input } from "@verzo/ui/components/input"
+} from "@sayla/ui/components/dialog"
+import { Input } from "@sayla/ui/components/input"
 import {
   Table,
   TableBody,
@@ -37,7 +37,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@verzo/ui/components/table"
+} from "@sayla/ui/components/table"
 import { Choices, Field } from "@/components/field"
 import {
   CardState,

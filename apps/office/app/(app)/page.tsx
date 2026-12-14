@@ -15,25 +15,25 @@ import {
   type LucideIcon,
 } from "lucide-react"
 
-import { useSession } from "@verzo/api-client/auth"
-import { useUsersMe } from "@verzo/api-client/endpoints/users"
-import { useLotsList } from "@verzo/api-client/endpoints/lots"
+import { useSession } from "@sayla/api-client/auth"
+import { useUsersMe } from "@sayla/api-client/endpoints/users"
+import { useLotsList } from "@sayla/api-client/endpoints/lots"
 import {
   useOrdersList,
   useOrdersSalesSummary,
-} from "@verzo/api-client/endpoints/orders"
-import { useStockNegative } from "@verzo/api-client/endpoints/stock"
-import { useSupplyChainList } from "@verzo/api-client/endpoints/supply-chain"
-import { useSupplyLinksList } from "@verzo/api-client/endpoints/supply-links"
+} from "@sayla/api-client/endpoints/orders"
+import { useStockNegative } from "@sayla/api-client/endpoints/stock"
+import { useSupplyChainList } from "@sayla/api-client/endpoints/supply-chain"
+import { useSupplyLinksList } from "@sayla/api-client/endpoints/supply-links"
 import {
   useTillSalesList,
   useTillShiftsList,
-} from "@verzo/api-client/endpoints/till"
-import { Badge } from "@verzo/ui/components/badge"
-import { buttonVariants } from "@verzo/ui/components/button"
-import { EmptyState } from "@verzo/ui/components/empty-state"
-import { island } from "@verzo/ui/components/island"
-import { Skeleton } from "@verzo/ui/components/skeleton"
+} from "@sayla/api-client/endpoints/till"
+import { Badge } from "@sayla/ui/components/badge"
+import { buttonVariants } from "@sayla/ui/components/button"
+import { EmptyState } from "@sayla/ui/components/empty-state"
+import { island } from "@sayla/ui/components/island"
+import { Skeleton } from "@sayla/ui/components/skeleton"
 import {
   Table,
   TableBody,
@@ -41,10 +41,10 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@verzo/ui/components/table"
-import { formatMoney } from "@verzo/ui/lib/money"
-import { cn } from "@verzo/ui/lib/utils"
-import { formatDate } from "@verzo/ui/lib/format"
+} from "@sayla/ui/components/table"
+import { formatMoney } from "@sayla/ui/lib/money"
+import { cn } from "@sayla/ui/lib/utils"
+import { formatDate } from "@sayla/ui/lib/format"
 import { bentoGlow, Chip, GhostLink, Metric, Tile, type Tone } from "@/components/bento"
 import { CardState, ListSkeleton, PageHead } from "@/components/list"
 import { LoadError } from "@/components/states"

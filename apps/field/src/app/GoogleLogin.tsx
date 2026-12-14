@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { farmLoginsGoogleChallenge, farmLoginsGoogleLogin } from '@verzo/api-client/endpoints/farm-logins'
-import type { FarmSession } from '@verzo/api-client/model'
+import { farmLoginsGoogleChallenge, farmLoginsGoogleLogin } from '@sayla/api-client/endpoints/farm-logins'
+import type { FarmSession } from '@sayla/api-client/model'
 
 import { Button } from '@/components/ui/button'
 import { apiStatus } from '@/lib/apiError'

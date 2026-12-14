@@ -10,21 +10,21 @@ import {
   useTillSalesLookup,
   useTillSalesReturn,
   useTillSalesReturnReview,
-} from "@verzo/api-client/endpoints/till"
+} from "@sayla/api-client/endpoints/till"
 import type {
   RefundReview,
   ReturnReview,
   TillSaleLookup,
   TillSaleLookupCredit,
-} from "@verzo/api-client/model"
-import { useIdempotencyKey } from "@verzo/api-client/idempotency"
-import { Button } from "@verzo/ui/components/button"
-import { Checkbox } from "@verzo/ui/components/checkbox"
-import { Input } from "@verzo/ui/components/input"
-import { Label } from "@verzo/ui/components/label"
-import { Notice } from "@verzo/ui/components/notice"
-import { Skeleton } from "@verzo/ui/components/skeleton"
-import { toMinor } from "@verzo/ui/lib/money"
+} from "@sayla/api-client/model"
+import { useIdempotencyKey } from "@sayla/api-client/idempotency"
+import { Button } from "@sayla/ui/components/button"
+import { Checkbox } from "@sayla/ui/components/checkbox"
+import { Input } from "@sayla/ui/components/input"
+import { Label } from "@sayla/ui/components/label"
+import { Notice } from "@sayla/ui/components/notice"
+import { Skeleton } from "@sayla/ui/components/skeleton"
+import { toMinor } from "@sayla/ui/lib/money"
 import { ApprovalGate } from "@/components/approval-gate"
 import { Refused } from "@/components/refused"
 import { Keypad, type PadKey } from "@/components/keypad"

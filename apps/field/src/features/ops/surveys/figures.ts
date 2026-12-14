@@ -1,4 +1,4 @@
-import type { CountMinor } from '@verzo/api-client/model'
+import type { CountMinor } from '@sayla/api-client/model'
 import { formatMoney } from '@/lib/format'
 
 /** Shown wherever a value is genuinely absent. Never rendered as 0. */

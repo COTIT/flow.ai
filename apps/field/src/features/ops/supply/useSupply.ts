@@ -4,12 +4,12 @@ import {
   farmSupplyDispatchOptions,
   farmSupplyOptions,
   farmSupplyRawProduct,
-} from '@verzo/api-client/endpoints/farm-supply'
-import { warehousesCreate } from '@verzo/api-client/endpoints/warehouses'
-import { lotsStock } from '@verzo/api-client/endpoints/lots'
-import { supplyChainDispatch, supplyChainList } from '@verzo/api-client/endpoints/supply-chain'
-import { supplyLinksGrant, supplyLinksList, supplyLinksPartner, supplyLinksRevoke } from '@verzo/api-client/endpoints/supply-links'
-import type { CreateBatchRequest, LinkResource, SupplyTransferResource } from '@verzo/api-client/model'
+} from '@sayla/api-client/endpoints/farm-supply'
+import { warehousesCreate } from '@sayla/api-client/endpoints/warehouses'
+import { lotsStock } from '@sayla/api-client/endpoints/lots'
+import { supplyChainDispatch, supplyChainList } from '@sayla/api-client/endpoints/supply-chain'
+import { supplyLinksGrant, supplyLinksList, supplyLinksPartner, supplyLinksRevoke } from '@sayla/api-client/endpoints/supply-links'
+import type { CreateBatchRequest, LinkResource, SupplyTransferResource } from '@sayla/api-client/model'
 
 import { workspaceId } from '@/app/workspace'
 

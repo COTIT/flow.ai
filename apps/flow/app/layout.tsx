@@ -3,9 +3,9 @@ import { NextIntlClientProvider } from "next-intl"
 import { getLocale } from "next-intl/server"
 import { headers } from "next/headers"
 
-import "@verzo/ui/globals.css"
-import "@verzo/voice/styles/voice.css"
-import { QueryProvider } from "@verzo/api-client/query-provider"
+import "@sayla/ui/globals.css"
+import "@sayla/voice/styles/voice.css"
+import { QueryProvider } from "@sayla/api-client/query-provider"
 import "./sayla.css"
 
 import { OfflineNavigation } from "@/components/offline-navigation"

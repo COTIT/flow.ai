@@ -1,5 +1,5 @@
 {
-  "name": "@verzo/api-client",
+  "name": "@sayla/api-client",
   "version": "0.0.0",
   "type": "module",
   "private": true,
@@ -22,8 +22,8 @@
   },
   "devDependencies": {
     "@types/react": "^19",
-    "@verzo/eslint-config": "workspace:*",
-    "@verzo/typescript-config": "workspace:*",
+    "@sayla/eslint-config": "workspace:*",
+    "@sayla/typescript-config": "workspace:*",
     "eslint": "^10",
     "orval": "8.42.0",
     "react": "19.3.1",

@@ -5,20 +5,20 @@ import { useLocale, useTranslations } from "next-intl"
 import {
   useApprovalRequest,
   useDecide,
-} from "@verzo/api-client/business-approvals"
-import { useWorkflowsScreen } from "@verzo/api-client/orchestration"
-import type { ApprovalRequestView } from "@verzo/ui/components/business-approvals/types"
+} from "@sayla/api-client/business-approvals"
+import { useWorkflowsScreen } from "@sayla/api-client/orchestration"
+import type { ApprovalRequestView } from "@sayla/ui/components/business-approvals/types"
 import {
   WorkflowApproval,
   WorkflowsScreen,
-} from "@verzo/ui/components/integrations/workflows"
+} from "@sayla/ui/components/integrations/workflows"
 import type {
   TestRunView,
   Translate,
   WorkflowDefinitionView,
   WorkflowRunView,
-} from "@verzo/ui/components/integrations/workflows-types"
-import { Skeleton } from "@verzo/ui/components/skeleton"
+} from "@sayla/ui/components/integrations/workflows-types"
+import { Skeleton } from "@sayla/ui/components/skeleton"
 import { PageHead } from "@/components/list"
 
 /** The approval of a waiting step: four eyes and fingerprint checks stay with the API. */

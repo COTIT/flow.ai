@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from "next-intl"
 import { useQueryClient } from "@tanstack/react-query"
 import { ChevronRight, Package } from "lucide-react"
 
-import { useSession } from "@verzo/api-client/auth"
+import { useSession } from "@sayla/api-client/auth"
 import {
   getOrdersEventsQueryKey,
   getOrdersGetQueryKey,
@@ -20,13 +20,13 @@ import {
   useOrdersPick,
   useOrdersRefund,
   useOrdersReturns,
-} from "@verzo/api-client/endpoints/orders"
-import type { OrderAction, OrderResource } from "@verzo/api-client/model"
-import { ApiError, fieldErrors } from "@verzo/ui/components/api-error"
-import { Badge } from "@verzo/ui/components/badge"
-import { Button, buttonVariants } from "@verzo/ui/components/button"
-import { Card } from "@verzo/ui/components/card"
-import { ConfirmDialog } from "@verzo/ui/components/confirm-dialog"
+} from "@sayla/api-client/endpoints/orders"
+import type { OrderAction, OrderResource } from "@sayla/api-client/model"
+import { ApiError, fieldErrors } from "@sayla/ui/components/api-error"
+import { Badge } from "@sayla/ui/components/badge"
+import { Button, buttonVariants } from "@sayla/ui/components/button"
+import { Card } from "@sayla/ui/components/card"
+import { ConfirmDialog } from "@sayla/ui/components/confirm-dialog"
 import {
   Dialog,
   DialogClose,
@@ -36,10 +36,10 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@verzo/ui/components/dialog"
-import { Input } from "@verzo/ui/components/input"
-import { Notice } from "@verzo/ui/components/notice"
-import { Skeleton } from "@verzo/ui/components/skeleton"
+} from "@sayla/ui/components/dialog"
+import { Input } from "@sayla/ui/components/input"
+import { Notice } from "@sayla/ui/components/notice"
+import { Skeleton } from "@sayla/ui/components/skeleton"
 import {
   Table,
   TableBody,
@@ -47,8 +47,8 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@verzo/ui/components/table"
-import { formatMoney } from "@verzo/ui/lib/money"
+} from "@sayla/ui/components/table"
+import { formatMoney } from "@sayla/ui/lib/money"
 import { Bento, DetailSkeleton, SubTile, Tile } from "@/components/bento"
 import { Field } from "@/components/field"
 import { PageHead } from "@/components/list"

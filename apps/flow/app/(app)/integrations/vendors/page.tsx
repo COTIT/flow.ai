@@ -2,13 +2,13 @@
 
 import { useLocale, useTranslations } from "next-intl"
 
-import { useVendorDedupeScreen } from "@verzo/api-client/vendor-dedupe"
-import { VendorDedupeScreen } from "@verzo/ui/components/integrations/vendor-dedupe"
+import { useVendorDedupeScreen } from "@sayla/api-client/vendor-dedupe"
+import { VendorDedupeScreen } from "@sayla/ui/components/integrations/vendor-dedupe"
 import type {
   PartyView,
   VendorDedupeRunView,
   VendorDedupeSummaryView,
-} from "@verzo/ui/components/integrations/vendor-dedupe-types"
+} from "@sayla/ui/components/integrations/vendor-dedupe-types"
 import { WorkflowPage } from "@/components/workflows/workflow-page"
 import { NeedsYou } from "@/components/workflows/screen-extras"
 import { suggestedLinks } from "@/lib/needs-you"

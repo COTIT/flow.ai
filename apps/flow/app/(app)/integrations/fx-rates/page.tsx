@@ -2,14 +2,14 @@
 
 import { useLocale, useTranslations } from "next-intl"
 
-import { useFxRatesScreen } from "@verzo/api-client/fx-rates"
-import { FxRatesScreen } from "@verzo/ui/components/integrations/fx-rates"
+import { useFxRatesScreen } from "@sayla/api-client/fx-rates"
+import { FxRatesScreen } from "@sayla/ui/components/integrations/fx-rates"
 import type {
   FxRatesRunView,
   FxRatesSummaryView,
   FxTolerancesInputView,
   FxToleranceView,
-} from "@verzo/ui/components/integrations/fx-rates-types"
+} from "@sayla/ui/components/integrations/fx-rates-types"
 import { WorkflowPage } from "@/components/workflows/workflow-page"
 
 /** Exchange rates (WF-21) in Flow: does every ERP of the group use the same rate per pair and date? */

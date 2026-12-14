@@ -1,4 +1,4 @@
-import { Notice } from "@verzo/ui/components/notice"
+import { Notice } from "@sayla/ui/components/notice"
 
 /** The API's error body: `message`, plus `errors` per field on a 422. */
 type ErrorBody = {

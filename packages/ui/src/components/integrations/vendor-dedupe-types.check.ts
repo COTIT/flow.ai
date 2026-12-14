@@ -2,7 +2,7 @@
 import type {
   VendorDedupeRun,
   VendorDedupeRunSummary,
-} from "@verzo/api-client/model"
+} from "@sayla/api-client/model"
 
 import type {
   VendorDedupeRunView,

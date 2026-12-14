@@ -4,19 +4,19 @@ import * as React from "react"
 import { useLocale, useTranslations } from "next-intl"
 import { useQueryClient } from "@tanstack/react-query"
 
-import { useSession } from "@verzo/api-client/auth"
+import { useSession } from "@sayla/api-client/auth"
 import {
   getTillRegistersListQueryKey,
   useTillRegistersCreate,
   useTillRegistersList,
   useTillRegistersPairing,
   useTillRegistersRotateKey,
-} from "@verzo/api-client/endpoints/till"
-import { useWarehousesList } from "@verzo/api-client/endpoints/warehouses"
-import { ApiError, fieldErrors } from "@verzo/ui/components/api-error"
-import { Button } from "@verzo/ui/components/button"
-import { Skeleton } from "@verzo/ui/components/skeleton"
-import { ConfirmDialog } from "@verzo/ui/components/confirm-dialog"
+} from "@sayla/api-client/endpoints/till"
+import { useWarehousesList } from "@sayla/api-client/endpoints/warehouses"
+import { ApiError, fieldErrors } from "@sayla/ui/components/api-error"
+import { Button } from "@sayla/ui/components/button"
+import { Skeleton } from "@sayla/ui/components/skeleton"
+import { ConfirmDialog } from "@sayla/ui/components/confirm-dialog"
 import {
   Dialog,
   DialogContent,
@@ -24,8 +24,8 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@verzo/ui/components/dialog"
-import { Input } from "@verzo/ui/components/input"
+} from "@sayla/ui/components/dialog"
+import { Input } from "@sayla/ui/components/input"
 import {
   Table,
   TableBody,
@@ -33,8 +33,8 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@verzo/ui/components/table"
-import { formatDateTime, formatTime } from "@verzo/ui/lib/format"
+} from "@sayla/ui/components/table"
+import { formatDateTime, formatTime } from "@sayla/ui/lib/format"
 import { Field, selectClass } from "@/components/field"
 import { CardState, ListCard, ListPager, ListSkeleton } from "@/components/list"
 import { StatusBadge } from "@/components/status-badge"

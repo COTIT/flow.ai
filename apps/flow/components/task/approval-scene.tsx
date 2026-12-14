@@ -3,8 +3,8 @@
 import { useEffect } from "react"
 import { useTranslations } from "next-intl"
 
-import { useVoice } from "@verzo/voice/components/provider"
-import type { TranscriptRow } from "@verzo/voice/lib/helpers"
+import { useVoice } from "@sayla/voice/components/provider"
+import type { TranscriptRow } from "@sayla/voice/lib/helpers"
 import { flowStore, useFlow } from "@/lib/flow-store"
 import { useTask } from "@/lib/task-store"
 import { BatchReview } from "./batch-review"

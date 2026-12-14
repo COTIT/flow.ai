@@ -2,9 +2,9 @@
 
 import { useTranslations } from "next-intl"
 
-import { Button } from "@verzo/ui/components/button"
-import { Notice } from "@verzo/ui/components/notice"
-import { useVoice } from "@verzo/voice/components/provider"
+import { Button } from "@sayla/ui/components/button"
+import { Notice } from "@sayla/ui/components/notice"
+import { useVoice } from "@sayla/voice/components/provider"
 import { useOnceIntent } from "@/lib/use-once-intent"
 
 /**

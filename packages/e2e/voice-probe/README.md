@@ -5,17 +5,17 @@ A synthetic user ("Neema", an operations lead at a co-op) asks the assistant in 
 classifies each answer. Flow forwards the assistant's calls to Office's voice server (`apps/flow/lib/voice-proxy.ts`),
 whose catalog the grader reads. It finds capability gaps before real users do. It is slow, model-dependent and costs
 ElevenLabs credit, so it is **not** part of CI. Only the offline unit tests (`*.test.mjs`) run in
-`pnpm --filter @verzo/e2e test`, and `tests/flow/voice-probe.spec.ts` runs the probe's own driving steps
+`pnpm --filter @sayla/e2e test`, and `tests/flow/voice-probe.spec.ts` runs the probe's own driving steps
 (`drive.ts`) against the mocked Flow in the `flow-*` e2e projects, so a Flow UI change that would break the probe fails CI.
 
 ## Run it
 
 ```bash
 # Local full stack with the assistant on (key and agent id from your env; never stored or logged):
-VOICE=1 E2E_STACK_OFFSET=40 ELEVENLABS_API_KEY=… ELEVENLABS_AGENT_ID=… pnpm --filter @verzo/e2e stack:up
-E2E_STACK_OFFSET=40 pnpm --filter @verzo/e2e voice-probe                          # whole bank
-E2E_STACK_OFFSET=40 VOICE_PROBE_ONLY=morning-agenda pnpm --filter @verzo/e2e voice-probe   # one scenario
-pnpm --filter @verzo/e2e voice-probe:coverage                                      # static coverage, offline
+VOICE=1 E2E_STACK_OFFSET=40 ELEVENLABS_API_KEY=… ELEVENLABS_AGENT_ID=… pnpm --filter @sayla/e2e stack:up
+E2E_STACK_OFFSET=40 pnpm --filter @sayla/e2e voice-probe                          # whole bank
+E2E_STACK_OFFSET=40 VOICE_PROBE_ONLY=morning-agenda pnpm --filter @sayla/e2e voice-probe   # one scenario
+pnpm --filter @sayla/e2e voice-probe:coverage                                      # static coverage, offline
 ```
 
 - `VOICE_PROBE_BANK=adversarial`: the 24 adversarial scenarios (`adversarial.json`: rapid fire, long and chained

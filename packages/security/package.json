@@ -1,5 +1,5 @@
 {
-  "name": "@verzo/security",
+  "name": "@sayla/security",
   "version": "0.0.0",
   "type": "module",
   "private": true,
@@ -13,8 +13,8 @@
     "next": "^16"
   },
   "devDependencies": {
-    "@verzo/eslint-config": "workspace:*",
-    "@verzo/typescript-config": "workspace:*",
+    "@sayla/eslint-config": "workspace:*",
+    "@sayla/typescript-config": "workspace:*",
     "@types/node": "^20",
     "eslint": "^10",
     "next": "16.4.6",

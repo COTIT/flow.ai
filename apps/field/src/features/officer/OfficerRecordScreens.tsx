@@ -1,7 +1,7 @@
 import { useSession } from '@/app/session'
 import { getRouteApi } from '@tanstack/react-router'
 import { useEffect } from 'react'
-import { Notice } from '@verzo/ui/components/notice'
+import { Notice } from '@sayla/ui/components/notice'
 import { useTranslation } from 'react-i18next'
 
 import { EmptyState } from '@/components/EmptyState'

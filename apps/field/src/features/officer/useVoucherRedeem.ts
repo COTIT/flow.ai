@@ -4,8 +4,8 @@ import {
   farmVouchersLookup,
   farmVouchersRedeem,
   farmVouchersTimeline,
-} from '@verzo/api-client/endpoints/farm-vouchers'
-import type { Money, Redeemed } from '@verzo/api-client/model'
+} from '@sayla/api-client/endpoints/farm-vouchers'
+import type { Money, Redeemed } from '@sayla/api-client/model'
 
 import { workspaceId } from '@/app/workspace'
 import type { AuditEvent } from '@/components/AuditTimeline'

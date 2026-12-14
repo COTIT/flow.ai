@@ -4,25 +4,25 @@ import * as React from "react"
 import { useSearchParams } from "next/navigation"
 import { useLocale, useTranslations } from "next-intl"
 
-import { useIntegrationList } from "@verzo/api-client/business-approvals"
-import { useRights } from "@verzo/api-client/rights"
-import { useStockScreen } from "@verzo/api-client/stock-checks"
-import { Button } from "@verzo/ui/components/button"
-import { EmptyState } from "@verzo/ui/components/empty-state"
+import { useIntegrationList } from "@sayla/api-client/business-approvals"
+import { useRights } from "@sayla/api-client/rights"
+import { useStockScreen } from "@sayla/api-client/stock-checks"
+import { Button } from "@sayla/ui/components/button"
+import { EmptyState } from "@sayla/ui/components/empty-state"
 import type {
   ConnectionView,
   PairView,
-} from "@verzo/ui/components/business-approvals/types"
-import type { ReviewCaseView } from "@verzo/ui/components/integrations/matching-types"
-import { StockScreen } from "@verzo/ui/components/integrations/stock"
+} from "@sayla/ui/components/business-approvals/types"
+import type { ReviewCaseView } from "@sayla/ui/components/integrations/matching-types"
+import { StockScreen } from "@sayla/ui/components/integrations/stock"
 import type {
   StockCheckView,
   StockResult,
   StockScopeInputView,
   StockScopeView,
-} from "@verzo/ui/components/integrations/stock-types"
-import { Notice } from "@verzo/ui/components/notice"
-import { Skeleton } from "@verzo/ui/components/skeleton"
+} from "@sayla/ui/components/integrations/stock-types"
+import { Notice } from "@sayla/ui/components/notice"
+import { Skeleton } from "@sayla/ui/components/skeleton"
 import { WorkflowPage } from "@/components/workflows/workflow-page"
 
 /** Cross-system stock: source vs target on hand per item and location pair (WF-04). */

@@ -1,4 +1,4 @@
-import { connectBrowser } from '@verzo/api-client/setup'
+import { connectBrowser } from '@sayla/api-client/setup'
 
 /**
  * The Verzo API, from the browser: same-origin `/v1` (Vite's proxy in dev, Traefik in prod), the

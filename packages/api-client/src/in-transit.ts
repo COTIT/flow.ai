@@ -20,7 +20,7 @@ import { useIdempotencyKey } from "./idempotency"
 /**
  * Intercompany in-transit rules and checks (WF-10, contracts §16). Links, quantities and states
  * come from the API (computed in SQL); these only fetch and send. Callers pass their narrower view
- * types (@verzo/ui integrations/in-transit-types).
+ * types (@sayla/ui integrations/in-transit-types).
  */
 
 type One<T> = { data: T }

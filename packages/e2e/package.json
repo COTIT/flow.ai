@@ -1,5 +1,5 @@
 {
-  "name": "@verzo/e2e",
+  "name": "@sayla/e2e",
   "version": "0.0.0",
   "type": "module",
   "private": true,
@@ -16,8 +16,8 @@
     "voice-probe:coverage": "node voice-probe/coverage.mjs"
   },
   "devDependencies": {
-    "@verzo/eslint-config": "workspace:*",
-    "@verzo/typescript-config": "workspace:*",
+    "@sayla/eslint-config": "workspace:*",
+    "@sayla/typescript-config": "workspace:*",
     "@playwright/test": "1.64.1",
     "@types/node": "^20",
     "eslint": "^10",

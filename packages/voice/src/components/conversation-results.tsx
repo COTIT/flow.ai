@@ -12,19 +12,19 @@ import {
   type SetStateAction,
 } from "react"
 import { useLocale, useTranslations } from "next-intl"
-import { useSession } from "@verzo/api-client/auth"
-import { useUsersWorkspaces } from "@verzo/api-client/endpoints/users"
-import { Button } from "@verzo/ui/components/button"
+import { useSession } from "@sayla/api-client/auth"
+import { useUsersWorkspaces } from "@sayla/api-client/endpoints/users"
+import { Button } from "@sayla/ui/components/button"
 import { MoreHorizontal } from "lucide-react"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@verzo/ui/components/dropdown-menu"
-import { Checkbox } from "@verzo/ui/components/checkbox"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@sayla/ui/components/dropdown-menu"
+import { Checkbox } from "@sayla/ui/components/checkbox"
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogTitle,
   DialogTrigger,
-} from "@verzo/ui/components/dialog"
+} from "@sayla/ui/components/dialog"
 import { eventLabel, fieldName, type TranscriptRow } from "../lib/helpers"
 import {
   answerResultIds,

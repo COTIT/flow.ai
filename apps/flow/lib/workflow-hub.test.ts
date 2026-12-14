@@ -2,7 +2,7 @@ import { readdirSync } from "node:fs"
 
 import { describe, expect, it } from "vitest"
 
-import { FLOW_CAPABILITIES } from "@verzo/voice/lib/capabilities"
+import { FLOW_CAPABILITIES } from "@sayla/voice/lib/capabilities"
 import { HUB_SECTIONS, hubSections, waitingByScreen } from "./workflow-hub"
 
 const office = new URL("../../office/app/(app)/integrations/", import.meta.url)

@@ -4,15 +4,15 @@ import * as React from "react"
 import { useRouter } from "next/navigation"
 import { useLocale, useTranslations } from "next-intl"
 
-import { useSession } from "@verzo/api-client/auth"
+import { useSession } from "@sayla/api-client/auth"
 import {
   useAccountingBalanceSheet,
   useAccountingProfitAndLoss,
   useAccountingTrialBalance,
-} from "@verzo/api-client/endpoints/accounting"
-import type { AmountRow } from "@verzo/api-client/model"
-import { Button } from "@verzo/ui/components/button"
-import { Input } from "@verzo/ui/components/input"
+} from "@sayla/api-client/endpoints/accounting"
+import type { AmountRow } from "@sayla/api-client/model"
+import { Button } from "@sayla/ui/components/button"
+import { Input } from "@sayla/ui/components/input"
 import {
   Table,
   TableBody,
@@ -21,8 +21,8 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@verzo/ui/components/table"
-import { formatDay } from "@verzo/ui/lib/format"
+} from "@sayla/ui/components/table"
+import { formatDay } from "@sayla/ui/lib/format"
 import { Field, selectClass } from "@/components/field"
 import { CardState, ListCard, ListSkeleton, PageHead } from "@/components/list"
 import { Empty } from "@/components/states"

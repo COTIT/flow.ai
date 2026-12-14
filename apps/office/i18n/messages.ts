@@ -1,5 +1,5 @@
-import { type Locale, type Messages, loadMessages } from "@verzo/i18n/locales"
-import { voiceMessages } from "@verzo/i18n/voice"
+import { type Locale, type Messages, loadMessages } from "@sayla/i18n/locales"
+import { voiceMessages } from "@sayla/i18n/voice"
 
 /** Office's own texts plus the shared voice assistant texts it hosts. */
 export const loadOfficeApp = async (locale: Locale): Promise<Messages> => ({

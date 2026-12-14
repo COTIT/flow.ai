@@ -1,5 +1,5 @@
 {
-  "name": "@verzo/api",
+  "name": "@sayla/api",
   "private": true,
   "scripts": {
     "dev": "cargo run",

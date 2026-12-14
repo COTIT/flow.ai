@@ -4,11 +4,11 @@ import * as React from "react"
 import { useRouter } from "next/navigation"
 import { useLocale, useTranslations } from "next-intl"
 
-import { useSession } from "@verzo/api-client/auth"
+import { useSession } from "@sayla/api-client/auth"
 import {
   useInvoicePaymentsCreate,
   useInvoicePaymentsMarkAsCredited,
-} from "@verzo/api-client/endpoints/invoice-payments"
+} from "@sayla/api-client/endpoints/invoice-payments"
 import {
   useInvoicesCredit,
   useInvoicesDelete,
@@ -17,11 +17,11 @@ import {
   useInvoicesResend,
   useInvoicesSend,
   useInvoicesUpdate,
-} from "@verzo/api-client/endpoints/invoices"
-import type { InvoiceAction, InvoiceResource } from "@verzo/api-client/model"
-import { ApiError, fieldErrors } from "@verzo/ui/components/api-error"
-import { Button } from "@verzo/ui/components/button"
-import { ConfirmDialog } from "@verzo/ui/components/confirm-dialog"
+} from "@sayla/api-client/endpoints/invoices"
+import type { InvoiceAction, InvoiceResource } from "@sayla/api-client/model"
+import { ApiError, fieldErrors } from "@sayla/ui/components/api-error"
+import { Button } from "@sayla/ui/components/button"
+import { ConfirmDialog } from "@sayla/ui/components/confirm-dialog"
 import {
   Dialog,
   DialogClose,
@@ -30,10 +30,10 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@verzo/ui/components/dialog"
-import { Input } from "@verzo/ui/components/input"
-import { Notice } from "@verzo/ui/components/notice"
-import { Textarea } from "@verzo/ui/components/textarea"
+} from "@sayla/ui/components/dialog"
+import { Input } from "@sayla/ui/components/input"
+import { Notice } from "@sayla/ui/components/notice"
+import { Textarea } from "@sayla/ui/components/textarea"
 import { Tile } from "@/components/bento"
 import { Field, selectClass } from "@/components/field"
 import { InvoiceRefund } from "@/components/invoice-refund"

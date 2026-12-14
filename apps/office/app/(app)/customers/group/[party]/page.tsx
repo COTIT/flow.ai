@@ -3,13 +3,13 @@
 import * as React from "react"
 import { useLocale, useTranslations } from "next-intl"
 
-import { useCustomerViewScreen } from "@verzo/api-client/customer-view"
-import { CustomerViewScreen } from "@verzo/ui/components/integrations/customer-view"
+import { useCustomerViewScreen } from "@sayla/api-client/customer-view"
+import { CustomerViewScreen } from "@sayla/ui/components/integrations/customer-view"
 import type {
   CustomerViewRunView,
   CustomerViewSummaryView,
   PartyView,
-} from "@verzo/ui/components/integrations/customer-view-types"
+} from "@sayla/ui/components/integrations/customer-view-types"
 import { PageHead } from "@/components/list"
 
 /** One group customer (WF-11): what we shipped and billed to it across every ERP. */

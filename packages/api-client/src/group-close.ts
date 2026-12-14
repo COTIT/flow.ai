@@ -21,7 +21,7 @@ import { useGroupEntities } from "./intercompany"
 /**
  * Group close pack (WF-12, contracts §16) and the Y5 group chart. Sums, checks and totals come
  * from the API (computed in SQL); these only fetch and send. Callers pass their narrower view
- * types (@verzo/ui group/close-pack-types).
+ * types (@sayla/ui group/close-pack-types).
  */
 
 type One<T> = { data: T }

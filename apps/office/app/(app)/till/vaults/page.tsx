@@ -4,14 +4,14 @@ import * as React from "react"
 import { useTranslations } from "next-intl"
 import { useQueryClient } from "@tanstack/react-query"
 
-import { useSession } from "@verzo/api-client/auth"
+import { useSession } from "@sayla/api-client/auth"
 import {
   getTillVaultsListQueryKey,
   useTillVaultsCreate,
   useTillVaultsList,
-} from "@verzo/api-client/endpoints/till"
-import { ApiError, fieldErrors } from "@verzo/ui/components/api-error"
-import { Button } from "@verzo/ui/components/button"
+} from "@sayla/api-client/endpoints/till"
+import { ApiError, fieldErrors } from "@sayla/ui/components/api-error"
+import { Button } from "@sayla/ui/components/button"
 import {
   Dialog,
   DialogContent,
@@ -19,8 +19,8 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@verzo/ui/components/dialog"
-import { Input } from "@verzo/ui/components/input"
+} from "@sayla/ui/components/dialog"
+import { Input } from "@sayla/ui/components/input"
 import {
   Table,
   TableBody,
@@ -28,7 +28,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@verzo/ui/components/table"
+} from "@sayla/ui/components/table"
 import { Field, selectClass } from "@/components/field"
 import { CardState, ListCard, ListSkeleton } from "@/components/list"
 import { useTillMoney } from "@/lib/till-money"

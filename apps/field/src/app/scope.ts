@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { farmVillagesList } from '@verzo/api-client/endpoints/farm-villages'
+import { farmVillagesList } from '@sayla/api-client/endpoints/farm-villages'
 
 import { fetchSession } from '@/app/session'
 import { allPages } from '@/features/farmer/pages'

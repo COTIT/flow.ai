@@ -1,5 +1,5 @@
-import { Skeleton } from "@verzo/ui/components/skeleton"
-import { cn } from "@verzo/ui/lib/utils"
+import { Skeleton } from "@sayla/ui/components/skeleton"
+import { cn } from "@sayla/ui/lib/utils"
 
 import { card, warm } from "@/lib/look"
 

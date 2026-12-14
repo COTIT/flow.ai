@@ -1,4 +1,4 @@
-import type { RegistrationRequest } from '@verzo/api-client/model'
+import type { RegistrationRequest } from '@sayla/api-client/model'
 
 import type { Enums } from '@/lib/enums'
 

@@ -6,20 +6,20 @@ import { useQueryClient } from "@tanstack/react-query"
 import { useTranslations } from "next-intl"
 import { Trash2 } from "lucide-react"
 
-import { useSession } from "@verzo/api-client/auth"
+import { useSession } from "@sayla/api-client/auth"
 import {
   getAccountingJournalsGetQueryKey,
   getAccountingJournalsListQueryKey,
   useAccountingJournalsCreate,
   useAccountingJournalsUpdate,
-} from "@verzo/api-client/endpoints/accounting"
-import { useCurrenciesList } from "@verzo/api-client/endpoints/currencies"
-import type { JournalPayload, JournalResource } from "@verzo/api-client/model"
-import { ApiError, fieldErrors } from "@verzo/ui/components/api-error"
-import { Button } from "@verzo/ui/components/button"
-import { Card } from "@verzo/ui/components/card"
-import { Input } from "@verzo/ui/components/input"
-import { Textarea } from "@verzo/ui/components/textarea"
+} from "@sayla/api-client/endpoints/accounting"
+import { useCurrenciesList } from "@sayla/api-client/endpoints/currencies"
+import type { JournalPayload, JournalResource } from "@sayla/api-client/model"
+import { ApiError, fieldErrors } from "@sayla/ui/components/api-error"
+import { Button } from "@sayla/ui/components/button"
+import { Card } from "@sayla/ui/components/card"
+import { Input } from "@sayla/ui/components/input"
+import { Textarea } from "@sayla/ui/components/textarea"
 import { Field } from "@/components/field"
 import { AccountPicker, CurrencyPicker } from "@/components/pickers"
 import { useIdempotencyKey } from "@/lib/idempotency"

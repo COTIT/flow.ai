@@ -6,18 +6,18 @@ import { useTranslations } from "next-intl"
 import { useStore } from "zustand"
 import { createStore } from "zustand/vanilla"
 
-import { useSession } from "@verzo/api-client/auth"
-import { useAttentionPriorities } from "@verzo/api-client/endpoints/attention"
-import { useUsersMe } from "@verzo/api-client/endpoints/users"
-import { useRights } from "@verzo/api-client/rights"
-import { useVoice } from "@verzo/voice/components/provider"
+import { useSession } from "@sayla/api-client/auth"
+import { useAttentionPriorities } from "@sayla/api-client/endpoints/attention"
+import { useUsersMe } from "@sayla/api-client/endpoints/users"
+import { useRights } from "@sayla/api-client/rights"
+import { useVoice } from "@sayla/voice/components/provider"
 import {
   FLOW_CAPABILITIES,
   sceneKey,
   statusOf,
   type FlowCapability,
-} from "@verzo/voice/lib/capabilities"
-import { nextActions, rankPills } from "@verzo/voice/lib/rank"
+} from "@sayla/voice/lib/capabilities"
+import { nextActions, rankPills } from "@sayla/voice/lib/rank"
 import { activityKey, readActivity, recordUse } from "./activity"
 
 /** A suggestion: a capability id (stable key) and what it does. */

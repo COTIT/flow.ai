@@ -3,7 +3,7 @@ import type {
   MatchDetail,
   MatchSummary,
   ReviewCase,
-} from "@verzo/api-client/model"
+} from "@sayla/api-client/model"
 
 import type {
   MatchDetailView,

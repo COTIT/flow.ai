@@ -1,9 +1,9 @@
 import Link from "next/link"
 import { getTranslations } from "next-intl/server"
 
-import { buttonVariants } from "@verzo/ui/components/button"
-import { Notice } from "@verzo/ui/components/notice"
-import { cn } from "@verzo/ui/lib/utils"
+import { buttonVariants } from "@sayla/ui/components/button"
+import { Notice } from "@sayla/ui/components/notice"
+import { cn } from "@sayla/ui/lib/utils"
 
 /** An address the till doesn't have (POS panel). */
 export default async function NotFound() {

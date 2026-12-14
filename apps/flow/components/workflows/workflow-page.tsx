@@ -7,7 +7,7 @@ import { useTranslations } from "next-intl"
 
 /**
  * Frame for a group workflow screen in Flow (WF-01..WF-22). The screens themselves are shared with
- * Office (`@verzo/ui/components/integrations/*`); Flow adds only this frame around them: one tap back
+ * Office (`@sayla/ui/components/integrations/*`); Flow adds only this frame around them: one tap back
  * to all workflows and, when given, the sentence to say for the screen's main action.
  */
 export function WorkflowPage({

@@ -21,7 +21,7 @@ import { useIdempotencyKey } from "./idempotency"
 /**
  * Group entities (Y1) and intercompany reconciliation (WF-09, contracts §16). Amounts and
  * matches come from the API (computed in SQL); these only fetch and send. Callers pass their
- * narrower view types (@verzo/ui integrations/intercompany-types).
+ * narrower view types (@sayla/ui integrations/intercompany-types).
  */
 
 type One<T> = { data: T }

@@ -4,12 +4,12 @@ import * as React from "react"
 import { useRouter } from "next/navigation"
 import { useQueryClient } from "@tanstack/react-query"
 
-import { useSession } from "@verzo/api-client/auth"
-import { sessionStore } from "@verzo/api-client/session"
+import { useSession } from "@sayla/api-client/auth"
+import { sessionStore } from "@sayla/api-client/session"
 import {
   VerzoVoiceProvider,
   useVoice,
-} from "@verzo/voice/components/provider"
+} from "@sayla/voice/components/provider"
 import { HistoryContinuity } from "@/components/history-continuity"
 import { Shell } from "@/components/shell"
 import { useDraftKeeper } from "@/lib/draft-keeper"

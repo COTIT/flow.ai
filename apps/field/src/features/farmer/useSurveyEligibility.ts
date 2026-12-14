@@ -1,7 +1,7 @@
 import { prepared } from '@/lib/offlineStorage'
 import { useQuery } from '@tanstack/react-query'
-import { farmSurveysEligibility } from '@verzo/api-client/endpoints/farm-surveys'
-import type { Eligibility } from '@verzo/api-client/model'
+import { farmSurveysEligibility } from '@sayla/api-client/endpoints/farm-surveys'
+import type { Eligibility } from '@sayla/api-client/model'
 
 import { workspaceId } from '@/app/workspace'
 import { allPages } from '@/features/farmer/pages'

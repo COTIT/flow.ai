@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { getRouteApi, useBlocker } from '@tanstack/react-router'
 import { Check, Circle, X } from 'lucide-react'
-import { Notice } from '@verzo/ui/components/notice'
+import { Notice } from '@sayla/ui/components/notice'
 import { useTranslation } from 'react-i18next'
 
 import { useSession } from '@/app/session'

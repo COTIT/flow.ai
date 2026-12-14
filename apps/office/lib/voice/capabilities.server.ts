@@ -1,5 +1,5 @@
 import "server-only"
-import { voiceHelp, voiceMessages } from "@verzo/i18n/voice"
+import { voiceHelp, voiceMessages } from "@sayla/i18n/voice"
 import {
   discoverTools,
   getOperation,
@@ -10,8 +10,8 @@ import {
 } from "./catalog"
 import { rightFor } from "../routes"
 import { PAGES } from "./pages"
-import { HELP_TOPICS } from "@verzo/voice/lib/help"
-import { CAPABILITIES, rotated, type Available } from "@verzo/voice/lib/capabilities"
+import { HELP_TOPICS } from "@sayla/voice/lib/help"
+import { CAPABILITIES, rotated, type Available } from "@sayla/voice/lib/capabilities"
 
 const messages = voiceMessages
 export const voiceText = (language?: string | null) =>

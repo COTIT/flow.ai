@@ -9,12 +9,12 @@ import type {
   PublicBlock,
   PublicFarmerGroup,
   PublicLot,
-} from "@verzo/api-client/model"
-import { Badge } from "@verzo/ui/components/badge"
-import { buttonVariants } from "@verzo/ui/components/button"
-import { Notice } from "@verzo/ui/components/notice"
-import { formatDay, formatShare } from "@verzo/ui/lib/format"
-import { cn } from "@verzo/ui/lib/utils"
+} from "@sayla/api-client/model"
+import { Badge } from "@sayla/ui/components/badge"
+import { buttonVariants } from "@sayla/ui/components/button"
+import { Notice } from "@sayla/ui/components/notice"
+import { formatDay, formatShare } from "@sayla/ui/lib/format"
+import { cn } from "@sayla/ui/lib/utils"
 
 import { card, cardTitle, h2, tag, tile } from "@/lib/look"
 

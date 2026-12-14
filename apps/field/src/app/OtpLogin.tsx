@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { farmLoginsRequestOtp, farmLoginsVerifyOtp } from '@verzo/api-client/endpoints/farm-logins'
-import type { FarmSession } from '@verzo/api-client/model'
+import { farmLoginsRequestOtp, farmLoginsVerifyOtp } from '@sayla/api-client/endpoints/farm-logins'
+import type { FarmSession } from '@sayla/api-client/model'
 
 import { CONTROL_FIELD } from '@/components/controlStyles'
 import { Button } from '@/components/ui/button'

@@ -21,7 +21,7 @@ import { useIdempotencyKey } from "./idempotency"
 /**
  * Access review across ERPs (WF-19, contracts §16). Person suggestions and conflicts come from
  * the API (computed in SQL); these only fetch and send. Callers pass their narrower view types
- * (@verzo/ui integrations/access-review-types).
+ * (@sayla/ui integrations/access-review-types).
  */
 
 type One<T> = { data: T }

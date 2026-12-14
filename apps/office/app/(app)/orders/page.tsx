@@ -5,15 +5,15 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useLocale, useTranslations } from "next-intl"
 
-import { useSession } from "@verzo/api-client/auth"
-import { useOrdersList } from "@verzo/api-client/endpoints/orders"
+import { useSession } from "@sayla/api-client/auth"
+import { useOrdersList } from "@sayla/api-client/endpoints/orders"
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@verzo/ui/components/select"
+} from "@sayla/ui/components/select"
 import {
   Table,
   TableBody,
@@ -21,9 +21,9 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@verzo/ui/components/table"
-import { formatMoney } from "@verzo/ui/lib/money"
-import { formatDate } from "@verzo/ui/lib/format"
+} from "@sayla/ui/components/table"
+import { formatMoney } from "@sayla/ui/lib/money"
+import { formatDate } from "@sayla/ui/lib/format"
 import {
   CardState,
   ListCard,

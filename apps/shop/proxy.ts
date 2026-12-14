@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server"
-import { LOCALE_COOKIE, pickLocale } from "@verzo/i18n/locales"
-import { securityHeaders } from "@verzo/security/headers"
-import { cspProxy } from "@verzo/security/proxy"
+import { LOCALE_COOKIE, pickLocale } from "@sayla/i18n/locales"
+import { securityHeaders } from "@sayla/security/headers"
+import { cspProxy } from "@sayla/security/proxy"
 
 import en from "./messages/en.json"
 import nl from "./messages/nl.json"

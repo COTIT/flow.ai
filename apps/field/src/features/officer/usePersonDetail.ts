@@ -1,8 +1,8 @@
 import { prepared } from '@/lib/offlineStorage'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
-import { farmRecordsPersonsGet, farmRecordsPersonsHoldings } from '@verzo/api-client/endpoints/farm-records'
-import type { Provenance as ApiProvenance } from '@verzo/api-client/model'
+import { farmRecordsPersonsGet, farmRecordsPersonsHoldings } from '@sayla/api-client/endpoints/farm-records'
+import type { Provenance as ApiProvenance } from '@sayla/api-client/model'
 
 import { workspaceId } from '@/app/workspace'
 import { apiStatus } from '@/lib/apiError'

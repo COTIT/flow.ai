@@ -3,21 +3,21 @@
 import * as React from "react"
 import { useLocale, useTranslations } from "next-intl"
 
-import { useSession } from "@verzo/api-client/auth"
+import { useSession } from "@sayla/api-client/auth"
 import {
   useStocktakesCancel,
   useStocktakesPost,
   useStocktakesPostReview,
   useStocktakesStart,
-} from "@verzo/api-client/endpoints/stocktakes"
-import type { StocktakeResource } from "@verzo/api-client/model"
-import { ApiError, fieldErrors } from "@verzo/ui/components/api-error"
-import { Button } from "@verzo/ui/components/button"
-import { DialogClose, DialogFooter } from "@verzo/ui/components/dialog"
-import { Input } from "@verzo/ui/components/input"
-import { Skeleton } from "@verzo/ui/components/skeleton"
-import { Textarea } from "@verzo/ui/components/textarea"
-import { formatQty } from "@verzo/ui/lib/format"
+} from "@sayla/api-client/endpoints/stocktakes"
+import type { StocktakeResource } from "@sayla/api-client/model"
+import { ApiError, fieldErrors } from "@sayla/ui/components/api-error"
+import { Button } from "@sayla/ui/components/button"
+import { DialogClose, DialogFooter } from "@sayla/ui/components/dialog"
+import { Input } from "@sayla/ui/components/input"
+import { Skeleton } from "@sayla/ui/components/skeleton"
+import { Textarea } from "@sayla/ui/components/textarea"
+import { formatQty } from "@sayla/ui/lib/format"
 import { Field } from "@/components/field"
 import { showMoney } from "../../../purchases/shared"
 

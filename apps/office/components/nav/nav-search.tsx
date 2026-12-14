@@ -4,8 +4,8 @@ import * as React from "react"
 import { useTranslations } from "next-intl"
 import { Search, SearchX } from "lucide-react"
 
-import { EmptyState } from "@verzo/ui/components/empty-state"
-import { Input } from "@verzo/ui/components/input"
+import { EmptyState } from "@sayla/ui/components/empty-state"
+import { Input } from "@sayla/ui/components/input"
 
 import type { FlatItem } from "./nav-items"
 

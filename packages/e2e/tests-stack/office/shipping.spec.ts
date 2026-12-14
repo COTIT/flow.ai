@@ -12,7 +12,7 @@ import {
 } from "../../src/stack"
 
 // REAL API with SHIPPING_PROVIDER=fake (docs/api/shipping.md): quote, buy, refresh, void.
-// Run alone: E2E_STACK_OFFSET=410 pnpm --filter @verzo/e2e stack:test office/shipping --workers=1
+// Run alone: E2E_STACK_OFFSET=410 pnpm --filter @sayla/e2e stack:test office/shipping --workers=1
 
 const GOOD_KEY = "fake_test_key"
 

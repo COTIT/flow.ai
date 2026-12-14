@@ -5,7 +5,7 @@ import {
   farmMembershipsCreate,
   farmMembershipsList,
   farmMembershipsRevoke,
-} from '@verzo/api-client/endpoints/farm-memberships'
+} from '@sayla/api-client/endpoints/farm-memberships'
 
 import { workspaceId } from '@/app/workspace'
 import { allPages } from '@/features/farmer/pages'

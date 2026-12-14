@@ -3,7 +3,7 @@ import { join, relative } from "node:path"
 import { describe, expect, it } from "vitest"
 
 // The product is "Sayla" by "Just say la." (2026-11-30); the old platform name must not come back
-// in anything people read. Field is RUAHA's own app and is left out. Code names (@verzo/*) are fine.
+// in anything people read. Field is RUAHA's own app and is left out. Code names (@sayla/*) are fine.
 const root = join(import.meta.dirname, "../../..")
 const OLD = /\bVerzo\b/
 
@@ -57,7 +57,7 @@ describe("brand name", () => {
   it.each(metadata.map((f) => [relative(root, f), f]))("%s never says Verzo", (_, file) => {
     const hits = readFileSync(file, "utf8")
       .split("\n")
-      .filter((line) => OLD.test(line) && !line.includes("@verzo/"))
+      .filter((line) => OLD.test(line) && !line.includes("@sayla/"))
     expect(hits).toEqual([])
   })
 })

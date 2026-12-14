@@ -1,6 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react'
-import type { DispatchOptions } from '@verzo/api-client/model'
-import { Notice } from '@verzo/ui/components/notice'
+import type { DispatchOptions } from '@sayla/api-client/model'
+import { Notice } from '@sayla/ui/components/notice'
 import { useTranslation } from 'react-i18next'
 
 import { ConfirmDialog } from '@/components/ConfirmDialog'

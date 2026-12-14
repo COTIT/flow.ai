@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import catalog from "./catalog.generated.json"
-import { voiceHelp } from "@verzo/i18n/voice"
-import { HELP_TOPICS } from "@verzo/voice/lib/help"
+import { voiceHelp } from "@sayla/i18n/voice"
+import { HELP_TOPICS } from "@sayla/voice/lib/help"
 import { describeHelp } from "./capabilities.server"
 import { rightFor } from "../routes"
 

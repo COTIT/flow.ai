@@ -4,11 +4,11 @@ import * as React from "react"
 import { useRouter } from "next/navigation"
 import { useLocale, useTranslations } from "next-intl"
 
-import { useSession } from "@verzo/api-client/auth"
-import { useAccountingInventoryValuation } from "@verzo/api-client/endpoints/accounting"
-import { Button } from "@verzo/ui/components/button"
-import { Input } from "@verzo/ui/components/input"
-import { Notice } from "@verzo/ui/components/notice"
+import { useSession } from "@sayla/api-client/auth"
+import { useAccountingInventoryValuation } from "@sayla/api-client/endpoints/accounting"
+import { Button } from "@sayla/ui/components/button"
+import { Input } from "@sayla/ui/components/input"
+import { Notice } from "@sayla/ui/components/notice"
 import {
   Table,
   TableBody,
@@ -17,8 +17,8 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@verzo/ui/components/table"
-import { formatDay, formatQty } from "@verzo/ui/lib/format"
+} from "@sayla/ui/components/table"
+import { formatDay, formatQty } from "@sayla/ui/lib/format"
 import { Field } from "@/components/field"
 import { CardState, ListCard, ListSkeleton, PageHead } from "@/components/list"
 import { WarehousePicker } from "@/components/pickers"

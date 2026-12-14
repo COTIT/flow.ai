@@ -1,6 +1,6 @@
 "use client"
 import { useSyncExternalStore } from "react"
-import { useUsersMe } from "@verzo/api-client/endpoints/users"
+import { useUsersMe } from "@sayla/api-client/endpoints/users"
 import { useWorkspace } from "@/lib/use-scene-data"
 
 const event = "sayla:preferences"

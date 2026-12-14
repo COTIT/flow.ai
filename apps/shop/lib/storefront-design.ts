@@ -3,9 +3,9 @@ import "server-only"
 import type {
   StorefrontPreviewDesign,
   StorefrontPublishedDesign,
-} from "@verzo/api-client/model"
-import { apiRequest } from "@verzo/api-client/mutator"
-import { canRenderStorefrontPage } from "@verzo/ui/lib/storefront-design"
+} from "@sayla/api-client/model"
+import { apiRequest } from "@sayla/api-client/mutator"
+import { canRenderStorefrontPage } from "@sayla/ui/lib/storefront-design"
 
 import "./api"
 import { getShopBase } from "./shop-scope"

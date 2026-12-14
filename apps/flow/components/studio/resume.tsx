@@ -3,15 +3,15 @@
 import Link from "next/link"
 import { useLocale, useTranslations } from "next-intl"
 
-import { useSession } from "@verzo/api-client/auth"
+import { useSession } from "@sayla/api-client/auth"
 import {
   useStorefrontDesignGet,
   useStorefrontDesignPreviewLinks,
   useStorefrontDesignRevisions,
-} from "@verzo/api-client/endpoints/storefront-design"
-import { useRights } from "@verzo/api-client/rights"
-import { Button, buttonVariants } from "@verzo/ui/components/button"
-import { formatDateTime } from "@verzo/ui/lib/format"
+} from "@sayla/api-client/endpoints/storefront-design"
+import { useRights } from "@sayla/api-client/rights"
+import { Button, buttonVariants } from "@sayla/ui/components/button"
+import { formatDateTime } from "@sayla/ui/lib/format"
 import { revisionLabel, studioStore, useStudio } from "@/lib/studio"
 
 /**

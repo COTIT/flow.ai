@@ -18,7 +18,7 @@ import { useIdempotencyKey } from "./idempotency"
 /**
  * Exchange-rate check across ERPs (WF-21, contracts §16). Normalised rates, spreads and states
  * come from the API (computed in SQL); these only fetch and send. Callers pass their narrower
- * view types (@verzo/ui integrations/fx-rates-types).
+ * view types (@sayla/ui integrations/fx-rates-types).
  */
 
 type One<T> = { data: T }

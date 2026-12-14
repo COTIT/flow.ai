@@ -5,11 +5,11 @@ import Link from "next/link"
 import { useFormatter, useTranslations } from "next-intl"
 import { Plus } from "lucide-react"
 
-import { useSession } from "@verzo/api-client/auth"
+import { useSession } from "@sayla/api-client/auth"
 import {
   useIntegrationList,
   useIntegrationWrite,
-} from "@verzo/api-client/business-approvals"
+} from "@sayla/api-client/business-approvals"
 import {
   integrationsConnectionsCreate,
   integrationsConnectionsDisconnect,
@@ -22,10 +22,10 @@ import {
   useIntegrationsTolerancesGet,
   integrationsPairsCreate,
   integrationsPairsPause,
-} from "@verzo/api-client/endpoints/integrations"
-import { fieldErrors } from "@verzo/ui/components/api-error"
-import { Button } from "@verzo/ui/components/button"
-import { ConfirmDialog } from "@verzo/ui/components/confirm-dialog"
+} from "@sayla/api-client/endpoints/integrations"
+import { fieldErrors } from "@sayla/ui/components/api-error"
+import { Button } from "@sayla/ui/components/button"
+import { ConfirmDialog } from "@sayla/ui/components/confirm-dialog"
 import {
   Dialog,
   DialogContent,
@@ -33,18 +33,18 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@verzo/ui/components/dialog"
-import { EmptyState } from "@verzo/ui/components/empty-state"
-import { Input } from "@verzo/ui/components/input"
-import { Notice } from "@verzo/ui/components/notice"
+} from "@sayla/ui/components/dialog"
+import { EmptyState } from "@sayla/ui/components/empty-state"
+import { Input } from "@sayla/ui/components/input"
+import { Notice } from "@sayla/ui/components/notice"
 import {
   errorText,
   label,
-} from "@verzo/ui/components/business-approvals/labels"
+} from "@sayla/ui/components/business-approvals/labels"
 import type {
   ConnectionView,
   PairView,
-} from "@verzo/ui/components/business-approvals/types"
+} from "@sayla/ui/components/business-approvals/types"
 import { Field, selectClass } from "@/components/field"
 import { CardState, ListCard, ListSkeleton, PageHead } from "@/components/list"
 import { StatusBadge } from "@/components/status-badge"

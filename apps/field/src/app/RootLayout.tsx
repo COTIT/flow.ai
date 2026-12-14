@@ -1,6 +1,6 @@
 import { Link, Outlet, useLocation } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { Notice } from '@verzo/ui/components/notice'
+import { Notice } from '@sayla/ui/components/notice'
 
 import { BrandLockup } from '@/app/BrandLockup'
 import { OfflineStatus } from '@/app/OfflineStatus'

@@ -35,10 +35,10 @@ For example, start Field in a second terminal from the repository root. Copy the
 
 ```sh
 cp -n apps/field/.env.example apps/field/.env.local
-pnpm --filter @verzo/field dev
+pnpm --filter @sayla/field dev
 ```
 
-Open [Field on localhost](http://localhost:3002). Other apps have their own environment settings. Use development data and keep credentials out of Git. The existing `@verzo/*` package names remain valid.
+Open [Field on localhost](http://localhost:3002). Other apps have their own environment settings. Use development data and keep credentials out of Git. The existing `@sayla/*` package names remain valid.
 
 ## Working across apps
 

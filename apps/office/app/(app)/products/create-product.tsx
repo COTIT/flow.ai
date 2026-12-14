@@ -4,15 +4,15 @@ import * as React from "react"
 import { useTranslations } from "next-intl"
 import { useQueryClient } from "@tanstack/react-query"
 
-import { useSession } from "@verzo/api-client/auth"
+import { useSession } from "@sayla/api-client/auth"
 import {
   getProductsListQueryKey,
   useProductsCreate,
-} from "@verzo/api-client/endpoints/products"
-import { useProductCategoriesList } from "@verzo/api-client/endpoints/product-categories"
-import { useVatGroupsList } from "@verzo/api-client/endpoints/vat-groups"
-import { ApiError, fieldErrors } from "@verzo/ui/components/api-error"
-import { Button } from "@verzo/ui/components/button"
+} from "@sayla/api-client/endpoints/products"
+import { useProductCategoriesList } from "@sayla/api-client/endpoints/product-categories"
+import { useVatGroupsList } from "@sayla/api-client/endpoints/vat-groups"
+import { ApiError, fieldErrors } from "@sayla/ui/components/api-error"
+import { Button } from "@sayla/ui/components/button"
 import {
   Dialog,
   DialogContent,
@@ -20,9 +20,9 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@verzo/ui/components/dialog"
-import { Input } from "@verzo/ui/components/input"
-import { Notice } from "@verzo/ui/components/notice"
+} from "@sayla/ui/components/dialog"
+import { Input } from "@sayla/ui/components/input"
+import { Notice } from "@sayla/ui/components/notice"
 import { Field, selectClass } from "@/components/field"
 import { Capped } from "@/components/states"
 

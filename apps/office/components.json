@@ -14,8 +14,8 @@
     "components": "@/components",
     "hooks": "@/hooks",
     "lib": "@/lib",
-    "utils": "@verzo/ui/lib/utils",
-    "ui": "@verzo/ui/components"
+    "utils": "@sayla/ui/lib/utils",
+    "ui": "@sayla/ui/components"
   },
   "rtl": false,
   "menuColor": "default",

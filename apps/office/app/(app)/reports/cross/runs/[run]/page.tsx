@@ -3,20 +3,20 @@
 import * as React from "react"
 import { useLocale, useTranslations } from "next-intl"
 
-import { useIntegrationList } from "@verzo/api-client/business-approvals"
-import { useCrossRun } from "@verzo/api-client/cross-reports"
+import { useIntegrationList } from "@sayla/api-client/business-approvals"
+import { useCrossRun } from "@sayla/api-client/cross-reports"
 import type {
   ConnectionView,
   PairView,
-} from "@verzo/ui/components/business-approvals/types"
+} from "@sayla/ui/components/business-approvals/types"
 import {
   CrossReportRun,
   isOffice,
-} from "@verzo/ui/components/integrations/cross-report"
+} from "@sayla/ui/components/integrations/cross-report"
 import type {
   CrossRunView,
   MatchState,
-} from "@verzo/ui/components/integrations/cross-report-types"
+} from "@sayla/ui/components/integrations/cross-report-types"
 import { PageHead } from "@/components/list"
 
 const PAGE = 50

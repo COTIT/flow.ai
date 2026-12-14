@@ -1,8 +1,8 @@
 import { beforeEach, expect, test, vi } from 'vitest'
-import { sessionStore } from '@verzo/api-client/session'
+import { sessionStore } from '@sayla/api-client/session'
 
 const farmCropsList = vi.fn()
-vi.mock('@verzo/api-client/endpoints/farm-crops', () => ({
+vi.mock('@sayla/api-client/endpoints/farm-crops', () => ({
   farmCropsList: (...args: unknown[]) => farmCropsList(...args),
 }))
 

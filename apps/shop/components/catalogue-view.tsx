@@ -1,8 +1,8 @@
 import { useLocale, useTranslations } from "next-intl"
 
-import { Button, buttonVariants } from "@verzo/ui/components/button"
-import { EmptyState } from "@verzo/ui/components/empty-state"
-import { cn } from "@verzo/ui/lib/utils"
+import { Button, buttonVariants } from "@sayla/ui/components/button"
+import { EmptyState } from "@sayla/ui/components/empty-state"
+import { cn } from "@sayla/ui/lib/utils"
 
 import { CategoryChips } from "@/components/category-chips"
 import { ProductCard } from "@/components/product-card"

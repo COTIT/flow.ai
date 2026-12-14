@@ -5,11 +5,11 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useLocale, useTranslations } from "next-intl"
 
-import { useSession } from "@verzo/api-client/auth"
-import { useAccountingBankAccountsList } from "@verzo/api-client/endpoints/accounting"
-import { useBankStatementsList } from "@verzo/api-client/endpoints/bank-statements"
-import { buttonVariants } from "@verzo/ui/components/button"
-import { Notice } from "@verzo/ui/components/notice"
+import { useSession } from "@sayla/api-client/auth"
+import { useAccountingBankAccountsList } from "@sayla/api-client/endpoints/accounting"
+import { useBankStatementsList } from "@sayla/api-client/endpoints/bank-statements"
+import { buttonVariants } from "@sayla/ui/components/button"
+import { Notice } from "@sayla/ui/components/notice"
 import {
   Table,
   TableBody,
@@ -17,8 +17,8 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@verzo/ui/components/table"
-import { formatDay } from "@verzo/ui/lib/format"
+} from "@sayla/ui/components/table"
+import { formatDay } from "@sayla/ui/lib/format"
 import {
   CardState,
   ListCard,

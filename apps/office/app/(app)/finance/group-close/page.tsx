@@ -4,14 +4,14 @@ import * as React from "react"
 import { useLocale, useTranslations } from "next-intl"
 import { useRouter, useSearchParams } from "next/navigation"
 
-import { useGroupCloseScreen } from "@verzo/api-client/group-close"
-import { GroupCloseScreen } from "@verzo/ui/components/group/close-pack"
+import { useGroupCloseScreen } from "@sayla/api-client/group-close"
+import { GroupCloseScreen } from "@sayla/ui/components/group/close-pack"
 import type {
   ClosePackView,
   GroupAccountView,
   GroupEntityView,
-} from "@verzo/ui/components/group/close-pack-types"
-import { Skeleton } from "@verzo/ui/components/skeleton"
+} from "@sayla/ui/components/group/close-pack-types"
+import { Skeleton } from "@sayla/ui/components/skeleton"
 import { PageHead } from "@/components/list"
 
 /** Group close pack (WF-12): is the month-end pack of every entity ready? */

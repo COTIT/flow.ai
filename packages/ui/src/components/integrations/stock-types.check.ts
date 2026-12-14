@@ -3,7 +3,7 @@ import type {
   StockCheck,
   StockScope,
   StockScopeInput,
-} from "@verzo/api-client/model"
+} from "@sayla/api-client/model"
 
 import type {
   StockCheckView,

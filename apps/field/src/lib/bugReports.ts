@@ -1,4 +1,4 @@
-import { farmBugReportsCreate } from '@verzo/api-client/endpoints/farm-bug-reports'
+import { farmBugReportsCreate } from '@sayla/api-client/endpoints/farm-bug-reports'
 
 import { workspaceId } from '@/app/workspace'
 import type { TrailEntry } from '@/lib/bugTrail'

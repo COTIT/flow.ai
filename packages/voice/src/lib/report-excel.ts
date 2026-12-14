@@ -1,5 +1,5 @@
 import type { Cell, Workbook, Worksheet } from "exceljs"
-import { formatMoney } from "@verzo/ui/lib/money"
+import { formatMoney } from "@sayla/ui/lib/money"
 import {
   reportPeriod,
   reportSummary,

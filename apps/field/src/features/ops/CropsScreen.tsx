@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { createColumnHelper } from '@tanstack/react-table'
-import { Notice } from '@verzo/ui/components/notice'
-import type { CropResource } from '@verzo/api-client/model'
+import { Notice } from '@sayla/ui/components/notice'
+import type { CropResource } from '@sayla/api-client/model'
 import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '@/components/DataTable'

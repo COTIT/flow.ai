@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises"
 import { ImageResponse } from "next/og"
 import { getTranslations } from "next-intl/server"
 
-import type { Locale } from "@verzo/i18n/locales"
+import type { Locale } from "@sayla/i18n/locales"
 
 export const ogSize = { width: 1200, height: 630 }
 

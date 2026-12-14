@@ -1,5 +1,5 @@
 "use client"
-import { eventLabel, fieldName } from "@verzo/voice/lib/helpers"
+import { eventLabel, fieldName } from "@sayla/voice/lib/helpers"
 import Link from "next/link"
 import { useEffect, useRef, useState } from "react"
 import { useLocale, useTranslations } from "next-intl"
@@ -12,13 +12,13 @@ import {
   FileSpreadsheet,
   TriangleAlert,
 } from "lucide-react"
-import { formatMoney } from "@verzo/ui/lib/money"
+import { formatMoney } from "@sayla/ui/lib/money"
 import {
   useLiveAttention,
   usePriorities,
   useWorkspace,
 } from "@/lib/use-scene-data"
-import type { PriorityGroup } from "@verzo/api-client/model"
+import type { PriorityGroup } from "@sayla/api-client/model"
 
 function visible(groups: PriorityGroup[] = []) {
   return groups.filter((g) => !g.snoozed && g.open_count > 0)

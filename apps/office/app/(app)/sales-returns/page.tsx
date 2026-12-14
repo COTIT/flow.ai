@@ -5,8 +5,8 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useLocale, useTranslations } from "next-intl"
 
-import { useSession } from "@verzo/api-client/auth"
-import { useSalesReturnsList } from "@verzo/api-client/endpoints/sales-returns"
+import { useSession } from "@sayla/api-client/auth"
+import { useSalesReturnsList } from "@sayla/api-client/endpoints/sales-returns"
 import {
   Table,
   TableBody,
@@ -14,8 +14,8 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@verzo/ui/components/table"
-import { formatDay } from "@verzo/ui/lib/format"
+} from "@sayla/ui/components/table"
+import { formatDay } from "@sayla/ui/lib/format"
 import {
   CardState,
   ListCard,

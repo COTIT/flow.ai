@@ -5,25 +5,25 @@ import { useRouter } from "next/navigation"
 import { useLocale, useTranslations } from "next-intl"
 import { useQueryClient } from "@tanstack/react-query"
 
-import { useSession } from "@verzo/api-client/auth"
+import { useSession } from "@sayla/api-client/auth"
 import {
   useAccountingBankAccountsList,
   useAccountingCashPlacesList,
-} from "@verzo/api-client/endpoints/accounting"
-import { useCurrenciesList } from "@verzo/api-client/endpoints/currencies"
-import { useRelationsList } from "@verzo/api-client/endpoints/relations"
+} from "@sayla/api-client/endpoints/accounting"
+import { useCurrenciesList } from "@sayla/api-client/endpoints/currencies"
+import { useRelationsList } from "@sayla/api-client/endpoints/relations"
 import {
   getSupplierPaymentsListQueryKey,
   supplierPaymentsCreate,
   supplierPaymentsCreateReview,
-} from "@verzo/api-client/endpoints/supplier-payments"
-import type { PaymentPayload, PaymentReview } from "@verzo/api-client/model"
-import { ApiError, fieldErrors } from "@verzo/ui/components/api-error"
-import { Button } from "@verzo/ui/components/button"
-import { Card } from "@verzo/ui/components/card"
-import { Input } from "@verzo/ui/components/input"
-import { Textarea } from "@verzo/ui/components/textarea"
-import { formatDay } from "@verzo/ui/lib/format"
+} from "@sayla/api-client/endpoints/supplier-payments"
+import type { PaymentPayload, PaymentReview } from "@sayla/api-client/model"
+import { ApiError, fieldErrors } from "@sayla/ui/components/api-error"
+import { Button } from "@sayla/ui/components/button"
+import { Card } from "@sayla/ui/components/card"
+import { Input } from "@sayla/ui/components/input"
+import { Textarea } from "@sayla/ui/components/textarea"
+import { formatDay } from "@sayla/ui/lib/format"
 import { Field, selectClass } from "@/components/field"
 import { PageHead } from "@/components/list"
 import { Fact, JournalList, usePayReasons, usePayWord } from "@/components/payables"

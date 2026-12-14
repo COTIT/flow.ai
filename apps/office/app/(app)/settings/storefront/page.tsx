@@ -2,16 +2,16 @@
 
 import { useLocale, useTranslations } from "next-intl"
 
-import { useSession } from "@verzo/api-client/auth"
-import { useStorefrontReview } from "@verzo/api-client/storefront-review"
-import { ApiError } from "@verzo/ui/components/api-error"
-import { Badge } from "@verzo/ui/components/badge"
-import { Button } from "@verzo/ui/components/button"
-import { ConfirmDialog } from "@verzo/ui/components/confirm-dialog"
-import { EmptyState } from "@verzo/ui/components/empty-state"
-import { Notice } from "@verzo/ui/components/notice"
-import { Skeleton } from "@verzo/ui/components/skeleton"
-import { StorefrontPage } from "@verzo/ui/components/storefront-page"
+import { useSession } from "@sayla/api-client/auth"
+import { useStorefrontReview } from "@sayla/api-client/storefront-review"
+import { ApiError } from "@sayla/ui/components/api-error"
+import { Badge } from "@sayla/ui/components/badge"
+import { Button } from "@sayla/ui/components/button"
+import { ConfirmDialog } from "@sayla/ui/components/confirm-dialog"
+import { EmptyState } from "@sayla/ui/components/empty-state"
+import { Notice } from "@sayla/ui/components/notice"
+import { Skeleton } from "@sayla/ui/components/skeleton"
+import { StorefrontPage } from "@sayla/ui/components/storefront-page"
 import {
   Table,
   TableBody,
@@ -19,9 +19,9 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@verzo/ui/components/table"
-import { formatDateTime } from "@verzo/ui/lib/format"
-import { canRenderStorefrontPage } from "@verzo/ui/lib/storefront-design"
+} from "@sayla/ui/components/table"
+import { formatDateTime } from "@sayla/ui/lib/format"
+import { canRenderStorefrontPage } from "@sayla/ui/lib/storefront-design"
 import {
   CardState,
   ListCard,

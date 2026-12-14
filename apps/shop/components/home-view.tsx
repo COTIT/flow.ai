@@ -1,7 +1,7 @@
 import { useLocale, useTranslations } from "next-intl"
 
-import type { StorefrontPublishedDesign } from "@verzo/api-client/model"
-import { StorefrontPage } from "@verzo/ui/components/storefront-page"
+import type { StorefrontPublishedDesign } from "@sayla/api-client/model"
+import { StorefrontPage } from "@sayla/ui/components/storefront-page"
 
 import LegacyHomePage, { type LegacyHomeData } from "@/components/legacy-home"
 import { TraceForm } from "@/components/trace-form"

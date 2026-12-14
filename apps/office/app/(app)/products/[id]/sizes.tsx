@@ -4,18 +4,18 @@ import * as React from "react"
 import { useTranslations } from "next-intl"
 import { useQueryClient, type UseQueryResult } from "@tanstack/react-query"
 
-import { useSession } from "@verzo/api-client/auth"
+import { useSession } from "@sayla/api-client/auth"
 import {
   getProductVariantsListQueryKey,
   useProductVariantsDelete,
   useProductVariantsGenerate,
   type ProductVariantsListQueryResult,
   useProductVariantsUpdate,
-} from "@verzo/api-client/endpoints/product-variants"
-import type { ProductVariantResource } from "@verzo/api-client/model"
-import { ApiError, fieldErrors } from "@verzo/ui/components/api-error"
-import { Button } from "@verzo/ui/components/button"
-import { ConfirmDialog } from "@verzo/ui/components/confirm-dialog"
+} from "@sayla/api-client/endpoints/product-variants"
+import type { ProductVariantResource } from "@sayla/api-client/model"
+import { ApiError, fieldErrors } from "@sayla/ui/components/api-error"
+import { Button } from "@sayla/ui/components/button"
+import { ConfirmDialog } from "@sayla/ui/components/confirm-dialog"
 import {
   Dialog,
   DialogContent,
@@ -23,8 +23,8 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@verzo/ui/components/dialog"
-import { Input } from "@verzo/ui/components/input"
+} from "@sayla/ui/components/dialog"
+import { Input } from "@sayla/ui/components/input"
 import { Tile } from "@/components/bento"
 import { Field } from "@/components/field"
 import { ListPager } from "@/components/list"

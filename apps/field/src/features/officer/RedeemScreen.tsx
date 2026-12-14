@@ -1,6 +1,6 @@
 import { ReportProblem } from '@/components/ReportProblem'
 import { useRef, useState, type FormEvent } from 'react'
-import { Notice } from '@verzo/ui/components/notice'
+import { Notice } from '@sayla/ui/components/notice'
 import { formatMoney } from '@/lib/format'
 import { Camera, CameraOff } from 'lucide-react'
 import { useTranslation } from 'react-i18next'

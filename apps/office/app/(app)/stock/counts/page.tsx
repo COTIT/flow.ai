@@ -5,15 +5,15 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useLocale, useTranslations } from "next-intl"
 
-import { useSession } from "@verzo/api-client/auth"
+import { useSession } from "@sayla/api-client/auth"
 import {
   useStocktakesCreate,
   useStocktakesList,
-} from "@verzo/api-client/endpoints/stocktakes"
-import { useWarehousesList } from "@verzo/api-client/endpoints/warehouses"
-import { ApiError, fieldErrors } from "@verzo/ui/components/api-error"
-import { Button } from "@verzo/ui/components/button"
-import { DialogClose, DialogFooter } from "@verzo/ui/components/dialog"
+} from "@sayla/api-client/endpoints/stocktakes"
+import { useWarehousesList } from "@sayla/api-client/endpoints/warehouses"
+import { ApiError, fieldErrors } from "@sayla/ui/components/api-error"
+import { Button } from "@sayla/ui/components/button"
+import { DialogClose, DialogFooter } from "@sayla/ui/components/dialog"
 import {
   Table,
   TableBody,
@@ -21,9 +21,9 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@verzo/ui/components/table"
-import { Textarea } from "@verzo/ui/components/textarea"
-import { formatDateTime } from "@verzo/ui/lib/format"
+} from "@sayla/ui/components/table"
+import { Textarea } from "@sayla/ui/components/textarea"
+import { formatDateTime } from "@sayla/ui/lib/format"
 import { Field } from "@/components/field"
 import { WarehousePicker } from "@/components/pickers"
 import {

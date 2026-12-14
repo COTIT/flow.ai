@@ -8,16 +8,16 @@ import {
   tillShiftCountQuote,
   useTillCashAdjustmentsCreate,
   useTillCashAdjustmentsCreateReview,
-} from "@verzo/api-client/endpoints/till"
+} from "@sayla/api-client/endpoints/till"
 import type {
   AdjustReviewResource,
   CashAdjustmentResource,
   CountLine,
-} from "@verzo/api-client/model"
-import { useIdempotencyKey } from "@verzo/api-client/idempotency"
-import { Input } from "@verzo/ui/components/input"
-import { Label } from "@verzo/ui/components/label"
-import { Notice } from "@verzo/ui/components/notice"
+} from "@sayla/api-client/model"
+import { useIdempotencyKey } from "@sayla/api-client/idempotency"
+import { Input } from "@sayla/ui/components/input"
+import { Label } from "@sayla/ui/components/label"
+import { Notice } from "@sayla/ui/components/notice"
 import { ApprovalGate } from "@/components/approval-gate"
 import { CountForm } from "@/components/count-form"
 import { Refused } from "@/components/refused"

@@ -4,11 +4,11 @@ import * as React from "react"
 import { useLocale, useTranslations } from "next-intl"
 import { useRouter } from "next/navigation"
 
-import { useSession } from "@verzo/api-client/auth"
-import { useStorefrontDesignPreview } from "@verzo/api-client/endpoints/storefront-design"
-import { Notice } from "@verzo/ui/components/notice"
-import { StorefrontPage } from "@verzo/ui/components/storefront-page"
-import { canRenderStorefrontPage } from "@verzo/ui/lib/storefront-design"
+import { useSession } from "@sayla/api-client/auth"
+import { useStorefrontDesignPreview } from "@sayla/api-client/endpoints/storefront-design"
+import { Notice } from "@sayla/ui/components/notice"
+import { StorefrontPage } from "@sayla/ui/components/storefront-page"
+import { canRenderStorefrontPage } from "@sayla/ui/lib/storefront-design"
 import { followOtherTabs } from "@/lib/other-tabs"
 import {
   PROPOSAL_READY,

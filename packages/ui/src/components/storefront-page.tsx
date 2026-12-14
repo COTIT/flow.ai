@@ -1,7 +1,7 @@
 import type {
   StorefrontDesignCollection,
   StorefrontDesignDocument,
-} from "@verzo/api-client/model"
+} from "@sayla/api-client/model"
 import { canRenderStorefrontPage } from "../lib/storefront-design"
 import { formatMoney } from "../lib/money"
 import { shownPrice } from "../lib/storefront-price"

@@ -6,23 +6,23 @@ import { useRender } from "@base-ui/react/use-render"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 
-import { useIsMobile } from "@verzo/ui/hooks/use-mobile"
-import { Button } from "@verzo/ui/components/button"
-import { Input } from "@verzo/ui/components/input"
-import { Separator } from "@verzo/ui/components/separator"
+import { useIsMobile } from "@sayla/ui/hooks/use-mobile"
+import { Button } from "@sayla/ui/components/button"
+import { Input } from "@sayla/ui/components/input"
+import { Separator } from "@sayla/ui/components/separator"
 import {
   Sheet,
   SheetContent,
   SheetDescription,
   SheetHeader,
   SheetTitle,
-} from "@verzo/ui/components/sheet"
-import { Skeleton } from "@verzo/ui/components/skeleton"
+} from "@sayla/ui/components/sheet"
+import { Skeleton } from "@sayla/ui/components/skeleton"
 import {
   Tooltip,
   TooltipContent,
   TooltipTrigger,
-} from "@verzo/ui/components/tooltip"
+} from "@sayla/ui/components/tooltip"
 import { PanelLeftIcon } from "lucide-react"
 
 const SIDEBAR_COOKIE_NAME = "sidebar_state"

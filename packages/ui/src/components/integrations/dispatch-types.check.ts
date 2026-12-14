@@ -1,5 +1,5 @@
 // Compile-time only (tsc): each view type stays assignable to the generated API model.
-import type { DispatchPlan } from "@verzo/api-client/model"
+import type { DispatchPlan } from "@sayla/api-client/model"
 
 import type { DispatchDetailView, DispatchPlanView } from "./dispatch-types"
 

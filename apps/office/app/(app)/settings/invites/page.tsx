@@ -5,17 +5,17 @@ import { useLocale, useTranslations } from "next-intl"
 import { useQueryClient } from "@tanstack/react-query"
 import { UserPlus } from "lucide-react"
 
-import { useSession } from "@verzo/api-client/auth"
+import { useSession } from "@sayla/api-client/auth"
 import {
   getInvitesListQueryKey,
   useInvitesDelete,
   useInvitesList,
   useInvitesSend,
-} from "@verzo/api-client/endpoints/invites"
-import { useTeamsList } from "@verzo/api-client/endpoints/teams"
-import { ApiError, fieldErrors } from "@verzo/ui/components/api-error"
-import { Button } from "@verzo/ui/components/button"
-import { ConfirmDialog } from "@verzo/ui/components/confirm-dialog"
+} from "@sayla/api-client/endpoints/invites"
+import { useTeamsList } from "@sayla/api-client/endpoints/teams"
+import { ApiError, fieldErrors } from "@sayla/ui/components/api-error"
+import { Button } from "@sayla/ui/components/button"
+import { ConfirmDialog } from "@sayla/ui/components/confirm-dialog"
 import {
   Dialog,
   DialogClose,
@@ -25,8 +25,8 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@verzo/ui/components/dialog"
-import { Input } from "@verzo/ui/components/input"
+} from "@sayla/ui/components/dialog"
+import { Input } from "@sayla/ui/components/input"
 import {
   Table,
   TableBody,
@@ -34,8 +34,8 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@verzo/ui/components/table"
-import { formatDate } from "@verzo/ui/lib/format"
+} from "@sayla/ui/components/table"
+import { formatDate } from "@sayla/ui/lib/format"
 import { Field, selectClass } from "@/components/field"
 import {
   CardState,

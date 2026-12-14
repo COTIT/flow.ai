@@ -3,13 +3,13 @@
 import * as React from "react"
 import { useLocale, useTranslations } from "next-intl"
 
-import { useCreditExposureScreen } from "@verzo/api-client/credit-exposure"
-import { CreditExposureScreen } from "@verzo/ui/components/integrations/credit-exposure"
+import { useCreditExposureScreen } from "@sayla/api-client/credit-exposure"
+import { CreditExposureScreen } from "@sayla/ui/components/integrations/credit-exposure"
 import type {
   CreditExposureView,
   CreditLimitView,
   PartyView,
-} from "@verzo/ui/components/integrations/credit-exposure-types"
+} from "@sayla/ui/components/integrations/credit-exposure-types"
 import { PageHead } from "@/components/list"
 
 /** One group customer (WF-17): its group credit limit and open exposure in every ERP. */

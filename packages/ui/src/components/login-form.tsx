@@ -3,9 +3,9 @@
 import * as React from "react"
 import { cn } from "cn"
 
-import { Button } from "@verzo/ui/components/button"
-import { Input } from "@verzo/ui/components/input"
-import { Label } from "@verzo/ui/components/label"
+import { Button } from "@sayla/ui/components/button"
+import { Input } from "@sayla/ui/components/input"
+import { Label } from "@sayla/ui/components/label"
 
 export type LoginFormLabels = {
   title: string

@@ -1,5 +1,5 @@
 {
-  "name": "@verzo/eslint-config",
+  "name": "@sayla/eslint-config",
   "version": "0.0.0",
   "type": "module",
   "private": true,

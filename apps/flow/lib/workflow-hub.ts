@@ -1,4 +1,4 @@
-import { FLOW_CAPABILITIES, statusOf } from "@verzo/voice/lib/capabilities"
+import { FLOW_CAPABILITIES, statusOf } from "@sayla/voice/lib/capabilities"
 
 /** The hub's sections, each a list of workflow-screen capability ids, in reading order. */
 export const HUB_SECTIONS = [

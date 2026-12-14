@@ -2,13 +2,13 @@
 
 import { useLocale, useTranslations } from "next-intl"
 
-import { useIcOrdersScreen } from "@verzo/api-client/ic-orders"
-import { useGroupEntities } from "@verzo/api-client/intercompany"
-import { IcBillsScreen } from "@verzo/ui/components/integrations/ic-bills"
+import { useIcOrdersScreen } from "@sayla/api-client/ic-orders"
+import { useGroupEntities } from "@sayla/api-client/intercompany"
+import { IcBillsScreen } from "@sayla/ui/components/integrations/ic-bills"
 import type {
   IcProposalView,
   IcStatus,
-} from "@verzo/ui/components/integrations/ic-bills-types"
+} from "@sayla/ui/components/integrations/ic-bills-types"
 import { WorkflowPage } from "@/components/workflows/workflow-page"
 
 /** Intercompany orders (WF-16): a buyer's confirmed purchase order proposes one draft sales order in the seller entity. */

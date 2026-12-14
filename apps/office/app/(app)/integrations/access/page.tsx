@@ -2,16 +2,16 @@
 
 import { useLocale, useTranslations } from "next-intl"
 
-import { useAccessReviewScreen } from "@verzo/api-client/access-review"
-import { AccessReviewScreen } from "@verzo/ui/components/integrations/access-review"
-import type { EntityView } from "@verzo/ui/components/integrations/intercompany-types"
+import { useAccessReviewScreen } from "@sayla/api-client/access-review"
+import { AccessReviewScreen } from "@sayla/ui/components/integrations/access-review"
+import type { EntityView } from "@sayla/ui/components/integrations/intercompany-types"
 import type {
   AccessReviewRunView,
   AccessReviewSummaryView,
   AccessRightsInputView,
   AccessRightsView,
   PartyView,
-} from "@verzo/ui/components/integrations/access-review-types"
+} from "@sayla/ui/components/integrations/access-review-types"
 import { PageHead } from "@/components/list"
 
 /** Access review (WF-19): people holding rights that must not go together, across every ERP. */

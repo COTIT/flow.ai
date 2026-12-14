@@ -7,23 +7,23 @@ import { useTranslations } from "next-intl"
 import {
   useIntegrationWrite,
   useMappings,
-} from "@verzo/api-client/business-approvals"
+} from "@sayla/api-client/business-approvals"
 import {
   integrationsMappingsDelete,
   integrationsMappingsUpsert,
-} from "@verzo/api-client/endpoints/integrations"
-import { fieldErrors } from "@verzo/ui/components/api-error"
-import { Button } from "@verzo/ui/components/button"
-import { ConfirmDialog } from "@verzo/ui/components/confirm-dialog"
-import { EmptyState } from "@verzo/ui/components/empty-state"
-import { Input } from "@verzo/ui/components/input"
-import { Notice } from "@verzo/ui/components/notice"
+} from "@sayla/api-client/endpoints/integrations"
+import { fieldErrors } from "@sayla/ui/components/api-error"
+import { Button } from "@sayla/ui/components/button"
+import { ConfirmDialog } from "@sayla/ui/components/confirm-dialog"
+import { EmptyState } from "@sayla/ui/components/empty-state"
+import { Input } from "@sayla/ui/components/input"
+import { Notice } from "@sayla/ui/components/notice"
 import {
   CODES,
   errorText,
   label,
-} from "@verzo/ui/components/business-approvals/labels"
-import type { MappingView } from "@verzo/ui/components/business-approvals/types"
+} from "@sayla/ui/components/business-approvals/labels"
+import type { MappingView } from "@sayla/ui/components/business-approvals/types"
 import { Field, selectClass } from "@/components/field"
 import { CardState, ListCard, ListSkeleton, PageHead } from "@/components/list"
 import { Done, LoadError, useDone } from "@/components/states"

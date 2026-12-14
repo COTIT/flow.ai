@@ -1,8 +1,8 @@
 import Link from "next/link"
 import { CompassIcon } from "lucide-react"
 
-import { buttonVariants } from "@verzo/ui/components/button"
-import { EmptyState } from "@verzo/ui/components/empty-state"
+import { buttonVariants } from "@sayla/ui/components/button"
+import { EmptyState } from "@sayla/ui/components/empty-state"
 
 // An unknown path has no language, so the 404 offers all three. It renders in the English root layout.
 export default function NotFound() {

@@ -2,14 +2,14 @@
 
 import { useLocale, useTranslations } from "next-intl"
 
-import { useMatchingScreen } from "@verzo/api-client/matching"
-import { MatchingScreen } from "@verzo/ui/components/integrations/matching"
+import { useMatchingScreen } from "@sayla/api-client/matching"
+import { MatchingScreen } from "@sayla/ui/components/integrations/matching"
 import type {
   MatchDetailView,
   MatchResult,
   MatchSummaryView,
   ReviewCaseView,
-} from "@verzo/ui/components/integrations/matching-types"
+} from "@sayla/ui/components/integrations/matching-types"
 import { WorkflowPage } from "@/components/workflows/workflow-page"
 
 /** PO, receipt and bill matching (WF-02) in Flow: ordered, received and billed per Odoo PO line. */

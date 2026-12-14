@@ -3,19 +3,19 @@
 import { useState } from "react"
 import { useTranslations } from "next-intl"
 
-import { useRights } from "@verzo/api-client/rights"
-import { Button } from "@verzo/ui/components/button"
+import { useRights } from "@sayla/api-client/rights"
+import { Button } from "@sayla/ui/components/button"
 import {
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
-} from "@verzo/ui/components/tabs"
+} from "@sayla/ui/components/tabs"
 import {
   FLOW_CAPABILITIES,
   statusOf,
   type FlowGroup,
-} from "@verzo/voice/lib/capabilities"
+} from "@sayla/voice/lib/capabilities"
 import { resetActivity } from "@/lib/activity"
 import {
   activityVersion,

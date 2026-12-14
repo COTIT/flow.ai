@@ -105,7 +105,7 @@ Error codes (§11.13 style, UI maps each to a sentence): 422 `order_not_found` "
 
 ## 5. Verzo (assistant tools + voice policy)
 
-`operation-policy.json`: `workflows_dispatch_check` (execute, risk `read`, no effects — writes only a Sayla plan row, no ERP write; `integration.view`), `workflows_dispatch_get` (execute, read), `workflows_dispatch_submit` (execute, risk `write`, `confirmationFields: ["option"]`, `integration.view`; the ERP write still needs another person's approval). `workflows_dispatch_list` and approvals stay `internal`. `office-parity.json` entries, catalog regenerate, authorities hashes, `pnpm --filter @verzo/office voice:check` green before each commit. Utterances covered by the catalog descriptions: "Can S00042 ship today?", "Prepare this order for dispatch", "Ship 56 now and backorder the rest". Verzo never computes quantities: it reads `summary`/`lines` from the API.
+`operation-policy.json`: `workflows_dispatch_check` (execute, risk `read`, no effects — writes only a Sayla plan row, no ERP write; `integration.view`), `workflows_dispatch_get` (execute, read), `workflows_dispatch_submit` (execute, risk `write`, `confirmationFields: ["option"]`, `integration.view`; the ERP write still needs another person's approval). `workflows_dispatch_list` and approvals stay `internal`. `office-parity.json` entries, catalog regenerate, authorities hashes, `pnpm --filter @sayla/office voice:check` green before each commit. Utterances covered by the catalog descriptions: "Can S00042 ship today?", "Prepare this order for dispatch", "Ship 56 now and backorder the rest". Verzo never computes quantities: it reads `summary`/`lines` from the API.
 
 ## 6. UI (Office + Flow; shared code in `packages/ui`)
 

@@ -15,7 +15,7 @@ import { useIdempotencyKey } from "./idempotency"
 /**
  * New item onboarding into every ERP (WF-15, contracts §16.10-§16.11): group entities, proposals,
  * create (a Sayla draft after a dry-run read), submit for approval. Rules live in the API; these
- * only fetch and send. Callers pass their narrower view types (@verzo/ui integrations/item-onboarding-types).
+ * only fetch and send. Callers pass their narrower view types (@sayla/ui integrations/item-onboarding-types).
  */
 
 type List<T> = { data: T[]; meta: { last_page: number; total: number } }

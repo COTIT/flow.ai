@@ -1,5 +1,5 @@
 /* Assistant parts shared by Office and Flow (components in ../components). Unlayered like the
-   glass rules in @verzo/ui, so they win over the components' utility classes. */
+   glass rules in @sayla/ui, so they win over the components' utility classes. */
 
 /* StrandsStatus orb. */
 .voice-orb > span {

@@ -1,10 +1,10 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { useSession } from "@verzo/api-client/auth"
-import { sessionStore } from "@verzo/api-client/session"
-import { useUsersMe } from "@verzo/api-client/endpoints/users"
-import { useVoice } from "@verzo/voice/components/provider"
+import { useSession } from "@sayla/api-client/auth"
+import { sessionStore } from "@sayla/api-client/session"
+import { useUsersMe } from "@sayla/api-client/endpoints/users"
+import { useVoice } from "@sayla/voice/components/provider"
 import { readHistoryPointer, saveHistoryPointer } from "@/lib/history-pointer"
 
 export function HistoryContinuity() {

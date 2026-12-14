@@ -1,10 +1,10 @@
 {
-  "extends": "@verzo/typescript-config/react-library.json",
+  "extends": "@sayla/typescript-config/react-library.json",
   "compilerOptions": {
     "module": "ESNext",
     "moduleResolution": "Bundler",
     "paths": {
-      "@verzo/ui/*": ["./src/*"]
+      "@sayla/ui/*": ["./src/*"]
     }
   },
   "include": ["."],

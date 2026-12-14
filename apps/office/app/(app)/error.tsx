@@ -2,9 +2,9 @@
 
 import { useTranslations } from "next-intl"
 
-import { Button } from "@verzo/ui/components/button"
-import { Card, CardContent } from "@verzo/ui/components/card"
-import { Notice } from "@verzo/ui/components/notice"
+import { Button } from "@sayla/ui/components/button"
+import { Card, CardContent } from "@sayla/ui/components/card"
+import { Notice } from "@sayla/ui/components/notice"
 
 /** A signed-in screen that crashed while rendering: the shell stays, the card offers a retry. */
 export default function AppErrorPage({

@@ -4,28 +4,28 @@ import * as React from "react"
 import { useFormatter, useLocale, useNow, useTranslations } from "next-intl"
 import { useQueryClient } from "@tanstack/react-query"
 
-import { useSession } from "@verzo/api-client/auth"
-import { filesGet } from "@verzo/api-client/endpoints/files"
+import { useSession } from "@sayla/api-client/auth"
+import { filesGet } from "@sayla/api-client/endpoints/files"
 import {
   getShipmentsListQueryKey,
   useShipmentsBuyLabel,
   useShipmentsList,
   useShipmentsRefreshTracking,
   useShipmentsVoidLabel,
-} from "@verzo/api-client/endpoints/shipments"
-import { useShippingQuote } from "@verzo/api-client/endpoints/shipping"
+} from "@sayla/api-client/endpoints/shipments"
+import { useShippingQuote } from "@sayla/api-client/endpoints/shipping"
 import type {
   OrderResource,
   ShipmentResource,
   ShippingQuote,
-} from "@verzo/api-client/model"
-import { ApiError, fieldErrors } from "@verzo/ui/components/api-error"
-import { Badge } from "@verzo/ui/components/badge"
-import { Button } from "@verzo/ui/components/button"
-import { Notice } from "@verzo/ui/components/notice"
-import { Skeleton } from "@verzo/ui/components/skeleton"
-import { Textarea } from "@verzo/ui/components/textarea"
-import { formatMoney } from "@verzo/ui/lib/money"
+} from "@sayla/api-client/model"
+import { ApiError, fieldErrors } from "@sayla/ui/components/api-error"
+import { Badge } from "@sayla/ui/components/badge"
+import { Button } from "@sayla/ui/components/button"
+import { Notice } from "@sayla/ui/components/notice"
+import { Skeleton } from "@sayla/ui/components/skeleton"
+import { Textarea } from "@sayla/ui/components/textarea"
+import { formatMoney } from "@sayla/ui/lib/money"
 import { StatusBadge } from "@/components/status-badge"
 import { Field } from "@/components/field"
 import { Done, LoadError, useDone } from "@/components/states"

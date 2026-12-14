@@ -3,22 +3,22 @@
 import { useState } from "react"
 import { useTranslations } from "next-intl"
 
-import { useLogout, useSession } from "@verzo/api-client/auth"
+import { useLogout, useSession } from "@sayla/api-client/auth"
 import {
   useUsersMe,
   useUsersWorkspaces,
-} from "@verzo/api-client/endpoints/users"
-import { sessionStore } from "@verzo/api-client/session"
-import { ConfirmDialog } from "@verzo/ui/components/confirm-dialog"
+} from "@sayla/api-client/endpoints/users"
+import { sessionStore } from "@sayla/api-client/session"
+import { ConfirmDialog } from "@sayla/ui/components/confirm-dialog"
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@verzo/ui/components/select"
-import { useVoice } from "@verzo/voice/components/provider"
-import type { SessionPhase } from "@verzo/voice/lib/presentation"
+} from "@sayla/ui/components/select"
+import { useVoice } from "@sayla/voice/components/provider"
+import type { SessionPhase } from "@sayla/voice/lib/presentation"
 import { settleWithin } from "@/lib/settle"
 import { Navigation } from "./navigation"
 import { useWorkspaceSwitch } from "./use-workspace-switch"

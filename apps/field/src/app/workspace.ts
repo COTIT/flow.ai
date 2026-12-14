@@ -1,5 +1,5 @@
-import { useSession as useVerzoSession } from '@verzo/api-client/auth'
-import { sessionStore } from '@verzo/api-client/session'
+import { useSession as useVerzoSession } from '@sayla/api-client/auth'
+import { sessionStore } from '@sayla/api-client/session'
 
 /**
  * The Verzo workspace the farm screens work in (RUAHA's project): the one chosen at sign-in,

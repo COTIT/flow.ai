@@ -1,7 +1,7 @@
 import { defineConfig } from "orval"
 
 // Generates typed axios calls + TanStack Query hooks from the backend's OpenAPI file.
-// Regenerate: `pnpm --filter @verzo/api-client generate`.
+// Regenerate: `pnpm --filter @sayla/api-client generate`.
 export default defineConfig({
   verzo: {
     input: "../../apps/api/openapi.json",

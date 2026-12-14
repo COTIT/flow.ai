@@ -5,11 +5,11 @@ import { usePathname } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { useQueryClient } from "@tanstack/react-query"
 
-import { useTillLogout } from "@verzo/api-client/endpoints/till"
-import { Button } from "@verzo/ui/components/button"
-import { SaylaLogo } from "@verzo/ui/components/logo"
+import { useTillLogout } from "@sayla/api-client/endpoints/till"
+import { Button } from "@sayla/ui/components/button"
+import { SaylaLogo } from "@sayla/ui/components/logo"
 import { QueueRunner } from "@/components/queue-runner"
-import { ThemeToggle } from "@verzo/ui/components/theme-toggle"
+import { ThemeToggle } from "@sayla/ui/components/theme-toggle"
 import { tillStore, useTill } from "@/lib/till-store"
 
 const nav = [

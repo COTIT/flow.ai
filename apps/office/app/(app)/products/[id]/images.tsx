@@ -11,16 +11,16 @@ import {
 import { useTranslations } from "next-intl"
 import { useQueryClient } from "@tanstack/react-query"
 
-import { useSession } from "@verzo/api-client/auth"
-import { useFilesList } from "@verzo/api-client/endpoints/files"
+import { useSession } from "@sayla/api-client/auth"
+import { useFilesList } from "@sayla/api-client/endpoints/files"
 import {
   getProductsImagesListQueryKey,
   useProductsImagesList,
   useProductsImagesReplace,
-} from "@verzo/api-client/endpoints/products"
-import type { ImageInput } from "@verzo/api-client/model"
-import { ApiError, fieldErrors } from "@verzo/ui/components/api-error"
-import { Button } from "@verzo/ui/components/button"
+} from "@sayla/api-client/endpoints/products"
+import type { ImageInput } from "@sayla/api-client/model"
+import { ApiError, fieldErrors } from "@sayla/ui/components/api-error"
+import { Button } from "@sayla/ui/components/button"
 import {
   Dialog,
   DialogClose,
@@ -29,8 +29,8 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@verzo/ui/components/dialog"
-import { Skeleton } from "@verzo/ui/components/skeleton"
+} from "@sayla/ui/components/dialog"
+import { Skeleton } from "@sayla/ui/components/skeleton"
 import { Tile } from "@/components/bento"
 import { Field, selectClass } from "@/components/field"
 import { Capped, Empty, LoadError, type useDone } from "@/components/states"

@@ -6,9 +6,9 @@ import {
   UsersIcon,
 } from "lucide-react"
 
-import { Badge } from "@verzo/ui/components/badge"
-import { buttonVariants } from "@verzo/ui/components/button"
-import { cn } from "@verzo/ui/lib/utils"
+import { Badge } from "@sayla/ui/components/badge"
+import { buttonVariants } from "@sayla/ui/components/button"
+import { cn } from "@sayla/ui/lib/utils"
 
 import { AddToCart } from "@/components/add-to-cart"
 import {

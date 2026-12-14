@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { sessionStore } from '@verzo/api-client/session'
-import { createApiClient } from '@verzo/api-client/client'
+import { sessionStore } from '@sayla/api-client/session'
+import { createApiClient } from '@sayla/api-client/client'
 import type { FarmMe } from '@/lib/farmMe'
 import type { OfflineScope } from '@/lib/offlineStorage'
 
@@ -35,11 +35,11 @@ vi.mock('@/lib/offlineStorage', async importOriginal => ({
 }))
 vi.mock('@/lib/farmMe', () => ({ getFarmMe: () => live() }))
 vi.mock('@/lib/plotDocuments', () => ({ uploadPlotDocuments: (...args: unknown[]) => upload(...args) }))
-vi.mock('@verzo/api-client/endpoints/farm-records', () => ({
+vi.mock('@sayla/api-client/endpoints/farm-records', () => ({
   farmRecordsRegister: (...args: unknown[]) => register(...args),
   farmRecordsHarvestReportsRevise: (...args: unknown[]) => revise(...args),
 }))
-vi.mock('@verzo/api-client/endpoints/farm-surveys', () => ({ farmSurveysAnswer: (...args: unknown[]) => answer(...args) }))
+vi.mock('@sayla/api-client/endpoints/farm-surveys', () => ({ farmSurveysAnswer: (...args: unknown[]) => answer(...args) }))
 const { outboxSnapshot, restoreOutbox, sendOrQueue, syncOutbox } = await import('@/lib/outbox')
 const { fieldIdentity, SessionChangedError, writeOptions } = await import('@/lib/offlineStorage')
 await import('@/i18n')

@@ -8,5 +8,5 @@ import helpSw from "../messages/voice/help/sw.json"
 /** The voice assistant's texts. Only apps that host it (Office, Flow) add them to their messages. */
 export const voiceMessages = { en, nl, sw }
 
-/** How-to help the assistant speaks (`help: <question>` discovery); topics in @verzo/voice/lib/help. */
+/** How-to help the assistant speaks (`help: <question>` discovery); topics in @sayla/voice/lib/help. */
 export const voiceHelp = { en: helpEn, nl: helpNl, sw: helpSw }

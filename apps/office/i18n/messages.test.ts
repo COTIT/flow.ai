@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto"
 import { describe, expect, it } from "vitest"
-import { locales } from "@verzo/i18n/locales"
+import { locales } from "@sayla/i18n/locales"
 import { loadOfficeMessages } from "./messages"
 
 // Canonical JSON (sorted keys) so the pin checks content, not key order.
@@ -258,7 +258,7 @@ describe("Office messages", () => {
   })
 
   it.each(locales)(
-    "%s gets voice from @verzo/i18n, not its own file",
+    "%s gets voice from @sayla/i18n, not its own file",
     async (locale) => {
       const own = (await import(`../messages/${locale}.json`)).default
       expect(own).not.toHaveProperty("voice")

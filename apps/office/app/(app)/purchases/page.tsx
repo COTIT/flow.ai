@@ -5,16 +5,16 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useLocale, useTranslations } from "next-intl"
 
-import { useSession } from "@verzo/api-client/auth"
-import { usePurchaseOrdersList } from "@verzo/api-client/endpoints/purchase-orders"
-import { buttonVariants } from "@verzo/ui/components/button"
+import { useSession } from "@sayla/api-client/auth"
+import { usePurchaseOrdersList } from "@sayla/api-client/endpoints/purchase-orders"
+import { buttonVariants } from "@sayla/ui/components/button"
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@verzo/ui/components/select"
+} from "@sayla/ui/components/select"
 import {
   Table,
   TableBody,
@@ -22,8 +22,8 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@verzo/ui/components/table"
-import { formatDay } from "@verzo/ui/lib/format"
+} from "@sayla/ui/components/table"
+import { formatDay } from "@sayla/ui/lib/format"
 import {
   CardState,
   ListCard,

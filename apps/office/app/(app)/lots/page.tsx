@@ -7,15 +7,15 @@ import { useTranslations } from "next-intl"
 import { Search } from "lucide-react"
 import { useQueryClient } from "@tanstack/react-query"
 
-import { useSession } from "@verzo/api-client/auth"
+import { useSession } from "@sayla/api-client/auth"
 import {
   getLotsListQueryKey,
   useLotsCreate,
   useLotsList,
-} from "@verzo/api-client/endpoints/lots"
-import { useProductsList } from "@verzo/api-client/endpoints/products"
-import { ApiError, fieldErrors } from "@verzo/ui/components/api-error"
-import { Button } from "@verzo/ui/components/button"
+} from "@sayla/api-client/endpoints/lots"
+import { useProductsList } from "@sayla/api-client/endpoints/products"
+import { ApiError, fieldErrors } from "@sayla/ui/components/api-error"
+import { Button } from "@sayla/ui/components/button"
 import {
   Dialog,
   DialogContent,
@@ -23,15 +23,15 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@verzo/ui/components/dialog"
-import { Input } from "@verzo/ui/components/input"
+} from "@sayla/ui/components/dialog"
+import { Input } from "@sayla/ui/components/input"
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@verzo/ui/components/select"
+} from "@sayla/ui/components/select"
 import {
   Table,
   TableBody,
@@ -39,7 +39,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@verzo/ui/components/table"
+} from "@sayla/ui/components/table"
 import { useRights } from "@/lib/can"
 import { Field, selectClass } from "@/components/field"
 import {

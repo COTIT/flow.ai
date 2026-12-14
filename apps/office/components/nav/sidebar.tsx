@@ -11,10 +11,10 @@ import {
   AlertDialogDescription,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@verzo/ui/components/alert-dialog"
-import { Button } from "@verzo/ui/components/button"
-import { SaylaLogo } from "@verzo/ui/components/logo"
-import { cn } from "@verzo/ui/lib/utils"
+} from "@sayla/ui/components/alert-dialog"
+import { Button } from "@sayla/ui/components/button"
+import { SaylaLogo } from "@sayla/ui/components/logo"
+import { cn } from "@sayla/ui/lib/utils"
 
 import { GroupColumns, NavFlyout, groupCount } from "./nav-flyout"
 import {

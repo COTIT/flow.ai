@@ -2,10 +2,10 @@
 
 import { useTranslations } from "next-intl"
 
-import { Button } from "@verzo/ui/components/button"
-import { useVoice } from "@verzo/voice/components/provider"
-import { notIncludedRows } from "@verzo/voice/lib/presentation"
-import { batchCounts } from "@verzo/voice/lib/task"
+import { Button } from "@sayla/ui/components/button"
+import { useVoice } from "@sayla/voice/components/provider"
+import { notIncludedRows } from "@sayla/voice/lib/presentation"
+import { batchCounts } from "@sayla/voice/lib/task"
 import { useOnceIntent } from "@/lib/use-once-intent"
 
 /**

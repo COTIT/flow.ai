@@ -1,9 +1,9 @@
 "use client"
 
 import { useEffect, useLayoutEffect, useState, type RefObject } from "react"
-import { Button } from "@verzo/ui/components/button"
-import { Input } from "@verzo/ui/components/input"
-import { Dialog, DialogContent, DialogTitle } from "@verzo/ui/components/dialog"
+import { Button } from "@sayla/ui/components/button"
+import { Input } from "@sayla/ui/components/input"
+import { Dialog, DialogContent, DialogTitle } from "@sayla/ui/components/dialog"
 import { useTranslations } from "next-intl"
 import { EditorContent, useEditor } from "@tiptap/react"
 import StarterKit from "@tiptap/starter-kit"

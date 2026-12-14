@@ -14,8 +14,8 @@ import {
   farmRecordsPersonsVerify,
   farmRecordsPlotsList,
   farmRecordsPlotsVerify,
-} from '@verzo/api-client/endpoints/farm-records'
-import type { CropName, Provenance as ApiProvenance } from '@verzo/api-client/model'
+} from '@sayla/api-client/endpoints/farm-records'
+import type { CropName, Provenance as ApiProvenance } from '@sayla/api-client/model'
 
 import { workspaceId } from '@/app/workspace'
 import { allPages } from '@/features/farmer/pages'

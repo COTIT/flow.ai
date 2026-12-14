@@ -20,7 +20,7 @@ import { useIdempotencyKey } from "./idempotency"
 /**
  * Order-to-fulfilment workflows (WF-07, contracts §11.11): definitions with versions, dry run,
  * publish, retire, runs with their steps, resume and cancel. The API validates and decides
- * everything; these only fetch and send. Callers pass their view types (@verzo/ui workflows-types).
+ * everything; these only fetch and send. Callers pass their view types (@sayla/ui workflows-types).
  */
 
 type One<T> = { data: T }

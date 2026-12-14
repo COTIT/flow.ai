@@ -6,11 +6,11 @@ import { useTranslations } from "next-intl"
 
 import { Calculator } from "lucide-react"
 
-import { useTillPair } from "@verzo/api-client/endpoints/till"
-import { Button } from "@verzo/ui/components/button"
-import { Input } from "@verzo/ui/components/input"
-import { Label } from "@verzo/ui/components/label"
-import { Notice } from "@verzo/ui/components/notice"
+import { useTillPair } from "@sayla/api-client/endpoints/till"
+import { Button } from "@sayla/ui/components/button"
+import { Input } from "@sayla/ui/components/input"
+import { Label } from "@sayla/ui/components/label"
+import { Notice } from "@sayla/ui/components/notice"
 import { AuthTop } from "@/components/auth-top"
 import { tillStore } from "@/lib/till-store"
 

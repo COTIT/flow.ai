@@ -16,7 +16,7 @@ import { useIdempotencyKey } from "./idempotency"
 /**
  * Order dispatch (WF-08, contracts §14): check an order, choose an option, follow the run.
  * Quantities and options come from the API (computed in SQL); these only fetch and send.
- * Callers pass their narrower view types (@verzo/ui integrations/dispatch-types).
+ * Callers pass their narrower view types (@sayla/ui integrations/dispatch-types).
  */
 
 type One<T> = { data: T }

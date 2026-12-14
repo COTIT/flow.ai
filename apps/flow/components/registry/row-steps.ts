@@ -3,9 +3,9 @@
 import { useTranslations } from "next-intl"
 import { useStore } from "zustand"
 
-import { useRights } from "@verzo/api-client/rights"
-import { useVoice } from "@verzo/voice/components/provider"
-import { statusOf } from "@verzo/voice/lib/capabilities"
+import { useRights } from "@sayla/api-client/rights"
+import { useVoice } from "@sayla/voice/components/provider"
+import { statusOf } from "@sayla/voice/lib/capabilities"
 import { flowStore } from "@/lib/flow-store"
 import { capability, dockAsk } from "@/lib/pills"
 import type { RowAction } from "./record-table"

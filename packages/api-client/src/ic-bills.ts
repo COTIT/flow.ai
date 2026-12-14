@@ -15,7 +15,7 @@ import { useIdempotencyKey } from "./idempotency"
 /**
  * Intercompany bills (WF-13, contracts §16.11): proposals, scan now, submit for approval. Amounts
  * come from the API (SQL); these only fetch and send. Callers pass their view type
- * (@verzo/ui integrations/ic-bills-types). WF-16 orders reuse `useIcScreen` with their routes.
+ * (@sayla/ui integrations/ic-bills-types). WF-16 orders reuse `useIcScreen` with their routes.
  */
 
 type List<T> = { data: T[]; meta: { last_page: number; total: number } }

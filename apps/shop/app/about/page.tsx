@@ -8,9 +8,9 @@ import {
   SproutIcon,
 } from "lucide-react"
 
-import { buttonVariants } from "@verzo/ui/components/button"
-import { Notice } from "@verzo/ui/components/notice"
-import { cn } from "@verzo/ui/lib/utils"
+import { buttonVariants } from "@sayla/ui/components/button"
+import { Notice } from "@sayla/ui/components/notice"
+import { cn } from "@sayla/ui/lib/utils"
 
 import { PageIntro } from "@/components/page-intro"
 import { pageMetadata } from "@/lib/seo"

@@ -1,4 +1,4 @@
-import { configureApi } from "@verzo/api-client/mutator"
+import { configureApi } from "@sayla/api-client/mutator"
 
 /**
  * Server-side connection to the Verzo backend (browser calls are set up by QueryProvider).

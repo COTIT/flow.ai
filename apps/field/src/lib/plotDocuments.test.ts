@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 import { fieldIdentity } from '@/lib/offlineStorage'
-import { sessionStore } from '@verzo/api-client/session'
+import { sessionStore } from '@sayla/api-client/session'
 
 const create = vi.fn()
 const list = vi.fn()
 const get = vi.fn()
-vi.mock('@verzo/api-client/endpoints/farm-documents', () => ({
+vi.mock('@sayla/api-client/endpoints/farm-documents', () => ({
   farmDocumentsCreate: (...args: unknown[]) => create(...args),
   farmDocumentsList: (...args: unknown[]) => list(...args),
   farmDocumentsGet: (...args: unknown[]) => get(...args),

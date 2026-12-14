@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from "next-intl"
 import { useQueryClient } from "@tanstack/react-query"
 import { Check, Copy, Package, QrCode, Sprout, Truck } from "lucide-react"
 
-import { useSession } from "@verzo/api-client/auth"
+import { useSession } from "@sayla/api-client/auth"
 import {
   getLotsEventsQueryKey,
   getLotsGetQueryKey,
@@ -18,16 +18,16 @@ import {
   useLotsHolds,
   useLotsPassportGet,
   useLotsUpdate,
-} from "@verzo/api-client/endpoints/lots"
-import { useProductsGet } from "@verzo/api-client/endpoints/products"
-import { useStorefrontConnectionGet } from "@verzo/api-client/endpoints/storefront-connection"
-import type { UpdateLotRequest } from "@verzo/api-client/model"
-import { ApiError, fieldErrors } from "@verzo/ui/components/api-error"
-import { Badge } from "@verzo/ui/components/badge"
-import { Button, buttonVariants } from "@verzo/ui/components/button"
-import { ConfirmDialog } from "@verzo/ui/components/confirm-dialog"
-import { Notice } from "@verzo/ui/components/notice"
-import { Skeleton } from "@verzo/ui/components/skeleton"
+} from "@sayla/api-client/endpoints/lots"
+import { useProductsGet } from "@sayla/api-client/endpoints/products"
+import { useStorefrontConnectionGet } from "@sayla/api-client/endpoints/storefront-connection"
+import type { UpdateLotRequest } from "@sayla/api-client/model"
+import { ApiError, fieldErrors } from "@sayla/ui/components/api-error"
+import { Badge } from "@sayla/ui/components/badge"
+import { Button, buttonVariants } from "@sayla/ui/components/button"
+import { ConfirmDialog } from "@sayla/ui/components/confirm-dialog"
+import { Notice } from "@sayla/ui/components/notice"
+import { Skeleton } from "@sayla/ui/components/skeleton"
 import {
   Table,
   TableBody,
@@ -35,9 +35,9 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@verzo/ui/components/table"
-import { cn } from "@verzo/ui/lib/utils"
-import { formatDateTime } from "@verzo/ui/lib/format"
+} from "@sayla/ui/components/table"
+import { cn } from "@sayla/ui/lib/utils"
+import { formatDateTime } from "@sayla/ui/lib/format"
 import { useCan } from "@/lib/can"
 import { Bento, Chip, DetailSkeleton, SubTile, Tile } from "@/components/bento"
 import { CardState, ListPager, ListSkeleton, PageHead } from "@/components/list"

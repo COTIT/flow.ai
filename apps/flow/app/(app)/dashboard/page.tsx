@@ -9,13 +9,13 @@ import {
   Trash2,
   RotateCcw,
 } from "lucide-react"
-import { useVoice } from "@verzo/voice/components/provider"
-import { Button } from "@verzo/ui/components/button"
+import { useVoice } from "@sayla/voice/components/provider"
+import { Button } from "@sayla/ui/components/button"
 import type {
   FlowMetric,
   FlowComponentType,
   FlowPeriod,
-} from "@verzo/api-client/model"
+} from "@sayla/api-client/model"
 import { usePreference } from "@/components/frame/preferences"
 import { Noticed } from "@/components/home/noticed"
 import { useScenes } from "@/components/scenes/scene-view"

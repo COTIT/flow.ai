@@ -3,19 +3,19 @@
 import * as React from "react"
 import { useTranslations } from "next-intl"
 import { useMutation } from "@tanstack/react-query"
-import { useSession } from "@verzo/api-client/auth"
-import { apiRequest } from "@verzo/api-client/mutator"
-import type { InvoiceResource } from "@verzo/api-client/model"
-import { ApiError, fieldErrors } from "@verzo/ui/components/api-error"
-import { Button } from "@verzo/ui/components/button"
+import { useSession } from "@sayla/api-client/auth"
+import { apiRequest } from "@sayla/api-client/mutator"
+import type { InvoiceResource } from "@sayla/api-client/model"
+import { ApiError, fieldErrors } from "@sayla/ui/components/api-error"
+import { Button } from "@sayla/ui/components/button"
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
-} from "@verzo/ui/components/dialog"
-import { Input } from "@verzo/ui/components/input"
-import { Notice } from "@verzo/ui/components/notice"
+} from "@sayla/ui/components/dialog"
+import { Input } from "@sayla/ui/components/input"
+import { Notice } from "@sayla/ui/components/notice"
 import { Field } from "@/components/field"
 import { Done, useDone } from "@/components/states"
 import { useCan } from "@/lib/can"

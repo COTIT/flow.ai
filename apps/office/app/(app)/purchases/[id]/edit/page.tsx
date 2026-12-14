@@ -4,11 +4,11 @@ import * as React from "react"
 import Link from "next/link"
 import { useTranslations } from "next-intl"
 
-import { useSession } from "@verzo/api-client/auth"
+import { useSession } from "@sayla/api-client/auth"
 import {
   usePurchaseOrdersGet,
-} from "@verzo/api-client/endpoints/purchase-orders"
-import { Notice } from "@verzo/ui/components/notice"
+} from "@sayla/api-client/endpoints/purchase-orders"
+import { Notice } from "@sayla/ui/components/notice"
 import { DetailSkeleton } from "@/components/bento"
 import { PageHead } from "@/components/list"
 import { LoadError } from "@/components/states"

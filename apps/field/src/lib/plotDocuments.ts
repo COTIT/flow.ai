@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
-import { farmDocumentsCreate, farmDocumentsGet, farmDocumentsList } from '@verzo/api-client/endpoints/farm-documents'
+import { farmDocumentsCreate, farmDocumentsGet, farmDocumentsList } from '@sayla/api-client/endpoints/farm-documents'
 
 import { assertOfflineScope, offlineScope, writeOptions } from '@/lib/offlineStorage'
 import { workspaceId } from '@/app/workspace'

@@ -1,8 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
-import { farmMarketBuyersCreate, farmMarketBuyersList, farmMarketBuyersUpdate } from '@verzo/api-client/endpoints/farm-market'
-import { farmVillagesCapacityCreate, farmVillagesCreate, farmVillagesList } from '@verzo/api-client/endpoints/farm-villages'
-import type { BuyerRequest, CapacityRequest, UpdateBuyerRequest } from '@verzo/api-client/model'
+import { farmMarketBuyersCreate, farmMarketBuyersList, farmMarketBuyersUpdate } from '@sayla/api-client/endpoints/farm-market'
+import { farmVillagesCapacityCreate, farmVillagesCreate, farmVillagesList } from '@sayla/api-client/endpoints/farm-villages'
+import type { BuyerRequest, CapacityRequest, UpdateBuyerRequest } from '@sayla/api-client/model'
 
 import { workspaceId } from '@/app/workspace'
 import { allPages } from '@/features/farmer/pages'

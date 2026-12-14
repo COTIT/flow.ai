@@ -17,29 +17,29 @@ const warehousesList = vi.fn()
 const warehousesCreate = vi.fn()
 const lotsStock = vi.fn()
 
-vi.mock('@verzo/api-client/endpoints/supply-links', () => ({
+vi.mock('@sayla/api-client/endpoints/supply-links', () => ({
   supplyLinksList: (...a: unknown[]) => supplyLinksList(...a),
   supplyLinksGrant: (...a: unknown[]) => supplyLinksGrant(...a),
   supplyLinksRevoke: (...a: unknown[]) => supplyLinksRevoke(...a),
   supplyLinksPartner: (...a: unknown[]) => supplyLinksPartner(...a),
 }))
 const supplyLinksPartner = vi.fn()
-vi.mock('@verzo/api-client/endpoints/supply-chain', () => ({
+vi.mock('@sayla/api-client/endpoints/supply-chain', () => ({
   supplyChainList: (...a: unknown[]) => supplyChainList(...a),
   supplyChainDispatch: (...a: unknown[]) => supplyChainDispatch(...a),
 }))
-vi.mock('@verzo/api-client/endpoints/farm-supply', () => ({
+vi.mock('@sayla/api-client/endpoints/farm-supply', () => ({
   farmSupplyList: (...a: unknown[]) => farmSupplyList(...a),
   farmSupplyDispatchOptions: (...a: unknown[]) => farmSupplyDispatchOptions(...a),
   farmSupplyOptions: (...a: unknown[]) => farmSupplyOptions(...a),
   farmSupplyRawProduct: (...a: unknown[]) => farmSupplyRawProduct(...a),
   farmSupplyCreate: (...a: unknown[]) => farmSupplyCreate(...a),
 }))
-vi.mock('@verzo/api-client/endpoints/warehouses', () => ({
+vi.mock('@sayla/api-client/endpoints/warehouses', () => ({
   warehousesList: (...a: unknown[]) => warehousesList(...a),
   warehousesCreate: (...a: unknown[]) => warehousesCreate(...a),
 }))
-vi.mock('@verzo/api-client/endpoints/lots', () => ({
+vi.mock('@sayla/api-client/endpoints/lots', () => ({
   lotsStock: (...a: unknown[]) => lotsStock(...a),
 }))
 vi.mock('@/app/workspace', () => ({ workspaceId: () => 'w1' }))

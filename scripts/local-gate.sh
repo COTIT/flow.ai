@@ -60,18 +60,18 @@ if [[ -z "${SKIP_WEB:-}" ]]; then
   step "web"
   cd "$ROOT"
   run pnpm install --frozen-lockfile
-  run pnpm turbo run generate:check --filter=@verzo/api-client --only --output-logs=errors-only
-  run pnpm --filter @verzo/office voice:check
-  run pnpm --filter @verzo/office exec node scripts/check-voice-schema.mjs
-  run pnpm turbo run typecheck lint test build --filter='!@verzo/api' --output-logs=errors-only
+  run pnpm turbo run generate:check --filter=@sayla/api-client --only --output-logs=errors-only
+  run pnpm --filter @sayla/office voice:check
+  run pnpm --filter @sayla/office exec node scripts/check-voice-schema.mjs
+  run pnpm turbo run typecheck lint test build --filter='!@sayla/api' --output-logs=errors-only
 fi
 
 if [[ -z "${SKIP_E2E:-}" ]]; then
   step "e2e (fake API)"
   cd "$ROOT"
   run env E2E_PORT_OFFSET=95 VITE_FEATURE_RESOURCES=on NEXT_PUBLIC_SHOP_URL=https://shop.genesy.app pnpm turbo run e2e --output-logs=errors-only -- --workers=3
-  run env E2E_PORT_OFFSET=95 pnpm --filter @verzo/e2e exec playwright test -c storefront-design.config.ts
-  run pnpm --filter @verzo/e2e exec playwright test -c voice-dev.config.ts --workers=1
+  run env E2E_PORT_OFFSET=95 pnpm --filter @sayla/e2e exec playwright test -c storefront-design.config.ts
+  run pnpm --filter @sayla/e2e exec playwright test -c voice-dev.config.ts --workers=1
 fi
 
 if [[ -z "${SKIP_STACK:-}" ]]; then

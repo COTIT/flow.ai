@@ -9,17 +9,17 @@ import {
   getAttentionPrioritiesQueryKey,
   getAttentionSummaryQueryKey,
   attentionMarksSet,
-} from "@verzo/api-client/endpoints/attention"
-import type { PriorityGroup } from "@verzo/api-client/model"
-import { Button, buttonVariants } from "@verzo/ui/components/button"
-import { Notice } from "@verzo/ui/components/notice"
-import { formatDateTime, formatQty } from "@verzo/ui/lib/format"
+} from "@sayla/api-client/endpoints/attention"
+import type { PriorityGroup } from "@sayla/api-client/model"
+import { Button, buttonVariants } from "@sayla/ui/components/button"
+import { Notice } from "@sayla/ui/components/notice"
+import { formatDateTime, formatQty } from "@sayla/ui/lib/format"
 import { usePriorities, useWorkspace } from "@/lib/use-scene-data"
 import { useSyncGuard } from "@/lib/use-sync-guard"
 import { DataState, Restricted } from "./data-state"
 import { RecordTable, type RowAction } from "./record-table"
 import { useOpenInOffice } from "./row-steps"
-import { eventLabel, fieldName } from "@verzo/voice/lib/helpers"
+import { eventLabel, fieldName } from "@sayla/voice/lib/helpers"
 import { Restock, useStockAccess, type Product } from "./restock"
 import type { RegistryProps } from "./types"
 

@@ -1,8 +1,8 @@
-# Ruaha 360 (`@verzo/field`)
+# Ruaha 360 (`@sayla/field`)
 
 > Ported from the RUAHA repository into the Verzo monorepo (Vite app, port 3002). It runs on the Verzo API
-> (`apps/api`, the `/v1/farm/*` endpoints) through `@verzo/api-client`; there is no other backend. Run with
-> `pnpm --filter @verzo/field dev`. The product notes below are RUAHA's own.
+> (`apps/api`, the `/v1/farm/*` endpoints) through `@sayla/api-client`; there is no other backend. Run with
+> `pnpm --filter @sayla/field dev`. The product notes below are RUAHA's own.
 
 Rural economic development platform for Ruaha Energy. First deployment:
 Ilundo, Tanzania.
@@ -34,9 +34,9 @@ The specifications are `docs/schema.md`, `docs/business-rules.md` and
 ## Running it
 
 ```bash
-pnpm --filter @verzo/field dev     # needs the Verzo API running (see the root README)
-pnpm --filter @verzo/field test    # vitest
-pnpm --filter @verzo/field typecheck
+pnpm --filter @sayla/field dev     # needs the Verzo API running (see the root README)
+pnpm --filter @sayla/field test    # vitest
+pnpm --filter @sayla/field typecheck
 ```
 
 `.env.local` needs only `VITE_DATA_MODE=demo` and `VITE_FEATURE_RESOURCES` (see

@@ -3,12 +3,12 @@
 import * as React from "react"
 import { useLocale, useTranslations } from "next-intl"
 
-import { useGroupCustomersScreen } from "@verzo/api-client/customer-view"
-import { useGroupArScreen } from "@verzo/api-client/group-receivables"
-import { GroupCustomersScreen } from "@verzo/ui/components/integrations/customer-view"
-import type { PartyView } from "@verzo/ui/components/integrations/customer-view-types"
-import { GroupArScreen } from "@verzo/ui/components/integrations/group-receivables"
-import type { GroupArRunView } from "@verzo/ui/components/integrations/group-receivables-types"
+import { useGroupCustomersScreen } from "@sayla/api-client/customer-view"
+import { useGroupArScreen } from "@sayla/api-client/group-receivables"
+import { GroupCustomersScreen } from "@sayla/ui/components/integrations/customer-view"
+import type { PartyView } from "@sayla/ui/components/integrations/customer-view-types"
+import { GroupArScreen } from "@sayla/ui/components/integrations/group-receivables"
+import type { GroupArRunView } from "@sayla/ui/components/integrations/group-receivables-types"
 import { PageHead } from "@/components/list"
 
 /** Group receivables (WF-20): payments that probably belong to another entity, and statements. */

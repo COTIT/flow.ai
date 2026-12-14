@@ -1,9 +1,9 @@
 import { useTranslations } from "next-intl"
 import { QrCodeIcon } from "lucide-react"
 
-import { Button } from "@verzo/ui/components/button"
-import { Input } from "@verzo/ui/components/input"
-import { cn } from "@verzo/ui/lib/utils"
+import { Button } from "@sayla/ui/components/button"
+import { Input } from "@sayla/ui/components/input"
+import { cn } from "@sayla/ui/lib/utils"
 
 import { goldChip, tile } from "@/lib/look"
 import { shopPath } from "@/lib/shop-path"

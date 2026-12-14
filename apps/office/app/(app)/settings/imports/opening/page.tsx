@@ -3,17 +3,17 @@
 import * as React from "react"
 import { useLocale, useTranslations } from "next-intl"
 
-import { useSession } from "@verzo/api-client/auth"
+import { useSession } from "@sayla/api-client/auth"
 import {
   getAccountingSetupGetQueryKey,
   useAccountingOpeningValidate,
-} from "@verzo/api-client/endpoints/accounting"
-import { useImportsList } from "@verzo/api-client/endpoints/imports"
-import type { CurrencyRef } from "@verzo/api-client/model"
-import { ApiError } from "@verzo/ui/components/api-error"
-import { Button } from "@verzo/ui/components/button"
-import { Notice } from "@verzo/ui/components/notice"
-import { formatDateTime, formatQty } from "@verzo/ui/lib/format"
+} from "@sayla/api-client/endpoints/accounting"
+import { useImportsList } from "@sayla/api-client/endpoints/imports"
+import type { CurrencyRef } from "@sayla/api-client/model"
+import { ApiError } from "@sayla/ui/components/api-error"
+import { Button } from "@sayla/ui/components/button"
+import { Notice } from "@sayla/ui/components/notice"
+import { formatDateTime, formatQty } from "@sayla/ui/lib/format"
 import { useQueryClient } from "@tanstack/react-query"
 import { Bento, Metric, Tile } from "@/components/bento"
 import { Field, selectClass } from "@/components/field"

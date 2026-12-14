@@ -21,11 +21,11 @@ import {
   X,
   LogOut,
 } from "lucide-react"
-import { useVoice } from "@verzo/voice/components/provider"
-import { LocaleSwitcher } from "@verzo/i18n/locale-switcher"
-import { ThemeToggle } from "@verzo/ui/components/theme-toggle"
-import { Button } from "@verzo/ui/components/button"
-import { Series } from "@verzo/voice/components/results/series"
+import { useVoice } from "@sayla/voice/components/provider"
+import { LocaleSwitcher } from "@sayla/i18n/locale-switcher"
+import { ThemeToggle } from "@sayla/ui/components/theme-toggle"
+import { Button } from "@sayla/ui/components/button"
+import { Series } from "@sayla/voice/components/results/series"
 import { flowStore, useFlow } from "@/lib/flow-store"
 import { usePreference, Wordmark } from "./preferences"
 

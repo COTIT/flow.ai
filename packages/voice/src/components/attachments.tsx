@@ -3,15 +3,15 @@
 import { useRef, useState, type RefObject } from "react"
 import { useLocale, useTranslations } from "next-intl"
 import { FileSpreadsheet, FileText, Trash2 } from "lucide-react"
-import { Button } from "@verzo/ui/components/button"
-import { Notice } from "@verzo/ui/components/notice"
+import { Button } from "@sayla/ui/components/button"
+import { Notice } from "@sayla/ui/components/notice"
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogFooter,
-} from "@verzo/ui/components/dialog"
+} from "@sayla/ui/components/dialog"
 import { referenceSize, sheetMime, type TranscriptRow } from "../lib/helpers"
 import { useVoice, type Attachment } from "./provider"
 

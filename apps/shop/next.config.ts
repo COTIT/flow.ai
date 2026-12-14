@@ -1,7 +1,7 @@
 import type { NextConfig } from "next"
 import createNextIntlPlugin from "next-intl/plugin"
 
-import { securityHeaders } from "@verzo/security/headers"
+import { securityHeaders } from "@sayla/security/headers"
 
 // shortcut: localhost default for dev; every deploy must set API_URL.
 const apiUrl = process.env.API_URL ?? "http://localhost:8080/v1"
@@ -15,10 +15,10 @@ const nextConfig: NextConfig = {
   // Saved pages from another build are ignored (lib/page-cache.ts); same idea as the office.
   env: { NEXT_PUBLIC_BUILD_ID: String(Date.now()) },
   transpilePackages: [
-    "@verzo/ui",
-    "@verzo/api-client",
-    "@verzo/i18n",
-    "@verzo/security",
+    "@sayla/ui",
+    "@sayla/api-client",
+    "@sayla/i18n",
+    "@sayla/security",
   ],
   headers: async () => [
     // Everything except /preview: one rule per path, so no header is sent twice.

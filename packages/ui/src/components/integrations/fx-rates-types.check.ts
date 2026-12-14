@@ -4,7 +4,7 @@ import type {
   FxRatesRunSummary,
   FxTolerance,
   FxTolerancesInput,
-} from "@verzo/api-client/model"
+} from "@sayla/api-client/model"
 
 import type {
   FxRatesRunView,

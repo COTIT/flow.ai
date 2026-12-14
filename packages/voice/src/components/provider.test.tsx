@@ -18,7 +18,7 @@ vi.mock("next-intl", () => ({
   useLocale: () => "en",
 }))
 vi.mock("@tanstack/react-query", () => ({ useQueryClient: () => ({}) }))
-vi.mock("@verzo/api-client/auth", () => ({
+vi.mock("@sayla/api-client/auth", () => ({
   useSession: (pick: (s: { workspaceId: string; token: string }) => unknown) =>
     pick({ workspaceId: "w1", token: "t1" }),
 }))

@@ -3,12 +3,12 @@
 import * as React from "react"
 import { useLocale, useTranslations } from "next-intl"
 
-import { useGroupStatementScreen } from "@verzo/api-client/group-receivables"
-import { GroupStatementScreen } from "@verzo/ui/components/integrations/group-receivables"
+import { useGroupStatementScreen } from "@sayla/api-client/group-receivables"
+import { GroupStatementScreen } from "@sayla/ui/components/integrations/group-receivables"
 import type {
   GroupArRunView,
   GroupArStatementView,
-} from "@verzo/ui/components/integrations/group-receivables-types"
+} from "@sayla/ui/components/integrations/group-receivables-types"
 import { PageHead } from "@/components/list"
 
 /** One group customer's statement (WF-20): open invoices of every entity, aged per currency. */

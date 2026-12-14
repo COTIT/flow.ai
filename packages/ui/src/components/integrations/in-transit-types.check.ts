@@ -3,7 +3,7 @@ import type {
   InTransitRule,
   InTransitRun,
   InTransitRunSummary,
-} from "@verzo/api-client/model"
+} from "@sayla/api-client/model"
 
 import type {
   InTransitRuleView,

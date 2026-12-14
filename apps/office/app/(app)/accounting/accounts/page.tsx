@@ -6,20 +6,20 @@ import { useRouter } from "next/navigation"
 import { useQueryClient } from "@tanstack/react-query"
 import { useTranslations } from "next-intl"
 
-import { useSession } from "@verzo/api-client/auth"
+import { useSession } from "@sayla/api-client/auth"
 import {
   getAccountingAccountsListQueryKey,
   useAccountingAccountsCreate,
   useAccountingAccountsList,
   useAccountingAccountsUpdate,
-} from "@verzo/api-client/endpoints/accounting"
-import type { AccountResource } from "@verzo/api-client/model"
-import { ApiError, fieldErrors } from "@verzo/ui/components/api-error"
-import { Button } from "@verzo/ui/components/button"
-import { Checkbox } from "@verzo/ui/components/checkbox"
-import { DialogClose, DialogFooter } from "@verzo/ui/components/dialog"
-import { Input } from "@verzo/ui/components/input"
-import { Notice } from "@verzo/ui/components/notice"
+} from "@sayla/api-client/endpoints/accounting"
+import type { AccountResource } from "@sayla/api-client/model"
+import { ApiError, fieldErrors } from "@sayla/ui/components/api-error"
+import { Button } from "@sayla/ui/components/button"
+import { Checkbox } from "@sayla/ui/components/checkbox"
+import { DialogClose, DialogFooter } from "@sayla/ui/components/dialog"
+import { Input } from "@sayla/ui/components/input"
+import { Notice } from "@sayla/ui/components/notice"
 import {
   Table,
   TableBody,
@@ -27,7 +27,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@verzo/ui/components/table"
+} from "@sayla/ui/components/table"
 import { Field, selectClass } from "@/components/field"
 import {
   CardState,

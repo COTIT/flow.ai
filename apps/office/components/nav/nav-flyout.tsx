@@ -8,8 +8,8 @@ import {
   Popover,
   PopoverContent,
   PopoverTrigger,
-} from "@verzo/ui/components/popover"
-import { cn } from "@verzo/ui/lib/utils"
+} from "@sayla/ui/components/popover"
+import { cn } from "@sayla/ui/lib/utils"
 
 import type { Item, NavGroup } from "./nav-items"
 import {

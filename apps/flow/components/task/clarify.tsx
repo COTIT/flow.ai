@@ -3,10 +3,10 @@
 import { useId, useState } from "react"
 import { useTranslations } from "next-intl"
 
-import { Button } from "@verzo/ui/components/button"
-import { Input } from "@verzo/ui/components/input"
-import { useVoice } from "@verzo/voice/components/provider"
-import { clarifyOf } from "@verzo/voice/lib/task"
+import { Button } from "@sayla/ui/components/button"
+import { Input } from "@sayla/ui/components/input"
+import { useVoice } from "@sayla/voice/components/provider"
+import { clarifyOf } from "@sayla/voice/lib/task"
 import { flowStore } from "@/lib/flow-store"
 import { useOnceIntent } from "@/lib/use-once-intent"
 

@@ -2,9 +2,9 @@
 
 import { useTranslations } from "next-intl"
 
-import { LocaleSwitcher } from "@verzo/i18n/locale-switcher"
-import { SaylaLogo } from "@verzo/ui/components/logo"
-import { ThemeToggle } from "@verzo/ui/components/theme-toggle"
+import { LocaleSwitcher } from "@sayla/i18n/locale-switcher"
+import { SaylaLogo } from "@sayla/ui/components/logo"
+import { ThemeToggle } from "@sayla/ui/components/theme-toggle"
 import { useTill } from "@/lib/till-store"
 
 /** The top bar before anyone is logged in (setup, login): logo, register, language, theme. */

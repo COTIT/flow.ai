@@ -6,7 +6,7 @@ import {
   farmRecordsHouseholdsCorrect,
   farmRecordsPersonsCorrect,
   farmRecordsPlotsCorrect,
-} from '@verzo/api-client/endpoints/farm-records'
+} from '@sayla/api-client/endpoints/farm-records'
 
 import { writeOptions } from '@/lib/offlineStorage'
 import { sendOrQueue } from '@/lib/outbox'

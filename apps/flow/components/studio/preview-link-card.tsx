@@ -7,13 +7,13 @@ import {
   useStorefrontDesignPreviewLinkCreate,
   useStorefrontDesignPreviewLinkRevoke,
   useStorefrontDesignPreviewLinks,
-} from "@verzo/api-client/endpoints/storefront-design"
-import { useIdempotencyKey } from "@verzo/api-client/idempotency"
-import { ApiError } from "@verzo/ui/components/api-error"
-import { Button, buttonVariants } from "@verzo/ui/components/button"
-import { Notice } from "@verzo/ui/components/notice"
-import { Skeleton } from "@verzo/ui/components/skeleton"
-import { formatDateTime } from "@verzo/ui/lib/format"
+} from "@sayla/api-client/endpoints/storefront-design"
+import { useIdempotencyKey } from "@sayla/api-client/idempotency"
+import { ApiError } from "@sayla/ui/components/api-error"
+import { Button, buttonVariants } from "@sayla/ui/components/button"
+import { Notice } from "@sayla/ui/components/notice"
+import { Skeleton } from "@sayla/ui/components/skeleton"
+import { formatDateTime } from "@sayla/ui/lib/format"
 import { shopPreviewHref } from "@/lib/links"
 import {
   linkView,

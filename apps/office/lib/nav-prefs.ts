@@ -2,12 +2,12 @@
 
 import * as React from "react"
 
-import { useSession } from "@verzo/api-client/auth"
+import { useSession } from "@sayla/api-client/auth"
 import {
   useNavPrefs as useNavPrefsQuery,
   usePinNav,
   useRecordVisit,
-} from "@verzo/api-client/nav-prefs"
+} from "@sayla/api-client/nav-prefs"
 
 import { currentItem, navTree } from "@/components/nav/nav-items"
 

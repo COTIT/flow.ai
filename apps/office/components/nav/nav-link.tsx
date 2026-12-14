@@ -5,7 +5,7 @@ import Link from "next/link"
 import { useTranslations } from "next-intl"
 import { Pin, PinOff } from "lucide-react"
 
-import { cn } from "@verzo/ui/lib/utils"
+import { cn } from "@sayla/ui/lib/utils"
 
 import type { Item } from "./nav-items"
 

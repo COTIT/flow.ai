@@ -3,10 +3,10 @@
 import { useEffect, useRef } from "react"
 import { usePathname } from "next/navigation"
 
-import { useSession } from "@verzo/api-client/auth"
-import { useVoice } from "@verzo/voice/components/provider"
-import { sessionPhase } from "@verzo/voice/lib/presentation"
-import { sceneContext } from "@verzo/voice/lib/scene-context"
+import { useSession } from "@sayla/api-client/auth"
+import { useVoice } from "@sayla/voice/components/provider"
+import { sessionPhase } from "@sayla/voice/lib/presentation"
+import { sceneContext } from "@sayla/voice/lib/scene-context"
 import { useProposalHold } from "@/components/task/storefront-proposal"
 import {
   Rail,

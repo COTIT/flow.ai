@@ -1,6 +1,6 @@
 /**
  * How-to help the voice assistant answers through discovery (`help: <question>`).
- * Text lives in `@verzo/i18n` `voice/help/<lang>.json` under `topics.<id>`.
+ * Text lives in `@sayla/i18n` `voice/help/<lang>.json` under `topics.<id>`.
  * `ops`: voice operations that do the task; the member needs the rights of all of them.
  * `route`: the Office screen; when `ops` is empty its right (Office `rightFor`) decides access.
  * `right`: the right that decides access when neither ops nor the screen carry one.

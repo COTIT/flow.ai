@@ -6,29 +6,29 @@ import { useTranslations } from "next-intl"
 import { useQueryClient } from "@tanstack/react-query"
 import { Trash2 } from "lucide-react"
 
-import { useSession } from "@verzo/api-client/auth"
-import { useCurrenciesList } from "@verzo/api-client/endpoints/currencies"
-import { useProductsList } from "@verzo/api-client/endpoints/products"
-import { useRelationsList } from "@verzo/api-client/endpoints/relations"
+import { useSession } from "@sayla/api-client/auth"
+import { useCurrenciesList } from "@sayla/api-client/endpoints/currencies"
+import { useProductsList } from "@sayla/api-client/endpoints/products"
+import { useRelationsList } from "@sayla/api-client/endpoints/relations"
 import {
   getSupplierBillsGetQueryKey,
   getSupplierBillsListQueryKey,
   useSupplierBillsCreate,
   useSupplierBillsLandedCandidates,
   useSupplierBillsUpdate,
-} from "@verzo/api-client/endpoints/supplier-bills"
-import { useTaxProfilesList } from "@verzo/api-client/endpoints/tax-profiles"
+} from "@sayla/api-client/endpoints/supplier-bills"
+import { useTaxProfilesList } from "@sayla/api-client/endpoints/tax-profiles"
 import type {
   AccountResource,
   BillPayload,
   SupplierBillResource,
-} from "@verzo/api-client/model"
-import { ApiError, fieldErrors } from "@verzo/ui/components/api-error"
-import { Button } from "@verzo/ui/components/button"
-import { Card } from "@verzo/ui/components/card"
-import { Input } from "@verzo/ui/components/input"
-import { Notice } from "@verzo/ui/components/notice"
-import { Textarea } from "@verzo/ui/components/textarea"
+} from "@sayla/api-client/model"
+import { ApiError, fieldErrors } from "@sayla/ui/components/api-error"
+import { Button } from "@sayla/ui/components/button"
+import { Card } from "@sayla/ui/components/card"
+import { Input } from "@sayla/ui/components/input"
+import { Notice } from "@sayla/ui/components/notice"
+import { Textarea } from "@sayla/ui/components/textarea"
 import { Field, selectClass } from "@/components/field"
 import { usePayReasons } from "@/components/payables"
 import { AccountPicker } from "@/components/pickers"

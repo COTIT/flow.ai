@@ -1,9 +1,9 @@
 import Link from "next/link"
 import { getTranslations, setRequestLocale } from "next-intl/server"
 
-import type { Locale } from "@verzo/i18n/locales"
-import { Logo, LogoIcon } from "@verzo/ui/components/logo"
-import { ThemeToggle } from "@verzo/ui/components/theme-toggle"
+import type { Locale } from "@sayla/i18n/locales"
+import { Logo, LogoIcon } from "@sayla/ui/components/logo"
+import { ThemeToggle } from "@sayla/ui/components/theme-toggle"
 import {
   Count,
   FeatureLoop,

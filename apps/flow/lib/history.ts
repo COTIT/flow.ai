@@ -1,12 +1,12 @@
-import { sessionStore } from "@verzo/api-client/session"
-import { voiceFetch } from "@verzo/voice/lib/fetch"
-import { VoiceRequestError } from "@verzo/voice/lib/errors"
+import { sessionStore } from "@sayla/api-client/session"
+import { voiceFetch } from "@sayla/voice/lib/fetch"
+import { VoiceRequestError } from "@sayla/voice/lib/errors"
 
 export type {
   ConversationHistory as HistoryConversation,
   HistoryMessage,
   HistoryPage as HistoryMessages,
-} from "@verzo/voice/lib/history"
+} from "@sayla/voice/lib/history"
 
 /** Same authenticated transport as the assistant; no conversation content is stored locally. */
 export async function historyRequest<T>(

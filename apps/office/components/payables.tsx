@@ -3,10 +3,10 @@
 import * as React from "react"
 import { useLocale, useTranslations } from "next-intl"
 
-import type { JournalPreview } from "@verzo/api-client/model"
-import { ApiError, fieldErrors } from "@verzo/ui/components/api-error"
-import { Button } from "@verzo/ui/components/button"
-import { Card } from "@verzo/ui/components/card"
+import type { JournalPreview } from "@sayla/api-client/model"
+import { ApiError, fieldErrors } from "@sayla/ui/components/api-error"
+import { Button } from "@sayla/ui/components/button"
+import { Card } from "@sayla/ui/components/card"
 import {
   Dialog,
   DialogClose,
@@ -16,27 +16,27 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@verzo/ui/components/dialog"
+} from "@sayla/ui/components/dialog"
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@verzo/ui/components/select"
-import { Input } from "@verzo/ui/components/input"
-import { Skeleton } from "@verzo/ui/components/skeleton"
+} from "@sayla/ui/components/select"
+import { Input } from "@sayla/ui/components/input"
+import { Skeleton } from "@sayla/ui/components/skeleton"
 import {
   Table,
   TableBody,
   TableHead,
   TableHeader,
   TableRow,
-} from "@verzo/ui/components/table"
+} from "@sayla/ui/components/table"
 import { useRouter } from "next/navigation"
 
-import { useSession } from "@verzo/api-client/auth"
-import { useRelationsList } from "@verzo/api-client/endpoints/relations"
+import { useSession } from "@sayla/api-client/auth"
+import { useRelationsList } from "@sayla/api-client/endpoints/relations"
 import { Field } from "@/components/field"
 import { CardState, ListCard, ListPager, ListSkeleton } from "@/components/list"
 import { Empty, LoadError } from "@/components/states"

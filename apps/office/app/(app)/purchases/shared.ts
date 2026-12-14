@@ -8,12 +8,12 @@ import {
   getPurchaseOrdersEventsQueryKey,
   getPurchaseOrdersGetQueryKey,
   getPurchaseOrdersListQueryKey,
-} from "@verzo/api-client/endpoints/purchase-orders"
+} from "@sayla/api-client/endpoints/purchase-orders"
 import {
   getPurchaseReceiptsGetQueryKey,
   getPurchaseReceiptsListQueryKey,
-} from "@verzo/api-client/endpoints/purchase-receipts"
-import type { CurrencyRef } from "@verzo/api-client/model"
+} from "@sayla/api-client/endpoints/purchase-receipts"
+import type { CurrencyRef } from "@sayla/api-client/model"
 
 import { decimalAmount } from "@/lib/payments"
 

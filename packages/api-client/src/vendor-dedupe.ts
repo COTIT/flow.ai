@@ -18,7 +18,7 @@ import { useIdempotencyKey } from "./idempotency"
 /**
  * Group vendors and the duplicate bill check (WF-14, contracts §16). Suggestions and duplicates
  * come from the API (computed in SQL); these only fetch and send. Callers pass their narrower
- * view types (@verzo/ui integrations/vendor-dedupe-types).
+ * view types (@sayla/ui integrations/vendor-dedupe-types).
  */
 
 type One<T> = { data: T }

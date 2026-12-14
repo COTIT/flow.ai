@@ -2,12 +2,12 @@
 
 import { useTranslations } from "next-intl"
 
-import { useItemOnboardingScreen } from "@verzo/api-client/item-onboarding"
-import { ItemOnboardingScreen } from "@verzo/ui/components/integrations/item-onboarding"
+import { useItemOnboardingScreen } from "@sayla/api-client/item-onboarding"
+import { ItemOnboardingScreen } from "@sayla/ui/components/integrations/item-onboarding"
 import type {
   ItemEntityView,
   ItemProposalView,
-} from "@verzo/ui/components/integrations/item-onboarding-types"
+} from "@sayla/ui/components/integrations/item-onboarding-types"
 import { PageHead } from "@/components/list"
 
 /** New items (WF-15): one item into every ERP of the group, one approval, one create per ERP. */

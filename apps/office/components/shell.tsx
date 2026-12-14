@@ -6,35 +6,35 @@ import { usePathname, useRouter } from "next/navigation"
 import { useLocale, useTranslations } from "next-intl"
 import { ChevronRight, Globe, LogOut, Menu, Search } from "lucide-react"
 
-import { useLogout, useSession } from "@verzo/api-client/auth"
-import { useOrdersList } from "@verzo/api-client/endpoints/orders"
-import { useSupplyLinksList } from "@verzo/api-client/endpoints/supply-links"
+import { useLogout, useSession } from "@sayla/api-client/auth"
+import { useOrdersList } from "@sayla/api-client/endpoints/orders"
+import { useSupplyLinksList } from "@sayla/api-client/endpoints/supply-links"
 import {
   useUsersMe,
   useUsersWorkspaces,
-} from "@verzo/api-client/endpoints/users"
-import { sessionStore } from "@verzo/api-client/session"
-import { LOCALE_COOKIE, locales } from "@verzo/i18n/locales"
-import { Button, buttonVariants } from "@verzo/ui/components/button"
+} from "@sayla/api-client/endpoints/users"
+import { sessionStore } from "@sayla/api-client/session"
+import { LOCALE_COOKIE, locales } from "@sayla/i18n/locales"
+import { Button, buttonVariants } from "@sayla/ui/components/button"
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
-} from "@verzo/ui/components/dropdown-menu"
-import { Input } from "@verzo/ui/components/input"
-import { SaylaLogo } from "@verzo/ui/components/logo"
+} from "@sayla/ui/components/dropdown-menu"
+import { Input } from "@sayla/ui/components/input"
+import { SaylaLogo } from "@sayla/ui/components/logo"
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@verzo/ui/components/select"
-import { Sheet, SheetContent, SheetTitle } from "@verzo/ui/components/sheet"
-import { ThemeToggle } from "@verzo/ui/components/theme-toggle"
-import { cn } from "@verzo/ui/lib/utils"
+} from "@sayla/ui/components/select"
+import { Sheet, SheetContent, SheetTitle } from "@sayla/ui/components/sheet"
+import { ThemeToggle } from "@sayla/ui/components/theme-toggle"
+import { cn } from "@sayla/ui/lib/utils"
 
 import { rightFor, useCan, useRights } from "@/lib/can"
 import { useNavPrefs } from "@/lib/nav-prefs"
@@ -172,7 +172,7 @@ function WorkspacePicker({ className }: { className?: string }) {
   )
 }
 
-/** Language picker: the same cookie as @verzo/i18n's LocaleSwitcher, drawn as a menu. */
+/** Language picker: the same cookie as @sayla/i18n's LocaleSwitcher, drawn as a menu. */
 export function LocaleMenu({ withName = false }: { withName?: boolean }) {
   const t = useTranslations("common")
   const locale = useLocale()

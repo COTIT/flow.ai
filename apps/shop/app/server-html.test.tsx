@@ -1,4 +1,4 @@
-import type { StorefrontProduct } from "@verzo/api-client/model"
+import type { StorefrontProduct } from "@sayla/api-client/model"
 import { renderToStaticMarkup } from "react-dom/server"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 

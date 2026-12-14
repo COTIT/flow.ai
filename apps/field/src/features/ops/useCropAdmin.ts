@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
-import { farmCropsCreate, farmCropsList, farmCropsUpdate } from '@verzo/api-client/endpoints/farm-crops'
-import type { CreateCropRequest, CropResource, UpdateCropRequest } from '@verzo/api-client/model'
+import { farmCropsCreate, farmCropsList, farmCropsUpdate } from '@sayla/api-client/endpoints/farm-crops'
+import type { CreateCropRequest, CropResource, UpdateCropRequest } from '@sayla/api-client/model'
 
 import { workspaceId } from '@/app/workspace'
 import { allPages } from '@/features/farmer/pages'

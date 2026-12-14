@@ -3,28 +3,28 @@
 import { useState } from "react"
 import { useQueries, useQueryClient } from "@tanstack/react-query"
 import { useLocale, useTranslations } from "next-intl"
-import { useRights } from "@verzo/api-client/rights"
+import { useRights } from "@sayla/api-client/rights"
 import {
   stockMutate,
   stockSetLevels,
   getStockWithBinsQueryOptions,
   getStockWithBinsQueryKey,
-} from "@verzo/api-client/endpoints/stock"
+} from "@sayla/api-client/endpoints/stock"
 import {
   getAttentionPrioritiesQueryKey,
   getAttentionSummaryQueryKey,
-} from "@verzo/api-client/endpoints/attention"
-import type { StockWithBins } from "@verzo/api-client/model"
-import { Button } from "@verzo/ui/components/button"
+} from "@sayla/api-client/endpoints/attention"
+import type { StockWithBins } from "@sayla/api-client/model"
+import { Button } from "@sayla/ui/components/button"
 import {
   Dialog,
   DialogContent,
   DialogTitle,
   DialogDescription,
-} from "@verzo/ui/components/dialog"
-import { Notice } from "@verzo/ui/components/notice"
-import { formatQty } from "@verzo/ui/lib/format"
-import { useVoice } from "@verzo/voice/components/provider"
+} from "@sayla/ui/components/dialog"
+import { Notice } from "@sayla/ui/components/notice"
+import { formatQty } from "@sayla/ui/lib/format"
+import { useVoice } from "@sayla/voice/components/provider"
 import { useWorkspace } from "@/lib/use-scene-data"
 import { useSyncGuard } from "@/lib/use-sync-guard"
 

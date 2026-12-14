@@ -22,7 +22,7 @@ import { useIdempotencyKey } from "./idempotency"
 /**
  * PO, receipt and bill matching (WF-02, contracts §11.6): matches, review cases, tolerances.
  * Results and quantities come from the API (compared in SQL); these only fetch and send.
- * Callers pass their narrower view types (@verzo/ui integrations/matching-types).
+ * Callers pass their narrower view types (@sayla/ui integrations/matching-types).
  */
 
 type One<T> = { data: T }

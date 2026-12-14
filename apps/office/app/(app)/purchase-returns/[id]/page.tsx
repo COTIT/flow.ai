@@ -4,7 +4,7 @@ import * as React from "react"
 import { useQueryClient } from "@tanstack/react-query"
 import { useLocale, useTranslations } from "next-intl"
 
-import { useSession } from "@verzo/api-client/auth"
+import { useSession } from "@sayla/api-client/auth"
 import {
   getPurchaseReturnsGetQueryKey,
   getPurchaseReturnsListQueryKey,
@@ -13,10 +13,10 @@ import {
   purchaseReturnsReverse,
   purchaseReturnsReverseReview,
   usePurchaseReturnsGet,
-} from "@verzo/api-client/endpoints/purchase-returns"
-import type { PurchaseReturnResource } from "@verzo/api-client/model"
-import { Button } from "@verzo/ui/components/button"
-import { Notice } from "@verzo/ui/components/notice"
+} from "@sayla/api-client/endpoints/purchase-returns"
+import type { PurchaseReturnResource } from "@sayla/api-client/model"
+import { Button } from "@sayla/ui/components/button"
+import { Notice } from "@sayla/ui/components/notice"
 import {
   Table,
   TableBody,
@@ -24,8 +24,8 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@verzo/ui/components/table"
-import { formatDay, formatQty } from "@verzo/ui/lib/format"
+} from "@sayla/ui/components/table"
+import { formatDay, formatQty } from "@sayla/ui/lib/format"
 import { Bento, DetailSkeleton, SubTile, Tile } from "@/components/bento"
 import { PageHead } from "@/components/list"
 import {

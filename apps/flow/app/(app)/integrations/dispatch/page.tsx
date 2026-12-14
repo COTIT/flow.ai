@@ -2,14 +2,14 @@
 
 import { useLocale, useTranslations } from "next-intl"
 
-import { useIntegrationList } from "@verzo/api-client/business-approvals"
-import { useDispatchScreen } from "@verzo/api-client/dispatch"
-import type { PairView } from "@verzo/ui/components/business-approvals/types"
-import { DispatchScreen } from "@verzo/ui/components/integrations/dispatch"
+import { useIntegrationList } from "@sayla/api-client/business-approvals"
+import { useDispatchScreen } from "@sayla/api-client/dispatch"
+import type { PairView } from "@sayla/ui/components/business-approvals/types"
+import { DispatchScreen } from "@sayla/ui/components/integrations/dispatch"
 import type {
   DispatchDetailView,
   DispatchPlanView,
-} from "@verzo/ui/components/integrations/dispatch-types"
+} from "@sayla/ui/components/integrations/dispatch-types"
 import { WorkflowPage } from "@/components/workflows/workflow-page"
 
 /** Order dispatch (WF-08): can this order ship today? Check, choose, approve elsewhere. */

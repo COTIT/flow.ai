@@ -1,5 +1,5 @@
 {
-  "name": "@verzo/shop",
+  "name": "@sayla/shop",
   "type": "module",
   "private": true,
   "scripts": {
@@ -12,10 +12,10 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@verzo/api-client": "workspace:^",
-    "@verzo/i18n": "workspace:*",
-    "@verzo/security": "workspace:*",
-    "@verzo/ui": "workspace:*",
+    "@sayla/api-client": "workspace:^",
+    "@sayla/i18n": "workspace:*",
+    "@sayla/security": "workspace:*",
+    "@sayla/ui": "workspace:*",
     "@tanstack/react-query": "^5.105.0",
     "lucide-react": "^1.65.0",
     "motion": "12.43.0",
@@ -27,8 +27,8 @@
     "zustand": "^5.0.16"
   },
   "devDependencies": {
-    "@verzo/eslint-config": "workspace:*",
-    "@verzo/typescript-config": "workspace:*",
+    "@sayla/eslint-config": "workspace:*",
+    "@sayla/typescript-config": "workspace:*",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",

@@ -35,8 +35,8 @@ Status: **frozen** for children C1, C2, C3a, C3b, C4a, C4b and C5. Source: `docs
 | K20 | Provider precedent: an enum with one variant per adapter and `async fn` methods; no `async_trait` crate and no trait objects. Errors are a small `thiserror` enum. | `src/payments/mod.rs:113-165`; `Cargo.toml` (no `async-trait`); edition 2024 (`Cargo.toml:4`) |
 | K21 | Layers per module: `mod.rs, routes.rs, handlers.rs, service.rs, repo.rs, dto.rs, model.rs`, created only as needed. API docs go in `apps/api/docs/api/<feature>.md` (the folder exists: 67 files incl. `conventions.md`, `settings.md`, `jobs.md`), with entries in `apps/api/CHANGELOG.md`. There is no repo-root `docs/api/`. | `.claude/skills/verzo-360-api/SKILL.md:28-56,91-96`; `ls apps/api/docs/api` |
 | K22 | Routes are mounted in `openapi::private()` with `.merge(<module>::routes::private())`. Each module's `routes.rs` lists `routes!(handlers::x)`. | `src/openapi.rs:140-251`; `src/modules/farm_supply_corrections/routes.rs:8-15` |
-| K23 | Generated client: `apps/api/openapi.json` comes from `pnpm --filter @verzo/api openapi`, then `orval` writes `packages/api-client/src/generated/*`. | `apps/api/package.json:10`; `packages/api-client/orval.config.ts:7,10`; `packages/api-client/package.json:11-12` |
-| K24 | Shared UI exports are `@verzo/ui/components/*` → `src/components/*.tsx`. `Notice{variant: info\|success\|warning\|error, title, children?, action?, live?}` and `EmptyState{title, description?, action?, icon?}`. | `packages/ui/package.json:2,41-47`; `packages/ui/src/components/notice.tsx:10,35-48`; `packages/ui/src/components/empty-state.tsx:6-19` |
+| K23 | Generated client: `apps/api/openapi.json` comes from `pnpm --filter @sayla/api openapi`, then `orval` writes `packages/api-client/src/generated/*`. | `apps/api/package.json:10`; `packages/api-client/orval.config.ts:7,10`; `packages/api-client/package.json:11-12` |
+| K24 | Shared UI exports are `@sayla/ui/components/*` → `src/components/*.tsx`. `Notice{variant: info\|success\|warning\|error, title, children?, action?, live?}` and `EmptyState{title, description?, action?, icon?}`. | `packages/ui/package.json:2,41-47`; `packages/ui/src/components/notice.tsx:10,35-48`; `packages/ui/src/components/empty-state.tsx:6-19` |
 | K25 | Quantities and rates are `numeric(24,8)`, stored as `Decimal` and rendered as JSON strings. Stored totals are `bigint` minor units (`i64`). | `docs/api/conventions.md` "Money and decimals" |
 
 ---
@@ -924,7 +924,7 @@ Sample data. Ids are shortened placeholders (`c1…` = uuid). Error bodies follo
 
 ## 7. UI contract (C5)
 
-- **Shared components** in `packages/ui/src/components/business-approvals/`, imported as `@verzo/ui/components/business-approvals/<file>` (K24; O-8):
+- **Shared components** in `packages/ui/src/components/business-approvals/`, imported as `@sayla/ui/components/business-approvals/<file>` (K24; O-8):
   - `purchase-approval-card.tsx` → `PurchaseApprovalCard({ request: ApprovalRequestView, onApprove?(comment?: string), onReject?(comment: string), onReturn?(comment: string), busy?: boolean, error?: string | null, mappingHref?: (b: BlockedReasonView) => string | undefined })`. It renders amount, untaxed label, the "Odoo estimate; NetSuite calculates tax" line, lines, status, blocked reasons (with links via `mappingHref`), and `ExecutionStatus`. Buttons show only when `request.can_decide`.
   - `approval-list.tsx` → `ApprovalList({ items: ApprovalRequestView[], selectedId?: string, onSelect(id: string), empty: React.ReactNode })`. It uses `EmptyState` for empty.
   - `execution-status.tsx` → `ExecutionStatus({ execution: ExecutionView | null, onAction?(action: ResolveAction | "retry", reason: string, targetId?: string), busy?: boolean })`. Approval status and execution status are shown separately. "Verified" shows only when `execution.verified`.
@@ -977,7 +977,7 @@ Sample data. Ids are shortened placeholders (`c1…` = uuid). Error bodies follo
 | O-3 | `currency_ref` = ISO 4217 code from the source currency. Odoo `res.currency.name` as the ISO code is unverified (R1 O2 family). Until R1 confirms it, the column stays `text(1..64)` with no ISO CHECK. | R1 → parent |
 | O-4 | `blocked_reasons` stays `text[]` per PLAN, and the API parses it into objects. | parent (accepted unless objected) |
 | O-5 | The snapshot `label` fields need source display names; whether JSON-2 `read` returns many2one `[id, name]` pairs is unverified. | R1 |
-| O-8 | `@verzo/ui` export `"./components/*"` with a nested folder: there is no nested component folder yet (`packages/ui/src/components` has none). Node subpath `*` matches `/`, but this is unproven in this repo's TS/Next setup. C5 proves it with a build, or falls back to flat names `business-approvals-*.tsx` and asks the parent. | C5 |
+| O-8 | `@sayla/ui` export `"./components/*"` with a nested folder: there is no nested component folder yet (`packages/ui/src/components` has none). Node subpath `*` matches `/`, but this is unproven in this repo's TS/Next setup. C5 proves it with a build, or falls back to flat names `business-approvals-*.tsx` and asks the parent. | C5 |
 | O-9 | Whether `wf01_tick` should be a system job (no workspace) that enqueues workspace jobs: `NewJob.workspace_id` allows `None` (`src/jobs/repo.rs:23-24`), but no existing system job fans out into workspace jobs. | C4a |
 | O-10 | P1/P2 money checks: per R1 O6 (PLAN P-3). Codes `rate_precision`, `untotalled_lines` frozen; formula not. C4a/C4b may not implement P1/P2 before O6. | R1 → parent |
 | O-11 | Every NetSuite/Odoo field, sublist, error code and limit: "per R1" (`docs/integrations/facts/*`); LIVE gates L1-L6 remain. | R1, LIVE |

@@ -2,12 +2,12 @@
 
 import { useTranslations } from "next-intl"
 
-import { useCustomerReturnsScreen } from "@verzo/api-client/customer-returns"
-import { CustomerReturnsScreen } from "@verzo/ui/components/integrations/customer-returns"
+import { useCustomerReturnsScreen } from "@sayla/api-client/customer-returns"
+import { CustomerReturnsScreen } from "@sayla/ui/components/integrations/customer-returns"
 import type {
   ReturnEntityView,
   ReturnProposalView,
-} from "@verzo/ui/components/integrations/customer-returns-types"
+} from "@sayla/ui/components/integrations/customer-returns-types"
 import { PageHead } from "@/components/list"
 
 /** Customer returns (WF-22): return receipt in the stock ERP, then the credit note, one approval. */

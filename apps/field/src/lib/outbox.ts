@@ -1,6 +1,6 @@
-import { farmRecordsHarvestReportsRevise, farmRecordsRegister } from '@verzo/api-client/endpoints/farm-records'
-import { farmSurveysAnswer } from '@verzo/api-client/endpoints/farm-surveys'
-import type { HarvestRevision, RegistrationRequest, ResponseRequest } from '@verzo/api-client/model'
+import { farmRecordsHarvestReportsRevise, farmRecordsRegister } from '@sayla/api-client/endpoints/farm-records'
+import { farmSurveysAnswer } from '@sayla/api-client/endpoints/farm-surveys'
+import type { HarvestRevision, RegistrationRequest, ResponseRequest } from '@sayla/api-client/model'
 import i18next from 'i18next'
 
 import { apiStatus, isNoAnswer } from '@/lib/apiError'

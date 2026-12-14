@@ -2,8 +2,8 @@
 
 import { useTranslations } from "next-intl"
 
-import { Button } from "@verzo/ui/components/button"
-import { Notice } from "@verzo/ui/components/notice"
+import { Button } from "@sayla/ui/components/button"
+import { Notice } from "@sayla/ui/components/notice"
 import { ScreenError } from "@/components/screen-error"
 import { isLoadFailure } from "@/lib/load-failure"
 

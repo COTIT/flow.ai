@@ -75,9 +75,9 @@ describe("coverage table for CI (G7)", () => {
       ["invoices_gateway_refund", new Set(["components/invoice-refund.tsx"])],
       [
         "storefront_design_publish",
-        new Set(["@verzo/api-client/storefront-review"]),
+        new Set(["@sayla/api-client/storefront-review"]),
       ],
-      ["auth_logout", new Set(["@verzo/api-client/auth"])],
+      ["auth_logout", new Set(["@sayla/api-client/auth"])],
     ])
     const fake = {
       orders_confirm: { disposition: "execute" },

@@ -15,7 +15,7 @@ import { useIdempotencyKey } from "./idempotency"
 /**
  * Cross-ERP reports (WF-05, contracts §11.9): templates, runs and saved definitions. Totals,
  * counts and match states come from the API (summed in SQL); these only fetch and send.
- * Callers pass their narrower view types (@verzo/ui integrations/cross-report types).
+ * Callers pass their narrower view types (@sayla/ui integrations/cross-report types).
  */
 
 type One<T> = { data: T }

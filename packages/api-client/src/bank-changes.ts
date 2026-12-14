@@ -14,7 +14,7 @@ import { useIdempotencyKey } from "./idempotency"
 /**
  * Vendor bank-detail change control (WF-18, contracts §16). Changes are found in SQL by the
  * daily job; bank numbers never reach this client (last 4 only). These only fetch and send.
- * Callers pass their narrower view types (@verzo/ui integrations/bank-changes-types).
+ * Callers pass their narrower view types (@sayla/ui integrations/bank-changes-types).
  */
 
 type One<T> = { data: T }

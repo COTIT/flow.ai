@@ -3,9 +3,9 @@
 import Link from "next/link"
 import { useLocale, useTranslations } from "next-intl"
 
-import type { PaginatedStockResource } from "@verzo/api-client/model"
-import { Badge } from "@verzo/ui/components/badge"
-import { buttonVariants } from "@verzo/ui/components/button"
+import type { PaginatedStockResource } from "@sayla/api-client/model"
+import { Badge } from "@sayla/ui/components/badge"
+import { buttonVariants } from "@sayla/ui/components/button"
 import {
   Table,
   TableBody,
@@ -13,8 +13,8 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@verzo/ui/components/table"
-import { formatQty } from "@verzo/ui/lib/format"
+} from "@sayla/ui/components/table"
+import { formatQty } from "@sayla/ui/lib/format"
 import {
   CardState,
   ListCard,

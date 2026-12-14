@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, test, vi } from 'vitest'
 
 const api = { find: vi.fn(), lookup: vi.fn(), redeem: vi.fn(), timeline: vi.fn() }
 
-vi.mock('@verzo/api-client/endpoints/farm-vouchers', () => ({
+vi.mock('@sayla/api-client/endpoints/farm-vouchers', () => ({
   farmVouchersFind: (...args: unknown[]) => api.find(...args),
   farmVouchersLookup: (...args: unknown[]) => api.lookup(...args),
   farmVouchersRedeem: (...args: unknown[]) => api.redeem(...args),

@@ -8,7 +8,7 @@ import {
   type PreparedAction,
 } from "./catalog"
 import { callBackend, VoiceError, type VoiceContext } from "./server"
-import { voiceMessages } from "@verzo/i18n/voice"
+import { voiceMessages } from "@sayla/i18n/voice"
 
 const resources: Record<string, Record<string, string>> = {
   en: voiceMessages.en.voice.resources,

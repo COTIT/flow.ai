@@ -4,19 +4,19 @@ import * as React from "react"
 import { useLocale, useTranslations } from "next-intl"
 import { useQueryClient } from "@tanstack/react-query"
 
-import { useSession } from "@verzo/api-client/auth"
+import { useSession } from "@sayla/api-client/auth"
 import {
   getScheduledReportsListQueryKey,
   useScheduledReportsDelete,
   useScheduledReportsList,
   useScheduledReportsUpdate,
-} from "@verzo/api-client/endpoints/scheduled-reports"
-import type { ScheduledReport } from "@verzo/api-client/model"
-import { ApiError } from "@verzo/ui/components/api-error"
-import { Button } from "@verzo/ui/components/button"
-import { ConfirmDialog } from "@verzo/ui/components/confirm-dialog"
-import { EmptyState } from "@verzo/ui/components/empty-state"
-import { formatDateTime } from "@verzo/ui/lib/format"
+} from "@sayla/api-client/endpoints/scheduled-reports"
+import type { ScheduledReport } from "@sayla/api-client/model"
+import { ApiError } from "@sayla/ui/components/api-error"
+import { Button } from "@sayla/ui/components/button"
+import { ConfirmDialog } from "@sayla/ui/components/confirm-dialog"
+import { EmptyState } from "@sayla/ui/components/empty-state"
+import { formatDateTime } from "@sayla/ui/lib/format"
 import {
   Table,
   TableBody,
@@ -24,7 +24,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@verzo/ui/components/table"
+} from "@sayla/ui/components/table"
 import { CardState, ListCard, ListSkeleton, PageHead } from "@/components/list"
 import { StatusBadge } from "@/components/status-badge"
 import { Done, LoadError, useDone } from "@/components/states"

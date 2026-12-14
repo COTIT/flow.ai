@@ -58,10 +58,10 @@ vi.mock("next-intl", () => ({
 vi.mock("@tanstack/react-query", () => ({
   useQueryClient: () => ({ invalidateQueries: vi.fn() }),
 }))
-vi.mock("@verzo/api-client/auth", () => ({
+vi.mock("@sayla/api-client/auth", () => ({
   useSession: (pick: (s: typeof login) => unknown) => pick(login),
 }))
-vi.mock("@verzo/api-client/session", () => ({
+vi.mock("@sayla/api-client/session", () => ({
   sessionStore: { getState: () => login },
 }))
 

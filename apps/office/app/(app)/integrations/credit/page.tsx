@@ -3,9 +3,9 @@
 import * as React from "react"
 import { useTranslations } from "next-intl"
 
-import { useGroupCustomersScreen } from "@verzo/api-client/customer-view"
-import { GroupCustomersScreen } from "@verzo/ui/components/integrations/customer-view"
-import type { PartyView } from "@verzo/ui/components/integrations/customer-view-types"
+import { useGroupCustomersScreen } from "@sayla/api-client/customer-view"
+import { GroupCustomersScreen } from "@sayla/ui/components/integrations/customer-view"
+import type { PartyView } from "@sayla/ui/components/integrations/customer-view-types"
 import { PageHead } from "@/components/list"
 
 /** Group credit (WF-17): pick a group customer to set its limit and check its exposure. */

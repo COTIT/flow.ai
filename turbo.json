@@ -68,12 +68,12 @@
     },
     "e2e": {
       "dependsOn": [
-        "@verzo/shop#build",
-        "@verzo/office#build",
-        "@verzo/field#build",
-        "@verzo/till#build",
-        "@verzo/landing#build",
-        "@verzo/flow#build"
+        "@sayla/shop#build",
+        "@sayla/office#build",
+        "@sayla/field#build",
+        "@sayla/till#build",
+        "@sayla/landing#build",
+        "@sayla/flow#build"
       ],
       "passThroughEnv": [
         "CI",
@@ -97,7 +97,7 @@
       "outputs": ["openapi.json"]
     },
     "generate": {
-      "dependsOn": ["@verzo/api#openapi"],
+      "dependsOn": ["@sayla/api#openapi"],
       "inputs": [
         "orval.config.ts",
         "src/mutator.ts",
@@ -106,7 +106,7 @@
       "outputs": ["src/generated/**"]
     },
     "generate:check": {
-      "dependsOn": ["@verzo/api#openapi"],
+      "dependsOn": ["@sayla/api#openapi"],
       "cache": false
     }
   }

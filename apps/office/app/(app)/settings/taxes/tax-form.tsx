@@ -6,23 +6,23 @@ import { useQueryClient } from "@tanstack/react-query"
 import { useTranslations } from "next-intl"
 import { Trash2 } from "lucide-react"
 
-import { useSession } from "@verzo/api-client/auth"
-import { useProductCategoriesList } from "@verzo/api-client/endpoints/product-categories"
+import { useSession } from "@sayla/api-client/auth"
+import { useProductCategoriesList } from "@sayla/api-client/endpoints/product-categories"
 import {
   getTaxProfilesGetQueryKey,
   getTaxProfilesListQueryKey,
   useTaxProfilesCreate,
   useTaxProfilesUpdate,
-} from "@verzo/api-client/endpoints/tax-profiles"
+} from "@sayla/api-client/endpoints/tax-profiles"
 import type {
   TaxProfileCreate,
   TaxProfileResource,
-} from "@verzo/api-client/model"
-import { ApiError, fieldErrors } from "@verzo/ui/components/api-error"
-import { Button } from "@verzo/ui/components/button"
-import { Card } from "@verzo/ui/components/card"
-import { Checkbox } from "@verzo/ui/components/checkbox"
-import { Input } from "@verzo/ui/components/input"
+} from "@sayla/api-client/model"
+import { ApiError, fieldErrors } from "@sayla/ui/components/api-error"
+import { Button } from "@sayla/ui/components/button"
+import { Card } from "@sayla/ui/components/card"
+import { Checkbox } from "@sayla/ui/components/checkbox"
+import { Input } from "@sayla/ui/components/input"
 import { Choices, Field, selectClass } from "@/components/field"
 import { CategoryPicker, RelationPicker } from "@/components/pickers"
 import { Capped } from "@/components/states"

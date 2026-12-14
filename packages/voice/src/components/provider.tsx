@@ -16,8 +16,8 @@ import {
 } from "@elevenlabs/react"
 import { useLocale, useTranslations } from "next-intl"
 import { useQueryClient } from "@tanstack/react-query"
-import { useSession } from "@verzo/api-client/auth"
-import { sessionStore } from "@verzo/api-client/session"
+import { useSession } from "@sayla/api-client/auth"
+import { sessionStore } from "@sayla/api-client/session"
 import type {
   VoiceAttachmentReceipt,
   VoiceOutcome,

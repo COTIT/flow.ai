@@ -7,12 +7,12 @@ import { useTranslations } from "next-intl"
 import {
   useTillLogin,
   useTillLoginUsers,
-} from "@verzo/api-client/endpoints/till"
-import type { TillUserBrief } from "@verzo/api-client/model"
-import { Button } from "@verzo/ui/components/button"
-import { EmptyState } from "@verzo/ui/components/empty-state"
-import { Notice } from "@verzo/ui/components/notice"
-import { Skeleton } from "@verzo/ui/components/skeleton"
+} from "@sayla/api-client/endpoints/till"
+import type { TillUserBrief } from "@sayla/api-client/model"
+import { Button } from "@sayla/ui/components/button"
+import { EmptyState } from "@sayla/ui/components/empty-state"
+import { Notice } from "@sayla/ui/components/notice"
+import { Skeleton } from "@sayla/ui/components/skeleton"
 import { AuthTop } from "@/components/auth-top"
 import { Keypad, type PadKey } from "@/components/keypad"
 import { deviceAuth, tillStore, useTill } from "@/lib/till-store"

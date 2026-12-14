@@ -2,8 +2,8 @@
 
 import { useLocale, useTranslations } from "next-intl"
 
-import { formatDate } from "@verzo/ui/lib/format"
-import { formatMoney } from "@verzo/ui/lib/money"
+import { formatDate } from "@sayla/ui/lib/format"
+import { formatMoney } from "@sayla/ui/lib/money"
 import { useAttention, useOpenOrders } from "@/lib/use-scene-data"
 import { DataState, Restricted } from "./data-state"
 import { RecordTable } from "./record-table"

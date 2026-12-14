@@ -4,18 +4,18 @@ import * as React from "react"
 import Link from "next/link"
 import { useLocale, useTranslations } from "next-intl"
 
-import { useSession } from "@verzo/api-client/auth"
+import { useSession } from "@sayla/api-client/auth"
 import {
   usePurchaseOrdersGet,
-} from "@verzo/api-client/endpoints/purchase-orders"
+} from "@sayla/api-client/endpoints/purchase-orders"
 import {
   usePurchaseReceiptsGet,
-} from "@verzo/api-client/endpoints/purchase-receipts"
-import { useWarehousesList } from "@verzo/api-client/endpoints/warehouses"
-import type { CurrencyRef } from "@verzo/api-client/model"
-import { Button, buttonVariants } from "@verzo/ui/components/button"
-import { Card } from "@verzo/ui/components/card"
-import { Notice } from "@verzo/ui/components/notice"
+} from "@sayla/api-client/endpoints/purchase-receipts"
+import { useWarehousesList } from "@sayla/api-client/endpoints/warehouses"
+import type { CurrencyRef } from "@sayla/api-client/model"
+import { Button, buttonVariants } from "@sayla/ui/components/button"
+import { Card } from "@sayla/ui/components/card"
+import { Notice } from "@sayla/ui/components/notice"
 import {
   Table,
   TableBody,
@@ -23,8 +23,8 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@verzo/ui/components/table"
-import { formatDateTime, formatDay, formatQty } from "@verzo/ui/lib/format"
+} from "@sayla/ui/components/table"
+import { formatDateTime, formatDay, formatQty } from "@sayla/ui/lib/format"
 import { Bento, DetailSkeleton, SubTile, Tile } from "@/components/bento"
 import { PageHead } from "@/components/list"
 import { StatusBadge } from "@/components/status-badge"

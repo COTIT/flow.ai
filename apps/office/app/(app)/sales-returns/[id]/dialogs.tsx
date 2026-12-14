@@ -3,12 +3,12 @@
 import * as React from "react"
 import { useLocale, useTranslations } from "next-intl"
 
-import { useSession } from "@verzo/api-client/auth"
-import { useLegacyReturnCostsCreate } from "@verzo/api-client/endpoints/legacy-return-costs"
+import { useSession } from "@sayla/api-client/auth"
+import { useLegacyReturnCostsCreate } from "@sayla/api-client/endpoints/legacy-return-costs"
 import {
   useSalesReturnRestocksReverse,
   useSalesReturnRestocksReverseReview,
-} from "@verzo/api-client/endpoints/sales-return-restocks"
+} from "@sayla/api-client/endpoints/sales-return-restocks"
 import {
   useSalesReturnsCancel,
   useSalesReturnsPost,
@@ -18,18 +18,18 @@ import {
   useSalesReturnsReverse,
   useSalesReturnsReverseReview,
   useSalesReturnsUpdate,
-} from "@verzo/api-client/endpoints/sales-returns"
+} from "@sayla/api-client/endpoints/sales-returns"
 import type {
   RestockResource,
   SalesReturnResource,
-} from "@verzo/api-client/model"
-import { ApiError, fieldErrors } from "@verzo/ui/components/api-error"
-import { Button } from "@verzo/ui/components/button"
-import { DialogClose, DialogFooter } from "@verzo/ui/components/dialog"
-import { Input } from "@verzo/ui/components/input"
-import { Skeleton } from "@verzo/ui/components/skeleton"
-import { Textarea } from "@verzo/ui/components/textarea"
-import { formatQty } from "@verzo/ui/lib/format"
+} from "@sayla/api-client/model"
+import { ApiError, fieldErrors } from "@sayla/ui/components/api-error"
+import { Button } from "@sayla/ui/components/button"
+import { DialogClose, DialogFooter } from "@sayla/ui/components/dialog"
+import { Input } from "@sayla/ui/components/input"
+import { Skeleton } from "@sayla/ui/components/skeleton"
+import { Textarea } from "@sayla/ui/components/textarea"
+import { formatQty } from "@sayla/ui/lib/format"
 import { Field } from "@/components/field"
 
 import {

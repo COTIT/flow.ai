@@ -3,7 +3,7 @@ import type {
   CreditExposure,
   CreditLimit,
   CreditLine,
-} from "@verzo/api-client/model"
+} from "@sayla/api-client/model"
 
 import type {
   CreditExposureView,

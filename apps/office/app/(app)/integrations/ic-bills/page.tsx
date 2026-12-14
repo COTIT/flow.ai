@@ -2,13 +2,13 @@
 
 import { useLocale, useTranslations } from "next-intl"
 
-import { useIcBillsScreen } from "@verzo/api-client/ic-bills"
-import { useGroupEntities } from "@verzo/api-client/intercompany"
-import { IcBillsScreen } from "@verzo/ui/components/integrations/ic-bills"
+import { useIcBillsScreen } from "@sayla/api-client/ic-bills"
+import { useGroupEntities } from "@sayla/api-client/intercompany"
+import { IcBillsScreen } from "@sayla/ui/components/integrations/ic-bills"
 import type {
   IcProposalView,
   IcStatus,
-} from "@verzo/ui/components/integrations/ic-bills-types"
+} from "@sayla/ui/components/integrations/ic-bills-types"
 import { PageHead } from "@/components/list"
 
 /** Intercompany bills (WF-13): a posted IC invoice proposes one draft bill in the other entity. */

@@ -6,30 +6,30 @@ import { Package } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
 import { useQuery, useQueryClient } from "@tanstack/react-query"
 
-import { useSession } from "@verzo/api-client/auth"
+import { useSession } from "@sayla/api-client/auth"
 import {
   getProductsGetQueryKey,
   useProductsGet,
   useProductsImagesList,
   useProductsUpdate,
-} from "@verzo/api-client/endpoints/products"
+} from "@sayla/api-client/endpoints/products"
 import {
   getStockMovementsQueryKey,
   getStockWithBinsQueryKey,
   useStockMovements,
   useStockMutate,
   useStockWithBins,
-} from "@verzo/api-client/endpoints/stock"
-import { useProductVariantsList } from "@verzo/api-client/endpoints/product-variants"
-import { useProductCategoriesList } from "@verzo/api-client/endpoints/product-categories"
+} from "@sayla/api-client/endpoints/stock"
+import { useProductVariantsList } from "@sayla/api-client/endpoints/product-variants"
+import { useProductCategoriesList } from "@sayla/api-client/endpoints/product-categories"
 import {
   getWarehousesListQueryKey,
   useWarehousesList,
-} from "@verzo/api-client/endpoints/warehouses"
-import type { StockWithBins } from "@verzo/api-client/model"
-import { ApiError, fieldErrors } from "@verzo/ui/components/api-error"
-import { Checkbox } from "@verzo/ui/components/checkbox"
-import { Button, buttonVariants } from "@verzo/ui/components/button"
+} from "@sayla/api-client/endpoints/warehouses"
+import type { StockWithBins } from "@sayla/api-client/model"
+import { ApiError, fieldErrors } from "@sayla/ui/components/api-error"
+import { Checkbox } from "@sayla/ui/components/checkbox"
+import { Button, buttonVariants } from "@sayla/ui/components/button"
 import {
   Dialog,
   DialogContent,
@@ -37,9 +37,9 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@verzo/ui/components/dialog"
-import { Input } from "@verzo/ui/components/input"
-import { Notice } from "@verzo/ui/components/notice"
+} from "@sayla/ui/components/dialog"
+import { Input } from "@sayla/ui/components/input"
+import { Notice } from "@sayla/ui/components/notice"
 import {
   Table,
   TableBody,
@@ -47,10 +47,10 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@verzo/ui/components/table"
-import { Textarea } from "@verzo/ui/components/textarea"
-import { formatDateTime, formatQty } from "@verzo/ui/lib/format"
-import { Badge } from "@verzo/ui/components/badge"
+} from "@sayla/ui/components/table"
+import { Textarea } from "@sayla/ui/components/textarea"
+import { formatDateTime, formatQty } from "@sayla/ui/lib/format"
+import { Badge } from "@sayla/ui/components/badge"
 import { Bento, DetailSkeleton, Metric, Tile } from "@/components/bento"
 import { Field, selectClass } from "@/components/field"
 import { GeneralStock } from "@/components/general-stock"

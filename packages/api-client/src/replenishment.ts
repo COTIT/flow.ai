@@ -16,7 +16,7 @@ import { useIdempotencyKey } from "./idempotency"
 /**
  * Low-stock replenishment (WF-06, contracts §11.10): proposals, scan now, submit, acknowledge.
  * Quantities and the estimate come from the API (SQL); these only fetch and send. Callers pass
- * their narrower view type (@verzo/ui integrations/replenishment-types).
+ * their narrower view type (@sayla/ui integrations/replenishment-types).
  */
 
 type List<T> = { data: T[]; meta: { last_page: number; total: number } }

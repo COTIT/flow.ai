@@ -5,8 +5,8 @@ import { ExternalLinkIcon, PlusIcon } from "lucide-react"
 import { useLocale, useTranslations } from "next-intl"
 import { useQueryClient } from "@tanstack/react-query"
 
-import { useSession } from "@verzo/api-client/auth"
-import { useFilesList } from "@verzo/api-client/endpoints/files"
+import { useSession } from "@sayla/api-client/auth"
+import { useFilesList } from "@sayla/api-client/endpoints/files"
 import {
   getLotsPassportGetQueryKey,
   useLotsGet,
@@ -14,27 +14,27 @@ import {
   useLotsPassportPublish,
   useLotsPassportSave,
   useLotsPassportUnpublish,
-} from "@verzo/api-client/endpoints/lots"
-import { useProductsGet } from "@verzo/api-client/endpoints/products"
-import { useStorefrontConnectionGet } from "@verzo/api-client/endpoints/storefront-connection"
+} from "@sayla/api-client/endpoints/lots"
+import { useProductsGet } from "@sayla/api-client/endpoints/products"
+import { useStorefrontConnectionGet } from "@sayla/api-client/endpoints/storefront-connection"
 import type {
   Block,
   FileResource,
   LotResource,
   Passport,
   PassportResource,
-} from "@verzo/api-client/model"
-import { ApiError, fieldErrors } from "@verzo/ui/components/api-error"
-import { Badge } from "@verzo/ui/components/badge"
-import { Button, buttonVariants } from "@verzo/ui/components/button"
-import { Card } from "@verzo/ui/components/card"
-import { ConfirmDialog } from "@verzo/ui/components/confirm-dialog"
-import { Input } from "@verzo/ui/components/input"
-import { Notice } from "@verzo/ui/components/notice"
-import { PassportView } from "@verzo/ui/components/passport-view"
-import { Tabs, TabsList, TabsTrigger } from "@verzo/ui/components/tabs"
-import { Textarea } from "@verzo/ui/components/textarea"
-import { cn } from "@verzo/ui/lib/utils"
+} from "@sayla/api-client/model"
+import { ApiError, fieldErrors } from "@sayla/ui/components/api-error"
+import { Badge } from "@sayla/ui/components/badge"
+import { Button, buttonVariants } from "@sayla/ui/components/button"
+import { Card } from "@sayla/ui/components/card"
+import { ConfirmDialog } from "@sayla/ui/components/confirm-dialog"
+import { Input } from "@sayla/ui/components/input"
+import { Notice } from "@sayla/ui/components/notice"
+import { PassportView } from "@sayla/ui/components/passport-view"
+import { Tabs, TabsList, TabsTrigger } from "@sayla/ui/components/tabs"
+import { Textarea } from "@sayla/ui/components/textarea"
+import { cn } from "@sayla/ui/lib/utils"
 import { useCan } from "@/lib/can"
 import { Bento, DetailSkeleton, Tile, type Tone } from "@/components/bento"
 import { Field, selectClass } from "@/components/field"

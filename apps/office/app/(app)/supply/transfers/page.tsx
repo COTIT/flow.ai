@@ -6,19 +6,19 @@ import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { useQueryClient } from "@tanstack/react-query"
 
-import { useSession } from "@verzo/api-client/auth"
-import { useProductsList } from "@verzo/api-client/endpoints/products"
+import { useSession } from "@sayla/api-client/auth"
+import { useProductsList } from "@sayla/api-client/endpoints/products"
 import {
   getSupplyChainListQueryKey,
   useSupplyChainList,
   useSupplyChainReceive,
-} from "@verzo/api-client/endpoints/supply-chain"
-import { useWarehousesList } from "@verzo/api-client/endpoints/warehouses"
-import type { SupplyTransferResource } from "@verzo/api-client/model"
-import { ApiError, fieldErrors } from "@verzo/ui/components/api-error"
-import { Badge } from "@verzo/ui/components/badge"
-import { Button } from "@verzo/ui/components/button"
-import { Notice } from "@verzo/ui/components/notice"
+} from "@sayla/api-client/endpoints/supply-chain"
+import { useWarehousesList } from "@sayla/api-client/endpoints/warehouses"
+import type { SupplyTransferResource } from "@sayla/api-client/model"
+import { ApiError, fieldErrors } from "@sayla/ui/components/api-error"
+import { Badge } from "@sayla/ui/components/badge"
+import { Button } from "@sayla/ui/components/button"
+import { Notice } from "@sayla/ui/components/notice"
 import {
   Dialog,
   DialogClose,
@@ -28,8 +28,8 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@verzo/ui/components/dialog"
-import { Input } from "@verzo/ui/components/input"
+} from "@sayla/ui/components/dialog"
+import { Input } from "@sayla/ui/components/input"
 import {
   Table,
   TableBody,
@@ -37,7 +37,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@verzo/ui/components/table"
+} from "@sayla/ui/components/table"
 import { useRights } from "@/lib/can"
 import { Field, selectClass } from "@/components/field"
 import { CardState, ListCard, ListPager, ListSkeleton } from "@/components/list"

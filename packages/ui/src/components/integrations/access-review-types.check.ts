@@ -4,7 +4,7 @@ import type {
   AccessReviewRunSummary,
   AccessRights,
   AccessRightsInput,
-} from "@verzo/api-client/model"
+} from "@sayla/api-client/model"
 
 import type {
   AccessReviewRunView,

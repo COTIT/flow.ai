@@ -9,11 +9,11 @@ import {
   getFlowScenesListQueryKey,
   useFlowScenesReset,
   useFlowScenesUpdate,
-} from "@verzo/api-client/endpoints/flow-scenes"
-import type { FlowPeriod, FlowScene } from "@verzo/api-client/model"
-import { Button } from "@verzo/ui/components/button"
-import { ConfirmDialog } from "@verzo/ui/components/confirm-dialog"
-import { formatMoney } from "@verzo/ui/lib/money"
+} from "@sayla/api-client/endpoints/flow-scenes"
+import type { FlowPeriod, FlowScene } from "@sayla/api-client/model"
+import { Button } from "@sayla/ui/components/button"
+import { ConfirmDialog } from "@sayla/ui/components/confirm-dialog"
+import { formatMoney } from "@sayla/ui/lib/money"
 import { useSceneTitle, useScenes } from "@/components/scenes/scene-view"
 import { hiddenScenes, homeScenes, sceneLayout } from "@/lib/scenes"
 import {

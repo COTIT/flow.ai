@@ -1,27 +1,27 @@
 "use client"
 
-import { useSession } from "@verzo/api-client/auth"
+import { useSession } from "@sayla/api-client/auth"
 import {
   useAccountingAccountsGet,
   useAccountingAccountsList,
-} from "@verzo/api-client/endpoints/accounting"
+} from "@sayla/api-client/endpoints/accounting"
 import {
   useCurrenciesGet,
   useCurrenciesList,
-} from "@verzo/api-client/endpoints/currencies"
-import { useProductCategoriesList } from "@verzo/api-client/endpoints/product-categories"
+} from "@sayla/api-client/endpoints/currencies"
+import { useProductCategoriesList } from "@sayla/api-client/endpoints/product-categories"
 import {
   useRelationsGet,
   useRelationsList,
-} from "@verzo/api-client/endpoints/relations"
+} from "@sayla/api-client/endpoints/relations"
 import {
   useWarehousesGet,
   useWarehousesList,
-} from "@verzo/api-client/endpoints/warehouses"
+} from "@sayla/api-client/endpoints/warehouses"
 import type {
   AccountResource,
   RelationResource,
-} from "@verzo/api-client/model"
+} from "@sayla/api-client/model"
 
 import {
   PAGE_SIZE,

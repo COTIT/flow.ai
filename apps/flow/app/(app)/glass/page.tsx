@@ -1,7 +1,7 @@
 "use client"
 import { useEffect, useState } from "react"
 import { useTranslations } from "next-intl"
-import { Button } from "@verzo/ui/components/button"
+import { Button } from "@sayla/ui/components/button"
 const scenes = [
   "boutique-wearer-pov",
   "warehouse-perspective",

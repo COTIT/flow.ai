@@ -3,13 +3,13 @@
 import { useState } from "react"
 import { MenuIcon } from "lucide-react"
 
-import { Button } from "@verzo/ui/components/button"
+import { Button } from "@sayla/ui/components/button"
 import {
   Sheet,
   SheetContent,
   SheetTitle,
   SheetTrigger,
-} from "@verzo/ui/components/sheet"
+} from "@sayla/ui/components/sheet"
 
 import { NavLinks } from "./nav-links"
 

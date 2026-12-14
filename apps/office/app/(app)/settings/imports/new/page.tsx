@@ -4,26 +4,26 @@ import * as React from "react"
 import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
 
-import { useSession } from "@verzo/api-client/auth"
+import { useSession } from "@sayla/api-client/auth"
 import {
   importsCreate,
   importsUpload,
   importsValidate,
-} from "@verzo/api-client/endpoints/imports"
-import { useAccountingBankAccountsList } from "@verzo/api-client/endpoints/accounting"
-import { ApiError } from "@verzo/ui/components/api-error"
-import { Button } from "@verzo/ui/components/button"
-import { Card } from "@verzo/ui/components/card"
-import { Label } from "@verzo/ui/components/label"
-import { Input } from "@verzo/ui/components/input"
-import { Notice } from "@verzo/ui/components/notice"
+} from "@sayla/api-client/endpoints/imports"
+import { useAccountingBankAccountsList } from "@sayla/api-client/endpoints/accounting"
+import { ApiError } from "@sayla/ui/components/api-error"
+import { Button } from "@sayla/ui/components/button"
+import { Card } from "@sayla/ui/components/card"
+import { Label } from "@sayla/ui/components/label"
+import { Input } from "@sayla/ui/components/input"
+import { Notice } from "@sayla/ui/components/notice"
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@verzo/ui/components/select"
+} from "@sayla/ui/components/select"
 import { Field, selectClass } from "@/components/field"
 import { PageHead } from "@/components/list"
 import {

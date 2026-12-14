@@ -5,25 +5,25 @@ import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { Trash2 } from "lucide-react"
 
-import { useSession } from "@verzo/api-client/auth"
-import { useCurrenciesList } from "@verzo/api-client/endpoints/currencies"
-import { useProductsList } from "@verzo/api-client/endpoints/products"
+import { useSession } from "@sayla/api-client/auth"
+import { useCurrenciesList } from "@sayla/api-client/endpoints/currencies"
+import { useProductsList } from "@sayla/api-client/endpoints/products"
 import {
   usePurchaseOrdersCreate,
   usePurchaseOrdersUpdate,
-} from "@verzo/api-client/endpoints/purchase-orders"
-import { usePurchaseUnitsList } from "@verzo/api-client/endpoints/purchase-units"
-import { useRelationsList } from "@verzo/api-client/endpoints/relations"
-import { useWarehousesList } from "@verzo/api-client/endpoints/warehouses"
+} from "@sayla/api-client/endpoints/purchase-orders"
+import { usePurchaseUnitsList } from "@sayla/api-client/endpoints/purchase-units"
+import { useRelationsList } from "@sayla/api-client/endpoints/relations"
+import { useWarehousesList } from "@sayla/api-client/endpoints/warehouses"
 import type {
   OrderPayload,
   PurchaseOrderResource,
-} from "@verzo/api-client/model"
-import { ApiError, fieldErrors } from "@verzo/ui/components/api-error"
-import { Button } from "@verzo/ui/components/button"
-import { Card } from "@verzo/ui/components/card"
-import { Input } from "@verzo/ui/components/input"
-import { Textarea } from "@verzo/ui/components/textarea"
+} from "@sayla/api-client/model"
+import { ApiError, fieldErrors } from "@sayla/ui/components/api-error"
+import { Button } from "@sayla/ui/components/button"
+import { Card } from "@sayla/ui/components/card"
+import { Input } from "@sayla/ui/components/input"
+import { Textarea } from "@sayla/ui/components/textarea"
 import { Field, selectClass } from "@/components/field"
 import { Capped } from "@/components/states"
 import { useIdempotencyKey } from "@/lib/idempotency"

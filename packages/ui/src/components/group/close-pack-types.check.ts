@@ -1,5 +1,5 @@
 // Compile-time only (tsc): each view type stays assignable to the generated API model.
-import type { ClosePack, Entity, GroupAccount } from "@verzo/api-client/model"
+import type { ClosePack, Entity, GroupAccount } from "@sayla/api-client/model"
 
 import type {
   ClosePackView,

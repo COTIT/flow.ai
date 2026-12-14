@@ -1,4 +1,4 @@
-import { Skeleton } from "@verzo/ui/components/skeleton"
+import { Skeleton } from "@sayla/ui/components/skeleton"
 
 /** Shown the moment a menu link is pressed, while the next screen loads. */
 export default function Loading() {
