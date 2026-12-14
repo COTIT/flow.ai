@@ -41,7 +41,7 @@ if (!existsSync(manifest)) {
   renameSync(temporary, manifest)
 }
 
-const env = { SQLX_OFFLINE: "true", ...process.env, VERZO_ENDPOINT_MODULES: manifest }
+const env = { SQLX_OFFLINE: "true", ...process.env, SAYLA_ENDPOINT_MODULES: manifest }
 const args = ["test", "--locked", "--test", "focus", "--"]
 const filter = test ? [selector, "--exact"] : [feature + "::"]
 // libtest succeeds on an empty filter. Check its inventory before reporting a passing test.

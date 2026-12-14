@@ -20,7 +20,7 @@ use axum::{
 use base64::Engine;
 use serde_json::{Value, json};
 use uuid::Uuid;
-use verzo_360_api::shipping::{
+use sayla_360_api::shipping::{
     Address, ApiKey, Customs, CustomsItem, Error, LabelFormat, NewShipment, Parcel, Provider,
     TrackerStatus, VoidStatus,
     easypost::{EasyPost, sign_v1},
@@ -276,7 +276,7 @@ fn addr(country: &str) -> Address {
 async fn quote(
     p: &Provider,
     accounts: &[String],
-) -> Result<verzo_360_api::shipping::Quoted, Error> {
+) -> Result<sayla_360_api::shipping::Quoted, Error> {
     let (from, to) = (addr("US"), addr("DE"));
     let parcel = Parcel {
         weight_oz: "35.3".into(),

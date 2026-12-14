@@ -8,7 +8,7 @@ use common::{
 };
 use serde_json::json;
 use sqlx::PgPool;
-use verzo_360_api::{build_app, mail::Mailer};
+use sayla_360_api::{build_app, mail::Mailer};
 
 const RESEND: &str = "/v1/email/verification-notification";
 
@@ -21,7 +21,7 @@ fn failed_location() -> Option<String> {
 }
 
 /// Token from the newest verification mail.
-fn last_token(outbox: &verzo_360_api::mail::Outbox) -> String {
+fn last_token(outbox: &sayla_360_api::mail::Outbox) -> String {
     let mails = verification_mails(outbox);
     let body = &mails.last().expect("no verification mail").body;
     let marker = format!("{API_PUBLIC_URL}/v1/verify-email/");

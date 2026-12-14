@@ -1,4 +1,4 @@
-# Verzo staging: API + own Postgres + Mailpit + the five apps, routed by the VPS's existing Traefik.
+# Sayla staging: API + own Postgres + Mailpit + the five apps, routed by the VPS's existing Traefik.
 # Run from the repo root (see deploy/staging/README.md):
 #   docker compose -f deploy/staging/docker-compose.staging.yml --env-file deploy/staging/.env.staging up -d
 # Staging only: fake payments, mail caught by Mailpit, no prod secret anywhere.
@@ -31,7 +31,7 @@ x-api-env: &api-env
   DATABASE_URL_FILE: /run/secrets/database_url
   CREDENTIALS_KEY_FILE: /run/secrets/credentials_key
   BIND_ADDR: 0.0.0.0:8080
-  RUST_LOG: ${RUST_LOG:-verzo_360_api=info,tower_http=info}
+  RUST_LOG: ${RUST_LOG:-sayla_360_api=info,tower_http=info}
   FRONTEND_URL: https://staging-office.genesy.app
   API_PUBLIC_URL: https://staging-api.genesy.app
   SHOP_PUBLIC_URL: https://staging-shop.genesy.app

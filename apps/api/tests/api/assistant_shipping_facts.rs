@@ -90,7 +90,7 @@ async fn rate(
     .to_string()
 }
 
-/// Proposes the buy as Verzo would; (status, body).
+/// Proposes the buy as Sayla would; (status, body).
 async fn propose(
     api: &Api,
     token: &str,

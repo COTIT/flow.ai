@@ -9,7 +9,7 @@ use common::{Api, signup};
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use uuid::Uuid;
-use verzo_360_api::{CredentialKey, build_app, mail::Mailer};
+use sayla_360_api::{CredentialKey, build_app, mail::Mailer};
 
 const MASK: &str = "********";
 const RE_ENTER: &str = "Enter this credential again.";

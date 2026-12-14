@@ -20,7 +20,7 @@ use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
 use rust_decimal::Decimal;
 use serde_json::{Value, json};
 use sqlx::PgPool;
-use verzo_360_api::{
+use sayla_360_api::{
     CredentialKey,
     integrations::{
         capability::{
@@ -291,7 +291,7 @@ fn po(eid: &str) -> NewPo {
     }
 }
 
-fn rejected(o: CreateOutcome) -> verzo_360_api::integrations::capability::ProviderError {
+fn rejected(o: CreateOutcome) -> sayla_360_api::integrations::capability::ProviderError {
     match o {
         CreateOutcome::Rejected(e) => e,
         CreateOutcome::Created { id, .. } => panic!("created {id}"),
@@ -300,7 +300,7 @@ fn rejected(o: CreateOutcome) -> verzo_360_api::integrations::capability::Provid
     }
 }
 
-fn ambiguous(o: CreateOutcome) -> verzo_360_api::integrations::capability::ProviderError {
+fn ambiguous(o: CreateOutcome) -> sayla_360_api::integrations::capability::ProviderError {
     match o {
         CreateOutcome::Ambiguous(e) => e,
         CreateOutcome::Created { id, .. } => panic!("created {id}"),

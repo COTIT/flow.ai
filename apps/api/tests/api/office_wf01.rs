@@ -9,7 +9,7 @@ use crate::{
 use rust_decimal::Decimal;
 use sqlx::PgPool;
 use uuid::Uuid;
-use verzo_360_api::{
+use sayla_360_api::{
     integrations::{
         capability::{
             CreateOutcome, Cursor, ErrorClass, NewPo, NewPoLine, PurchaseOrderSink,

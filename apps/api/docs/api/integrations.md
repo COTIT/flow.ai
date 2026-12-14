@@ -163,7 +163,7 @@ Mapping JSON: `id, pair_id, entity, source_id, target_id, source_label, target_l
 
 A live `odoo` connection row gets `SourceClient::Odoo`. The client reads `base_url` and `database` from the config and opens the `api_key` secret on its first call. In fake mode (`INTEGRATIONS_PROVIDERS=fake`) the in-process fake still answers.
 
-**Transport.** Every call is `POST {base_url}/json/2/<model>/<method>` with `Authorization: bearer <key>`, `Content-Type: application/json; charset=utf-8`, `User-Agent: verzo`, and `X-Odoo-Database` when `database` is set. The body is always a JSON object of named arguments, because Odoo drops an array body without an error (facts §0a). Each call has a 30 s limit. Amounts are parsed from the JSON number text into exact decimals and never pass through a float.
+**Transport.** Every call is `POST {base_url}/json/2/<model>/<method>` with `Authorization: bearer <key>`, `Content-Type: application/json; charset=utf-8`, `User-Agent: sayla`, and `X-Odoo-Database` when `database` is set. The body is always a JSON object of named arguments, because Odoo drops an array body without an error (facts §0a). Each call has a 30 s limit. Amounts are parsed from the JSON number text into exact decimals and never pass through a float.
 
 | Operation | Call |
 |---|---|

@@ -8,7 +8,7 @@ use axum::{
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use uuid::Uuid;
-use verzo_360_api::integrations::parties::scan;
+use sayla_360_api::integrations::parties::scan;
 
 use crate::common::{app, member_with, send, send_raw, signup};
 

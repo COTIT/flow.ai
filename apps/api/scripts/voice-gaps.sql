@@ -1,4 +1,4 @@
--- Voice gap ledger report, Verzo developers only (run on the server, never exposed to Office).
+-- Voice gap ledger report, Sayla developers only (run on the server, never exposed to Office).
 --
 -- All workspaces, redacted (no workspace ids), last 30 days:
 --   psql "$DATABASE_URL" -f apps/api/scripts/voice-gaps.sql

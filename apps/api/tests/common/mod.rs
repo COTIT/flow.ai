@@ -17,7 +17,7 @@ use axum::{
 };
 use chrono::Duration;
 use std::net::SocketAddr;
-use verzo_360_api::{
+use sayla_360_api::{
     AppState, RateLimit, Slots, WorkspaceSlots, build_app,
     mail::{Mailer, Outbox},
 };
@@ -75,25 +75,25 @@ pub fn state(pool: PgPool, mailer: Mailer) -> AppState {
         request_timeout: std::time::Duration::from_secs(60),
         body_deadline: std::time::Duration::from_secs(60),
         credentials: Some(std::sync::Arc::new(
-            verzo_360_api::CredentialKey::from_hex(CREDENTIALS_KEY).unwrap(),
+            sayla_360_api::CredentialKey::from_hex(CREDENTIALS_KEY).unwrap(),
         )),
         assistant_bridge_secret: None,
         product_bulk_enabled: true,
         anthropic_api_key: None,
-        files: Some(verzo_360_api::storage::Store::memory()),
+        files: Some(sayla_360_api::storage::Store::memory()),
         pdf: None,
-        shipping: Some(verzo_360_api::shipping::Provider::Fake(
-            verzo_360_api::shipping::fake::Fake::default(),
+        shipping: Some(sayla_360_api::shipping::Provider::Fake(
+            sayla_360_api::shipping::fake::Fake::default(),
         )),
-        payments: verzo_360_api::payments::Payments::default().with_globadyme_environment(Some(
-            verzo_360_api::payments::GlobadymeEnvironment::Sandbox,
+        payments: sayla_360_api::payments::Payments::default().with_globadyme_environment(Some(
+            sayla_360_api::payments::GlobadymeEnvironment::Sandbox,
         )),
         checkout_hold_max: 500,
         signup_enabled: true,
         google_login: None,
         sms: None,
-        integrations: verzo_360_api::integrations::Runtime::new(
-            verzo_360_api::integrations::providers::Mode::Live,
+        integrations: sayla_360_api::integrations::Runtime::new(
+            sayla_360_api::integrations::providers::Mode::Live,
         )
         .unwrap(),
     }
@@ -211,16 +211,16 @@ pub async fn signup(app: &Router, email: &str, workspace: &str) -> (String, Stri
 }
 
 /// Invite emails only (signup also sends a verification email to the same outbox).
-pub fn invite_mails(outbox: &Outbox) -> Vec<verzo_360_api::mail::Outgoing> {
+pub fn invite_mails(outbox: &Outbox) -> Vec<sayla_360_api::mail::Outgoing> {
     mails_where(outbox, "invited")
 }
 
 /// Verification emails only.
-pub fn verification_mails(outbox: &Outbox) -> Vec<verzo_360_api::mail::Outgoing> {
+pub fn verification_mails(outbox: &Outbox) -> Vec<sayla_360_api::mail::Outgoing> {
     mails_where(outbox, "Verify your email")
 }
 
-fn mails_where(outbox: &Outbox, subject_part: &str) -> Vec<verzo_360_api::mail::Outgoing> {
+fn mails_where(outbox: &Outbox, subject_part: &str) -> Vec<sayla_360_api::mail::Outgoing> {
     outbox
         .lock()
         .unwrap()

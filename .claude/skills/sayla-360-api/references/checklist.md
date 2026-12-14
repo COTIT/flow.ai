@@ -1,4 +1,4 @@
-# verzo-360-api done checklist
+# sayla-360-api done checklist
 
 Select validation by change scope using [the API validation table](../../../../apps/api/README.md#local-validation). Report the checks you ran.
 

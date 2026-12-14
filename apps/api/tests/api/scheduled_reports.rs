@@ -10,7 +10,7 @@ use common::{Api, add_team, invoicing, join_team, member_with, send, signup};
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use uuid::Uuid;
-use verzo_360_api::{
+use sayla_360_api::{
     AppState,
     jobs::{kinds, repo::Claimed},
     mail::{Mailer, Outbox, Outgoing},
@@ -84,7 +84,7 @@ async fn run_kind(state: &AppState, kind: &str) {
         assistant_api_key: None,
         db: state.db.clone(),
         files: None,
-        http: verzo_360_api::outbound::Outbound::new(&[]).unwrap(),
+        http: sayla_360_api::outbound::Outbound::new(&[]).unwrap(),
         credentials: None,
         shipping: None,
         payments: Default::default(),

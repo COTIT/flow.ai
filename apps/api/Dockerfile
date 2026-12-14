@@ -11,24 +11,24 @@ COPY Cargo.toml Cargo.lock ./
 # Stub crate, build, then drop the stub's own artifacts so the real crate always rebuilds.
 RUN mkdir src && echo 'fn main() {}' > src/main.rs && touch src/lib.rs && echo 'fn main() {}' > build.rs \
     && cargo build --release --locked \
-    && cargo clean --release -p verzo-360-api && rm -rf src build.rs
+    && cargo clean --release -p sayla-360-api && rm -rf src build.rs
 COPY . .
 # Staging only (deploy/staging): 1 turns on debug assertions for this crate, which is what lets
 # PAYMENTS_PROVIDER=fake boot. Default 0: the prod image refuses the fake provider. This crate only,
 # so both variants share the dependency layer above.
 ARG ALLOW_FAKE_PAYMENTS=0
-RUN if [ "$ALLOW_FAKE_PAYMENTS" = 1 ]; then set -- --config 'profile.release.package.verzo-360-api.debug-assertions=true'; fi \
+RUN if [ "$ALLOW_FAKE_PAYMENTS" = 1 ]; then set -- --config 'profile.release.package.sayla-360-api.debug-assertions=true'; fi \
     && cargo build --release --locked "$@" \
-    && cp target/release/verzo-360-api /verzo-360-api
+    && cp target/release/sayla-360-api /sayla-360-api
 
 # Runtime: distroless, no shell, non-root (uid 65532).
 # Same Debian release as build stage (trixie = 13): binary links against its glibc.
 FROM gcr.io/distroless/cc-debian13:nonroot@sha256:46bae1955087b0be4992274c775bbc94896c664fad4a45c0ab0cbbb6d4cf47ea AS runtime
 # Links the GHCR package to the repo (Actions push access) and marks our images on the VPS.
 LABEL org.opencontainers.image.source="https://github.com/COTIT/sayla"
-COPY --from=build /verzo-360-api /verzo-360-api
+COPY --from=build /sayla-360-api /sayla-360-api
 ENV BIND_ADDR=0.0.0.0:8080
 EXPOSE 8080
 HEALTHCHECK --interval=10s --timeout=5s --start-period=30s --retries=6 \
-    CMD ["/verzo-360-api", "healthcheck"]
-ENTRYPOINT ["/verzo-360-api"]
+    CMD ["/sayla-360-api", "healthcheck"]
+ENTRYPOINT ["/sayla-360-api"]

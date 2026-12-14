@@ -8,7 +8,7 @@ use common::{app, member_with, send, signup};
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use uuid::Uuid;
-use verzo_360_api::{
+use sayla_360_api::{
     integrations::capability::{OFFICE_CAPABILITIES, keys_of},
     permission_port::{Actor, PortError, require},
 };

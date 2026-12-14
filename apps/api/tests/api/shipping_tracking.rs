@@ -17,7 +17,7 @@ use serde_json::{Value, json};
 use sqlx::PgPool;
 use tower::ServiceExt;
 use uuid::Uuid;
-use verzo_360_api::{
+use sayla_360_api::{
     AppState, CredentialKey, build_app,
     jobs::{
         kinds::{self, Ctx},
@@ -188,7 +188,7 @@ fn ctx(w: &W) -> Ctx {
         assistant_api_key: None,
         db: w.s.api.pool.clone(),
         files: None,
-        http: verzo_360_api::outbound::Outbound::new(&[]).unwrap(),
+        http: sayla_360_api::outbound::Outbound::new(&[]).unwrap(),
         credentials: w.state.credentials.clone(),
         payments: Default::default(),
         shipping: Some(Provider::Fake(w.fake.clone())),

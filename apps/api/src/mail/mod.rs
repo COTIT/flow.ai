@@ -151,7 +151,7 @@ enum Target<'a> {
 
 impl Mailer {
     /// `url` like `smtp://127.0.0.1:1025` or `smtps://resend:<key>@smtp.resend.com:465`.
-    /// `from` like `Verzo <no-reply@genesy.app>`.
+    /// `from` like `Sayla <no-reply@genesy.app>`.
     pub fn smtp(url: &str, from: &str) -> Result<Self, String> {
         let transport = AsyncSmtpTransport::<Tokio1Executor>::from_url(url)
             .map_err(|e| format!("SMTP_URL invalid: {e}"))?

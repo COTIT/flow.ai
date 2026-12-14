@@ -15,7 +15,7 @@ test("selects transitive helpers, rejects empty matches and propagates failures"
   const calls = join(dir, "calls")
   writeFileSync(join(dir, "cargo"), `#!/usr/bin/env node
 const fs = require("node:fs")
-fs.appendFileSync(process.env.CALLS, JSON.stringify({args: process.argv.slice(2), modules: fs.readFileSync(process.env.VERZO_ENDPOINT_MODULES, "utf8")}) + "\\n")
+fs.appendFileSync(process.env.CALLS, JSON.stringify({args: process.argv.slice(2), modules: fs.readFileSync(process.env.SAYLA_ENDPOINT_MODULES, "utf8")}) + "\\n")
 if (process.argv.includes("--list")) console.log(process.env.INVENTORY)
 else process.exit(37)
 `, { mode: 0o755 })

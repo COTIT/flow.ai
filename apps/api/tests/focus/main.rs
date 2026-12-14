@@ -2,4 +2,4 @@
 #[path = "../common/mod.rs"]
 mod common;
 
-include!(env!("VERZO_ENDPOINT_MODULES"));
+include!(env!("SAYLA_ENDPOINT_MODULES"));

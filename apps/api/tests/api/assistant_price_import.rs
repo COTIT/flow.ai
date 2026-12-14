@@ -22,11 +22,11 @@ struct World {
 }
 
 async fn world(pool: PgPool) -> World {
-    let mut state = common::state(pool.clone(), verzo_360_api::mail::Mailer::capture().0);
+    let mut state = common::state(pool.clone(), sayla_360_api::mail::Mailer::capture().0);
     state.assistant_bridge_secret = Some(std::sync::Arc::new(
-        verzo_360_api::AssistantSecret::new(KEY.into()).unwrap(),
+        sayla_360_api::AssistantSecret::new(KEY.into()).unwrap(),
     ));
-    let app = verzo_360_api::build_app(state);
+    let app = sayla_360_api::build_app(state);
     let (owner, ws) = signup(&app, "prices@example.test", "prices").await;
     let session = session(&app, &ws, &owner).await;
     World {

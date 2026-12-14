@@ -20,7 +20,7 @@ use hmac::{Hmac, KeyInit, Mac};
 use serde_json::{Value, json};
 use sha2::Sha256;
 use sqlx::PgPool;
-use verzo_360_api::{
+use sayla_360_api::{
     CredentialKey,
     jobs::{
         kinds::{self, Ctx},

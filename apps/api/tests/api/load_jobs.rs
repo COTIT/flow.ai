@@ -12,7 +12,7 @@ use serde_json::json;
 use sqlx::PgPool;
 use tokio::sync::watch;
 use uuid::Uuid;
-use verzo_360_api::{
+use sayla_360_api::{
     AppError, db,
     jobs::{
         repo::{self, NewJob},

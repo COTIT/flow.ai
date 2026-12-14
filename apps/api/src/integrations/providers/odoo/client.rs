@@ -130,7 +130,7 @@ impl Client {
             .request(reqwest::Method::POST, &url)
             .header("authorization", format!("bearer {}", key.expose()))
             .header("content-type", "application/json; charset=utf-8")
-            .header("user-agent", "verzo")
+            .header("user-agent", "sayla")
             .timeout(self.timeout)
             .body(args.to_string());
         if let Some(db) = &self.database {

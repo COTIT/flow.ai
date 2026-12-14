@@ -11,7 +11,7 @@ use axum::{
 use common::{app_with_mail, member_with, send, signup, state};
 use serde_json::{Value, json};
 use sqlx::PgPool;
-use verzo_360_api::{
+use sayla_360_api::{
     build_app,
     integrations::{
         Runtime,
@@ -367,7 +367,7 @@ async fn test_probe_sets_status(pool: PgPool) {
         error_class: Some(class),
         detail: Some("refused".into()),
     };
-    use verzo_360_api::integrations::capability::ErrorClass;
+    use sayla_360_api::integrations::capability::ErrorClass;
     w.fake
         .script(&id, vec![fail("purchase_request.read", ErrorClass::Auth)]);
     let (_, b) = w.post(&test, json!({})).await;

@@ -313,7 +313,7 @@ fn answer(
     let parts: Vec<&str> = segs.iter().map(String::as_str).collect();
     match (method.as_str(), parts.as_slice()) {
         ("GET", ["api", "method", "frappe.auth.get_logged_user"]) => {
-            json_reply(200, &json!({"message": "verzo-bot@example.test"}))
+            json_reply(200, &json!({"message": "sayla-bot@example.test"}))
         }
         // Meta bundle (shape seen live in E-L1): custom fields in `fields`, the active
         // workflow in `__workflow_docs`.
@@ -344,7 +344,7 @@ fn answer(
                     417,
                     &error_body(
                         "UniqueValidationError",
-                        Some("Verzo Correlation ID must be unique"),
+                        Some("Sayla Correlation ID must be unique"),
                     ),
                 );
             }

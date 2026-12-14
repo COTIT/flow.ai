@@ -6,7 +6,7 @@ use axum::http::{Method, StatusCode};
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use uuid::Uuid;
-use verzo_360_api::cleanup;
+use sayla_360_api::cleanup;
 
 type GapRow = (
     Uuid,

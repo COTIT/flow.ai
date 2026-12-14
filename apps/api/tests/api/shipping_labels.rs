@@ -11,7 +11,7 @@ use axum::http::{Method, StatusCode};
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use uuid::Uuid;
-use verzo_360_api::{
+use sayla_360_api::{
     build_app,
     mail::Mailer,
     shipping::{Error, Provider, fake::Fake},
@@ -387,7 +387,7 @@ async fn no_key_and_a_refused_key_are_readable_422s(pool: PgPool) {
             Method::POST,
             "/settings",
             Some(json!({ "integrations": { "shipping": { "easypost": {
-                "api_key": verzo_360_api::shipping::fake::BAD_KEY } } } })),
+                "api_key": sayla_360_api::shipping::fake::BAD_KEY } } } })),
             None,
         )
         .await;

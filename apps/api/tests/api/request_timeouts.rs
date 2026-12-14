@@ -20,7 +20,7 @@ use serde_json::{Value, json};
 use sqlx::PgPool;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tower::ServiceExt;
-use verzo_360_api::{Slots, WorkspaceSlots, build_app, db, mail::Mailer};
+use sayla_360_api::{Slots, WorkspaceSlots, build_app, db, mail::Mailer};
 
 async fn send(app: &Router, req: Request<Body>) -> (StatusCode, HeaderMap, Value) {
     let mut req = req;

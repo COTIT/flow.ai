@@ -7,7 +7,7 @@ use rust_decimal::Decimal;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use uuid::Uuid;
-use verzo_360_api::{
+use sayla_360_api::{
     AppState,
     jobs::{kinds, repo::Claimed},
 };
@@ -53,7 +53,7 @@ async fn run(api: &Api, state: &AppState, pair: &str, template: &str) -> (Status
         assistant_api_key: None,
         db: api.pool.clone(),
         files: None,
-        http: verzo_360_api::outbound::Outbound::new(&[]).unwrap(),
+        http: sayla_360_api::outbound::Outbound::new(&[]).unwrap(),
         credentials: None,
         payments: Default::default(),
     };

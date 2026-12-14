@@ -46,7 +46,7 @@ if [[ -z "${SKIP_API:-}" ]]; then
   run cargo fmt --check
   run cargo clippy --all-targets -- -D warnings
   run cargo test --tests -- migrations_fill_an_empty_database migrate_fills_an_empty_database
-  run env DATABASE_URL="${DATABASE_URL%/*}/template1" "${CARGO_TARGET_DIR:-target}/debug/verzo-360-api" migrate
+  run env DATABASE_URL="${DATABASE_URL%/*}/template1" "${CARGO_TARGET_DIR:-target}/debug/sayla-360-api" migrate
   run cargo test --no-fail-fast -- --skip migrations_fill_an_empty_database --skip migrate_fills_an_empty_database
   [ "$(grep -ciE 'laravel|vimdesk' openapi.json)" = 0 ] || { echo "FAILED: internal names in spec"; fail=1; }
   docker rm -f -v "$PG" >/dev/null 2>&1

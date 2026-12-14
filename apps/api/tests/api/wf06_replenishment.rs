@@ -60,7 +60,7 @@ async fn seed(api: &Api) -> Seed {
     .bind(json!({
         "min": "10.0", "max": "20.0", "forecast": "0.0", "in_progress": "0", "qty_to_order": "3",
         "read_run_ids": [rr],
-        "labels": {"product": "Verzo Maize 50kg", "location": "WH/Stock", "supplier": "Verzo Vendor One", "uom": "Units"}
+        "labels": {"product": "Sayla Maize 50kg", "location": "WH/Stock", "supplier": "Sayla Vendor One", "uom": "Units"}
     }))
     .fetch_all(p)
     .await
@@ -128,8 +128,8 @@ async fn wf06_list_shows_calculation_and_estimate(pool: PgPool) {
     assert_eq!(row["qty"], "3");
     assert_eq!(row["unit_price"], "1.335");
     assert_eq!(row["est_cost"], "4.01");
-    assert_eq!(row["product_label"], "Verzo Maize 50kg");
-    assert_eq!(row["supplier_label"], "Verzo Vendor One");
+    assert_eq!(row["product_label"], "Sayla Maize 50kg");
+    assert_eq!(row["supplier_label"], "Sayla Vendor One");
     assert_eq!(row["uom_label"], "Units");
     assert_eq!(row["rationale"]["qty_to_order"], "3");
     assert!(row["as_of"].is_string());

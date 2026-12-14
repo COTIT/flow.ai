@@ -7,7 +7,7 @@ use axum::http::{Method, StatusCode};
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use uuid::Uuid;
-use verzo_360_api::{
+use sayla_360_api::{
     integrations::{Runtime, providers::fake::Fake},
     jobs::{self, kinds::Ctx, runner::Step},
 };
@@ -17,7 +17,7 @@ use crate::common::{self, Api, member_with, send_full};
 
 /// Run the queued `wf12_run` jobs with the fake provider (as the e2e stack does).
 async fn run_jobs(pool: &PgPool) {
-    let mut state = common::state(pool.clone(), verzo_360_api::mail::Mailer::capture().0);
+    let mut state = common::state(pool.clone(), sayla_360_api::mail::Mailer::capture().0);
     state.integrations = Runtime::fake(Fake::default()).unwrap();
     let ctx = Ctx {
         shipping: None,
@@ -25,7 +25,7 @@ async fn run_jobs(pool: &PgPool) {
         assistant_api_key: None,
         db: state.db.clone(),
         files: state.files.clone(),
-        http: verzo_360_api::outbound::Outbound::new(&[]).unwrap(),
+        http: sayla_360_api::outbound::Outbound::new(&[]).unwrap(),
         credentials: state.credentials.clone(),
         payments: state.payments.clone(),
     };

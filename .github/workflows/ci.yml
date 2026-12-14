@@ -106,7 +106,7 @@ jobs:
       - run: cargo clippy --all-targets -- -D warnings
       - name: Keep only dependencies in the cache
         if: github.ref == 'refs/heads/main' && steps.deps.outputs.cache-hit != 'true'
-        run: cargo clean -p verzo-360-api
+        run: cargo clean -p sayla-360-api
       - if: github.ref == 'refs/heads/main' && steps.deps.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -212,7 +212,7 @@ jobs:
         run: test "$(grep -ciE 'laravel|vimdesk' openapi.json)" = 0
       - name: Keep only dependencies in the cache
         if: matrix.shard == 0 && github.ref == 'refs/heads/main' && steps.deps.outputs.cache-hit != 'true'
-        run: cargo clean -p verzo-360-api
+        run: cargo clean -p sayla-360-api
       - if: matrix.shard == 0 && github.ref == 'refs/heads/main' && steps.deps.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -420,7 +420,7 @@ jobs:
       - name: Keep only dependencies in the cache
         if: matrix.shard == 1 && github.ref == 'refs/heads/main' && steps.deps.outputs.cache-hit != 'true'
         working-directory: apps/api
-        run: cargo clean -p verzo-360-api
+        run: cargo clean -p sayla-360-api
       - if: matrix.shard == 1 && github.ref == 'refs/heads/main' && steps.deps.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:

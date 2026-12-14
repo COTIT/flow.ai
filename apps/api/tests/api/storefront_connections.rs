@@ -4,7 +4,7 @@ use crate::common::{self, Api, invoicing::stock, send};
 use axum::http::{Method, StatusCode};
 use serde_json::{Value, json};
 use sqlx::PgPool;
-use verzo_360_api::{
+use sayla_360_api::{
     build_app,
     mail::Mailer,
     payments::{Provider, fake::Fake},

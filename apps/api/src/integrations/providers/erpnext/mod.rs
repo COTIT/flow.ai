@@ -184,7 +184,7 @@ impl Client {
                 format!("token {}:{}", self.api_key, secret.expose()),
             )
             .header("Accept", "application/json")
-            .header("User-Agent", "verzo");
+            .header("User-Agent", "sayla");
         if let Some((ctype, b)) = body {
             req = req.header("Content-Type", ctype).body(b);
         }

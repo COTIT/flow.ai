@@ -2329,8 +2329,8 @@ fn assistant_coverage_record_contains_only_operation_status_and_test_identity() 
 /// Boot fills the assistant operation inventory: first proposal after deploy skips the spec build.
 #[tokio::test]
 async fn boot_warm_up_builds_assistant_operation_inventory() {
-    verzo_360_api::warm_up().await;
-    assert!(verzo_360_api::assistant_operations_ready());
+    sayla_360_api::warm_up().await;
+    assert!(sayla_360_api::assistant_operations_ready());
 }
 
 #[test]

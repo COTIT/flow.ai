@@ -10,13 +10,13 @@ use common::{FRONTEND_URL, PASSWORD, app_with_mail, post, send, signup};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use sqlx::PgPool;
-use verzo_360_api::{build_app, mail::Mailer};
+use sayla_360_api::{build_app, mail::Mailer};
 
 const NOT_FOUND: &str = "The requested resource could not be found.";
 
 struct World {
     app: Router,
-    outbox: verzo_360_api::mail::Outbox,
+    outbox: sayla_360_api::mail::Outbox,
     pool: PgPool,
     owner_token: String,
     ws: String,

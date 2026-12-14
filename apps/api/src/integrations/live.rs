@@ -1249,10 +1249,10 @@ fn netsuite_writer(gate: &str) -> Option<(netsuite::Client, Vec<String>, PoIds)>
     Some((client, secrets, ids))
 }
 
-/// `VERZO-SMOKE-<gate>-<8 random hex of a v7 uuid>`: inside the documented eid charset (N2 l.194).
+/// `SAYLA-SMOKE-<gate>-<8 random hex of a v7 uuid>`: inside the documented eid charset (N2 l.194).
 fn smoke_eid(gate: &str) -> String {
     format!(
-        "VERZO-SMOKE-{gate}-{}",
+        "SAYLA-SMOKE-{gate}-{}",
         &Uuid::now_v7().simple().to_string()[24..]
     )
 }

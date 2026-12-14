@@ -5,7 +5,7 @@ use axum::http::{Method, StatusCode};
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use uuid::Uuid;
-use verzo_360_api::{
+use sayla_360_api::{
     AppState,
     jobs::{kinds, repo::Claimed},
     mail::{Mailer, Outbox},
@@ -194,7 +194,7 @@ async fn create_run_queues_job_once_per_key(pool: PgPool) {
 }
 
 #[sqlx::test]
-async fn wf05_verzo_cannot_pass_raw_filter(pool: PgPool) {
+async fn wf05_sayla_cannot_pass_raw_filter(pool: PgPool) {
     let api = Api::new(pool, "/reports/cross").await;
     let pair = pair(&api, "active", "wf05_report").await;
     let mut body = run_body(&pair);
@@ -397,7 +397,7 @@ pub(crate) async fn run_reports(state: &AppState) {
         assistant_api_key: None,
         db: state.db.clone(),
         files: None,
-        http: verzo_360_api::outbound::Outbound::new(&[]).unwrap(),
+        http: sayla_360_api::outbound::Outbound::new(&[]).unwrap(),
         credentials: None,
         shipping: None,
         payments: Default::default(),

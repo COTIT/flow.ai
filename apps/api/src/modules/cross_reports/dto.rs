@@ -93,7 +93,7 @@ pub struct Range {
     pub to: NaiveDate,
 }
 
-/// Dates from `params`; any other key fails on `params` (Verzo cannot pass raw filters).
+/// Dates from `params`; any other key fails on `params` (Sayla cannot pass raw filters).
 fn range(r: &mut Rules, params: &BTreeMap<String, Value>) -> Option<Range> {
     let extra: Vec<&str> = params
         .keys()

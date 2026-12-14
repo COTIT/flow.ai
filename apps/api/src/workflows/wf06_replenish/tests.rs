@@ -59,7 +59,7 @@ struct E {
 
 fn price(product: i64, value: &'static str) -> Price {
     Price {
-        partner: (8, "Verzo Vendor One"),
+        partner: (8, "Sayla Vendor One"),
         product: Some(product),
         tmpl: None,
         price: value,
@@ -261,7 +261,7 @@ async fn wf06_proposal_uses_odoo_qty_to_order(pool: PgPool) {
     assert_eq!(p.rationale["in_progress"], "0");
     assert_eq!(p.rationale["netsuite_on_order"], "0");
     assert_eq!(p.rationale["read_run_ids"].as_array().unwrap().len(), 2);
-    assert_eq!(p.rationale["labels"]["supplier"], "Verzo Vendor One");
+    assert_eq!(p.rationale["labels"]["supplier"], "Sayla Vendor One");
     assert_eq!(p.unit_price.as_deref(), Some("11.0"));
     assert_eq!(p.est_cost.as_deref(), Some("220.00"));
     assert_eq!(fake::other_writes(&w.db), 0);

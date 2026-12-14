@@ -31,7 +31,7 @@ Limits: a run covers at most 366 days (years 2000 to 2100). Starting the same re
 
 ## POST /v1/workspace/{workspace}/reports/cross/runs
 
-Body `{template_key, pair_id, date_from, date_to}` (yyyy-mm-dd, `date_from <= date_to`). Any other key fails on `params` (Verzo cannot pass raw filters). Optional `Idempotency-Key`.
+Body `{template_key, pair_id, date_from, date_to}` (yyyy-mm-dd, `date_from <= date_to`). Any other key fails on `params` (Sayla cannot pass raw filters). Optional `Idempotency-Key`.
 
 202 `{data: {report_run_id}}`; queues job `wf05_report_run`. 404 when the pair is unknown, foreign, inactive or not a report pair. 422 field errors.
 

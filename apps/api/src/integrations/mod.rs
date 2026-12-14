@@ -1,4 +1,4 @@
-//! Provider-agnostic glue (Verzo WF-01): connections to customer systems, pairs, id mappings,
+//! Provider-agnostic glue (Sayla WF-01): connections to customer systems, pairs, id mappings,
 //! poll cursors, correlation links and connection probes. Provider adapters live in `providers`.
 
 use serde::Deserialize;

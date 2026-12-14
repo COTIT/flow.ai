@@ -6,7 +6,7 @@ use axum::http::{Method, StatusCode};
 use common::send;
 use serde_json::json;
 use sqlx::PgPool;
-use verzo_360_api::{bootstrap, build_app, mail::Mailer};
+use sayla_360_api::{bootstrap, build_app, mail::Mailer};
 
 fn signup() -> serde_json::Value {
     json!({ "first_name": "Ada", "last_name": "Owner", "email": "ada@prod.test",

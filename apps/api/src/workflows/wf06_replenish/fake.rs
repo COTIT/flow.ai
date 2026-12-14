@@ -46,7 +46,7 @@ impl Op {
     /// Manual rule for product 3 at WH/Stock (5): min 10, max 20, forecast 0 → orders `qty`.
     pub fn manual(qty: &str) -> Self {
         Self {
-            product: (3, "Verzo Maize 50kg"),
+            product: (3, "Sayla Maize 50kg"),
             location: (5, "WH/Stock"),
             trigger: "manual",
             min: "10.0",
@@ -160,7 +160,7 @@ fn op_row(id: i64, o: &Op) -> Value {
     json!({
         "id": id, "trigger": o.trigger, "product_id": [o.product.0, o.product.1],
         "location_id": [o.location.0, o.location.1], "warehouse_id": [1, "WH"],
-        "company_id": [1, "Verzo"], "product_min_qty": n(o.min), "product_max_qty": n(o.max),
+        "company_id": [1, "Sayla"], "product_min_qty": n(o.min), "product_max_qty": n(o.max),
         "qty_forecast": n(o.forecast), "qty_to_order": n(&o.to_order),
         "supplier_id": o.supplier.map_or(json!(false), |s| json!([s, "vendor price"])),
         "route_id": false,

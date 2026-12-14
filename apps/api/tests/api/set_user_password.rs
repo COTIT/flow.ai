@@ -11,7 +11,7 @@ use common::send;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use uuid::Uuid;
-use verzo_360_api::{AppState, bootstrap, build_app, mail::Mailer};
+use sayla_360_api::{AppState, bootstrap, build_app, mail::Mailer};
 
 const NEW: &str = "N3w!Passw0rd-xyz";
 

@@ -19,7 +19,7 @@ use axum::{
 use common::{Api, fake_smtp, member_with};
 use serde_json::{Value, json};
 use sqlx::PgPool;
-use verzo_360_api::{
+use sayla_360_api::{
     build_app, cleanup,
     mail::{Mailer, graph},
     outbound::Outbound,
@@ -94,7 +94,7 @@ struct Fakes {
     smtp_port: u16,
     inbox: fake_smtp::Inbox,
     graph: GraphLog,
-    outbox: verzo_360_api::mail::Outbox,
+    outbox: sayla_360_api::mail::Outbox,
 }
 
 /// An app whose mailer trusts `localhost` (the SMTP fake), talks to the Graph fake, and

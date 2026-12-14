@@ -4,7 +4,7 @@ use crate::common::Api;
 use serde_json::json;
 use sqlx::PgPool;
 use uuid::Uuid;
-use verzo_360_api::cleanup;
+use sayla_360_api::cleanup;
 
 async fn context(api: &Api, days: i32, state: &str) -> Uuid {
     let session = api

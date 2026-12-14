@@ -1,7 +1,7 @@
 //! Permission catalog: frozen copy of Laravel `src/Domain/**/V1/Permissions/permissions.json`
 //! as `PermissionHelper` serves it (43 groups, 222 names), plus 3 groups Laravel checked
 //! but never catalogued, plus `specialoffer`, `pdftemplate`, `accounting`, `taxprofile`, `purchaseorder`, `stocktake`, `import`, `shipment`, `salesreturn`, `purchasereturn`, `supplierbill`, `supplierpayment` and `integration` (59 / 319). Name =
-//! `group.action`. `integration.*`: Verzo glue (WF-01), not Laravel.
+//! `group.action`. `integration.*`: Sayla glue (WF-01), not Laravel.
 //! `cashregister.refund` / `cashregister.adjust`: privileged Till approval (D14), not Laravel.
 //! Regenerate when a ported module adds actions.
 
@@ -104,7 +104,7 @@ pub const GROUPS: &[(&str, &[&str])] = &[
         "hourregistration",
         &["create", "delete", "get", "list", "update"],
     ),
-    // import: Verzo master-data imports (masterplan §15).
+    // import: Sayla master-data imports (masterplan §15).
     (
         "import",
         &["apply", "create", "get", "list", "upload", "validate"],
@@ -135,7 +135,7 @@ pub const GROUPS: &[(&str, &[&str])] = &[
     ("lead", &["create", "delete", "get", "list", "update"]),
     ("manufacturing", &["manage", "release.compliance_override"]),
     ("order", &["create", "delete", "list", "update", "view"]),
-    // pdftemplate: added by Verzo in F5a (Laravel checked it, never catalogued).
+    // pdftemplate: added by Sayla in F5a (Laravel checked it, never catalogued).
     (
         "pdftemplate",
         &["create", "delete", "list", "update", "view"],
@@ -187,7 +187,7 @@ pub const GROUPS: &[(&str, &[&str])] = &[
         &["create", "delete", "get", "history", "list", "update"],
     ),
     ("reminder", &["create", "delete", "get", "list", "update"]),
-    // salesgroup, shipmentmethod, vatgroup: added by Verzo (Laravel checked them, never catalogued).
+    // salesgroup, shipmentmethod, vatgroup: added by Sayla (Laravel checked them, never catalogued).
     ("salesgroup", &["create", "delete", "get", "list", "update"]),
     // salesreturn: Flow ERP M4 customer returns and credits (masterplan §15), not Laravel.
     (
@@ -208,7 +208,7 @@ pub const GROUPS: &[(&str, &[&str])] = &[
         "shipmentmethod",
         &["create", "delete", "get", "list", "update"],
     ),
-    // specialoffer: added by Verzo in F3b (Laravel checked it, never catalogued).
+    // specialoffer: added by Sayla in F3b (Laravel checked it, never catalogued).
     (
         "specialoffer",
         &["create", "delete", "list", "update", "view"],

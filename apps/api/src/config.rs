@@ -110,7 +110,7 @@ pub struct Config {
     /// `GENESY_ALLOW_DEMO_SEED`: `seed-demo` may run. Only the staging compose sets it.
     pub allow_demo_seed: bool,
     /// `SKIP_BOOT_MIGRATIONS`: boot without migrating. The VPS composes set it; their deploy
-    /// runs `verzo-360-api migrate` as its own step. Off by default, so dev and tests migrate.
+    /// runs `sayla-360-api migrate` as its own step. Off by default, so dev and tests migrate.
     pub skip_boot_migrations: bool,
 }
 
@@ -193,7 +193,7 @@ impl Config {
         Self::from_lookup(|key| files.get(key).cloned().or_else(|| env(key)))
     }
 
-    /// Only `DATABASE_URL` (or `DATABASE_URL_FILE`), for `verzo-360-api migrate`: the deploy's
+    /// Only `DATABASE_URL` (or `DATABASE_URL_FILE`), for `sayla-360-api migrate`: the deploy's
     /// migrate step and CI's template DB need no other config.
     pub fn database_url_from_env() -> Result<String, String> {
         database_url(

@@ -13,18 +13,18 @@ use crate::{
 use axum::http::{Method, StatusCode};
 use serde_json::{Value, json};
 use sqlx::PgPool;
-use verzo_360_api::jobs::{self, kinds::Ctx, runner::Step};
+use sayla_360_api::jobs::{self, kinds::Ctx, runner::Step};
 
 /// Run queued import apply jobs to the end.
 pub(crate) async fn drain_imports(pool: &PgPool) {
-    let state = common::state(pool.clone(), verzo_360_api::mail::Mailer::capture().0);
+    let state = common::state(pool.clone(), sayla_360_api::mail::Mailer::capture().0);
     let ctx = Ctx {
         shipping: None,
         invoice_state: Some(state.clone()),
         assistant_api_key: None,
         db: state.db.clone(),
         files: state.files.clone(),
-        http: verzo_360_api::outbound::Outbound::new(&[]).unwrap(),
+        http: sayla_360_api::outbound::Outbound::new(&[]).unwrap(),
         credentials: state.credentials.clone(),
         payments: state.payments.clone(),
     };

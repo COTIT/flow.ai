@@ -40,7 +40,7 @@ pub mod wf22;
 const TIMEOUT: Duration = Duration::from_secs(30);
 /// API path prefix (facts §0; `v3` is Z-L16).
 const API_PATH: &str = "/inventory/v1";
-/// Zoho's default and Verzo's page size (facts §4; the maximum is Z-L10).
+/// Zoho's default and Sayla's page size (facts §4; the maximum is Z-L10).
 pub const PER_PAGE: usize = 200;
 /// Calls one read run may make (PLAN-ZOHO §4).
 pub const RUN_CALL_CAP: usize = 100;

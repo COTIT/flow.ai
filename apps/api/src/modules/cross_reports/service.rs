@@ -54,7 +54,7 @@ pub async fn queue_run(
     definition: Option<Uuid>,
     input: &RunInput,
 ) -> Result<Uuid, AppError> {
-    // One open run per pair, template and dates: a repeat (Verzo, a mail slot) gets that one.
+    // One open run per pair, template and dates: a repeat (Sayla, a mail slot) gets that one.
     if let Some(open) = repo::open_run(
         &mut *conn,
         ws,

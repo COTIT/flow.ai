@@ -11,7 +11,7 @@ use axum::{
 use common::{Api, member_with, send, send_raw};
 use serde_json::{Value, json};
 use sqlx::PgPool;
-use verzo_360_api::{build_app, mail::Mailer};
+use sayla_360_api::{build_app, mail::Mailer};
 
 const PIN: &str = "4821";
 

@@ -1,6 +1,6 @@
 # Order-to-fulfilment workflows (WF-07)
 
-Contract: `docs/integrations/contracts.md` §11.11, §11.19. A workflow is a list of steps from a fixed library. No expressions, no code. Verzo may draft one; a person other than the author publishes it. Tested against in-process fakes only.
+Contract: `docs/integrations/contracts.md` §11.11, §11.19. A workflow is a list of steps from a fixed library. No expressions, no code. Sayla may draft one; a person other than the author publishes it. Tested against in-process fakes only.
 
 ## Spec v1
 
