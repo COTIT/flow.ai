@@ -10,7 +10,11 @@
  * POST /farm/vouchers/redeem.
  */
 export interface RedeemRequest {
-  code: string;
+  /**
+     * Supply exactly one of code and voucher_id.
+     * @nullable
+     */
+  code?: string | null;
   /** The ID document checked: `nida`, `voter`, `driving_licence` or `village_letter`. Never its number. */
   id_type: string;
   /**
@@ -18,4 +22,9 @@ export interface RedeemRequest {
      * @nullable
      */
   name_confirmed?: boolean | null;
+  /**
+     * From this staff member's recent respondent search.
+     * @nullable
+     */
+  voucher_id?: string | null;
 }

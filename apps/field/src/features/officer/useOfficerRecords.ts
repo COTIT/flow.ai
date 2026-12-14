@@ -1,3 +1,4 @@
+import { prepared } from '@/lib/offlineStorage'
 import { useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
@@ -24,6 +25,10 @@ interface Provenance {
   verification: Enums['verification_status']
   confidence: Enums['confidence_level'] | null
   captured_at: string
+  captured_by?: string | null
+  captured_by_name?: string | null
+  verified_by_name?: string | null
+  verified_at?: string | null
 }
 
 export interface FarmDetail extends Provenance {
@@ -186,6 +191,10 @@ export function provenanceOf(p: ApiProvenance): Provenance {
     verification: p.verification as Provenance['verification'],
     confidence: p.confidence as Provenance['confidence'],
     captured_at: p.captured_at,
+    captured_by: p.captured_by?.id ?? null,
+    captured_by_name: p.captured_by?.name,
+    verified_by_name: p.verified_by?.name,
+    verified_at: p.verified_at,
   }
 }
 
@@ -198,7 +207,7 @@ export function useCycleDetail(cycleId: string) {
 
   const query = useQuery({
     queryKey: queryKeys.cycle(cycleId),
-    queryFn: () => fetchCycleDetail(cycleId),
+    queryFn: () => prepared('cycle:' + cycleId, () => fetchCycleDetail(cycleId)),
   })
 
   // The crop name is chosen HERE, not in the queryFn: the key is about the

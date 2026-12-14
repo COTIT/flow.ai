@@ -39,7 +39,9 @@ export function AuditTimeline({ events }: { events: AuditEvent[] }) {
           style={{ borderLeft: '2px solid var(--rule-2)' }}
         >
           <span className="type-body-strong">
-            {t(`auditTrail.kind.${event.kind}`, { defaultValue: t('common.other') })}
+            {event.kind === 'refused' && event.detail?.action === 'redeem'
+              ? t('auditTrail.redeemRefused')
+              : t(`auditTrail.kind.${event.kind}`, { defaultValue: t('common.other') })}
           </span>
           <span className="type-note" style={{ color: 'var(--ink-2)' }}>
             {[

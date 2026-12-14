@@ -45,7 +45,7 @@ vi.mock('@/features/farmer/VoucherCard', () => ({
   ),
 }))
 
-const { SurveyScreen } = await import('@/features/farmer/SurveyScreen')
+const { SurveyScreen, SurveyAnswerForm } = await import('@/features/farmer/SurveyScreen')
 const { indexedDbDraftStore } = await import('@/lib/drafts')
 const i18n = (await import('@/i18n')).default
 
@@ -303,6 +303,14 @@ describe('the answer form', () => {
     expect(screen.queryByTestId('survey-question-error')).not.toBeInTheDocument()
   })
 
+  test('an oversized response explains how to retry without discarding answers', () => {
+    submitState.error = Object.assign(new Error('Payload Too Large'), { response: { status: 413 } })
+    render(<SurveyScreen />)
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Remove a photo and try again.')
+    expect(screen.getByTestId('survey-form')).toBeInTheDocument()
+  })
+
   test('a lost connection is said plainly, not as a browser message', () => {
     submitState.error = Object.assign(new Error('Network Error'), { isAxiosError: true, code: 'ERR_NETWORK' })
     render(<SurveyScreen />)
@@ -428,4 +436,54 @@ describe('the draft', () => {
 
     expect(screen.getByTestId('survey-form')).toHaveTextContent('Not saved yet')
   })
+})
+
+
+test('assisted answers require fresh consent before disclosing or submitting the draft', async () => {
+  const submit = { mutateAsync, reset: vi.fn(), ...submitState }
+  render(<SurveyAnswerForm survey={survey() as never} submit={submit as never} assistedPersonId="person" />)
+  expect(submitButton()).toBeDisabled()
+  expect(screen.queryByTestId('survey-question')).not.toBeInTheDocument()
+  fireEvent.submit(screen.getByTestId('survey-form'))
+  expect(mutateAsync).not.toHaveBeenCalled()
+  fireEvent.click(screen.getByRole('checkbox'))
+  await ready()
+  expect(screen.getAllByTestId('survey-question')).toHaveLength(5)
+  fireEvent.click(submitButton())
+  await waitFor(() => expect(mutateAsync).toHaveBeenCalledTimes(1))
+})
+
+test('optional photo is downsampled before attaching, and location requires a separate action', async () => {
+  given({ data: survey({ questions: [{ ...questions[3], kind: 'photo' }] }) })
+  const close = vi.fn()
+  const drawImage = vi.fn()
+  const gps = vi.fn((done) => done({ coords: { latitude: -8.1, longitude: 32.5 } }))
+  Object.defineProperty(navigator, 'geolocation', { value: { getCurrentPosition: gps }, configurable: true })
+  vi.stubGlobal('createImageBitmap', vi.fn().mockResolvedValue({ width: 2000, height: 1000, close }))
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ drawImage } as never)
+  vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL')
+    .mockReturnValueOnce('data:image/jpeg;base64,' + 'A'.repeat(400_004))
+    .mockReturnValueOnce('data:image/jpeg;base64,Zm9v')
+  try {
+    render(<SurveyScreen />)
+    await ready()
+    const file = new File(['photo'], 'photo.jpg', { type: 'image/jpeg' })
+    fireEvent.change(screen.getByLabelText(/take or choose a photo/i), { target: { files: [file] } })
+    expect(submitButton()).toBeDisabled()
+    await screen.findByAltText('Selected photo')
+    expect(drawImage).toHaveBeenCalledTimes(2)
+    expect(close).toHaveBeenCalledOnce()
+    expect(gps).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByRole('button', { name: 'Use my current location' }))
+    await screen.findByText('-8.1, 32.5')
+    fireEvent.click(submitButton())
+    await waitFor(() => expect(mutateAsync).toHaveBeenCalledTimes(1))
+    expect(mutateAsync.mock.calls[0][0].answers.q4).toEqual({
+      jpeg: 'Zm9v', captured_at: expect.stringMatching(/Z$/), location: { latitude: -8.1, longitude: 32.5 },
+    })
+  } finally {
+    vi.restoreAllMocks()
+    vi.unstubAllGlobals()
+    Reflect.deleteProperty(navigator, 'geolocation')
+  }
 })

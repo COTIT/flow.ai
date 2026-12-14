@@ -3,7 +3,7 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { createColumnHelper } from '@tanstack/react-table'
 import { useTranslation } from 'react-i18next'
 
-import { formatMoney } from '@verzo/ui/lib/money'
+import { formatMoney } from '@/lib/format'
 
 import { useSession } from '@/app/session'
 import { useWorkspaceId } from '@/app/workspace'
@@ -17,7 +17,7 @@ import { StatusPill } from '@/components/StatusPill'
 import { TableSurface } from '@/components/TableSurface'
 import { Button } from '@/components/ui/button'
 import { Field, Panel, SectionTitle } from '@/features/ops/surveys/Field'
-import { amountToMinor, countAndAmount } from '@/features/ops/surveys/figures'
+import { amountToMinor, countAndAmount, invalidShillings } from '@/features/ops/surveys/figures'
 import { canAuthorSurveys } from '@/features/ops/surveys/permissions'
 import {
   useCreateSurvey,
@@ -129,7 +129,6 @@ export function SurveyAdminListScreen() {
 
       {admin && createOpen && (
         <NewSurveyPanel
-          onClose={() => setCreateOpen(false)}
           onCreated={(surveyId: string) => void navigate({ to: '/ops/surveys/$surveyId', params: { surveyId } })}
         />
       )}
@@ -176,7 +175,7 @@ const NEW_SURVEY_DEFAULTS: { title_en: string; reward_amount: string; currency_i
  * is what the admin reads. The typed amount becomes integer minor units of the
  * chosen currency by string maths (amountToMinor), never a float.
  */
-function NewSurveyPanel({ onClose, onCreated }: { onClose: () => void; onCreated: (surveyId: string) => void }) {
+function NewSurveyPanel({ onCreated }: { onCreated: (surveyId: string) => void }) {
   const { t } = useTranslation()
   const create = useCreateSurvey()
   const currencies = useCurrencies()
@@ -187,6 +186,7 @@ function NewSurveyPanel({ onClose, onCreated }: { onClose: () => void; onCreated
   const list = currencies.data ?? []
   const currency =
     list.find((c) => c.id === currencyId) ?? list.find((c) => c.default_currency) ?? list[0]
+  const invalidReward = invalidShillings(reward, currency?.asset_type, currency?.decimals)
   // isPending is only true on the NEXT render; a ref latches in the same tick.
   const inFlight = useRef(false)
   // The API's refusal of a field (a blank title, no reward) is shown under it.
@@ -196,6 +196,10 @@ function NewSurveyPanel({ onClose, onCreated }: { onClose: () => void; onCreated
   const submit = (event: React.FormEvent) => {
     event.preventDefault()
     if (inFlight.current || create.isPending || !draft.ready || !currency) return
+    if (invalidReward) {
+      document.getElementById('survey-new-reward')?.focus()
+      return
+    }
     inFlight.current = true
     const save = create
       .mutateAsync({
@@ -214,12 +218,7 @@ function NewSurveyPanel({ onClose, onCreated }: { onClose: () => void; onCreated
 
   return (
     <Panel id="survey-create-panel" testId="survey-create-panel">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <SectionTitle>{t('surveyAdmin.new')}</SectionTitle>
-        <Button type="button" variant="ghost" size="sm" data-testid="survey-create-close" onClick={onClose}>
-          {t('common.close')}
-        </Button>
-      </div>
+      <SectionTitle>{t('surveyAdmin.new')}</SectionTitle>
       <form className="flex flex-col gap-3" noValidate onSubmit={submit}>
         <FormDraftStatus dirty={draft.dirty} storageError={draft.storageError} />
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
@@ -233,11 +232,13 @@ function NewSurveyPanel({ onClose, onCreated }: { onClose: () => void; onCreated
               style={CONTROL}
             />
           </Field>
-          <Field label={t('surveyAdmin.fields.reward_amount')} htmlFor="survey-new-reward" error={server('reward_amount')}>
+          <Field label={t('surveyAdmin.fields.reward_amount')} htmlFor="survey-new-reward" error={invalidReward ? t('surveyAdmin.wholeShillings') : server('reward_amount')}>
             <input
               id="survey-new-reward"
               data-testid="survey-new-reward"
-              inputMode="decimal"
+              inputMode={currency?.asset_type.toLowerCase() === 'tzs' ? 'numeric' : 'decimal'}
+              aria-invalid={invalidReward || Boolean(server('reward_amount'))}
+              aria-describedby="survey-new-reward-error"
               value={reward}
               onChange={(e) => setReward(e.target.value)}
               className="w-full"

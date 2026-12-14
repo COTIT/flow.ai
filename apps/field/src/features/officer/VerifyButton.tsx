@@ -1,3 +1,4 @@
+import { useOnline } from '@/lib/useOnline'
 import { useState } from 'react'
 import { Check } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -15,6 +16,7 @@ type Verification = Enums['verification_status']
  * 48px, because it is tapped in a list, outdoors, one row after another.
  */
 export function VerifyButton({
+  ownCapture,
   table,
   id,
   verification,
@@ -22,6 +24,7 @@ export function VerifyButton({
   onVerify,
   pending,
 }: {
+  ownCapture?: boolean
   table: VerifiableTable
   id: string
   verification: Verification
@@ -30,11 +33,17 @@ export function VerifyButton({
   pending: boolean
 }) {
   const { t } = useTranslation()
+  const online = useOnline()
   const [confirming, setConfirming] = useState(false)
   const [submitted, setSubmitted] = useState(false)
 
   // Already verified: nothing to do, and no control that implies otherwise.
-  if (verification === 'verified') return null
+  if (verification !== 'unverified' && verification !== 'pending') return null
+  if (ownCapture) return (
+    <p data-testid={`verify-needs-second-staff-${id}`} className="type-note max-w-56">
+      {t(table === 'household' ? 'verifyQueue.householdNeedsSecondStaff' : 'verifyQueue.needsSecondStaff')}
+    </p>
+  )
 
   return (
     <>
@@ -42,7 +51,7 @@ export function VerifyButton({
         type="button"
         data-testid={`verify-${table}-${id}`}
         data-verify-table={table}
-        disabled={[pending, submitted].some(Boolean)}
+        disabled={[pending, submitted, !online].some(Boolean)}
         onClick={() => setConfirming(true)}
         className="inline-flex items-center justify-center gap-2 px-4 font-semibold disabled:opacity-60"
         style={{
@@ -59,7 +68,7 @@ export function VerifyButton({
         <Check aria-hidden size={17} strokeWidth={2.5} style={{ flex: 'none' }} />
         {pending ? t('person.verifying') : t('person.verify')}
       </button>
-      {confirming && (
+      {confirming && online && (
         <ConfirmDialog
           title={t('verifyDialog.title')}
           detail={t('verifyDialog.detail', { record: recordLabel ?? t(`verifyQueue.table.${table}`) })}

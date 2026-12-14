@@ -77,3 +77,11 @@ describe('AuditTimeline', () => {
     expect(screen.getByTestId('audit-timeline-empty')).toHaveTextContent('Nothing recorded yet.')
   })
 })
+
+test('a refused redemption is distinct from a refused scan', () => {
+  render(<AuditTimeline events={[EVENTS[3], { ...EVENTS[3], detail: { action: 'redeem' } }]} />)
+  const [scan, redemption] = screen.getAllByTestId('audit-event-refused')
+  expect(scan).toHaveTextContent('Scan refused')
+  expect(redemption).toHaveTextContent('Redemption refused')
+  expect(redemption).not.toHaveTextContent('Scan refused')
+})

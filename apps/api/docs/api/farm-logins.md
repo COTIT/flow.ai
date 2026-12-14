@@ -1,6 +1,6 @@
 # Farmer logins
 
-Farmers sign in with the phone their officer registered and a temporary password the officer issues. They must choose their own password at first sign-in. No email, no SMS, no third party. Code: `src/modules/farm_logins/`, migration `farm_logins`.
+Farmers sign in with the phone their officer registered and a temporary password the officer issues. They must choose their own password at first sign-in. After activation, an operator can also enable SMS sign-in for phone-only accounts. Code: `src/modules/farm_logins/`, migration `farm_logins`.
 
 ## Accounts
 
@@ -18,8 +18,8 @@ Farmers sign in with the phone their officer registered and a temporary password
 
 Field staff of the person's village. A farmer gets `403`, another village or an unknown person `404`, no token `401`.
 
-- First call: creates the account (name from the person, phone from the person, an 8-character temporary password), links it, grants the farmer role. `kind: "initial"`.
-- Later calls: a new temporary password, `must_change_password` set again, and **every session of the farmer ended**. The sign-in lock on that phone is cleared. `kind: "reset"`.
+- First call: creates the account (name from the person, phone from the person, a six-digit single-use activation PIN valid for ten minutes), links it, grants the farmer role. `kind: "initial"`.
+- Later calls: a new activation PIN, `must_change_password` set again, and **every session of the farmer ended**. The sign-in lock on that phone is cleared. `kind: "reset"`.
 - Reply `201 {"data": {phone, temp_password, kind}}`. The password is in this reply and nowhere else; only its argon2 hash is stored.
 - Refusals (`422 {"message"}`, shown as written):
   - `add a phone number before issuing a login`
@@ -87,3 +87,33 @@ For phone (farmer) and email (staff) tokens alike. No token: `401`.
 ## Choose the language: `PATCH /v1/farm/me`
 
 `{ "locale": "sw" | "en" | "nl" }` → `204`. Any other value, or any other field: `422`.
+
+## Optional Google sign-in for Field staff
+
+Disabled by default. Use the same public Google web client ID for the API environment variable `GOOGLE_CLIENT_ID` and the Field build variable `VITE_GOOGLE_CLIENT_ID`. Register the exact HTTPS Field origin in [Google Identity Services](https://developers.google.com/identity/gsi/web/guides/get-google-api-clientid). Keep Field and its `/v1` proxy on the same origin. Allow the official GIS script and frames in the site’s content security policy. The API needs outbound HTTPS to Google’s public signing keys. No client secret is needed.
+
+A trusted operator must independently verify the immutable [Google subject](https://developers.google.com/identity/gsi/web/guides/verify-google-id-token) and the intended local staff account. Do not accept a subject copied from an unverified token. Provision only the confirmed account with a parameterized update and require exactly one returned row.
+
+```sql
+UPDATE users SET google_subject = $1, updated_at = now()
+WHERE id = $2 AND lower(email) = lower($3) AND deleted_at IS NULL
+  AND email_verified_at IS NOT NULL AND google_subject IS NULL
+  AND NOT must_change_password
+RETURNING id;
+```
+
+Sign-in requires that exact subject, the same verified email, Google authority over the address (Gmail or Google Workspace) and an active officer, ops or admin membership in a live workspace. Sign-in never creates an account or links by email. Complete temporary password changes using password sign-in first. To disable a binding, clear that user’s `google_subject` and revoke existing sessions separately.
+
+1. Field posts to `/v1/farm/login/google/challenge` for a single-use nonce bound to a five-minute Secure, HttpOnly, SameSite=Strict cookie.
+2. The official GIS button passes that nonce to Google. Its JavaScript callback posts `{"credential":"<ID token>"}` to `/v1/farm/login/google`. The API verifies the signed ID token and issues the usual Field bearer session.
+3. Every exchange consumes the challenge. Retry with a fresh challenge. Disabled endpoints return `404`. Invalid credentials or ineligible accounts return `401`. If Google’s keys are unavailable the API returns `503` and password sign-in remains available.
+
+## Optional SMS
+
+The API disables SMS when all four variables are absent. To enable it, provide `FARM_SMS_TWILIO_SID`, `FARM_SMS_TWILIO_TOKEN`, `FARM_SMS_FROM` and a separate random 32-byte key encoded as 64 hexadecimal characters in `FARM_SMS_HMAC_KEY`. Partial configuration stops startup. Keep credentials server-side. Set `VITE_FARM_SMS=on` at Field build time to show the SMS sign-in form. Confirm sender eligibility and consent for the intended recipients before enabling live delivery.
+
+`POST /v1/farm/login/otp` accepts `{phone}`. It returns 204 for eligible, unknown and throttled numbers. Delivery is asynchronous. Only a live farmer account with a matching registered phone, no staff access and a completed first password change qualifies. Demo registrations are excluded.
+
+`POST /v1/farm/login/otp/verify` accepts `{phone, code}`. The code is six digits including any leading zeroes. Success returns the standard farmer session. Incorrect, spent and expired codes return 401. Both routes apply public sign-in IP limits. A phone can receive at most one code per minute and three per 15-minute window. Five guesses per window are allowed across resends. Codes expire after five minutes, become invalid after a password reset and are stored only as keyed digests. Rotating the key invalidates pending codes and prevents pending vouchers reaching an unverified destination.
+
+Survey issuance also queues delivery of the existing voucher to its registered respondent when the account and recorded numbers agree. The retry job holds the voucher ID and a keyed recipient digest. Each attempt checks the current number, membership and voucher state again. The job rail retries delivery failures up to five attempts. An interrupted provider acknowledgement may lead to a duplicate text containing the same single-use voucher. It cannot issue another voucher.

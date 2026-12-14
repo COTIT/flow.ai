@@ -40,7 +40,7 @@ export function PassbookView({
     <div data-testid="passbook" className="flex flex-col gap-3.5">
       {lines.length === 0 ? (
         <div data-testid="passbook-empty">
-          <EmptyState title={t('passbook.emptyTitle')} detail={t('passbook.emptyDetail')} />
+          <EmptyState title={t('passbook.emptyTitle')} detail={t(action ? 'passbook.staffEmptyDetail' : 'passbook.emptyDetail')} />
         </div>
       ) : (
         <>

@@ -5,13 +5,14 @@
  * One backend for the Sayla shop, office, field and till apps. Every private route needs `Authorization: Bearer <token>`.
  * OpenAPI spec version: 0.1.0
  */
+import type { QuestionCondition } from './questionCondition';
 import type { QuestionRequestOptionsItem } from './questionRequestOptionsItem';
 
 /**
  * A question. Editable only while the survey is a draft.
  */
 export interface QuestionRequest {
-  /** `single_choice`, `multi_choice`, `number`, `text` or `yes_no`. */
+  /** `single_choice`, `multi_choice`, `number`, `text`, `yes_no`, `date`, `location`, or optional `photo`. */
   kind: string;
   /**
      * Choice kinds: `[{value, label_en, label_sw}]`, at least two before publishing.
@@ -32,4 +33,5 @@ export interface QuestionRequest {
      * @nullable
      */
   required?: boolean | null;
+  show_if?: QuestionCondition | null;
 }

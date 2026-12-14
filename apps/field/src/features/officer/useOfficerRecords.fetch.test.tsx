@@ -77,10 +77,10 @@ describe('officer farm and cycle reads', () => {
     })
     expect(await fetchFarmDetail(id)).toEqual({
       id, label: 'Farm', village_id: 'v1', latitude: -7.71, longitude: null,
-      source: 'farmer_reported', verification: 'verified', confidence: 'medium', captured_at: '2026-09-01T00:00:00Z',
+      source: 'farmer_reported', verification: 'verified', confidence: 'medium', captured_by: null, verified_at: null, captured_at: '2026-09-01T00:00:00Z',
       plots: [{
         id: 'p1', label: 'Plot', area_ha: 1.8, latitude: null, longitude: 35.71,
-        source: 'farmer_reported', verification: 'unverified', confidence: 'medium', captured_at: '2026-09-01T00:00:00Z',
+        source: 'farmer_reported', verification: 'unverified', confidence: 'medium', captured_by: null, verified_at: null, captured_at: '2026-09-01T00:00:00Z',
       }],
     })
     expect(api.plots).toHaveBeenCalledWith('w1', { farm_id: id, page: 1, page_size: 100 })

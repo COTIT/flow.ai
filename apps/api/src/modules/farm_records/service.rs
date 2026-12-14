@@ -1,8 +1,8 @@
 //! Farm record rules (RUAHA `app_register_farmer`, `app_verify`, `app_update_observed_record`,
 //! `app_supersede_harvest`). Reads: staff see their villages, a farmer sees what hangs off
 //! their own person. Writes: staff only, in their villages, stamped with provenance.
-//! Registration never verifies; verification is one-way, and a household needs a verifier
-//! other than its registrar.
+//! Registration never verifies; verification is one-way, and every record needs a verifier
+//! other than its current capturer.
 
 use uuid::Uuid;
 
@@ -226,6 +226,7 @@ pub async fn register(
         pl.area_ha,
         pl.latitude,
         pl.longitude,
+        pl.boundary.as_ref(),
     )
     .await?;
 
@@ -314,8 +315,13 @@ pub async fn verify(
             "record is not awaiting verification".into(),
         ));
     }
-    // A household is what an incentive is paid to: one person never creates and vouches alone.
-    if kind == Kind::Household && row.captured_by == Some(access.user_id) {
+    // Corrections also re-stamp captured_by. Always check the locked current version.
+    if row.captured_by == Some(access.user_id) {
+        if kind != Kind::Household {
+            return Err(AppError::Unprocessable(
+                "another staff member must verify this record".into(),
+            ));
+        }
         return Err(AppError::Unprocessable(
             "a household must be verified by someone other than the officer who registered it"
                 .into(),

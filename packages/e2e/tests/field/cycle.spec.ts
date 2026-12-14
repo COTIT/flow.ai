@@ -43,12 +43,12 @@ test("an officer reads the harvest series and a revision appears beside the figu
 
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Maize · Riverside")
   await expect(page.getByTestId("cycle-harvest")).toHaveCount(1)
-  await expect(page.getByTestId("cycle-harvest").first()).toContainText("3,200.00 kg")
+  await expect(page.getByTestId("cycle-harvest").first()).toContainText("3,200 kg")
 
   await revise(page, "4100")
 
   await expect(page.getByTestId("cycle-harvest")).toHaveCount(2)
-  await expect(page.getByTestId("cycle-harvest").first()).toContainText("4,100.00 kg")
+  await expect(page.getByTestId("cycle-harvest").first()).toContainText("4,100 kg")
   await expect(page.getByTestId("cycle-harvest").nth(1)).toContainText("superseded")
   expect(posted).toEqual([
     // With the edit draft's reference, so a resend after a lost reply files the figure once.
@@ -83,5 +83,5 @@ test("the Verify dialog names the figure's kind in words, not the API code", asy
   await page.getByTestId(`verify-harvest_report-${FIRST}`).click()
   const dialog = page.getByTestId("confirm-dialog")
   await expect(dialog).toContainText("You are confirming")
-  await expect(dialog).toContainText("Expected 3,200.00 kg")
+  await expect(dialog).toContainText("Expected 3,200 kg")
 })

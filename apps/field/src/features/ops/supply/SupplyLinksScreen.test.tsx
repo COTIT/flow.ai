@@ -7,7 +7,7 @@ const revoke = { mutate: vi.fn(), isPending: false, error: null as unknown }
 
 /** The API names `w-shop`; any other id is refused as the grant would refuse it. */
 const lookups: string[] = []
-const refusedId = { response: { status: 422, data: { message: 'invalid', errors: { to_workspace_id: ['The selected to workspace id is invalid.'] } } } }
+const refusedId = { response: { status: 422, data: { message: 'invalid', errors: { to_workspace_id: ['The to workspace id must be a valid UUID.'] } } } }
 const useLinkPartner = (id: string) => {
   if (id) lookups.push(id)
   if (id === 'w-shop') return { data: { id, name: 'afm-shop', display_name: 'AFM shop' }, error: null, isFetching: false }
@@ -101,10 +101,11 @@ describe('naming the shop before granting (QA #11)', () => {
     expect(screen.queryByTestId('supply-grant-reason')).toBeNull()
   })
 
-  test("a mistyped id gets the API's refusal at the field and no button", () => {
+  test("a malformed id gets a localized correction at the field and cannot grant", () => {
     render(<SupplyLinksScreen />)
     typeShop('w-shp')
-    expect(screen.getByTestId('supply-grant-to-error')).toHaveTextContent('The selected to workspace id is invalid.')
+    expect(screen.getByTestId('supply-grant-to-error')).toHaveTextContent('Check the workspace ID with the shop')
+    expect(screen.getByTestId('supply-grant-to')).toHaveAccessibleDescription(/Check the workspace ID with the shop/)
     expect(screen.getByTestId('supply-grant-submit')).toBeDisabled()
     expect(screen.getByTestId('supply-grant-reason')).toHaveTextContent('Check the workspace id above.')
   })

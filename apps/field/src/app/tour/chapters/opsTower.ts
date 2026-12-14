@@ -95,24 +95,20 @@ export const OPS_TOWER_CHAPTERS: Chapter[] = [
         open: '[data-testid="tile-production"] a[data-testid="tile-drill"]',
       },
       {
-        // A plain route reached by a click, because it needs the village the
-        // click carries.
+        // The header is present while loading and when a village has no rows.
         route: '/ops/tower/production',
-        testId: 'production-table',
+        testId: 'production-overview',
         titleKey: 'tour.ops.towerProductionTableTitle',
         bodyKey: 'tour.ops.towerProductionTableBody',
         arrive: true,
-        optional: true,
       },
       {
-        // The whole first row, not one link: the crop and the farmer's name
-        // are two drill links in it.
         route: '/ops/tower/production',
-        testId: 'production-row',
+        testId: 'production-finish',
         titleKey: 'tour.ops.towerDrillTitle',
         bodyKey: 'tour.ops.towerDrillBody',
+        placement: 'center',
         arrive: true,
-        optional: true,
       },
     ],
   },

@@ -5,6 +5,7 @@ import {
   farmSupplyOptions,
   farmSupplyRawProduct,
 } from '@verzo/api-client/endpoints/farm-supply'
+import { warehousesCreate } from '@verzo/api-client/endpoints/warehouses'
 import { lotsStock } from '@verzo/api-client/endpoints/lots'
 import { supplyChainDispatch, supplyChainList } from '@verzo/api-client/endpoints/supply-chain'
 import { supplyLinksGrant, supplyLinksList, supplyLinksPartner, supplyLinksRevoke } from '@verzo/api-client/endpoints/supply-links'
@@ -97,12 +98,21 @@ export function useSupplyTransfers() {
 /**
  * What a dispatch may send, from one farm-guarded read (ops and admin hold no office rights):
  * the live links this workspace granted, the raw lots of supply batches (the API refuses any
- * other) and the warehouses holding their free stock.
+ * other), receiving warehouses and those holding free stock.
  */
 export function useDispatchOptions() {
   return useQuery({
     queryKey: KEYS.dispatchOptions,
     queryFn: async () => (await farmSupplyDispatchOptions(workspaceId())).data,
+  })
+}
+
+/** The standard warehouse endpoint enforces warehouse.create and selects the first default. */
+export function useCreateWarehouse() {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: async (name: string) => (await warehousesCreate(workspaceId(), { name })).data,
+    onSuccess: () => client.invalidateQueries({ queryKey: KEYS.dispatchOptions }),
   })
 }
 
@@ -138,6 +148,7 @@ export function useDispatch() {
     onSuccess: (_data, { lotId }) =>
       Promise.all([
         client.invalidateQueries({ queryKey: KEYS.transfers }),
+        client.invalidateQueries({ queryKey: KEYS.dispatchOptions }),
         client.invalidateQueries({ queryKey: KEYS.lotStock(lotId) }),
       ]),
   })
@@ -169,7 +180,7 @@ export function useCreateRawProduct() {
 export function useCreateBatch() {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: async (body: CreateBatchRequest) => (await farmSupplyCreate(workspaceId(), body)).data,
+    mutationFn: async (body: CreateBatchRequest & { warehouse_id: string }) => (await farmSupplyCreate(workspaceId(), body)).data,
     onSuccess: () =>
       Promise.all([
         client.invalidateQueries({ queryKey: ['supplyBatchOptions'] }),

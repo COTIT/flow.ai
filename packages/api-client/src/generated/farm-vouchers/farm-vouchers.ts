@@ -27,6 +27,7 @@ import type {
 import type {
   EnvelopeLookupResult,
   EnvelopeRedeemed,
+  EnvelopeVecLookupResult,
   EnvelopeVecRedemptionTotal,
   EnvelopeVecTrailEntry,
   FarmVouchersMineParams,
@@ -39,7 +40,8 @@ import type {
   RedeemRequest,
   UnprocessableBody,
   ValidationErrorBody,
-  VoidRequest
+  VoidRequest,
+  VoucherSearchRequest
 } from '../model';
 
 import { apiRequest } from '../../mutator';
@@ -266,6 +268,75 @@ export function useFarmVouchersRedemptionTotals<TData = Awaited<ReturnType<typeo
 
 
 /**
+ * Staff only. Exact full name or phone. Up to 10 unexpired vouchers in the caller's villages, newest first. Each match is logged without the search term. The same staff member may redeem a match by ID for ten minutes.
+ * @summary Find outstanding vouchers by respondent
+ */
+export const farmVouchersFind = (
+    workspace: string,
+    voucherSearchRequest: BodyType<VoucherSearchRequest>,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeVecLookupResult>(
+      {url: `/workspace/${workspace}/farm/vouchers/find`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: voucherSearchRequest, signal
+    },
+      options);
+    }
+
+
+
+
+export const getFarmVouchersFindMutationKey = () => ['farmVouchersFind'] as const;
+
+export const getFarmVouchersFindMutationOptions = <TError = ErrorType<MessageBody | ValidationErrorBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof farmVouchersFind>>, TError,FarmVouchersFindMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof farmVouchersFind>>, TError,FarmVouchersFindMutationVariables, TContext> => {
+
+const mutationKey = getFarmVouchersFindMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof farmVouchersFind>>, FarmVouchersFindMutationVariables> = (props) => {
+          const {workspace,data} = props ?? {};
+
+          return  farmVouchersFind(workspace,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type FarmVouchersFindMutationResult = NonNullable<Awaited<ReturnType<typeof farmVouchersFind>>>
+    export type FarmVouchersFindMutationBody = BodyType<VoucherSearchRequest>
+    export type FarmVouchersFindMutationError = ErrorType<MessageBody | ValidationErrorBody>
+    export type FarmVouchersFindMutationVariables = {workspace: string;data: BodyType<VoucherSearchRequest>}
+
+    /**
+ * @summary Find outstanding vouchers by respondent
+ */
+export const useFarmVouchersFind = <TError = ErrorType<MessageBody | ValidationErrorBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof farmVouchersFind>>, TError,FarmVouchersFindMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof farmVouchersFind>>,
+        TError,
+        FarmVouchersFindMutationVariables,
+        TContext
+      > => {
+      return useMutation(getFarmVouchersFindMutationOptions(options), queryClient);
+    }
+    /**
  * Field staff. Every scan is logged; a code of another village answers `found: false` and is logged as refused. At most 30 lookups a minute per account.
  * @summary Scan a voucher code
  */

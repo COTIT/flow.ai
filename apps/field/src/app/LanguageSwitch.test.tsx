@@ -143,7 +143,7 @@ describe('LanguageSwitch persistence', () => {
     await screen.findByTestId('language-error')
 
     updateFarmMe.mockResolvedValueOnce(undefined)
-    await chooseLanguage('Kiingereza')
+    await chooseLanguage('English')
     await waitFor(() => expect(screen.queryByTestId('language-error')).not.toBeInTheDocument())
   })
 })

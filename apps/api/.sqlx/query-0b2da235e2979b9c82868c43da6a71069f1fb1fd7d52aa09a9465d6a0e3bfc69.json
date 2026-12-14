@@ -1,0 +1,32 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT v.id FROM farm_vouchers v\n         JOIN farm_survey_responses r ON r.id = v.response_id AND r.workspace_id = v.workspace_id\n         JOIN farm_persons p ON p.id = r.person_id AND p.workspace_id = v.workspace_id\n         WHERE v.workspace_id = $1 AND ($2::bool OR v.village_id = ANY($3))\n           AND v.status = 'issued' AND v.expires_at > now()\n           AND (($5::text IS NOT NULL AND p.phone = $5)\n             OR ($5 IS NULL AND lower(concat_ws(' ', p.given_name, p.family_name)) = lower($4)))\n         ORDER BY v.issued_at DESC, v.id LIMIT 10",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "farm_vouchers",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Bool",
+        "UuidArray",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "0b2da235e2979b9c82868c43da6a71069f1fb1fd7d52aa09a9465d6a0e3bfc69"
+}

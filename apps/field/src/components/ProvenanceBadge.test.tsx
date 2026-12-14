@@ -11,7 +11,7 @@ describe('ProvenanceBadge source treatments', () => {
   // asserted structurally so a redesign cannot quietly collapse two of them.
   const sources = [
     ['farmer_reported', 'Farmer reported'],
-    ['field_verified', 'Field verified'],
+    ['field_verified', 'Captured in the field'],
     ['transaction_derived', 'From a transaction'],
     ['sensor_derived', 'Sensor measured'],
     ['model_estimated', 'Estimated'],
@@ -100,7 +100,7 @@ describe('ProvenanceBadge optional detail', () => {
       />,
     )
     const title = screen.getByTestId('provenance-badge').getAttribute('title') ?? ''
-    expect(title).toContain('Field verified')
+    expect(title).toContain('Captured in the field')
     expect(title).toContain('Verified')
     expect(title).toContain('Salima Officer')
     // 21:30 UTC is the next day in Africa/Dar_es_Salaam.

@@ -1214,6 +1214,12 @@ async fn lot_levels(f: &Farm, lot: &str) -> Vec<(String, String)> {
 async fn a_bought_batch_stocks_its_raw_lot_at_the_farm_store(pool: PgPool) {
     let w = world(pool).await;
     let f = &w.f;
+    let (_, options) = f
+        .call(Method::GET, "/dispatch/options", None, &f.owner)
+        .await;
+    assert_eq!(options["data"]["can_create_warehouse"], true);
+    assert_eq!(options["data"]["receiving_warehouses"], json!([]));
+    assert_eq!(options["data"]["default_warehouse_id"], Value::Null);
     let none = actual(f, &w.c.neema.cycles[0], "40").await;
     let empty = f
         .batch(
@@ -1243,6 +1249,15 @@ async fn a_bought_batch_stocks_its_raw_lot_at_the_farm_store(pool: PgPool) {
     assert_eq!(status, StatusCode::CREATED, "{res}");
     let store = res["data"]["warehouse_id"].as_str().unwrap().to_owned();
     let other = f.warehouse("Mgama shed").await;
+    let (_, options) = f.call(Method::GET, "/dispatch/options", None, &f.ops).await;
+    let data = &options["data"];
+    assert_eq!(data["can_create_warehouse"], false);
+    assert_eq!(data["warehouses"], json!([]), "no stock backfill");
+    assert_eq!(data["default_warehouse_id"], store);
+    assert_eq!(
+        data["receiving_warehouses"],
+        json!([{ "id": store, "name": "Ilundo store" }, { "id": other, "name": "Mgama shed" }])
+    );
 
     let h = actual(f, &w.baraka.cycles[0], "50").await;
     let bought = f

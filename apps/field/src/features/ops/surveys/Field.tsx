@@ -36,7 +36,7 @@ export function Field({
         </p>
       )}
       {error && (
-        <p data-testid={`${htmlFor}-error`} className="flex items-start gap-[7px] font-medium" style={{ fontSize: 13, color: 'var(--flag-ink)' }}>
+        <p role="alert" id={`${htmlFor}-error`} data-testid={`${htmlFor}-error`} className="flex items-start gap-[7px] font-medium" style={{ fontSize: 13, color: 'var(--flag-ink)' }}>
           <BangMark />
           {error}
         </p>

@@ -68,6 +68,7 @@ export function QuestionsEditor({ surveyId, questions }: { surveyId: string; que
           <li key={question.id}>
             <QuestionCard
               surveyId={surveyId}
+              previous={questions.filter((source) => source.position < question.position)}
               question={question}
               number={index + 1}
               position={question.position}
@@ -84,6 +85,7 @@ export function QuestionsEditor({ surveyId, questions }: { surveyId: string; que
           <li>
             <QuestionCard
               surveyId={surveyId}
+              previous={questions}
               number={questions.length + 1}
               position={nextPosition}
               onRemove={() => setAdding(false)}
@@ -114,6 +116,7 @@ interface CardState {
   prompt_sw: string
   kind: QuestionKind
   required: boolean
+  show_if?: SurveyQuestion['show_if']
   options: EditableOption[]
 }
 
@@ -131,6 +134,7 @@ function stateOf(question: SurveyQuestion): CardState {
     prompt_sw: question.prompt_sw ?? '',
     kind: question.kind as QuestionKind,
     required: question.required,
+    show_if: question.show_if,
     options: parseOptions(question.options),
   }
 }
@@ -141,6 +145,7 @@ function stateOf(question: SurveyQuestion): CardState {
  */
 function QuestionCard({
   surveyId,
+  previous,
   question,
   number,
   position,
@@ -153,6 +158,7 @@ function QuestionCard({
   removing = false,
 }: {
   surveyId: string
+  previous: SurveyQuestion[]
   question?: SurveyQuestion
   number: number
   position: number
@@ -164,11 +170,25 @@ function QuestionCard({
   onAdded?: () => void
   removing?: boolean
 }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const id = useId()
   const save = useSaveQuestion(surveyId)
   const [state, setState] = useState<CardState>(() => (question ? stateOf(question) : blankState()))
   const [dirty, setDirty] = useState(false)
+
+  const conditions = previous.flatMap((source) => {
+    const choices = source.kind === 'yes_no'
+      ? ['yes', 'no'].map((value) => ({ value, label: t(`surveys.${value}`) }))
+      : isChoiceKind(source.kind)
+        ? source.options.map((option) => ({ value: option.value, label: localisedField(option, 'label', i18n.resolvedLanguage) }))
+        : []
+    return choices.map(({ value, label }) => ({
+      question_id: source.id,
+      value,
+      label: `${source.position}. ${localisedField(source, 'prompt', i18n.resolvedLanguage)} — ${label}`,
+    }))
+  })
+  const active = conditions.findIndex((c) => c.question_id === state.show_if?.question_id && c.value === state.show_if?.value)
 
   // The API's refusal of a prompt or kind is shown under it, until the next edit.
   const refused = fieldErrorsOf(save.error, ['prompt_en', 'prompt_sw', 'kind'])
@@ -194,6 +214,7 @@ function QuestionCard({
         prompt_en: state.prompt_en,
         prompt_sw: state.prompt_sw,
         required: state.required,
+        ...(state.show_if && { show_if: state.show_if }),
         options,
       })
       .then(() => {
@@ -282,7 +303,7 @@ function QuestionCard({
             />
           </Field>
           <Field label={t('surveyAdmin.question.kind')} htmlFor={`${id}-kind`} error={fieldError('kind')}>
-            <Select value={state.kind} onValueChange={(value) => change({ kind: value as QuestionKind })}>
+            <Select value={state.kind} onValueChange={(value) => change({ kind: value as QuestionKind, required: value === 'photo' ? false : state.required })}>
               <SelectTrigger id={`${id}-kind`} data-testid="question-kind" className="w-full">
                 {t(`surveyAdmin.kinds.${state.kind}`)}
               </SelectTrigger>
@@ -302,6 +323,7 @@ function QuestionCard({
             <input
               type="checkbox"
               data-testid="question-required"
+              disabled={state.kind === 'photo'}
               checked={state.required}
               onChange={(e) => change({ required: e.target.checked })}
               style={{ width: 18, height: 18, accentColor: 'var(--primary)' }}
@@ -309,6 +331,25 @@ function QuestionCard({
             {t('surveyAdmin.question.required')}
           </label>
         </div>
+
+        {(conditions.length > 0 || state.show_if) && (
+          <Field label={t('surveyAdmin.question.showIf')} htmlFor={`${id}-show-if`}>
+            <select
+              id={`${id}-show-if`}
+              className="w-full min-w-0"
+              style={CONTROL}
+              value={state.show_if ? String(active) : ''}
+              onChange={(event) => {
+                const selected = event.target.value === '' ? undefined : conditions[Number(event.target.value)]
+                change({ show_if: selected && { question_id: selected.question_id, value: selected.value } })
+              }}
+            >
+              <option value="">{t('surveyAdmin.question.always')}</option>
+              {state.show_if && active < 0 && <option value="-1" disabled>{t('surveyAdmin.question.invalid')}</option>}
+              {conditions.map((option, index) => <option key={index} value={index}>{option.label}</option>)}
+            </select>
+          </Field>
+        )}
 
         {isChoiceKind(state.kind) && (
           <fieldset className="flex flex-col gap-2">

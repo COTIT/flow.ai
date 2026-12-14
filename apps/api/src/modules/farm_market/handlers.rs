@@ -89,7 +89,7 @@ pub async fn create_buyer(
 #[utoipa::path(
     patch, path = "/workspace/{workspace}/farm/buyers/{buyer}", tag = "farm_market",
     operation_id = "farm_market_buyers_update", summary = "Change a buyer",
-    description = "ops or admin: rename, change channel, retire (`is_active: false`) or bring back. A retired buyer keeps its demand and is left out of `?active=true`.",
+    description = "ops or admin: rename, change channel, edit or clear contact note, retire (`is_active: false`) or bring back. A retired buyer keeps its demand and is left out of `?active=true`.",
     params(
         ("workspace" = Uuid, Path, description = "Workspace id"),
         ("buyer" = Uuid, Path, description = "Buyer id"),

@@ -289,3 +289,44 @@ async fn joining_a_household_with_a_head_does_not_drop_the_new_member(pool: PgPo
         "this household already has a head"
     );
 }
+
+#[sqlx::test]
+async fn walked_boundaries_are_validated_and_measure_the_plot(pool: PgPool) {
+    let f = Farm::new(pool).await;
+    let maize = f.crop("MAIZE", "area").await;
+    let mut body = neema(&f, &maize, &client_ref());
+    body["plot"]["boundary"] = json!([
+        [-8.0, 35.0],
+        [-8.001, 35.001],
+        [-8.0, 35.001],
+        [-8.001, 35.0]
+    ]);
+    assert_eq!(
+        f.register(&f.officer_ilu, body.clone()).await.0,
+        StatusCode::UNPROCESSABLE_ENTITY
+    );
+    body["plot"]["boundary"] = json!([
+        [-8.0, 35.0],
+        [-8.0, 35.001],
+        [-8.001, 35.001],
+        [-8.001, 35.0]
+    ]);
+    let (status, res) = f.register(&f.officer_ilu, body.clone()).await;
+    assert_eq!(status, StatusCode::CREATED, "{res}");
+    let plot = f
+        .list(
+            &format!("/plots/{}", res["data"]["plot_id"].as_str().unwrap()),
+            &f.ops,
+        )
+        .await;
+    assert_eq!(plot["data"]["boundary"], body["plot"]["boundary"]);
+    assert!(
+        (1.22..1.23).contains(
+            &plot["data"]["area_ha"]
+                .as_str()
+                .unwrap()
+                .parse::<f64>()
+                .unwrap()
+        )
+    );
+}

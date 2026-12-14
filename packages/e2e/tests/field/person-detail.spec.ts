@@ -55,7 +55,7 @@ test("an officer reads a person's household, farm, plot, cycle, figures and docu
   await expect(page.getByTestId(`farm-${FARM}`)).toContainText("Riverside farm")
   await expect(page.getByTestId(`plot-${PLOT}`)).toContainText("Riverside")
   await expect(page.getByTestId(`cycle-${CYCLE}`)).toContainText("Maize · Masika")
-  await expect(page.getByTestId(`harvest-${HARVEST}`)).toContainText("4,100.00 kg")
+  await expect(page.getByTestId(`harvest-${HARVEST}`)).toContainText("4,100 kg")
   await expect(page.getByTestId("plot-document")).toHaveText("title-deed.pdf")
 
   const popup = page.waitForEvent("popup")

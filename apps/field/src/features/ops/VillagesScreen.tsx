@@ -206,7 +206,7 @@ const villageSchema = z.object({
 })
 const VILLAGE_DEFAULTS = {
   name: '', code: '', latitude: '', longitude: '',
-  capacityKw: '', basis: 'planned', simultaneity: '1.000', sourceNote: '', effectiveFrom: '',
+  capacityKw: '', basis: 'planned', simultaneity: '1', sourceNote: '', effectiveFrom: '',
 }
 const BASES = ['planned', 'nameplate'] as const
 
@@ -255,6 +255,8 @@ function VillageCreatePanel({ onClose, onSaved = onClose, village }: { onClose: 
     ? {
         ...VILLAGE_DEFAULTS,
         capacityKw: village.capacity_kw === null ? '' : String(village.capacity_kw),
+        sourceNote: village.source_note ?? '',
+        effectiveFrom: village.effective_from ?? '',
         basis: village.basis ?? VILLAGE_DEFAULTS.basis,
         simultaneity: village.simultaneity_factor === null ? VILLAGE_DEFAULTS.simultaneity : String(Number(village.simultaneity_factor)),
       }

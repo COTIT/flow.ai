@@ -1,3 +1,4 @@
+import { acresToHectares } from '@/lib/format'
 import { z } from 'zod'
 
 import type { CycleForm, RegisterForm } from '@/features/officer/registerPayload'
@@ -131,10 +132,12 @@ const base = z.object({
   household_label: optionalText,
   is_head: z.boolean(),
   farm_label: requiredText,
-  farm_latitude: latitude,
-  farm_longitude: longitude,
+  farm_latitude: z.string().transform(s => s.replace(',', '.')).pipe(latitude),
+  farm_longitude: z.string().transform(s => s.replace(',', '.')).pipe(longitude),
   plot_label: requiredText,
-  plot_area_ha: hectares,
+  plot_area_ha: z.string().transform(s => s.replace(',', '.')).pipe(hectares),
+  plot_unit: z.enum(['acre', 'hectare']).optional(),
+  plot_boundary: z.array(z.tuple([z.number().min(-90).max(90), z.number().min(-180).max(180)])).max(500).optional(),
   season_label: optionalText,
   planted_on: z.string(),
   cycles: z.array(cycle).min(1, 'register.cropsRequired'),
@@ -177,7 +180,9 @@ export function registerSchema(measures: Readonly<Record<string, CropMeasure>>) 
         })
       }
     })
-  })
+  }).transform(form => form.plot_unit === 'acre' && form.plot_area_ha !== ''
+    ? { ...form, plot_area_ha: acresToHectares(Number(form.plot_area_ha)).toFixed(4), plot_unit: 'hectare' as const }
+    : form)
 }
 
 /**
@@ -270,6 +275,7 @@ export function isRegisterDraft(value: unknown): value is RegisterForm {
   }
   if (!CONFIDENCE.includes(value.confidence as string)) return false
 
+  if (!base.shape.plot_boundary.safeParse(value.plot_boundary).success || !base.shape.plot_unit.safeParse(value.plot_unit).success) return false
   if ('cycles' in value) return Array.isArray(value.cycles) && value.cycles.every(isCycle)
   return isLegacyCycles(value)
 }

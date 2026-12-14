@@ -844,7 +844,7 @@ export const useFarmSurveysReplaceQuestion = <TError = ErrorType<MessageBody | U
       return useMutation(getFarmSurveysReplaceQuestionMutationOptions(options), queryClient);
     }
     /**
- * The household's answers in one go. Issues the household's voucher. A retry with the same `client_ref` returns the same voucher.
+ * The household's answers in one go. An assigned field officer may record consent and answer for a farmer. Only the household receives the code. A retry with the same `client_ref` returns the same receipt.
  * @summary Answer a survey (once per household)
  */
 export const farmSurveysAnswer = (

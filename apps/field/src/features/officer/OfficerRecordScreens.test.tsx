@@ -130,7 +130,7 @@ describe('OfficerFarmScreen', () => {
 
     expect(screen.getByTestId('farm-detail')).toHaveTextContent('Shamba la Neema')
     expect(screen.getByTestId('farm-plot')).toHaveTextContent('Kipande cha juu')
-    expect(screen.getByTestId('farm-plot')).toHaveTextContent('1.80 ha')
+    expect(screen.getByTestId('farm-plot')).toHaveTextContent('1.8 ha')
     // Farm-level plus plot-level.
     expect(screen.getAllByTestId('provenance-badge')).toHaveLength(2)
   })
@@ -224,7 +224,7 @@ describe('OfficerCycleScreen', () => {
     const detail = screen.getByTestId('cycle-detail')
     expect(detail).toHaveTextContent('Maize')
     expect(detail).toHaveTextContent('Kipande cha juu')
-    expect(detail).toHaveTextContent('1.60 ha')
+    expect(detail).toHaveTextContent('1.6 ha')
     expect(detail).toHaveTextContent('Growing')
   })
 
@@ -236,9 +236,9 @@ describe('OfficerCycleScreen', () => {
 
     const rows = screen.getAllByTestId('cycle-harvest')
     expect(rows).toHaveLength(2)
-    expect(rows[0]).toHaveTextContent('4,100.00 kg')
+    expect(rows[0]).toHaveTextContent('4,100 kg')
     expect(rows[0]).not.toHaveTextContent(/superseded/i)
-    expect(rows[1]).toHaveTextContent('3,200.00 kg')
+    expect(rows[1]).toHaveTextContent('3,200 kg')
     expect(rows[1]).toHaveTextContent(/superseded/i)
   })
 
@@ -250,7 +250,7 @@ describe('OfficerCycleScreen', () => {
   })
 
   // The measure branches on crop.measured_by: exactly one of area, trees or
-  // units is set, and a tree crop must not render as "0.00 ha".
+  // units is set, and a tree crop must not render as "0 ha".
   test('a tree-counted crop shows trees, not hectares', () => {
     useCycleDetail.mockReturnValue({
       isLoading: false,
@@ -309,7 +309,7 @@ describe('OfficerCycleScreen', () => {
     useCycleDetail.mockReturnValue({ isLoading: false, error: null, cycle: cycle({ harvests: cycle().harvests.map((h) => ({ ...h, verification: 'unverified' })) }) })
     render(<OfficerCycleScreen />)
     await user.click(screen.getByTestId('verify-harvest_report-h1'))
-    expect(screen.getByRole('alertdialog')).toHaveTextContent('Expected 4,100.00 kg')
+    expect(screen.getByRole('alertdialog')).toHaveTextContent('Expected 4,100 kg')
   })
 
   test('passes pending state through plot, cycle, and harvest controls', () => {
@@ -397,3 +397,5 @@ test('a failed crop read on the cycle screen is an error with a retry', async ()
   await userEvent.setup().click(screen.getByTestId('error-retry'))
   expect(cropsState.refetch).toHaveBeenCalled()
 })
+
+vi.mock('@/app/session', () => ({ useSession: () => ({ data: { userId: 'officer-1' } }) }))

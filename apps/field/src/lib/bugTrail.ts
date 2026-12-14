@@ -46,7 +46,7 @@ export function redactUrl(url: string): string {
 function describeTarget(el: Element): string {
   const control = el.closest('[data-testid],button,a,[role],input,select,textarea,label') ?? el
   const role = control.getAttribute('role') ?? control.tagName.toLowerCase()
-  const typed = control.matches('input,select,textarea')
+  const typed = control.matches('input,select,textarea') || control.querySelector('[data-private]')
   const label = typed
     ? ''
     : (control.getAttribute('aria-label') ?? control.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, 60)
@@ -57,7 +57,7 @@ function describeTarget(el: Element): string {
 export function installClickTrail(): () => void {
   const onClick = (event: MouseEvent) => {
     const target = event.target
-    if (!(target instanceof Element) || target.closest('[data-bug-report]')) return
+    if (!(target instanceof Element) || target.closest('[data-bug-report],[data-private]')) return
     recordTrail('click', describeTarget(target))
   }
   document.addEventListener('click', onClick, true)

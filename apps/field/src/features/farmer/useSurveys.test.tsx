@@ -176,6 +176,21 @@ describe('the answers sent to POST farm/surveys/{survey}/responses', () => {
     expect(answers).toEqual({ a: 'crib', b: ['x', 'y'], c: '12.5', d: 'We use a crib', e: true, f: false })
   })
 
+  test('hidden follow-ups never submit stale answers or reveal descendants', () => {
+    const questions = [
+      q('a', 'yes_no'),
+      { ...q('b', 'multi_choice'), show_if: { question_id: 'a', value: 'yes' } },
+      { ...q('c', 'location'), show_if: { question_id: 'b', value: 'farm' } },
+      q('d', 'date'),
+      q('e', 'photo', false),
+    ]
+    const location = { latitude: -8, longitude: 32 }
+    const photo = { jpeg: 'data', captured_at: '2026-12-02T15:00:00Z', location }
+    const values = { a: 'no', b: writeChoices(['farm']), c: JSON.stringify(location), d: '2026-12-02', e: JSON.stringify(photo) }
+    expect(toSurveyAnswers(questions, values)).toEqual({ a: false, d: values.d, e: photo })
+    expect(toSurveyAnswers(questions, { ...values, a: 'yes' })).toMatchObject({ a: true, b: ['farm'], c: location })
+  })
+
   test('unanswered questions are omitted, required or not', () => {
     const answers = toSurveyAnswers(
       [q('a', 'single_choice'), q('b', 'multi_choice', false), q('c', 'number', false), q('d', 'text'), q('e', 'yes_no')],
@@ -208,6 +223,14 @@ describe('submitting a survey', () => {
     farmSurveysAnswer.mockResolvedValue({ data: result })
     await expect(submitSurvey(SURVEY, { q1: 'crib' }, CLIENT_REF)).resolves.toEqual(result)
     expect(farmSurveysAnswer).toHaveBeenCalledWith('w1', SURVEY, { answers: { q1: 'crib' }, client_ref: CLIENT_REF })
+  })
+
+  test('officer assistance includes the consenting farmer without receiving the code', async () => {
+    farmSurveysAnswer.mockResolvedValue({ data: { ...result, code: null } })
+    await expect(submitSurvey(SURVEY, {}, CLIENT_REF, 'farmer')).resolves.toMatchObject({ code: null })
+    expect(farmSurveysAnswer).toHaveBeenCalledWith('w1', SURVEY, {
+      answers: {}, client_ref: CLIENT_REF, assisted_person_id: 'farmer', farmer_consented: true,
+    })
   })
 
   test('a refusal rejects with the API error, its sentence untouched', async () => {

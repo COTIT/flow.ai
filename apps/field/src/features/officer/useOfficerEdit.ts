@@ -8,6 +8,9 @@ import {
   farmRecordsPlotsCorrect,
 } from '@verzo/api-client/endpoints/farm-records'
 
+import { writeOptions } from '@/lib/offlineStorage'
+import { sendOrQueue } from '@/lib/outbox'
+import { newUuid } from '@/lib/ids'
 import { workspaceId } from '@/app/workspace'
 
 import {
@@ -48,14 +51,17 @@ export function useOfficerEdit(measure?: Enums['crop_measure']) {
       if (table === 'harvest_report') {
         if (!context.cycleId || !context.harvestKind) throw new Error('harvest context is required')
         // A new figure in the series; the old one stays on record. Kilograms as decimal text.
-        await farmRecordsHarvestReportsRevise(workspaceId(), context.cycleId, {
+        const cycleId = context.cycleId
+        const body = {
           kind: context.harvestKind,
           quantity_kg: values.quantity_kg.trim(),
           source: 'field_verified',
           confidence: values.confidence || null,
           reported_for: values.reported_for || null,
-          ...(clientRef ? { client_ref: clientRef } : {}),
-        })
+          client_ref: clientRef ?? newUuid(),
+        }
+        await sendOrQueue({ kind: 'harvest', villageId: context.villageId, cycleId, reportId: id, body },
+          scope => farmRecordsHarvestReportsRevise(scope?.workspace ?? workspaceId(), cycleId, body, ...writeOptions(scope)))
         return
       }
 

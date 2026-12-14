@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Notice } from '@verzo/ui/components/notice'
 
 import { BrandLockup } from '@/app/BrandLockup'
+import { OfflineStatus } from '@/app/OfflineStatus'
 import { DemoBanner } from '@/app/DemoBanner'
 import { LanguageSwitch } from '@/app/LanguageSwitch'
 import { useApplyStoredLocale } from '@/app/useApplyStoredLocale'
@@ -89,6 +90,7 @@ export function RootLayout() {
               </div>
             </div>
           </header>
+          <OfflineStatus userId={session?.userId} />
 
           {/* Column below `lg`, so the ops sidebar becomes a strip above the
             content rather than squeezing it — QA #8. */}

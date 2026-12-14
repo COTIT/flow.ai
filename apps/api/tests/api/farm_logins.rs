@@ -72,7 +72,8 @@ async fn an_officer_issues_a_first_login_from_the_registered_phone(pool: PgPool)
         "the login name is the normalised phone"
     );
     assert_eq!(login["kind"], "initial");
-    assert_eq!(temp(&login).len(), 8);
+    assert_eq!(temp(&login).len(), 6);
+    assert!(temp(&login).bytes().all(|b| b.is_ascii_digit()));
 
     let (email, phone, must_change): (Option<String>, String, bool) = sqlx::query_as(
         "SELECT u.email, u.phone, u.must_change_password FROM users u
@@ -737,4 +738,43 @@ async fn a_farmer_or_officer_saves_their_language(pool: PgPool) {
     )
     .await;
     assert_eq!(status, StatusCode::UNAUTHORIZED);
+}
+
+#[sqlx::test]
+async fn activation_pin_can_only_start_one_session(pool: PgPool) {
+    let (f, c) = setup(pool.clone()).await;
+    let login = issued(&f, &c.neema.person).await;
+    let pin = temp(&login);
+    let (a, b) = tokio::join!(
+        sign_in(&f, "0712000001", &pin),
+        sign_in(&f, "0712000001", &pin)
+    );
+    let mut results = [a.0, b.0];
+    results.sort();
+    assert_eq!(results, [StatusCode::OK, StatusCode::UNAUTHORIZED]);
+    let count: i64 = sqlx::query_scalar("SELECT count(*) FROM farm_login_activations")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    assert_eq!(count, 1);
+}
+
+#[sqlx::test]
+async fn expired_activation_pin_cannot_start_a_session(pool: PgPool) {
+    let (f, c) = setup(pool.clone()).await;
+    // Backdate only new issues in this isolated test DB, leaving the audit trigger intact.
+    sqlx::query("ALTER TABLE farm_login_issues ALTER COLUMN issued_at SET DEFAULT now() - interval '11 minutes'")
+        .execute(&pool)
+        .await
+        .unwrap();
+    let login = issued(&f, &c.neema.person).await;
+    assert_eq!(
+        sign_in(&f, "0712000001", &temp(&login)).await.0,
+        StatusCode::UNAUTHORIZED
+    );
+    let count: i64 = sqlx::query_scalar("SELECT count(*) FROM farm_login_activations")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    assert_eq!(count, 0);
 }

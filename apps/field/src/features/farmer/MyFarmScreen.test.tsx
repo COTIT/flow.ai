@@ -94,7 +94,7 @@ describe('MyFarmScreen states', () => {
     })
     render(<MyFarmScreen />)
 
-    expect(screen.getByText('1.80 ha')).toBeInTheDocument()
+    expect(screen.getByText('4.45 ac · 1.8 ha')).toBeInTheDocument()
     expect(screen.getByText('No crops recorded on this plot yet')).toBeInTheDocument()
   })
 
@@ -140,7 +140,7 @@ describe('MyFarmScreen states', () => {
     render(<MyFarmScreen />)
 
     expect(screen.getByText('Mahindi')).toBeInTheDocument()
-    expect(screen.queryByText('0.00 kg')).not.toBeInTheDocument()
+    expect(screen.queryByText('0 kg')).not.toBeInTheDocument()
     expect(screen.queryByText('Expected harvest:')).not.toBeInTheDocument()
   })
 

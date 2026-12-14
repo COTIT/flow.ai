@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { farmDocumentsCreate, farmDocumentsGet, farmDocumentsList } from '@verzo/api-client/endpoints/farm-documents'
 
+import { assertOfflineScope, offlineScope, writeOptions } from '@/lib/offlineStorage'
 import { workspaceId } from '@/app/workspace'
 import { allPages } from '@/features/farmer/pages'
 import { apiErrorMessage } from '@/lib/apiError'
@@ -57,13 +58,16 @@ export async function uploadPlotDocuments(
   plotId: string,
   files: DraftFile[],
 ): Promise<UploadResult> {
+  const scope = offlineScope()
+  const workspace = scope?.workspace ?? workspaceId()
   const result: UploadResult = { filed: [], failed: [] }
 
   for (const file of files) {
+    if (scope) assertOfflineScope(scope)
     try {
       // A File, so the multipart part carries the name the officer picked.
       const named = new File([file.blob], file.name, { type: file.type })
-      await farmDocumentsCreate(workspaceId(), plotId, { file: named, id: file.id })
+      await farmDocumentsCreate(workspace, plotId, { file: named, id: file.id }, ...writeOptions(scope))
       result.filed.push(file.id)
     } catch (error) {
       const message = apiErrorMessage(error) ?? (error instanceof Error ? error.message : String(error))
@@ -71,6 +75,7 @@ export async function uploadPlotDocuments(
     }
   }
 
+  if (scope) assertOfflineScope(scope)
   return result
 }
 

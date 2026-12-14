@@ -15,13 +15,12 @@ export default defineConfig({
     react(),
     tailwindcss(),
     VitePWA({
-      registerType: 'autoUpdate',
-      // App shell only. No runtime caching of API responses: the API decides
-      // what a user may see, and a cached response outlives a revoked
-      // membership. Offline data is deliberately out of scope (Plan v2).
+      registerType: 'prompt',
+      // App shell only. Field prepares selected encrypted form inputs separately.
       workbox: {
         globPatterns: ['**/*.{js,css,html,woff2,svg,png,ico}'],
         navigateFallback: '/index.html',
+        navigateFallbackDenylist: [/^\/v1(?:\/|$)/],
       },
       manifest: {
         name: 'Ruaha 360',

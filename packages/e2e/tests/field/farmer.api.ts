@@ -126,6 +126,7 @@ export const timeline: MockReply = {
 
 /** What the farmer surface reads once /farm is on the API: the home page and the Surveys badge. */
 export const farmerHome: Record<string, MockReply> = {
+  "GET /workspace/w1/farm/pue-requests": page([]),
   ...records,
   "GET /workspace/w1/farm/surveys/eligibility": eligibilityBefore,
   // The home's opportunities card.

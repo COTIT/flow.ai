@@ -273,13 +273,15 @@ pub async fn close(
 #[utoipa::path(
     post, path = "/workspace/{workspace}/farm/surveys/{survey}/responses", tag = "farm_surveys",
     operation_id = "farm_surveys_answer", summary = "Answer a survey (once per household)",
-    description = "The household's answers in one go. Issues the household's voucher. A retry with the same `client_ref` returns the same voucher.",
+    description = "The household's answers in one go. An assigned field officer may record consent and answer for a farmer. Only the household receives the code. A retry with the same `client_ref` returns the same receipt.",
     params(("workspace" = Uuid, Path, description = "Workspace id"), ("survey" = Uuid, Path, description = "Survey id")),
     request_body = ResponseRequest,
     responses(
         (status = 200, body = Envelope<Submitted>, description = "Replayed"),
         (status = 201, body = Envelope<Submitted>, description = "Answered; voucher issued"),
+        (status = 403, body = MessageBody, description = "Not an assigned officer"),
         (status = 404, body = MessageBody, description = "Unknown survey"),
+        (status = 413, body = MessageBody, description = "Combined survey answers exceed 2 MiB"),
         (status = 422, body = UnprocessableBody, description = "Not eligible (the reason as written), or an answer refused"),
     ),
     security(("bearer" = []))

@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE farm_survey_questions SET position = $3, kind = $4, prompt_en = $5, prompt_sw = $6,\n             required = $7, options = $8, show_if = $9, updated_at = now()\n         WHERE survey_id = $1 AND id = $2 AND deleted_at IS NULL",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Int4",
+        "Text",
+        "Text",
+        "Text",
+        "Bool",
+        "Jsonb",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "919cfb5b3cb8b01c1c7f881a29c9bf608156f093d1cb095a755af3aa2013cbbb"
+}

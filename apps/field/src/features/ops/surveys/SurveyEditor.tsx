@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { ErrorState } from '@/components/ErrorState'
 import { FormDraftStatus } from '@/components/FormDraftStatus'
 import { CONTROL } from '@/components/controlStyles'
+import { invalidShillings } from '@/features/ops/surveys/figures'
 import { Field, Panel } from '@/features/ops/surveys/Field'
 import { usePageSave } from '@/features/ops/surveys/pageSave'
 import { surveyFormValues, surveyPatch, type SurveyFormValues } from '@/features/ops/surveys/surveyForm'
@@ -38,6 +39,7 @@ export function SurveyEditor({
   const [maxHouseholds, setMaxHouseholds] = draft.field('max_households')
   const [auditRate, setAuditRate] = draft.field('audit_rate')
   const [closesOn, setClosesOn] = draft.field('closes_on')
+  const invalidReward = invalidShillings(reward, survey.reward.currency, survey.reward.decimals)
   const inFlight = useRef(false)
   // The API's refusal of a field is shown under it; the rest stays in the error Notice.
   const refusal = useFieldErrors(update.error, draft.setError, (key) => EDIT_FIELD[key] ?? (key in EDIT_INPUT ? key : null), (field) => EDIT_INPUT[field])
@@ -47,6 +49,10 @@ export function SurveyEditor({
   // does not say "Saved".
   const save = async () => {
     if (inFlight.current || update.isPending || !draft.ready) return
+    if (invalidReward) {
+      document.getElementById('survey-reward')?.focus()
+      throw new Error(t('surveyAdmin.wholeShillings'))
+    }
     inFlight.current = true
     const sent = update.mutateAsync(surveyPatch(draft.values, survey.reward))
     try {
@@ -111,11 +117,13 @@ export function SurveyEditor({
               style={CONTROL}
             />
           </Field>
-          <Field label={`${t('surveyAdmin.fields.reward_amount')} (${survey.reward.currency.toUpperCase()})`} htmlFor="survey-reward" error={server('reward_amount')}>
+          <Field label={`${t('surveyAdmin.fields.reward_amount')} (${survey.reward.currency.toUpperCase()})`} htmlFor="survey-reward" error={invalidReward ? t('surveyAdmin.wholeShillings') : server('reward_amount')}>
             <input
               id="survey-reward"
               data-testid="survey-reward"
-              inputMode="decimal"
+              inputMode={survey.reward.currency.toLowerCase() === 'tzs' ? 'numeric' : 'decimal'}
+              aria-invalid={invalidReward || Boolean(server('reward_amount'))}
+              aria-describedby="survey-reward-error"
               value={reward}
               onChange={(e) => setReward(e.target.value)}
               className="w-full"

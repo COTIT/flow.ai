@@ -212,6 +212,10 @@ async fn serve() {
         payments: payments.clone(),
         checkout_hold_max: config.checkout_hold_max,
         signup_enabled: config.signup_enabled,
+        google_login: config
+            .google_client_id
+            .map(|id| std::sync::Arc::new(verzo_360_api::GoogleLogin::new(id, http.clone()))),
+        sms: config.sms.map(std::sync::Arc::new),
         integrations,
     };
     // `verzo-360-api seed-farm-demo`: the RUAHA demo workspace, then exit. CLI only: no route

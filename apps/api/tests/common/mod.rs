@@ -90,6 +90,8 @@ pub fn state(pool: PgPool, mailer: Mailer) -> AppState {
         )),
         checkout_hold_max: 500,
         signup_enabled: true,
+        google_login: None,
+        sms: None,
         integrations: verzo_360_api::integrations::Runtime::new(
             verzo_360_api::integrations::providers::Mode::Live,
         )

@@ -122,7 +122,7 @@ describe('OfficerHomeScreen content', () => {
     render(<OfficerHomeScreen />)
 
     const outstanding = screen.getByTestId('officer-unverified')
-    expect(outstanding).toHaveTextContent(/verified/i)
+    expect(outstanding).toHaveTextContent('No records are waiting for verification.')
     expect(outstanding).not.toHaveTextContent(/\b0\b/)
     expect(screen.queryByTestId('officer-unverified-link')).not.toBeInTheDocument()
   })

@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE farm_plots SET label = $6, boundary = CASE WHEN area_ha IS NOT DISTINCT FROM $7 THEN boundary END, area_ha = $7, latitude = $8, longitude = $9,\n             source = 'field_verified', captured_at = now(), captured_by = $5,\n             verification = 'unverified', verified_by = NULL, verified_at = NULL, updated_at = now()\n         WHERE workspace_id = $1 AND id = $2 AND deleted_at IS NULL AND ($3 OR village_id = ANY($4))",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Bool",
+        "UuidArray",
+        "Uuid",
+        "Text",
+        "Numeric",
+        "Numeric",
+        "Numeric"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "8b5a22dca06b0e688f6940a0ea49d4cb3b20f7cd31e5bc42a9ea29aa2204324f"
+}

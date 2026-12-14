@@ -2,10 +2,12 @@ import { useQuery } from '@tanstack/react-query'
 import { farmVillagesList } from '@verzo/api-client/endpoints/farm-villages'
 
 import { fetchSession } from '@/app/session'
+import { allPages } from '@/features/farmer/pages'
 import { queryKeys } from '@/lib/queryKeys'
 
 export interface ScopeNames {
   villages: Record<string, string>
+  positions?: Record<string, [number, number]>
   /** Verzo workspaces (RUAHA projects). */
   projects: Record<string, string>
 }
@@ -22,13 +24,16 @@ export async function fetchScopeNames(): Promise<ScopeNames> {
 
   // A failed read throws: labelling a membership "no village" because a query
   // broke would misdescribe someone's access.
-  // shortcut: first 100 villages per workspace (API max page size); page further when a workspace has more.
   const pages = await Promise.all(
-    Object.keys(projects).map((workspace) => farmVillagesList(workspace, { page_size: 100 })),
+    Object.keys(projects).map((workspace) => allPages(params => farmVillagesList(workspace, params))),
   )
   const villages: Record<string, string> = {}
-  for (const page of pages) for (const v of page.data) villages[v.id] = v.name
-  return { villages, projects }
+  const positions: Record<string, [number, number]> = {}
+  for (const page of pages) for (const v of page) {
+    villages[v.id] = v.name
+    if (v.latitude != null && v.longitude != null) positions[v.id] = [Number(v.latitude), Number(v.longitude)]
+  }
+  return { villages, projects, positions }
 }
 
 export function useScopeNames() {

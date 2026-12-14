@@ -1,7 +1,7 @@
 /** The API's question kinds (`QuestionResource.kind`). */
-export type QuestionKind = 'single_choice' | 'multi_choice' | 'number' | 'text' | 'yes_no'
+export type QuestionKind = 'single_choice' | 'multi_choice' | 'number' | 'text' | 'yes_no' | 'date' | 'location' | 'photo'
 
-export const QUESTION_KINDS: QuestionKind[] = ['single_choice', 'multi_choice', 'yes_no', 'number', 'text']
+export const QUESTION_KINDS: QuestionKind[] = ['single_choice', 'multi_choice', 'yes_no', 'number', 'text', 'date', 'location', 'photo']
 
 /** One option as the editor holds it. Swahili is optional, so '' when absent. */
 export interface EditableOption {

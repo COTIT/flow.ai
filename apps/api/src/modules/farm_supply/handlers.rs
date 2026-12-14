@@ -154,7 +154,7 @@ pub async fn raw_product(
 #[utoipa::path(
     get, path = "/workspace/{workspace}/farm/dispatch/options", tag = "farm_supply",
     operation_id = "farm_supply_dispatch_options", summary = "What a dispatch may send",
-    description = "ops or admin. The live supply links this workspace granted (with the shop's name), the raw lots of its supply batches, and the warehouses holding their free stock. The Field dispatch form reads this instead of the office's link and warehouse lists.",
+    description = "ops or admin. The live supply links this workspace granted (with the shop's name), the raw lots of its supply batches, the warehouses holding their free stock, all receiving warehouses, the default and warehouse creation permission. The Field dispatch form reads this instead of the office's link and warehouse lists.",
     params(("workspace" = Uuid, Path, description = "Workspace id")),
     responses(
         (status = 200, body = Envelope<DispatchOptions>, description = "Links, lots, warehouses"),

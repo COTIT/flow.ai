@@ -70,14 +70,14 @@ describe('verify queue data', () => {
       expect(fn).toHaveBeenCalledWith('w1', { verification: 'unverified,pending', page: 1, page_size: 100 })
     }
     expect(rows.map((row) => `${row.table}:${row.label}`)).toEqual([
-      'household:Kaya', 'plot:Plot', 'person:A B', 'farm:Farm', 'crop_cycle:Masika', 'crop_cycle:', 'harvest_report:4100.00 kg',
+      'household:Kaya', 'plot:Plot', 'person:A B', 'farm:Farm', 'crop_cycle:Masika', 'crop_cycle:', 'harvest_report:4,100 kg',
     ])
     expect(rows.find((row) => row.table === 'plot')?.farm_id).toBe('f1')
     // The workspace-wide harvest list, role-scoped by the API; a figure opens its cycle.
     expect(rows.find((row) => row.table === 'harvest_report')).toMatchObject({ id: 'h1', crop_cycle_id: 'c1', harvest_kind: 'expected' })
     expect(rows[2]).toEqual({
       table: 'person', id, label: 'A B', village_id: 'v1', source: 'farmer_reported', verification: 'unverified',
-      confidence: null, captured_at: '2026-09-20T00:00:00Z',
+      confidence: null, captured_by: null, verified_at: null, captured_at: '2026-09-20T00:00:00Z',
     })
   })
 
@@ -115,7 +115,7 @@ describe('verify queue data', () => {
     })
     await waitFor(() => expect(result.current.data).toHaveLength(7))
     const labels = () => result.current.data!.filter((row) => row.table !== 'person' && row.table !== 'household' && row.table !== 'farm' && row.table !== 'plot').map((row) => row.label)
-    expect(labels()).toEqual(['Maize · Masika', 'Maize', 'Expected · 4100.00 kg'])
+    expect(labels()).toEqual(['Maize · Masika', 'Maize', 'Expected · 4,100 kg'])
     await i18n.changeLanguage('sw')
     rerender()
     expect(labels()[0]).toBe('Mahindi · Masika')

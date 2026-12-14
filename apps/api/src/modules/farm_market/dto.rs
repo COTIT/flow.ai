@@ -220,6 +220,10 @@ pub struct UpdateBuyerRequest {
     #[serde(default, deserialize_with = "present")]
     #[schema(value_type = Option<String>)]
     channel: Option<Option<String>>,
+    /// Null or blank clears the contact note.
+    #[serde(default, deserialize_with = "present")]
+    #[schema(value_type = Option<String>, max_length = 500)]
+    contact_note: Option<Option<String>>,
     /// `false` retires the buyer: kept with its demand, left out of new demand.
     #[serde(default, deserialize_with = "present")]
     #[schema(value_type = Option<bool>)]
@@ -247,6 +251,7 @@ impl Validate for UpdateBuyerRequest {
         Some(BuyerPatch {
             name: r.patch_text("name", self.name, 120),
             channel: channel.flatten(),
+            contact_note: r.patch_opt_text("contact_note", self.contact_note, 500),
             is_active: is_active.flatten(),
         })
     }

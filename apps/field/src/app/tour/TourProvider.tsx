@@ -87,6 +87,7 @@ export function TourProvider({
     index: number
     chapter: string
   } | null>(null)
+  const [completion, setCompletion] = useState<string | null>(null)
   const [menuOpen, setMenuOpen] = useState(false)
 
   /**
@@ -186,7 +187,14 @@ export function TourProvider({
   const currentStep = active ? plan[stepIndex] : undefined
   const selector = currentStep ? `[data-testid="${currentStep.testId}"]` : null
   const targetKey = currentStep ? `${who}:${chapterId}:${stepIndex}:${currentStep.testId}` : null
-  const skip = useCallback(() => goTo(indexAfterSkip(plan, stepIndex)), [goTo, plan, stepIndex])
+  const skip = useCallback(() => {
+    const next = indexAfterSkip(plan, stepIndex)
+    // A missing last target must still end with an explicit Done action.
+    if (next >= plan.length && currentStep?.route === '/ops/tower/production') {
+      setCompletion(who)
+    }
+    goTo(next)
+  }, [goTo, plan, stepIndex, currentStep, who])
   const targetReady = useTourTarget(
     targetKey,
     selector,
@@ -345,6 +353,12 @@ export function TourProvider({
   return (
     <TourContext.Provider value={controls}>
       {children}
+      {completion === who && !active && (
+        <div role="status" className="fixed inset-x-4 top-4 z-50 mx-auto flex max-w-md items-center justify-between gap-4 rounded-lg border bg-white p-4">
+          {t('tour.ops.towerDrillTitle')}
+          <button type="button" className="min-h-11 px-4 underline" onClick={() => setCompletion(null)}>{t('tour.close')}</button>
+        </div>
+      )}
       {menuOpen && available && <TourMenu chapters={offered} onPick={pick} onClose={closeMenu} />}
       {/*
         Mounted only while an active stop is ready to draw, which makes "the

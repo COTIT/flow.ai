@@ -1,6 +1,7 @@
+import { ReportProblem } from '@/components/ReportProblem'
 import { useRef, useState, type FormEvent } from 'react'
 import { Notice } from '@verzo/ui/components/notice'
-import { formatMoney } from '@verzo/ui/lib/money'
+import { formatMoney } from '@/lib/format'
 import { Camera, CameraOff } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
@@ -15,12 +16,14 @@ import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/u
 import { QrScanner } from '@/features/officer/QrScanner'
 import {
   useVoucherLookup,
+  useVoucherSearch,
   useVoucherRedeem,
   useVoucherTimeline,
   type IdDocumentType,
   type VoucherPreview,
 } from '@/features/officer/useVoucherRedeem'
 import { ID_DOCUMENT_TYPES } from '@/lib/enums'
+import { useOnline } from '@/lib/useOnline'
 import { dbReasonText } from '@/lib/dbMessages'
 import { formatTimestamp } from '@/lib/format'
 import { localisedField } from '@/lib/names'
@@ -49,7 +52,14 @@ const ID_TYPES = ID_DOCUMENT_TYPES
  */
 export function RedeemScreen() {
   const { t, i18n } = useTranslation()
+  const online = useOnline()
   const lookup = useVoucherLookup()
+  const search = useVoucherSearch()
+  const [byPerson, setByPerson] = useState(false)
+  const [selected, setSelected] = useState('')
+  const voucher = byPerson
+    ? search.data?.find(row => row.voucher_id === selected)
+    : lookup.data?.found ? lookup.data : undefined
   const redeem = useVoucherRedeem()
 
   const [typed, setTyped] = useState('')
@@ -63,11 +73,16 @@ export function RedeemScreen() {
   /** Set on the tap itself: a second tap before React re-renders the button disabled must not pay twice. */
   const redeeming = useRef(false)
 
-  const submit = (raw: string) => {
-    const normalized = normalizeVoucherCode(raw)
+  const resetChecks = () => {
     redeem.reset()
     setIdType('')
     setNameConfirmed(false)
+  }
+
+  const submit = (raw: string) => {
+    if (!online || redeeming.current || lookup.isPending) return
+    const normalized = normalizeVoucherCode(raw)
+    resetChecks()
 
     // Checked on the device only to spare the audit trail a lookup of
     // something that is not a code at all. The API resolves the code
@@ -86,21 +101,23 @@ export function RedeemScreen() {
 
   const startOver = () => {
     lookup.reset()
-    redeem.reset()
+    search.reset()
+    setByPerson(false)
+    setSelected('')
+    setScanning(false)
+    resetChecks()
     setTyped('')
     setCode(null)
     setNotAVoucher(false)
     setCameraUnavailable(false)
-    setIdType('')
-    setNameConfirmed(false)
   }
 
   const confirm = () => {
-    /* c8 ignore next -- the form is only rendered with a looked-up code. */
-    if (!code || redeeming.current) return
+    if (!online || !voucher?.can_redeem || redeeming.current) return
+    const claim = code ? { code } : { voucherId: voucher.voucher_id }
     redeeming.current = true
     redeem.mutate(
-      { code, idType: idType || null, nameConfirmed },
+      { ...claim, idType: idType || null, nameConfirmed },
       { onSettled: () => (redeeming.current = false) },
     )
   }
@@ -111,7 +128,7 @@ export function RedeemScreen() {
         <h1 className="type-screen-title">{t('redeem.title')}</h1>
         {!redeem.isSuccess && (
           <p className="type-body" style={{ color: 'var(--ink-2)', textWrap: 'pretty' }}>
-            {t('redeem.intro')}
+            {t(byPerson ? 'redeem.findIntro' : 'redeem.intro')}
           </p>
         )}
       </header>
@@ -124,110 +141,183 @@ export function RedeemScreen() {
         />
       ) : (
         <>
-          <form
-            data-testid="redeem-entry"
-            className="flex flex-col gap-3"
-            onSubmit={(event: FormEvent) => {
-              event.preventDefault()
-              submit(typed)
-            }}
+          <Button
+            variant="secondary"
+            size="lg"
+            disabled={redeem.isPending || lookup.isPending || search.isPending}
+            onClick={() => { startOver(); setByPerson(!byPerson) }}
           >
-            <Button
-              variant="secondary"
-              size="lg"
-              data-testid="redeem-scan"
-              className="w-full"
-              disabled={lookup.isPending}
-              onClick={() => {
-                setCameraUnavailable(false)
-                setScanning((open) => !open)
+            {t(byPerson ? 'redeem.useCode' : 'redeem.usePerson')}
+          </Button>
+          {byPerson ? (
+            <form
+              data-private
+              className="flex flex-col gap-3"
+              onSubmit={event => {
+                event.preventDefault()
+                if (!online || !typed.trim() || search.isPending || redeeming.current) return
+                setSelected('')
+                resetChecks()
+                search.mutate(typed.trim())
               }}
             >
-              {scanning ? <CameraOff aria-hidden size={18} /> : <Camera aria-hidden size={18} />}
-              {scanning ? t('redeem.stopScan') : t('redeem.scan')}
-            </Button>
-
-            {scanning && (
-              <QrScanner
-                onResult={(text) => {
-                  setScanning(false)
-                  submit(text)
-                }}
-                onUnavailable={() => {
-                  setScanning(false)
-                  setCameraUnavailable(true)
+              <label htmlFor="voucher-person" className="type-body-strong">{t('redeem.findLabel')}</label>
+              <input
+                id="voucher-person"
+                autoComplete="off"
+                spellCheck={false}
+                enterKeyHint="search"
+                required
+                maxLength={200}
+                value={typed}
+                style={CONTROL_FIELD}
+                disabled={search.isPending || redeem.isPending}
+                onChange={event => {
+                  setTyped(event.target.value)
+                  if (search.data || search.isError) {
+                    search.reset()
+                    setSelected('')
+                    resetChecks()
+                  }
                 }}
               />
-            )}
+              <Button type="submit" size="lg" disabled={!online || search.isPending || redeem.isPending || !typed.trim()}>
+                {t(search.isPending ? 'redeem.lookingUp' : 'redeem.findAction')}
+              </Button>
+              {search.isError && <ErrorState error={search.error} />}
+              {search.data && (
+                <p role="status">{t(search.data.length ? 'redeem.matches' : 'redeem.noMatches', { count: search.data.length })}</p>
+              )}
+              {!!search.data?.length && (
+                <fieldset disabled={redeem.isPending} className="flex min-w-0 flex-col gap-2">
+                  <legend className="mb-2 font-semibold">{t('redeem.selectMatch')}</legend>
+                  {search.data.map(row => (
+                    <label key={row.voucher_id} className="flex min-h-12 items-start gap-3 rounded-lg border border-rule bg-paper p-3">
+                      <input
+                        type="radio"
+                        name="voucher"
+                        className="mt-1 size-5 shrink-0"
+                        checked={selected === row.voucher_id}
+                        onChange={() => { resetChecks(); setSelected(row.voucher_id) }}
+                      />
+                      <span className="min-w-0 wrap-anywhere">
+                        <strong>{row.respondent_name} · {row.household_label}</strong><br />
+                        {localisedField(row, 'survey_title', i18n.resolvedLanguage)} · {money(row.amount, i18n.language)}<br />
+                        {formatTimestamp(row.issued_at)}
+                      </span>
+                    </label>
+                  ))}
+                </fieldset>
+              )}
+            </form>
+          ) : (
+            <form
+              data-testid="redeem-entry"
+              className="flex flex-col gap-3"
+              onSubmit={(event: FormEvent) => {
+                event.preventDefault()
+                submit(typed)
+              }}
+            >
+              <Button
+                variant="secondary"
+                size="lg"
+                data-testid="redeem-scan"
+                className="w-full"
+                disabled={!online || lookup.isPending || redeem.isPending}
+                onClick={() => {
+                  setCameraUnavailable(false)
+                  setScanning((open) => !open)
+                }}
+              >
+                {scanning ? <CameraOff aria-hidden size={18} /> : <Camera aria-hidden size={18} />}
+                {scanning ? t('redeem.stopScan') : t('redeem.scan')}
+              </Button>
 
-            {cameraUnavailable && (
-              <div data-testid="redeem-camera-unavailable">
-                <Notice variant="warning" title={t('redeem.cameraUnavailable')} />
-              </div>
-            )}
-
-            <div className="flex flex-col gap-1.5">
-              <label htmlFor="redeem-code" className="type-small" style={{ fontWeight: 600, color: 'var(--ink-2)' }}>
-                {t('redeem.code')}
-              </label>
-              <div className="flex flex-wrap gap-2">
-                <input
-                  id="redeem-code"
-                  data-testid="redeem-code"
-                  value={typed}
-                  onChange={(event) => setTyped(event.target.value)}
-                  // A voucher code is cash. The browser must not offer it back
-                  // to the next person at this phone.
-                  autoComplete="off"
-                  autoCorrect="off"
-                  autoCapitalize="characters"
-                  spellCheck={false}
-                  enterKeyHint="search"
-                  className="tabular"
-                  style={{ ...CONTROL_FIELD, flex: '1 1 200px', minWidth: 0, letterSpacing: '0.08em' }}
+              {scanning && (
+                <QrScanner
+                  onResult={(text) => {
+                    setScanning(false)
+                    submit(text)
+                  }}
+                  onUnavailable={() => {
+                    setScanning(false)
+                    setCameraUnavailable(true)
+                  }}
                 />
-                <Button
-                  type="submit"
-                  size="lg"
-                  data-testid="redeem-lookup"
-                  className="w-full sm:w-auto"
-                  disabled={lookup.isPending}
-                >
-                  {lookup.isPending ? t('redeem.lookingUp') : t('redeem.lookUp')}
-                </Button>
-              </div>
-            </div>
+              )}
 
-            {notAVoucher && (
-              <div data-testid="redeem-not-a-voucher">
-                <Notice variant="warning" title={t('redeem.notAVoucher')} />
+              {cameraUnavailable && (
+                <div data-testid="redeem-camera-unavailable">
+                  <Notice variant="warning" title={t('redeem.cameraUnavailable')} />
+                </div>
+              )}
+
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="redeem-code" className="type-small" style={{ fontWeight: 600, color: 'var(--ink-2)' }}>
+                  {t('redeem.code')}
+                </label>
+                <div className="flex flex-wrap gap-2">
+                  <input
+                    data-private
+                    id="redeem-code"
+                    data-testid="redeem-code"
+                    value={typed}
+                    onChange={(event) => setTyped(event.target.value)}
+                    // A voucher code is cash. The browser must not offer it back
+                    // to the next person at this phone.
+                    autoComplete="off"
+                    autoCorrect="off"
+                    autoCapitalize="characters"
+                    spellCheck={false}
+                    enterKeyHint="search"
+                    className="tabular"
+                    style={{ ...CONTROL_FIELD, flex: '1 1 200px', minWidth: 0, letterSpacing: '0.08em' }}
+                  />
+                  <Button
+                    type="submit"
+                    size="lg"
+                    data-testid="redeem-lookup"
+                    className="w-full sm:w-auto"
+                    disabled={!online || lookup.isPending || redeem.isPending}
+                  >
+                    {lookup.isPending ? t('redeem.lookingUp') : t('redeem.lookUp')}
+                  </Button>
+                </div>
               </div>
-            )}
-          </form>
+
+              {notAVoucher && (
+                <div data-testid="redeem-not-a-voucher">
+                  <Notice variant="warning" title={t('redeem.notAVoucher')} />
+                  <ReportProblem />
+                </div>
+              )}
+            </form>
+          )}
 
           {lookup.isError && <ErrorState error={lookup.error} />}
 
-          {lookup.isSuccess &&
-            code &&
-            (lookup.data.found ? (
-              <Preview
-                code={code}
-                voucher={lookup.data}
-                idType={idType}
-                onIdType={setIdType}
-                nameConfirmed={nameConfirmed}
-                onNameConfirmed={setNameConfirmed}
-                pending={redeem.isPending}
-                error={redeem.error}
-                onConfirm={confirm}
-              />
-            ) : (
-              // Unknown, or outside this officer's villages: the same answer on
-              // purpose. It is an answer, not a failure.
-              <div data-testid="redeem-not-found">
-                <EmptyState title={t('redeem.notFound')} />
-              </div>
-            ))}
+          {voucher && (
+            <Preview
+              code={code}
+              voucher={voucher}
+              idType={idType}
+              onIdType={(value) => { if (redeem.isError) redeem.reset(); setIdType(value) }}
+              nameConfirmed={nameConfirmed}
+              onNameConfirmed={(value) => { if (redeem.isError) redeem.reset(); setNameConfirmed(value) }}
+              pending={redeem.isPending}
+              error={redeem.error}
+              onConfirm={confirm}
+            />
+          )}
+          {lookup.isSuccess && !lookup.data.found && (
+            // Unknown, or outside this officer's villages: the same answer on
+            // purpose. It is an answer, not a failure.
+            <div data-testid="redeem-not-found">
+              <EmptyState title={t('redeem.notFound')} />
+              <ReportProblem />
+            </div>
+          )}
         </>
       )}
     </section>
@@ -245,7 +335,7 @@ function Preview({
   error,
   onConfirm,
 }: {
-  code: string
+  code: string | null
   voucher: VoucherPreview
   idType: IdDocumentType | ''
   onIdType: (value: IdDocumentType) => void
@@ -257,9 +347,11 @@ function Preview({
 }) {
   const { t, i18n } = useTranslation()
   const amount = money(voucher.amount, i18n.language)
+  const online = useOnline()
 
   return (
     <article
+      data-private
       data-testid="redeem-preview"
       className="flex flex-col gap-4 p-4"
       style={{
@@ -270,14 +362,21 @@ function Preview({
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="type-body-strong tabular" translate="no" style={{ letterSpacing: '0.06em' }}>
-          {formatVoucherCode(code)}
+          {code ? formatVoucherCode(code) : formatTimestamp(voucher.issued_at)}
         </span>
         <StatusPill kind="voucher" status={voucher.expired ? 'expired' : voucher.status} />
       </div>
 
+      {!voucher.can_redeem && (
+        <div data-testid="redeem-blocked">
+          <Notice variant="warning" title={t('redeem.cannotRedeem')}>
+            {voucher.blocked_reason && dbReasonText(t, voucher.blocked_reason)}
+          </Notice>
+        </div>
+      )}
       <div className="flex flex-col gap-0.5">
         <p className="type-note" style={{ color: 'var(--ink-2)' }}>
-          {t('redeem.amount')}
+          {voucher.status === 'redeemed' ? t('redeem.paidAmount') : t('redeem.amount')}
         </p>
         <p data-testid="redeem-amount" className="type-figure tabular">
           {amount}
@@ -314,7 +413,7 @@ function Preview({
         </p>
       )}
 
-      {voucher.can_redeem ? (
+      {voucher.can_redeem && (
         <form
           className="flex flex-col gap-3.5"
           onSubmit={(event: FormEvent) => {
@@ -355,16 +454,10 @@ function Preview({
               officer can correct what it names and try again. */}
           {error && <ErrorState error={error} />}
 
-          <Button type="submit" size="lg" data-testid="redeem-confirm" className="w-full" disabled={pending}>
+          <Button type="submit" size="lg" data-testid="redeem-confirm" className="w-full" disabled={pending || !online}>
             {pending ? t('redeem.confirming') : t('redeem.confirm', { amount })}
           </Button>
         </form>
-      ) : (
-        <div data-testid="redeem-blocked">
-          <Notice variant="warning" title={t('redeem.cannotRedeem')}>
-            {voucher.blocked_reason && dbReasonText(t, voucher.blocked_reason)}
-          </Notice>
-        </div>
       )}
     </article>
   )

@@ -1,3 +1,4 @@
+import { useSession } from '@/app/session'
 import { getRouteApi } from '@tanstack/react-router'
 import { useEffect } from 'react'
 import { Notice } from '@verzo/ui/components/notice'
@@ -13,7 +14,7 @@ import { RecordEditAction } from '@/features/officer/RecordEditAction'
 import { useCrops } from '@/features/officer/useCrops'
 import { VerifyButton } from '@/features/officer/VerifyButton'
 import { useVerifyFromQueue } from '@/features/officer/useVerifyQueue'
-import { formatArea, formatKg, formatPlainDate } from '@/lib/format'
+import { formatPlotArea, formatKg, formatPlainDate } from '@/lib/format'
 
 const farmRoute = getRouteApi('/_officer/officer/farms/$farmId')
 const cycleRoute = getRouteApi('/_officer/officer/cycles/$cycleId')
@@ -88,6 +89,7 @@ export function OfficerFarmScreen() {
   const { farmId } = farmRoute.useParams()
   const { plot: focusedPlot } = farmRoute.useSearch()
   const query = useFarmDetail(farmId)
+  const userId = useSession().data?.userId
   const verify = useVerifyFromQueue()
 
   useEffect(() => {
@@ -120,12 +122,16 @@ export function OfficerFarmScreen() {
           verification={farm.verification}
           confidence={farm.confidence ?? undefined}
           capturedAt={farm.captured_at}
+          capturedBy={farm.captured_by_name}
+          verifiedBy={farm.verified_by_name}
+          verifiedAt={farm.verified_at}
         />
         <VerifyButton
           table="farm"
           id={farm.id}
           recordLabel={farm.label}
           verification={farm.verification}
+          ownCapture={userId !== undefined && farm.captured_by === userId}
           pending={verify.isPending && verify.variables?.table === 'farm' && verify.variables?.id === farm.id}
           onVerify={(target) => verify.mutateAsync(target)}
         />
@@ -159,6 +165,12 @@ export function OfficerFarmScreen() {
               : t('farmDetail.noGps')
           }
         />
+        {farm.latitude != null && farm.longitude != null && (
+          <a className="inline-flex min-h-11 items-center underline" rel="noreferrer" target="_blank"
+            href={`https://www.openstreetmap.org/?mlat=${farm.latitude}&mlon=${farm.longitude}#map=16/${farm.latitude}/${farm.longitude}`}>
+            {t('register.map')}
+          </a>
+        )}
         <Detail label={t('farmDetail.plotCount')} value={farm.plots.length} />
       </div>
 
@@ -188,7 +200,7 @@ export function OfficerFarmScreen() {
                 <p className="flex flex-wrap items-baseline gap-2.5">
                   <span style={{ fontSize: 16, fontWeight: 600 }}>{plot.label}</span>
                   <span className="tabular" style={{ fontSize: 14, color: 'var(--ink-2)' }}>
-                    {formatArea(plot.area_ha, 'hectare')}
+                    {formatPlotArea(plot.area_ha)}
                   </span>
                 </p>
                 <ProvenanceBadge
@@ -197,6 +209,9 @@ export function OfficerFarmScreen() {
                   verification={plot.verification}
                   confidence={plot.confidence ?? undefined}
                   capturedAt={plot.captured_at}
+                  capturedBy={plot.captured_by_name}
+                  verifiedBy={plot.verified_by_name}
+                  verifiedAt={plot.verified_at}
                 />
                 <div className="flex flex-wrap gap-2.5">
                   <VerifyButton
@@ -204,6 +219,7 @@ export function OfficerFarmScreen() {
                     id={plot.id}
                     recordLabel={plot.label}
                     verification={plot.verification}
+                    ownCapture={userId !== undefined && plot.captured_by === userId}
                     pending={verify.isPending && verify.variables?.table === 'plot' && verify.variables?.id === plot.id}
                     onVerify={(target) => verify.mutateAsync(target)}
                   />
@@ -232,6 +248,7 @@ export function OfficerCycleScreen() {
   const { harvest: focusedHarvest } = cycleRoute.useSearch()
   const query = useCycleDetail(cycleId)
   const crops = useCrops()
+  const userId = useSession().data?.userId
   const verify = useVerifyFromQueue()
 
   useEffect(() => {
@@ -258,7 +275,7 @@ export function OfficerCycleScreen() {
   // The measure follows crop.measured_by, so exactly one of these is set.
   const measure =
     cycle.area_ha !== null
-      ? formatArea(cycle.area_ha, 'hectare')
+      ? formatPlotArea(cycle.area_ha)
       : cycle.tree_count !== null
         ? t('cycleDetail.trees', { count: cycle.tree_count })
         : cycle.unit_count !== null
@@ -279,12 +296,16 @@ export function OfficerCycleScreen() {
           verification={cycle.verification}
           confidence={cycle.confidence ?? undefined}
           capturedAt={cycle.captured_at}
+          capturedBy={cycle.captured_by_name}
+          verifiedBy={cycle.verified_by_name}
+          verifiedAt={cycle.verified_at}
         />
         <VerifyButton
           table="crop_cycle"
           id={cycle.id}
           recordLabel={cycle.crop_name}
           verification={cycle.verification}
+          ownCapture={userId !== undefined && cycle.captured_by === userId}
           pending={verify.isPending && verify.variables?.table === 'crop_cycle' && verify.variables?.id === cycle.id}
           onVerify={(target) => verify.mutateAsync(target)}
         />
@@ -401,6 +422,9 @@ export function OfficerCycleScreen() {
                   verification={h.verification}
                   confidence={h.confidence ?? undefined}
                   capturedAt={h.captured_at}
+                  capturedBy={h.captured_by_name}
+                  verifiedBy={h.verified_by_name}
+                  verifiedAt={h.verified_at}
                 />
                 <div className="flex flex-wrap gap-2.5">
                   <VerifyButton
@@ -408,6 +432,7 @@ export function OfficerCycleScreen() {
                     id={h.id}
                     recordLabel={`${t(`harvestKind.${h.kind}`)} ${formatKg(h.quantity_kg)}`}
                     verification={h.verification}
+                    ownCapture={userId !== undefined && h.captured_by === userId}
                     pending={verify.isPending && verify.variables?.table === 'harvest_report' && verify.variables?.id === h.id}
                     onVerify={(target) => verify.mutateAsync(target)}
                   />

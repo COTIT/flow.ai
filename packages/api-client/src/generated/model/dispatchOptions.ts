@@ -13,10 +13,19 @@ import type { DispatchWarehouse } from './dispatchWarehouse';
  * What the Field dispatch form may send: farm-guarded, so ops need no office rights.
  */
 export interface DispatchOptions {
+  /** Permission to use POST /warehouses. Farm roles alone do not grant it. */
+  can_create_warehouse: boolean;
+  /**
+     * Preselected receiving warehouse, if configured.
+     * @nullable
+     */
+  default_warehouse_id?: string | null;
   /** Live supply links this workspace granted. */
   links: DispatchLinkResource[];
   /** Raw lots of supply batches, newest first (`POST /lots/{lot}/transfers` sends these). */
   lots: DispatchLot[];
+  /** All live warehouses where a new harvest purchase can be received. */
+  receiving_warehouses: DispatchWarehouse[];
   /** Warehouses holding free stock of those lots, by name. */
   warehouses: DispatchWarehouse[];
 }

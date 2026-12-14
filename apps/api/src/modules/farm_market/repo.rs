@@ -94,6 +94,7 @@ pub async fn insert_buyer(
 pub struct BuyerPatch {
     pub name: Option<String>,
     pub channel: Option<String>,
+    pub contact_note: Option<Option<String>>,
     pub is_active: Option<bool>,
 }
 
@@ -108,7 +109,8 @@ pub async fn update_buyer(
         BuyerRow,
         "UPDATE farm_buyers SET
              name = coalesce($3, name), channel = coalesce($4, channel),
-             is_active = coalesce($5, is_active), updated_at = now()
+             is_active = coalesce($5, is_active),
+             contact_note = CASE WHEN $6 THEN $7 ELSE contact_note END, updated_at = now()
          WHERE workspace_id = $1 AND id = $2
          RETURNING id, name, channel, contact_note, is_active, created_at, updated_at",
         ws,
@@ -116,6 +118,8 @@ pub async fn update_buyer(
         p.name,
         p.channel,
         p.is_active,
+        p.contact_note.is_some(),
+        p.contact_note.as_ref().and_then(|note| note.as_deref()),
     )
     .fetch_optional(db)
     .await

@@ -92,7 +92,7 @@ describe('RootLayout signed-in state', () => {
     expect(screen.queryByTestId('nav-tabs')).not.toBeInTheDocument()
     expect(screen.getByTestId('user-menu-trigger')).toBeInTheDocument()
     expect(screen.getByTestId('current-user')).toHaveTextContent('Asha Ops')
-    expect(screen.getByTestId('bug-fab')).toHaveAccessibleName('Report a problem')
+    expect(screen.queryByTestId('bug-fab')).not.toBeInTheDocument()
   })
 
   test('a farmer on the farmer surface gets tabs', () => {

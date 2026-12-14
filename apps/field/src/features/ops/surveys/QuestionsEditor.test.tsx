@@ -107,6 +107,19 @@ describe('adding a question', () => {
     await waitFor(() => expect(screen.queryByTestId('question-card-new')).not.toBeInTheDocument())
   })
 
+  test('a photo stays optional and can depend on an earlier choice', async () => {
+    render(<QuestionsEditor surveyId={SURVEY} questions={two()} />)
+    await userEvent.click(screen.getByTestId('question-add'))
+    const card = screen.getByTestId('question-card-new')
+    await chooseKind(card, 'Photo (optional)')
+    expect(within(card).getByTestId('question-required')).toBeDisabled()
+    await userEvent.selectOptions(within(card).getByLabelText('Show this question when'), '1')
+    submit(card)
+    expect(saveMutateAsync.mock.calls[0][0]).toMatchObject({
+      kind: 'photo', required: false, show_if: { question_id: 'q1', value: 'beans' },
+    })
+  })
+
   test('the first question goes at position 1', async () => {
     render(<QuestionsEditor surveyId={SURVEY} questions={[]} />)
     await userEvent.click(screen.getByTestId('question-add'))

@@ -34,7 +34,7 @@ out first — a signed-in visitor is sent away from `/login`.
 | role | email | lands on | notes |
 | --- | --- | --- | --- |
 | Field officer, Ilundo | `officer.ilundo@demo.ruaha360.test` | `/officer` | Salima. Registered every seeded Ilundo household, so she may **not** verify those households or redeem their vouchers. |
-| Second officer, Ilundo | `officer2.ilundo@demo.ruaha360.test` | `/officer` | Juma. May verify households and redeem vouchers. |
+| Second officer, Ilundo | `officer2.ilundo@demo.ruaha360.test` | `/officer` | Juma. May verify other staff’s records. Cannot redeem a voucher for a household he verified. |
 | Field officer, Mgama | `officer.mgama@demo.ruaha360.test` | `/officer` | Peter. |
 | Farmer | `neema@demo.ruaha360.test` | `/farm` | Neema Mwakalinga. Two surveys waiting; one voucher already collected, one not. |
 | Farmer | `joseph@demo.ruaha360.test` | `/farm` | Joseph Kimaro. |
@@ -151,27 +151,21 @@ so a retry after a timeout cannot create a second farmer.
 Worth showing: type three spaces into First name and submit. It is refused
 inline. The database would have accepted `'   '` as a name.
 
-On success the screen shows the farmer's **phone and a temporary password,
-once**. Note them — they are not shown again.
+On success, the login card shows the phone number and single-use PIN once.
+Help the farmer sign in on their own phone within ten minutes and choose a
+private password. The QR opens the login page. It contains no credentials.
 
-### 2 · The officer verifies; a second staff member verifies the household
+### 2 · A second officer verifies all six records
 
-`/officer/verify`, as Salima. *Tour: Verifying records.*
+Open `/officer/verify` as Salima. Each record she entered needs someone
+else to verify it. Sign in as **Juma** and check each record individually,
+including the harvest. Check both names and timestamps. Corrections require
+fresh verification by someone other than the corrector.
 
-Each record summary is a keyboard-accessible link. The Verify button is a
-separate control, so tapping it never navigates. It first asks for
-confirmation, then calls `app_verify`; cancelling does nothing. There is no
-unverify button because verification is one-way.
+### 3 · The farmer checks the records
 
-On the household row Salima sees "another staff member must verify" instead of
-a button. Sign in as **Juma** (or ops) and verify the household there.
-**Say why:** four eyes. The person who registered a household cannot be the
-person who confirms it.
-
-### 3 · The farmer signs in with the login card
-
-Sign out. On `/login` type the farmer's **phone** and the **temporary
-password**. The first sign-in forces a new password of their own.
+On the farmer’s phone, use the password chosen in step 1. If activation was
+interrupted, issue a fresh PIN from the person’s record.
 
 `/farm/my-farm` shows the same records, each with a provenance badge: where it
 came from, who captured it, whether it is verified. **Say why:** a figure with
@@ -253,13 +247,12 @@ voucher.*
 paid at the office. It is not earnings, not a balance, not a wallet, and not a
 price.
 
-### 10 · The registering officer may not redeem it; a second officer does
+### 10 · An independent third person hands over the voucher
 
-`/officer/redeem`, as **Salima** (who registered the household): enter the
-voucher code. She is refused — "You cannot redeem this voucher" — because she
-registered the household.
-
-Sign in as **Juma**: same code. Choose the ID type seen (never the number),
+Try the code as **Salima** (registrar), then as **Juma** (verifier). Both
+lookups must show a refusal. The officer who helped answer a survey cannot
+hand over that voucher either. Have an independent **admin** open Redeem
+voucher, scan or type the code, and choose the ID type seen (never the number),
 tick the name check, confirm. *Tour: Redeeming a voucher.* Try the same code
 again: blocked, with who handed it over and when.
 
@@ -319,10 +312,12 @@ and Tower are English.
 interest, deposits and repayment are unresolved, and Bank of Tanzania Tier 2
 classification is an open research item.
 
-**"Can it work offline?"** Partly, and honestly. An interrupted registration
-survives a reload with every field intact and a visible "not yet submitted"
-badge. There is no background sync queue — that is deferred until field
-testing proves it necessary, rather than built on a guess.
+**"Can it work offline?"** Open the needed forms online first. Prepared
+forms can reopen for 24 hours in the same session. Registration, harvest
+revisions and survey responses can queue locally. Reopen the app online
+with the same account and check that each item has synced. Never promise
+payment based on a queued response. Verification and cash handover require
+a live connection.
 
 **"Is the survey money in the app?"** No. The incentive is a fixed cash amount
 per household per survey, handed over at the office against a single-use

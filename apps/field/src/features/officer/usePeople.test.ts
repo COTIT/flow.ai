@@ -30,7 +30,7 @@ describe('fetchPeople', () => {
     expect(farmRecordsPersonsList).toHaveBeenNthCalledWith(2, 'w1', { page: 2, page_size: 100, verification: 'unverified' })
     expect(rows.map((r) => r.id)).toEqual(['p2', 'p3', 'p1'])
     expect(rows[0]).toEqual({
-      id: 'p2', given_name: 'Juma', family_name: 'Abdallah', phone: '+255712345678', village_id: 'v1',
+      id: 'p2', captured_by: 'u1', captured_by_name: 'Officer', verified_at: null, given_name: 'Juma', family_name: 'Abdallah', phone: '+255712345678', village_id: 'v1',
       source: 'field_verified', verification: 'unverified', confidence: 'high', captured_at: '2026-10-01T08:00:00Z',
     })
   })

@@ -334,3 +334,47 @@ pub async fn set_locale(
     .await?;
     Ok(())
 }
+
+/// Expired challenges are removed on the next request, including across replicas.
+pub async fn start_google_login(db: impl PgExecutor<'_>, digest: &[u8]) -> Result<(), sqlx::Error> {
+    sqlx::query!(
+        "WITH expired AS (DELETE FROM farm_google_challenges WHERE expires_at <= now())
+         INSERT INTO farm_google_challenges (nonce_hash) VALUES ($1)",
+        digest,
+    )
+    .execute(db)
+    .await?;
+    Ok(())
+}
+
+/// The browser must own the challenge cookie. Even a failed exchange consumes it.
+pub async fn consume_google_login(
+    db: impl PgExecutor<'_>,
+    digest: &[u8],
+) -> Result<bool, sqlx::Error> {
+    let done = sqlx::query!(
+        "DELETE FROM farm_google_challenges WHERE nonce_hash = $1 AND expires_at > now()",
+        digest,
+    )
+    .execute(db)
+    .await?;
+    Ok(done.rows_affected() == 1)
+}
+
+/// Email can be reassigned. Require the operator-provisioned, unique subject as well.
+pub async fn google_account(
+    db: impl PgExecutor<'_>,
+    subject: &str,
+    email: &str,
+) -> Result<Option<Uuid>, sqlx::Error> {
+    sqlx::query_scalar!(
+        "SELECT id FROM users
+         WHERE google_subject = $1 AND lower(email) = lower($2)
+           AND deleted_at IS NULL AND email_verified_at IS NOT NULL AND NOT must_change_password
+         FOR UPDATE",
+        subject,
+        email,
+    )
+    .fetch_optional(db)
+    .await
+}

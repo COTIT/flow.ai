@@ -152,7 +152,7 @@ describe('the header', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Harvest intentions')
     expect(screen.getByTestId('page-header')).toContainElement(screen.getAllByTestId('status-pill')[0])
     expect(screen.getByTestId('survey-fact-reward').textContent).toMatch(/TZS\s5,000\.00/)
-    expect(screen.getByTestId('survey-fact-audit')).toHaveTextContent('15.0%')
+    expect(screen.getByTestId('survey-fact-audit')).toHaveTextContent('15%')
     expect(screen.getByTestId('survey-created-by')).toHaveTextContent('Created by Amina Admin')
   })
 
@@ -388,20 +388,28 @@ describe('one Save for the page (QA #25)', () => {
 describe('Preview as farmer (QA #29)', () => {
   test('shows the farmer screen in Swahili or English and saves nothing', async () => {
     as('admin')
+    const instance = detail(survey({ closes_at: '2027-05-01T15:00:00Z' }))
+    const followup = { ...question, kind: 'date', position: 2, id: 'q2', prompt_en: 'When?', show_if: { question_id: 'q1', value: 'yes' } }
+    instance.data.questions.push(followup)
+    useSurveyAdminDetail.mockReturnValue(instance)
     render(<SurveyAdminDetailScreen />)
 
     await userEvent.click(screen.getByTestId('survey-preview-open'))
     const preview = screen.getByTestId('survey-preview')
     expect(preview).toHaveTextContent('Nia ya mavuno')
     expect(preview).toHaveTextContent('Ndiyo')
+    expect(preview).toHaveTextContent('1 Mei 2027')
+    expect(preview).not.toHaveTextContent('When?')
 
     await userEvent.click(screen.getByTestId('survey-preview-en'))
     expect(preview).toHaveTextContent('Harvest intentions')
     expect(preview).toHaveTextContent('Do you irrigate?')
+    expect(preview).toHaveTextContent('1 May 2027')
     // The rest of the app stays in its own language.
     expect(i18n.resolvedLanguage).toBe('en')
 
     await userEvent.click(screen.getByRole('radio', { name: 'Yes' }))
+    expect(preview).toHaveTextContent('When?')
     expect(screen.getByTestId('survey-preview-submit')).toBeDisabled()
     expect(updateMutateAsync).not.toHaveBeenCalled()
     expect(statusMutateAsync).not.toHaveBeenCalled()

@@ -11,7 +11,16 @@ use crate::{
     modules::farm_surveys::repo::{SurveyRow, SurveyVoucherRow},
 };
 
-const KINDS: &[&str] = &["single_choice", "multi_choice", "number", "text", "yes_no"];
+const KINDS: &[&str] = &[
+    "single_choice",
+    "multi_choice",
+    "number",
+    "text",
+    "yes_no",
+    "photo",
+    "location",
+    "date",
+];
 
 /// An amount in minor units of a workspace currency (TZS 10,000.00 = 1000000 at 2 decimals).
 #[derive(Serialize, ToSchema)]
@@ -40,12 +49,19 @@ pub struct QuestionOption {
     label_sw: Option<String>,
 }
 
+/// Show only when an earlier choice includes this option, or a yes/no answer matches "yes"/"no".
+#[derive(Serialize, Deserialize, ToSchema)]
+pub struct QuestionCondition {
+    pub question_id: Uuid,
+    pub value: String,
+}
+
 /// One question.
 #[derive(Serialize, ToSchema)]
 pub struct QuestionResource {
     id: Uuid,
     position: i32,
-    /// `single_choice`, `multi_choice`, `number`, `text` or `yes_no`.
+    /// `single_choice`, `multi_choice`, `number`, `text`, `yes_no`, `date`, `location`, or optional `photo`.
     kind: String,
     prompt_en: String,
     #[schema(required = true)]
@@ -53,6 +69,7 @@ pub struct QuestionResource {
     required: bool,
     #[schema(value_type = Vec<QuestionOption>)]
     options: Value,
+    show_if: Option<QuestionCondition>,
 }
 
 /// A survey with its questions.
@@ -292,7 +309,7 @@ impl Validate for SurveyRequest {
 pub struct QuestionRequest {
     #[schema(value_type = i32, minimum = 1)]
     position: Option<Value>,
-    /// `single_choice`, `multi_choice`, `number`, `text` or `yes_no`.
+    /// `single_choice`, `multi_choice`, `number`, `text`, `yes_no`, `date`, `location`, or optional `photo`.
     #[schema(value_type = String)]
     kind: Option<String>,
     #[schema(value_type = String, max_length = 500)]
@@ -304,6 +321,7 @@ pub struct QuestionRequest {
     /// Choice kinds: `[{value, label_en, label_sw}]`, at least two before publishing.
     #[schema(value_type = Option<Vec<Object>>)]
     options: Option<Value>,
+    show_if: Option<QuestionCondition>,
 }
 
 /// Validated question.
@@ -314,6 +332,7 @@ pub struct QuestionInput {
     pub prompt_sw: Option<String>,
     pub required: bool,
     pub options: Value,
+    pub show_if: Option<Value>,
 }
 
 impl Validate for QuestionRequest {
@@ -359,12 +378,26 @@ impl Validate for QuestionRequest {
                 })
                 .unwrap_or_default(),
         );
+        let photo = kind.as_deref() == Some("photo");
+        r.check(
+            "required",
+            !photo || self.required != Some(true),
+            "Photos must be optional.",
+        );
+        if let Some(condition) = &self.show_if {
+            r.check(
+                "show_if",
+                !condition.value.trim().is_empty(),
+                "Choose a matching answer.",
+            );
+        }
         Some(QuestionInput {
             position: position?,
             kind: kind?,
             prompt_en: r.text("prompt_en", self.prompt_en, 500),
             prompt_sw: r.opt_text("prompt_sw", self.prompt_sw, 500),
-            required: self.required.unwrap_or(true),
+            required: self.required.unwrap_or(!photo),
+            show_if: self.show_if.map(|condition| json!(condition)),
             options,
         })
     }
@@ -381,12 +414,17 @@ pub struct ResponseRequest {
     answers: Option<Value>,
     #[schema(value_type = Uuid)]
     client_ref: Option<String>,
+    /// For assigned field officers only. Requires the farmer's explicit consent.
+    #[schema(value_type = Option<Uuid>)]
+    assisted_person_id: Option<String>,
+    farmer_consented: Option<bool>,
 }
 
 /// Validated submit.
 pub struct ResponseInput {
     pub answers: serde_json::Map<String, Value>,
     pub client_ref: Uuid,
+    pub assisted_person_id: Option<Uuid>,
 }
 
 impl Validate for ResponseRequest {
@@ -410,7 +448,14 @@ impl Validate for ResponseRequest {
                 None
             }
         };
+        let assisted_person_id = uuid_field(r, "assisted_person_id", self.assisted_person_id);
+        r.check(
+            "farmer_consented",
+            assisted_person_id.is_some() == self.farmer_consented.unwrap_or(false),
+            "Confirm the farmer's consent before answering on their behalf.",
+        );
         Some(ResponseInput {
+            assisted_person_id,
             answers: answers?,
             client_ref: client_ref?,
         })
@@ -423,7 +468,9 @@ impl Validate for ResponseRequest {
 pub struct Submitted {
     pub response_id: Uuid,
     pub voucher_id: Uuid,
-    pub code: String,
+    /// Never returned to an assisting officer.
+    #[schema(required = true)]
+    pub code: Option<String>,
     pub amount: Money,
     pub expires_at: DateTime<Utc>,
     /// True when this repeats an earlier submit with the same `client_ref`.

@@ -30,7 +30,7 @@ describe('ErrorState', () => {
   // Error contract §9: Postgres messages in this schema are written to be read
   // by humans. Surface them verbatim — never replace one with a generic toast.
   test('surfaces the database message verbatim', () => {
-    const message = 'over-commitment: 4100.00 kg available, 4100.00 kg already committed, 100.00 kg requested'
+    const message = 'over-commitment: 4100 kg available, 4100 kg already committed, 100 kg requested'
     render(<ErrorState error={new Error(message)} />)
 
     expect(screen.getByTestId('error-state')).toBeInTheDocument()
@@ -162,7 +162,7 @@ describe('ErrorState', () => {
   // §9 exists to protect.
   test('and the schema own messages are still untouched', () => {
     const message =
-      'over-commitment: 4100.00 kg available, 4100.00 kg already committed, 100.00 kg requested'
+      'over-commitment: 4100 kg available, 4100 kg already committed, 100 kg requested'
     render(<ErrorState error={new Error(message)} />)
     expect(screen.getByText(message)).toBeInTheDocument()
   })
@@ -221,7 +221,7 @@ describe('the database sentence is never truncated', () => {
   // The message this has to hold, in full, on a phone. Two lines, and every
   // figure in it is one the user needs.
   const OVER_COMMITMENT =
-    'over-commitment: 4100.00 kg available, 4100.00 kg already committed, 100.00 kg requested'
+    'over-commitment: 4100 kg available, 4100 kg already committed, 100 kg requested'
 
   test('it wraps rather than clipping', () => {
     render(<ErrorState error={new Error(OVER_COMMITMENT)} />)

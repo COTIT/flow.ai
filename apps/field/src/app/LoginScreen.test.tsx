@@ -1,11 +1,13 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { beforeEach, describe, expect, test, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 import { sessionStore } from '@verzo/api-client/session'
 
 const authLogin = vi.fn()
 const farmLoginsLogin = vi.fn()
+const googleChallenge = vi.fn()
+const googleLogin = vi.fn()
 const sessionFetch = vi.fn()
 const navigate = vi.fn()
 /** The route's search params. Mutated by the redirect tests. */
@@ -14,6 +16,8 @@ let search: { redirect?: string } = {}
 vi.mock('@verzo/api-client/endpoints/auth', () => ({ authLogin: (a: unknown) => authLogin(a) }))
 vi.mock('@verzo/api-client/endpoints/farm-logins', () => ({
   farmLoginsLogin: (a: unknown) => farmLoginsLogin(a),
+  farmLoginsGoogleChallenge: () => googleChallenge(),
+  farmLoginsGoogleLogin: (a: unknown) => googleLogin(a),
 }))
 vi.mock('@/app/session', () => ({
   // The real registry entry, so the cache behaves as it does in the app.
@@ -487,5 +491,65 @@ describe('the session read after a correct password', () => {
 
     await waitFor(() => expect(navigate).toHaveBeenCalled())
     expect(navigate).toHaveBeenCalledWith({ to: '/no-access', replace: true })
+  })
+})
+
+
+describe('optional Google staff login', () => {
+  const initialize = vi.fn()
+  const renderButton = vi.fn((el: HTMLElement) => {
+    const button = document.createElement('button')
+    button.textContent = 'Sign in with Google'
+    button.onclick = () => initialize.mock.calls.at(-1)![0].callback({ credential: 'signed-id-token' })
+    el.append(button)
+  })
+
+  beforeEach(() => {
+    vi.stubGlobal('google', { accounts: { id: { initialize, renderButton } } })
+    vi.stubEnv('VITE_GOOGLE_CLIENT_ID', 'staff-web.apps.googleusercontent.com')
+    googleChallenge.mockReset().mockResolvedValue({ data: { nonce: 'browser-nonce' } })
+    googleLogin.mockReset()
+    initialize.mockClear()
+    renderButton.mockClear()
+  })
+
+  afterEach(() => {
+    vi.unstubAllGlobals()
+    vi.unstubAllEnvs()
+  })
+
+  test('no configuration means no button, script or authentication request', () => {
+    vi.stubEnv('VITE_GOOGLE_CLIENT_ID', '')
+    renderLogin()
+    expect(document.querySelector('script[src*="accounts.google.com"]')).toBeNull()
+    expect(screen.queryByTestId('google-login')).toBeNull()
+    expect(googleChallenge).not.toHaveBeenCalled()
+    expect(initialize).not.toHaveBeenCalled()
+  })
+
+  test('uses the browser nonce and hydrates the existing staff session on a keyboard sign-in', async () => {
+    sessionFetch.mockResolvedValue(OPS_MEMBERSHIPS)
+    googleLogin.mockResolvedValue({ data: { ...farmSession(false), memberships: [{ workspace_id: WORKSPACE, role: 'ops' }] } })
+    renderLogin({ cachedSession: null })
+    const button = await screen.findByRole('button', { name: 'Sign in with Google' })
+    expect(initialize).toHaveBeenCalledWith({ client_id: 'staff-web.apps.googleusercontent.com', nonce: 'browser-nonce', callback: expect.any(Function) })
+    button.focus()
+    await userEvent.keyboard('{Enter}')
+    await waitFor(() => expect(navigate).toHaveBeenCalledWith({ to: '/ops', replace: true }))
+    expect(googleLogin).toHaveBeenCalledWith({ credential: 'signed-id-token' })
+    expect(browserStorage()).not.toContain('signed-id-token')
+    expect(authLogin).not.toHaveBeenCalled()
+  })
+
+  test('denial keeps password login available and retry gets a fresh challenge', async () => {
+    googleLogin.mockRejectedValue(failed(401))
+    renderLogin()
+    await userEvent.click(await screen.findByRole('button', { name: 'Sign in with Google' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Use your linked staff account')
+    expect(screen.getByTestId('login-submit')).toBeEnabled()
+    expect(navigate).not.toHaveBeenCalled()
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    await waitFor(() => expect(googleChallenge).toHaveBeenCalledTimes(2))
+    expect(sessionStore.getState().token).toBeFalsy()
   })
 })

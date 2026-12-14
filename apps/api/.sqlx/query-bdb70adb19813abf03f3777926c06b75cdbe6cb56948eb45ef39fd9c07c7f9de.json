@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE farm_login_otp SET expires_at = '-infinity'::timestamptz WHERE user_id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "bdb70adb19813abf03f3777926c06b75cdbe6cb56948eb45ef39fd9c07c7f9de"
+}

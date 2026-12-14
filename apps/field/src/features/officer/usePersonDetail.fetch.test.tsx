@@ -24,7 +24,7 @@ const provenance = {
   verification: 'unverified', verified_by: null, verified_at: null, confidence: 'high', evidence_ref: null,
 }
 const flat = {
-  source: 'field_verified', captured_at: '2026-09-01T00:00:00Z', captured_by: 'officer-1',
+  source: 'field_verified', captured_at: '2026-09-01T00:00:00Z', captured_by: 'officer-1', captured_by_name: 'Officer',
   verification: 'unverified', verified_by: null, verified_at: null, confidence: 'high',
 }
 const person = { id, given_name: 'Neema', family_name: 'Mwakalinga', phone: '+255712345678', village_id: 'v1', provenance }
@@ -89,7 +89,7 @@ describe('fetchPersonDetail', () => {
     })
     expect(farm.plots[0].cycles[0].harvests).toEqual([{
       id: 'hr1', kind: 'expected', quantity_kg: 4100, is_current: true, reported_for: null,
-      ...flat, captured_by: null, verified_by: 'officer-2', verified_at: '2026-09-02T00:00:00Z',
+      ...flat, captured_by: null, captured_by_name: undefined, verified_by_name: 'Second', verified_by: 'officer-2', verified_at: '2026-09-02T00:00:00Z',
     }])
   })
 

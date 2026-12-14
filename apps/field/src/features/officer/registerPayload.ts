@@ -35,6 +35,8 @@ export interface RegisterForm {
   farm_longitude: string
   plot_label: string
   plot_area_ha: string
+  plot_boundary?: [number, number][]
+  plot_unit?: 'acre' | 'hectare'
   season_label: string
   planted_on: string
   cycles: CycleForm[]
@@ -91,6 +93,7 @@ export function buildRegisterPayload(
     plot: {
       label: form.plot_label,
       area_ha: orNull(form.plot_area_ha),
+      ...(form.plot_boundary?.length ? { boundary: form.plot_boundary } : {}),
       confidence: form.confidence,
     },
     cycles: form.cycles.map((cycle) => {
@@ -131,6 +134,7 @@ const FORM_FIELD: Record<string, string> = {
   'farm.label': 'farm_label',
   'farm.latitude': 'farm_latitude',
   'farm.longitude': 'farm_longitude',
+  'plot.boundary': 'plot_area_ha',
   'plot.label': 'plot_label',
   'plot.area_ha': 'plot_area_ha',
   cycles: 'cycles.root',

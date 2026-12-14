@@ -1,3 +1,4 @@
+import { prepared } from '@/lib/offlineStorage'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { farmRecordsPersonsGet, farmRecordsPersonsHoldings } from '@verzo/api-client/endpoints/farm-records'
@@ -21,6 +22,8 @@ function provenance(p: ApiProvenance): Provenance {
     verification: p.verification as Provenance['verification'],
     confidence: p.confidence as Provenance['confidence'],
     captured_at: p.captured_at,
+    captured_by_name: p.captured_by?.name,
+    verified_by_name: p.verified_by?.name,
     captured_by: p.captured_by?.id ?? null,
     verified_by: p.verified_by?.id ?? null,
     verified_at: p.verified_at,
@@ -113,7 +116,8 @@ export function usePersonDetail(personId: string) {
   const { i18n } = useTranslation()
   const query = useQuery({
     queryKey: queryKeys.person(personId),
-    queryFn: () => fetchPersonDetail(personId),
+    queryFn: () => prepared('respondent:' + personId, () => fetchPersonDetail(personId), detail =>
+      detail && { person: { ...detail.person, phone: null }, households: [], farms: [], offline: true }),
   })
 
   // Crop names come in both languages, so the label depends on locale.

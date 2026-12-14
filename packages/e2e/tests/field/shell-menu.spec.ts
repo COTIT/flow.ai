@@ -68,16 +68,9 @@ test("ops reaches every destination, Redeem voucher included", async ({ page }) 
   await expectNoHorizontalScroll(page)
 })
 
-test("the bug button is gone on a phone and labelled on a laptop", async ({ page }) => {
+test("reporting never covers page controls", async ({ page }) => {
   await asAdmin(page)
-  const fab = page.getByTestId("bug-fab")
-  if (phone(page)) {
-    await expect(fab).toBeHidden()
-  } else {
-    await fab.hover()
-    await expect(page.getByTestId("bug-fab-tooltip")).toBeVisible()
-    await expect(page.getByTestId("bug-fab-tooltip")).toHaveText("Report a problem")
-  }
+  await expect(page.getByTestId("bug-fab")).toHaveCount(0)
 })
 
 test("the login says who resets a forgotten password", async ({ page }) => {

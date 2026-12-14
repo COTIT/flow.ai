@@ -6,7 +6,7 @@ import { ErrorState } from '@/components/ErrorState'
 import { Loading } from '@/components/controls'
 import { ProvenanceBadge } from '@/components/ProvenanceBadge'
 import { useMyFarm, type MyFarm } from '@/features/farmer/useMyFarm'
-import { formatArea, formatKg, formatPlainDate } from '@/lib/format'
+import { formatPlotArea, formatKg, formatPlainDate } from '@/lib/format'
 
 /**
  * Spec 6.2 — read-only. Household, plots with area, crops with the current
@@ -90,7 +90,7 @@ function Plot({ plot }: { plot: MyFarm['plots'][number] }) {
       <div className="flex flex-wrap items-center gap-2.5">
         <span style={{ fontSize: 16, fontWeight: 600 }}>{plot.label}</span>
         <span className="tabular" style={{ fontSize: 14, color: 'var(--ink-2)' }}>
-          {formatArea(plot.area_ha, 'hectare')}
+          {formatPlotArea(plot.area_ha)}
         </span>
       </div>
       <Badge record={plot} compact />
@@ -149,6 +149,9 @@ function Badge({
     verification: Parameters<typeof ProvenanceBadge>[0]['verification']
     confidence: Parameters<typeof ProvenanceBadge>[0]['confidence']
     captured_at: string
+  captured_by_name?: string | null
+  verified_by_name?: string | null
+  verified_at?: string | null
   }
 }) {
   return (
@@ -157,6 +160,9 @@ function Badge({
       verification={record.verification}
       confidence={record.confidence}
       capturedAt={record.captured_at}
+      capturedBy={record.captured_by_name}
+      verifiedBy={record.verified_by_name}
+      verifiedAt={record.verified_at}
       compact={compact}
     />
   )

@@ -13,7 +13,7 @@ const key = (error: unknown) => {
  *
  * **The distinction this file exists to hold.** business-rules §9 says the
  * Postgres messages in THIS schema are written to be read by humans and must
- * be surfaced verbatim: `over-commitment: 4100.00 kg available, …` names the
+ * be surfaced verbatim: `over-commitment: 4100 kg available, …` names the
  * numbers the user needs, and no rewriting improves it. What §9 never covers
  * is the machine noise underneath — constraint identifiers, type-parse
  * failures, overflow, JS exceptions — and that is the only thing mapped here.
@@ -32,7 +32,7 @@ describe('the schema own messages pass through untouched', () => {
     'client_ref is required so a retry cannot create a duplicate farmer',
     'unknown crop cycle',
     'supply must reference a current, undeleted harvest report',
-    'over-commitment: 4100.00 kg available, 4100.00 kg already committed, 100.00 kg requested',
+    'over-commitment: 4100 kg available, 4100 kg already committed, 100 kg requested',
   ])('%s', (message) => {
     const result = humanizeDbError(new Error(message))
     expect(result).toEqual({ kind: 'verbatim', message })
@@ -68,10 +68,10 @@ describe('the schema own messages pass through untouched', () => {
   // too much" would remove the only part worth reading.
   test('the over-commitment numbers survive', () => {
     const result = humanizeDbError(
-      new Error('over-commitment: 4100.00 kg available, 4100.00 kg already committed, 100.00 kg requested'),
+      new Error('over-commitment: 4100 kg available, 4100 kg already committed, 100 kg requested'),
     )
     expect(result.kind).toBe('verbatim')
-    if (result.kind === 'verbatim') expect(result.message).toContain('4100.00 kg already committed')
+    if (result.kind === 'verbatim') expect(result.message).toContain('4100 kg already committed')
   })
 
   // An unrecognised message is far more likely to be one of ours than machine

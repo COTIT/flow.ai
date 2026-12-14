@@ -77,7 +77,7 @@ export function TowerProductionScreen() {
   const cycles = useTowerProductionRows(village)
 
   const failure = firstFailure([totals, cycles])
-  if (failure.error) return <ErrorState error={failure.error} onRetry={failure.retry} />
+
 
   const grouped = totals.data ?? []
   // The tile's own headline, restated at the foot of the rows that make it up.
@@ -88,11 +88,16 @@ export function TowerProductionScreen() {
 
   return (
     <section className="flex w-full flex-col gap-4">
-      <DrillHeader village={village} kind={t('tower.production')} title={t('tower.productionDrill')} />
+      <div data-testid="production-overview">
+        <div data-testid="production-finish">
+        <DrillHeader village={village} kind={t('tower.production')} title={t('tower.productionDrill')} />
+        </div>
+      </div>
+      {failure.error && <ErrorState error={failure.error} onRetry={failure.retry} />}
 
       {/* The grouped figures the tile shows, so the drill-down and the
           headline are visibly the same numbers. */}
-      {!totals.isLoading && grouped.length > 0 && (
+      {!failure.error && !totals.isLoading && grouped.length > 0 && (
         <ul className="flex flex-wrap gap-2">
           {grouped.map((row) => (
             <li
@@ -123,7 +128,7 @@ export function TowerProductionScreen() {
         </ul>
       )}
 
-      {cycles.isLoading ? (
+      {failure.error ? null : cycles.isLoading ? (
         <TileSkeleton rows={4} />
       ) : (cycles.data ?? []).length === 0 ? (
         <EmptyState title={t('tower.noDataTitle')} detail={t('tower.noDataDetail')} />

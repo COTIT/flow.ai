@@ -16,6 +16,12 @@ export interface UpdateBuyerRequest {
      */
   channel?: string | null;
   /**
+     * Null or blank clears the contact note.
+     * @maxLength 500
+     * @nullable
+     */
+  contact_note?: string | null;
+  /**
      * `false` retires the buyer: kept with its demand, left out of new demand.
      * @nullable
      */

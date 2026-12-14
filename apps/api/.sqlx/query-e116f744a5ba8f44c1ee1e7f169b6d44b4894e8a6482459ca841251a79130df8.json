@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO farm_login_otp AS c (user_id, nonce, digest, expires_at)\n         VALUES ($1, $2, $3, now() + interval '5 minutes')\n         ON CONFLICT (user_id) DO UPDATE SET nonce = excluded.nonce, digest = excluded.digest,\n            expires_at = excluded.expires_at, sent_at = now(),\n            requests = CASE WHEN c.window_start < now() - interval '15 minutes' THEN 1 ELSE c.requests + 1 END,\n            attempts = CASE WHEN c.window_start < now() - interval '15 minutes' THEN 0 ELSE c.attempts END,\n            window_start = CASE WHEN c.window_start < now() - interval '15 minutes' THEN now() ELSE c.window_start END\n         WHERE c.sent_at <= now() - interval '1 minute'\n           AND (c.window_start < now() - interval '15 minutes' OR (c.requests < 3 AND c.attempts < 5))",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Bytea"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "e116f744a5ba8f44c1ee1e7f169b6d44b4894e8a6482459ca841251a79130df8"
+}

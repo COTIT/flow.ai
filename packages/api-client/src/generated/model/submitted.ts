@@ -12,7 +12,11 @@ import type { Money } from './money';
  */
 export interface Submitted {
   amount: Money;
-  code: string;
+  /**
+     * Never returned to an assisting officer.
+     * @nullable
+     */
+  code: string | null;
   expires_at: string;
   /** True when this repeats an earlier submit with the same `client_ref`. */
   replayed: boolean;

@@ -1,3 +1,4 @@
+import { QrCode } from '@/components/QrCode'
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -137,10 +138,12 @@ function Credential({
 }) {
   const { t } = useTranslation()
   const titleId = useId()
+  const [assist, setAssist] = useState(false)
 
   return (
     <section
       aria-labelledby={titleId}
+      data-private
       className="flex flex-col gap-3 p-4"
       style={{
         border: '1.5px solid var(--primary)',
@@ -166,7 +169,7 @@ function Credential({
         </div>
         <div className="flex flex-col gap-0.5">
           <dt className="type-note" style={{ color: 'var(--ink-2)' }}>
-            {t('farmerLogin.password')}
+            {t(/^\d{6}$/.test(password) ? 'farmerLogin.pin' : 'farmerLogin.password')}
           </dt>
           {/* Letter-spaced so it can be read aloud and copied by hand. */}
           <dd
@@ -194,6 +197,13 @@ function Credential({
         {t('farmerLogin.shownOnce')}
       </p>
 
+      <Button type="button" variant="secondary" aria-expanded={assist} onClick={() => setAssist(!assist)}>
+        {t('farmerLogin.assist')}
+      </Button>
+      {assist && <div className="flex flex-col items-center gap-3">
+        <p>{t('farmerLogin.instructions')}</p>
+        <QrCode value={new URL('/login', window.location.origin).href} label={t('farmerLogin.loginQr')} />
+      </div>}
       <Button variant="secondary" size="lg" data-testid="farmer-login-done" className="w-full sm:w-fit" onClick={onDone}>
         {t('farmerLogin.done')}
       </Button>

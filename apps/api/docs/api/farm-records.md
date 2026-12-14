@@ -108,7 +108,7 @@ For persons, households, farms, plots, crop-cycles and `harvest-reports`. Field 
 
 - Sets `verified`, `verified_by` = caller, `verified_at` = now; `200` with the record.
 - One-way. A record that is already verified, or disputed, gets `422 record is not awaiting verification`.
-- **Four eyes on households:** the officer who registered a household can't verify it (`422 a household must be verified by someone other than the officer who registered it`). They can still verify the person.
+- **Independent verification:** the current capturer cannot verify their own person, household, farm, plot, crop cycle or harvest report. Corrections change the capturer. The API returns 422 on self-verification.
 - Unknown, deleted or another village's record: `404`. Farmer: `403`.
 
 ## Harvest figures

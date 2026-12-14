@@ -708,21 +708,29 @@ pub async fn batch_lots(
     .await
 }
 
-/// Live warehouses holding free stock (level − reserved > 0) of a supply batch lot, by name.
+pub struct WarehouseOption {
+    pub id: Uuid,
+    pub name: String,
+    pub default_warehouse: bool,
+    pub has_stock: bool,
+}
+
+/// A purchase can go to any live warehouse. Only those with free batch stock can send.
 pub async fn dispatch_warehouses(
     db: impl PgExecutor<'_>,
     workspace_id: Uuid,
-) -> Result<Vec<Named>, sqlx::Error> {
+) -> Result<Vec<WarehouseOption>, sqlx::Error> {
     sqlx::query_as!(
-        Named,
-        "SELECT w.id, w.name FROM warehouses w
-         WHERE w.workspace_id = $1 AND w.deleted_at IS NULL
-           AND EXISTS (SELECT 1 FROM stocks s
+        WarehouseOption,
+        r#"SELECT w.id, w.name, w.default_warehouse,
+                EXISTS (SELECT 1 FROM stocks s
                        JOIN farm_supply_batches b ON b.workspace_id = s.workspace_id
                                                  AND b.lot_id = s.lot_id
                        WHERE s.workspace_id = $1 AND s.warehouse_id = w.id
-                         AND s.deleted_at IS NULL AND s.stock_lvl - s.reserved > 0)
-         ORDER BY w.name, w.id",
+                         AND s.deleted_at IS NULL AND s.stock_lvl - s.reserved > 0) AS "has_stock!"
+         FROM warehouses w
+         WHERE w.workspace_id = $1 AND w.deleted_at IS NULL
+         ORDER BY w.name, w.id"#,
         workspace_id,
     )
     .fetch_all(db)

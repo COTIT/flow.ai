@@ -502,6 +502,12 @@ pub struct DispatchOptions {
     pub lots: Vec<DispatchLot>,
     /// Warehouses holding free stock of those lots, by name.
     pub warehouses: Vec<DispatchWarehouse>,
+    /// All live warehouses where a new harvest purchase can be received.
+    pub receiving_warehouses: Vec<DispatchWarehouse>,
+    /// Preselected receiving warehouse, if configured.
+    pub default_warehouse_id: Option<Uuid>,
+    /// Permission to use POST /warehouses. Farm roles alone do not grant it.
+    pub can_create_warehouse: bool,
 }
 
 /// A live link and the shop it goes to.

@@ -109,7 +109,7 @@ describe('SurveysListScreen states', () => {
     render(<SurveysListScreen />)
 
     expect(screen.getByRole('heading', { level: 1, name: 'Surveys' })).toBeInTheDocument()
-    expect(screen.getByTestId('surveys-list')).toHaveTextContent(/fixed cash incentive, once per survey/i)
+    expect(screen.getByTestId('surveys-list')).toHaveTextContent(/answer once per household/i)
   })
 })
 
@@ -145,7 +145,7 @@ describe('a survey card', () => {
     render(<SurveysListScreen />)
 
     const incentive = screen.getByTestId('survey-incentive')
-    expect(incentive).toHaveTextContent('Incentive')
+    expect(incentive).toHaveTextContent(/^TZS 5,000.00/)
     expect(incentive).toHaveTextContent('TZS 5,000.00')
     expect(incentive).toHaveTextContent('Paid in cash at the Ruaha office')
   })

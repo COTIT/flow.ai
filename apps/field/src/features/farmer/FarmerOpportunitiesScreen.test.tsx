@@ -72,7 +72,7 @@ describe('FarmerOpportunitiesScreen content', () => {
 
     const row = screen.getByTestId('farmer-opportunity')
     expect(row).toHaveTextContent('Maize')
-    expect(row).toHaveTextContent('4,100.00 kg')
+    expect(row).toHaveTextContent('4,100 kg')
   })
 
   // `demand_read` is staff-only, so a farmer cannot read buyer_demand at all —
@@ -103,8 +103,8 @@ describe('FarmerOpportunitiesScreen content', () => {
     })
     render(<FarmerOpportunitiesScreen />)
 
-    expect(screen.getByTestId('my-contribution')).toHaveTextContent('4,100.00 kg')
-    expect(screen.getByTestId('offered-total')).toHaveTextContent('6,400.00 kg')
+    expect(screen.getByTestId('my-contribution')).toHaveTextContent('4,100 kg')
+    expect(screen.getByTestId('offered-total')).toHaveTextContent('6,400 kg')
   })
 
   test('states plainly that an opportunity is not a sale', () => {

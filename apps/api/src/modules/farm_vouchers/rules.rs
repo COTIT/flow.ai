@@ -33,8 +33,10 @@ pub struct VoucherFacts<'a> {
     pub void_reason: Option<&'a str>,
     pub expires_at: DateTime<Utc>,
     pub audit_required: bool,
+    pub household_verified: bool,
     pub household_captured_by: Option<Uuid>,
     pub household_verified_by: Option<Uuid>,
+    pub assisted_by: Option<Uuid>,
 }
 
 /// The staff member asking.
@@ -98,6 +100,12 @@ pub fn block_reason(v: &VoucherFacts<'_>, me: &Redeemer, now: DateTime<Utc>) -> 
         let on = v.expires_at.with_timezone(&tz()).format("%d %b %Y");
         return Some(format!("this voucher expired on {on}"));
     }
+    if v.assisted_by == Some(me.id) {
+        return Some(
+            "you assisted with this survey, so another staff member must redeem this voucher"
+                .into(),
+        );
+    }
     match household_conflict(
         v.household_captured_by,
         v.household_verified_by,
@@ -120,6 +128,9 @@ pub fn block_reason(v: &VoucherFacts<'_>, me: &Redeemer, now: DateTime<Utc>) -> 
             return Some("you cannot redeem a voucher for your own household".into());
         }
         None => {}
+    }
+    if !v.household_verified {
+        return Some("the household needs verification before redemption".into());
     }
     if v.audit_required && !me.manages {
         return Some(
@@ -156,8 +167,10 @@ mod tests {
                 void_reason: None,
                 expires_at: now + Duration::days(10),
                 audit_required: false,
+                household_verified: true,
                 household_captured_by: Some(registrar),
                 household_verified_by: Some(verifier),
+                assisted_by: None,
             };
             f(&mut x);
             x

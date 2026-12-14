@@ -118,15 +118,16 @@ function GrantForm() {
   }, [typed])
   const lookup = useLinkPartner(asked)
   const current = asked === typed && typed !== ''
-  const shop = current ? lookup.data : undefined
+  const shop = current && !lookup.error ? lookup.data : undefined
   const lookupRefused = fieldErrorsOf(current ? lookup.error : null, ['to_workspace_id'])
 
   // The API's refusal of the shop or the fields is shown at it, until the next edit.
   const refused = fieldErrorsOf(grant.error, (key) =>
     key === 'to_workspace_id' ? key : /^fields(\.\d+)?$/.test(key) ? 'fields' : null)
   const fieldError = (field: string) => (refused.fields[field] ? errorText(refused.fields[field], t) : undefined)
-  const lookupError = lookupRefused.fields.to_workspace_id ?? lookupRefused.general
-  const shopError = fieldError('to_workspace_id') ?? (lookupError != null ? errorText(lookupError, t) : undefined)
+  const shopError = refused.fields.to_workspace_id || lookupRefused.fields.to_workspace_id
+    ? t('supply.invalidShop')
+    : lookupRefused.general != null ? errorText(lookupRefused.general, t) : undefined
   const reason = shop
     ? null
     : typed === ''
@@ -171,6 +172,8 @@ function GrantForm() {
             id="supply-grant-to"
             data-testid="supply-grant-to"
             value={to}
+            autoCapitalize="none"
+            spellCheck={false}
             onChange={(e) => {
               setTo(e.target.value)
               edit()

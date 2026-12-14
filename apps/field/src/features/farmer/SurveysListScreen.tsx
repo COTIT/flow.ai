@@ -2,7 +2,6 @@ import { type CSSProperties } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import type { Money } from '@verzo/api-client/model'
-import { formatMoney } from '@verzo/ui/lib/money'
 
 import { EmptyState } from '@/components/EmptyState'
 import { ErrorState } from '@/components/ErrorState'
@@ -16,7 +15,7 @@ import {
   type SurveyListRow,
 } from '@/features/farmer/useSurveys'
 import { voucherDisplayStatus } from '@/features/farmer/useVouchers'
-import { formatTimestamp } from '@/lib/format'
+import { formatMoney, formatTimestamp } from '@/lib/format'
 import { dbReasonText } from '@/lib/dbMessages'
 import { localisedField } from '@/lib/names'
 
@@ -164,7 +163,6 @@ export function SurveyIncentive({ reward }: { reward: Money }) {
         color: 'var(--primary-ink)',
       }}
     >
-      <span className="type-note">{t('surveys.incentive')}</span>
       <span className="type-figure tabular">{formatMoney(reward.minor, reward.decimals, reward.currency, i18n.language)}</span>
       <span className="type-small">{t('surveys.incentiveNote')}</span>
     </div>
@@ -173,12 +171,12 @@ export function SurveyIncentive({ reward }: { reward: Money }) {
 
 /** Question count, and the closing date when there is one. */
 export function SurveyFacts({ survey }: { survey: Pick<FarmerSurvey, 'questions' | 'closes_at'> }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   return (
     <p className="type-note" style={{ color: 'var(--ink-3)' }}>
       {[
         t('surveys.questionCount', { count: survey.questions.length }),
-        survey.closes_at && t('surveys.closes', { date: formatTimestamp(survey.closes_at) }),
+        survey.closes_at && t('surveys.closes', { date: formatTimestamp(survey.closes_at, i18n.resolvedLanguage) }),
       ]
         .filter(Boolean)
         .join(' · ')}

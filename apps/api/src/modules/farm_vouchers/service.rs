@@ -8,10 +8,10 @@ use crate::{
     error::AppError,
     http::{farm::FarmAccess, workspace::NOT_ALLOWED},
     modules::{
-        farm_records::service::path_id,
+        farm_records::{phone::normalize_phone, service::path_id},
         farm_surveys::{dto::Money, repo::insert_event},
         farm_vouchers::{
-            dto::{LookupResult, Redeem, Redeemed, StaffRef},
+            dto::{Claim, LookupResult, Redeem, Redeemed, StaffRef},
             repo::{self, LogRow, MineRow, TotalRow, TrailRow, VoucherRow},
             rules::{Redeemer, VoucherFacts, block_reason, normalize},
         },
@@ -41,7 +41,7 @@ fn money(v: &VoucherRow) -> Money {
     }
 }
 
-fn facts(v: &VoucherRow) -> VoucherFacts<'_> {
+fn facts(v: &VoucherRow, actor: uuid::Uuid) -> VoucherFacts<'_> {
     VoucherFacts {
         status: &v.status,
         redeemed_at: v.redeemed_at,
@@ -49,8 +49,17 @@ fn facts(v: &VoucherRow) -> VoucherFacts<'_> {
         void_reason: v.void_reason.as_deref(),
         expires_at: v.expires_at,
         audit_required: v.audit_required,
-        household_captured_by: v.household_captured_by,
-        household_verified_by: v.household_verified_by,
+        // Correcting a label re-stamps the row, but cannot erase a conflict.
+        household_verified: v.household_verified,
+        household_captured_by: v
+            .household_captured_by
+            .filter(|id| *id == actor)
+            .or_else(|| v.past_capturers.contains(&actor).then_some(actor)),
+        household_verified_by: v
+            .household_verified_by
+            .filter(|id| *id == actor)
+            .or_else(|| v.past_verifiers.contains(&actor).then_some(actor)),
+        assisted_by: v.assisted_by,
     }
 }
 
@@ -83,16 +92,44 @@ pub async fn mine(
     }
 }
 
+async fn allow_lookup(state: &AppState, access: &FarmAccess) -> Result<(), AppError> {
+    require_staff(access)?;
+    if repo::count_lookup(&state.db, access.user_id).await? > LOOKUPS_PER_MINUTE {
+        return Err(AppError::TooManyRequests);
+    }
+    Ok(())
+}
+
+/// Search is one rate-limited attempt, including when nothing matches.
+pub async fn find(
+    state: &AppState,
+    access: &FarmAccess,
+    query: &str,
+) -> Result<Vec<LookupResult>, AppError> {
+    allow_lookup(state, access).await?;
+    let ws = access.workspace_id;
+    let phone = normalize_phone(query).ok();
+    let ids = repo::find_ids(&state.db, ws, access.staff_scope(), query, phone.as_deref()).await?;
+    let mut matches = Vec::with_capacity(ids.len());
+    for id in ids {
+        if let Some(v) = repo::by_id(&state.db, ws, id).await?
+            && access.staff_in(v.village_id)
+            && v.status == "issued"
+            && v.expires_at > Utc::now()
+        {
+            matches.push(preview(state, access, v, "respondent").await?);
+        }
+    }
+    Ok(matches)
+}
+
 /// Scan a code: what it is and whether this officer may redeem it. Always logged.
 pub async fn lookup(
     state: &AppState,
     access: &FarmAccess,
     code: &str,
 ) -> Result<LookupResult, AppError> {
-    require_staff(access)?;
-    if repo::count_lookup(&state.db, access.user_id).await? > LOOKUPS_PER_MINUTE {
-        return Err(AppError::TooManyRequests);
-    }
+    allow_lookup(state, access).await?;
     let ws = access.workspace_id;
     let Some(v) = repo::by_code(&state.db, ws, &normalize(code)).await? else {
         return Ok(LookupResult::default());
@@ -113,12 +150,22 @@ pub async fn lookup(
         .await?;
         return Ok(LookupResult::default());
     }
+    preview(state, access, v, "code").await
+}
+
+async fn preview(
+    state: &AppState,
+    access: &FarmAccess,
+    v: VoucherRow,
+    method: &str,
+) -> Result<LookupResult, AppError> {
+    let ws = access.workspace_id;
     let block = block_reason(
-        &facts(&v),
+        &facts(&v, access.user_id),
         &redeemer(&state.db, access, &v).await?,
         Utc::now(),
     );
-    let detail = json!({ "status_seen": v.status, "can_redeem": block.is_none(),
+    let detail = json!({ "method": method, "status_seen": v.status, "can_redeem": block.is_none(),
                          "blocked_reason": block, "needs_ops": v.audit_required });
     insert_event(
         &state.db,
@@ -160,15 +207,19 @@ pub async fn redeem(
     require_staff(access)?;
     let ws = access.workspace_id;
     let mut tx = access.begin(&state.db).await?;
-    let v = repo::lock_by_code(&mut *tx, ws, &normalize(&input.code))
-        .await?
-        .filter(|v| access.staff_in(v.village_id))
-        .ok_or(AppError::NotFound)?;
+    let v = match &input.claim {
+        Claim::Code(code) => repo::lock_by_code(&mut *tx, ws, &normalize(code)).await?,
+        Claim::Search(id) => repo::lock_by_id(&mut *tx, ws, *id).await?,
+    }
+    .ok_or(AppError::NotFound)?;
     let me = StaffRef {
         id: access.user_id,
         name: v.redeemer_name.clone().unwrap_or_default(),
     };
-    if v.status == "redeemed" && v.redeemed_by == Some(access.user_id) {
+    if access.staff_in(v.village_id)
+        && v.status == "redeemed"
+        && v.redeemed_by == Some(access.user_id)
+    {
         return Ok(Redeemed {
             voucher_id: v.id,
             status: v.status.clone(),
@@ -178,22 +229,50 @@ pub async fn redeem(
             replayed: true,
         });
     }
-    if let Some(reason) = block_reason(
-        &facts(&v),
-        &redeemer(&mut *tx, access, &v).await?,
-        Utc::now(),
-    ) {
-        return Err(AppError::Unprocessable(reason));
+    let outside = !access.staff_in(v.village_id);
+    let missing_search = matches!(input.claim, Claim::Search(_))
+        && !repo::recently_found(&mut *tx, ws, v.id, access.user_id).await?;
+    let id_type = input.id_type.filter(|t| ID_TYPES.contains(&t.as_str()));
+    let refusal = if outside {
+        Some("outside your villages".to_owned())
+    } else if missing_search {
+        Some("no recent voucher search by this staff member".to_owned())
+    } else {
+        block_reason(
+            &facts(&v, access.user_id),
+            &redeemer(&mut *tx, access, &v).await?,
+            Utc::now(),
+        )
+        .or_else(|| {
+            if id_type.is_none() {
+                Some("record which ID document you checked".to_owned())
+            } else if !input.name_confirmed {
+                Some("confirm that the name on the ID matches the household".to_owned())
+            } else {
+                None
+            }
+        })
+    };
+    if let Some(reason) = refusal {
+        // Persist only the decision. Never copy a claim code, ID number or request body.
+        insert_event(
+            &mut *tx,
+            ws,
+            v.id,
+            "refused",
+            access.user_id,
+            access.role_label(),
+            &json!({"action": "redeem", "reason": reason}),
+        )
+        .await?;
+        tx.commit().await?;
+        return Err(if outside || missing_search {
+            AppError::NotFound
+        } else {
+            AppError::Unprocessable(reason)
+        });
     }
-    let id_type = input
-        .id_type
-        .filter(|t| ID_TYPES.contains(&t.as_str()))
-        .ok_or_else(|| AppError::Unprocessable("record which ID document you checked".into()))?;
-    if !input.name_confirmed {
-        return Err(AppError::Unprocessable(
-            "confirm that the name on the ID matches the household".into(),
-        ));
-    }
+    let id_type = id_type.expect("checked above");
     let redeemed_at = repo::redeem(&mut *tx, v.id, access.user_id, &id_type).await?;
     let detail = json!({ "id_type_seen": id_type, "audit_required": v.audit_required,
                          "amount_minor": v.amount_minor, "currency": v.currency });
@@ -207,11 +286,11 @@ pub async fn redeem(
         &detail,
     )
     .await?;
-    tx.commit().await?;
-    let name = repo::by_id(&state.db, ws, v.id)
+    let name = repo::by_id(&mut *tx, ws, v.id)
         .await?
         .and_then(|r| r.redeemer_name)
         .unwrap_or_default();
+    tx.commit().await?;
     Ok(Redeemed {
         voucher_id: v.id,
         status: "redeemed".into(),

@@ -373,13 +373,15 @@ describe('after a save, and the capacity form', () => {
   test('starts from the village’s current capacity, factor and basis', async () => {
     useVillageCapacity.mockReturnValue({
       isLoading: false, error: null,
-      data: [village({ capacity_kw: 50, basis: 'nameplate', simultaneity_factor: '0.800' })],
+      data: [village({ capacity_kw: 50, basis: 'nameplate', simultaneity_factor: '0.800', source_note: 'Read plate', effective_from: '2026-12-01' })],
     })
     render(<VillagesScreen />)
     await userEvent.click(screen.getByTestId('village-set-capacity'))
 
     await waitFor(() => expect(screen.getByTestId('village-capacity')).toHaveValue('50'))
     expect(screen.getByTestId('village-simultaneity')).toHaveValue('0.8')
+    expect(screen.getByTestId('village-source-note')).toHaveValue('Read plate')
+    expect(screen.getByTestId('village-effective-from')).toHaveValue('2026-12-01')
     expect(screen.getByTestId('village-basis-select')).toHaveTextContent('Nameplate')
     expect(screen.getAllByRole('button', { name: /close/i })).toHaveLength(1)
   })

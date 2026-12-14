@@ -111,13 +111,13 @@ test("ops see the links they granted and grant one to the shop", async ({ page }
 test.describe("a mistyped shop id", () => {
   test.use({ allow: { responses: [{ url: "/v1/workspace/w1/supply-links/partner?to_workspace_id=w-shp", status: 422 }] } })
 
-  test("gets the API's refusal at the field, and no grant button (QA #11)", async ({ page }) => {
+  test("shows a localized correction and keeps grant disabled (QA #11)", async ({ page }) => {
     await open(page, "/ops/supply-links")
     await page.route("**/v1/workspace/w1/supply-links/partner?to_workspace_id=w-shp", (route) =>
       route.fulfill({ status: noShop.status, contentType: "application/json", body: JSON.stringify(noShop.body) }),
     )
     await page.getByTestId("supply-grant-to").fill("w-shp")
-    await expect(page.getByTestId("supply-grant-to-error")).toContainText("The selected to workspace id is invalid.")
+    await expect(page.getByTestId("supply-grant-to-error")).toContainText("Check the workspace ID with the shop")
     await expect(page.getByTestId("supply-grant-submit")).toBeDisabled()
     await expect(page.getByTestId("supply-grant-reason")).toHaveText("Check the workspace id above.")
     await expectNoHorizontalScroll(page)
@@ -138,18 +138,19 @@ test("boxes on supply links and dispatch have inner padding (QA #14)", async ({ 
 test("dispatch runs in two steps, and each empty list says why (QA #10)", async ({ page }) => {
   await open(page, "/ops/dispatch")
   await page.route("**/v1/workspace/w1/farm/dispatch/options", (route) =>
-    route.fulfill({ contentType: "application/json", body: JSON.stringify({ data: { links: [], lots: [], warehouses: [] } }) }),
+    route.fulfill({ contentType: "application/json", body: JSON.stringify({ data: { links: [], lots: [], warehouses: [], receiving_warehouses: [], default_warehouse_id: null, can_create_warehouse: false } }) }),
   )
+  await page.reload()
   await expect(page.getByTestId("dispatch-tab-buy")).toHaveAttribute("aria-selected", "true")
   await expect(page.getByRole("heading", { name: "Buy harvest" })).toBeVisible()
-  await expect(page.getByTestId("batch-submit-reason")).toContainText("Choose a village, crop and raw product")
+  await expect(page.getByTestId("batch-submit-reason")).toContainText("Choose a receiving warehouse")
   await expectNoHorizontalScroll(page)
 
   await page.getByTestId("dispatch-tab-send").click()
   await expect(page.getByRole("heading", { name: "Send lot stock to a shop" })).toBeVisible()
   await expect(page.getByTestId("dispatch-no-link")).toContainText("No shop has accepted a supply link yet.")
   await expect(page.getByTestId("dispatch-no-lots")).toContainText("Buy harvest in step 1 first.")
-  await expect(page.getByTestId("dispatch-no-warehouses")).toContainText("No warehouse to send from.")
+  await expect(page.getByTestId("dispatch-no-warehouses")).toContainText("No warehouse is set up.")
   await expect(page.getByTestId("dispatch-send")).toBeDisabled()
   await expect(page.getByTestId("dispatch-send-reason")).toHaveText("Choose a link, lot and warehouse, and enter a quantity.")
   await expectNoHorizontalScroll(page)
@@ -158,17 +159,45 @@ test("dispatch runs in two steps, and each empty list says why (QA #10)", async 
   await expect(page).toHaveURL(/\/ops\/supply-links$/)
 })
 
+test("a permitted user sets up the first warehouse before buying, without adding stock", async ({ page }) => {
+  await open(page, "/ops/dispatch")
+  let added = false
+  await page.route("**/v1/workspace/w1/farm/dispatch/options", (route) =>
+    route.fulfill({ json: { data: {
+      links: [], lots: [], warehouses: [], can_create_warehouse: true,
+      receiving_warehouses: added ? [{ id: "wh1", name: "Iringa" }] : [],
+      default_warehouse_id: added ? "wh1" : null,
+    } } }),
+  )
+  await page.route("**/v1/workspace/w1/warehouses", async (route) => {
+    expect(route.request().method()).toBe("POST")
+    expect(route.request().postDataJSON()).toEqual({ name: "Iringa" })
+    added = true
+    await route.fulfill({ status: 201, json: { data: { warehouse_id: "wh1" } } })
+  })
+  await page.reload()
+  await expect(page.getByTestId("batch-submit")).toBeDisabled()
+  await page.getByLabel("Warehouse name").fill("Iringa")
+  await expectNoHorizontalScroll(page)
+  await page.getByLabel("Warehouse name").press("Enter")
+  await expect(page.getByLabel("Receiving warehouse")).toHaveValue("wh1")
+  await page.getByTestId("dispatch-tab-send").click()
+  await expect(page.getByTestId("dispatch-no-free-stock")).toContainText("No stock is available to send.")
+  await expect(page.getByTestId("warehouse-create")).toHaveCount(0)
+  await expectNoHorizontalScroll(page)
+})
+
 test("a dispatch goes through the dialog: cancel sends nothing, confirm sends one", async ({ page }) => {
   const sends = await open(page, "/ops/dispatch")
 
   await page.getByTestId("dispatch-tab-send").click()
   const row = page.getByTestId("supply-transfer-row")
   await expect(row).toContainText("ILU-H-2026-01 → AFM shop")
-  await expect(row).toContainText("Received 39.50")
+  await expect(row).toContainText("Received 39.5 kg")
 
   await fill(page)
   // The picked lot's stock, for reading: the API still refuses an over-send.
-  await expect(page.getByTestId("dispatch-stock-row")).toHaveText("Iringa store: 35.00 kg available · 40.00 kg on hand, 5.00 kg held for orders")
+  await expect(page.getByTestId("dispatch-stock-row")).toHaveText("Iringa store: 35 kg available · 40 kg on hand, 5 kg held for orders")
   await page.getByTestId("dispatch-send").click()
   await expect(page.getByTestId("confirm-dialog")).toContainText("12.50 of lot ILU-H-2026-01 to AFM shop")
   await page.getByTestId("confirm-dialog-cancel").click()
@@ -271,6 +300,7 @@ test.describe("buying harvest when the crop has no raw product yet", () => {
       crop_id: "crop1",
       code: "ILU-C-01",
       raw_product_id: "p9",
+      warehouse_id: "wh1",
       price_per_kg: 800000,
       currency_id: "tzs",
       lines: [{ harvest_report_id: "h1", kg: "200.00" }],
@@ -327,12 +357,13 @@ async function buy(page: Page) {
 test("ops buy verified harvest with an existing raw product: the farmer's kg left, partly bought", async ({ page }) => {
   const sent = await buying(page, [batchMade as Reply])
   await expect(page.getByTestId("batch-no-raw-product")).toHaveCount(0)
-  await expect(page.getByTestId("batch-line-h1")).toContainText("Neema Mwakalinga · Shamba A · 200.00 kg left")
+  await expect(page.getByTestId("batch-line-h1")).toContainText("Neema Mwakalinga · Shamba A · 200 kg left")
+  await page.getByLabel("Receiving warehouse").selectOption({ label: "Mgama shed" })
   await page.getByTestId("batch-kg-h1").fill("150.50")
   await buy(page)
   await expect(page.getByTestId("batch-made")).toContainText("Bought into lot ILU-C-01.")
   expect(sent).toHaveLength(1)
-  expect(sent[0]).toMatchObject({ raw_product_id: "p9", price_per_kg: 800000, lines: [{ harvest_report_id: "h1", kg: "150.50" }] })
+  expect(sent[0]).toMatchObject({ raw_product_id: "p9", warehouse_id: "wh2", price_per_kg: 800000, lines: [{ harvest_report_id: "h1", kg: "150.50" }] })
   await expectNoHorizontalScroll(page)
 })
 

@@ -9,6 +9,7 @@ pub fn private() -> OpenApiRouter<AppState> {
     OpenApiRouter::new()
         .routes(routes!(h::mine))
         .routes(routes!(h::lookup))
+        .routes(routes!(h::find))
         .routes(routes!(h::redeem))
         .routes(routes!(h::void))
         .routes(routes!(h::timeline))

@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
+  farmVouchersFind,
   farmVouchersLookup,
   farmVouchersRedeem,
   farmVouchersTimeline,
@@ -44,8 +45,7 @@ export type VoucherLookup = { found: false } | VoucherPreview
 /** `replayed`: a retry by the same staff member after a dropped connection; no second payout. */
 export type VoucherRedemption = Redeemed
 
-export interface RedeemInput {
-  code: string
+export type RedeemInput = ({ code: string } | { voucherId: string }) & {
   /** Null when none was chosen: the API refuses it in its own words. */
   idType: IdDocumentType | null
   nameConfirmed: boolean
@@ -61,10 +61,11 @@ export async function lookupVoucher(code: string): Promise<VoucherLookup> {
  * the household, the audit hold, expiry, a second redeem, the ID and the name
  * check — is the API's, and its refusal is the message the officer reads.
  */
-export async function redeemVoucher({ code, idType, nameConfirmed }: RedeemInput): Promise<VoucherRedemption> {
+export async function redeemVoucher(input: RedeemInput): Promise<VoucherRedemption> {
   // A blank id_type reaches the API as "none", which it refuses with
   // 'record which ID document you checked': the sentence the officer should see.
-  const body = { code, id_type: idType ?? '', name_confirmed: nameConfirmed }
+  const claim = 'code' in input ? { code: input.code } : { voucher_id: input.voucherId }
+  const body = { ...claim, id_type: input.idType ?? '', name_confirmed: input.nameConfirmed }
   return (await farmVouchersRedeem(workspaceId(), body)).data
 }
 
@@ -81,6 +82,14 @@ export async function fetchVoucherTimeline(voucherId: string): Promise<AuditEven
  */
 export function useVoucherLookup() {
   return useMutation({ mutationFn: lookupVoucher, gcTime: 0 })
+}
+
+export function useVoucherSearch() {
+  return useMutation({
+    mutationFn: async (query: string) =>
+      (await farmVouchersFind(workspaceId(), { query })).data as VoucherPreview[],
+    gcTime: 0,
+  })
 }
 
 export function useVoucherRedeem() {

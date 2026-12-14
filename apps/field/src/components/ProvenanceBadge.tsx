@@ -15,6 +15,8 @@ export interface ProvenanceBadgeProps {
   verification: VerificationStatus
   confidence?: ConfidenceLevel | null
   capturedAt: string | null
+  verifiedBy?: string | null
+  verifiedAt?: string | null
   capturedBy?: string | null
   /** One line instead of a lozenge, for a badge that repeats down a list. */
   compact?: boolean
@@ -48,6 +50,8 @@ export function ProvenanceBadge({
   confidence,
   capturedAt,
   capturedBy,
+  verifiedBy,
+  verifiedAt,
   compact = false,
   recordLabel,
 }: ProvenanceBadgeProps) {
@@ -56,6 +60,11 @@ export function ProvenanceBadge({
   const sourceLabel = t(`source.${source}`)
   const verificationLabel = t(`verification.${verification}`)
   const captured = formatTimestamp(capturedAt)
+
+  const history = [
+    capturedBy && t('provenance.captureActor', { name: capturedBy, date: captured }),
+    verification === 'verified' && verifiedBy && verifiedAt && t('provenance.verifyActor', { name: verifiedBy, date: formatTimestamp(verifiedAt) }),
+  ].filter(Boolean).join(' · ')
 
   // Long form for the tooltip. capturedBy is omitted when unknown rather than
   // rendered as "by undefined".
@@ -87,7 +96,7 @@ export function ProvenanceBadge({
           {verificationLabel}
         </span>
         <span className="min-w-0">
-          {[recordLabel, sourceLabel, `${t('provenance.capturedAt')} ${captured}`]
+          {[recordLabel, sourceLabel, history || `${t('provenance.capturedAt')} ${captured}`]
             .filter(Boolean)
             .join(' · ')}
         </span>
@@ -99,6 +108,7 @@ export function ProvenanceBadge({
   const treatment = SOURCE_TREATMENT[source]
 
   return (
+    <span className="inline-flex min-w-0 flex-col items-start gap-1">
     <span
       data-testid="provenance-badge"
       data-source={source}
@@ -137,6 +147,8 @@ export function ProvenanceBadge({
           <ConfidenceMeter confidence={confidence} label={t(`confidence.${confidence}`)} />
         </span>
       )}
+    </span>
+    {history && <span className="type-note">{history}</span>}
     </span>
   )
 }

@@ -3,7 +3,6 @@ import { getRouteApi, useBlocker } from '@tanstack/react-router'
 import { Check, Circle, X } from 'lucide-react'
 import { Notice } from '@verzo/ui/components/notice'
 import { useTranslation } from 'react-i18next'
-import { formatMoney } from '@verzo/ui/lib/money'
 
 import { useSession } from '@/app/session'
 import { ConfirmDialog } from '@/components/ConfirmDialog'
@@ -28,7 +27,7 @@ import {
   useUpdateSurvey,
   type Survey,
 } from '@/features/ops/surveys/useSurveyAdmin'
-import { formatPercent, formatPlainDate, formatTimestamp } from '@/lib/format'
+import { formatMoney, formatPercent, formatPlainDate, formatTimestamp } from '@/lib/format'
 import { localisedField } from '@/lib/names'
 
 const route = getRouteApi('/_ops/ops/surveys/$surveyId')
@@ -242,9 +241,9 @@ function SurveyFacts({ survey }: { survey: Survey }) {
 
 function Fact({ label, value, testId }: { label: string; value: string; testId: string }) {
   return (
-    <div className="grid items-baseline gap-3" style={{ gridTemplateColumns: 'minmax(0, 1fr) auto' }}>
+    <div className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
       <dt style={{ fontSize: 13, color: 'var(--ink-2)' }}>{label}</dt>
-      <dd data-testid={testId} className="tabular font-semibold" style={{ fontSize: 15 }}>
+      <dd data-testid={testId} className="tabular min-w-0 font-semibold" style={{ fontSize: 15, overflowWrap: 'anywhere' }}>
         {value}
       </dd>
     </div>

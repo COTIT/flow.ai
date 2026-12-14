@@ -88,7 +88,7 @@ pub async fn surveys(
                       WHERE r.survey_id = s.id AND r.deleted_at IS NULL) END AS summary,
                   coalesce((SELECT jsonb_agg(jsonb_build_object('id', q.id, 'position', q.position, 'kind', q.kind,
                                      'prompt_en', q.prompt_en, 'prompt_sw', q.prompt_sw, 'required', q.required,
-                                     'options', q.options) ORDER BY q.position, q.id)
+                                     'options', q.options, 'show_if', q.show_if) ORDER BY q.position, q.id)
                             FROM farm_survey_questions q
                             WHERE q.survey_id = s.id AND q.deleted_at IS NULL), '[]') AS "questions!",
                   (SELECT count(*) FROM farm_survey_responses r
@@ -260,6 +260,7 @@ pub struct QuestionCols<'a> {
     pub prompt_sw: Option<&'a str>,
     pub required: bool,
     pub options: &'a Value,
+    pub show_if: Option<&'a Value>,
 }
 
 pub async fn insert_question(
@@ -269,8 +270,8 @@ pub async fn insert_question(
     q: &QuestionCols<'_>,
 ) -> Result<Uuid, sqlx::Error> {
     sqlx::query_scalar!(
-        "INSERT INTO farm_survey_questions (workspace_id, survey_id, position, kind, prompt_en, prompt_sw, required, options)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id",
+        "INSERT INTO farm_survey_questions (workspace_id, survey_id, position, kind, prompt_en, prompt_sw, required, options, show_if)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING id",
         ws,
         survey,
         q.position,
@@ -279,6 +280,7 @@ pub async fn insert_question(
         q.prompt_sw,
         q.required,
         q.options,
+        q.show_if,
     )
     .fetch_one(db)
     .await
@@ -293,7 +295,7 @@ pub async fn update_question(
 ) -> Result<bool, sqlx::Error> {
     let n = sqlx::query!(
         "UPDATE farm_survey_questions SET position = $3, kind = $4, prompt_en = $5, prompt_sw = $6,
-             required = $7, options = $8, updated_at = now()
+             required = $7, options = $8, show_if = $9, updated_at = now()
          WHERE survey_id = $1 AND id = $2 AND deleted_at IS NULL",
         survey,
         id,
@@ -303,6 +305,7 @@ pub async fn update_question(
         q.prompt_sw,
         q.required,
         q.options,
+        q.show_if,
     )
     .execute(db)
     .await?
@@ -350,6 +353,7 @@ pub async fn households_of(
                         WHERE r.household_id = h.id AND r.deleted_at IS NULL) AS "answered!"
            FROM farm_household_members m
            JOIN farm_households h ON h.id = m.household_id AND h.deleted_at IS NULL
+           JOIN farm_persons p ON p.id = m.person_id AND p.deleted_at IS NULL
            WHERE m.person_id = $1"#,
         person
     )
@@ -394,6 +398,10 @@ pub async fn answered_by(
 
 /// An earlier submit with this client_ref, and who made it.
 pub struct Replay {
+    pub survey_id: Uuid,
+    pub person_id: Uuid,
+    pub village_id: Uuid,
+    pub assisted: bool,
     pub captured_by: Option<Uuid>,
     pub response_id: Uuid,
     pub voucher_id: Uuid,
@@ -412,7 +420,7 @@ pub async fn replay(
 ) -> Result<Option<Replay>, sqlx::Error> {
     sqlx::query_as!(
         Replay,
-        r#"SELECT r.captured_by, r.id AS response_id, v.id AS voucher_id, v.code, v.amount_minor,
+        r#"SELECT r.survey_id, r.person_id, r.village_id, (r.assisted_consent_at IS NOT NULL) AS "assisted!", r.captured_by, r.id AS response_id, v.id AS voucher_id, v.code, v.amount_minor,
                   v.currency_id, c.asset_type AS currency, c.decimals, v.expires_at
            FROM farm_survey_responses r
            JOIN farm_vouchers v ON v.response_id = r.id
@@ -435,11 +443,12 @@ pub async fn insert_response(
     person: Uuid,
     client_ref: Uuid,
     by: Uuid,
+    assisted: bool,
 ) -> Result<Uuid, sqlx::Error> {
     sqlx::query_scalar!(
         "INSERT INTO farm_survey_responses (workspace_id, village_id, survey_id, household_id, person_id,
-                                            client_ref, source, captured_by)
-         VALUES ($1, $2, $3, $4, $5, $6, 'farmer_reported', $7) RETURNING id",
+                                            client_ref, source, captured_by, assisted_consent_at)
+         VALUES ($1, $2, $3, $4, $5, $6, 'farmer_reported', $7, CASE WHEN $8 THEN now() END) RETURNING id",
         ws,
         village,
         survey,
@@ -447,6 +456,7 @@ pub async fn insert_response(
         person,
         client_ref,
         by,
+        assisted,
     )
     .fetch_one(db)
     .await

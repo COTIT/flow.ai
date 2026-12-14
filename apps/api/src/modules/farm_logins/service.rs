@@ -29,18 +29,19 @@ use crate::{
 };
 
 const PHONE_TAKEN: &str = "this phone number already has an app login";
-/// Crockford base32, lower case: no i, l, o, u to misread aloud.
-const ALPHABET: &[u8; 32] = b"0123456789abcdefghjkmnpqrstvwxyz";
-
-/// 8 random Crockford characters (40 bits; online guessing is capped by the lockout).
-fn temp_password() -> Result<String, AppError> {
-    let mut bytes = [0u8; 8];
-    getrandom::fill(&mut bytes).map_err(|e| AppError::Internal(format!("os rng: {e}")))?;
-    // 256 is a multiple of 32: no bias.
-    Ok(bytes
-        .iter()
-        .map(|b| char::from(ALPHABET[usize::from(b % 32)]))
-        .collect())
+/// Uniform six-digit code for farmer activation and SMS sign-in.
+pub(crate) fn six_digit_code() -> Result<String, AppError> {
+    let mut pin = String::with_capacity(6);
+    while pin.len() < 6 {
+        let mut bytes = [0u8; 8];
+        getrandom::fill(&mut bytes).map_err(|e| AppError::Internal(format!("os rng: {e}")))?;
+        for byte in bytes {
+            if byte < 250 && pin.len() < 6 {
+                pin.push(char::from(b'0' + byte % 10));
+            }
+        }
+    }
+    Ok(pin)
 }
 
 /// Issue (or reset) the farmer login of a registered person.
@@ -75,7 +76,7 @@ pub async fn issue(
         return Err(AppError::Unprocessable(PHONE_TAKEN.into()));
     }
 
-    let plain = temp_password()?;
+    let plain = six_digit_code()?;
     let hash = password::hash(Password::generated(plain.clone())).await?;
     let taken = |e: sqlx::Error| match e.as_database_error().and_then(|d| d.constraint()) {
         Some("users_phone_unique") => AppError::Unprocessable(PHONE_TAKEN.into()),
@@ -171,6 +172,8 @@ pub async fn login(state: &AppState, input: FarmLogin) -> Result<FarmSession, Ap
             .filter(|c| !c.has_email),
         None => None,
     };
+    let pin = input.password.expose().len() == 6
+        && input.password.expose().bytes().all(|b| b.is_ascii_digit());
     let matches = match &found {
         Some(c) => password::verify(input.password, c.password_hash.clone()).await?,
         None => password::verify_dummy(input.password).await?,
@@ -178,13 +181,45 @@ pub async fn login(state: &AppState, input: FarmLogin) -> Result<FarmSession, Ap
     let Some(user) = found.filter(|_| matches) else {
         return Err(AppError::InvalidCredentials);
     };
-    tokens::clear_login_attempts(&state.db, &key).await?;
-    let token = issue_token(&state.db, user.id, state.token_ttl).await?;
+    let mut tx = state.db.begin().await?;
+    // Serialize token issuance with password reset. A PIN can authorize one
+    // activation session only. Existing longer temporary passwords still work.
+    let current = sqlx::query_scalar!(
+        "SELECT id FROM users WHERE id = $1 AND phone = $2 AND password_hash = $3
+          AND email IS NULL AND deleted_at IS NULL FOR UPDATE",
+        user.id,
+        &key,
+        &user.password_hash
+    )
+    .fetch_optional(&mut *tx)
+    .await?;
+    if current.is_none() {
+        return Err(AppError::InvalidCredentials);
+    }
+    if pin && user.must_change_password {
+        let used = sqlx::query!(
+            "INSERT INTO farm_login_activations (issue_id)
+             SELECT id FROM farm_login_issues WHERE user_id = $1 AND temp_password_hash = $2
+               AND issued_at > now() - interval '10 minutes'
+             ORDER BY issued_at DESC, id DESC LIMIT 1 ON CONFLICT DO NOTHING",
+            user.id,
+            &user.password_hash
+        )
+        .execute(&mut *tx)
+        .await?;
+        if used.rows_affected() != 1 {
+            return Err(AppError::InvalidCredentials);
+        }
+    }
+    tokens::clear_login_attempts(&mut *tx, &key).await?;
+    let token = issue_token(&mut *tx, user.id, state.token_ttl).await?;
+    let memberships = repo::memberships(&mut *tx, user.id).await?;
+    tx.commit().await?;
     Ok(FarmSession {
         access_token: token.expose().to_owned(),
         token_type: "Bearer",
         must_change_password: user.must_change_password,
-        memberships: repo::memberships(&state.db, user.id).await?,
+        memberships,
     })
 }
 

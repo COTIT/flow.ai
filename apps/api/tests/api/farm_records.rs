@@ -279,13 +279,13 @@ async fn verification_stamps_the_verifier_and_is_one_way(pool: PgPool) {
     assert_eq!(status, StatusCode::FORBIDDEN, "a farmer cannot verify");
     let (status, _) = f.call(Method::POST, &tail, None, &f.officer_mga).await;
     assert_eq!(status, StatusCode::NOT_FOUND, "out of village");
-    let (status, res) = f.call(Method::POST, &tail, None, &f.officer_ilu).await;
+    let (status, res) = f.call(Method::POST, &tail, None, &f.ops).await;
     assert_eq!(status, StatusCode::OK, "{res}");
     let p = &res["data"]["provenance"];
     assert_eq!(p["verification"], "verified");
     assert_eq!(
         p["verified_by"]["id"],
-        f.user_id("salima@ruaha.test").await.as_str()
+        f.user_id("ops@ruaha.test").await.as_str()
     );
     assert!(p["verified_at"].is_string());
     let (status, res) = f.call(Method::POST, &tail, None, &f.ops).await;
@@ -307,47 +307,22 @@ async fn verification_stamps_the_verifier_and_is_one_way(pool: PgPool) {
 }
 
 #[sqlx::test]
-async fn a_household_needs_a_second_pair_of_eyes(pool: PgPool) {
+async fn all_records_need_a_second_pair_of_eyes(pool: PgPool) {
     let (f, c, _) = setup(pool).await;
-    let (status, res) = f
-        .call(
-            Method::POST,
-            &format!("/households/{}/verification", c.neema.household),
-            None,
-            &f.officer_ilu,
-        )
-        .await;
-    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
-    assert_eq!(
-        res["message"],
-        "a household must be verified by someone other than the officer who registered it"
-    );
-    let (status, _) = f
-        .call(
-            Method::POST,
-            &format!("/persons/{}/verification", c.neema.person),
-            None,
-            &f.officer_ilu,
-        )
-        .await;
-    assert_eq!(
-        status,
-        StatusCode::OK,
-        "the registrar may still verify the person"
-    );
-    let (status, _) = f
-        .call(
-            Method::POST,
-            &format!("/households/{}/verification", c.neema.household),
-            None,
-            &f.ops,
-        )
-        .await;
-    assert_eq!(
-        status,
-        StatusCode::OK,
-        "a second staff member verifies the household"
-    );
+    for (kind, id) in [
+        ("persons", &c.neema.person),
+        ("households", &c.neema.household),
+        ("farms", &c.neema.farm),
+        ("plots", &c.neema.plot),
+        ("crop-cycles", &c.neema.cycles[0]),
+        ("harvest-reports", &c.neema.harvests[0]),
+    ] {
+        let tail = format!("/{kind}/{id}/verification");
+        let (status, res) = f.call(Method::POST, &tail, None, &f.officer_ilu).await;
+        assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{kind}: {res}");
+        assert!(res["message"].as_str().unwrap().contains("other"));
+        f.verify(kind, id, &f.ops).await;
+    }
 }
 
 // ---- corrections ----
@@ -489,7 +464,7 @@ async fn a_harvest_revision_keeps_one_current_row_and_the_history(pool: PgPool) 
 async fn harvest_reports_verify_like_any_record(pool: PgPool) {
     let (f, c, _) = setup(pool).await;
     let tail = format!("/harvest-reports/{}/verification", c.neema.harvests[0]);
-    let (status, res) = f.call(Method::POST, &tail, None, &f.officer_ilu).await;
+    let (status, res) = f.call(Method::POST, &tail, None, &f.ops).await;
     assert_eq!(status, StatusCode::OK, "{res}");
     assert_eq!(res["data"]["provenance"]["verification"], "verified");
 }

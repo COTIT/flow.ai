@@ -80,8 +80,8 @@ test("a farmer sees the opportunity their harvest is in: their share, the total,
   const row = page.getByTestId("farmer-opportunity")
   await expect(row).toHaveCount(1)
   await expect(row).toContainText("Maize")
-  await expect(row.getByTestId("my-contribution")).toHaveText("4,100.00 kg")
-  await expect(row.getByTestId("offered-total")).toHaveText("6,400.00 kg")
+  await expect(row.getByTestId("my-contribution")).toHaveText("4,100 kg")
+  await expect(row.getByTestId("offered-total")).toHaveText("6,400 kg")
   // Another farmer's line is never sent to this farmer, and nothing names one.
   await expect(page.getByText("Juma Kalinga")).toHaveCount(0)
   await expect(page.getByTestId("farmer-opportunities-note")).toContainText(/not a sale/i)
@@ -115,7 +115,7 @@ test("ops adds a buyer with its draft id", async ({ page }) => {
 })
 
 test("ops renames a buyer, then retires and brings it back (QA #21)", async ({ page }) => {
-  const renamed = { ...iringa, name: "Iringa Millers", channel: "afm" }
+  const renamed = { ...iringa, name: "Iringa Millers", channel: "afm", contact_note: "Call Juma" }
   const retired = { ...renamed, is_active: false }
   const { sent } = await open(page, "ops", "/ops/buyers", {
     extra: {
@@ -137,11 +137,13 @@ test("ops renames a buyer, then retires and brings it back (QA #21)", async ({ p
   await expect(page.getByTestId("buyer-edit-name")).toHaveValue("Iringa Grain")
   await expectNoHorizontalScroll(page)
   await page.getByTestId("buyer-edit-name").fill("Iringa Millers")
+  await page.getByTestId("buyer-edit-contact-note").fill("Call Juma")
   await page.getByTestId("buyer-edit-channel").click()
   await page.getByRole("option", { name: "AFM (African Farmers Market)" }).click()
   await page.getByTestId("buyer-edit-save").click()
   await expect(page.getByTestId("buyer-edit-panel")).toHaveCount(0)
   await expect(row).toContainText("Iringa Millers")
+  await expect(row).toContainText("Call Juma")
 
   await row.getByTestId("buyer-toggle-active").click()
   await expect(row.getByTestId("buyer-toggle-active")).toHaveText("Reactivate")
@@ -149,7 +151,7 @@ test("ops renames a buyer, then retires and brings it back (QA #21)", async ({ p
   await expect(row.getByTestId("buyer-toggle-active")).toHaveText("Deactivate")
 
   expect(sent.filter((s) => s.key === `PATCH ${W}/buyers/b1`).map((s) => s.body)).toEqual([
-    { name: "Iringa Millers", channel: "afm" },
+    { name: "Iringa Millers", channel: "afm", contact_note: "Call Juma" },
     { is_active: false },
     { is_active: true },
   ])
@@ -181,7 +183,7 @@ test("ops records a demand: kg as text, the price in minor units, with its draft
 
   const row = page.getByTestId("demand-row")
   await expect(row).toHaveCount(1)
-  await expect(row).toContainText("9,000.00 kg")
+  await expect(row).toContainText("9,000 kg")
   await expect(row).toContainText("780.00")
   expect(sent.find((s) => s.key === `POST ${W}/buyer-demands`)!.body).toEqual({
     id: expect.stringMatching(UUID),
@@ -210,13 +212,13 @@ test("ops opens a demand's comparison, then its opportunity with every supply li
 
   const match = page.getByTestId("match-row-v1")
   await expect(match).toContainText("Ilundo")
-  await expect(match).toContainText("5,600.00 kg")
+  await expect(match).toContainText("5,600 kg")
   await expect(match).toContainText("62.2%")
   await expectNoHorizontalScroll(page)
 
   await match.getByTestId("opportunity-link").getByRole("link").click()
   await expect(page).toHaveURL(new RegExp(`/ops/opportunities/${OPPORTUNITY}$`))
-  await expect(page.getByTestId("offered-total")).toHaveText("6,400.00 kg")
+  await expect(page.getByTestId("offered-total")).toHaveText("6,400 kg")
   const lines = page.getByTestId("supply-row")
   await expect(lines).toHaveCount(2)
   await expect(lines.first()).toContainText("Neema Mwakalinga")
@@ -240,7 +242,7 @@ test.describe("attaching supply", () => {
     await page.getByRole("option", { name: /Joseph Kalinga/ }).click()
     await page.getByTestId("attach-kg").fill("4500")
     await page.getByTestId("attach-submit").click()
-    await expect(page.getByTestId("confirm-dialog")).toContainText("4,500.00 kg from Joseph Kalinga")
+    await expect(page.getByTestId("confirm-dialog")).toContainText("4,500 kg from Joseph Kalinga")
     await page.getByTestId("confirm-dialog-cancel").click()
     await expect(page.getByTestId("confirm-dialog")).toHaveCount(0)
     expect(sent).toHaveLength(0)
@@ -248,7 +250,7 @@ test.describe("attaching supply", () => {
     await page.getByTestId("attach-submit").click()
     await page.getByTestId("confirm-dialog-confirm").click()
     await expect(page.getByTestId("attach-error")).toContainText(
-      "over-commitment: 5000.00 kg available, 1000.00 kg already committed, 4500.00 kg requested",
+      "over-commitment: 5000 kg available, 1000 kg already committed, 4500 kg requested",
     )
     expect(sent).toEqual([
       { key: `POST ${W}/opportunities/${OPPORTUNITY}/supply`, body: { id: expect.stringMatching(UUID), harvest_report_id: "h9", contributed_kg: "4500" } },

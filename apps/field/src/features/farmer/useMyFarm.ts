@@ -13,6 +13,9 @@ type Provenance = {
   verification: Enums['verification_status']
   confidence: Enums['confidence_level'] | null
   captured_at: string
+  captured_by_name?: string | null
+  verified_by_name?: string | null
+  verified_at?: string | null
 }
 
 export interface MyFarm extends Provenance {
@@ -42,11 +45,14 @@ export interface MyFarm extends Provenance {
   >
 }
 
-const provenance = ({ source, verification, confidence, captured_at }: ApiProvenance): Provenance => ({
+const provenance = ({ source, verification, confidence, captured_at, captured_by, verified_by, verified_at }: ApiProvenance): Provenance => ({
   source: source as Provenance['source'],
   verification: verification as Provenance['verification'],
   confidence: confidence as Provenance['confidence'],
   captured_at,
+  captured_by_name: captured_by?.name,
+  verified_by_name: verified_by?.name,
+  verified_at,
 })
 
 // Decimal text from the API, as a number for the display formatters only.

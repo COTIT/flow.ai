@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, test, vi } from 'vitest'
 const useSupplyTransfers = vi.fn()
 const useDispatchOptions = vi.fn()
 const useLotStock = vi.fn()
+const warehouse = { mutate: vi.fn(), isPending: false, error: null }
 const dispatch = { mutate: vi.fn(), isPending: false, error: null as unknown, isSuccess: false, reset: vi.fn() }
 
 vi.mock('@/features/ops/supply/useSupply', () => ({
@@ -11,6 +12,7 @@ vi.mock('@/features/ops/supply/useSupply', () => ({
   useDispatchOptions: () => useDispatchOptions(),
   useLotStock: (lotId: string) => useLotStock(lotId),
   useDispatch: () => dispatch,
+  useCreateWarehouse: () => warehouse,
 }))
 
 // The buy card has its own tests.
@@ -49,12 +51,34 @@ describe('two steps (QA #10)', () => {
   })
 
   test('with no accepted link, the link list says why and points to Supply links', () => {
-    useDispatchOptions.mockReturnValue({ isLoading: false, error: null, data: { links: [], lots: [], warehouses: [] } })
+    useDispatchOptions.mockReturnValue({ isLoading: false, error: null, data: { links: [], lots: [], warehouses: [], receiving_warehouses: [], can_create_warehouse: false } })
     renderSend()
     expect(screen.getByTestId('dispatch-no-link')).toHaveTextContent('No shop has accepted a supply link yet.')
     expect(screen.getByTestId('dispatch-open-links')).toHaveAttribute('href', '/ops/supply-links')
     expect(screen.getByTestId('dispatch-no-lots')).toHaveTextContent('Buy harvest in step 1 first.')
-    expect(screen.getByTestId('dispatch-no-warehouses')).toHaveTextContent('No warehouse to send from.')
+    expect(screen.getByTestId('dispatch-no-warehouses')).toHaveTextContent('No warehouse is set up.')
+    expect(screen.queryByTestId('warehouse-create')).toBeNull()
+  })
+
+  test('only the permitted user can set up the first warehouse, once', () => {
+    useDispatchOptions.mockReturnValue({ data: { links: [], lots: [], warehouses: [], receiving_warehouses: [], can_create_warehouse: true } })
+    render(<DispatchScreen />)
+    expect(screen.getByTestId('warehouse-create')).toBeDisabled()
+    fireEvent.change(screen.getByLabelText('Warehouse name'), { target: { value: '  Iringa  ' } })
+    fireEvent.click(screen.getByTestId('warehouse-create'))
+    fireEvent.click(screen.getByTestId('warehouse-create'))
+    expect(warehouse.mutate).toHaveBeenCalledTimes(1)
+    expect(warehouse.mutate).toHaveBeenCalledWith('Iringa', expect.anything())
+  })
+
+  test('a configured warehouse without free stock does not need another warehouse', () => {
+    useDispatchOptions.mockReturnValue({ data: {
+      links: [], lots: [], warehouses: [], receiving_warehouses: [{ id: 'wh1', name: 'Iringa' }], can_create_warehouse: true,
+    } })
+    renderSend()
+    expect(screen.getByTestId('dispatch-no-free-stock')).toHaveTextContent('No stock is available to send.')
+    expect(screen.queryByTestId('warehouse-create')).toBeNull()
+    expect(screen.queryByTestId('dispatch-no-warehouses')).toBeNull()
   })
 })
 
@@ -71,6 +95,9 @@ beforeEach(() => {
       links: [link('l1', 'AFM shop')],
       lots: [{ id: 'lot1', code: 'ILU-H-2026-01' }],
       warehouses: [{ id: 'wh1', name: 'Iringa store' }],
+      receiving_warehouses: [{ id: 'wh1', name: 'Iringa store' }, { id: 'wh2', name: 'Mgama shed' }],
+      default_warehouse_id: 'wh1',
+      can_create_warehouse: false,
     },
   })
   useLotStock.mockImplementation((lotId: string) =>
@@ -190,8 +217,18 @@ describe('the form', () => {
     expect(useLotStock).toHaveBeenLastCalledWith('lot1')
     const row = screen.getByTestId('dispatch-stock-row')
     expect(row).toHaveTextContent('Iringa store')
-    expect(row).toHaveTextContent('35.00 kg available')
-    expect(row).toHaveTextContent('40.00 kg on hand, 5.00 kg held for orders')
+    expect(row).toHaveTextContent('35 kg available')
+    expect(row).toHaveTextContent('40 kg on hand, 5 kg held for orders')
+  })
+
+  test('fully reserved stock stays visible but cannot be sent', () => {
+    useLotStock.mockReturnValue({ data: [{ warehouse_id: 'wh2', level: '10.00', reserved: '10.00', available: '0.00' }] })
+    renderSend()
+    fill()
+    expect(screen.getByTestId('dispatch-stock-row')).toHaveTextContent('Mgama shed')
+    expect(screen.getByTestId('dispatch-no-free-stock')).toHaveTextContent('Choose another lot.')
+    expect(screen.getByTestId('dispatch-warehouse').querySelectorAll('option')).toHaveLength(1)
+    expect(screen.getByTestId('dispatch-send')).toBeDisabled()
   })
 
   test('a lot with no stock says so', () => {
@@ -214,6 +251,6 @@ describe('sent transfers', () => {
     const row = screen.getByTestId('supply-transfer-row')
     expect(row).toHaveTextContent('ILU-H-2026-01')
     expect(row).toHaveTextContent('AFM shop')
-    expect(row).toHaveTextContent('40.00 kg · Dispatched')
+    expect(row).toHaveTextContent('40 kg · Dispatched')
   })
 })

@@ -175,7 +175,7 @@ macro_rules! record_handlers {
                 (status = 200, body = Envelope<$res>, description = "Verified"),
                 (status = 403, body = MessageBody, description = "Caller is not field staff"),
                 (status = 404, body = MessageBody, description = "Unknown, deleted, or outside the caller's villages"),
-                (status = 422, body = MessageBody, description = "Not awaiting verification, or the registrar verifying their own household"),
+                (status = 422, body = MessageBody, description = "Not awaiting verification, or the capturer verifying their own record"),
             ),
             security(("bearer" = []))
         )]

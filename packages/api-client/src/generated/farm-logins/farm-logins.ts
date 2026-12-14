@@ -28,11 +28,15 @@ import type {
   ChangePasswordRequest,
   EnvelopeFarmMe,
   EnvelopeFarmSession,
+  EnvelopeGoogleChallenge,
   EnvelopeIssuedLogin,
   EnvelopeVecLoginIssue,
   FarmLoginRequest,
+  GoogleLoginRequest,
   MePatch,
   MessageBody,
+  OtpRequest,
+  OtpVerify,
   ValidationErrorBody
 } from '../model';
 
@@ -126,6 +130,272 @@ export const useFarmLoginsLogin = <TError = ErrorType<MessageBody | ValidationEr
         TContext
       > => {
       return useMutation(getFarmLoginsLoginMutationOptions(options), queryClient);
+    }
+    /**
+ * @summary Sign in pre-linked Field staff with Google
+ */
+export const farmLoginsGoogleLogin = (
+    googleLoginRequest: BodyType<GoogleLoginRequest>,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeFarmSession>(
+      {url: `/farm/login/google`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: googleLoginRequest, signal
+    },
+      options);
+    }
+
+
+
+
+export const getFarmLoginsGoogleLoginMutationKey = () => ['farmLoginsGoogleLogin'] as const;
+
+export const getFarmLoginsGoogleLoginMutationOptions = <TError = ErrorType<MessageBody | ValidationErrorBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof farmLoginsGoogleLogin>>, TError,FarmLoginsGoogleLoginMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof farmLoginsGoogleLogin>>, TError,FarmLoginsGoogleLoginMutationVariables, TContext> => {
+
+const mutationKey = getFarmLoginsGoogleLoginMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof farmLoginsGoogleLogin>>, FarmLoginsGoogleLoginMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  farmLoginsGoogleLogin(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type FarmLoginsGoogleLoginMutationResult = NonNullable<Awaited<ReturnType<typeof farmLoginsGoogleLogin>>>
+    export type FarmLoginsGoogleLoginMutationBody = BodyType<GoogleLoginRequest>
+    export type FarmLoginsGoogleLoginMutationError = ErrorType<MessageBody | ValidationErrorBody>
+    export type FarmLoginsGoogleLoginMutationVariables = {data: BodyType<GoogleLoginRequest>}
+
+    /**
+ * @summary Sign in pre-linked Field staff with Google
+ */
+export const useFarmLoginsGoogleLogin = <TError = ErrorType<MessageBody | ValidationErrorBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof farmLoginsGoogleLogin>>, TError,FarmLoginsGoogleLoginMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof farmLoginsGoogleLogin>>,
+        TError,
+        FarmLoginsGoogleLoginMutationVariables,
+        TContext
+      > => {
+      return useMutation(getFarmLoginsGoogleLoginMutationOptions(options), queryClient);
+    }
+    /**
+ * @summary Start Google sign-in for Field staff
+ */
+export const farmLoginsGoogleChallenge = (
+
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeGoogleChallenge>(
+      {url: `/farm/login/google/challenge`, method: 'POST', signal
+    },
+      options);
+    }
+
+
+
+
+export const getFarmLoginsGoogleChallengeMutationKey = () => ['farmLoginsGoogleChallenge'] as const;
+
+export const getFarmLoginsGoogleChallengeMutationOptions = <TError = ErrorType<MessageBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof farmLoginsGoogleChallenge>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof farmLoginsGoogleChallenge>>, TError,void, TContext> => {
+
+const mutationKey = getFarmLoginsGoogleChallengeMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof farmLoginsGoogleChallenge>>, void> = () => {
+
+
+          return  farmLoginsGoogleChallenge(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type FarmLoginsGoogleChallengeMutationResult = NonNullable<Awaited<ReturnType<typeof farmLoginsGoogleChallenge>>>
+
+    export type FarmLoginsGoogleChallengeMutationError = ErrorType<MessageBody>
+
+
+    /**
+ * @summary Start Google sign-in for Field staff
+ */
+export const useFarmLoginsGoogleChallenge = <TError = ErrorType<MessageBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof farmLoginsGoogleChallenge>>, TError,void, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof farmLoginsGoogleChallenge>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getFarmLoginsGoogleChallengeMutationOptions(options), queryClient);
+    }
+    /**
+ * @summary Request a farmer sign-in code by SMS
+ */
+export const farmLoginsRequestOtp = (
+    otpRequest: BodyType<OtpRequest>,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<void>(
+      {url: `/farm/login/otp`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: otpRequest, signal
+    },
+      options);
+    }
+
+
+
+
+export const getFarmLoginsRequestOtpMutationKey = () => ['farmLoginsRequestOtp'] as const;
+
+export const getFarmLoginsRequestOtpMutationOptions = <TError = ErrorType<MessageBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof farmLoginsRequestOtp>>, TError,FarmLoginsRequestOtpMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof farmLoginsRequestOtp>>, TError,FarmLoginsRequestOtpMutationVariables, TContext> => {
+
+const mutationKey = getFarmLoginsRequestOtpMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof farmLoginsRequestOtp>>, FarmLoginsRequestOtpMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  farmLoginsRequestOtp(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type FarmLoginsRequestOtpMutationResult = NonNullable<Awaited<ReturnType<typeof farmLoginsRequestOtp>>>
+    export type FarmLoginsRequestOtpMutationBody = BodyType<OtpRequest>
+    export type FarmLoginsRequestOtpMutationError = ErrorType<MessageBody>
+    export type FarmLoginsRequestOtpMutationVariables = {data: BodyType<OtpRequest>}
+
+    /**
+ * @summary Request a farmer sign-in code by SMS
+ */
+export const useFarmLoginsRequestOtp = <TError = ErrorType<MessageBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof farmLoginsRequestOtp>>, TError,FarmLoginsRequestOtpMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof farmLoginsRequestOtp>>,
+        TError,
+        FarmLoginsRequestOtpMutationVariables,
+        TContext
+      > => {
+      return useMutation(getFarmLoginsRequestOtpMutationOptions(options), queryClient);
+    }
+    /**
+ * @summary Exchange a one-time farmer sign-in code
+ */
+export const farmLoginsVerifyOtp = (
+    otpVerify: BodyType<OtpVerify>,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeFarmSession>(
+      {url: `/farm/login/otp/verify`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: otpVerify, signal
+    },
+      options);
+    }
+
+
+
+
+export const getFarmLoginsVerifyOtpMutationKey = () => ['farmLoginsVerifyOtp'] as const;
+
+export const getFarmLoginsVerifyOtpMutationOptions = <TError = ErrorType<MessageBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof farmLoginsVerifyOtp>>, TError,FarmLoginsVerifyOtpMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof farmLoginsVerifyOtp>>, TError,FarmLoginsVerifyOtpMutationVariables, TContext> => {
+
+const mutationKey = getFarmLoginsVerifyOtpMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof farmLoginsVerifyOtp>>, FarmLoginsVerifyOtpMutationVariables> = (props) => {
+          const {data} = props ?? {};
+
+          return  farmLoginsVerifyOtp(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type FarmLoginsVerifyOtpMutationResult = NonNullable<Awaited<ReturnType<typeof farmLoginsVerifyOtp>>>
+    export type FarmLoginsVerifyOtpMutationBody = BodyType<OtpVerify>
+    export type FarmLoginsVerifyOtpMutationError = ErrorType<MessageBody>
+    export type FarmLoginsVerifyOtpMutationVariables = {data: BodyType<OtpVerify>}
+
+    /**
+ * @summary Exchange a one-time farmer sign-in code
+ */
+export const useFarmLoginsVerifyOtp = <TError = ErrorType<MessageBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof farmLoginsVerifyOtp>>, TError,FarmLoginsVerifyOtpMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof farmLoginsVerifyOtp>>,
+        TError,
+        FarmLoginsVerifyOtpMutationVariables,
+        TContext
+      > => {
+      return useMutation(getFarmLoginsVerifyOtpMutationOptions(options), queryClient);
     }
     /**
  * For phone (farmer) and email (staff) accounts alike: name, contact, language, whether a temporary password must be replaced, and every live farm role with its workspace, village and person.

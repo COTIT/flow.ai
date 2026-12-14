@@ -1,3 +1,4 @@
+import { draftStorage } from '@/lib/offlineStorage'
 import i18next from 'i18next'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
@@ -9,11 +10,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
  *  - restore on mount; clear ONLY after a confirmed server write
  *  - a draft renders an UnsavedDraftBadge. An unsaved write must LOOK unsaved:
  *    no success toast for something that only reached local storage
- *  - retry is explicit and user-initiated
- *
- * Explicitly NOT here: no background queue, no replay engine, no conflict
- * resolution. That is offline sync, which Plan v2 defers until field testing
- * proves it necessary.
+ *  - only an explicit submit can enter the separate offline outbox
  */
 
 export type DraftStatus = 'empty' | 'restoring' | 'dirty' | 'saved'
@@ -29,9 +26,6 @@ export function draftKey(form: string, clientRef: string): string {
   return `${form}:${clientRef}`
 }
 
-const DB_NAME = 'ruaha360'
-const STORE_NAME = 'drafts'
-
 // One queue per key across mounted forms. A clear waits for older writes and
 // subsequent saves cannot overtake it, including when a dialog remounts.
 const pending = new Map<string, Promise<unknown>>()
@@ -42,41 +36,8 @@ export function queueDraft<T>(key: string, work: () => Promise<T>): Promise<T> {
   return next
 }
 
-function openDb(): Promise<IDBDatabase> {
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open(DB_NAME, 1)
-    request.onupgradeneeded = () => {
-      const db = request.result
-      if (!db.objectStoreNames.contains(STORE_NAME)) db.createObjectStore(STORE_NAME)
-    }
-    request.onsuccess = () => resolve(request.result)
-    request.onerror = () => reject(request.error ?? new Error('could not open IndexedDB'))
-  })
-}
-
-function tx<T>(mode: IDBTransactionMode, run: (store: IDBObjectStore) => IDBRequest<T>): Promise<T> {
-  return openDb().then(
-    (db) =>
-      new Promise<T>((resolve, reject) => {
-        const transaction = db.transaction(STORE_NAME, mode)
-        const request = run(transaction.objectStore(STORE_NAME))
-        transaction.oncomplete = () => { db.close(); resolve(request.result) }
-        transaction.onabort = () => { db.close(); reject(transaction.error ?? new Error('IndexedDB transaction aborted')) }
-        request.onerror = () => reject(request.error ?? new Error('IndexedDB request failed'))
-      }),
-  )
-}
-
 /** IndexedDB-backed store. The real implementation, used in the browser. */
-export const indexedDbDraftStore: DraftStore = {
-  get: (key) => tx('readonly', (s) => s.get(key)),
-  set: async (key, value) => {
-    await tx('readwrite', (s) => s.put(value, key))
-  },
-  clear: async (key) => {
-    await tx('readwrite', (s) => s.delete(key))
-  },
-}
+export const indexedDbDraftStore: DraftStore = draftStorage
 
 /** In-memory store, for tests and for environments without IndexedDB. */
 export function createMemoryDraftStore(): DraftStore {

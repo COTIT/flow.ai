@@ -48,3 +48,19 @@ test('a refusal comes back as the API error', async () => {
   farmBugReportsCreate.mockRejectedValue(refusal)
   await expect(submitBugReport(report)).rejects.toBe(refusal)
 })
+
+test('screenshots omit private sections, their contents and the report sheet', async () => {
+  const { captureScreen } = await import('@/lib/bugReports')
+  const renderer = await import('html-to-image')
+  const render = vi.spyOn(renderer, 'toBlob').mockResolvedValue(screenshot)
+  try {
+    await expect(captureScreen()).resolves.toBe(screenshot)
+    const include = render.mock.calls[0][1]!.filter!
+    const root = document.createElement('main')
+    root.innerHTML = '<form data-private><input value="secret" /></form><aside data-bug-report>report</aside>'
+    expect(include(root)).toBe(true)
+    for (const node of root.querySelectorAll('*')) expect(include(node as HTMLElement)).toBe(false)
+  } finally {
+    render.mockRestore()
+  }
+})

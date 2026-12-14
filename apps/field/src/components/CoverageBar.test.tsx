@@ -22,15 +22,15 @@ describe('CoverageBar', () => {
 
   test('shows the demand and the available supply as figures', () => {
     render(<CoverageBar {...seeded} />)
-    expect(screen.getByTestId('coverage-demand')).toHaveTextContent('9,000.00 kg')
-    expect(screen.getByTestId('coverage-available')).toHaveTextContent('5,600.00 kg')
+    expect(screen.getByTestId('coverage-demand')).toHaveTextContent('9,000 kg')
+    expect(screen.getByTestId('coverage-available')).toHaveTextContent('5,600 kg')
   })
 
   // The committed slice is the point of the component: supply that looks
   // available in a total is not available if it is already promised.
   test('the already-committed slice is visible', () => {
     render(<CoverageBar {...seeded} />)
-    expect(screen.getByTestId('coverage-committed')).toHaveTextContent('6,400.00 kg')
+    expect(screen.getByTestId('coverage-committed')).toHaveTextContent('6,400 kg')
   })
 
   test('the bar is described for assistive tech, not just drawn', () => {
@@ -45,13 +45,13 @@ describe('CoverageBar', () => {
   // zero, and must read as one rather than as a missing bar.
   test('zero available supply reads as an explicit zero', () => {
     render(<CoverageBar demandKg={4000} availableKg={0} committedKg={0} coveragePct={0} />)
-    expect(screen.getByTestId('coverage-pct')).toHaveTextContent('0.0%')
-    expect(screen.getByTestId('coverage-available')).toHaveTextContent('0.00 kg')
+    expect(screen.getByTestId('coverage-pct')).toHaveTextContent('0%')
+    expect(screen.getByTestId('coverage-available')).toHaveTextContent('0 kg')
   })
 
   test('supply beyond the demand caps the bar at full without misreporting it', () => {
     render(<CoverageBar demandKg={1000} availableKg={5000} committedKg={0} coveragePct={100} />)
-    expect(screen.getByTestId('coverage-pct')).toHaveTextContent('100.0%')
+    expect(screen.getByTestId('coverage-pct')).toHaveTextContent('100%')
     expect(screen.getByRole('meter')).toHaveAttribute('aria-valuenow', '100')
   })
 
@@ -109,7 +109,7 @@ describe('CoverageBar tells its three quantities apart', () => {
     const committed = screen.getByTestId('coverage-committed')
 
     expect(track.contains(committed), 'committed supply is not part of the bar').toBe(false)
-    expect(screen.getByTestId('coverage-committed')).toHaveTextContent('6,400.00 kg')
+    expect(screen.getByTestId('coverage-committed')).toHaveTextContent('6,400 kg')
   })
 
   test('every legend row carries its own swatch and figure', () => {
@@ -128,12 +128,12 @@ describe('CoverageBar tells its three quantities apart', () => {
   // empty part of a bar.
   test('the uncovered figure is stated, not left to be inferred', () => {
     render(<CoverageBar {...seeded} />)
-    expect(screen.getByTestId('coverage-uncovered')).toHaveTextContent('3,400.00 kg')
+    expect(screen.getByTestId('coverage-uncovered')).toHaveTextContent('3,400 kg')
   })
 
   test('supply beyond the demand leaves nothing uncovered', () => {
     render(<CoverageBar demandKg={1000} availableKg={5000} committedKg={0} coveragePct={100} />)
-    expect(screen.getByTestId('coverage-uncovered')).toHaveTextContent('0.00 kg')
+    expect(screen.getByTestId('coverage-uncovered')).toHaveTextContent('0 kg')
   })
 
   test('an unknown figure stays unknown rather than becoming a zero', () => {

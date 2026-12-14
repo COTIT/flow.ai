@@ -14,6 +14,7 @@ const farmSupplyOptions = vi.fn()
 const farmSupplyRawProduct = vi.fn()
 const farmSupplyCreate = vi.fn()
 const warehousesList = vi.fn()
+const warehousesCreate = vi.fn()
 const lotsStock = vi.fn()
 
 vi.mock('@verzo/api-client/endpoints/supply-links', () => ({
@@ -36,6 +37,7 @@ vi.mock('@verzo/api-client/endpoints/farm-supply', () => ({
 }))
 vi.mock('@verzo/api-client/endpoints/warehouses', () => ({
   warehousesList: (...a: unknown[]) => warehousesList(...a),
+  warehousesCreate: (...a: unknown[]) => warehousesCreate(...a),
 }))
 vi.mock('@verzo/api-client/endpoints/lots', () => ({
   lotsStock: (...a: unknown[]) => lotsStock(...a),
@@ -122,6 +124,18 @@ describe('dispatch', () => {
     expect(warehousesList).not.toHaveBeenCalled()
   })
 
+  test('the first warehouse uses the permission-checked endpoint and refreshes options', async () => {
+    const provider = wrapper()
+    farmSupplyDispatchOptions.mockResolvedValue({ data: { receiving_warehouses: [] } })
+    warehousesCreate.mockResolvedValue({ data: { warehouse_id: 'wh1' } })
+    const options = renderHook(() => hooks.useDispatchOptions(), { wrapper: provider })
+    const create = renderHook(() => hooks.useCreateWarehouse(), { wrapper: provider })
+    await waitFor(() => expect(options.result.current.isSuccess).toBe(true))
+    await act(async () => { await create.result.current.mutateAsync('Iringa') })
+    expect(warehousesCreate).toHaveBeenCalledWith('w1', { name: 'Iringa' })
+    expect(farmSupplyDispatchOptions).toHaveBeenCalledTimes(2)
+  })
+
   test('sends the quantity as the text typed, never a number', async () => {
     supplyChainDispatch.mockResolvedValue({ data: { id: 't1' } })
     const { result } = renderHook(() => hooks.useDispatch(), { wrapper: wrapper() })
@@ -185,6 +199,7 @@ describe('buying harvest into a batch', () => {
       crop_id: 'crop1',
       code: 'ILU-M-01',
       raw_product_id: 'p1',
+      warehouse_id: 'wh1',
       price_per_kg: 800000,
       currency_id: 'tzs',
       lines: [{ harvest_report_id: 'h1', kg: '200.00' }],

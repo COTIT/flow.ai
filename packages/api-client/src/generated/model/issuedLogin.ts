@@ -7,7 +7,7 @@
  */
 
 /**
- * Read the phone and temporary password to the farmer now: the password is never shown again. They must choose their own at first sign-in.
+ * Read the phone and six-digit activation PIN to the farmer now. It expires in ten minutes and is never shown again. They must choose their own at first sign-in.
  */
 export interface IssuedLogin {
   /** `initial` (new login) or `reset` (new password; every session of the farmer ended). */

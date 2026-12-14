@@ -6,6 +6,7 @@ import type { ActiveMembership } from '@/app/membership'
 import '@/lib/api'
 import { getFarmMe, type FarmMe, type FarmRole } from '@/lib/farmMe'
 import { apiStatus } from '@/lib/apiError'
+import { fieldIdentity } from '@/lib/offlineStorage'
 import { queryKeys } from '@/lib/queryKeys'
 
 export interface AppSession {
@@ -35,7 +36,7 @@ export async function fetchSession(): Promise<AppSession | null> {
   if (!sessionStore.persist.hasHydrated()) await sessionStore.persist.rehydrate()
   if (!sessionStore.getState().token) return null
 
-  const me = await getFarmMe()
+  const me = await fieldIdentity(getFarmMe)
   // A person per workspace; the farmer surface works in one workspace at a time.
   const personId = me.memberships.find((m) => m.person_id)?.person_id ?? null
   return {

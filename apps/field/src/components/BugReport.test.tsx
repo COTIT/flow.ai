@@ -32,13 +32,9 @@ function renderButton(enabled = true) {
   )
 }
 
-// Brenda #16: the round button was a mystery on phones and unlabelled on a laptop.
-test('the floating button is gone on phones and carries a visible label on a laptop', () => {
+test('reporting never floats over form actions', () => {
   renderButton()
-  const fab = screen.getByTestId('bug-fab')
-  expect(fab.className).toMatch(/(^|\s)hidden(\s|$)/)
-  expect(fab.className).toMatch(/\bsm:flex\b/)
-  expect(screen.getByTestId('bug-fab-tooltip')).toHaveTextContent('Report a problem')
+  expect(screen.queryByTestId('bug-fab')).not.toBeInTheDocument()
 })
 
 test('any other control in the shell opens the same sheet', async () => {
@@ -65,7 +61,7 @@ test('the button opens a sheet holding the screenshot and the steps taken before
   recordTrail('nav', '(start) → /farm')
   recordTrail('click', 'link "Surveys" [nav-surveys]')
   renderButton()
-  await userEvent.click(screen.getByTestId('bug-fab'))
+  await userEvent.click(screen.getByTestId('elsewhere'))
 
   expect(await screen.findByTestId('bug-sheet')).toBeInTheDocument()
   expect(screen.getByTestId('bug-screenshot')).toHaveAttribute('src', 'blob:preview')
@@ -75,7 +71,7 @@ test('the button opens a sheet holding the screenshot and the steps taken before
 
 test('a description is required', async () => {
   renderButton()
-  await userEvent.click(screen.getByTestId('bug-fab'))
+  await userEvent.click(screen.getByTestId('elsewhere'))
   await userEvent.click(await screen.findByTestId('bug-submit'))
 
   expect(screen.getByTestId('bug-description-error')).toHaveTextContent('Describe what went wrong.')
@@ -85,7 +81,7 @@ test('a description is required', async () => {
 test('without a screenshot a photo is required, and with one the report goes', async () => {
   captureScreen.mockResolvedValue(null)
   renderButton()
-  await userEvent.click(screen.getByTestId('bug-fab'))
+  await userEvent.click(screen.getByTestId('elsewhere'))
   expect(await screen.findByTestId('bug-screenshot-failed')).toBeInTheDocument()
 
   await userEvent.type(screen.getByTestId('bug-description'), 'Survey list stays empty')
@@ -115,7 +111,7 @@ test('the photo picker speaks the language on screen and names the chosen file',
   await i18n.changeLanguage('sw')
   try {
     renderButton()
-    await userEvent.click(screen.getByTestId('bug-fab'))
+    await userEvent.click(screen.getByTestId('elsewhere'))
     await screen.findByTestId('bug-sheet')
 
     expect(screen.getByTestId('bug-photo-pick')).toHaveTextContent('Chagua picha')
@@ -134,7 +130,7 @@ test('a refused report keeps the sheet open with the API message, and a retry se
     response: { status: 422, data: { message: 'invalid', errors: { photo: ['The photo must be at most 5 MB.'] } } },
   })
   renderButton()
-  await userEvent.click(screen.getByTestId('bug-fab'))
+  await userEvent.click(screen.getByTestId('elsewhere'))
   await userEvent.type(await screen.findByTestId('bug-description'), 'x')
   await userEvent.click(screen.getByTestId('bug-submit'))
 
@@ -149,7 +145,7 @@ test('a refused report keeps the sheet open with the API message, and a retry se
 test('a report sent with no answer reads as no network, never axios wording', async () => {
   submitBugReport.mockRejectedValueOnce(Object.assign(new Error('Network Error'), { isAxiosError: true, code: 'ERR_NETWORK' }))
   renderButton()
-  await userEvent.click(screen.getByTestId('bug-fab'))
+  await userEvent.click(screen.getByTestId('elsewhere'))
   await userEvent.type(await screen.findByTestId('bug-description'), 'x')
   await userEvent.click(screen.getByTestId('bug-submit'))
 

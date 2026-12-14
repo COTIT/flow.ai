@@ -1,28 +1,23 @@
 import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
 import { farmSurveysAnswer, farmSurveysGet } from '@verzo/api-client/endpoints/farm-surveys'
-import type { Money, QuestionOption, Submitted, SurveyResource } from '@verzo/api-client/model'
+import type { Money, QuestionOption, QuestionResource, Submitted, SurveyResource } from '@verzo/api-client/model'
 
+import { prepared, writeOptions } from '@/lib/offlineStorage'
+import { sendOrQueue } from '@/lib/outbox'
 import { workspaceId } from '@/app/workspace'
 import { useSurveyEligibility, type SurveyEligibility } from '@/features/farmer/useSurveyEligibility'
 import { useFarmerVouchers, type FarmerVoucher } from '@/features/farmer/useVouchers'
+import type { QuestionKind } from '@/features/ops/surveys/questionOptions'
 import { apiStatus } from '@/lib/apiError'
 import { isUuid } from '@/lib/ids'
 import { queryKeys } from '@/lib/queryKeys'
 
-export type SurveyQuestionKind = 'single_choice' | 'multi_choice' | 'number' | 'text' | 'yes_no'
+export type { QuestionKind as SurveyQuestionKind } from '@/features/ops/surveys/questionOptions'
 
 /** An option as authored. Swahili is null until a native reviewer supplies it. */
 export type SurveyOption = QuestionOption
 
-export interface SurveyQuestion {
-  id: string
-  position: number
-  kind: SurveyQuestionKind
-  prompt_en: string
-  prompt_sw: string | null
-  required: boolean
-  options: SurveyOption[]
-}
+export type SurveyQuestion = Omit<QuestionResource, 'kind'> & { kind: QuestionKind }
 
 /**
  * One survey as a farmer answers it: both languages cached, neither chosen —
@@ -67,12 +62,12 @@ export function farmerSurveyOf(data: SurveyResource): FarmerSurvey {
     reward: data.reward,
     closes_at: data.closes_at,
     status: data.status,
-    questions: data.questions.map((q) => ({ ...q, kind: q.kind as SurveyQuestionKind })),
+    questions: data.questions.map((q) => ({ ...q, kind: q.kind as QuestionKind })),
   }
 }
 
 export function useSurvey(surveyId: string) {
-  return useQuery({ queryKey: queryKeys.survey(surveyId), queryFn: () => fetchSurvey(surveyId) })
+  return useQuery({ queryKey: queryKeys.survey(surveyId), queryFn: () => prepared('survey:' + surveyId, () => fetchSurvey(surveyId)) })
 }
 
 /** How a survey reads on the list. */
@@ -204,7 +199,24 @@ export function readChoices(raw: string | undefined): string[] {
 }
 
 /** `answers`, keyed by question id. */
-export type SurveyAnswers = Record<string, string | string[] | boolean>
+export type SurveyAnswers = Record<string, string | string[] | boolean | Record<string, unknown>>
+
+/** Skip stale descendant answers too when an earlier branch changes. */
+export function visibleQuestions(questions: SurveyQuestion[], values: Record<string, string | undefined>) {
+  const visible = new Map<string, QuestionKind>()
+  return questions.filter((q) => {
+    if (q.show_if) {
+      const { question_id: id, value } = q.show_if
+      if (!visible.has(id)) return false
+      const matches = visible.get(id) === 'multi_choice'
+        ? readChoices(values[id]).includes(value)
+        : values[id] === value
+      if (!matches) return false
+    }
+    visible.set(q.id, q.kind)
+    return true
+  })
+}
 
 /**
  * The draft's strings, in the JSON shape each kind takes.
@@ -219,9 +231,13 @@ export function toSurveyAnswers(
   values: Record<string, string | undefined>,
 ): SurveyAnswers {
   const answers: SurveyAnswers = {}
-  for (const question of questions) {
+  for (const question of visibleQuestions(questions, values)) {
     const raw = values[question.id] ?? ''
     switch (question.kind) {
+      case 'photo':
+      case 'location':
+        if (raw) answers[question.id] = JSON.parse(raw)
+        break
       case 'multi_choice': {
         const chosen = readChoices(raw)
         if (chosen.length > 0) answers[question.id] = chosen
@@ -253,16 +269,19 @@ export async function submitSurvey(
   surveyId: string,
   answers: SurveyAnswers,
   clientRef: string,
+  assistedPersonId?: string,
 ): Promise<SurveySubmitResult> {
-  return (await farmSurveysAnswer(workspaceId(), surveyId, { answers, client_ref: clientRef })).data
+  const body = { answers, client_ref: clientRef, ...(assistedPersonId ? { assisted_person_id: assistedPersonId, farmer_consented: true } : {}) }
+  return sendOrQueue({ kind: 'survey', surveyId, body }, async scope =>
+    (await farmSurveysAnswer(scope?.workspace ?? workspaceId(), surveyId, body, ...writeOptions(scope))).data)
 }
 
-export function useSubmitSurvey(surveyId: string) {
+export function useSubmitSurvey(surveyId: string, assistedPersonId?: string) {
   const queryClient = useQueryClient()
 
   return useMutation({
     mutationFn: ({ answers, clientRef }: { answers: SurveyAnswers; clientRef: string }) =>
-      submitSurvey(surveyId, answers, clientRef),
+      submitSurvey(surveyId, answers, clientRef, assistedPersonId),
     onSuccess: async (result) => {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: queryKeys.surveyEligibility() }),

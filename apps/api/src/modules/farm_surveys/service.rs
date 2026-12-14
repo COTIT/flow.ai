@@ -3,7 +3,8 @@
 //! of their villages. Answering: once per household, eligibility from `eligibility::block_reason`
 //! (shared with the list), one transaction for response, answers, voucher and its first event.
 
-use chrono::Utc;
+use base64::{Engine, engine::general_purpose::STANDARD};
+use chrono::{DateTime, NaiveDate, Utc};
 use serde_json::{Value, json};
 use uuid::Uuid;
 
@@ -214,6 +215,7 @@ fn question_cols(q: &QuestionInput) -> QuestionCols<'_> {
         prompt_sw: q.prompt_sw.as_deref(),
         required: q.required,
         options: &q.options,
+        show_if: q.show_if.as_ref(),
     }
 }
 
@@ -294,6 +296,24 @@ fn publish_problem(s: &SurveyRow) -> Option<&'static str> {
         .any(|o| blank(&o, "value") || blank(&o, "label_en"))
     {
         return Some("every option needs a value and an English label");
+    }
+    // Recheck after every draft edit, including reordering and deleting the source.
+    for q in questions.iter().filter(|q| !q["show_if"].is_null()) {
+        let condition = &q["show_if"];
+        let valid = questions.iter().any(|source| {
+            source["id"] == condition["question_id"]
+                && source["position"].as_i64() < q["position"].as_i64()
+                && match source["kind"].as_str() {
+                    Some("yes_no") => matches!(condition["value"].as_str(), Some("yes" | "no")),
+                    Some("single_choice" | "multi_choice") => options(source)
+                        .iter()
+                        .any(|o| o["value"] == condition["value"]),
+                    _ => false,
+                }
+        });
+        if !valid {
+            return Some("each condition must match an earlier choice or yes/no question");
+        }
     }
     if s.closes_at.is_some_and(|t| t <= Utc::now()) {
         return Some("the closing date must be in the future");
@@ -416,6 +436,36 @@ pub async fn eligibility(
     Ok((rows, total))
 }
 
+fn valid_location(v: &Value) -> bool {
+    v.as_object().is_some_and(|o| o.len() == 2)
+        && v["latitude"]
+            .as_f64()
+            .is_some_and(|x| (-90.0..=90.0).contains(&x))
+        && v["longitude"]
+            .as_f64()
+            .is_some_and(|x| (-180.0..=180.0).contains(&x))
+}
+
+fn valid_photo(v: &Value) -> bool {
+    let Some(data) = v["jpeg"].as_str() else {
+        return false;
+    };
+    data.len() <= 400_000
+        && v.as_object().is_some_and(|o| {
+            o.keys()
+                .all(|k| matches!(k.as_str(), "jpeg" | "captured_at" | "location"))
+        })
+        && v["captured_at"]
+            .as_str()
+            .is_some_and(|t| DateTime::parse_from_rfc3339(t).is_ok())
+        && (v["location"].is_null() || valid_location(&v["location"]))
+        && STANDARD.decode(data).is_ok_and(|bytes| {
+            bytes.ends_with(&[0xff, 0xd9])
+                && crate::modules::farm_documents::service::content_type(&bytes)
+                    == Some("image/jpeg")
+        })
+}
+
 /// Check and clean one answer; None = left blank.
 fn clean_answer(
     position: i32,
@@ -460,6 +510,19 @@ fn clean_answer(
             Value::Bool(_) => Ok(Some(v.clone())),
             _ => fail("answer yes or no"),
         },
+        "date"
+            if v.as_str().is_some_and(|s| {
+                s.len() == 10
+                    && NaiveDate::parse_from_str(s, "%Y-%m-%d").is_ok_and(|d| d.to_string() == s)
+            }) =>
+        {
+            Ok(Some(v.clone()))
+        }
+        "date" => fail("enter a valid date"),
+        "location" if valid_location(v) => Ok(Some(v.clone())),
+        "location" => fail("enter a valid location"),
+        "photo" if valid_photo(v) => Ok(Some(v.clone())),
+        "photo" => fail("choose a JPEG photo up to 300 KB"),
         _ => fail("unknown question type"),
     }
 }
@@ -481,8 +544,25 @@ fn clean_answers(
         ));
     }
     let (mut ids, mut values) = (Vec::new(), Vec::new());
+    let mut visible = std::collections::HashSet::new();
     for q in questions {
+        let condition = &q["show_if"];
+        if let Some(source) = condition["question_id"].as_str() {
+            let expected = &condition["value"];
+            let matches = visible.contains(source)
+                && match answers.get(source) {
+                    Some(Value::Bool(b)) => expected == if *b { "yes" } else { "no" },
+                    Some(Value::Array(a)) => a.contains(expected),
+                    Some(v) => v == expected,
+                    None => false,
+                };
+            // A stale hidden value must neither be saved nor reveal a follow-up.
+            if !matches {
+                continue;
+            }
+        }
         let id = q["id"].as_str().unwrap_or_default();
+        visible.insert(id);
         let position = q["position"]
             .as_i64()
             .and_then(|p| i32::try_from(p).ok())
@@ -522,8 +602,24 @@ pub async fn submit(
 ) -> Result<(Submitted, bool), AppError> {
     let survey = path_id(survey)?;
     let ws = access.workspace_id;
-    if let Some(r) = repo::replay(&state.db, ws, input.client_ref).await? {
-        if r.captured_by != Some(access.user_id) {
+    let assisted = input.assisted_person_id.is_some();
+    let respondent = input.assisted_person_id.or(access.person_id);
+    let assignments = access.staff_scope().villages;
+    if assisted && (assignments.is_empty() || respondent == access.person_id) {
+        return Err(AppError::Forbidden(NOT_ALLOWED));
+    }
+    let mut tx = access.begin(&state.db).await?;
+    // Lock before replay too, so simultaneous retries see the first receipt.
+    repo::lock(&mut *tx, ws, survey)
+        .await?
+        .ok_or(AppError::NotFound)?;
+    if let Some(r) = repo::replay(&mut *tx, ws, input.client_ref).await? {
+        if r.captured_by != Some(access.user_id)
+            || r.survey_id != survey
+            || Some(r.person_id) != respondent
+            || r.assisted != assisted
+            || (assisted && !assignments.contains(&r.village_id))
+        {
             return Err(unprocessable(
                 "this answer reference belongs to someone else",
             ));
@@ -531,7 +627,7 @@ pub async fn submit(
         let submitted = Submitted {
             response_id: r.response_id,
             voucher_id: r.voucher_id,
-            code: r.code,
+            code: (!assisted).then_some(r.code),
             amount: Money {
                 minor: r.amount_minor,
                 currency: r.currency,
@@ -543,26 +639,35 @@ pub async fn submit(
         };
         return Ok((submitted, false));
     }
-    let mut tx = access.begin(&state.db).await?;
-    // One submit per survey at a time, so the household cap can't race.
-    repo::lock(&mut *tx, ws, survey)
-        .await?
-        .ok_or(AppError::NotFound)?;
     let s = get(state, access, survey).await?;
-    let households = match access.person_id {
+    let households = match respondent {
         Some(p) => repo::households_of(&mut *tx, p).await?,
         None => Vec::new(),
     };
+    if assisted {
+        if households.is_empty()
+            || households
+                .iter()
+                .any(|h| !assignments.contains(&h.village_id))
+        {
+            return Err(AppError::NotFound);
+        }
+        if let (Some(me), [house]) = (access.person_id, households.as_slice())
+            && crate::modules::farm_vouchers::repo::in_household(&mut *tx, house.id, me).await?
+        {
+            return Err(AppError::Forbidden(NOT_ALLOWED));
+        }
+    }
     let facts = household_facts(&households, s.id);
     let caller = CallerFacts {
-        linked: access.person_id.is_some(),
+        linked: respondent.is_some(),
         must_change_password: repo::must_change_password(&mut *tx, access.user_id).await?,
         households: &facts,
     };
     if let Some(reason) = block_reason(&survey_facts(&s), &caller, Utc::now()) {
         return Err(unprocessable(reason));
     }
-    let (Some(person), [house]) = (access.person_id, facts.as_slice()) else {
+    let (Some(person), [house]) = (respondent, facts.as_slice()) else {
         return Err(AppError::Internal(
             "eligible caller without one household".into(),
         ));
@@ -577,6 +682,7 @@ pub async fn submit(
         person,
         input.client_ref,
         access.user_id,
+        assisted,
     )
     .await?;
     repo::insert_answers(&mut *tx, ws, response, &question_ids, &values).await?;
@@ -616,11 +722,14 @@ pub async fn submit(
         &detail,
     )
     .await?;
+    if let Some(sms) = &state.sms {
+        crate::modules::farm_sms::enqueue(&mut tx, sms, ws, voucher).await?;
+    }
     tx.commit().await?;
     let submitted = Submitted {
         response_id: response,
         voucher_id: voucher,
-        code,
+        code: (!assisted).then_some(code),
         amount: Money {
             minor: s.reward_minor,
             currency: s.currency,

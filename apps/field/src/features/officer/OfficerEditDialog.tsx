@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
+import { QueuedForm } from '@/app/OfflineStatus'
+import { useQueuedForm } from '@/lib/useQueuedForm'
 import { FormDraftStatus } from '@/components/FormDraftStatus'
 import { usePersistentForm } from '@/lib/usePersistentForm'
 
@@ -52,6 +54,7 @@ export function OfficerEditDialog({
   // Labels and titles are translation keys; option labels may be DB names.
   const { t } = useTranslation()
   const draft = usePersistentForm<EditValues>('officer-edit', `${table}:${recordId ?? title}`, initialValues, zodResolver(editSchema), { version })
+  const queued = useQueuedForm(draft.clientRef)
   const values = draft.values
   const [validationError, setValidationError] = useState<string | null>(null)
   const activeMeasure = table === 'crop_cycle'
@@ -69,7 +72,7 @@ export function OfficerEditDialog({
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault()
-    if (!draft.ready) return
+    if (!draft.ready || queued) return
     const nextError = validateEdit(table, values, activeMeasure)
     if (nextError) {
       setValidationError(nextError)
@@ -103,8 +106,8 @@ export function OfficerEditDialog({
         }}
       >
         <h2 style={{ fontSize: 18, fontWeight: 700 }}>{t(title)}</h2>
-        <FormDraftStatus dirty={draft.dirty} storageError={draft.storageError} />
-        {visibleFields.map((field) => (
+        {queued ? <QueuedForm clientRef={draft.clientRef} /> : <FormDraftStatus dirty={draft.dirty} storageError={draft.storageError} />}
+        {!queued && visibleFields.map((field) => (
           <label key={field.name} className="flex flex-col gap-1.5" style={{ fontSize: 13, fontWeight: 600 }}>
             {t(field.label)}
             {field.options ? (
@@ -141,7 +144,7 @@ export function OfficerEditDialog({
             )}
           </label>
         ))}
-        {(validationError || refusal != null) && (
+        {!queued && (validationError || refusal != null) && (
           <p role="alert" data-testid="officer-edit-error" style={{ color: 'var(--flag-ink)', fontSize: 13 }}>
             {refusal != null ? errorText(refusal, t) : validationError}
           </p>
@@ -150,9 +153,9 @@ export function OfficerEditDialog({
           <button type="button" data-testid="officer-edit-cancel" onClick={onCancel} disabled={pending} style={secondaryStyle}>
             {t('officerEdit.cancel')}
           </button>
-          <button type="submit" data-testid="officer-edit-save" disabled={!draft.ready || pending} style={primaryStyle}>
+          {!queued && <button type="submit" data-testid="officer-edit-save" disabled={!draft.ready || pending} style={primaryStyle}>
             {pending ? t('officerEdit.saving') : t('officerEdit.save')}
-          </button>
+          </button>}
         </div>
       </form>
     </div>

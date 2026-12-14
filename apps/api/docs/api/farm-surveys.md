@@ -20,7 +20,9 @@ Only a farm **admin** authors: `POST /surveys`, `PATCH /surveys/{survey}`, and `
 | `audit_percent` | 0–100, default 15: share of vouchers held for an ops audit |
 | `closes_at` | optional RFC 3339 time |
 
-Questions have `position`, `kind` (`single_choice`, `multi_choice`, `number`, `text`, `yes_no`), `prompt_en`, `prompt_sw`, `required` (default true) and, for choice kinds, `options [{value, label_en, label_sw}]`.
+Questions have `position`, `kind` (`single_choice`, `multi_choice`, `number`, `text`, `yes_no`, `date`, `location`, `photo`), `prompt_en`, `prompt_sw`, `required` (default true) and, for choice kinds, `options [{value, label_en, label_sw}]`.
+
+A photo is always optional. An optional `show_if: {question_id, value}` condition can reference an earlier question. Use an option value for single or multiple choice and `yes` or `no` for yes/no. Publication rejects invalid references. Hidden answers are ignored, including nested follow-ups.
 
 - **Status** moves `draft → live → closed` only (`POST /surveys/{survey}/publish`, `/close`). A closed survey never reopens.
 - **Publishing** checks that the survey has a question, that every choice question has two or more options, that every option has a value and an English label, and that the closing date is in the future. It stamps `published_by` and `published_at`.
@@ -47,6 +49,10 @@ Every survey carries `total_minor`: `reward_minor × max_households` in minor un
 
 `POST /surveys/{survey}/responses {answers: {<question id>: value}, client_ref}`:
 
+An assigned field officer can submit the same form with `assisted_person_id` and `farmer_consented: true`. The farmer is the respondent and the officer is the recorded actor. The server timestamps the attestation in `assisted_consent_at`. The officer must have a field assignment in that village and cannot assist their own household. The usual household checks and limits apply. The receipt and replays return `code: null` for the officer. A different staff member must redeem the voucher.
+
+Dates use `YYYY-MM-DD`. Locations contain numeric `latitude` and `longitude` within geographic bounds. Photos contain a base64 `jpeg` of up to 300,000 decoded bytes, RFC 3339 `captured_at` and optional `location`. Field re-encodes images locally to remove file metadata. The farmer chooses whether to add GPS. These answers are stored with the survey response and excluded from summary results. The combined JSON request, including base64 encoding, must fit within 2 MiB. Oversized requests return `413` and Field keeps the draft for editing.
+
 - **Answer checks:**
   - `question N is required`
   - `question N: choose one of the listed options` (single choice) / `choose from the listed options` (multi choice)
@@ -54,7 +60,7 @@ Every survey carries `total_minor`: `reward_minor × max_households` in minor un
   - `question N: answer in at most 2000 characters`
   - `question N: answer yes or no`
   - `an answer does not match any question in this survey`
-- **One transaction:** the survey row is locked so the cap can't race. It writes the response (`farmer_reported`, captured by the farmer), the answers, the voucher and an `issued` event:
+- **One transaction:** the survey row is locked so the cap can't race. It writes the response (`farmer_reported`, captured by the farmer or assisting officer), the answers, the voucher and an `issued` event:
   - code: 10 Crockford characters;
   - expiry: 30 days;
   - amount: copied from the survey;
@@ -68,7 +74,7 @@ Every survey carries `total_minor`: `reward_minor × max_households` in minor un
 
 ## Vouchers
 
-- **`GET /vouchers/mine`**: the household's vouchers **with their codes**. This is the only place a code is ever shown. The audit flag is not shown. A voided voucher carries `void_reason` (the reason ops gave); it is `null` otherwise.
+- **`GET /vouchers/mine`**: the household's vouchers **with their codes**. A farmer submitting their own response also receives the code in the receipt. Optional [SMS delivery](farm-logins.md#optional-sms) sends the same code to the registered respondent. The audit flag is not shown. A voided voucher carries `void_reason` (the reason ops gave); it is `null` otherwise.
 - **`POST /vouchers/lookup {code}`**: field staff only (`403` otherwise).
   - Case, spaces and dashes don't matter; O reads as 0, I and L as 1, and a `PREFIX:` from a QR code is dropped.
   - Every lookup is logged:
@@ -76,13 +82,18 @@ Every survey carries `total_minor`: `reward_minor × max_households` in minor un
     - a real code elsewhere answers `found: false` and writes a `refused` event, which only ops see.
   - **At most 30 lookups a minute per account**, unknown codes included, then `429`.
   - The reply shows status, amount, the household and respondent, `needs_ops`, `can_redeem` and `blocked_reason`.
+- **`POST /vouchers/find {query}`** accepts a complete respondent name or phone. It shares the scan limit and returns up to ten outstanding unexpired vouchers in scope, newest first. Each match records a scan. Neither phone nor voucher code is returned.
+- **Handover after search.** Supply `voucher_id` instead of `code` within ten minutes of that officer's own search. Confirm the matching name and ID type in person. An unchanged retry by the same redeemer returns the original receipt. All other attempts recheck scope and independence under the voucher lock.
+- **Audit.** Known-voucher refusals during redemption record actor, time, action and reason. Ops and admin can review these events. Never include codes, phone numbers or ID numbers in event details.
 - **`POST /vouchers/redeem {code, id_type, name_confirmed}`**: field staff of the voucher's village (`404` elsewhere). Refusals, in order:
   - `voucher already redeemed on DD Mon YYYY HH:MI by NAME` (Tanzanian time)
   - `this voucher was voided: REASON`
   - `this voucher expired on DD Mon YYYY`
+  - `you assisted with this survey, so another staff member must redeem this voucher`
   - `you registered this household, so another staff member must redeem this voucher`
   - `you verified this household, so another staff member must redeem this voucher`
   - `you cannot redeem a voucher for your own household`
+  - `the household needs verification before redemption` after a correction. The original registrar, verifier and subsequent correctors and verifiers remain excluded through the household audit history.
   - `this voucher is held for an audit: ops or admin must redeem it in person`
   - then `record which ID document you checked` (`nida`, `voter`, `driving_licence`, `village_letter`: the type only, never a number) and `confirm that the name on the ID matches the household`.
 

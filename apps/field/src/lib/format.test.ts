@@ -21,7 +21,7 @@ const i18n = (await import('@/i18n')).default
 describe('area', () => {
   // Storage is ALWAYS hectares. area_unit is a display preference only.
   test('hectares display as hectares', () => {
-    expect(formatArea(1.8, 'hectare')).toBe('1.80 ha')
+    expect(formatArea(1.8, 'hectare')).toBe('1.8 ha')
   })
 
   test('hectares convert for display in acres', () => {
@@ -33,7 +33,9 @@ describe('area', () => {
   })
 
   test('zero is a real value, not a blank', () => {
-    expect(formatArea(0, 'hectare')).toBe('0.00 ha')
+    expect(formatArea(0.0001, 'hectare')).toBe('0.0001 ha')
+    expect(formatArea(0.0001, 'acre')).toBe('0.0002 ac')
+    expect(formatArea(0, 'hectare')).toBe('0 ha')
   })
 
   test('null area reads as unknown rather than zero', () => {
@@ -43,8 +45,8 @@ describe('area', () => {
 
 describe('weight, power, energy', () => {
   test('weight is kg at 2 dp', () => {
-    expect(formatKg(4100)).toBe('4,100.00 kg')
-    expect(formatKg(0)).toBe('0.00 kg')
+    expect(formatKg(4100)).toBe('4,100 kg')
+    expect(formatKg(0)).toBe('0 kg')
   })
 
   // QA #8: "50.000 kW" read as fifty thousand. Up to 3 dp, trailing zeros dropped.
@@ -96,7 +98,7 @@ describe('money', () => {
 describe('percentages', () => {
   test('one decimal place', () => {
     expect(formatPercent(62.222)).toBe('62.2%')
-    expect(formatPercent(100)).toBe('100.0%')
+    expect(formatPercent(100)).toBe('100%')
   })
 
   test('null reads as unknown', () => {
@@ -188,7 +190,7 @@ describe('dates in Swahili', () => {
 
   test('numbers and units do not change with the language', async () => {
     await i18n.changeLanguage('sw')
-    expect(formatKg(1234.5)).toBe('1,234.50 kg')
+    expect(formatKg(1234.5)).toBe('1,234.5 kg')
     expect(formatKw(10.8)).toBe('10.8 kW')
   })
 

@@ -125,10 +125,8 @@ export function VerifyQueueScreen() {
                 )
               })()}
 
-              {needsSecondStaff(row, userId) ? (
-                <SecondStaffNote id={row.id} />
-              ) : (
-                <VerifyButton
+              <VerifyButton
+                  ownCapture={userId !== undefined && row.captured_by === userId}
                   table={row.table}
                   id={row.id}
                   recordLabel={row.label}
@@ -136,35 +134,11 @@ export function VerifyQueueScreen() {
                   pending={verify.isPending}
                   onVerify={(target) => verify.mutateAsync(target)}
                 />
-              )}
             </li>
           ))}
         </ul>
       )}
     </section>
-  )
-}
-
-/**
- * Four eyes on households (20260929090002_household_four_eyes): the officer
- * who registered one may not verify it, because a household is what a survey
- * incentive is paid to. app_verify refuses regardless; this only spares the
- * officer a button that can only fail. Other records keep the old rule.
- */
-function needsSecondStaff(row: QueueRow, userId: string | undefined): boolean {
-  return row.table === 'household' && userId !== undefined && row.captured_by === userId
-}
-
-function SecondStaffNote({ id }: { id: string }) {
-  const { t } = useTranslation()
-  return (
-    <p
-      data-testid={`verify-needs-second-staff-${id}`}
-      className="type-note max-w-56"
-      style={{ color: 'var(--ink-2)', textWrap: 'pretty' }}
-    >
-      {t('verifyQueue.householdNeedsSecondStaff')}
-    </p>
   )
 }
 
@@ -204,6 +178,7 @@ function QueueSummary({
                   verification={row.verification}
                   confidence={row.confidence ?? undefined}
                   capturedAt={row.captured_at}
+                  capturedBy={row.captured_by_name}
                 />
       </div>
     </>

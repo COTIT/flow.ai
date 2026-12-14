@@ -143,7 +143,7 @@ describe('an uncollected voucher', () => {
     given()
     render(<VoucherCard voucherId={VOUCHER} />)
 
-    expect(screen.getByRole('heading', { name: 'Audit trail' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Voucher history' })).toBeInTheDocument()
     expect(screen.getByTestId('audit-event-issued')).toBeInTheDocument()
     expect(screen.getByTestId('audit-event-answered')).toBeInTheDocument()
   })

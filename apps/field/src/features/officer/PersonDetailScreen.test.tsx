@@ -50,11 +50,6 @@ vi.mock('@/features/officer/useCrops', () => ({ useCrops: () => useCrops() }))
 vi.mock('@/features/officer/useOfficerEdit', () => ({
   useOfficerEdit: () => ({ mutateAsync: editMutate, reset: editReset, isPending: false, error: null }),
 }))
-vi.mock('@/features/officer/VerifyButton', () => ({
-  VerifyButton: ({ table, id, recordLabel, onVerify }: { table: string; id: string; recordLabel?: string; onVerify: (value: { table: string; id: string }) => void }) => (
-    <button type="button" data-testid={`verify-${table}-${id}`} data-record-label={recordLabel} onClick={() => onVerify({ table, id })}>Verify</button>
-  ),
-}))
 vi.mock('@/features/officer/OfficerEditDialog', () => ({
   OfficerEditDialog: ({ table, version, initialValues, onSave, onComplete, onCancel }: { table: string; version?: string | null; initialValues: Record<string, string>; onSave: (values: Record<string, string>) => Promise<unknown> | void; onComplete?: () => void; onCancel: () => void }) => (
     <div data-testid={`screen-edit-${table}`} data-version={version ?? ''}>
@@ -162,9 +157,10 @@ describe('PersonDetailScreen', () => {
   })
 
   // The confirm dialog names the harvest in words, not by its enum value.
-  test('a harvest is named by its kind in words for the verify dialog', () => {
+  test('a harvest is named by its kind in words for the verify dialog', async () => {
     render(<PersonDetailScreen />)
-    expect(screen.getByTestId('verify-harvest_report-h-current')).toHaveAttribute('data-record-label', 'Expected 100.00 kg')
+    await userEvent.click(screen.getByTestId('verify-harvest_report-h-current'))
+    expect(screen.getByTestId('confirm-dialog')).toHaveTextContent('Expected 100 kg')
   })
 
   // The verifier checks a plot against its title documents, so they sit on it.
@@ -298,7 +294,7 @@ describe('PersonDetailScreen household four eyes', () => {
     expect(screen.queryByTestId('verify-household-hhold')).not.toBeInTheDocument()
     expect(screen.getByTestId('verify-needs-second-staff-hhold')).toBeInTheDocument()
     expect(screen.getByTestId('verify-person-p1')).toBeInTheDocument()
-    expect(screen.getByTestId('verify-farm-farm1')).toBeInTheDocument()
+    expect(screen.queryByTestId('verify-farm-farm1')).not.toBeInTheDocument()
     expect(screen.getByTestId('verify-plot-plot1')).toBeInTheDocument()
   })
 

@@ -1,9 +1,12 @@
-import { useEffect, useState, type CSSProperties, type ReactNode } from 'react'
+import { useCallback, useEffect, useState, type CSSProperties, type ReactNode } from 'react'
 import { Link, getRouteApi } from '@tanstack/react-router'
 import { ArrowLeft } from 'lucide-react'
 import { Notice } from '@verzo/ui/components/notice'
 import { useTranslation } from 'react-i18next'
 
+import { QueuedForm } from '@/app/OfflineStatus'
+import { useQueuedForm } from '@/lib/useQueuedForm'
+import { SurveyCapture } from '@/features/farmer/SurveyCapture'
 import { EmptyState } from '@/components/EmptyState'
 import { ErrorState } from '@/components/ErrorState'
 import { FormDraftStatus } from '@/components/FormDraftStatus'
@@ -21,9 +24,11 @@ import {
   useSubmitSurvey,
   useSurvey,
   writeChoices,
+  visibleQuestions,
   type FarmerSurvey,
   type SurveyQuestion,
 } from '@/features/farmer/useSurveys'
+import { apiStatus } from '@/lib/apiError'
 import { finishDraftWhenSaved } from '@/lib/drafts'
 import { humanizeDbError } from '@/lib/errors'
 import { dbReasonText } from '@/lib/dbMessages'
@@ -154,13 +159,23 @@ type SubmitMutation = ReturnType<typeof useSubmitSurvey>
  * or after a reload, replays the first save's voucher instead of being
  * refused as a second answer.
  */
-function SurveyAnswerForm({ survey, submit }: { survey: FarmerSurvey; submit: SubmitMutation }) {
+export function SurveyAnswerForm({ survey, submit, assistedPersonId }: {
+  survey: FarmerSurvey
+  submit: SubmitMutation
+  assistedPersonId?: string
+}) {
   const { t, i18n } = useTranslation()
   const language = i18n.resolvedLanguage
   const [defaults] = useState(() =>
     Object.fromEntries(survey.questions.map((question) => [question.id, ''])),
   )
-  const draft = usePersistentForm<Record<string, string>>('survey-answers', survey.id, defaults)
+  const [consented, setConsented] = useState(false)
+  const [tooLarge, setTooLarge] = useState(false)
+  const [capturing, setCapturing] = useState(0)
+  const captureBusy = useCallback((pending: boolean) => setCapturing((count) => count + (pending ? 1 : -1)), [])
+  const key = assistedPersonId ? `${survey.id}:${assistedPersonId}` : survey.id
+  const draft = usePersistentForm<Record<string, string>>('survey-answers', key, defaults)
+  const queued = useQueuedForm(draft.clientRef)
   const {
     handleSubmit,
     formState: { isSubmitting },
@@ -173,10 +188,16 @@ function SurveyAnswerForm({ survey, submit }: { survey: FarmerSurvey; submit: Su
    * outcome keeps it, and shows through the mutation's error.
    */
   const onSubmit = handleSubmit((values) => {
-    if (!draft.ready) return
+    if (!draft.ready || capturing > 0 || (assistedPersonId && !consented)) return
+    const answers = toSurveyAnswers(survey.questions, values)
+    // Reserve space for client_ref and assisted metadata in the route's 2 MiB limit.
+    if (new Blob([JSON.stringify(answers)]).size > 2 * 1024 * 1024 - 256) {
+      setTooLarge(true)
+      return
+    }
     return finishDraftWhenSaved(
       submit.mutateAsync({
-        answers: toSurveyAnswers(survey.questions, values),
+        answers,
         clientRef: draft.clientRef,
       }),
       draft.finish,
@@ -194,20 +215,30 @@ function SurveyAnswerForm({ survey, submit }: { survey: FarmerSurvey; submit: Su
     ;(document.getElementById(id) ?? document.getElementsByName(id)[0])?.focus()
   }, [submit.error, refusedId])
 
+  if (queued) return <QueuedForm clientRef={draft.clientRef} />
   return (
     <form data-testid="survey-form" className="flex flex-col gap-5" noValidate onSubmit={onSubmit}>
       <FormDraftStatus dirty={draft.dirty} storageError={draft.storageError} />
 
-      {survey.questions.map((question) => {
+      {assistedPersonId && (
+        <label className="flex min-h-12 items-center gap-3">
+          <input type="checkbox" required className="size-5 shrink-0" checked={consented} onChange={(e) => setConsented(e.target.checked)} />
+          {t('surveys.consent')}
+        </label>
+      )}
+
+      {(!assistedPersonId || consented) && visibleQuestions(survey.questions, draft.values).map((question) => {
         const [value, setValue] = draft.field(question.id)
         return (
           <QuestionField
             key={question.id}
             question={question}
+            onBusy={captureBusy}
             value={value ?? ''}
             onChange={(next) => {
               setValue(next)
-              if (question.id === refusedId) submit.reset()
+              setTooLarge(false)
+              if (question.id === refusedId || apiStatus(submit.error) === 413) submit.reset()
             }}
             language={language}
             error={question.id === refusedId ? refusal?.text : undefined}
@@ -217,8 +248,9 @@ function SurveyAnswerForm({ survey, submit }: { survey: FarmerSurvey; submit: Su
 
       <ProductNote>{t('surveys.onceNote')}</ProductNote>
 
+      {tooLarge && <p className="order-last" role="alert">{t('surveys.photosTooLarge')}</p>}
       {refusal && !refusedId && (
-        <div data-testid="survey-submit-error">
+        <div className="order-last" data-testid="survey-submit-error">
           <Notice variant="error" title={t('surveys.notSent')}>
             <p style={{ textWrap: 'pretty' }}>{refusal.text}</p>
           </Notice>
@@ -231,7 +263,7 @@ function SurveyAnswerForm({ survey, submit }: { survey: FarmerSurvey; submit: Su
         size="lg"
         data-testid="survey-submit"
         className="w-full font-semibold"
-        disabled={!draft.ready || busy}
+        disabled={!draft.ready || busy || capturing > 0 || Boolean(assistedPersonId && !consented)}
       >
         {busy ? t('surveys.submitting') : t('surveys.submit')}
       </Button>
@@ -247,6 +279,7 @@ function SurveyAnswerForm({ survey, submit }: { survey: FarmerSurvey; submit: Su
  * because nothing did: the database said no, and why.
  */
 function refusalOf(error: Error, t: (key: string, values?: Record<string, string>) => string) {
+  if (apiStatus(error) === 413) return { text: t('surveys.photosTooLarge'), position: undefined }
   const human = humanizeDbError(error)
   return human.kind === 'verbatim'
     ? { text: sentence(human.message), position: /^question (\d+)\b/.exec(human.message)?.[1] }
@@ -257,6 +290,7 @@ interface FieldProps {
   question: SurveyQuestion
   value: string
   onChange: (value: string) => void
+  onBusy?: (busy: boolean) => void
   language: string | undefined
   /** The database's refusal of this answer, shown under it. */
   error?: string
@@ -267,20 +301,29 @@ interface FieldProps {
  * it ("question 3 is required"), and the farmer has to find question 3.
  */
 export function QuestionField({ error, ...props }: FieldProps) {
+  // Keep the exact space after a refusal clears, even if the translation wraps.
+  const [previousError, setPreviousError] = useState(error)
+  if (error && error !== previousError) setPreviousError(error)
   return (
     <div data-testid="survey-question" data-kind={props.question.kind} className="flex flex-col gap-2">
       <QuestionInput {...props} />
-      {error && (
-        <p data-testid="survey-question-error" className="flex items-start gap-[7px] font-medium" style={{ fontSize: 13, color: 'var(--flag-ink)', textWrap: 'pretty' }}>
+      {previousError && (
+        <p
+          role="alert"
+          aria-hidden={!error}
+          data-testid={error ? 'survey-question-error' : undefined}
+          className="flex items-start gap-[7px] font-medium"
+          style={{ visibility: error ? 'visible' : 'hidden', fontSize: 13, color: 'var(--flag-ink)', textWrap: 'pretty' }}
+        >
           <BangMark />
-          {error}
+          {previousError}
         </p>
       )}
     </div>
   )
 }
 
-function QuestionInput({ question, value, onChange, language }: Omit<FieldProps, 'error'>) {
+function QuestionInput({ question, value, onChange, language, onBusy }: Omit<FieldProps, 'error'>) {
   const { t } = useTranslation()
   const inputId = `survey-q-${question.id}`
   const prompt = (
@@ -351,6 +394,18 @@ function QuestionInput({ question, value, onChange, language }: Omit<FieldProps,
         </fieldset>
       )
     }
+
+    case 'photo':
+    case 'location':
+      return <SurveyCapture id={inputId} onBusy={onBusy} prompt={prompt} value={value} onChange={onChange} photo={question.kind === 'photo'} />
+
+    case 'date':
+      return (
+        <div className="flex flex-col gap-2">
+          <label htmlFor={inputId}>{prompt}</label>
+          <input id={inputId} type="date" value={value} onChange={(e) => onChange(e.target.value)} style={{ ...CONTROL_FIELD, width: '100%' }} />
+        </div>
+      )
 
     case 'number':
       return (

@@ -1,0 +1,35 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO farm_survey_responses (workspace_id, village_id, survey_id, household_id, person_id,\n                                            client_ref, source, captured_by, assisted_consent_at)\n         VALUES ($1, $2, $3, $4, $5, $6, 'farmer_reported', $7, CASE WHEN $8 THEN now() END) RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "farm_survey_responses",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Bool"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "06f836a0a19ab273b618139ece19e9dde83e1061748ecde891d8bd2b8c8a7cb3"
+}

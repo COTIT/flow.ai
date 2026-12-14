@@ -16,6 +16,11 @@ export interface PlotResource {
      * @nullable
      */
   area_ha: string | null;
+  /**
+     * Walked latitude/longitude pairs. Only village staff see coordinates.
+     * @nullable
+     */
+  boundary?: number[][] | null;
   created_at: string;
   farm_id: string;
   id: string;

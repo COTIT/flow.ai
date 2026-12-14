@@ -46,6 +46,10 @@ export function usePersistentForm<T extends Record<string, string>>(
   // Fields the user typed before the stored draft had been read.
   const early = useRef<Partial<T>>({})
   const defaultsRef = useRef(defaults)
+  // Compare form values, not the existence of a local draft. Keep the replay ID
+  // in memory even after undoing the last edit.
+  const changed = (snapshot: Record<string, string>) =>
+    Object.entries(defaultsRef.current).some(([field, initial]) => (snapshot[field] ?? initial) !== initial)
   const storeRef = useRef(store)
   // Kept current in an effect, declared before the restore so it runs first.
   const versionRef = useRef(version)
@@ -85,16 +89,22 @@ export function usePersistentForm<T extends Record<string, string>>(
         // reconciles by id.
         const merged = { ...(restored?.values ?? getValues()), ...early.current } as T
         if (restored) reset(merged as DefaultValues<T>)
-        setState({ key, ready: true, dirty: true, storageError, clientRef })
+        setState({ key, ready: true, dirty: changed(merged), storageError, clientRef })
         try {
-          await storeRef.current.set(key, { clientRef, values: merged, ...versioned(versionRef.current) })
+          if (!changed(merged)) await storeRef.current.clear(key)
+          else await storeRef.current.set(key, { clientRef, values: merged, ...versioned(versionRef.current) })
         } catch {
           if (!cancelled) setState(s => ({ ...s, storageError: true }))
         }
         return
       }
-      reset((restored?.values ?? defaultsRef.current) as DefaultValues<T>)
-      setState({ key, ready: true, dirty: !!restored, storageError, clientRef })
+      const dirty = !!restored && changed(restored.values)
+      reset((dirty ? restored!.values : defaultsRef.current) as DefaultValues<T>)
+      setState({ key, ready: true, dirty, storageError, clientRef })
+      if (restored && !dirty) {
+        try { await storeRef.current.clear(key) }
+        catch { if (!cancelled) setState(s => ({ ...s, storageError: true })) }
+      }
     })
     return () => { cancelled = true }
   }, [key, owner, reset, getValues])
@@ -112,13 +122,15 @@ export function usePersistentForm<T extends Record<string, string>>(
         return
       }
       const snapshot = { ...getValues(), [name]: value }
-      setState(s => ({ ...s, dirty: true }))
+      const dirty = changed(snapshot)
+      setState(s => ({ ...s, dirty }))
       if (!owner) return
       const clientRef = state.clientRef
       void queueDraft(key, async () => {
         if (closed.current || active.current !== key) return
         try {
-          await storeRef.current.set(key, { clientRef, values: snapshot, ...versioned(versionRef.current) })
+          if (!dirty) await storeRef.current.clear(key)
+          else await storeRef.current.set(key, { clientRef, values: snapshot, ...versioned(versionRef.current) })
           if (active.current === key) setState(s => ({ ...s, storageError: false }))
         } catch {
           if (active.current === key) setState(s => ({ ...s, storageError: true }))

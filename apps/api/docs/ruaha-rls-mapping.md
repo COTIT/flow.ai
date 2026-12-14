@@ -127,9 +127,9 @@ Every assertion of RUAHA's database suite (`/Users/cotit/Documents/RUAHA/supabas
 | 112 | survey_test.sql #20 | registration needs a Tanzanian mobile number | `tests/api/farm_registration.rs::registration_input_rules` |
 | 113 | survey_test.sql #21 | registration needs the farm GPS position | `tests/api/farm_registration.rs::registration_input_rules` |
 | 114 | survey_test.sql #22 | registration stores the normalised phone | `tests/api/farm_registration.rs::registration_creates_the_chain_with_server_provenance` |
-| 115 | survey_test.sql #23 | the registering officer cannot verify the household | `tests/api/farm_records.rs::a_household_needs_a_second_pair_of_eyes` |
-| 116 | survey_test.sql #24 | the registering officer may still verify the person | `tests/api/farm_records.rs::a_household_needs_a_second_pair_of_eyes` |
-| 117 | survey_test.sql #25 | a second staff member verifies the household | `tests/api/farm_records.rs::a_household_needs_a_second_pair_of_eyes` |
+| 115 | survey_test.sql #23 | the registering officer cannot verify the household | `tests/api/farm_records.rs::all_records_need_a_second_pair_of_eyes` |
+| 116 | survey_test.sql #24 | the registering officer cannot verify the person (Round 2 T1) | `tests/api/farm_records.rs::all_records_need_a_second_pair_of_eyes` |
+| 117 | survey_test.sql #25 | a second staff member verifies the household | `tests/api/farm_records.rs::all_records_need_a_second_pair_of_eyes` |
 | 118 | survey_test.sql #26 | ops cannot author surveys | `tests/api/farm_surveys.rs::only_an_admin_authors_and_publishing_checks_the_content` |
 | 119 | survey_test.sql #27 | a survey cannot go live without questions | `tests/api/farm_surveys.rs::only_an_admin_authors_and_publishing_checks_the_content` |
 | 120 | survey_test.sql #28 | a choice question needs at least two options | `tests/api/farm_surveys.rs::only_an_admin_authors_and_publishing_checks_the_content` |

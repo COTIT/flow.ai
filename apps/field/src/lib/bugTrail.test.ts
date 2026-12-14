@@ -87,3 +87,14 @@ test('a call that never got an answer is recorded with the reason', async () => 
   await expect(api.get('/farm/me')).rejects.toThrow()
   expect(trailSnapshot()[0].detail).toMatch(/^GET \/v1\/farm\/me → Network Error/)
 })
+
+test('private sections and private text inside a public control never appear in a click trail', () => {
+  const stop = installClickTrail()
+  document.body.innerHTML = `
+    <section data-private><label><span>Respondent identity</span></label></section>
+    <button data-testid="copy">Copy <span data-private>secret</span></button>`
+  document.querySelector('span')!.click()
+  document.querySelector('button')!.click()
+  stop()
+  expect(trailSnapshot().map(entry => entry.detail)).toEqual(['button [copy]'])
+})

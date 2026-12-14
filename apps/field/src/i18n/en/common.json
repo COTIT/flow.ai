@@ -1,4 +1,23 @@
 {
+  "offline": {
+    "disconnected": "Offline. Previously opened forms are available for 24 hours. Verification and payments need a connection.",
+    "queued": "Saved on this device. Keep this app open when you reconnect to send it.",
+    "sent": "Submission received by the server.",
+    "storageError": "Could not save on this device. Keep this form open and retry when connected.",
+    "syncError": "Could not check pending submissions. Try again.",
+    "waiting": "Waiting to send ({{count}})",
+    "sending": "Sending ({{count}})",
+    "pending": "Pending",
+    "failed": "Could not send. Check access and review the form.",
+    "documents": "Registration received. Documents still pending.",
+    "register": "Registration",
+    "harvest": "Harvest",
+    "survey": "Survey",
+    "retry": "Retry sending",
+    "update": "Update available. Finish your work before reloading.",
+    "reload": "Update now",
+    "later": "Later"
+  },
   "language": {
     "en": "English",
     "sw": "Kiswahili",
@@ -34,10 +53,21 @@
     "redeemVoucher": "Redeem voucher",
     "featureOff": "This feature isn't switched on for your project"
   },
+  "otp": {
+    "open": "Sign in by text message",
+    "phone": "Registered farmer phone number",
+    "invalidPhone": "Enter a Tanzanian mobile number.",
+    "invalidCode": "That code is invalid or expired. Try again.",
+    "hint": "If this phone can sign in by text, a code will arrive shortly. It lasts 5 minutes. Never share it.",
+    "code": "6-digit sign-in code",
+    "retry": "Change number or request another code after 1 minute",
+    "send": "Send code"
+  },
   "login": {
     "title": "Sign in",
     "email": "Phone number or email",
     "password": "Password",
+    "pinHelp": "If your officer gave you a PIN, enter it here within ten minutes.",
     "submit": "Sign in",
     "submitting": "Signing in…",
     "invalid": "That phone number or email and password do not match an account.",
@@ -49,7 +79,10 @@
     "expired": "Your session ended. Sign in again.",
     "lockedOut": "Too many sign-in attempts. Wait a few minutes, then try again.",
     "lockedOutFor": "Too many sign-in attempts. Try again in {{minutes}} min.",
-    "forgot": "Forgot password? Ask your field officer or the Ruaha office."
+    "forgot": "Forgot password? Ask your field officer or the Ruaha office.",
+    "googleStaff": "Google sign-in for linked staff accounts",
+    "googleDenied": "Google sign-in failed. Use your linked staff account or sign in with your password.",
+    "googleUnavailable": "Google sign-in is unavailable. Try again or use your password."
   },
   "selectRole": {
     "title": "Choose a role",
@@ -133,6 +166,7 @@
     "voucherExpired": "This voucher expired on {{date}}.",
     "redeemOwnRegistration": "You registered this household, so another staff member must redeem this voucher.",
     "redeemOwnVerification": "You verified this household, so another staff member must redeem this voucher.",
+    "redeemNeedsVerification": "Another staff member must verify the corrected household before handover.",
     "redeemOwnHousehold": "You cannot redeem a voucher for your own household.",
     "voucherHeldForAudit": "This voucher is held for an audit: ops or admin must redeem it in person.",
     "recordIdDocument": "Record which ID document you checked.",
@@ -159,7 +193,12 @@
     "buyBadHarvest": "The harvest figure must be the current, verified actual figure for this village and crop.",
     "buyNoManager": "The harvest's farm has no primary manager.",
     "lotRecalled": "This batch is recalled, so it can't be sent.",
-    "lotQuarantined": "This batch is on hold, so it can't be sent. Release it first."
+    "lotQuarantined": "This batch is on hold, so it can't be sent. Release it first.",
+    "questionDate": "Question {{position}}: enter a valid date.",
+    "questionLocation": "Question {{position}}: enter a valid location.",
+    "questionPhoto": "Question {{position}}: choose a JPEG photo up to 300 KB.",
+    "invalidCondition": "Each condition must match an earlier choice or yes/no question.",
+    "assistedRedeem": "You helped answer this survey. Another staff member must pay this voucher."
   },
   "empty": {
     "noAccessToThis": "Nothing to show",
@@ -187,9 +226,25 @@
     "earlierVersionSaved": "An earlier version of this form was already saved. Open it from the list to check it."
   },
   "register": {
+    "walk": "Walk the boundary",
+    "walkHelp": "Walk around the plot with the screen open. Stop near the start. The area is an estimate.",
+    "walkLimit": "GPS stopped at 500 points. Check the outline before saving. If incomplete, cancel and enter the area manually.",
+    "weakGps": "No accurate GPS fix. Check location permission and try outdoors.",
+    "walkPoints": "{{n}} points",
+    "walkMore": "Walk at least three corners without crossing the path.",
+    "useArea": "Use measured area",
+    "cancelWalk": "Cancel walk",
+    "clearWalk": "Remove boundary",
+    "unit": "Area unit",
+    "plotAcres": "Plot area (acres)",
+    "acres": "Acres",
+    "hectares": "Hectares",
+    "map": "Open in map",
+    "checkPosition": "Check the coordinates and minus sign. This point may be outside Tanzania or far from the village.",
+    "localDraft": "Draft kept on this phone. Press Register to send it.",
     "title": "Register a farmer",
     "intro": "One page, one submit. Everything below is created together.",
-    "groupsComplete": "{{done}} of {{total}} groups complete · saved on this phone only",
+    "groupsComplete": "{{done}} of {{total}} groups complete",
     "sections": {
       "person": "Person",
       "household": "Household",
@@ -264,7 +319,7 @@
   },
   "source": {
     "farmer_reported": "Farmer reported",
-    "field_verified": "Field verified",
+    "field_verified": "Captured in the field",
     "transaction_derived": "From a transaction",
     "sensor_derived": "Sensor measured",
     "model_estimated": "Estimated"
@@ -276,6 +331,8 @@
     "disputed": "Disputed"
   },
   "provenance": {
+    "verifyActor": "Verified by {{name}} · {{date}}",
+    "captureActor": "Captured by {{name}} · {{date}}",
     "capturedAt": "Captured",
     "capturedBy": "by",
     "confidenceLabel": "Confidence"
@@ -702,7 +759,7 @@
     "outstanding_one": "1 record still needs verifying.",
     "outstanding_other": "{{count}} records still need verifying.",
     "openVerifyQueue": "Open the verify queue",
-    "nothingOutstanding": "Every record in your villages is verified.",
+    "nothingOutstanding": "No records are waiting for verification.",
     "villageOutstanding_one": "1 record here still needs verifying",
     "villageOutstanding_other": "{{count}} records here still need verifying",
     "noVillagesTitle": "No village assigned yet",
@@ -781,6 +838,7 @@
       "crop_cycle": "Crop cycle",
       "harvest_report": "Harvest figure"
     },
+    "needsSecondStaff": "You captured this record. Another staff member must verify it.",
     "householdNeedsSecondStaff": "You registered this household, so another staff member must verify it."
   },
   "farmDetail": {
@@ -803,7 +861,7 @@
     "superseded": "superseded",
     "trees_one": "1 tree",
     "trees_other": "{{count}} trees",
-    "units_one": "1 unit",
+    "units_one": "{{count}} unit",
     "units_other": "{{count}} units",
     "noHarvestsTitle": "No harvest figure yet",
     "noHarvestsDetail": "Nobody has recorded an expected or actual figure for this cycle.",
@@ -893,7 +951,7 @@
   },
   "farmerOpportunities": {
     "title": "Opportunities",
-    "notASale": "An opportunity is not a sale, a delivery or a payment. It records that your harvest has been put forward to a buyer. Nothing has moved and nothing is owed.",
+    "notASale": "Your harvest was offered to a buyer. This is not a sale, delivery or payment.",
     "yourShare": "Your share",
     "opportunityTotal": "Opportunity total",
     "noneTitle": "No opportunities yet",
@@ -1013,7 +1071,7 @@
     },
     "officer": {
       "welcomeTitle": "Welcome to Ruaha 360",
-      "welcomeBody": "This is the field officer's surface. You register farmers, verify what you recorded, and hand over survey incentives. The tour button in the header (the person icon on a phone) shows you any part of it again whenever you want.",
+      "welcomeBody": "This is your home page. Register farmers, verify other officers’ records and hand over eligible vouchers. The tour button in the header (the person icon on a phone) shows you any part of it again whenever you want.",
       "outstandingTitle": "What still needs verifying",
       "registerTitle": "One page, one submit",
       "registerBody": "Six groups — person, household, farm, plot, crop cycle, expected harvest — created together in a single step. These chips show which groups you have filled in.",
@@ -1046,7 +1104,7 @@
       "registerConfidenceTitle": "How sure are you?",
       "registerConfidenceBody": "Choose low, medium or high: your own judgement of how firm the details are. It appears on each record's badge afterwards.",
       "registerSubmitTitle": "Register creates it all at once",
-      "registerSubmitBody": "One press creates all six records together, and the farmer's app login. A card then shows their phone and a temporary password, once only, so write it down. The tour never presses this for you.",
+      "registerSubmitBody": "Register creates the records and a login. Help the farmer sign in privately with the PIN within ten minutes. The tour never submits the form.",
       "peopleFindTitle": "Search and filter",
       "peopleFindBody": "Type part of a first or family name, or filter by verification status, and the list follows. Clear the box before you go on.",
       "peopleListTitle": "One row per person",
@@ -1054,9 +1112,9 @@
       "peopleEditTitle": "Correcting a record",
       "peopleEditBody": "Edit fixes a wrong detail on a record. The correction is recorded under your name and sends that record back to unverified, so it must be verified again.",
       "peopleOutstandingTitle": "What is left to verify",
-      "peopleOutstandingBody": "How many of this person's records still need verifying. Each record has its own Verify button: one decision at a time, and it cannot be undone.",
+      "peopleOutstandingBody": "This count includes your own entries. Ask another staff member to verify them.",
       "peopleLoginTitle": "The farmer's app login",
-      "peopleLoginBody": "Create the farmer's app login here, or reset it if they forget their password, which signs them out everywhere. The temporary password shows once. This card records who issued it and when, and whether the farmer still has to choose their own.",
+      "peopleLoginBody": "Create or reset the login here. Reset signs the farmer out everywhere. The PIN appears once. History shows who issued it and when.",
       "verifyCountTitle": "How many are waiting",
       "verifyCountBody": "Records in your villages that nobody has verified yet: people, households, farms, plots, crop cycles and harvest figures. The number falls as they are verified.",
       "verifyRowTitle": "Verify means you saw it yourself",
@@ -1067,10 +1125,10 @@
       "redeemLookupTitle": "Look up before you hand over",
       "redeemLookupBody": "Look up shows the household and the fixed cash amount. You then record which ID you saw and confirm the name matches, never the number. If you may not redeem it, it says why. Every look-up is logged with your name.",
       "nextTitle": "See it through live",
-      "nextBody": "Ask a second staff member to verify your household, and an admin to publish a survey after it. Sign in as the farmer with the phone and temporary password from the login card and answer it. Then redeem the voucher as an officer who neither registered nor verified that household.",
+      "nextBody": "A second staff member verifies the household before an admin publishes the survey. Let the farmer sign in and answer. A third staff member who did not assist with the survey hands over the voucher.",
       "peopleRowsBody": "Each row shows the phone, the village and a badge saying where the data came from and whether it is verified. Next opens the first person for you.",
       "peoplePersonBody": "Households, farms, plots, crop cycles and harvest figures. Each has a badge showing where its data came from, when it was captured and whether it is verified.",
-      "verifyRowCheckBody": "Check the record first: most rows open it when tapped. Verify attaches your name, asks you to confirm and cannot be undone. A household you registered shows a note instead: another staff member must verify it."
+      "verifyRowCheckBody": "Check the record first. Verification records your name and cannot be undone. Another staff member must verify records you entered or corrected."
     },
     "ops": {
       "welcomeTitle": "Welcome to Ruaha 360",
@@ -1192,9 +1250,9 @@
       "towerProductionTitle": "Production, then the records",
       "towerProductionBody": "Expected harvest, an estimate, against actual by crop and window, with planted area across cycles — not land area. Next opens See the records to show the rows behind this section.",
       "towerProductionTableTitle": "One row per crop cycle",
-      "towerProductionTableBody": "Each cycle behind the section: crop, farmer, plot, harvest window, planted area, expected and actual weight. The last row is the figure on the overview, so the headline and its rows visibly match.",
-      "towerDrillTitle": "Down to the farmer's record",
-      "towerDrillBody": "The crop and the farmer's name in each row are links. Follow either to the record the officer wrote, with its source and whether it is verified. Every headline can be traced this way.",
+      "towerProductionTableBody": "This page lists crops, farmers, plots and harvest figures for the village you chose. Rows appear after crop cycles are recorded.",
+      "towerDrillTitle": "Village overview complete",
+      "towerDrillBody": "When records are available, select a crop or farmer to see who entered and verified it. Choose Done to finish.",
       "nextTitle": "Everything is visible here",
       "nextBody": "What the officer and the farmer did in this demo shows up in these screens with names beside it: records, requests, survey answers and each voucher's trail. Admin publishes surveys; ops reads the trail.",
       "referenceLoansTitle": "Loan listings",
@@ -1222,6 +1280,10 @@
     "expired": "Expired"
   },
   "farmerLogin": {
+    "assist": "Help the farmer sign in on their phone",
+    "instructions": "Scan this QR with the farmer’s phone. Enter the phone number and PIN there. Let the farmer choose a private password.",
+    "loginQr": "Open the Ruaha sign-in page",
+    "pin": "Single-use PIN · expires in 10 minutes",
     "title": "App login for the farmer",
     "detail": "Give these to the farmer. They sign in with their phone number and must choose their own password straight away.",
     "phone": "Phone number",
@@ -1234,7 +1296,7 @@
     "reset": "Reset app password",
     "resetting": "Resetting…",
     "resetConfirmTitle": "Reset this farmer's app password?",
-    "resetConfirmDetail": "Their current password stops working and anyone signed in with it is signed out. You will get a new temporary password to give them.",
+    "resetConfirmDetail": "Reset signs the farmer out everywhere and replaces their password with a one-time PIN valid for ten minutes.",
     "resetConfirm": "Reset password",
     "cancel": "Cancel",
     "historyTitle": "App login",
@@ -1246,7 +1308,7 @@
   },
   "setPassword": {
     "title": "Choose your own password",
-    "detail": "You signed in with a temporary password. Choose a new one that only you know.",
+    "detail": "You signed in with a temporary password or PIN. Choose a new one that only you know.",
     "password": "New password",
     "confirm": "Type it again",
     "submit": "Save password",
@@ -1254,12 +1316,12 @@
     "required": "Enter a new password.",
     "mismatch": "The two passwords are not the same.",
     "unexpected": "Something went wrong saving your password.",
-    "current": "Temporary password",
-    "currentRequired": "Enter your temporary password."
+    "current": "Temporary password or PIN",
+    "currentRequired": "Enter your temporary password or PIN."
   },
   "surveys": {
     "title": "Surveys",
-    "intro": "Answer a survey and your household receives a fixed cash incentive, once per survey, paid at the Ruaha office.",
+    "intro": "Answer once per household. Collect cash at the Ruaha office.",
     "incentive": "Incentive",
     "incentiveNote": "Paid in cash at the Ruaha office",
     "new": "New",
@@ -1282,7 +1344,20 @@
     "notFound": "This survey is not available.",
     "badge_one": "{{count}} new survey",
     "badge_other": "{{count}} new surveys",
-    "notSent": "Answers not sent"
+    "notSent": "Answers not sent",
+    "assist": "Help this farmer answer a survey",
+    "consent": "I read the survey to the farmer. They agreed that I may record and submit their answers.",
+    "assistedDone": "Answers submitted. The voucher belongs to the farmer’s household. Another staff member must pay it.",
+    "addLocation": "Use my current location",
+    "removeLocation": "Remove location from photo",
+    "locating": "Finding location…",
+    "locationFailed": "Location unavailable. Allow location access and try again.",
+    "photoHint": "Take or choose a photo. The date is saved. Add your location only if you agree.",
+    "photoPreview": "Selected photo",
+    "photosTooLarge": "Photos are too large together. Remove a photo and try again.",
+    "photoFailed": "Unable to process this photo. Choose another image.",
+    "compressing": "Preparing photo…",
+    "clearCapture": "Remove answer"
   },
   "voucher": {
     "title": "Your incentive voucher",
@@ -1296,9 +1371,12 @@
     "qrLabel": "QR code for voucher {{code}}"
   },
   "auditTrail": {
+    "farmerTitle": "Voucher history",
+    "redeemRefused": "Redemption refused",
     "title": "Audit trail",
     "empty": "Nothing recorded yet.",
     "kind": {
+      "household_corrected": "Household corrected",
       "household_registered": "Household registered",
       "household_verified": "Household verified",
       "login_initial": "App login created",
@@ -1330,6 +1408,15 @@
     "blocked": "Could not redeem: {{reason}}"
   },
   "redeem": {
+    "usePerson": "Find by name or phone",
+    "useCode": "Scan or type a voucher code",
+    "findIntro": "For a farmer without a code, search for the person who answered the survey. Check their ID before paying.",
+    "findLabel": "Full name or mobile number",
+    "findAction": "Find vouchers",
+    "matches": "Outstanding vouchers found ({{count}}). Up to 10 recent matches are shown.",
+    "noMatches": "No outstanding voucher found. Check the full name or phone number.",
+    "selectMatch": "Choose the correct household and survey",
+    "paidAmount": "Amount already handed over",
     "title": "Redeem a voucher",
     "intro": "Scan the farmer's QR code, or type the code printed under it.",
     "scan": "Scan QR code",
@@ -1401,14 +1488,20 @@
       "optionLabelSw": "Option (Swahili)",
       "remove": "Remove",
       "moveUp": "Move up",
-      "moveDown": "Move down"
+      "moveDown": "Move down",
+      "showIf": "Show this question when",
+      "always": "Always show",
+      "invalid": "Select a different answer"
     },
     "kinds": {
       "single_choice": "One choice",
       "multi_choice": "Several choices",
       "number": "A number",
       "text": "Free text",
-      "yes_no": "Yes or no"
+      "yes_no": "Yes or no",
+      "photo": "Photo (optional)",
+      "date": "Date",
+      "location": "Location"
     },
     "publish": "Publish",
     "publishTitle": "Publish this survey?",
@@ -1508,7 +1601,8 @@
       "closes": "Closes {{date}}",
       "noClose": "No closing date: open until you close it",
       "saveFirst": "Save your changes before you publish"
-    }
+    },
+    "wholeShillings": "Use whole shillings, for example 1000."
   },
   "plotDocuments": {
     "title_one": "Title documents ({{count}})",
@@ -1566,7 +1660,7 @@
     "linksIntro": "Links this project grants to a shop. The shop sees only the farmer fields you allow, and only once it accepts.",
     "grantTitle": "Grant a link",
     "grantTo": "Shop workspace id",
-    "grantToHint": "Ask the shop for its workspace id.",
+    "grantToHint": "Ask the shop to share its workspace ID. Paste the full ID here, then check the shop name.",
     "grantFields": "Fields the shop may show",
     "grantSubmit": "Grant link",
     "granting": "Granting…",
@@ -1591,7 +1685,7 @@
       "received": "Received"
     },
     "dispatchTitle": "Dispatch",
-    "dispatchIntro": "Send lot stock to a shop over a live link.",
+    "dispatchIntro": "Send harvest you bought to a linked shop.",
     "link": "Link",
     "lot": "Lot",
     "warehouse": "From warehouse",
@@ -1634,7 +1728,7 @@
     "buy": "Buy",
     "buying": "Buying…",
     "buyConfirmTitle": "Buy this harvest?",
-    "buyConfirmDetail": "{{count}} harvest lines into lot {{code}} at {{price}} {{currency}} per kg. A batch can't be changed later.",
+    "buyConfirmDetail": "{{count}} harvest lines into lot {{code}} at {{warehouse}} for {{price}} {{currency}} per kg. A batch can't be changed later.",
     "bought": "Bought into lot {{code}}.",
     "grantToShop": "Grant link to {{shop}}",
     "grantShopFound": "This id belongs to {{shop}}.",
@@ -1650,7 +1744,17 @@
     "noLiveLink": "No shop has accepted a supply link yet. Grant one, then send once the shop accepts it.",
     "openLinks": "Open Supply links",
     "noLots": "No lots yet. Buy harvest in step 1 first.",
-    "noWarehouses": "No warehouse to send from. Ask a workspace owner or admin to add one in Office."
+    "noWarehouses": "No warehouse is set up. Ask a workspace owner or admin to add one before buying harvest.",
+    "invalidShop": "We couldn’t find this shop. Check the workspace ID with the shop and try again.",
+    "setupWarehouse": "Set up the first warehouse",
+    "warehouseName": "Warehouse name",
+    "warehouseHint": "This will be the default warehouse for new purchases. Earlier purchases stay unchanged.",
+    "warehouseTaken": "A warehouse already uses this name. Enter a different name.",
+    "createWarehouse": "Add warehouse",
+    "receivingWarehouse": "Receiving warehouse",
+    "chooseWarehouse": "Choose a receiving warehouse before buying harvest.",
+    "noFreeStock": "No stock is available to send. Buy harvest into a warehouse in step 1.",
+    "lotNoFreeStock": "No stock is available to send from this lot. Choose another lot."
   },
   "passbook": {
     "title": "Passbook",
@@ -1659,6 +1763,7 @@
     "balance": "Balance",
     "after": "Balance after: {{balance}}",
     "emptyTitle": "No money lines yet",
+    "staffEmptyDetail": "No harvest credits or payouts recorded for this farmer yet.",
     "emptyDetail": "Credits appear here when your harvest is sold, and payouts when you are paid.",
     "payouts": "Payouts",
     "noPayouts": "No payouts yet.",

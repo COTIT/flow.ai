@@ -87,6 +87,11 @@ export const DB_MESSAGE_RULES: DbMessageRule[] = [
   question('dbError.questionEnterNumber', ': enter a number', '"enter a number"'),
   question('dbError.questionTooLong', ': answer in at most 2000 characters', '"answer in at most 2000 characters"'),
   question('dbError.questionYesNo', ': answer yes or no', '"answer yes or no"'),
+  question('dbError.questionDate', ': enter a valid date', '"enter a valid date"'),
+  question('dbError.questionLocation', ': enter a valid location', '"enter a valid location"'),
+  question('dbError.questionPhoto', ': choose a JPEG photo up to 300 KB', '"choose a JPEG photo up to 300 KB"'),
+  fixed('dbError.invalidCondition', 'each condition must match an earlier choice or yes/no question'),
+  fixed('dbError.assistedRedeem', 'you assisted with this survey, so another staff member must redeem this voucher'),
   // Developer-facing: a retry guard and a shape check. A farmer cannot act on
   // them, so they read as the generic error.
   fixed('error.unexpected', 'client_ref is required so a retry cannot answer twice'),
@@ -136,6 +141,7 @@ export const DB_MESSAGE_RULES: DbMessageRule[] = [
     'dbError.redeemOwnVerification',
     'you verified this household, so another staff member must redeem this voucher',
   ),
+  fixed('dbError.redeemNeedsVerification', 'the household needs verification before redemption'),
   fixed('dbError.redeemOwnHousehold', 'you cannot redeem a voucher for your own household'),
   fixed(
     'dbError.voucherHeldForAudit',
@@ -144,6 +150,7 @@ export const DB_MESSAGE_RULES: DbMessageRule[] = [
   fixed('dbError.recordIdDocument', 'record which ID document you checked'),
   fixed('dbError.confirmIdName', 'confirm that the name on the ID matches the household'),
 
+  fixed('verifyQueue.needsSecondStaff', 'another staff member must verify this record'),
   // ── household verification (four eyes) ──
   fixed(
     'dbError.verifyOtherOfficer',

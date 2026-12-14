@@ -56,13 +56,18 @@ ops or admin (others `403`; a non-member `404`). What the Field dispatch form ma
 { "data": {
   "links": [{ "id": "…", "partner": { "id": "…", "name": "afm-demo", "display_name": "AFM Shop" } }],
   "lots": [{ "id": "…", "code": "ILU-RAW-1" }],
-  "warehouses": [{ "id": "…", "name": "Iringa store" }]
+  "warehouses": [{ "id": "…", "name": "Iringa store" }],
+  "receiving_warehouses": [{ "id": "…", "name": "Iringa store" }],
+  "default_warehouse_id": "…",
+  "can_create_warehouse": false
 } }
 ```
 
 - `links`: live supply links this workspace granted (accepted, not revoked), by partner name.
 - `lots`: the raw lots of its supply batches, newest first.
 - `warehouses`: live warehouses holding free stock (level − reserved > 0) of those lots, by name.
+- `receiving_warehouses` includes all live warehouses. Field selects `default_warehouse_id` if set and sends the chosen `warehouse_id` on purchase. With no receiving warehouse, Field blocks purchase.
+- `can_create_warehouse` reflects the existing `warehouse.create` permission. Field uses `POST /warehouses` to set up the first one. Adding a warehouse leaves previous purchases unchanged.
 - The dispatch itself (`POST /lots/{lot}/transfers`) is already open to farm ops and admin.
 
 ## `POST …/farm/supply-batches/raw-product`

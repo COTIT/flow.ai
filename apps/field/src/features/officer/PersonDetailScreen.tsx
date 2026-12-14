@@ -14,6 +14,7 @@ import { countUnverified, type PersonDetail, type Provenance } from '@/features/
 import { usePersonDetail, useVerify } from '@/features/officer/usePersonDetail'
 import { PlotDocuments } from '@/features/officer/PlotDocuments'
 import { VerifyButton } from '@/features/officer/VerifyButton'
+import { AssistedSurveys } from '@/features/officer/AssistedSurveys'
 import { FarmerLoginCard } from '@/features/officer/FarmerLoginCard'
 import { useLoginHistory, type LoginHistoryRow } from '@/features/officer/useFarmerLogin'
 import { OfficerEditDialog, type EditField } from '@/features/officer/OfficerEditDialog'
@@ -21,7 +22,7 @@ import { useCrops } from '@/features/officer/useCrops'
 import { useOfficerEdit } from '@/features/officer/useOfficerEdit'
 import { selectedEditMeasure, type CropMeasure, type EditContext, type EditableTable, type EditValues } from '@/features/officer/officerEdit'
 import { PersonPassbookSection } from '@/features/passbook/screens'
-import { formatArea, formatKg, formatPlainDate, formatTimestamp } from '@/lib/format'
+import { formatPlotArea, formatKg, formatPlainDate, formatTimestamp } from '@/lib/format'
 
 const route = getRouteApi('/_officer/officer/people/$personId')
 
@@ -56,6 +57,14 @@ export function PersonDetailScreen() {
   }
 
   const detail = query.data
+  if (detail.offline) {
+    return (
+      <section className="flex flex-col gap-4">
+        <h1 className="type-screen-title">{detail.person.given_name} {detail.person.family_name}</h1>
+        <AssistedSurveys personId={personId} villageId={detail.person.village_id} />
+      </section>
+    )
+  }
   const outstanding = countUnverified(detail)
   const verifying = (table: string, id: string) =>
     verify.isPending && verify.variables?.table === table && verify.variables?.id === id
@@ -93,6 +102,7 @@ export function PersonDetailScreen() {
             id={detail.person.id}
             recordLabel={`${detail.person.given_name} ${detail.person.family_name}`}
             verification={detail.person.verification}
+            ownCapture={userId !== undefined && detail.person.captured_by === userId}
             onVerify={verify.mutateAsync}
             pending={verifying('person', detail.person.id)}
           />
@@ -139,6 +149,8 @@ export function PersonDetailScreen() {
         </div>
       )}
 
+      <AssistedSurveys personId={personId} villageId={detail.person.village_id} />
+
       <Section title={t('person.households')}>
         {detail.households.length === 0 ? (
           <EmptyState title={t('person.noHouseholds')} />
@@ -150,29 +162,15 @@ export function PersonDetailScreen() {
                 record={h}
                 edit={<button type="button" data-testid={`edit-household-${h.id}`} onClick={() => openEdit(householdEdit(h, detail.person.village_id, personId))} style={EDIT_BUTTON}>{t('officerEdit.action')}</button>}
                 action={
-                  // Four eyes on households (20260929090002_household_four_eyes):
-                  // the officer who registered one may not verify it. app_verify
-                  // refuses regardless; this spares a button that can only
-                  // fail. The outstanding count above still includes it — it
-                  // is outstanding, for somebody else.
-                  h.verification !== 'verified' && userId !== undefined && h.captured_by === userId ? (
-                    <p
-                      data-testid={`verify-needs-second-staff-${h.id}`}
-                      className="type-note max-w-56"
-                      style={{ color: 'var(--ink-2)', textWrap: 'pretty' }}
-                    >
-                      {t('verifyQueue.householdNeedsSecondStaff')}
-                    </p>
-                  ) : (
                     <VerifyButton
                       table="household"
                       id={h.id}
                       recordLabel={h.label}
                       verification={h.verification}
+                      ownCapture={userId !== undefined && h.captured_by === userId}
                       onVerify={verify.mutateAsync}
                       pending={verifying('household', h.id)}
                     />
-                  )
                 }
               />
               <p className="type-note" style={{ color: 'var(--ink-2)' }}>
@@ -200,12 +198,19 @@ export function PersonDetailScreen() {
                     id={farm.id}
                     recordLabel={farm.label}
                     verification={farm.verification}
+                    ownCapture={userId !== undefined && farm.captured_by === userId}
                     onVerify={verify.mutateAsync}
                     pending={verifying('farm', farm.id)}
                   />
                 }
               />
 
+        {farm.latitude != null && farm.longitude != null && (
+          <a className="inline-flex min-h-11 items-center underline" rel="noreferrer" target="_blank"
+            href={`https://www.openstreetmap.org/?mlat=${farm.latitude}&mlon=${farm.longitude}#map=16/${farm.latitude}/${farm.longitude}`}>
+            {t('register.map')}
+          </a>
+        )}
               {farm.plots.map((plot) => (
                 <div
                   key={plot.id}
@@ -214,7 +219,7 @@ export function PersonDetailScreen() {
                   style={{ borderLeft: `3px solid ${railColour(plot.verification)}` }}
                 >
                   <Row
-                    title={`${plot.label} · ${formatArea(plot.area_ha, 'hectare')}`}
+                    title={`${plot.label} · ${formatPlotArea(plot.area_ha)}`}
                     record={plot}
                     edit={<button type="button" data-testid={`edit-plot-${plot.id}`} onClick={() => openEdit(plotEdit(plot, detail.person.village_id, personId, farm.id))} style={EDIT_BUTTON}>{t('officerEdit.action')}</button>}
                     action={
@@ -223,6 +228,7 @@ export function PersonDetailScreen() {
                         id={plot.id}
                         recordLabel={plot.label}
                         verification={plot.verification}
+                        ownCapture={userId !== undefined && plot.captured_by === userId}
                       onVerify={verify.mutateAsync}
                         pending={verifying('plot', plot.id)}
                       />
@@ -247,6 +253,7 @@ export function PersonDetailScreen() {
                             id={cycle.id}
                             recordLabel={cycle.crop_name}
                             verification={cycle.verification}
+                            ownCapture={userId !== undefined && cycle.captured_by === userId}
                           onVerify={verify.mutateAsync}
                             pending={verifying('crop_cycle', cycle.id)}
                           />
@@ -276,6 +283,7 @@ export function PersonDetailScreen() {
                                     id={h.id}
                                     recordLabel={`${t(`harvestKind.${h.kind}`)} ${formatKg(h.quantity_kg)}`}
                                 verification={h.verification}
+                                ownCapture={userId !== undefined && h.captured_by === userId}
                                 onVerify={verify.mutateAsync}
                                 pending={verifying('harvest_report', h.id)}
                               />
@@ -404,6 +412,9 @@ function Badge({ record }: { record: Provenance }) {
       verification={record.verification}
       confidence={record.confidence}
       capturedAt={record.captured_at}
+      capturedBy={record.captured_by_name}
+      verifiedBy={record.verified_by_name}
+      verifiedAt={record.verified_at}
     />
   )
 }
@@ -436,6 +447,9 @@ function Row({
           verification={record.verification}
           confidence={record.confidence}
           capturedAt={record.captured_at}
+          capturedBy={record.captured_by_name}
+          verifiedBy={record.verified_by_name}
+          verifiedAt={record.verified_at}
         />
       </span>
       {edit}

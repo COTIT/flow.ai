@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Notice } from '@verzo/ui/components/notice'
-import { formatMoney } from '@verzo/ui/lib/money'
+import { formatMoney } from '@/lib/format'
 
 import { AuditTimeline } from '@/components/AuditTimeline'
 import { EmptyState } from '@/components/EmptyState'
@@ -120,7 +120,7 @@ export function VoucherCard({ voucherId }: { voucherId: string }) {
 
       <section className="flex flex-col gap-1.5">
         <h3 className="type-section" style={{ color: 'var(--ink-3)' }}>
-          {t('auditTrail.title')}
+          {t('auditTrail.farmerTitle')}
         </h3>
         {timeline.error ? (
           <ErrorState error={timeline.error} onRetry={() => void timeline.refetch()} />

@@ -16,7 +16,7 @@ const { FarmerLoginCard } = await import('@/features/officer/FarmerLoginCard')
 await import('@/i18n')
 
 const PERSON = '11111111-1111-4111-8111-111111111111'
-const ISSUED = { phone: '+255712000111', temp_password: 'K7QXM2PA', kind: 'initial' }
+const ISSUED = { phone: '+255712000111', temp_password: '024671', kind: 'initial' }
 
 let queryClient: QueryClient
 
@@ -51,8 +51,10 @@ describe('FarmerLoginCard, created by hand', () => {
 
     await userEvent.click(screen.getByTestId('farmer-login-issue'))
 
-    expect(await screen.findByTestId('farmer-login-password')).toHaveTextContent('K7QXM2PA')
+    expect(await screen.findByTestId('farmer-login-password')).toHaveTextContent('024671')
     expect(screen.getByTestId('farmer-login-phone')).toHaveTextContent('+255712000111')
+    await userEvent.click(screen.getByRole('button', { name: /help the farmer/i }))
+    expect(screen.getByRole('img', { name: /sign-in page/i })).toBeInTheDocument()
     expect(screen.getByTestId('farmer-login-card')).toHaveTextContent('Shown once.')
     expect(rpc).toHaveBeenCalledWith(WORKSPACE, PERSON)
     // No second action while the credential is on screen.
@@ -79,7 +81,7 @@ describe('FarmerLoginCard, created by hand', () => {
     await userEvent.click(await screen.findByTestId('farmer-login-done'))
 
     expect(screen.queryByTestId('farmer-login-password')).not.toBeInTheDocument()
-    expect(screen.queryByText('K7QXM2PA')).not.toBeInTheDocument()
+    expect(screen.queryByText('024671')).not.toBeInTheDocument()
     expect(screen.getByTestId('farmer-login-reset')).toBeInTheDocument()
     expect(screen.queryByTestId('farmer-login-issue')).not.toBeInTheDocument()
   })
@@ -99,7 +101,7 @@ describe('FarmerLoginCard, created by hand', () => {
     expect(failure).toHaveTextContent('Not accepted')
 
     await userEvent.click(screen.getByTestId('farmer-login-retry'))
-    expect(await screen.findByTestId('farmer-login-password')).toHaveTextContent('K7QXM2PA')
+    expect(await screen.findByTestId('farmer-login-password')).toHaveTextContent('024671')
     expect(issueCalls()).toHaveLength(2)
   })
 })
@@ -115,7 +117,7 @@ describe('FarmerLoginCard, issued on registration', () => {
       </StrictMode>,
     )
 
-    expect(await screen.findByTestId('farmer-login-password')).toHaveTextContent('K7QXM2PA')
+    expect(await screen.findByTestId('farmer-login-password')).toHaveTextContent('024671')
     expect(issueCalls()).toHaveLength(1)
   })
 
@@ -199,7 +201,7 @@ describe('FarmerLoginCard never keeps the password', () => {
 
     await screen.findByTestId('farmer-login-password')
 
-    expect(setItem.mock.calls.flat().join(' ')).not.toContain('K7QXM2PA')
+    expect(setItem.mock.calls.flat().join(' ')).not.toContain('024671')
     setItem.mockRestore()
   })
 })

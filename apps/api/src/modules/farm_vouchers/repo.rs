@@ -23,8 +23,12 @@ pub struct VoucherRow {
     pub redeemed_at: Option<DateTime<Utc>>,
     pub void_reason: Option<String>,
     pub household_label: String,
+    pub household_verified: bool,
+    pub past_capturers: Vec<Uuid>,
+    pub past_verifiers: Vec<Uuid>,
     pub household_captured_by: Option<Uuid>,
     pub household_verified_by: Option<Uuid>,
+    pub assisted_by: Option<Uuid>,
     pub survey_title_en: String,
     pub survey_title_sw: Option<String>,
     pub head_name: Option<String>,
@@ -41,7 +45,15 @@ macro_rules! voucher_by {
             r#"SELECT v.id, v.village_id, v.household_id, v.status, v.audit_required, v.amount_minor,
                   v.currency_id, c.asset_type AS currency, c.decimals, v.issued_at, v.expires_at,
                   v.redeemed_by, v.redeemed_at, v.void_reason, h.label AS household_label,
+                  (h.verification = 'verified' AND h.deleted_at IS NULL) AS "household_verified!",
+                  ARRAY(SELECT DISTINCT (a.before->>'captured_by')::uuid FROM farm_audit_log a
+                        WHERE a.workspace_id = $1 AND a.table_name = 'farm_households'
+                          AND a.record_id = h.id AND a.before->>'captured_by' IS NOT NULL) AS "past_capturers!",
+                  ARRAY(SELECT DISTINCT (a.before->>'verified_by')::uuid FROM farm_audit_log a
+                        WHERE a.workspace_id = $1 AND a.table_name = 'farm_households'
+                          AND a.record_id = h.id AND a.before->>'verified_by' IS NOT NULL) AS "past_verifiers!",
                   h.captured_by AS household_captured_by, h.verified_by AS household_verified_by,
+                  CASE WHEN r.assisted_consent_at IS NOT NULL THEN r.captured_by END AS assisted_by,
                   s.title_en AS survey_title_en, s.title_sw AS survey_title_sw,
                   (SELECT concat_ws(' ', p.given_name, p.family_name) FROM farm_household_members hm
                    JOIN farm_persons p ON p.id = hm.person_id WHERE hm.household_id = h.id AND hm.is_head
@@ -81,7 +93,7 @@ pub async fn lock_by_code(
 ) -> Result<Option<VoucherRow>, sqlx::Error> {
     voucher_by!(
         db,
-        "WHERE v.workspace_id = $1 AND v.code = $2 FOR UPDATE OF v",
+        "WHERE v.workspace_id = $1 AND v.code = $2 FOR UPDATE OF v FOR SHARE OF h",
         ws,
         code
     )
@@ -94,7 +106,7 @@ pub async fn lock_by_id(
 ) -> Result<Option<VoucherRow>, sqlx::Error> {
     voucher_by!(
         db,
-        "WHERE v.workspace_id = $1 AND v.id = $2 FOR UPDATE OF v",
+        "WHERE v.workspace_id = $1 AND v.id = $2 FOR UPDATE OF v FOR SHARE OF h",
         ws,
         id
     )
@@ -106,6 +118,55 @@ pub async fn by_id(
     id: Uuid,
 ) -> Result<Option<VoucherRow>, sqlx::Error> {
     voucher_by!(db, "WHERE v.workspace_id = $1 AND v.id = $2", ws, id)
+}
+
+/// Limit before loading voucher details. Never select a code or disclose a phone.
+pub async fn find_ids(
+    db: impl PgExecutor<'_>,
+    ws: Uuid,
+    scope: crate::http::farm::Scope,
+    query: &str,
+    phone: Option<&str>,
+) -> Result<Vec<Uuid>, sqlx::Error> {
+    sqlx::query_scalar!(
+        "SELECT v.id FROM farm_vouchers v
+         JOIN farm_survey_responses r ON r.id = v.response_id AND r.workspace_id = v.workspace_id
+         JOIN farm_persons p ON p.id = r.person_id AND p.workspace_id = v.workspace_id
+         WHERE v.workspace_id = $1 AND ($2::bool OR v.village_id = ANY($3))
+           AND v.status = 'issued' AND v.expires_at > now()
+           AND (($5::text IS NOT NULL AND p.phone = $5)
+             OR ($5 IS NULL AND lower(concat_ws(' ', p.given_name, p.family_name)) = lower($4)))
+         ORDER BY v.issued_at DESC, v.id LIMIT 10",
+        ws,
+        scope.all,
+        &scope.villages,
+        query,
+        phone,
+    )
+    .fetch_all(db)
+    .await
+}
+
+/// A voucher UUID from a list, timeline or another officer is not a claim.
+pub async fn recently_found(
+    db: impl PgExecutor<'_>,
+    ws: Uuid,
+    id: Uuid,
+    actor: Uuid,
+) -> Result<bool, sqlx::Error> {
+    sqlx::query_scalar!(
+        r#"SELECT EXISTS (
+             SELECT 1 FROM farm_voucher_events
+             WHERE workspace_id = $1 AND voucher_id = $2 AND actor_id = $3
+               AND kind = 'scanned' AND detail->>'method' = 'respondent'
+               AND occurred_at > now() - interval '10 minutes'
+           ) AS "found!""#,
+        ws,
+        id,
+        actor,
+    )
+    .fetch_one(db)
+    .await
 }
 
 /// True when the person is a member of the household.
@@ -250,16 +311,25 @@ pub async fn trail(
     sqlx::query_as!(
         TrailRow,
         r#"WITH v AS (SELECT * FROM farm_vouchers WHERE workspace_id = $1 AND id = $2),
-                h AS (SELECT * FROM farm_households WHERE id = (SELECT household_id FROM v)),
+                h AS (
+                    SELECT a.after, a.action, a.before FROM farm_audit_log a
+                    WHERE a.workspace_id = $1 AND a.table_name = 'farm_households'
+                      AND a.record_id = (SELECT household_id FROM v) AND $3 <> 'farmer'
+                ),
                 s AS (SELECT * FROM farm_surveys WHERE id = (SELECT survey_id FROM v)),
                 r AS (SELECT * FROM farm_survey_responses WHERE id = (SELECT response_id FROM v)),
                 trail AS (
-                    SELECT h.captured_at AS at, 'household_registered' AS kind, h.captured_by AS who,
-                           NULL::text AS role, '{}'::jsonb AS detail
-                    FROM h WHERE $3 <> 'farmer' AND h.captured_by IS NOT NULL
+                    SELECT (h.after->>'captured_at')::timestamptz AS at,
+                           CASE WHEN h.action = 'insert' THEN 'household_registered'
+                                ELSE 'household_corrected' END AS kind,
+                           (h.after->>'captured_by')::uuid AS who, NULL::text AS role, '{}'::jsonb AS detail
+                    FROM h WHERE h.after->>'captured_by' IS NOT NULL
+                        AND h.after->>'captured_at' IS DISTINCT FROM h.before->>'captured_at'
                     UNION ALL
-                    SELECT h.verified_at, 'household_verified', h.verified_by, NULL, '{}'::jsonb
-                    FROM h WHERE $3 <> 'farmer' AND h.verified_by IS NOT NULL
+                    SELECT (h.after->>'verified_at')::timestamptz, 'household_verified',
+                           (h.after->>'verified_by')::uuid, NULL, '{}'::jsonb
+                    FROM h WHERE h.after->>'verified_by' IS NOT NULL
+                        AND h.after->>'verified_at' IS DISTINCT FROM h.before->>'verified_at'
                     UNION ALL
                     SELECT li.issued_at, 'login_' || li.kind, li.issued_by, NULL, '{}'::jsonb
                     FROM farm_login_issues li JOIN r ON li.person_id = r.person_id
@@ -268,7 +338,9 @@ pub async fn trail(
                     SELECT s.published_at, 'survey_published', s.published_by, NULL, '{}'::jsonb
                     FROM s WHERE $3 <> 'farmer' AND s.published_by IS NOT NULL
                     UNION ALL
-                    SELECT r.submitted_at, 'answered', r.captured_by, 'farmer', '{}'::jsonb FROM r
+                    SELECT r.submitted_at, 'answered', r.captured_by,
+                           CASE WHEN r.assisted_consent_at IS NULL THEN 'farmer' ELSE 'field_officer' END,
+                           '{}'::jsonb FROM r
                 )
            SELECT t.at AS "occurred_at!", t.kind AS "kind!",
                   coalesce((SELECT concat_ws(' ', u.first_name, u.last_name) FROM users u WHERE u.id = t.who),

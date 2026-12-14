@@ -179,6 +179,8 @@ pub(crate) fn text(v: &Value, key: &str) -> Result<String, AppError> {
 
 /// Seed the demo. Ok(created = false) when it is already there.
 pub async fn run(mut state: AppState) -> Result<Report, AppError> {
+    // Never queue messages to demo phone numbers.
+    state.sms = None;
     let existing = sqlx::query!(
         r#"SELECT id, coalesce(meta->>'demo', '') = 'true' AS "demo!" FROM workspaces
            WHERE name = $1 AND deleted_at IS NULL"#,

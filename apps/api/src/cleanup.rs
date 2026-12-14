@@ -22,6 +22,7 @@ pub struct Pruned {
     pub invites: u64,
     pub invite_sends: u64,
     pub login_failures: u64,
+    pub farm_login_otp: u64,
     /// Sends a dead request left open, marked `unknown` (never sent again).
     pub stuck_sends: u64,
     /// Finished jobs past their retention (`jobs::repo::prune`).
@@ -56,6 +57,7 @@ pub async fn prune(db: &PgPool) -> Result<Pruned, sqlx::Error> {
         invites: invites::prune_old(db).await?,
         invite_sends: invites::prune_old_sends(db).await?,
         login_failures: auth::prune_old_login_attempts(db).await?,
+        farm_login_otp: crate::modules::farm_sms::prune(db).await?,
         jobs: jobs::repo::prune(db).await?,
         scheduled_runs: jobs::scheduler::prune(db).await?,
         idempotency_keys: crate::idempotency::prune(db).await?,
@@ -170,6 +172,7 @@ mod tests {
                 invites: 2,
                 invite_sends: 1,
                 login_failures: 1,
+                farm_login_otp: 0,
                 stuck_sends: 0,
                 jobs: 0,
                 scheduled_runs: 0,

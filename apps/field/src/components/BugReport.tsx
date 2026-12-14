@@ -1,6 +1,5 @@
 import { Drawer } from '@base-ui/react/drawer'
 import { useMutation } from '@tanstack/react-query'
-import { Bug } from 'lucide-react'
 import { useId, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -14,9 +13,7 @@ import { trailSnapshot } from '@/lib/bugTrail'
 import { newUuid } from '@/lib/ids'
 
 /**
- * The "report a problem" sheet (`POST farm/bug-reports`), and every way into it: the floating
- * button (laptop and tablet only, with a visible label on hover or focus), plus any control that
- * calls `useReportBug()` — the account menu, the ops menu and sidebar, an error's link (Brenda #16).
+ * The report sheet is opened through the account menu, navigation or a local error link.
  * `enabled` is false until someone is signed in; then nothing is rendered or offered.
  *
  * Opening freezes the last 30 steps and takes the screenshot BEFORE the sheet
@@ -45,34 +42,6 @@ export function BugReportProvider({ enabled, children }: { enabled: boolean; chi
   return (
     <BugReportContext value={enabled ? () => void open() : null}>
       {children}
-      {enabled && (
-        <button
-          type="button"
-          data-bug-report
-          data-testid="bug-fab"
-          aria-label={capturing ? t('bugReport.capturing') : t('bugReport.open')}
-          aria-busy={capturing}
-          onClick={open}
-          className="group fixed right-4 z-20 hidden size-14 items-center justify-center rounded-full disabled:opacity-70 mr-[env(safe-area-inset-right)] sm:flex"
-          style={{
-            bottom: 'max(calc(var(--tab-bar-height, 0px) + 12px), calc(env(safe-area-inset-bottom, 0px) + 16px))',
-            background: 'var(--primary)',
-            color: '#fff',
-            border: '2px solid var(--paper)',
-          }}
-        >
-          <Bug aria-hidden />
-          <span
-            aria-hidden
-            data-testid="bug-fab-tooltip"
-            className="pointer-events-none absolute right-full mr-2 hidden whitespace-nowrap rounded-[var(--radius-control)] px-2.5 py-1.5 text-sm font-medium group-hover:block group-focus-visible:block"
-            style={{ background: 'var(--ink)', color: '#fff' }}
-          >
-            {t('bugReport.open')}
-          </span>
-        </button>
-      )}
-
       {sent && (
         <p
           role="status"

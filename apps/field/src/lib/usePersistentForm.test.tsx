@@ -305,3 +305,19 @@ describe('usePersistentForm', () => {
     })
   })
 })
+
+test('undoing the last edit clears the warning and stored copy, including after restore', async () => {
+  const id = '22222222-2222-4222-8222-222222222222'
+  await store.set(KEY_A, { clientRef: id, values: DEFAULTS })
+  const { result } = mount()
+  await waitFor(() => expect(result.current.ready).toBe(true))
+  expect(result.current.dirty).toBe(false)
+  await waitFor(async () => expect(await store.get(KEY_A)).toBeUndefined())
+  act(() => result.current.field('note')[1]('50'))
+  expect(result.current.dirty).toBe(true)
+  await waitFor(async () => expect(await store.get(KEY_A)).toBeDefined())
+  act(() => result.current.field('note')[1](''))
+  expect(result.current.dirty).toBe(false)
+  expect(result.current.clientRef).toBe(id)
+  await waitFor(async () => expect(await store.get(KEY_A)).toBeUndefined())
+})

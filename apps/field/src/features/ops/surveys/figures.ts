@@ -1,5 +1,5 @@
 import type { CountMinor } from '@verzo/api-client/model'
-import { formatMoney } from '@verzo/ui/lib/money'
+import { formatMoney } from '@/lib/format'
 
 /** Shown wherever a value is genuinely absent. Never rendered as 0. */
 export const UNKNOWN = '—'
@@ -31,7 +31,9 @@ export function formatFigure(value: number | string | null | undefined): string 
  * refusal is then what the admin reads.
  */
 export function amountToMinor(text: string, decimals: number): number | null {
-  const match = /^(\d+)(?:\.(\d*))?$/.exec(text.replace(/[\s,]/g, ''))
+  const compact = text.replace(/\s/g, '')
+  if (compact.includes(',') && !/^\d{1,3}(?:,\d{3})+(?:\.\d*)?$/.test(compact)) return null
+  const match = /^(\d+)(?:\.(\d*))?$/.exec(compact.replace(/,/g, ''))
   if (!match) return null
   const fraction = match[2] ?? ''
   if (fraction.length > decimals) return null
@@ -44,4 +46,11 @@ export function amountToMinor(text: string, decimals: number): number | null {
 export function minorToAmount(minor: number, decimals: number): string {
   const digits = String(minor).padStart(decimals + 1, '0')
   return decimals ? `${digits.slice(0, -decimals)}.${digits.slice(-decimals)}` : digits
+}
+
+/** Older TZS currencies store two decimal places. Cash incentives still use whole shillings. */
+export function invalidShillings(value: string, currency: string | undefined, decimals: number | undefined) {
+  if (currency?.toLowerCase() !== 'tzs' || decimals == null || !value.trim()) return false
+  const minor = amountToMinor(value, decimals)
+  return minor == null || minor % (10 ** decimals) !== 0
 }

@@ -48,13 +48,18 @@ export function BuyerEditPanel({ buyer, onClose }: { buyer: Buyer; onClose: () =
   const update = useUpdateBuyer()
   const [name, setName] = useState(buyer.name)
   const [channel, setChannel] = useState(buyer.channel)
-  const refused = fieldErrorsOf(update.error, ['name', 'channel'])
+  const [contact, setContact] = useState(buyer.contact_note ?? '')
+  const refused = fieldErrorsOf(update.error, ['name', 'channel', 'contact_note'])
   const fieldError = (field: string) => (refused.fields[field] ? errorText(refused.fields[field], t) : undefined)
 
   const save = (event: FormEvent) => {
     event.preventDefault()
     if (update.isPending) return
-    update.mutate({ id: buyer.id, name: name.trim(), channel }, { onSuccess: onClose })
+    const note = contact.trim() || null
+    update.mutate({
+      id: buyer.id, name: name.trim(), channel,
+      ...(note !== buyer.contact_note && { contact_note: note }),
+    }, { onSuccess: onClose })
   }
 
   return (
@@ -89,6 +94,17 @@ export function BuyerEditPanel({ buyer, onClose }: { buyer: Buyer; onClose: () =
                 ))}
               </SelectContent>
             </Select>
+          </FormField>
+          <FormField label={t('buyers.colContact')} id="buyer-edit-contact-note" error={fieldError('contact_note')} errorTestId="buyer-edit-contact-note-error">
+            <input
+              id="buyer-edit-contact-note"
+              data-testid="buyer-edit-contact-note"
+              value={contact}
+              maxLength={500}
+              onChange={(e) => setContact(e.target.value)}
+              className="w-full"
+              style={CONTROL}
+            />
           </FormField>
         </div>
         {update.error && refused.general != null ? (

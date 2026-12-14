@@ -227,6 +227,18 @@ describe('authoring controls', () => {
     )
   })
 
+  test('one close action and a whole-shilling error before any request', async () => {
+    asAdmin()
+    render(<SurveyAdminListScreen />)
+    await userEvent.click(screen.getByTestId('survey-create-open'))
+    expect(screen.getAllByRole('button', { name: 'Close' })).toHaveLength(1)
+    await userEvent.type(screen.getByTestId('survey-new-reward'), '1000.5')
+    await userEvent.click(screen.getByTestId('survey-new-submit'))
+    expect(screen.getByRole('alert')).toHaveTextContent('Use whole shillings, for example 1000.')
+    expect(screen.getByTestId('survey-new-reward')).toHaveFocus()
+    expect(mutateAsync).not.toHaveBeenCalled()
+  })
+
   test('another currency can be chosen', async () => {
     asAdmin()
     render(<SurveyAdminListScreen />)

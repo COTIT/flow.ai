@@ -48,12 +48,12 @@ describe('DrillLink', () => {
   })
 
   test('a demand drills to its match table', () => {
-    render(<DrillLink kind="demand" id="d1">9,000.00 kg</DrillLink>)
+    render(<DrillLink kind="demand" id="d1">9,000 kg</DrillLink>)
     expect(screen.getByTestId('drill-link')).toHaveAttribute('href', '/ops/demand/d1')
   })
 
   test('an opportunity drills to its supply lines', () => {
-    render(<DrillLink kind="opportunity" id="o1">6,400.00 kg</DrillLink>)
+    render(<DrillLink kind="opportunity" id="o1">6,400 kg</DrillLink>)
     expect(screen.getByTestId('drill-link')).toHaveAttribute('href', '/ops/opportunities/o1')
   })
 
@@ -85,12 +85,12 @@ describe('DrillLink as the value itself', () => {
   test('the link carries an arrow after the value', () => {
     render(
       <DrillLink kind="person" id="6001">
-        12,000.00 kg
+        12,000 kg
       </DrillLink>,
     )
     const link = screen.getByTestId('drill-link')
 
-    expect(link).toHaveTextContent('12,000.00 kg')
+    expect(link).toHaveTextContent('12,000 kg')
     expect(link.querySelector('svg'), 'the arrow-right mark').not.toBeNull()
   })
 
@@ -107,7 +107,7 @@ describe('DrillLink as the value itself', () => {
   test('the underline is the link, so it never reads as decoration', () => {
     render(
       <DrillLink kind="cycle" id="7001">
-        3,140.00 kg
+        3,140 kg
       </DrillLink>,
     )
     const style = screen.getByTestId('drill-link').getAttribute('style') ?? ''

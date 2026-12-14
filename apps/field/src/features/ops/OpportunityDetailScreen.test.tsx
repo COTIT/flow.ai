@@ -136,8 +136,8 @@ describe('OpportunityDetailScreen states', () => {
 })
 
 /**
- * QA #12, third bullet. The header read "Quantity 9,000.00 kg" above "Offered
- * 6,400.00 kg". The 9,000 is the BUYER'S DEMAND. On a screen whose entire job
+ * QA #12, third bullet. The header read "Quantity 9,000 kg" above "Offered
+ * 6,400 kg". The 9,000 is the BUYER'S DEMAND. On a screen whose entire job
  * is keeping demand and supply distinct, "Quantity" names neither.
  */
 describe('the two quantities are named', () => {
@@ -146,7 +146,7 @@ describe('the two quantities are named', () => {
     render(<OpportunityDetailScreen />)
 
     const row = screen.getByTestId('demand-quantity-row')
-    expect(row).toHaveTextContent('9,000.00 kg')
+    expect(row).toHaveTextContent('9,000 kg')
     expect(row).toHaveTextContent(/buyer/i)
     expect(row).not.toHaveTextContent(/^Quantity/)
   })
@@ -155,7 +155,7 @@ describe('the two quantities are named', () => {
     loaded()
     render(<OpportunityDetailScreen />)
 
-    expect(screen.getByTestId('offered-total')).toHaveTextContent('6,400.00 kg')
+    expect(screen.getByTestId('offered-total')).toHaveTextContent('6,400 kg')
     expect(screen.getByTestId('offered-total-note')).toHaveTextContent(/added up from the supply lines below/i)
   })
 
@@ -388,7 +388,7 @@ describe('a released opportunity explains itself', () => {
 })
 
 /**
- * QA #12, fourth bullet: the option read "4,100.00 kg · 0.00 kg Available ·
+ * QA #12, fourth bullet: the option read "4,100 kg · 0 kg Available ·
  * 1 Sep 2026" — a capital "Available" mid-phrase, and a leading figure with no
  * label at all on a screen that exists to keep two quantities apart.
  */
@@ -426,8 +426,8 @@ describe('the harvest options name their figures', () => {
     expect(within(option).getByTestId('harvest-option-farmer')).toHaveTextContent('Joseph Kalinga')
     expect(fields(option)).toEqual([
       'Plot Shamba la mto',
-      'Expected 4,100.00 kg',
-      'Available 2,000.00 kg',
+      'Expected 4,100 kg',
+      'Available 2,000 kg',
       'Harvest from 10 Sep 2026',
     ])
   })
@@ -437,7 +437,7 @@ describe('the harvest options name their figures', () => {
     useAvailableHarvest.mockReturnValue({ isLoading: false, data: [harvest({ harvest_start: null })] })
     render(<OpportunityDetailScreen />)
 
-    expect(fields(await openOption())).toEqual(['Plot Shamba la mto', 'Expected 4,100.00 kg', 'Available 2,000.00 kg'])
+    expect(fields(await openOption())).toEqual(['Plot Shamba la mto', 'Expected 4,100 kg', 'Available 2,000 kg'])
   })
 
   // Zero rows is an answer: a name RLS does not return is shown as unknown,
@@ -465,7 +465,7 @@ describe('the harvest options name their figures', () => {
     await userEvent.click(await openOption())
     const trigger = screen.getByTestId('attach-harvest')
     expect(within(trigger).getByTestId('harvest-chosen-farmer')).toHaveTextContent('Joseph Kalinga · Shamba la mto')
-    expect(trigger).toHaveTextContent('4,100.00 kg expected · 2,000.00 kg available · harvest from 10 Sep 2026')
+    expect(trigger).toHaveTextContent('4,100 kg expected · 2,000 kg available · harvest from 10 Sep 2026')
   })
 
   // Fully committed figures stay listed: hiding them would be a client-side
@@ -577,7 +577,7 @@ describe('the contribution has to be a contribution', () => {
     fireEvent.change(screen.getByTestId('attach-kg'), { target: { value: '1600' } })
     fireEvent.click(screen.getByTestId('attach-submit'))
 
-    expect(screen.getByTestId('confirm-dialog')).toHaveTextContent(/1,600\.00 kg/)
+    expect(screen.getByTestId('confirm-dialog')).toHaveTextContent(/1,600 kg/)
     fireEvent.click(screen.getByTestId('confirm-dialog-cancel'))
     expect(screen.queryByTestId('confirm-dialog')).not.toBeInTheDocument()
     expect(attachMutateAsync).not.toHaveBeenCalled()

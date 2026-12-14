@@ -191,7 +191,7 @@ async fn ops_renames_retires_and_brings_back_a_buyer(pool: PgPool) {
         m.f.call(
             Method::PATCH,
             &tail,
-            Some(json!({ "name": "Iringa Millers Ltd", "channel": "afm" })),
+            Some(json!({ "name": "Iringa Millers Ltd", "channel": "afm", "contact_note": "  Call Neema  " })),
             &m.f.ops,
         )
         .await;
@@ -199,7 +199,8 @@ async fn ops_renames_retires_and_brings_back_a_buyer(pool: PgPool) {
     assert_eq!(res["data"]["name"], "Iringa Millers Ltd");
     assert_eq!(res["data"]["channel"], "afm");
     assert_eq!(res["data"]["is_active"], true);
-    // Left-out fields keep their value; the contact note is not on this form.
+    assert_eq!(res["data"]["contact_note"], "Call Neema");
+    // Retiring a buyer keeps the contact note.
     let (status, res) =
         m.f.call(
             Method::PATCH,
@@ -210,6 +211,7 @@ async fn ops_renames_retires_and_brings_back_a_buyer(pool: PgPool) {
         .await;
     assert_eq!(status, StatusCode::OK, "{res}");
     assert_eq!(res["data"]["is_active"], false);
+    assert_eq!(res["data"]["contact_note"], "Call Neema");
     assert_eq!(res["data"]["name"], "Iringa Millers Ltd");
     let active = m.f.list("/buyers?active=true", &m.f.ops).await;
     assert_eq!(active["meta"]["total"], 0, "{active}");
@@ -220,12 +222,13 @@ async fn ops_renames_retires_and_brings_back_a_buyer(pool: PgPool) {
         m.f.call(
             Method::PATCH,
             &tail,
-            Some(json!({ "is_active": true })),
+            Some(json!({ "is_active": true, "contact_note": null })),
             &m.f.owner,
         )
         .await;
     assert_eq!(status, StatusCode::OK, "{res}");
     assert_eq!(res["data"]["is_active"], true);
+    assert_eq!(res["data"]["contact_note"], Value::Null);
 }
 
 #[sqlx::test]
@@ -238,6 +241,7 @@ async fn a_buyer_edit_is_checked(pool: PgPool) {
         (json!({ "name": "  " }), "name"),
         (json!({ "channel": "auction" }), "channel"),
         (json!({ "is_active": "maybe" }), "is_active"),
+        (json!({ "contact_note": "x".repeat(501) }), "contact_note"),
     ] {
         let (status, res) = m.f.call(Method::PATCH, &tail, Some(body), &m.f.ops).await;
         assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{res}");

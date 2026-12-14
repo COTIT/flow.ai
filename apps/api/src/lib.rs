@@ -49,6 +49,8 @@ pub use http::{
 };
 /// Opening conversion: `opening::apply` is the activation core `POST /accounting/activate` wraps (tests drive it).
 pub use modules::accounting::opening;
+pub use modules::farm_logins::google::GoogleLogin;
+pub use modules::farm_sms::FarmSms;
 pub use modules::gateway;
 pub use modules::invoice_payments;
 pub use modules::invoices::gateway as invoice_gateway;
@@ -111,6 +113,10 @@ pub struct AppState {
     pub checkout_hold_max: i64,
     /// `SIGNUP_ENABLED`: `POST /v1/create-workspace` answers; off = 404.
     pub signup_enabled: bool,
+    /// Optional Google Identity Services verifier for pre-linked Field staff.
+    pub google_login: Option<std::sync::Arc<GoogleLogin>>,
+    /// Optional farmer-only sign-in codes and voucher notifications.
+    pub sms: Option<std::sync::Arc<FarmSms>>,
     /// Integration provider clients (`INTEGRATIONS_PROVIDERS`) and their guarded HTTP client.
     pub integrations: integrations::Runtime,
 }

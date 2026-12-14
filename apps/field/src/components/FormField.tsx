@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react'
+import { ReportProblem } from '@/components/ReportProblem'
+import { cloneElement, isValidElement, type ReactNode } from 'react'
 
 import { BangMark } from '@/components/marks'
 
@@ -30,14 +31,20 @@ export function FormField({
       >
         {label}
       </label>
-      {children}
+      {isValidElement<{ 'aria-describedby'?: string; 'aria-invalid'?: boolean }>(children) && typeof children.type === 'string'
+        ? cloneElement(children, {
+            'aria-invalid': error ? true : children.props['aria-invalid'],
+            'aria-describedby': [children.props['aria-describedby'], hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(' ') || undefined,
+          })
+        : children}
       {hint && (
-        <p className="type-note" style={{ color: 'var(--ink-3)', textWrap: 'pretty' }}>
+        <p id={`${id}-hint`} className="type-note" style={{ color: 'var(--ink-3)', textWrap: 'pretty' }}>
           {hint}
         </p>
       )}
       {error && (
         <p
+          id={`${id}-error`} role="alert"
           data-testid={errorTestId}
           className="flex items-start gap-[7px] font-medium"
           style={{ fontSize: 13, color: 'var(--flag-ink)' }}
@@ -46,6 +53,7 @@ export function FormField({
           {error}
         </p>
       )}
+      {error && <ReportProblem />}
     </div>
   )
 }

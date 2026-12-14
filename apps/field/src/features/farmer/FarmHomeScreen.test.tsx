@@ -191,7 +191,7 @@ describe('FarmHomeScreen surveys first', () => {
 
     const card = screen.getByTestId('farm-home-surveys')
     expect(card).toHaveTextContent('2 new surveys')
-    expect(card).toHaveTextContent(/fixed cash incentive/i)
+    expect(card).toHaveTextContent(/collect cash at the Ruaha office/i)
     expect(screen.getByTestId('farm-home-surveys-link')).toHaveAttribute('href', '/farm/surveys')
 
     const order = [...document.querySelectorAll('[data-testid^="farm-home-"]')].map((el) =>

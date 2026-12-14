@@ -92,5 +92,5 @@ export const available = page([
 /** POST .../supply refused: the API's over-commitment message, as written. */
 export const overCommitted: MockReply = {
   status: 422,
-  body: { message: "over-commitment: 5000.00 kg available, 1000.00 kg already committed, 4500.00 kg requested" },
+  body: { message: "over-commitment: 5000 kg available, 1000 kg already committed, 4500 kg requested" },
 }

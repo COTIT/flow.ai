@@ -86,6 +86,8 @@ test("ops sets a new capacity for a village", async ({ page }) => {
 
   await page.getByTestId("village-set-capacity").click()
   await expect(page.getByTestId("village-create-panel")).toContainText("Ilundo")
+  await expect(page.getByTestId("village-source-note")).toHaveValue(ilundoCapacity.source_note)
+  await expect(page.getByTestId("village-effective-from")).toHaveValue(ilundoCapacity.effective_from)
   await page.getByTestId("village-capacity").fill("600")
   await page.getByTestId("village-basis-select").click()
   await page.getByRole("option", { name: "Nameplate" }).click()
@@ -100,7 +102,7 @@ test("ops sets a new capacity for a village", async ({ page }) => {
     basis: "nameplate",
     // QA #22: the form started from Ilundo's own factor (0.600), not 1.000.
     simultaneity_factor: "0.6",
-    source_note: null,
+    source_note: ilundoCapacity.source_note,
     effective_from: "2026-11-01",
   })
   await expectNoHorizontalScroll(page)
@@ -124,7 +126,9 @@ test.describe("a capacity save that fails", () => {
     })
 
     await page.getByTestId("village-set-capacity").click()
-    await page.getByTestId("village-capacity").fill("600")
+    await expect(page.getByTestId("village-source-note")).toHaveValue(ilundoCapacity.source_note)
+  await expect(page.getByTestId("village-effective-from")).toHaveValue(ilundoCapacity.effective_from)
+  await page.getByTestId("village-capacity").fill("600")
     await page.getByTestId("village-create-submit").click()
     await expect(page.getByTestId("village-create-error")).toBeVisible()
     await page.getByTestId("village-create-submit").click()

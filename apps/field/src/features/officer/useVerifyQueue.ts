@@ -21,6 +21,7 @@ import { workspaceId } from '@/app/workspace'
 import { allPages } from '@/features/farmer/pages'
 import type { VerifiableTable } from '@/features/officer/personDetail'
 import { provenanceOf } from '@/features/officer/useOfficerRecords'
+import { formatKg } from '@/lib/format'
 import { localisedName } from '@/lib/names'
 import { queryKeys } from '@/lib/queryKeys'
 import type { Enums } from '@/lib/enums'
@@ -42,12 +43,8 @@ export interface QueueRow {
   captured_at: string
   farm_id?: string
   crop_cycle_id?: string
-  /**
-   * Present only for a household: who registered it. That officer may not
-   * verify it — the API refuses, and the screen says so before they try.
-   * Convenience; the API decides.
-   */
   captured_by?: string | null
+  captured_by_name?: string | null
 }
 
 /**
@@ -85,12 +82,12 @@ export async function fetchVerifyQueue(): Promise<QueueRow[]> {
 
   const rows: QueueRow[] = [
     ...persons.map((p) => row('person', p, `${p.given_name} ${p.family_name}`)),
-    ...households.map((h) => ({ ...row('household', h, h.label), captured_by: h.provenance.captured_by?.id ?? null })),
+    ...households.map((h) => row('household', h, h.label)),
     ...farms.map((f) => row('farm', f, f.label)),
     ...plots.map((p) => ({ ...row('plot', p, p.label), farm_id: p.farm_id })),
     ...cycles.map((c) => ({ ...row('crop_cycle', c, c.season_label ?? ''), crop: c.crop })),
     ...harvests.map((h) => ({
-      ...row('harvest_report', h, `${h.quantity_kg} kg`),
+      ...row('harvest_report', h, formatKg(Number(h.quantity_kg))),
       crop_cycle_id: h.crop_cycle_id,
       harvest_kind: h.kind,
     })),

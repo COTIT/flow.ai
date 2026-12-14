@@ -174,6 +174,9 @@ impl From<FarmRow> for FarmResource {
 /// A plot of a farm.
 #[derive(Serialize, ToSchema)]
 pub struct PlotResource {
+    /// Walked latitude/longitude pairs. Only village staff see coordinates.
+    #[schema(value_type = Option<Vec<Vec<f64>>>)]
+    boundary: Option<Value>,
     id: Uuid,
     village_id: Uuid,
     farm_id: Uuid,
@@ -198,6 +201,7 @@ impl From<PlotRow> for PlotResource {
             id: r.id,
             village_id: r.village_id,
             farm_id: r.farm_id,
+            boundary: r.boundary,
             label: r.label,
             area_ha: r.area_ha,
             latitude: r.latitude,
@@ -542,6 +546,9 @@ pub struct FarmInput {
 
 #[derive(Deserialize, ToSchema)]
 pub struct PlotInput {
+    /// Ordered latitude/longitude pairs, implicitly closed.
+    #[schema(value_type = Option<Vec<Vec<f64>>>)]
+    boundary: Option<Vec<[f64; 2]>>,
     #[schema(value_type = String, max_length = 120)]
     label: Option<String>,
     #[schema(value_type = Option<String>, example = "1.8")]
@@ -644,8 +651,61 @@ pub enum NewFarm {
     Join(Uuid),
 }
 
+/// Local tangent plane for farm-sized polygons. Never trust a client-supplied area
+/// when a walk was submitted. Reject touching/crossing edges as well as lines.
+fn boundary_hectares(points: &[[f64; 2]]) -> Option<Decimal> {
+    if !(3..=500).contains(&points.len()) {
+        return None;
+    }
+    let [lat, lon] = points[0];
+    let scale = 6_371_008.8 * std::f64::consts::PI / 180.0;
+    let mut xy = Vec::with_capacity(points.len());
+    for &[y, x] in points {
+        if !(-90.0..=90.0).contains(&y)
+            || !(-180.0..=180.0).contains(&x)
+            || (y - lat).abs() > 1.0
+            || (x - lon).abs() > 1.0
+        {
+            return None;
+        }
+        xy.push([
+            (x - lon) * scale * lat.to_radians().cos(),
+            (y - lat) * scale,
+        ]);
+    }
+    let n = xy.len();
+    let cross = |a: [f64; 2], b: [f64; 2], c: [f64; 2]| {
+        (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+    };
+    let mut twice_area = 0.0;
+    for i in 0..n {
+        let (a, b) = (xy[i], xy[(i + 1) % n]);
+        if a == b {
+            return None;
+        }
+        twice_area += cross([0.0, 0.0], a, b);
+        for j in i + 2..n {
+            if i == 0 && j == n - 1 {
+                continue;
+            }
+            let (c, d) = (xy[j], xy[(j + 1) % n]);
+            if (0..2).any(|k| a[k].max(b[k]) < c[k].min(d[k]) || c[k].max(d[k]) < a[k].min(b[k])) {
+                continue;
+            }
+            if cross(a, b, c) * cross(a, b, d) <= 0.0 && cross(c, d, a) * cross(c, d, b) <= 0.0 {
+                return None;
+            }
+        }
+    }
+    let metres = (twice_area.abs() / 2.0).round();
+    (1.0..=9_999_999_999.0)
+        .contains(&metres)
+        .then(|| Decimal::new(metres as i64, 4))
+}
+
 /// Validated plot.
 pub struct NewPlot {
+    pub boundary: Option<Value>,
     pub label: String,
     pub area_ha: Option<Decimal>,
     pub latitude: Option<Decimal>,
@@ -835,6 +895,7 @@ impl Validate for RegistrationRequest {
         };
 
         let pl = self.plot.unwrap_or(PlotInput {
+            boundary: None,
             label: None,
             area_ha: None,
             latitude: None,
@@ -842,7 +903,17 @@ impl Validate for RegistrationRequest {
             confidence: None,
         });
         let plot_label = r.text("plot.label", pl.label, LABEL_MAX);
-        let plot_area = decimal_at(r, "plot.area_ha", pl.area_ha, 0, 999_999);
+        let mut plot_area = decimal_at(r, "plot.area_ha", pl.area_ha, 0, 999_999);
+        if let Some(points) = &pl.boundary {
+            if let Some(area) = boundary_hectares(points) {
+                plot_area = Some(area);
+            } else {
+                r.add(
+                    "plot.boundary",
+                    "Walk a valid boundary with 3 to 500 points and no crossing edges.",
+                );
+            }
+        }
         let (plot_lat, plot_lon) = point(r, "plot.", pl.latitude, pl.longitude);
         let plot_confidence = confidence_at(r, "plot.confidence", pl.confidence);
 
@@ -920,6 +991,7 @@ impl Validate for RegistrationRequest {
             household,
             farm: farm?,
             plot: NewPlot {
+                boundary: pl.boundary.map(|points| serde_json::json!(points)),
                 label: plot_label,
                 area_ha: plot_area,
                 latitude: plot_lat,

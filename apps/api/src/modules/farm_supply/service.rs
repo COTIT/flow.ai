@@ -12,7 +12,10 @@ use uuid::Uuid;
 use crate::{
     AppState,
     error::AppError,
-    http::{farm::FarmAccess, workspace::NOT_ALLOWED},
+    http::{
+        farm::FarmAccess,
+        workspace::{NOT_ALLOWED, Permission},
+    },
     modules::{
         currencies::repo as currencies,
         farm_supply::{
@@ -26,6 +29,7 @@ use crate::{
         farm_villages::repo as villages,
         lots::{repo::LotRow, service as lots},
         orders::repo as orders,
+        permissions::{model::Granted, repo as permissions},
         products::{dto::Fields, repo as products, service as catalog},
         stock::{
             repo::{self as stock, Cause, Floor, Mutated, Slot},
@@ -33,7 +37,7 @@ use crate::{
             value as stock_value,
         },
         supply_links::dto::Partner,
-        warehouses::repo as warehouses,
+        warehouses::{handlers::WarehouseCreate, repo as warehouses},
     },
 };
 
@@ -487,7 +491,17 @@ pub async fn dispatch_options(
     let links = repo::dispatch_links(db, ws).await?;
     let lots = repo::batch_lots(db, ws).await?;
     let warehouses = repo::dispatch_warehouses(db, ws).await?;
+    let can_create_warehouse = permissions::access(db, ws, access.user_id)
+        .await?
+        .is_some_and(|a| {
+            a.active && Granted::new(a.owner, a.permissions).allows(WarehouseCreate::NAME)
+        });
     Ok(DispatchOptions {
+        can_create_warehouse,
+        default_warehouse_id: warehouses
+            .iter()
+            .find(|w| w.default_warehouse)
+            .map(|w| w.id),
         links: links
             .into_iter()
             .map(|l| DispatchLinkResource {
@@ -503,6 +517,14 @@ pub async fn dispatch_options(
             })
             .collect(),
         warehouses: warehouses
+            .iter()
+            .filter(|w| w.has_stock)
+            .map(|w| DispatchWarehouse {
+                id: w.id,
+                name: w.name.clone(),
+            })
+            .collect(),
+        receiving_warehouses: warehouses
             .into_iter()
             .map(|w| DispatchWarehouse {
                 id: w.id,

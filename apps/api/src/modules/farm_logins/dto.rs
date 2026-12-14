@@ -14,14 +14,14 @@ use crate::{
 /// A temporary password, shown this once.
 #[derive(Serialize, ToSchema)]
 #[schema(
-    description = "Read the phone and temporary password to the farmer now: the password \
+    description = "Read the phone and six-digit activation PIN to the farmer now. It expires in ten minutes and \
     is never shown again. They must choose their own at first sign-in."
 )]
 pub struct IssuedLogin {
     /// The login name: the person's phone, normalised.
     #[schema(example = "+255712345678")]
     pub phone: String,
-    #[schema(example = "k7m2q9xd")]
+    #[schema(example = "024671")]
     pub temp_password: String,
     /// `initial` (new login) or `reset` (new password; every session of the farmer ended).
     pub kind: String,

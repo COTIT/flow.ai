@@ -22,7 +22,7 @@ export async function captureScreen(): Promise<Blob | null> {
     const { toBlob } = await import('html-to-image')
     const shot = toBlob(document.body, {
       pixelRatio: 1,
-      filter: (node) => !(node instanceof HTMLElement && node.hasAttribute('data-bug-report')),
+      filter: (node) => !(node instanceof Element && node.closest('[data-bug-report],[data-private]')),
     })
     const timeout = new Promise<null>((resolve) => setTimeout(() => resolve(null), SCREENSHOT_TIMEOUT_MS))
     return await Promise.race([shot, timeout])

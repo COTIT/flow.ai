@@ -49,19 +49,9 @@ async function open(page: Page, who: "farmer" | "ops", post: MockReply) {
     await route.fallback()
   })
   await page.goto(who === "farmer" ? "/farm/equipment?debug=1" : "/ops/catalogue")
-  // Brenda #16: no floating button on a phone; "Report a problem" is in the ops Menu and the
-  // account menu there. A laptop keeps the button.
-  if (page.viewportSize()!.width >= 640) {
-    await page.getByTestId("bug-fab").click()
-  } else if (who === "ops") {
-    await expect(page.getByTestId("bug-fab")).toBeHidden()
-    await page.getByTestId("nav-menu-open").click()
-    await page.getByTestId("nav-menu-report").click()
-  } else {
-    await expect(page.getByTestId("bug-fab")).toBeHidden()
-    await page.getByTestId("user-menu-trigger").click()
-    await page.getByTestId("user-menu-report").click()
-  }
+  await expect(page.getByTestId("bug-fab")).toBeHidden()
+  await page.getByTestId("user-menu-trigger").click()
+  await page.getByTestId("user-menu-report").click()
   await expect(page.getByTestId("bug-sheet")).toBeVisible()
   // The sheet draws its own picker: the native one speaks the browser's language.
   await expect(page.getByTestId("bug-photo-pick")).toHaveText("Choose photo")

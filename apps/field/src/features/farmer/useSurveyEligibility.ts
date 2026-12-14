@@ -1,3 +1,4 @@
+import { prepared } from '@/lib/offlineStorage'
 import { useQuery } from '@tanstack/react-query'
 import { farmSurveysEligibility } from '@verzo/api-client/endpoints/farm-surveys'
 import type { Eligibility } from '@verzo/api-client/model'
@@ -19,7 +20,7 @@ export function fetchSurveyEligibility(): Promise<SurveyEligibility[]> {
 }
 
 export function useSurveyEligibility() {
-  return useQuery({ queryKey: queryKeys.surveyEligibility(), queryFn: fetchSurveyEligibility })
+  return useQuery({ queryKey: queryKeys.surveyEligibility(), queryFn: () => prepared('eligibility', fetchSurveyEligibility, rows => rows.filter(row => row.eligible)) })
 }
 
 /**

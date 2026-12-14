@@ -112,7 +112,7 @@ describe('translateDbMessage', () => {
   // An unfamiliar sentence is far more likely to be one of ours than noise, so
   // it is shown as written.
   test('a message it does not know is left for verbatim display', () => {
-    expect(translateDbMessage('over-commitment: 4100.00 kg available')).toBeNull()
+    expect(translateDbMessage('over-commitment: 4100 kg available')).toBeNull()
   })
 
   test('the whole message has to match, not a fragment of it', () => {

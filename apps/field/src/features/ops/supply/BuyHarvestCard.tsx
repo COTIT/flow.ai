@@ -1,4 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react'
+import type { DispatchOptions } from '@verzo/api-client/model'
 import { Notice } from '@verzo/ui/components/notice'
 import { useTranslation } from 'react-i18next'
 
@@ -24,7 +25,10 @@ import { newUuid } from '@/lib/ids'
  * everything again on create. When no product suits the crop, a guided step offers to add one:
  * pre-filled, reviewed and confirmed by a person, never made on its own.
  */
-export function BuyHarvestCard() {
+export function BuyHarvestCard({ warehouses, defaultWarehouseId }: {
+  warehouses: DispatchOptions['receiving_warehouses']
+  defaultWarehouseId: string | null
+}) {
   const { t } = useTranslation()
   const villages = useVillageCapacity()
   const { crops, ...cropQuery } = useCrops()
@@ -35,6 +39,8 @@ export function BuyHarvestCard() {
   const [villageId, setVillageId] = useState('')
   const [cropId, setCropId] = useState('')
   const [productId, setProductId] = useState('')
+  const [warehouseId, setWarehouseId] = useState(defaultWarehouseId)
+  const warehouse = warehouses.find((w) => w.id === (warehouseId ?? defaultWarehouseId))
   const [code, setCode] = useState('')
   const [price, setPrice] = useState('')
   const [currencyChoice, setCurrencyChoice] = useState('')
@@ -56,7 +62,7 @@ export function BuyHarvestCard() {
     .map((h) => ({ harvest_report_id: h.harvest_report_id, kg: (kg[h.harvest_report_id] ?? h.available_kg).trim() }))
     .filter((l) => l.kg !== '')
   const pricePerKg = currency ? amountToMinor(price, currency.decimals) : null
-  const ready = productId !== '' && code.trim() !== '' && pricePerKg !== null && pricePerKg > 0 && lines.length > 0
+  const ready = !!warehouse && productId !== '' && code.trim() !== '' && pricePerKg !== null && pricePerKg > 0 && lines.length > 0
 
   // The API's refusal of a field shows under it; an edit clears it.
   const refused = fieldErrorsOf(createBatch.error, (key) => {
@@ -70,7 +76,7 @@ export function BuyHarvestCard() {
   }
 
   const confirm = () => {
-    if (sending.current || !currency || pricePerKg === null) return
+    if (sending.current || !warehouse || !currency || pricePerKg === null) return
     sending.current = true
     createBatch.mutate(
       {
@@ -79,6 +85,7 @@ export function BuyHarvestCard() {
         crop_id: cropId,
         code: code.trim(),
         raw_product_id: productId,
+        warehouse_id: warehouse.id,
         price_per_kg: pricePerKg,
         currency_id: currency.id,
         lines,
@@ -160,6 +167,11 @@ export function BuyHarvestCard() {
               setProductId('')
               setKg({})
             }, crops.map((c) => ({ id: c.id, label: c.name })))}
+
+            {warehouses.length > 0 && select(
+              'batch-warehouse', t('supply.receivingWarehouse'), warehouse?.id ?? '', setWarehouseId,
+              warehouses.map((w) => ({ id: w.id, label: w.name })),
+            )}
 
             {options.error ? (
               <div className="sm:col-span-2">
@@ -249,7 +261,7 @@ export function BuyHarvestCard() {
                         return (
                           <li key={h.harvest_report_id} data-testid={`batch-line-${h.harvest_report_id}`}>
                             <FormField
-                              label={t('supply.lineRow', { farmer: h.farmer_name, plot: h.plot_label, available: h.available_kg })}
+                              label={t('supply.lineRow', { farmer: h.farmer_name, plot: h.plot_label, available: Number(h.available_kg).toLocaleString('en-GB', { maximumFractionDigits: 2 }) })}
                               id={id}
                               error={fieldError(id)}
                               errorTestId={`${id}-error`}
@@ -292,7 +304,7 @@ export function BuyHarvestCard() {
               </Button>
               {!ready && (
                 <p data-testid="batch-submit-reason" className="type-note" style={{ color: 'var(--ink-2)' }}>
-                  {t('supply.buyNeeds')}
+                  {warehouse ? t('supply.buyNeeds') : t('supply.chooseWarehouse')}
                 </p>
               )}
             </div>
@@ -300,10 +312,10 @@ export function BuyHarvestCard() {
         </Card>
       )}
 
-      {confirming && (
+      {confirming && warehouse && (
         <ConfirmDialog
           title={t('supply.buyConfirmTitle')}
-          detail={t('supply.buyConfirmDetail', { count: lines.length, code: code.trim(), price, currency: currency?.name ?? '' })}
+          detail={t('supply.buyConfirmDetail', { count: lines.length, code: code.trim(), price, currency: currency?.name ?? '', warehouse: warehouse.name })}
           confirmLabel={t('supply.buy')}
           cancelLabel={t('supply.cancel')}
           confirming={createBatch.isPending}
@@ -350,6 +362,7 @@ const BATCH_INPUT: Record<string, string> = {
   village_id: 'batch-village',
   crop_id: 'batch-crop',
   raw_product_id: 'batch-product',
+  warehouse_id: 'batch-warehouse',
   code: 'batch-code',
   price_per_kg: 'batch-price',
   currency_id: 'batch-currency',

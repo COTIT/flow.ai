@@ -193,7 +193,7 @@ async fn lookups_are_rate_limited_per_user(pool: PgPool) {
 
 #[sqlx::test]
 async fn three_different_staff_and_an_id_check(pool: PgPool) {
-    let (f, s, _, _, code) = setup(pool, 0).await;
+    let (f, s, _, voucher, code) = setup(pool, 0).await;
     for (token, message) in [
         (
             &f.officer_ilu,
@@ -234,6 +234,20 @@ async fn three_different_staff_and_an_id_check(pool: PgPool) {
     let (status, _) = redeem(&f, &code, &s.neema).await;
     assert_eq!(status, StatusCode::FORBIDDEN, "farmers never redeem");
 
+    let (status, _) = redeem(&f, &code, &f.officer_mga).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+    let events: Vec<serde_json::Value> = sqlx::query_scalar(
+        "SELECT detail FROM farm_voucher_events WHERE voucher_id = $1::uuid AND kind = 'refused' AND actor_id IS NOT NULL ORDER BY occurred_at")
+        .bind(&voucher).fetch_all(&f.pool).await.unwrap();
+    assert_eq!(events.len(), 5);
+    assert!(events.iter().all(|e| e["action"] == "redeem"
+        && e["reason"].is_string()
+        && !e.to_string().contains(&code)));
+    assert!(
+        !timeline(&f, &voucher, &s.juma)
+            .await
+            .contains(&"refused".into())
+    );
     let (status, res) = redeem(&f, &code.to_lowercase(), &s.juma).await;
     assert_eq!(
         status,
@@ -556,4 +570,143 @@ async fn redemptions_reconcile_per_officer_per_day_in_minor_units(pool: PgPool) 
             "field officers do not see the cash log"
         );
     }
+}
+
+async fn find(f: &Farm, query: &str, token: &str) -> (StatusCode, Value) {
+    f.call(
+        Method::POST,
+        "/vouchers/find",
+        Some(json!({"query": query})),
+        token,
+    )
+    .await
+}
+
+#[sqlx::test]
+async fn respondent_search_is_exact_scoped_rate_limited_and_never_exposes_codes(pool: PgPool) {
+    let (f, s, _, voucher, code) = setup(pool.clone(), 0).await;
+    assert_eq!(
+        find(&f, "0712000001", &s.neema).await.0,
+        StatusCode::FORBIDDEN
+    );
+    assert_eq!(
+        find(&f, "0712000001", &f.officer_mga).await.1["data"],
+        json!([])
+    );
+    assert_eq!(
+        find(&f, "Neema", &s.juma).await.0,
+        StatusCode::UNPROCESSABLE_ENTITY
+    );
+    assert_eq!(find(&f, "Neema Mwa%", &s.juma).await.1["data"], json!([]));
+    for term in [" neema  MWAKALINGA ", "(0712) 000-001"] {
+        let (status, body) = find(&f, term, &s.juma).await;
+        assert_eq!(status, StatusCode::OK, "{body}");
+        let rows = body["data"].as_array().unwrap();
+        assert_eq!(rows.len(), 1);
+        assert_eq!(rows[0]["voucher_id"], voucher);
+        assert_eq!(rows[0]["can_redeem"], true);
+        assert!(!body.to_string().contains(&code));
+        assert!(!body.to_string().contains("712000001"));
+    }
+    let events: Vec<(Value,)> = sqlx::query_as(
+        "SELECT detail FROM farm_voucher_events WHERE voucher_id = $1::uuid AND kind = 'scanned'",
+    )
+    .bind(&voucher)
+    .fetch_all(&pool)
+    .await
+    .unwrap();
+    assert_eq!(events.len(), 2);
+    assert!(events.iter().all(|(d,)| d["method"] == "respondent"
+        && !d.to_string().contains("Neema")
+        && !d.to_string().contains("0712")));
+    for _ in 0..27 {
+        assert_eq!(find(&f, "No Match", &s.juma).await.0, StatusCode::OK);
+    }
+    assert_eq!(
+        lookup(&f, &code, &s.juma).await.0,
+        StatusCode::TOO_MANY_REQUESTS
+    );
+}
+
+#[sqlx::test]
+async fn a_recent_respondent_match_belongs_to_one_actor_and_still_requires_id_and_four_eyes(
+    pool: PgPool,
+) {
+    let (f, s, _, voucher, code) = setup(pool, 0).await;
+    let claim = json!({ "voucher_id": voucher, "id_type": "nida", "name_confirmed": true });
+    let pay = |token: &str, body: Value| {
+        let token = token.to_owned();
+        let farm = &f;
+        async move {
+            farm.call(Method::POST, "/vouchers/redeem", Some(body), &token)
+                .await
+        }
+    };
+    let (status, blocked) = find(&f, "0712000001", &f.officer_ilu).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(blocked["data"][0]["can_redeem"], false);
+    assert_eq!(
+        pay(&f.officer_ilu, claim.clone()).await.0,
+        StatusCode::UNPROCESSABLE_ENTITY
+    );
+    assert_eq!(pay(&s.juma, claim.clone()).await.0, StatusCode::NOT_FOUND);
+    assert_eq!(lookup(&f, &code, &s.juma).await.0, StatusCode::OK);
+    assert_eq!(pay(&s.juma, claim.clone()).await.0, StatusCode::NOT_FOUND);
+    assert_eq!(find(&f, "0712000001", &s.juma).await.0, StatusCode::OK);
+    for invalid in [
+        json!({ "voucher_id": voucher, "code": code, "id_type": "nida", "name_confirmed": true }),
+        json!({ "voucher_id": voucher, "name_confirmed": true }),
+        json!({ "voucher_id": voucher, "id_type": "nida", "name_confirmed": false }),
+    ] {
+        assert_eq!(
+            pay(&s.juma, invalid).await.0,
+            StatusCode::UNPROCESSABLE_ENTITY
+        );
+    }
+    let (status, paid) = pay(&s.juma, claim.clone()).await;
+    assert_eq!(status, StatusCode::OK, "{paid}");
+    assert_eq!(paid["data"]["replayed"], false);
+    assert_eq!(pay(&s.juma, claim).await.1["data"]["replayed"], true);
+    assert_eq!(find(&f, "0712000001", &s.juma).await.1["data"], json!([]));
+}
+
+#[sqlx::test]
+async fn correction_does_not_erase_redemption_conflicts_or_history(pool: PgPool) {
+    let (f, s, _, voucher, code) = setup(pool, 0).await;
+    let id = &s.c.neema.household;
+    let (status, result) = f
+        .call(
+            Method::PUT,
+            &format!("/households/{id}"),
+            Some(json!({"label": "Corrected label"})),
+            &s.juma,
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{result}");
+    assert_eq!(
+        redeem(&f, &code, &f.owner).await.0,
+        StatusCode::UNPROCESSABLE_ENTITY
+    );
+    f.verify("households", id, &f.owner).await;
+    for actor in [&f.officer_ilu, &f.ops, &s.juma, &f.owner] {
+        assert_eq!(
+            find(&f, "0712000001", actor).await.1["data"][0]["can_redeem"],
+            false
+        );
+        assert_eq!(
+            redeem(&f, &code, actor).await.0,
+            StatusCode::UNPROCESSABLE_ENTITY
+        );
+    }
+    let trail = timeline(&f, &voucher, &f.owner).await;
+    assert!(trail.iter().any(|k| k == "household_registered"));
+    assert!(trail.iter().any(|k| k == "household_corrected"));
+    assert_eq!(
+        trail.iter().filter(|k| *k == "household_verified").count(),
+        2
+    );
+    let independent = f
+        .staff("independent@ruaha.test", "field_officer", Some(&f.ilundo))
+        .await;
+    assert_eq!(redeem(&f, &code, &independent).await.0, StatusCode::OK);
 }

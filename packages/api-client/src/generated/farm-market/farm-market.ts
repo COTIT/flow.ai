@@ -680,7 +680,7 @@ export const useFarmMarketBuyersCreate = <TError = ErrorType<MessageBody | Valid
       return useMutation(getFarmMarketBuyersCreateMutationOptions(options), queryClient);
     }
     /**
- * ops or admin: rename, change channel, retire (`is_active: false`) or bring back. A retired buyer keeps its demand and is left out of `?active=true`.
+ * ops or admin: rename, change channel, edit or clear contact note, retire (`is_active: false`) or bring back. A retired buyer keeps its demand and is left out of `?active=true`.
  * @summary Change a buyer
  */
 export const farmMarketBuyersUpdate = (

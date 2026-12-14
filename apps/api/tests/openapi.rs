@@ -1798,6 +1798,18 @@ fn every_farm_logins_operation_is_documented() {
     assert_ops(&[
         ("/farm/login", "post", "farm_logins_login", "200"),
         (
+            "/farm/login/google/challenge",
+            "post",
+            "farm_logins_google_challenge",
+            "200",
+        ),
+        (
+            "/farm/login/google",
+            "post",
+            "farm_logins_google_login",
+            "200",
+        ),
+        (
             "/farm/password",
             "post",
             "farm_logins_change_password",

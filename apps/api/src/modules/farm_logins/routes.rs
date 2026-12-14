@@ -2,11 +2,18 @@
 
 use utoipa_axum::{router::OpenApiRouter, routes};
 
-use crate::{AppState, modules::farm_logins::handlers};
+use crate::{
+    AppState,
+    modules::farm_logins::{google, handlers},
+};
 
 /// Sign-in: no token, behind the IP rate limit.
 pub fn public() -> OpenApiRouter<AppState> {
-    OpenApiRouter::new().routes(routes!(handlers::login))
+    OpenApiRouter::new()
+        .routes(routes!(handlers::login))
+        .routes(routes!(google::challenge))
+        .routes(routes!(google::login))
+        .merge(crate::modules::farm_sms::public())
 }
 
 /// Officer issue/history (farm guard) and the farmer's password change (any signed-in account).

@@ -1025,3 +1025,160 @@ async fn voucher_list_returns_only_selected_survey_without_codes_and_enforces_sc
         StatusCode::UNAUTHORIZED
     );
 }
+
+#[sqlx::test]
+async fn assisted_answers_require_consent_assignment_and_separate_cashier(pool: PgPool) {
+    let (f, s) = setup(pool.clone()).await;
+    let (id, q) = f.survey(&s.tzs, 1000, 0, false).await;
+    let path = format!("/surveys/{id}/responses");
+    let mut body = json!({
+        "client_ref": client_ref(), "answers": { q[0].clone(): "store" },
+        "assisted_person_id": s.c.neema.person
+    });
+    assert_eq!(
+        f.call(Method::POST, &path, Some(body.clone()), &s.juma)
+            .await
+            .0,
+        StatusCode::UNPROCESSABLE_ENTITY
+    );
+    body["farmer_consented"] = json!(true);
+    for (token, status) in [
+        (&s.neema, StatusCode::FORBIDDEN),
+        (&f.ops, StatusCode::FORBIDDEN),
+        (&f.officer_mga, StatusCode::NOT_FOUND),
+    ] {
+        assert_eq!(
+            f.call(Method::POST, &path, Some(body.clone()), token)
+                .await
+                .0,
+            status
+        );
+    }
+    for expected in [StatusCode::CREATED, StatusCode::OK] {
+        let (status, result) = f
+            .call(Method::POST, &path, Some(body.clone()), &s.juma)
+            .await;
+        assert_eq!(status, expected, "{result}");
+        assert!(result["data"]["code"].is_null());
+    }
+    let (person, actor, consent): (String, String, bool) = sqlx::query_as(
+        "SELECT person_id::text, captured_by::text, assisted_consent_at IS NOT NULL FROM farm_survey_responses WHERE survey_id = $1::uuid",
+    ).bind(&id).fetch_one(&pool).await.unwrap();
+    assert_eq!(person, s.c.neema.person);
+    assert_eq!(actor, f.user_id("juma@ruaha.test").await);
+    assert!(consent);
+    body["assisted_person_id"] = json!(s.c.asha.person);
+    assert_eq!(
+        f.call(Method::POST, &path, Some(body), &s.juma).await.0,
+        StatusCode::UNPROCESSABLE_ENTITY
+    );
+    let mine = f.list("/vouchers/mine", &s.neema).await;
+    let code = mine["data"][0]["code"].as_str().unwrap();
+    let (status, result) = f
+        .call(
+            Method::POST,
+            "/vouchers/lookup",
+            Some(json!({"code":code})),
+            &s.juma,
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{result}");
+    assert_eq!(result["data"]["can_redeem"], false);
+    assert_eq!(
+        result["data"]["blocked_reason"],
+        "you assisted with this survey, so another staff member must redeem this voucher"
+    );
+}
+
+#[sqlx::test]
+async fn capture_answers_validate_only_visible_questions_and_photos_are_optional(pool: PgPool) {
+    let (f, s) = setup(pool.clone()).await;
+    let (id, q) = f.survey(&s.tzs, 1000, 0, true).await;
+    let path = format!("/surveys/{id}/questions");
+    let mut keys = Vec::new();
+    for (pos, kind) in [(3, "date"), (4, "location"), (5, "photo")] {
+        let mut question = json!({"position":pos, "kind":kind, "prompt_en":kind,
+            "show_if":{"question_id":q[0], "value":"home"}});
+        if kind == "photo" {
+            question["required"] = json!(true);
+            assert_eq!(
+                f.call(Method::POST, &path, Some(question.clone()), &f.owner)
+                    .await
+                    .0,
+                StatusCode::UNPROCESSABLE_ENTITY
+            );
+            question["required"] = json!(false);
+        }
+        let (status, result) = f.call(Method::POST, &path, Some(question), &f.owner).await;
+        assert_eq!(status, StatusCode::CREATED, "{result}");
+        keys.push(result["data"]["id"].as_str().unwrap().to_owned());
+    }
+    let (status, result) = f
+        .call(
+            Method::POST,
+            &format!("/surveys/{id}/publish"),
+            None,
+            &f.owner,
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{result}");
+    let mut answers = json!({ q[0].clone(): "home", keys[0].clone(): "2026-02-29", keys[1].clone(): {"latitude":-90.1, "longitude": 32} });
+    for (key, value, message) in [
+        (
+            &keys[0],
+            json!("2026-02-28"),
+            "question 3: enter a valid date",
+        ),
+        (
+            &keys[1],
+            json!({"latitude":-8, "longitude":32}),
+            "question 4: enter a valid location",
+        ),
+    ] {
+        let (status, result) = f
+            .answer(&id, answers.clone(), &client_ref(), &s.neema)
+            .await;
+        assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+        assert_eq!(result["message"], message);
+        answers[key] = value;
+    }
+    answers[&keys[2]] = json!({"jpeg":"AAAA", "captured_at":"2026-02-28T09:10:00Z"});
+    assert_eq!(
+        f.answer(&id, answers.clone(), &client_ref(), &s.neema)
+            .await
+            .0,
+        StatusCode::UNPROCESSABLE_ENTITY
+    );
+    answers[&q[0]] = json!("store");
+    assert_eq!(
+        f.answer(&id, answers.clone(), &client_ref(), &s.neema)
+            .await
+            .0,
+        StatusCode::CREATED
+    );
+    let count: i64 = sqlx::query_scalar("SELECT count(*) FROM farm_survey_answers")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    assert_eq!(count, 1, "hidden answers are not persisted");
+    answers[&q[0]] = json!("home");
+    // A bounded camera JPEG can be substantially larger than the default JSON limit.
+    answers[&keys[2]] =
+        json!({"jpeg": "a".repeat(2 * 1024 * 1024), "captured_at":"2026-02-28T09:10:00Z"});
+    assert_eq!(
+        f.answer(&id, answers.clone(), &client_ref(), &s.asha)
+            .await
+            .0,
+        StatusCode::PAYLOAD_TOO_LARGE
+    );
+    use base64::{Engine, engine::general_purpose::STANDARD};
+    let mut bytes = vec![0xff, 0xd8, 0xff];
+    bytes.resize(240_000, 0);
+    bytes.extend([0xff, 0xd9]);
+    answers[&keys[2]] = json!({"jpeg": STANDARD.encode(bytes), "captured_at":"2026-02-28T09:10:00Z",
+        "location": {"latitude":-8, "longitude":32}});
+    assert_eq!(
+        f.answer(&id, answers, &client_ref(), &s.asha).await.0,
+        StatusCode::CREATED
+    );
+}

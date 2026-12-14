@@ -1,0 +1,47 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT u.id, u.password_hash, (u.locale = 'sw') AS \"sw!\"\n           FROM users u\n           WHERE u.phone = $1 AND u.deleted_at IS NULL AND u.email IS NULL AND NOT u.must_change_password\n             AND NOT EXISTS (SELECT 1 FROM workspace_members wm WHERE wm.user_id = u.id AND wm.active)\n             AND NOT EXISTS (SELECT 1 FROM farm_memberships m WHERE m.user_id = u.id AND m.revoked_at IS NULL AND m.role <> 'farmer')\n             AND EXISTS (SELECT 1 FROM farm_memberships m\n                 JOIN workspaces w ON w.id = m.workspace_id AND w.deleted_at IS NULL AND coalesce(w.meta->>'demo', '') <> 'true'\n                 JOIN farm_persons p ON p.workspace_id = m.workspace_id AND p.village_id = m.village_id\n                    AND p.user_id = u.id AND p.deleted_at IS NULL AND p.phone = u.phone\n                 WHERE m.user_id = u.id AND m.role = 'farmer' AND m.revoked_at IS NULL)\n           FOR UPDATE OF u",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "password_hash",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "users",
+            "name": "password_hash"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "sw!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "6e38220ea128d68234d3f9716a18aec17bcd8b83fe6ea1c0e4cb2e8e22654736"
+}

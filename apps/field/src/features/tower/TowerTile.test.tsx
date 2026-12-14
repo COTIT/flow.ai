@@ -16,7 +16,7 @@ describe('TowerTile', () => {
   test('a tile with a drill target offers the way to its rows', () => {
     render(
       <TowerTile id="production" title="Production" drillTo="/ops/tower/production">
-        <Figure label="Expected" value="12,000.00 kg" testId="expected" />
+        <Figure label="Expected" value="12,000 kg" testId="expected" />
       </TowerTile>,
     )
 
@@ -85,7 +85,7 @@ describe('TowerTile', () => {
   test('and it becomes a link once the figure is there', () => {
     render(
       <TowerTile id="production" title="Production" drillTo="/ops/tower/production" loading={false}>
-        <Figure label="Expected" value="12,000.00 kg" />
+        <Figure label="Expected" value="12,000 kg" />
       </TowerTile>,
     )
 

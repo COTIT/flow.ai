@@ -32,9 +32,9 @@ export function acresToHectares(acres: number): number {
   return acres * HECTARES_PER_ACRE
 }
 
-function fixed(value: number, dp: number): string {
+function decimal(value: number, dp: number): string {
   return value.toLocaleString(LOCALE, {
-    minimumFractionDigits: dp,
+    minimumFractionDigits: 0,
     maximumFractionDigits: dp,
   })
 }
@@ -46,14 +46,19 @@ function fixed(value: number, dp: number): string {
  */
 export function formatArea(hectares: number | null, unit: AreaUnit): string {
   if (hectares === null) return UNKNOWN
-  return unit === 'acre'
-    ? `${fixed(hectaresToAcres(hectares), 2)} ac`
-    : `${fixed(hectares, 2)} ha`
+  const value = unit === 'acre' ? hectaresToAcres(hectares) : hectares
+  const precision = value > 0 && value < 0.005 ? 4 : 2
+  return `${decimal(value, precision)} ${unit === 'acre' ? 'ac' : 'ha'}`
+}
+
+export function formatPlotArea(hectares: number | null): string {
+  if (hectares === null) return UNKNOWN
+  return `${formatArea(hectares, 'acre')} · ${formatArea(hectares, 'hectare')}`
 }
 
 /** kg, 2 dp. */
 export function formatKg(kg: number | null): string {
-  return kg === null ? UNKNOWN : `${fixed(kg, 2)} kg`
+  return kg === null ? UNKNOWN : `${decimal(kg, 2)} kg`
 }
 
 /**
@@ -88,13 +93,18 @@ export function formatFactor(factor: string | number | null): string {
  * An API price (integer minor units) as text, or '—' when not set. Never through a float. The
  * currency code is always shown; every price is INDICATIVE and the caller labels it so.
  */
+export function formatMoney(minor: number | bigint, decimals: number, currency: string, language: string): string {
+  // The same voucher should have the same unit on the farmer and staff screens.
+  return formatMinor(minor, decimals, currency, currency === 'TZS' ? 'en' : language)
+}
+
 export function formatPrice(money: Money | null, language: string): string {
-  return money ? formatMinor(money.minor, money.decimals, money.currency, language) : UNKNOWN
+  return money ? formatMoney(money.minor, money.decimals, money.currency, language) : UNKNOWN
 }
 
 /** Percentages, 1 dp. */
 export function formatPercent(pct: number | null): string {
-  return pct === null ? UNKNOWN : `${fixed(pct, 1)}%`
+  return pct === null ? UNKNOWN : `${decimal(pct, 1)}%`
 }
 
 const MONTHS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
@@ -118,8 +128,8 @@ const MONTHS_SW = Array.from({ length: 12 }, (_, month) =>
  * `useTranslation` and re-renders on the switch. Anything that is not Swahili
  * reads English, which is also what an unsupported language falls back to.
  */
-function monthNames(): string[] {
-  return i18n.resolvedLanguage === 'sw' ? MONTHS_SW : MONTHS_EN
+function monthNames(language = i18n.resolvedLanguage): string[] {
+  return language === 'sw' ? MONTHS_SW : MONTHS_EN
 }
 
 // Parts, not a formatted string: Intl's en-GB short month renders September as
@@ -142,7 +152,7 @@ const timestampParts = new Intl.DateTimeFormat('en-GB', {
  * The timezone matters: 21:30 UTC is the next day locally, so rendering in UTC
  * would report a capture as having happened a day earlier.
  */
-export function formatTimestamp(iso: string | null): string {
+export function formatTimestamp(iso: string | null, language = i18n.resolvedLanguage): string {
   if (!iso) return UNKNOWN
   const parsed = new Date(iso)
   if (Number.isNaN(parsed.getTime())) return UNKNOWN
@@ -150,7 +160,7 @@ export function formatTimestamp(iso: string | null): string {
   const parts: Record<string, string> = {}
   for (const part of timestampParts.formatToParts(parsed)) parts[part.type] = part.value
 
-  const monthName = monthNames()[Number(parts.month) - 1]
+  const monthName = monthNames(language)[Number(parts.month) - 1]
   if (!monthName) return UNKNOWN
   return `${Number(parts.day)} ${monthName} ${parts.year}, ${parts.hour}:${parts.minute}`
 }

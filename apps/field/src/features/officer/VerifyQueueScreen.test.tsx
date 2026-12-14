@@ -197,14 +197,14 @@ describe('VerifyQueueScreen household four eyes', () => {
     useVerifyQueue.mockReturnValue({
       isLoading: false,
       error: null,
-      data: [household(), row({ id: 'p1', captured_by: undefined })],
+      data: [household(), row({ id: 'p1', captured_by: 'officer-1' })],
     })
     render(<VerifyQueueScreen />)
 
     expect(screen.queryByTestId('verify-household-hh1')).not.toBeInTheDocument()
     expect(screen.getByTestId('verify-needs-second-staff-hh1')).toBeInTheDocument()
-    // The rule is about households only: your own person record stays verifiable.
-    expect(screen.getByTestId('verify-person-p1')).toBeInTheDocument()
+    expect(screen.queryByTestId('verify-person-p1')).not.toBeInTheDocument()
+    expect(screen.getByTestId('verify-needs-second-staff-p1')).toBeInTheDocument()
     // The row still counts: it is outstanding, for someone else.
     expect(screen.getByTestId('verify-queue-count')).toHaveTextContent('2')
   })

@@ -293,11 +293,9 @@ One entry point, so `verification` can never be set without a verifier.
   shows verification as a distinct, deliberate action with the verifier's name
   attached, never a checkbox inside an edit form.
 - Registration never verifies (§1).
-- **Four eyes on households.** The officer who registered a household may
-  not verify it: `a household must be verified by someone other than the
-  officer who registered it`. A household is what a survey incentive is paid
-  to (§16), so one person must never create one and vouch for it alone. The
-  verify queue does not offer the button on your own registrations.
+- **Independent verification.** The person who captured or last corrected a
+  person, household, farm, plot, crop cycle or harvest report cannot verify
+  that version. The API checks the locked record even when the queue is stale.
 - `disputed` and `pending` exist in the enum; verification may move
   `unverified` or `pending → verified`, while `disputed` rows require
   correction before verification. Do not build a separate dispute flow.
@@ -608,30 +606,16 @@ sorting a page of already-fetched rows, and the live estimate preview.
 
 ---
 
-## 15 · Farmer logins — `app_farmer_login_issue(person)`
+## 15 · Farmer logins
 
-Farmers sign in with the **phone number their officer registered** and a
-temporary password. No email, no SMS, no third party.
-
-- After registration the officer's screen shows a login card: the phone and
-  an 8-character temporary password. **Shown once.** It exists in plain text
-  only in the RPC's return value — never stored, never in a draft or a URL.
-- The login is created by the database: an `auth.users` row under a hidden
-  address derived from the phone (`255…@farmers.ruaha360.test`), `app_user`
-  linked to the person, and a farmer membership in the person's village. The
-  sign-in screen maps any spelling of the phone to that address
-  (`src/lib/phone.ts` mirrors `app_normalize_phone`).
-- One login per person (`app_user_person_unique`) and one login per phone.
-  Family members who share a phone share a household anyway (§16).
-- **First sign-in forces a new password.** `must_change_password` sends
-  every guard to `/set-password`. After `supabase.auth.updateUser`, the
-  client calls `app_password_changed`, which refuses while the stored hash is
-  still the temporary one — the flag cannot be cleared without a real change.
-- **While the flag is set, the database refuses survey answers.** The
-  officer who read out the temporary password cannot answer as the farmer.
-- A forgotten password is reset the same way: the officer issues a new
-  temporary one from Person detail. The farmer is signed out everywhere.
-  Every issue and reset is in `login_issue`, with the officer's name.
+- An officer issues a single-use six-digit activation PIN for the registered
+  phone. It expires after ten minutes. Show it once. The QR opens the sign-in
+  page and contains no credentials. Never put a PIN in a URL, log or draft.
+- A successful PIN sign-in consumes that issue. The farmer must choose a
+  personal password before accessing surveys. If interrupted, ask the officer
+  for a new issue. Issuing a replacement revokes existing sessions.
+- The issue history identifies the issuing officer. SMS verification requires
+  configured delivery and a real, eligible phone number.
 
 ---
 
@@ -681,13 +665,12 @@ now. The MVP sends no SMS and no push.
 ## 17 · Redeeming a voucher — three staff, a random audit, a named trail
 
 - **The code is the household's.** Staff cannot read `code` (column grants);
-  the household reads it through `app_voucher_code`. A voucher can only be
-  redeemed when its code is shown at the office — as a QR code, or typed.
-- **Every scan is logged** (`app_voucher_lookup` writes `scanned`). A real
+  the household reads it through `app_voucher_code`. Staff can scan or type the code, or use a recent scoped lookup by exact name or phone. The same identity and independence checks apply.
+- **Every scan is logged**. Refusals on known vouchers record the actor and reason, including direct redemption attempts. (`app_voucher_lookup` writes `scanned`). A real
   code scanned outside the officer's villages answers "not found" and is
   logged as `refused` — ops sees the attempt.
 - **Three different staff.** Whoever registered or verified the household
-  cannot redeem its vouchers; nor can a member of the household. With §5's
+  cannot redeem its vouchers; nor can a household member or the officer who assisted with the answer. With §5's
   four-eyes rule, paying a fake household needs three colluding staff.
 - **Random audit hold.** A share of vouchers (`survey.audit_rate`, default
   15%) is marked at issue. Only ops or admin redeem those, face to face. The

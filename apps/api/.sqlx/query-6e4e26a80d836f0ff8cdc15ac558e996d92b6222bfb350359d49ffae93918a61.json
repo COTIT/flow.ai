@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO farm_login_activations (issue_id)\n             SELECT id FROM farm_login_issues WHERE user_id = $1 AND temp_password_hash = $2\n               AND issued_at > now() - interval '10 minutes'\n             ORDER BY issued_at DESC, id DESC LIMIT 1 ON CONFLICT DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "6e4e26a80d836f0ff8cdc15ac558e996d92b6222bfb350359d49ffae93918a61"
+}

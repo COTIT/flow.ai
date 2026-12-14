@@ -72,6 +72,16 @@ describe('edit panel', () => {
     expect(update.mutate.mock.calls[0][0]).toEqual({ id: 'b1', name: 'Iringa Millers', channel: 'afm' })
   })
 
+  test.each([['  Call Juma  ', 'Call Juma'], ['   ', null]])('edits and clears the contact note with "%s"', async (input, expected) => {
+    render(<BuyerEditPanel buyer={buyer({ contact_note: 'Collect at noon' })} onClose={vi.fn()} />)
+    const contact = screen.getByTestId('buyer-edit-contact-note')
+    expect(contact).toHaveValue('Collect at noon')
+    await userEvent.clear(contact)
+    await userEvent.type(contact, input!)
+    await userEvent.click(screen.getByTestId('buyer-edit-save'))
+    expect(update.mutate.mock.calls[0][0]).toMatchObject({ contact_note: expected })
+  })
+
   test('closes once saved', async () => {
     const onClose = vi.fn()
     render(<BuyerEditPanel buyer={buyer()} onClose={onClose} />)

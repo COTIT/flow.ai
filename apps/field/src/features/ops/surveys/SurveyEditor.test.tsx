@@ -92,6 +92,17 @@ describe('the draft editor', () => {
     expect(screen.getByText(/^20 of every 100 vouchers/)).toBeInTheDocument()
   })
 
+  test('rejects fractional shillings without saving a rounded amount', async () => {
+    renderEditor()
+    const reward = screen.getByTestId('survey-reward')
+    await userEvent.clear(reward)
+    await userEvent.type(reward, '5,5')
+    fireEvent.submit(reward.closest('form')!)
+    expect(reward).toHaveFocus()
+    expect(screen.getByRole('alert')).toHaveTextContent('Use whole shillings, for example 1000.')
+    expect(mutateAsync).not.toHaveBeenCalled()
+  })
+
   test('saving sends every draft field, the reward as integer minor units', async () => {
     renderEditor()
 

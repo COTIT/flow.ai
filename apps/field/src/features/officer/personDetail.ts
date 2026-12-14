@@ -9,6 +9,8 @@ export interface Provenance {
   source: Source
   verification: Verification
   confidence: Confidence | null
+  captured_by_name?: string | null
+  verified_by_name?: string | null
   captured_at: string
   captured_by: string | null
   verified_by: string | null
@@ -16,6 +18,7 @@ export interface Provenance {
 }
 
 export interface PersonDetail {
+  offline?: boolean
   person: Provenance & {
     id: string
     given_name: string

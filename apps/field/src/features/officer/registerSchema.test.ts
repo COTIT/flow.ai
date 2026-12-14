@@ -253,6 +253,15 @@ describe('numbers have to be numbers', () => {
     )
   })
 
+  test('normalizes decimal commas and converts only the plot area from acres once', () => {
+    const result = parse({ farm_latitude: '-8,9', farm_longitude: '34,2', plot_area_ha: '2,5', plot_unit: 'acre' })
+    expect(result.data).toMatchObject({
+      farm_latitude: '-8.9', farm_longitude: '34.2', plot_area_ha: '1.0117', plot_unit: 'hectare',
+    })
+    expect(parse(result.data).data).toEqual(result.data)
+    expect(parse({ plot_area_ha: '', plot_unit: 'acre' }).data?.plot_area_ha).toBe('')
+  })
+
   test('coordinates stay on the planet', () => {
     expect(issues(parse({ farm_latitude: '91' }))).toContain('farm_latitude:register.latitudeRange')
     expect(issues(parse({ farm_longitude: '181' }))).toContain(

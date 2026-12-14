@@ -81,6 +81,30 @@ pub struct ListQuery {
     pub page_size: Option<String>,
 }
 
+/// Exact respondent match. The search term is never written to an audit event or URL.
+#[derive(Deserialize, ToSchema)]
+pub struct VoucherSearchRequest {
+    /// Full name or complete mobile number.
+    #[schema(value_type = String, max_length = 200)]
+    query: Option<String>,
+}
+
+impl Validate for VoucherSearchRequest {
+    type Valid = String;
+
+    fn validate(self, r: &mut Rules) -> Option<String> {
+        let value = r.text("query", self.query, 200);
+        let query = value.split_whitespace().collect::<Vec<_>>().join(" ");
+        r.check(
+            "query",
+            query.contains(' ')
+                || crate::modules::farm_records::phone::normalize_phone(&query).is_ok(),
+            "Enter the respondent's full name or mobile number.",
+        );
+        Some(query)
+    }
+}
+
 /// POST /farm/vouchers/lookup.
 #[derive(Deserialize, ToSchema)]
 pub struct LookupRequest {
@@ -138,8 +162,10 @@ pub struct LookupResult {
 /// POST /farm/vouchers/redeem.
 #[derive(Deserialize, ToSchema)]
 pub struct RedeemRequest {
-    #[schema(value_type = String)]
+    /// Supply exactly one of code and voucher_id.
     code: Option<String>,
+    /// From this staff member's recent respondent search.
+    voucher_id: Option<Uuid>,
     /// The ID document checked: `nida`, `voter`, `driving_licence` or `village_letter`. Never its number.
     #[schema(value_type = String)]
     id_type: Option<String>,
@@ -147,9 +173,14 @@ pub struct RedeemRequest {
     name_confirmed: Option<bool>,
 }
 
+pub enum Claim {
+    Code(String),
+    Search(Uuid),
+}
+
 /// Validated redeem; the ID fields are checked after the voucher's own rules.
 pub struct Redeem {
-    pub code: String,
+    pub claim: Claim,
     pub id_type: Option<String>,
     pub name_confirmed: bool,
 }
@@ -158,8 +189,20 @@ impl Validate for RedeemRequest {
     type Valid = Redeem;
 
     fn validate(self, r: &mut Rules) -> Option<Redeem> {
+        let claim = match (optional(self.code), self.voucher_id) {
+            (Some(code), None) => Claim::Code(code),
+            (None, Some(id)) => Claim::Search(id),
+            (None, None) => {
+                r.missing("code");
+                return None;
+            }
+            (Some(_), Some(_)) => {
+                r.add("code", "Supply either a code or a voucher ID.");
+                return None;
+            }
+        };
         Some(Redeem {
-            code: r.required("code", self.code)?,
+            claim,
             id_type: optional(self.id_type),
             name_confirmed: self.name_confirmed == Some(true),
         })

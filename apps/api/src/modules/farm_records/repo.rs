@@ -81,6 +81,7 @@ pub struct FarmRow {
 }
 
 pub struct PlotRow {
+    pub boundary: Option<Value>,
     pub id: Uuid,
     pub village_id: Uuid,
     pub farm_id: Uuid,
@@ -311,6 +312,7 @@ pub async fn plots(
     let rows = sqlx::query_as!(
         PlotRow,
         r#"SELECT t.id, t.village_id, t.farm_id, t.label, t.area_ha::text AS area_ha,
+                  CASE WHEN $2 OR t.village_id = ANY($3) THEN t.boundary END AS boundary,
                   CASE WHEN $2 OR t.village_id = ANY($3) THEN t.latitude::text END AS latitude,
                   CASE WHEN $2 OR t.village_id = ANY($3) THEN t.longitude::text END AS longitude,
                   farm_provenance(t.source, t.captured_at, t.captured_by, t.verification,
@@ -775,11 +777,12 @@ pub async fn insert_plot(
     area_ha: Option<Decimal>,
     latitude: Option<Decimal>,
     longitude: Option<Decimal>,
+    boundary: Option<&Value>,
 ) -> Result<Uuid, sqlx::Error> {
     sqlx::query_scalar!(
         "INSERT INTO farm_plots (workspace_id, village_id, farm_id, label, area_ha, latitude, longitude,
-                                 source, captured_by, confidence)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING id",
+                                 source, captured_by, confidence, boundary)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING id",
         s.ws,
         s.village,
         farm,
@@ -790,6 +793,7 @@ pub async fn insert_plot(
         s.source,
         s.actor,
         s.confidence,
+        boundary,
     )
     .fetch_one(db)
     .await
@@ -1200,7 +1204,7 @@ pub async fn correct_plot(
     longitude: Option<Decimal>,
 ) -> Result<bool, sqlx::Error> {
     let n = sqlx::query!(
-        "UPDATE farm_plots SET label = $6, area_ha = $7, latitude = $8, longitude = $9,
+        "UPDATE farm_plots SET label = $6, boundary = CASE WHEN area_ha IS NOT DISTINCT FROM $7 THEN boundary END, area_ha = $7, latitude = $8, longitude = $9,
              source = 'field_verified', captured_at = now(), captured_by = $5,
              verification = 'unverified', verified_by = NULL, verified_at = NULL, updated_at = now()
          WHERE workspace_id = $1 AND id = $2 AND deleted_at IS NULL AND ($3 OR village_id = ANY($4))",

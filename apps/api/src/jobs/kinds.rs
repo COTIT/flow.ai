@@ -27,6 +27,8 @@ pub const CLOSE_STUCK_SENDS: &str = "close_stuck_sends";
 pub const PRUNE: &str = "prune";
 /// Finishes file rows a crash left half written or half deleted (hourly).
 pub const FILE_SWEEP: &str = "file_sweep";
+/// Send a survey voucher only to its original respondent.
+pub const FARM_VOUCHER_SMS: &str = "farm_voucher_sms";
 /// Runs one durable invoice delivery intent.
 pub const INVOICE_DELIVERY: &str = "invoice_delivery";
 /// Reconcile interrupted invoice transport attempts without replay.
@@ -166,6 +168,7 @@ pub const WF21_RUN: &str = "wf21_run";
 
 /// Every kind this build can run; the claim never takes another.
 pub const KINDS: &[&str] = &[
+    FARM_VOUCHER_SMS,
     INVOICE_DELIVERY,
     INVOICE_DELIVERY_SWEEP,
     CLOSE_STUCK_SENDS,
@@ -408,6 +411,13 @@ pub async fn dispatch(ctx: &Ctx, job: Claimed) -> Result<Step, AppError> {
             {
                 return Ok(Step::More);
             }
+        }
+        FARM_VOUCHER_SMS => {
+            let state = ctx
+                .invoice_state
+                .as_ref()
+                .ok_or_else(|| AppError::Internal("SMS unavailable".into()))?;
+            crate::modules::farm_sms::deliver(state, &job).await?;
         }
         INVOICE_DELIVERY => return crate::modules::invoices::delivery::run(ctx, &job).await,
         INVOICE_DELIVERY_SWEEP => return crate::modules::invoices::delivery::sweep(ctx).await,

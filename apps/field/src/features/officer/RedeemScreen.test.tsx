@@ -3,9 +3,10 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 
-const api = { lookup: vi.fn(), redeem: vi.fn(), timeline: vi.fn() }
+const api = { find: vi.fn(), lookup: vi.fn(), redeem: vi.fn(), timeline: vi.fn() }
 
 vi.mock('@verzo/api-client/endpoints/farm-vouchers', () => ({
+  farmVouchersFind: (...args: unknown[]) => api.find(...args),
   farmVouchersLookup: (...args: unknown[]) => api.lookup(...args),
   farmVouchersRedeem: (...args: unknown[]) => api.redeem(...args),
   farmVouchersTimeline: (...args: unknown[]) => api.timeline(...args),
@@ -120,6 +121,7 @@ beforeEach(async () => {
     api[name].mockImplementation(() => answer(name))
   }
   replies = {
+    find: { data: [preview()] },
     lookup: { data: preview() },
     redeem: { data: REDEEMED },
     timeline: { data: TIMELINE },
@@ -587,5 +589,67 @@ describe('RedeemScreen hand-over', () => {
 
     await screen.findByTestId('redeem-done')
     expect(screen.getByTestId('redeem-timeline-loading')).toBeInTheDocument()
+  })
+})
+
+
+describe('respondent voucher search', () => {
+  test('requires a deliberate match and new identity checks for each choice, sends no code', async () => {
+    replies.find = { data: [preview(), preview({ voucher_id: 'other', survey_title_en: 'Household energy' })] }
+    renderScreen()
+    const user = userEvent.setup()
+    await user.click(screen.getByRole('button', { name: 'Find by name or phone' }))
+    const input = screen.getByLabelText('Full name or mobile number')
+    expect(input).toHaveAttribute('autocomplete', 'off')
+    await user.type(input, '0712 000 001{Enter}')
+    const choices = await screen.findAllByRole('radio')
+    expect(choices).toHaveLength(2)
+    expect(calls('find')).toEqual([['w1', { query: '0712 000 001' }]])
+    expect(choices[0]).toHaveAccessibleName(/Daudi Mwakalinga.*Kaya ya Mwakalinga.*Irrigation interest.*20 Sep 2026/)
+    expect(screen.queryByTestId('redeem-preview')).not.toBeInTheDocument()
+    await user.click(choices[1])
+    await user.click(screen.getByTestId('redeem-name-confirm'))
+    await user.click(choices[0])
+    expect(screen.getByTestId('redeem-name-confirm')).not.toBeChecked()
+    await user.click(screen.getByTestId('redeem-id-type'))
+    await user.click(await screen.findByRole('option', { name: 'Voter card' }))
+    await user.click(screen.getByTestId('redeem-name-confirm'))
+    await user.click(screen.getByTestId('redeem-confirm'))
+    await screen.findByTestId('redeem-done')
+    expect(calls('redeem')).toEqual([['w1', { voucher_id: VOUCHER, id_type: 'voter', name_confirmed: true }]])
+    expect(api.lookup).not.toHaveBeenCalled()
+  })
+
+  test('editing a search removes a previous selection and an empty result cannot be paid', async () => {
+    replies.find = [{ data: [preview()] }, { data: [] }]
+    renderScreen()
+    const user = userEvent.setup()
+    await user.click(screen.getByRole('button', { name: 'Find by name or phone' }))
+    const input = screen.getByLabelText('Full name or mobile number')
+    await user.type(input, 'Daudi Mwakalinga{Enter}')
+    await user.click(await screen.findByRole('radio'))
+    expect(screen.getByTestId('redeem-preview')).toBeVisible()
+    await user.clear(input)
+    expect(screen.queryByTestId('redeem-preview')).not.toBeInTheDocument()
+    await user.type(input, 'Another Farmer{Enter}')
+    await screen.findByText(/No outstanding voucher found/)
+    expect(screen.queryByRole('radio')).not.toBeInTheDocument()
+    expect(api.redeem).not.toHaveBeenCalled()
+  })
+
+  test('an offline device cannot look up or pay a voucher', async () => {
+    const online = vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
+    try {
+      renderScreen()
+      expect(screen.getByTestId('redeem-lookup')).toBeDisabled()
+      const user = userEvent.setup()
+      await user.click(screen.getByRole('button', { name: 'Find by name or phone' }))
+      await user.type(screen.getByLabelText('Full name or mobile number'), '0712000001{Enter}')
+      expect(screen.getByRole('button', { name: 'Find vouchers' })).toBeDisabled()
+      expect(api.find).not.toHaveBeenCalled()
+      expect(api.redeem).not.toHaveBeenCalled()
+    } finally {
+      online.mockRestore()
+    }
   })
 })

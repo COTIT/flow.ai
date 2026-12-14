@@ -105,6 +105,8 @@ pub struct Config {
     /// `SIGNUP_ENABLED`: `POST /v1/create-workspace` is open. Off by default, so production
     /// is closed unless someone opens it; the first owner comes from `create-owner`.
     pub signup_enabled: bool,
+    pub google_client_id: Option<String>,
+    pub sms: Option<crate::FarmSms>,
     /// `GENESY_ALLOW_DEMO_SEED`: `seed-demo` may run. Only the staging compose sets it.
     pub allow_demo_seed: bool,
     /// `SKIP_BOOT_MIGRATIONS`: boot without migrating. The VPS composes set it; their deploy
@@ -275,6 +277,19 @@ impl Config {
         }
         let checkout_hold_max: i64 = positive(&get, "CHECKOUT_HOLD_MAX", 500)?;
         let signup_enabled = flag(&get, "SIGNUP_ENABLED")?;
+        let google_client_id = get("GOOGLE_CLIENT_ID").filter(|v| !v.trim().is_empty());
+        if let Some(id) = &google_client_id
+            && !id
+                .strip_suffix(".apps.googleusercontent.com")
+                .is_some_and(|prefix| {
+                    !prefix.is_empty()
+                        && prefix
+                            .bytes()
+                            .all(|b| b.is_ascii_alphanumeric() || b == b'-')
+                })
+        {
+            return Err("GOOGLE_CLIENT_ID must be a Google web client ID".into());
+        }
         let allow_demo_seed = flag(&get, "GENESY_ALLOW_DEMO_SEED")?;
         let skip_boot_migrations = flag(&get, "SKIP_BOOT_MIGRATIONS")?;
         let payments_provider = get("PAYMENTS_PROVIDER").filter(|v| !v.trim().is_empty());
@@ -385,6 +400,8 @@ impl Config {
             stripe,
             checkout_hold_max,
             signup_enabled,
+            google_client_id,
+            sms: crate::FarmSms::from_lookup(&get)?,
             allow_demo_seed,
             skip_boot_migrations,
         })
@@ -877,6 +894,14 @@ mod tests {
         };
         let off = with(&[]).unwrap();
         assert!(!off.signup_enabled && !off.allow_demo_seed);
+        assert!(off.google_client_id.is_none());
+        assert!(with(&[("GOOGLE_CLIENT_ID", "invalid")]).is_err());
+        assert!(
+            with(&[("GOOGLE_CLIENT_ID", "123-test.apps.googleusercontent.com")])
+                .unwrap()
+                .google_client_id
+                .is_some()
+        );
         let on = with(&[("SIGNUP_ENABLED", "true"), ("GENESY_ALLOW_DEMO_SEED", "1")]).unwrap();
         assert!(on.signup_enabled && on.allow_demo_seed);
         assert!(with(&[("SIGNUP_ENABLED", "maybe")]).is_err());

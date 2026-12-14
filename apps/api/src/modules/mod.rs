@@ -34,6 +34,7 @@ pub mod farm_passbook;
 pub mod farm_payouts;
 pub mod farm_pue;
 pub mod farm_records;
+pub mod farm_sms;
 pub mod farm_supply;
 pub mod farm_supply_corrections;
 pub mod farm_surveys;

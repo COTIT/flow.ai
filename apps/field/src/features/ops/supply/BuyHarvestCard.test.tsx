@@ -27,7 +27,10 @@ vi.mock('@/features/ops/surveys/useSurveyAdmin', () => ({
 }))
 vi.mock('@/lib/ids', () => ({ newUuid: () => 'ref-1' }))
 
-const { BuyHarvestCard } = await import('@/features/ops/supply/BuyHarvestCard')
+const { BuyHarvestCard: Card } = await import('@/features/ops/supply/BuyHarvestCard')
+
+const warehouses = [{ id: 'wh1', name: 'Iringa store' }, { id: 'wh2', name: 'Mgama shed' }]
+const BuyHarvestCard = () => <Card warehouses={warehouses} defaultWarehouseId="wh1" />
 
 const harvest = { harvest_report_id: 'h1', farmer_name: 'Neema Mwakalinga', plot_label: 'Plot A', quantity_kg: '300.00', committed_kg: '100.00', available_kg: '200.00' }
 const product = (id: string, name: string, suggested: boolean) => ({ id, name, unit: 'kg', suggested_for_crop: suggested })
@@ -124,7 +127,7 @@ describe('buying', () => {
     render(<BuyHarvestCard />)
     fill()
     expect((screen.getByTestId('batch-kg-h1') as HTMLInputElement).value).toBe('200.00')
-    expect(screen.getByTestId('batch-line-h1')).toHaveTextContent('Neema Mwakalinga')
+    expect(screen.getByTestId('batch-line-h1')).toHaveTextContent('Neema Mwakalinga · Plot A · 200 kg left')
     fireEvent.click(screen.getByTestId('batch-submit'))
     fireEvent.click(screen.getByTestId('confirm-dialog-confirm'))
 
@@ -135,12 +138,36 @@ describe('buying', () => {
         crop_id: 'crop1',
         code: 'ILU-M-01',
         raw_product_id: 'p1',
+        warehouse_id: 'wh1',
         price_per_kg: 800000,
         currency_id: 'tzs',
         lines: [{ harvest_report_id: 'h1', kg: '200.00' }],
       },
       expect.anything(),
     )
+  })
+
+  test('blocks a stockless purchase and requires an explicit choice without a default', () => {
+    const { rerender } = render(<Card warehouses={[]} defaultWarehouseId={null} />)
+    fill()
+    expect(screen.getByTestId('batch-submit')).toBeDisabled()
+    expect(screen.getByTestId('batch-submit-reason')).toHaveTextContent('Choose a receiving warehouse')
+    rerender(<Card warehouses={warehouses} defaultWarehouseId={null} />)
+    expect(screen.getByTestId('batch-submit')).toBeDisabled()
+    fireEvent.change(screen.getByTestId('batch-warehouse'), { target: { value: 'wh2' } })
+    fireEvent.click(screen.getByTestId('batch-submit'))
+    expect(screen.getByTestId('confirm-dialog')).toHaveTextContent('Mgama shed')
+    fireEvent.click(screen.getByTestId('confirm-dialog-confirm'))
+    expect(createBatch.mutate.mock.calls[0][0]).toMatchObject({ warehouse_id: 'wh2' })
+  })
+
+  test('a removed destination cannot be submitted', () => {
+    const { rerender } = render(<Card warehouses={warehouses} defaultWarehouseId="wh1" />)
+    fill()
+    fireEvent.click(screen.getByTestId('batch-submit'))
+    rerender(<Card warehouses={warehouses.slice(1)} defaultWarehouseId="wh2" />)
+    expect(screen.queryByTestId('confirm-dialog')).toBeNull()
+    expect(screen.getByTestId('batch-submit')).toBeDisabled()
   })
 
   test('a blank kg leaves the line out; nothing to buy keeps the button off', () => {
@@ -161,7 +188,7 @@ describe('buying', () => {
   })
 
   test("the API's refusal of a line shows under that line", () => {
-    createBatch.error = refused({ 'lines.0.kg': ['over-commitment: 200.00 kg available'] })
+    createBatch.error = refused({ 'lines.0.kg': ['over-commitment: 200 kg available'] })
     render(<BuyHarvestCard />)
     fill()
     expect(screen.getByTestId('batch-kg-h1-error')).toHaveTextContent('over-commitment')

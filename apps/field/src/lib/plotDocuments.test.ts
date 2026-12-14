@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest'
+import { fieldIdentity } from '@/lib/offlineStorage'
 import { sessionStore } from '@verzo/api-client/session'
 
 const create = vi.fn()
@@ -41,6 +42,26 @@ describe('uploadPlotDocuments', () => {
     expect(sent.name).toBe('title.jpg')
     expect(sent.type).toBe('image/jpeg')
     expect(result).toEqual({ filed: ['f1'], failed: [] })
+  })
+
+  test('a login change while uploading prevents the next document from being sent', async () => {
+    sessionStore.getState().signIn({ access_token: 'first', token_type: 'Bearer', workspace_ids: [WORKSPACE] })
+    await fieldIdentity(async () => ({
+      user: { id: 'u1', email: null, phone: null, name: 'Officer' }, locale: 'en', must_change_password: false,
+      memberships: [{
+        id: 'm1', workspace_id: WORKSPACE, role: 'field_officer', village_id: VILLAGE, village_name: 'Village',
+        workspace_name: 'Field', display_name: 'Field', person_id: null,
+      }],
+    }))
+    create.mockImplementationOnce(async () => {
+      sessionStore.getState().signIn({ access_token: 'second', token_type: 'Bearer', workspace_ids: [WORKSPACE] })
+      return { data: { id: 'a' } }
+    })
+    await expect(uploadPlotDocuments(VILLAGE, PLOT, [draftFile('a', 'a'), draftFile('b', 'b')]))
+      .rejects.toThrow('Session changed')
+    expect(create).toHaveBeenCalledExactlyOnceWith(WORKSPACE, PLOT, { file: expect.any(File), id: 'a' }, {
+      headers: { Authorization: 'Bearer first' }, signal: expect.any(AbortSignal),
+    })
   })
 
   test('one refused file does not stop the others, and says why', async () => {

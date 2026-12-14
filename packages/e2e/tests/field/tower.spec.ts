@@ -52,8 +52,8 @@ test("the Tower overview shows each village figure as the API gave it", async ({
 
   const productionTile = page.getByTestId("tile-production")
   await expect(productionTile).toContainText("Maize")
-  await expect(productionTile).toContainText("3,200.00 kg")
-  await expect(productionTile).toContainText("1.60 ha")
+  await expect(productionTile).toContainText("3,200 kg")
+  await expect(productionTile).toContainText("1.6 ha")
   await expect(productionTile).toContainText(/not land area/i)
 
   await expect(page.getByTestId("tower-capacity")).toContainText("500 kW")
@@ -84,7 +84,7 @@ test("the production drill shows the cycle area as a sum of cycle areas, and eve
 
   const group = page.getByTestId("production-group")
   await expect(group).toContainText("Planted area across cycles")
-  await expect(group).toContainText("1.60 ha")
+  await expect(group).toContainText("1.6 ha")
   await expect(page.getByText(/The sum of cycle areas/)).toBeVisible()
 
   const row = page.getByTestId("production-row")
@@ -92,7 +92,7 @@ test("the production drill shows the cycle area as a sum of cycle areas, and eve
   await expect(row).toContainText("Maize")
   await expect(row).toContainText("Neema Mushi")
   await expect(row).toContainText("Kipande A")
-  await expect(row).toContainText("3,200.00 kg")
+  await expect(row).toContainText("3,200 kg")
   await expectNoHorizontalScroll(page)
 })
 
@@ -126,8 +126,8 @@ test("the market drill lists the village's demand matches", async ({ page }) => 
 
   const row = page.getByTestId("market-row")
   await expect(row).toContainText("Iringa Grain Traders")
-  await expect(row).toContainText("9,000.00 kg")
-  await expect(row).toContainText("5,600.00 kg")
+  await expect(row).toContainText("9,000 kg")
+  await expect(row).toContainText("5,600 kg")
   await expect(row).toContainText("62.2%")
   await expect(page.getByTestId("market-opportunity")).toContainText("Shared")
   await expectNoHorizontalScroll(page)

@@ -1,3 +1,4 @@
+import { prepared } from '@/lib/offlineStorage'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 
@@ -38,7 +39,7 @@ export async function fetchCrops(): Promise<CropRow[]> {
  */
 export function useCrops() {
   const { i18n } = useTranslation()
-  const query = useQuery({ queryKey: ['crops'], queryFn: fetchCrops, staleTime: 5 * 60_000 })
+  const query = useQuery({ queryKey: ['crops'], queryFn: () => prepared('crops', fetchCrops), staleTime: 5 * 60_000 })
 
   const localised = (query.data ?? []).map((c) => ({
     ...c,

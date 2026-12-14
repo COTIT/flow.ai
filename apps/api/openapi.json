@@ -12205,6 +12205,18 @@
       "DispatchOptions": {
         "description": "What the Field dispatch form may send: farm-guarded, so ops need no office rights.",
         "properties": {
+          "can_create_warehouse": {
+            "description": "Permission to use POST /warehouses. Farm roles alone do not grant it.",
+            "type": "boolean"
+          },
+          "default_warehouse_id": {
+            "description": "Preselected receiving warehouse, if configured.",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "links": {
             "description": "Live supply links this workspace granted.",
             "items": {
@@ -12219,6 +12231,13 @@
             },
             "type": "array"
           },
+          "receiving_warehouses": {
+            "description": "All live warehouses where a new harvest purchase can be received.",
+            "items": {
+              "$ref": "#/components/schemas/DispatchWarehouse"
+            },
+            "type": "array"
+          },
           "warehouses": {
             "description": "Warehouses holding free stock of those lots, by name.",
             "items": {
@@ -12230,7 +12249,9 @@
         "required": [
           "links",
           "lots",
-          "warehouses"
+          "warehouses",
+          "receiving_warehouses",
+          "can_create_warehouse"
         ],
         "type": "object"
       },
@@ -14174,6 +14195,18 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/GeneralLedgerResource"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "Envelope_GoogleChallenge": {
+        "description": "Success body: the result under `data`.",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/GoogleChallenge"
           }
         },
         "required": [
@@ -16909,6 +16942,21 @@
           "data": {
             "items": {
               "$ref": "#/components/schemas/LoginIssue"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "Envelope_Vec_LookupResult": {
+        "description": "Success body: the result under `data`.",
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/LookupResult"
             },
             "type": "array"
           }
@@ -19711,6 +19759,30 @@
           "production"
         ],
         "type": "string"
+      },
+      "GoogleChallenge": {
+        "properties": {
+          "nonce": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "nonce"
+        ],
+        "type": "object"
+      },
+      "GoogleLoginRequest": {
+        "properties": {
+          "credential": {
+            "format": "password",
+            "maxLength": 16384,
+            "type": "string"
+          }
+        },
+        "required": [
+          "credential"
+        ],
+        "type": "object"
       },
       "GrantLinkRequest": {
         "description": "Grant a shop workspace a supply link.",
@@ -23755,7 +23827,7 @@
         "type": "object"
       },
       "IssuedLogin": {
-        "description": "Read the phone and temporary password to the farmer now: the password is never shown again. They must choose their own at first sign-in.",
+        "description": "Read the phone and six-digit activation PIN to the farmer now. It expires in ten minutes and is never shown again. They must choose their own at first sign-in.",
         "properties": {
           "kind": {
             "description": "`initial` (new login) or `reset` (new password; every session of the farmer ended).",
@@ -23767,7 +23839,7 @@
             "type": "string"
           },
           "temp_password": {
-            "example": "k7m2q9xd",
+            "example": "024671",
             "type": "string"
           }
         },
@@ -28378,6 +28450,35 @@
         },
         "required": [
           "country"
+        ],
+        "type": "object"
+      },
+      "OtpRequest": {
+        "properties": {
+          "phone": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "phone"
+        ],
+        "type": "object"
+      },
+      "OtpVerify": {
+        "properties": {
+          "code": {
+            "format": "password",
+            "maxLength": 6,
+            "minLength": 6,
+            "type": "string"
+          },
+          "phone": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "phone",
+          "code"
         ],
         "type": "object"
       },
@@ -33032,6 +33133,20 @@
               "null"
             ]
           },
+          "boundary": {
+            "description": "Ordered latitude/longitude pairs, implicitly closed.",
+            "items": {
+              "items": {
+                "format": "double",
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
           "confidence": {
             "type": [
               "string",
@@ -33068,6 +33183,20 @@
             "example": "1.8000",
             "type": [
               "string",
+              "null"
+            ]
+          },
+          "boundary": {
+            "description": "Walked latitude/longitude pairs. Only village staff see coordinates.",
+            "items": {
+              "items": {
+                "format": "double",
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": [
+              "array",
               "null"
             ]
           },
@@ -37636,6 +37765,23 @@
         ],
         "type": "object"
       },
+      "QuestionCondition": {
+        "description": "Show only when an earlier choice includes this option, or a yes/no answer matches \"yes\"/\"no\".",
+        "properties": {
+          "question_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "question_id",
+          "value"
+        ],
+        "type": "object"
+      },
       "QuestionCreated": {
         "description": "Created question id.",
         "properties": {
@@ -37676,7 +37822,7 @@
         "description": "A question. Editable only while the survey is a draft.",
         "properties": {
           "kind": {
-            "description": "`single_choice`, `multi_choice`, `number`, `text` or `yes_no`.",
+            "description": "`single_choice`, `multi_choice`, `number`, `text`, `yes_no`, `date`, `location`, or optional `photo`.",
             "type": "string"
           },
           "options": {
@@ -37711,6 +37857,16 @@
               "boolean",
               "null"
             ]
+          },
+          "show_if": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/QuestionCondition"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -37728,7 +37884,7 @@
             "type": "string"
           },
           "kind": {
-            "description": "`single_choice`, `multi_choice`, `number`, `text` or `yes_no`.",
+            "description": "`single_choice`, `multi_choice`, `number`, `text`, `yes_no`, `date`, `location`, or optional `photo`.",
             "type": "string"
           },
           "options": {
@@ -37752,6 +37908,16 @@
           },
           "required": {
             "type": "boolean"
+          },
+          "show_if": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/QuestionCondition"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -38648,7 +38814,11 @@
         "description": "POST /farm/vouchers/redeem.",
         "properties": {
           "code": {
-            "type": "string"
+            "description": "Supply exactly one of code and voucher_id.",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "id_type": {
             "description": "The ID document checked: `nida`, `voter`, `driving_licence` or `village_letter`. Never its number.",
@@ -38660,10 +38830,17 @@
               "boolean",
               "null"
             ]
+          },
+          "voucher_id": {
+            "description": "From this staff member's recent respondent search.",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
-          "code",
           "id_type"
         ],
         "type": "object"
@@ -40641,9 +40818,23 @@
           "answers": {
             "type": "object"
           },
+          "assisted_person_id": {
+            "description": "For assigned field officers only. Requires the farmer's explicit consent.",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "client_ref": {
             "format": "uuid",
             "type": "string"
+          },
+          "farmer_consented": {
+            "type": [
+              "boolean",
+              "null"
+            ]
           }
         },
         "required": [
@@ -48323,7 +48514,11 @@
             "$ref": "#/components/schemas/Money"
           },
           "code": {
-            "type": "string"
+            "description": "Never returned to an assisting officer.",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "expires_at": {
             "format": "date-time",
@@ -51409,6 +51604,14 @@
               "null"
             ]
           },
+          "contact_note": {
+            "description": "Null or blank clears the contact note.",
+            "maxLength": 500,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "is_active": {
             "description": "`false` retires the buyer: kept with its demand, left out of new demand.",
             "type": [
@@ -53583,6 +53786,20 @@
         },
         "required": [
           "reason"
+        ],
+        "type": "object"
+      },
+      "VoucherSearchRequest": {
+        "description": "Exact respondent match. The search term is never written to an audit event or URL.",
+        "properties": {
+          "query": {
+            "description": "Full name or complete mobile number.",
+            "maxLength": 200,
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
         ],
         "type": "object"
       },
@@ -56787,6 +57004,427 @@
           }
         },
         "summary": "Farmer sign-in by phone",
+        "tags": [
+          "farm_logins"
+        ]
+      }
+    },
+    "/farm/login/google": {
+      "post": {
+        "operationId": "farm_logins_google_login",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GoogleLoginRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_FarmSession"
+                }
+              }
+            },
+            "description": "Signed in"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Invalid challenge, credential or staff account"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Google sign-in is disabled"
+          },
+          "408": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Request body arrived too slowly"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Request body too large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorBody"
+                }
+              }
+            },
+            "description": "Missing or oversized credential"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Busy or timed out; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Sign in pre-linked Field staff with Google",
+        "tags": [
+          "farm_logins"
+        ]
+      }
+    },
+    "/farm/login/google/challenge": {
+      "post": {
+        "operationId": "farm_logins_google_challenge",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_GoogleChallenge"
+                }
+              }
+            },
+            "description": "Single-use nonce bound to a secure browser cookie for five minutes"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Google sign-in is disabled"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Busy or timed out; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Start Google sign-in for Field staff",
+        "tags": [
+          "farm_logins"
+        ]
+      }
+    },
+    "/farm/login/otp": {
+      "post": {
+        "operationId": "farm_logins_request_otp",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OtpRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Same result for unknown, throttled and eligible numbers"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "SMS not configured"
+          },
+          "408": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Request body arrived too slowly"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Request body too large"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Busy or timed out; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Request a farmer sign-in code by SMS",
+        "tags": [
+          "farm_logins"
+        ]
+      }
+    },
+    "/farm/login/otp/verify": {
+      "post": {
+        "operationId": "farm_logins_verify_otp",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OtpVerify"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_FarmSession"
+                }
+              }
+            },
+            "description": "Signed in"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Invalid, expired or consumed code"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "SMS not configured"
+          },
+          "408": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Request body arrived too slowly"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Request body too large"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Busy or timed out; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Exchange a one-time farmer sign-in code",
         "tags": [
           "farm_logins"
         ]
@@ -94157,7 +94795,7 @@
     },
     "/workspace/{workspace}/farm/buyers/{buyer}": {
       "patch": {
-        "description": "ops or admin: rename, change channel, retire (`is_active: false`) or bring back. A retired buyer keeps its demand and is left out of `?active=true`.",
+        "description": "ops or admin: rename, change channel, edit or clear contact note, retire (`is_active: false`) or bring back. A retired buyer keeps its demand and is left out of `?active=true`.",
         "operationId": "farm_market_buyers_update",
         "parameters": [
           {
@@ -95654,7 +96292,7 @@
                 }
               }
             },
-            "description": "Not awaiting verification, or the registrar verifying their own household"
+            "description": "Not awaiting verification, or the capturer verifying their own record"
           },
           "429": {
             "content": {
@@ -96217,7 +96855,7 @@
     },
     "/workspace/{workspace}/farm/dispatch/options": {
       "get": {
-        "description": "ops or admin. The live supply links this workspace granted (with the shop's name), the raw lots of its supply batches, and the warehouses holding their free stock. The Field dispatch form reads this instead of the office's link and warehouse lists.",
+        "description": "ops or admin. The live supply links this workspace granted (with the shop's name), the raw lots of its supply batches, the warehouses holding their free stock, all receiving warehouses, the default and warehouse creation permission. The Field dispatch form reads this instead of the office's link and warehouse lists.",
         "operationId": "farm_supply_dispatch_options",
         "parameters": [
           {
@@ -97773,7 +98411,7 @@
                 }
               }
             },
-            "description": "Not awaiting verification, or the registrar verifying their own household"
+            "description": "Not awaiting verification, or the capturer verifying their own record"
           },
           "429": {
             "content": {
@@ -98959,7 +99597,7 @@
                 }
               }
             },
-            "description": "Not awaiting verification, or the registrar verifying their own household"
+            "description": "Not awaiting verification, or the capturer verifying their own record"
           },
           "429": {
             "content": {
@@ -103381,7 +104019,7 @@
                 }
               }
             },
-            "description": "Not awaiting verification, or the registrar verifying their own household"
+            "description": "Not awaiting verification, or the capturer verifying their own record"
           },
           "429": {
             "content": {
@@ -104540,7 +105178,7 @@
                 }
               }
             },
-            "description": "Not awaiting verification, or the registrar verifying their own household"
+            "description": "Not awaiting verification, or the capturer verifying their own record"
           },
           "429": {
             "content": {
@@ -109446,7 +110084,7 @@
     },
     "/workspace/{workspace}/farm/surveys/{survey}/responses": {
       "post": {
-        "description": "The household's answers in one go. Issues the household's voucher. A retry with the same `client_ref` returns the same voucher.",
+        "description": "The household's answers in one go. An assigned field officer may record consent and answer for a farmer. Only the household receives the code. A retry with the same `client_ref` returns the same receipt.",
         "operationId": "farm_surveys_answer",
         "parameters": [
           {
@@ -109521,6 +110159,16 @@
             },
             "description": "Missing, invalid or expired token"
           },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Not an assigned officer"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -109559,7 +110207,7 @@
                 }
               }
             },
-            "description": "Request body too large"
+            "description": "Combined survey answers exceed 2 MiB"
           },
           "422": {
             "content": {
@@ -111632,6 +112280,181 @@
         "summary": "Village supply by crop and month",
         "tags": [
           "farm_market"
+        ]
+      }
+    },
+    "/workspace/{workspace}/farm/vouchers/find": {
+      "post": {
+        "description": "Staff only. Exact full name or phone. Up to 10 unexpired vouchers in the caller's villages, newest first. Each match is logged without the search term. The same staff member may redeem a match by ID for ten minutes.",
+        "operationId": "farm_vouchers_find",
+        "parameters": [
+          {
+            "description": "Workspace id",
+            "in": "path",
+            "name": "workspace",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoucherSearchRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_Vec_LookupResult"
+                }
+              }
+            },
+            "description": "Scoped matches, without voucher codes"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Malformed optional assistant action headers"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing, invalid or expired token"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Caller is not field staff"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Unknown workspace or access denied"
+          },
+          "408": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Request body arrived too slowly"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Optional assistant action approval unavailable, changed, expired or consumed"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Request body too large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorBody"
+                }
+              }
+            },
+            "description": "Invalid search"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Busy or timed out; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Find outstanding vouchers by respondent",
+        "tags": [
+          "farm_vouchers"
         ]
       }
     },

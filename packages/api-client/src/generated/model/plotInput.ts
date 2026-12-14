@@ -9,6 +9,11 @@
 export interface PlotInput {
   /** @nullable */
   area_ha?: string | null;
+  /**
+     * Ordered latitude/longitude pairs, implicitly closed.
+     * @nullable
+     */
+  boundary?: number[][] | null;
   /** @nullable */
   confidence?: string | null;
   /** @maxLength 120 */

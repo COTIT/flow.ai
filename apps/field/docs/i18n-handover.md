@@ -1,6 +1,6 @@
 # Swahili handover — Ruaha 360
 
-Generated 2026-12-08 from `src/i18n/en/common.json`. Do not edit by hand;
+Generated 2026-12-14 from `src/i18n/en/common.json`. Do not edit by hand;
 regenerate with `pnpm i18n:handover`.
 
 ## What this is
@@ -22,12 +22,12 @@ string is not.
 ## Priority
 
 - **Required** — the farmer and officer surfaces, and the chrome both of
-  them render. 946 strings. CLAUDE.md specifies these ship
+  them render. 1040 strings. CLAUDE.md specifies these ship
   complete Swahili.
-- **Optional** — Ops and Tower. 576 strings. These may ship
+- **Optional** — Ops and Tower. 583 strings. These may ship
   English for the demo.
 
-1522 strings in total: 35 reviewed, 1487 draft, 0 missing. 468 flagged for a closer look (see the Flag note).
+1623 strings in total: 35 reviewed, 1588 draft, 0 missing. 468 flagged for a closer look (see the Flag note).
 
 ## How to read the table
 
@@ -57,6 +57,7 @@ string is not.
 | `a11y.skipToContent` | Skip to content | Ruka hadi kwenye maudhui | draft | Flag: Drafter: 'Ruka hadi kwenye maudhui' composed; 'Ruka' unverified. |
 | `auditTrail.blocked` | Could not redeem: {{reason}} | Haikuweza kukabidhiwa: {{reason}} | draft | Keep {{reason}} Flag: Drafter: 'Could not redeem' -> 'Haikuweza kukabidhiwa' (redeem = kabidhi, glossary UNVERIFIED). Subject concord assumes 'vocha/motisha' unspecified; may need adjusting. |
 | `auditTrail.empty` | Nothing recorded yet. | Bado hakuna kilichorekodiwa. | draft |  |
+| `auditTrail.farmerTitle` | Voucher history | Historia ya vocha | draft |  |
 | `auditTrail.heldForAudit` | Held for an in-person audit | Imeshikiliwa kwa ukaguzi wa ana kwa ana | draft | Flag: Drafter: 'in-person audit' -> 'ukaguzi wa ana kwa ana' (composed; 'ukaguzi' UNVERIFIED). |
 | `auditTrail.idSeen` | ID checked: {{type}} | Kitambulisho kilichokaguliwa: {{type}} | draft | Keep {{type}} |
 | `auditTrail.idType.driving_licence` | Driving licence | Leseni ya udereva | draft | Flag: Drafter: 'Leseni ya udereva' UNVERIFIED in glossary. |
@@ -64,6 +65,7 @@ string is not.
 | `auditTrail.idType.village_letter` | Village letter | Barua ya kijiji | draft | Flag: Drafter: 'Barua ya kijiji' is a composed name for the ID-substitute document; exact Tanzanian name unknown. |
 | `auditTrail.idType.voter` | Voter card | Kadi ya mpiga kura | draft |  |
 | `auditTrail.kind.answered` | Survey answered | Dodoso limejibiwa | draft |  |
+| `auditTrail.kind.household_corrected` | Household corrected | Kaya imesahihishwa | draft |  |
 | `auditTrail.kind.household_registered` | Household registered | Kaya imesajiliwa | draft |  |
 | `auditTrail.kind.household_verified` | Household verified | Kaya imehakikiwa | draft |  |
 | `auditTrail.kind.issued` | Voucher issued | Vocha imetolewa | draft |  |
@@ -75,9 +77,10 @@ string is not.
 | `auditTrail.kind.survey_published` | Survey published | Dodoso limechapishwa | draft | Flag: Drafter: 'published' -> 'limechapishwa'; 'kuchapisha' is print/publish, may read as printed. Alternative 'limetolewa'. Cross-check (natural): 'limechapishwa' back-translates as 'printed/issued'; for a survey made live in the app it may read as printed on paper (drafter also flagged). |
 | `auditTrail.kind.voided` | Voucher cancelled | Vocha imeghairiwa | draft |  |
 | `auditTrail.reason` | Reason: {{reason}} | Sababu: {{reason}} | draft | Keep {{reason}} |
+| `auditTrail.redeemRefused` | Redemption refused | Ukabidhi wa vocha umekataliwa | draft |  |
 | `auditTrail.role.admin` | Admin | Msimamizi | draft | Flag: Drafter: 'Msimamizi' (glossary UNVERIFIED). |
 | `auditTrail.role.farmer` | Farmer | Mkulima | draft |  |
-| `auditTrail.role.field_officer` | Field officer | Afisa wa uwandani | draft | Flag: Drafter: 'Afisa wa uwandani' per glossary decision (composed, unverified). |
+| `auditTrail.role.field_officer` | Field officer | Afisa wa Ruaha | draft | Flag: Drafter: 'Afisa wa uwandani' per glossary decision (composed, unverified). |
 | `auditTrail.role.ops` | Ops | Uendeshaji | draft | Flag: Drafter: 'Ops' role -> 'Uendeshaji' (glossary UNVERIFIED, means 'operations'). |
 | `auditTrail.role.unknown` | Unknown role | Jukumu halijulikani | draft |  |
 | `auditTrail.title` | Audit trail | Kumbukumbu za ukaguzi | draft | Flag: Drafter: 'Audit trail' = 'Kumbukumbu za ukaguzi' (glossary UNVERIFIED). Cross-check (natural): 'Kumbukumbu za ukaguzi' back-translates as 'audit records (records of checking)'; it reads as a list of inspections rather than a who-did-what trail. Glossary-locked, so only for the native reviewer. |
@@ -125,10 +128,10 @@ string is not.
 | `cropAdmin.lead` | The crops farmers grow here, with their English and Kiswahili names. Officers pick from this list when they register a farm. | Mazao yanayolimwa na wakulima hapa, kwa majina ya Kiingereza na Kiswahili. Maafisa huchagua kutoka orodha hii wanaposajili shamba. | draft |  |
 | `cropAdmin.measure.area` | Planted area (ha) | Eneo lililopandwa (ha) | draft |  |
 | `cropAdmin.measure.tree_count` | Number of trees | Idadi ya miti | draft |  |
-| `cropAdmin.measure.unit_count` | Number of units | Idadi ya vitengo | draft |  |
+| `cropAdmin.measure.unit_count` | Number of units | Idadi | draft |  |
 | `cropAdmin.measuredBy` | Measured by | Hupimwa kwa | draft |  |
 | `cropAdmin.measureHint` | What an officer records for each planting of this crop. | Kile afisa anachorekodi kwa kila upandaji wa zao hili. | draft |  |
-| `cropAdmin.nameEn` | English name | Jina la Kiingereza | draft |  |
+| `cropAdmin.nameEn` | English name | Jina la English | draft |  |
 | `cropAdmin.nameSw` | Kiswahili name | Jina la Kiswahili | draft |  |
 | `cropAdmin.noneDetail` | Add the crops your farmers grow. Officers choose from them at registration, and Record demand and Buy harvest only offer crops from this list. | Ongeza mazao wanayolima wakulima wako. Maafisa huyachagua wakati wa usajili, na Rekodi mahitaji na Nunua mavuno hutoa mazao ya orodha hii tu. | draft |  |
 | `cropAdmin.noneTitle` | No crops yet | Bado hakuna mazao | draft |  |
@@ -150,14 +153,15 @@ string is not.
 | `cycleDetail.superseded` | superseded | imebadilishwa na mpya | draft | Flag: Replaced after the cross-check. Meaning: this figure was replaced by a newer one and is excluded from totals. Drafter: 'imepitwa na mpya' (overtaken by a newer one) is my composition; agreement varies with the noun. Cross-check (meaning): "imepitwa na mpya" was read as "overtaken by a new one"; it does not clearly say the figure was replaced and is excluded from totals (superseded), and the agreement is fixed to one noun class. |
 | `cycleDetail.trees_one` | 1 tree | mti 1 | draft |  |
 | `cycleDetail.trees_other` | {{count}} trees | miti {{count}} | draft | Keep {{count}} |
-| `cycleDetail.units_one` | 1 unit | kitengo 1 | draft | Flag: Drafter: 'Unit' as a crop count (not equipment) rendered 'kitengo'/'vitengo'; unsure what the unit is (e.g. hives, beds). Also unused in source. |
-| `cycleDetail.units_other` | {{count}} units | vitengo {{count}} | draft | Keep {{count}} |
+| `cycleDetail.units_one` | {{count}} unit | {{count}} | draft | Keep {{count}} Flag: Drafter: 'Unit' as a crop count (not equipment) rendered 'kitengo'/'vitengo'; unsure what the unit is (e.g. hives, beds). Also unused in source. |
+| `cycleDetail.units_other` | {{count}} units | {{count}} | draft | Keep {{count}} |
 | `cycleDetail.window` | Harvest window | Kipindi cha kuvuna | draft |  |
 | `cycleStatus.abandoned` | Abandoned | Imeachwa | draft | Flag: Drafter: 'Imeachwa' for Abandoned cycle; plain word, not in glossary. |
 | `cycleStatus.growing` | Growing | Inakua | draft |  |
 | `cycleStatus.harvested` | Harvested | Imevunwa | draft |  |
 | `cycleStatus.planned` | Planned | Imepangwa | draft |  |
 | `dbError.addPhoneFirst` | Add a phone number before issuing a login. | Ongeza namba ya simu kabla ya kutoa akaunti ya kuingia. | draft | Flag: Drafter: 'Login' (issuing a login) rendered 'akaunti ya kuingia' (composed); consistent across personHasLogin, phoneHasLogin. Glossary has 'kadi ya kuingia' for the printed card. |
+| `dbError.assistedRedeem` | You helped answer this survey. Another staff member must pay this voucher. | Ulisaidia kujibu dodoso hili. Mfanyakazi mwingine lazima alipe vocha hii. | draft |  |
 | `dbError.buyBadHarvest` | The harvest figure must be the current, verified actual figure for this village and crop. | Kiasi cha mavuno lazima kiwe kiasi halisi cha sasa kilichohakikiwa cha kijiji hiki na zao hili. | draft |  |
 | `dbError.buyNoManager` | The harvest's farm has no primary manager. | Shamba la mavuno haya halina msimamizi mkuu. | draft | Flag: Drafter: 'msimamizi mkuu' (primary manager) composed; no glossary term. |
 | `dbError.buyOwnVerification` | A harvest you verified must be bought by someone else. | Mavuno uliyoyahakiki lazima yanunuliwe na mtu mwingine. | draft |  |
@@ -170,6 +174,7 @@ string is not.
 | `dbError.householdNeedsChecking` | Your household record needs checking by an officer. | Rekodi ya kaya yako inahitaji kukaguliwa na afisa. | draft | Flag: Drafter: 'Checking' rendered 'kukaguliwa' (not 'kuhakikiwa') to keep it distinct from formal verification; reviewer may prefer hakiki. |
 | `dbError.householdNeedsSecondVerifier` | Your household must be verified by a second staff member. | Kaya yako lazima ihakikiwe na mfanyakazi wa pili. | draft | Flag: Drafter: 'Staff member' rendered 'mfanyakazi' (not in glossary). Also used in voucher and staffPasswordNotHere strings. |
 | `dbError.householdNotVerified` | Your household has not been verified yet. | Kaya yako bado haijahakikiwa. | draft |  |
+| `dbError.invalidCondition` | Each condition must match an earlier choice or yes/no question. | Kila sharti lazima lilingane na jibu la swali la awali la kuchagua au la ndiyo au hapana. | draft |  |
 | `dbError.lotQuarantined` | This batch is on hold, so it can't be sent. Release it first. | Bechi hii imesimamishwa, kwa hiyo haiwezi kutumwa. Iruhusu kwanza. | draft | Flag: Drafter: 'imesimamishwa' (on hold) and 'Iruhusu' (release) composed; no glossary terms. |
 | `dbError.lotRecalled` | This batch is recalled, so it can't be sent. | Bechi hii imerudishwa, kwa hiyo haiwezi kutumwa. | draft | Flag: Drafter: 'imerudishwa' (recalled) composed; no glossary term for a product recall. |
 | `dbError.notAwaitingVerification` | That record is not awaiting verification. | Rekodi hiyo haisubiri kuhakikiwa. | draft |  |
@@ -187,11 +192,15 @@ string is not.
 | `dbError.phoneRequired` | A phone number is required so the farmer can sign in. | Namba ya simu inahitajika ili mkulima aweze kuingia. | draft |  |
 | `dbError.questionChooseOne` | Question {{position}}: choose one of the listed options. | Swali {{position}}: chagua mojawapo ya chaguo zilizoorodheshwa. | draft | Keep {{position}} |
 | `dbError.questionChooseSome` | Question {{position}}: choose from the listed options. | Swali {{position}}: chagua kutoka kwenye chaguo zilizoorodheshwa. | draft | Keep {{position}} |
+| `dbError.questionDate` | Question {{position}}: enter a valid date. | Swali {{position}}: andika tarehe sahihi. | draft | Keep {{position}} |
 | `dbError.questionEnterNumber` | Question {{position}}: enter a number. | Swali {{position}}: andika namba. | draft | Keep {{position}} |
+| `dbError.questionLocation` | Question {{position}}: enter a valid location. | Swali {{position}}: weka eneo sahihi. | draft | Keep {{position}} |
+| `dbError.questionPhoto` | Question {{position}}: choose a JPEG photo up to 300 KB. | Swali {{position}}: chagua picha ya JPEG isiyozidi KB 300. | draft | Keep {{position}} |
 | `dbError.questionRequired` | Question {{position}} is required. | Swali {{position}} ni lazima. | draft | Keep {{position}} |
 | `dbError.questionTooLong` | Question {{position}}: answer in at most 2000 characters. | Swali {{position}}: jibu lisizidi herufi 2000. | draft | Keep {{position}} |
 | `dbError.questionYesNo` | Question {{position}}: answer yes or no. | Swali {{position}}: jibu ndiyo au hapana. | draft | Keep {{position}} |
 | `dbError.recordIdDocument` | Record which ID document you checked. | Andika aina ya kitambulisho ulichokagua. | draft |  |
+| `dbError.redeemNeedsVerification` | Another staff member must verify the corrected household before handover. | Mfanyakazi mwingine lazima ahakiki kaya iliyosahihishwa kabla ya kukabidhi vocha. | draft |  |
 | `dbError.redeemOwnHousehold` | You cannot redeem a voucher for your own household. | Huwezi kukabidhi vocha ya kaya yako mwenyewe. | draft |  |
 | `dbError.redeemOwnRegistration` | You registered this household, so another staff member must redeem this voucher. | Ulisajili kaya hii, kwa hiyo mfanyakazi mwingine lazima akabidhi vocha hii. | draft |  |
 | `dbError.redeemOwnVerification` | You verified this household, so another staff member must redeem this voucher. | Ulihakiki kaya hii, kwa hiyo mfanyakazi mwingine lazima akabidhi vocha hii. | draft |  |
@@ -271,7 +280,7 @@ string is not.
 | `error.network` | No network. Check your connection and try again. | Hakuna mtandao. Angalia muunganisho wako kisha ujaribu tena. | draft | Flag: Drafter: Claude, field states step 1; unreviewed. |
 | `error.notAllowed` | You do not have permission to do that. | Huna ruhusa ya kufanya hivyo. | draft |  |
 | `error.numericOverflow` | One of the numbers is too large for the field it was typed into. Check the figures and try again. | Moja ya namba ni kubwa mno kwa kisanduku ulichoiandikia. Angalia namba kisha ujaribu tena. | draft |  |
-| `error.offlineTitle` | You're offline. Check your signal and try again. | Hakuna mtandao. Hakikisha simu yako ina mtandao kisha ujaribu tena. | draft |  |
+| `error.offlineTitle` | You're offline. Check your signal and try again. | Hakuna mtandao. Hakikisha kifaa chako kimeunganishwa na mtandao, kisha ujaribu tena. | draft |  |
 | `error.oneCurrentHarvest` | A crop cycle can only have one current harvest figure. Supersede the existing one instead. | Msimu wa zao unaweza kuwa na kiasi kimoja tu cha sasa cha mavuno. Badala yake, weka kiasi kipya kuchukua nafasi ya kilichopo. | draft | Flag: Drafter: 'Supersede' rendered 'chukua nafasi ya kilichopo kwa kiasi kipya' (replace the existing with a new figure); no glossary term. |
 | `error.personHasLogin` | This person already has an app login. | Mtu huyu tayari ana akaunti ya kuingia kwenye programu. | draft |  |
 | `error.quantityNotNegative` | The quantity cannot be negative. | Idadi haiwezi kuwa chini ya sifuri. | draft |  |
@@ -309,31 +318,35 @@ string is not.
 | `farmDetail.notFoundTitle` | Farm not found | Shamba halikupatikana | draft |  |
 | `farmDetail.plotCount` | Plots | Vipande vya shamba | draft |  |
 | `farmDetail.plots` | Plots | Vipande vya shamba | draft |  |
+| `farmerLogin.assist` | Help the farmer sign in on their phone | Msaidie mkulima kuingia kwenye simu yake | draft |  |
 | `farmerLogin.cancel` | Cancel | Ghairi | draft | Flag: Drafter: 'Ghairi' is UNVERIFIED in glossary; also used in voucherStatus.void 'Imeghairiwa' and voucher.voided/auditTrail.kind.voided. |
 | `farmerLogin.detail` | Give these to the farmer. They sign in with their phone number and must choose their own password straight away. | Mpe mkulima taarifa hizi. Ataingia kwa namba yake ya simu na lazima achague neno lake la siri papo hapo. | draft | Flag: Changed after the cross-check; unreviewed. |
 | `farmerLogin.done` | Done | Maliza | draft | Flag: Drafter: 'Done' button rendered 'Maliza' (glossary UNVERIFIED). |
 | `farmerLogin.failed` | The farmer is registered, but the app login could not be created. | Mkulima amesajiliwa, lakini akaunti ya programu haikuweza kuundwa. | draft |  |
 | `farmerLogin.historyInitial` | Login created by {{name}} | Akaunti iliundwa na {{name}} | draft | Keep {{name}} |
 | `farmerLogin.historyNone` | No app login yet. | Bado hakuna akaunti ya programu. | draft |  |
-| `farmerLogin.historyReset` | Password reset by {{name}} | Neno la siri lilirudishwa na {{name}} | draft | Keep {{name}} |
+| `farmerLogin.historyReset` | Password reset by {{name}} | Neno la siri liliwekwa upya na {{name}} | draft | Keep {{name}} |
 | `farmerLogin.historyTitle` | App login | Akaunti ya programu | draft |  |
+| `farmerLogin.instructions` | Scan this QR with the farmer’s phone. Enter the phone number and PIN there. Let the farmer choose a private password. | Tumia simu ya mkulima kusoma QR hii. Andika namba ya simu na PIN. Mwachie mkulima achague neno lake la siri. | draft |  |
 | `farmerLogin.issue` | Create app login | Unda akaunti ya programu | draft |  |
 | `farmerLogin.issuing` | Creating login… | Inaunda akaunti… | draft |  |
+| `farmerLogin.loginQr` | Open the Ruaha sign-in page | Fungua ukurasa wa kuingia Ruaha | draft |  |
 | `farmerLogin.mustChange` | Waiting for the farmer to choose their own password. | Inasubiri mkulima achague neno lake la siri mwenyewe. | draft |  |
 | `farmerLogin.password` | Temporary password | Neno la siri la muda | draft |  |
 | `farmerLogin.phone` | Phone number | Namba ya simu | draft |  |
-| `farmerLogin.reset` | Reset app password | Rudisha neno la siri la programu | draft |  |
-| `farmerLogin.resetConfirm` | Reset password | Rudisha neno la siri | draft |  |
-| `farmerLogin.resetConfirmDetail` | Their current password stops working and anyone signed in with it is signed out. You will get a new temporary password to give them. | Neno lake la siri la sasa litaacha kufanya kazi, na yeyote aliyeingia nalo atatolewa kwenye programu. Utapata neno la siri la muda jipya la kumpa. | draft | Flag: Drafter: 'new temporary password' written 'neno jipya la siri la muda' (jipya agrees with neno). Glossary 'neno la siri jipya' agrees with the closer noun; reviewer to settle agreement. |
-| `farmerLogin.resetConfirmTitle` | Reset this farmer's app password? | Rudisha neno la siri la programu la mkulima huyu? | draft |  |
-| `farmerLogin.resetting` | Resetting… | Inarudisha… | draft |  |
+| `farmerLogin.pin` | Single-use PIN · expires in 10 minutes | PIN ya mara moja · inaisha baada ya dakika 10 | draft |  |
+| `farmerLogin.reset` | Reset app password | Weka upya neno la siri la programu | draft |  |
+| `farmerLogin.resetConfirm` | Reset password | Weka upya neno la siri | draft |  |
+| `farmerLogin.resetConfirmDetail` | Reset signs the farmer out everywhere and replaces their password with a one-time PIN valid for ten minutes. | Kuweka upya humtoa mkulima kwenye vifaa vyote na kubadilisha neno lake la siri kuwa PIN ya mara moja inayotumika kwa dakika kumi. | draft | Flag: Drafter: 'new temporary password' written 'neno jipya la siri la muda' (jipya agrees with neno). Glossary 'neno la siri jipya' agrees with the closer noun; reviewer to settle agreement. |
+| `farmerLogin.resetConfirmTitle` | Reset this farmer's app password? | Weka upya neno la siri la programu la mkulima huyu? | draft |  |
+| `farmerLogin.resetting` | Resetting… | Inaweka upya… | draft |  |
 | `farmerLogin.retry` | Try again | Jaribu tena | draft |  |
 | `farmerLogin.shownOnce` | Shown once. Write it down for the farmer now; it cannot be shown again. | Huonyeshwa mara moja. Liandike sasa kwa ajili ya mkulima; haliwezi kuonyeshwa tena. | draft | Flag: Drafter: Object concord 'li-' refers to 'neno la siri'; check reads naturally to a farmer/officer. |
 | `farmerLogin.title` | App login for the farmer | Akaunti ya programu ya mkulima | draft | Flag: Drafter: 'App login' rendered as 'Akaunti ya programu' (app account). 'login' as a noun has no glossary term; also affects issue/history/audit strings. 'programu' for 'app' is common but unverified. |
-| `farmerOpportunities.buyerWithOps` | Your field officer holds the buyer details. | Afisa wako wa uwandani ana taarifa za mnunuzi. | draft |  |
+| `farmerOpportunities.buyerWithOps` | Your field officer holds the buyer details. | Afisa wako wa Ruaha ana taarifa za mnunuzi. | draft |  |
 | `farmerOpportunities.noneDetail` | None of your harvest has been put forward to a buyer yet. | Bado hakuna mavuno yako yaliyopendekezwa kwa mnunuzi. | draft |  |
 | `farmerOpportunities.noneTitle` | No opportunities yet | Bado hakuna fursa | draft |  |
-| `farmerOpportunities.notASale` | An opportunity is not a sale, a delivery or a payment. It records that your harvest has been put forward to a buyer. Nothing has moved and nothing is owed. | Fursa si mauzo, si uwasilishaji wa mazao wala si malipo. Inaonyesha kwamba mavuno yako yamependekezwa kwa mnunuzi. Hakuna kilichohamishwa na hakuna deni lolote. | draft | An opportunity is NOT a sale, a delivery or a payment. "Accepted" means both sides agreed to keep talking. Flag: Drafter: Glossary bans 'mauzo' for the opportunity itself, but the negation 'not a sale' needs a word for sale; 'mauzo' used only inside the negation. 'delivery' rendered 'uwasilishaji wa mazao' (collides with 'wasilisha'=submit). 'Nothing is owed' = 'hakuna anayedaiwa chochote' unverified. Same in farmHome.notASale. |
+| `farmerOpportunities.notASale` | Your harvest was offered to a buyer. This is not a sale, delivery or payment. | Mavuno yako yamependekezwa kwa mnunuzi. Hii si mauzo, utoaji wa mazao wala malipo. | draft | An opportunity is NOT a sale, a delivery or a payment. "Accepted" means both sides agreed to keep talking. Flag: Drafter: Glossary bans 'mauzo' for the opportunity itself, but the negation 'not a sale' needs a word for sale; 'mauzo' used only inside the negation. 'delivery' rendered 'uwasilishaji wa mazao' (collides with 'wasilisha'=submit). 'Nothing is owed' = 'hakuna anayedaiwa chochote' unverified. Same in farmHome.notASale. |
 | `farmerOpportunities.opportunityTotal` | Opportunity total | Jumla katika fursa hii | draft | An opportunity is NOT a sale, a delivery or a payment. "Accepted" means both sides agreed to keep talking. Flag: Cross-check (meaning): "Jumla ya fursa" can be read as the total number of opportunities, not the total quantity within this one opportunity. |
 | `farmerOpportunities.title` | Opportunities | Fursa | draft |  |
 | `farmerOpportunities.yourShare` | Your share | Sehemu yako | draft |  |
@@ -341,7 +354,7 @@ string is not.
 | `farmHome.cycles` | Crops growing | Mazao yanayokua | draft |  |
 | `farmHome.farms` | Farms | Mashamba | draft |  |
 | `farmHome.latestRequest` | Latest equipment request | Ombi la karibuni la vifaa | draft |  |
-| `farmHome.noFarmDetail` | Your field officer has not registered your farm yet. Ask them to add it. | Afisa wako wa uwandani bado hajasajili shamba lako. Mwombe alisajili. | draft |  |
+| `farmHome.noFarmDetail` | Your field officer has not registered your farm yet. Ask them to add it. | Afisa wako wa Ruaha bado hajasajili shamba lako. Mwombe alisajili. | draft |  |
 | `farmHome.noFarmTitle` | No farm recorded yet | Bado hakuna shamba lililorekodiwa | draft |  |
 | `farmHome.noOpportunities` | None of your harvest has been put forward to a buyer yet. | Bado hakuna mavuno yako yaliyopendekezwa kwa mnunuzi. | draft |  |
 | `farmHome.noRequests` | You have not asked for any equipment yet. | Bado hujaomba kifaa chochote. | draft |  |
@@ -356,30 +369,34 @@ string is not.
 | `farmHome.title` | My farm | Shamba langu | draft |  |
 | `harvestKind.actual` | Actual | Halisi | draft |  |
 | `harvestKind.expected` | Expected | Yanayotarajiwa | draft |  |
-| `language.en` | English | Kiingereza | reviewed |  |
+| `language.en` | English | English | reviewed |  |
 | `language.notSaved` | Language changed for now, but could not be saved. | Lugha imebadilishwa kwa sasa, lakini haikuweza kuhifadhiwa. | draft |  |
 | `language.sw` | Kiswahili | Kiswahili | reviewed |  |
 | `login.email` | Phone number or email | Namba ya simu au barua pepe | draft | Flag: Drafter: Key name says email but string is 'phone number or email'; 'barua pepe' is standard for email. |
 | `login.emailInvalid` | Enter a Tanzanian mobile number, for example 0712 345 678, or an email address. | Weka namba ya simu ya mkononi ya Tanzania, kwa mfano 0712 345 678, au anwani ya barua pepe. | draft | Flag: Drafter: Example number 0712 345 678 kept as is. |
 | `login.emailRequired` | Enter your phone number or email address. | Weka namba yako ya simu au anwani ya barua pepe. | draft |  |
 | `login.expired` | Your session ended. Sign in again. | Muda wa kuingia umeisha. Ingia tena. | draft | Flag: Drafter: composed ('Muda wa kuingia umeisha' / 'Majaribio mengi mno'); not in the glossary. |
-| `login.forgot` | Forgot password? Ask your field officer or the Ruaha office. | Umesahau neno la siri? Muulize afisa wako wa uwandani au ofisi ya Ruaha. | draft |  |
+| `login.forgot` | Forgot password? Ask your field officer or the Ruaha office. | Umesahau neno la siri? Muulize afisa wako wa Ruaha au ofisi ya Ruaha. | draft |  |
+| `login.googleDenied` | Google sign-in failed. Use your linked staff account or sign in with your password. | Imeshindikana kuingia kwa Google. Tumia akaunti yako ya mfanyakazi iliyounganishwa au ingia kwa neno lako la siri. | draft |  |
+| `login.googleStaff` | Google sign-in for linked staff accounts | Ingia kwa Google ukitumia akaunti ya mfanyakazi iliyounganishwa | draft |  |
+| `login.googleUnavailable` | Google sign-in is unavailable. Try again or use your password. | Huwezi kuingia kwa Google kwa sasa. Jaribu tena au tumia neno lako la siri. | draft |  |
 | `login.invalid` | That phone number or email and password do not match an account. | Namba ya simu au barua pepe na neno la siri havilingani na akaunti yoyote. | draft |  |
 | `login.lockedOut` | Too many sign-in attempts. Wait a few minutes, then try again. | Majaribio mengi mno ya kuingia. Subiri dakika chache, kisha ujaribu tena. | draft | Flag: Drafter: composed ('Muda wa kuingia umeisha' / 'Majaribio mengi mno'); not in the glossary. |
 | `login.lockedOutFor` | Too many sign-in attempts. Try again in {{minutes}} min. | Majaribio mengi mno ya kuingia. Jaribu tena baada ya dakika {{minutes}}. | draft | Keep {{minutes}} Flag: Drafter: composed ('Muda wa kuingia umeisha' / 'Majaribio mengi mno'); not in the glossary. |
 | `login.network` | No network. Check your connection and try again. | Hakuna mtandao. Angalia muunganisho wako kisha ujaribu tena. | draft | Flag: Drafter: Claude, field states step 1; unreviewed. |
 | `login.password` | Password | Neno la siri | draft |  |
 | `login.passwordRequired` | Enter your password. | Weka neno lako la siri. | draft |  |
+| `login.pinHelp` | If your officer gave you a PIN, enter it here within ten minutes. | Ukipewa PIN na afisa wako, iweke hapa ndani ya dakika kumi. | draft |  |
 | `login.submit` | Sign in | Ingia | draft |  |
 | `login.submitting` | Signing in… | Inaingia… | draft |  |
 | `login.title` | Sign in | Ingia | draft |  |
 | `login.unexpected` | Something went wrong signing in. | Kuna tatizo wakati wa kuingia. | draft |  |
 | `myFarm.expected` | Expected harvest | Mavuno yanayotarajiwa | draft |  |
 | `myFarm.noCycles` | No crops recorded on this plot yet | Bado hakuna zao lililorekodiwa katika kipande hiki | draft |  |
-| `myFarm.noFarmDetail` | A field officer will register your farm and it will appear here. | Afisa wa uwandani atasajili shamba lako na litaonekana hapa. | draft |  |
+| `myFarm.noFarmDetail` | A field officer will register your farm and it will appear here. | Afisa wa Ruaha atasajili shamba lako na litaonekana hapa. | draft |  |
 | `myFarm.noFarmTitle` | No farm recorded yet | Bado hakuna shamba lililorekodiwa | draft |  |
 | `myFarm.noPlots` | No plots recorded on this farm yet | Bado hakuna kipande cha shamba kilichorekodiwa katika shamba hili | draft |  |
-| `myFarm.readOnly` | This is a record of what has been registered. Ask your field officer to change anything. | Hizi ni taarifa za kile kilichosajiliwa. Mwombe afisa wako wa uwandani abadilishe chochote. | draft |  |
+| `myFarm.readOnly` | This is a record of what has been registered. Ask your field officer to change anything. | Hizi ni taarifa za kile kilichosajiliwa. Mwombe afisa wako wa Ruaha abadilishe chochote. | draft |  |
 | `myFarm.title` | My farm | Shamba langu | draft |  |
 | `nav.buyers` | Buyers | Wanunuzi | draft |  |
 | `nav.catalogue` | Resources | Rasilimali | draft | Flag: Drafter: 'Rasilimali' (resources) not in glossary: unverified. |
@@ -390,7 +407,7 @@ string is not.
 | `nav.equipment` | Resources | Rasilimali | draft | Flag: Drafter: 'Rasilimali' (resources) not in glossary: unverified. Same word as nav.catalogue; shortened from 'Vifaa na mikopo' on 19 Oct 2026 so the tab label stays on one line. |
 | `nav.featureOff` | This feature isn't switched on for your project | Huduma hii haijawashwa kwa mradi wako | draft |  |
 | `nav.menu` | Menu | Menyu | draft |  |
-| `nav.myFarm` | My farm | Shamba | draft | Flag: Drafter: 'Shamba' (verified: farm) for the tab; shortened from 'Shamba langu' on 19 Oct 2026 because a two-word label wraps under the tab icon on a 375px phone. The screen heading keeps 'Shamba langu'. |
+| `nav.myFarm` | My farm | Shamba langu | draft | Flag: Drafter: 'Shamba' (verified: farm) for the tab; shortened from 'Shamba langu' on 19 Oct 2026 because a two-word label wraps under the tab icon on a 375px phone. The screen heading keeps 'Shamba langu'. |
 | `nav.opportunities` | Opportunities | Fursa | draft |  |
 | `nav.people` | People | Watu | draft |  |
 | `nav.redeem` | Redeem | Kabidhi | draft | Flag: Drafter: 'Kabidhi' (hand over) per glossary for the officer redeem action; unverified, sense is handing cash over at the office. Cross-check (meaning): 'Kabidhi' back-translates to 'Hand over', dropping the voucher/redeem sense; as a bare nav label it does not say what is being handed over or that it is a voucher claim at the office. |
@@ -434,7 +451,7 @@ string is not.
 | `officerEdit.fields.season_label` | Season | Msimu | draft | Flag: Drafter: 'Msimu' (season). Free-text field; season taxonomy open under S22. Cross-check (meaning): 'Season' is 'Msimu' while 'Crop cycle' is 'Msimu wa zao' (and 'Misimu ya mazao'). In the same crop-cycle edit form the two different fields end up with near-identical names, which is confusing. The glossary locks the cycle term, so this needs a native decision. |
 | `officerEdit.fields.status` | Status | Hali | draft |  |
 | `officerEdit.fields.tree_count` | Number of trees | Idadi ya miti | draft |  |
-| `officerEdit.fields.unit_count` | Number of units | Idadi ya vitengo | draft |  |
+| `officerEdit.fields.unit_count` | Number of units | Idadi | draft |  |
 | `officerEdit.save` | Save changes | Hifadhi mabadiliko | draft |  |
 | `officerEdit.saved` | Correction saved | Marekebisho yamehifadhiwa | draft | Flag: Drafter: Claude, field states step 3; unreviewed. |
 | `officerEdit.saving` | Saving… | Inahifadhi… | draft |  |
@@ -445,7 +462,7 @@ string is not.
 | `officerEdit.titles.person` | Edit farmer details | Hariri taarifa za mkulima | draft |  |
 | `officerEdit.titles.plot` | Edit plot details | Hariri taarifa za kipande cha shamba | draft |  |
 | `officerHome.farms` | Farms | Mashamba | draft |  |
-| `officerHome.nothingOutstanding` | Every record in your villages is verified. | Rekodi zote katika vijiji vyako zimehakikiwa. | draft |  |
+| `officerHome.nothingOutstanding` | No records are waiting for verification. | Hakuna rekodi zinazosubiri kuhakikiwa. | draft |  |
 | `officerHome.noVillagesDetail` | Your account is on the project but not yet attached to a village. Ask your programme manager to assign one. | Akaunti yako iko kwenye mradi lakini bado haijaunganishwa na kijiji. Muulize meneja wa mradi akupangie kimoja. | draft | Flag: Changed after the cross-check; unreviewed. |
 | `officerHome.noVillagesTitle` | No village assigned yet | Bado hujapangiwa kijiji | draft |  |
 | `officerHome.openVerifyQueue` | Open the verify queue | Fungua orodha ya kuhakiki | draft |  |
@@ -458,17 +475,42 @@ string is not.
 | `officerHome.villageOutstanding_one` | 1 record here still needs verifying | Rekodi 1 hapa bado inahitaji kuhakikiwa | draft |  |
 | `officerHome.villageOutstanding_other` | {{count}} records here still need verifying | Rekodi {{count}} hapa bado zinahitaji kuhakikiwa | draft | Keep {{count}} |
 | `officerHome.villages` | Assigned villages | Vijiji ulivyopangiwa | draft | Flag: Drafter: 'Vijiji ulivyopangiwa' (villages you were assigned to). |
+| `offline.disconnected` | Offline. Previously opened forms are available for 24 hours. Verification and payments need a connection. | Hakuna mtandao. Fomu ulizofungua zinapatikana kwa saa 24. Uthibitishaji na malipo yanahitaji mtandao. | draft |  |
+| `offline.documents` | Registration received. Documents still pending. | Usajili umepokelewa. Hati bado zinasubiri. | draft |  |
+| `offline.failed` | Could not send. Check access and review the form. | Imeshindikana kutuma. Angalia ruhusa na ukague fomu. | draft |  |
+| `offline.harvest` | Harvest | Mavuno | draft |  |
+| `offline.later` | Later | Baadaye | draft |  |
+| `offline.pending` | Pending | Inasubiri | draft |  |
+| `offline.queued` | Saved on this device. Keep this app open when you reconnect to send it. | Imehifadhiwa kwenye kifaa hiki. Acha programu wazi mtandao utakaporudi ili kuituma. | draft |  |
+| `offline.register` | Registration | Usajili | draft |  |
+| `offline.reload` | Update now | Sasisha sasa | draft |  |
+| `offline.retry` | Retry sending | Jaribu kutuma tena | draft |  |
+| `offline.sending` | Sending ({{count}}) | Zinatuma ({{count}}) | draft | Keep {{count}} |
+| `offline.sent` | Submission received by the server. | Taarifa imepokelewa na seva. | draft |  |
+| `offline.storageError` | Could not save on this device. Keep this form open and retry when connected. | Imeshindikana kuhifadhi kwenye kifaa hiki. Acha fomu wazi na ujaribu tena mtandao utakaporudi. | draft |  |
+| `offline.survey` | Survey | Utafiti | draft |  |
+| `offline.syncError` | Could not check pending submissions. Try again. | Imeshindikana kukagua taarifa zinazosubiri. Jaribu tena. | draft |  |
+| `offline.update` | Update available. Finish your work before reloading. | Sasisho linapatikana. Maliza kazi yako kabla ya kupakia upya. | draft |  |
+| `offline.waiting` | Waiting to send ({{count}}) | Zinasubiri kutumwa ({{count}}) | draft | Keep {{count}} |
 | `opportunityStatus.accepted` | Accepted | Imekubaliwa | draft | An opportunity is NOT a sale, a delivery or a payment. "Accepted" means both sides agreed to keep talking. |
 | `opportunityStatus.declined` | Declined | Mnunuzi amekataa | draft | An opportunity is NOT a sale, a delivery or a payment. "Accepted" means both sides agreed to keep talking. |
 | `opportunityStatus.lapsed` | Lapsed | Imeisha muda wake | draft | An opportunity is NOT a sale, a delivery or a payment. "Accepted" means both sides agreed to keep talking. Flag: Drafter: 'Imeisha muda wake' glossary UNVERIFIED. |
 | `opportunityStatus.proposed` | Proposed | Imependekezwa | draft | An opportunity is NOT a sale, a delivery or a payment. "Accepted" means both sides agreed to keep talking. |
 | `opportunityStatus.shared` | Shared | Imeshirikishwa | draft | An opportunity is NOT a sale, a delivery or a payment. "Accepted" means both sides agreed to keep talking. Flag: Drafter: 'Imeshirikishwa' (shared with buyer) composed; not in glossary. |
-| `passbook.after` | Balance after: {{balance}} | Salio baada: {{balance}} | draft | Keep {{balance}} |
+| `otp.code` | 6-digit sign-in code | Msimbo wa kuingia wa tarakimu 6 | draft |  |
+| `otp.hint` | If this phone can sign in by text, a code will arrive shortly. It lasts 5 minutes. Never share it. | Ikiwa simu hii inaweza kutumika kuingia kwa ujumbe, utapokea msimbo hivi karibuni. Utadumu dakika 5. Usimpe mtu mwingine. | draft |  |
+| `otp.invalidCode` | That code is invalid or expired. Try again. | Msimbo huo si sahihi au muda wake umekwisha. Jaribu tena. | draft |  |
+| `otp.invalidPhone` | Enter a Tanzanian mobile number. | Andika namba ya simu ya mkononi ya Tanzania. | draft |  |
+| `otp.open` | Sign in by text message | Ingia kwa ujumbe mfupi | draft |  |
+| `otp.phone` | Registered farmer phone number | Namba ya simu ya mkulima iliyosajiliwa | draft |  |
+| `otp.retry` | Change number or request another code after 1 minute | Badili namba au omba msimbo mwingine baada ya dakika 1 | draft |  |
+| `otp.send` | Send code | Tuma msimbo | draft |  |
+| `passbook.after` | Balance after: {{balance}} | Salio jipya: {{balance}} | draft | Keep {{balance}} |
 | `passbook.amount` | Amount ({{currency}}) | Kiasi ({{currency}}) | draft | Keep {{currency}} |
 | `passbook.balance` | Balance | Salio | draft |  |
 | `passbook.cancel` | Cancel | Ghairi | draft |  |
 | `passbook.choose` | Choose… | Chagua… | draft |  |
-| `passbook.emptyDetail` | Credits appear here when your harvest is sold, and payouts when you are paid. | Malipo ya mauzo huonekana hapa mavuno yako yakiuzwa, na malipo unapolipwa. | draft |  |
+| `passbook.emptyDetail` | Credits appear here when your harvest is sold, and payouts when you are paid. | Mapato huonekana hapa mavuno yako yakiuzwa, na malipo huonekana unapolipwa. | draft |  |
 | `passbook.emptyTitle` | No money lines yet | Bado hakuna miamala | draft |  |
 | `passbook.idType.driving_licence` | Driving licence | Leseni ya udereva | draft |  |
 | `passbook.idType.nida` | NIDA | NIDA | draft |  |
@@ -494,6 +536,7 @@ string is not.
 | `passbook.payouts` | Payouts | Malipo | draft |  |
 | `passbook.payTitle` | Pay {{name}} in cash? | Mlipe {{name}} taslimu? | draft | Keep {{name}} |
 | `passbook.reason` | Reason: {{reason}} | Sababu: {{reason}} | draft | Keep {{reason}} |
+| `passbook.staffEmptyDetail` | No harvest credits or payouts recorded for this farmer yet. | Bado hakuna mapato ya mavuno au malipo yaliyorekodiwa kwa mkulima huyu. | draft |  |
 | `passbook.title` | Passbook | Daftari la fedha | draft |  |
 | `passbook.voided` | Voided: {{reason}} | Yamebatilishwa: {{reason}} | draft | Keep {{reason}} |
 | `people.allVerifications` | All | Wote | draft |  |
@@ -531,9 +574,11 @@ string is not.
 | `plotDocuments.staffOnly` | Staff only. The farmer does not see these. | Kwa watumishi tu. Mkulima hazioni. | draft | Flag: Drafter: 'watumishi' for staff, unverified. |
 | `plotDocuments.title_one` | Title documents ({{count}}) | Hati za ardhi ({{count}}) | draft | Keep {{count}} Flag: Drafter: shorter 'hati za ardhi' (land documents), unverified; see register.documents. |
 | `plotDocuments.title_other` | Title documents ({{count}}) | Hati za ardhi ({{count}}) | draft | Keep {{count}} |
+| `provenance.captureActor` | Captured by {{name}} · {{date}} | Ilikusanywa na {{name}} · {{date}} | draft | Provenance wording: where a record came from, and who verified it. Keep {{name}} {{date}} |
 | `provenance.capturedAt` | Captured | Ilikusanywa | draft | Provenance wording: where a record came from, and who verified it. Flag: Drafter: 'Ilikusanywa' (was collected) for 'Captured'; alternative 'Ilirekodiwa' (was recorded). Shown next to a date and 'na' + name. |
 | `provenance.capturedBy` | by | na | draft | Provenance wording: where a record came from, and who verified it. Flag: Drafter: Bare 'na' (by) reads oddly alone but works between a date and a name. |
 | `provenance.confidenceLabel` | Confidence | Kiwango cha uhakika | draft | Provenance wording: where a record came from, and who verified it. Flag: Drafter: 'Kiwango cha uhakika' unverified per glossary. |
+| `provenance.verifyActor` | Verified by {{name}} · {{date}} | Ilihakikiwa na {{name}} · {{date}} | draft | Provenance wording: where a record came from, and who verified it. Keep {{name}} {{date}} |
 | `redeem.amount` | Incentive to hand over | Motisha ya kukabidhi | draft |  |
 | `redeem.another` | Redeem another | Kabidhi nyingine | draft | Flag: Drafter: 'Redeem another' shortened to 'Vocha nyingine' (another voucher) for button length; reviewer may want a full verb. |
 | `redeem.cameraUnavailable` | The camera is not available on this device. Type the code instead. | Kamera haipatikani kwenye kifaa hiki. Andika namba ya vocha badala yake. | draft |  |
@@ -544,6 +589,9 @@ string is not.
 | `redeem.done` | Redeemed | Imekabidhiwa | draft |  |
 | `redeem.doneDetail` | {{amount}} handed over. This voucher cannot be used again. | {{amount}} imekabidhiwa. Vocha hii haiwezi kutumika tena. | draft | Keep {{amount}} |
 | `redeem.expires` | Valid until {{date}} | Inatumika hadi {{date}} | draft | Keep {{date}} |
+| `redeem.findAction` | Find vouchers | Tafuta vocha | draft |  |
+| `redeem.findIntro` | For a farmer without a code, search for the person who answered the survey. Check their ID before paying. | Kwa mkulima asiye na msimbo, tafuta mtu aliyejibu utafiti. Hakiki kitambulisho chake kabla ya kulipa. | draft |  |
+| `redeem.findLabel` | Full name or mobile number | Jina kamili au namba ya simu | draft |  |
 | `redeem.head` | Head of household | Mkuu wa kaya | draft |  |
 | `redeem.household` | Household | Kaya | draft |  |
 | `redeem.idType` | ID document you checked | Kitambulisho ulichokagua | draft |  |
@@ -551,15 +599,25 @@ string is not.
 | `redeem.intro` | Scan the farmer's QR code, or type the code printed under it. | Skani msimbo wa QR wa mkulima, au andika namba iliyochapishwa chini yake. | draft |  |
 | `redeem.lookingUp` | Looking up… | Inatafuta… | draft |  |
 | `redeem.lookUp` | Look up | Tafuta | draft |  |
+| `redeem.matches` | Outstanding vouchers found ({{count}}). Up to 10 recent matches are shown. | Vocha ambazo hazijalipwa ({{count}}). Zinaonyeshwa hadi vocha 10 za hivi karibuni. | draft | Keep {{count}} |
 | `redeem.nameConfirm` | The name on the ID matches the household above | Jina kwenye kitambulisho linalingana na kaya iliyo hapo juu | draft | Flag: Drafter: Checkbox text; 'linalingana na' (matches) composed. |
 | `redeem.needsOps` | Held for audit: ops or admin must redeem this voucher in person. | Imeshikiliwa kwa ukaguzi: mfanyakazi wa uendeshaji au msimamizi lazima akabidhi vocha hii ana kwa ana. | draft | Flag: Drafter: 'ops or admin' -> 'timu ya uendeshaji au msimamizi' (composed); 'Held for audit' UNVERIFIED in glossary. |
+| `redeem.noMatches` | No outstanding voucher found. Check the full name or phone number. | Hakuna vocha ya kukabidhi. Hakiki jina kamili au namba ya simu. | draft |  |
 | `redeem.notAVoucher` | That is not a Ruaha voucher code. | Hiyo si namba ya vocha ya Ruaha. | draft |  |
 | `redeem.notFound` | No voucher with this code in your villages. | Hakuna vocha yenye namba hii katika vijiji vyako. | draft |  |
+| `redeem.paidAmount` | Amount already handed over | Kiasi kilichokabidhiwa | draft |  |
 | `redeem.respondent` | Answered by | Imejibiwa na | draft | Flag: Drafter: 'Answered by' -> 'Imejibiwa na' (class 9 concord for a label; may need 'Alijibu' if it names a person). |
 | `redeem.scan` | Scan QR code | Skani msimbo wa QR | draft |  |
+| `redeem.selectMatch` | Choose the correct household and survey | Chagua kaya na utafiti sahihi | draft |  |
 | `redeem.stopScan` | Stop camera | Zima kamera | draft |  |
 | `redeem.survey` | Survey | Dodoso | draft |  |
 | `redeem.title` | Redeem a voucher | Kabidhi motisha ya vocha | draft | Flag: Drafter: 'Redeem a voucher' has no Tanzanian term. Rendered 'Kabidhi motisha ya vocha' (hand over the voucher's incentive); glossary options kabidhi/chukua are UNVERIFIED. Also drives redeem.confirm, done, doneDetail, cannotRedeem. |
+| `redeem.useCode` | Scan or type a voucher code | Changanua au andika msimbo wa vocha | draft |  |
+| `redeem.usePerson` | Find by name or phone | Tafuta kwa jina au simu | draft |  |
+| `register.acres` | Acres | Ekari | draft |  |
+| `register.cancelWalk` | Cancel walk | Ghairi kipimo | draft |  |
+| `register.checkPosition` | Check the coordinates and minus sign. This point may be outside Tanzania or far from the village. | Kagua latitudo, longitudo na alama ya kutoa. Eneo hili linaweza kuwa nje ya Tanzania au mbali na kijiji. | draft |  |
+| `register.clearWalk` | Remove boundary | Ondoa mpaka | draft |  |
 | `register.confidence` | Confidence | Kiwango cha uhakika | draft | Confidence level recorded with a figure. Low / medium / high. Flag: Drafter: 'Kiwango cha uhakika' UNVERIFIED (glossary). Low/medium/high option strings are in another batch. |
 | `register.crops` | Crops grown on this plot | Mazao yanayolimwa kwenye kipande hiki | draft |  |
 | `register.cropsHint` | Tick every crop. Each one gets its own measure, harvest window and expected harvest. | Weka alama kwenye kila zao. Kila zao lina kipimo chake, kipindi chake cha mavuno na mavuno yake yanayotarajiwa. | draft |  |
@@ -578,24 +636,27 @@ string is not.
 | `register.familyName` | Family name | Jina la ukoo | draft |  |
 | `register.farmLabel` | Farm name | Jina la shamba | draft |  |
 | `register.givenName` | First name | Jina la kwanza | draft |  |
-| `register.gpsDenied` | Location access was declined. Enter the coordinates yourself, or | Ruhusa ya kupata mahali ilikataliwa. Andika viwianishi mwenyewe, au | draft | Flag: Drafter: Sentence ends with 'au' because a 'Jaribu tena' button follows; 'viwianishi' (coordinates) is my word choice, not in glossary. Same for gpsUnsupported and gpsError. |
+| `register.gpsDenied` | Location access was declined. Enter the coordinates yourself, or | Ruhusa ya kupata mahali ilikataliwa. Andika latitudo na longitudo mwenyewe, au | draft | Flag: Drafter: Sentence ends with 'au' because a 'Jaribu tena' button follows; 'viwianishi' (coordinates) is my word choice, not in glossary. Same for gpsUnsupported and gpsError. |
 | `register.gpsDetecting` | Finding this farm's location… | Inatafuta mahali lilipo shamba hili… | draft |  |
-| `register.gpsError` | Couldn't get a location just now. Enter the coordinates yourself, or | Imeshindwa kupata mahali kwa sasa. Andika viwianishi mwenyewe, au | draft |  |
+| `register.gpsError` | Couldn't get a location just now. Enter the coordinates yourself, or | Imeshindwa kupata mahali kwa sasa. Andika latitudo na longitudo mwenyewe, au | draft |  |
 | `register.gpsNote` | The farm's position is required. It comes from this phone's GPS; if GPS is not available, type it in. | Mahali pa shamba ni lazima. Hupatikana kupitia GPS ya simu hii; ikiwa GPS haipatikani, paandike mwenyewe. | draft | Flag: Drafter: 'Mahali pa shamba' (location of farm) used for 'position'; class-16 agreement 'paandike' is natural but check. |
 | `register.gpsRetry` | Try again | Jaribu tena | draft |  |
-| `register.gpsUnsupported` | This browser can't detect location. Enter the coordinates yourself, or | Kivinjari hiki hakiwezi kutambua mahali. Andika viwianishi mwenyewe, au | draft |  |
+| `register.gpsUnsupported` | This browser can't detect location. Enter the coordinates yourself, or | Kivinjari hiki hakiwezi kutambua mahali. Andika latitudo na longitudo mwenyewe, au | draft |  |
 | `register.gpsUseCurrent` | Use my current location | Tumia mahali nilipo sasa | draft | Flag: Drafter: 'Tumia mahali nilipo sasa' (use the place I am now) is composed; 'mahali' for location follows gpsNote. Not verified for Tanzanian usage. |
-| `register.groupsComplete` | {{done}} of {{total}} groups complete · saved on this phone only | Makundi {{done}} kati ya {{total}} yamekamilika · yamehifadhiwa kwenye simu hii pekee | draft | Keep {{done}} {{total}} Flag: Drafter: 'Makundi' for 'groups' (form sections); 'kwenye simu hii pekee' composed. |
+| `register.groupsComplete` | {{done}} of {{total}} groups complete | Makundi {{done}} kati ya {{total}} yamekamilika | draft | Keep {{done}} {{total}} Flag: Drafter: 'Makundi' for 'groups' (form sections); 'kwenye simu hii pekee' composed. |
 | `register.harvestEnd` | Harvest window ends | Mwisho wa kipindi cha kuvuna | draft |  |
 | `register.harvestKg` | Expected harvest (kg) | Mavuno yanayotarajiwa (kg) | draft |  |
 | `register.harvestStart` | Harvest window starts | Mwanzo wa kipindi cha kuvuna | draft |  |
+| `register.hectares` | Hectares | Hekta | draft |  |
 | `register.householdLabel` | Household name | Jina la kaya | draft |  |
-| `register.intro` | One page, one submit. Everything below is created together. | Ukurasa mmoja, uwasilishaji mmoja. Kila kitu kilicho hapa chini kinaundwa pamoja. | draft |  |
+| `register.intro` | One page, one submit. Everything below is created together. | Jaza sehemu zote, kisha bonyeza Sajili mara moja tu. | draft |  |
 | `register.isHead` | This person heads the household | Mtu huyu ni mkuu wa kaya | draft |  |
 | `register.latitude` | Latitude | Latitudo | draft | Flag: Drafter: 'Latitudo'/'Longitudo' are standard loanwords I chose; no glossary entry. Not verified for Tanzanian usage. |
 | `register.latitudeRange` | Latitude runs from -90 to 90. | Latitudo ni kati ya -90 na 90. | draft |  |
+| `register.localDraft` | Draft kept on this phone. Press Register to send it. | Rasimu imehifadhiwa kwenye simu hii. Bonyeza Sajili ili kuituma. | draft |  |
 | `register.longitude` | Longitude | Longitudo | draft |  |
 | `register.longitudeRange` | Longitude runs from -180 to 180. | Longitudo ni kati ya -180 na 180. | draft |  |
+| `register.map` | Open in map | Fungua kwenye ramani | draft |  |
 | `register.measuredBy` | {{crop}} is measured this way | {{crop}} hupimwa kwa njia hii | draft | Keep {{crop}} Flag: Drafter: Hint under area/trees/units meaning 'this crop is counted by this measure'. Meaning is my reading of the screen; wording 'hupimwa kwa njia hii' may be unclear. |
 | `register.notANumber` | Enter a number. | Andika namba. | draft |  |
 | `register.notNegative` | This cannot be negative. | Hii haiwezi kuwa chini ya sifuri. | draft |  |
@@ -604,9 +665,10 @@ string is not.
 | `register.phone` | Phone | Namba ya simu | draft |  |
 | `register.phoneHint` | Include the country code, for example +255700000101. | Weka msimbo wa nchi, kwa mfano +255700000101. | draft |  |
 | `register.plantedAcrossNote` | Planted area is entered for each crop below. Across several crops it can add up to more than the plot's area. | Eneo lililopandwa linaandikwa kwa kila zao hapa chini. Kwa mazao kadhaa, jumla yake inaweza kuzidi eneo la kipande. | draft | Flag: Drafter: composed from the glossary's 'eneo lililopandwa' and 'kipande'. Carries the labelling rule that planted area across cycles can exceed land area. Native reviewer. |
+| `register.plotAcres` | Plot area (acres) | Eneo la kipande cha shamba (ekari) | draft |  |
 | `register.plotArea` | Plot area (ha) | Eneo la kipande cha shamba (ha) | draft |  |
 | `register.plotLabel` | Plot name | Jina la kipande cha shamba | draft |  |
-| `register.provenanceNote` | Recorded as field-verified, captured by you. | Imehakikiwa shambani, imeingizwa na wewe. | draft | Provenance wording: where a record came from, and who verified it. Flag: Drafter: 'Field-verified' rendered 'imehakikiwa shambani' (UNVERIFIED glossary); 'imeingizwa na wewe' for 'captured by you'. Shortened 30 Sep 2026 to fit one line on a phone; the former 'This is not a choice' clause was dropped. |
+| `register.provenanceNote` | Recorded as field-verified, captured by you. | Ilikusanywa shambani, imeingizwa na wewe. | draft | Provenance wording: where a record came from, and who verified it. Flag: Drafter: 'Field-verified' rendered 'imehakikiwa shambani' (UNVERIFIED glossary); 'imeingizwa na wewe' for 'captured by you'. Shortened 30 Sep 2026 to fit one line on a phone; the former 'This is not a choice' clause was dropped. |
 | `register.registerAnother` | Register another | Sajili mwingine | draft |  |
 | `register.required` | This is required. | Hii ni lazima. | draft | Flag: Drafter: Used 'Sehemu hii ni lazima.' (glossary gives 'ni lazima'; sentence form composed). |
 | `register.roundedNote` | This will be stored as {{value}}. | Itahifadhiwa kama {{value}}. | draft | Keep {{value}} |
@@ -623,8 +685,16 @@ string is not.
 | `register.title` | Register a farmer | Sajili mkulima | draft |  |
 | `register.tooLarge` | This number is too large for the field. | Namba hii ni kubwa mno kwa sehemu hii. | draft |  |
 | `register.treeCount` | Number of trees | Idadi ya miti | draft |  |
-| `register.unitCount` | Number of units | Idadi ya vitengo | draft | Flag: Drafter: 'Vitengo' for 'units' (generic counted units); not in glossary. Also person.units and officerEdit.fields.unit_count. |
+| `register.unit` | Area unit | Kipimo cha eneo | draft |  |
+| `register.unitCount` | Number of units | Idadi | draft | Flag: Drafter: 'Vitengo' for 'units' (generic counted units); not in glossary. Also person.units and officerEdit.fields.unit_count. |
+| `register.useArea` | Use measured area | Tumia eneo lililopimwa | draft |  |
 | `register.viewPerson` | Open the record | Fungua rekodi | draft |  |
+| `register.walk` | Walk the boundary | Tembea kuzunguka shamba | draft |  |
+| `register.walkHelp` | Walk around the plot with the screen open. Stop near the start. The area is an estimate. | Tembea kuzunguka shamba bila kuzima skrini. Simama karibu na mwanzo. Eneo ni makadirio. | draft |  |
+| `register.walkLimit` | GPS stopped at 500 points. Check the outline before saving. If incomplete, cancel and enter the area manually. | GPS imesimama baada ya nukta 500. Hakiki mpaka kabla ya kuhifadhi. Ikiwa haujakamilika, ghairi na uandike ukubwa wa eneo. | draft |  |
+| `register.walkMore` | Walk at least three corners without crossing the path. | Pita angalau pembe tatu bila kukatiza njia. | draft |  |
+| `register.walkPoints` | {{n}} points | Pointi {{n}} | draft | Keep {{n}} |
+| `register.weakGps` | No accurate GPS fix. Check location permission and try outdoors. | GPS haijapata eneo sahihi. Angalia ruhusa ya mahali kisha ujaribu ukiwa nje. | draft |  |
 | `register.wholeNumber` | Enter a whole number. | Andika namba nzima. | draft |  |
 | `register.windowBackwards` | The harvest window must end on or after it starts. | Kipindi cha kuvuna lazima kiishe siku kinapoanza au baada yake. | draft | Flag: Drafter: Long composed validation sentence; check grammar and naturalness. |
 | `requests.action.submit` | Send this request | Tuma ombi hili | draft |  |
@@ -634,7 +704,7 @@ string is not.
 | `requests.done.submit` | Request sent | Ombi limetumwa | draft | Flag: Drafter: Claude, field states step 3; unreviewed. |
 | `requests.done.withdraw` | Request withdrawn | Ombi limeondolewa | draft | Flag: Drafter: Claude, field states step 3; unreviewed. |
 | `requests.draftNote` | This request has not been sent yet. Nobody is reviewing it until you send it. | Ombi hili bado halijatumwa. Hakuna anayelipitia hadi utakapolituma. | draft |  |
-| `requests.frozen` | A submitted request cannot be changed. Ask your field officer if something needs correcting. | Ombi lililowasilishwa haliwezi kubadilishwa. Mwombe afisa wako wa uwandani ikiwa kuna kitu cha kurekebisha. | draft |  |
+| `requests.frozen` | A submitted request cannot be changed. Ask your field officer if something needs correcting. | Ombi lililowasilishwa haliwezi kubadilishwa. Mwombe afisa wako wa Ruaha ikiwa kuna kitu cha kurekebisha. | draft |  |
 | `requests.noEstimate` | No estimate stored for this request | Hakuna makadirio yaliyohifadhiwa kwa ombi hili | draft | Always labelled an ESTIMATE. Not a measurement, not a commitment. |
 | `requests.noEstimateDetail` | This equipment has no rated power recorded, so no estimate could be calculated. | Kifaa hiki hakina nguvu iliyoandikwa iliyorekodiwa, kwa hiyo makadirio hayakuweza kukokotolewa. | draft | Always labelled an ESTIMATE. Not a measurement, not a commitment. |
 | `requests.noneDetail` | Requests you submit will appear here. | Maombi utakayowasilisha yataonekana hapa. | draft |  |
@@ -665,7 +735,7 @@ string is not.
 | `resources.title` | Equipment and loans | Vifaa na mikopo | draft | Provenance wording: where a record came from, and who verified it. |
 | `role.admin` | Administrator | Msimamizi | draft | Flag: Drafter: 'Msimamizi' unverified role label. |
 | `role.farmer` | Farmer | Mkulima | draft |  |
-| `role.field_officer` | Field officer | Afisa wa uwandani | draft | Flag: Drafter: 'Afisa wa uwandani' composed, unverified; avoids 'Afisa Ugani'. |
+| `role.field_officer` | Field officer | Afisa wa Ruaha | draft | Flag: Drafter: 'Afisa wa uwandani' composed, unverified; avoids 'Afisa Ugani'. |
 | `role.ops` | Operations | Uendeshaji | draft | Flag: Drafter: 'Uendeshaji' unverified role label. |
 | `selectRole.detail` | You hold more than one role. Pick the one you want to work in. | Una majukumu zaidi ya moja. Chagua unalotaka kufanyia kazi. | draft |  |
 | `selectRole.noneDetail` | Your access may have changed. Ask your programme manager. | Ufikiaji wako huenda umebadilika. Muulize meneja wa mradi. | draft | Flag: Drafter: 'meneja wa programu' for 'programme manager' is not in glossary; also used in noAccess.detail and officerHome.noVillagesDetail. |
@@ -673,10 +743,10 @@ string is not.
 | `selectRole.title` | Choose a role | Chagua jukumu | draft | Flag: Drafter: 'Jukumu' used for 'role'; not in glossary. |
 | `selectRole.wholeProject` | Whole project | Mradi mzima | draft |  |
 | `setPassword.confirm` | Type it again | Liandike tena | draft |  |
-| `setPassword.current` | Temporary password | Nenosiri la muda | draft | Flag: Drafter: Claude, Verzo port step 2; unreviewed. |
-| `setPassword.currentRequired` | Enter your temporary password. | Weka nenosiri lako la muda. | draft | Flag: Drafter: Claude, Verzo port step 2; unreviewed. |
-| `setPassword.detail` | You signed in with a temporary password. Choose a new one that only you know. | Uliingia kwa neno la siri la muda. Chagua neno la siri jipya ambalo unalijua wewe tu. | draft | Flag: Drafter: 'wewe tu' used for emphasis (only you know it); acceptable per tone rule but reviewer may prefer 'ambalo ni wewe pekee unalijua'. |
-| `setPassword.mismatch` | The two passwords are not the same. | Maneno mawili ya siri hayafanani. | draft |  |
+| `setPassword.current` | Temporary password or PIN | Neno la siri la muda au PIN | draft | Flag: Drafter: Claude, Verzo port step 2; unreviewed. |
+| `setPassword.currentRequired` | Enter your temporary password or PIN. | Weka neno lako la siri la muda au PIN. | draft | Flag: Drafter: Claude, Verzo port step 2; unreviewed. |
+| `setPassword.detail` | You signed in with a temporary password or PIN. Choose a new one that only you know. | Uliingia kwa neno la siri la muda au PIN. Chagua neno la siri jipya ambalo unalijua wewe tu. | draft | Flag: Drafter: 'wewe tu' used for emphasis (only you know it); acceptable per tone rule but reviewer may prefer 'ambalo ni wewe pekee unalijua'. |
+| `setPassword.mismatch` | The two passwords are not the same. | Maneno ya siri uliyoandika hayafanani. | draft |  |
 | `setPassword.password` | New password | Neno la siri jipya | draft |  |
 | `setPassword.required` | Enter a new password. | Weka neno la siri jipya. | draft |  |
 | `setPassword.submit` | Save password | Hifadhi neno la siri | draft |  |
@@ -684,24 +754,26 @@ string is not.
 | `setPassword.title` | Choose your own password | Chagua neno lako la siri mwenyewe | draft | Flag: Changed after the cross-check; unreviewed. |
 | `setPassword.unexpected` | Something went wrong saving your password. | Kuna tatizo katika kuhifadhi neno lako la siri. | draft |  |
 | `source.farmer_reported` | Farmer reported | Imeripotiwa na mkulima | draft | Provenance wording: where a record came from, and who verified it. |
-| `source.field_verified` | Field verified | Imehakikiwa shambani | draft | Provenance wording: where a record came from, and who verified it. |
+| `source.field_verified` | Captured in the field | Ilikusanywa shambani | draft | Provenance wording: where a record came from, and who verified it. |
 | `source.model_estimated` | Estimated | Imekadiriwa | draft | Always labelled an ESTIMATE. Not a measurement, not a commitment. |
 | `source.sensor_derived` | Sensor measured | Imepimwa na kihisi | draft | Provenance wording: where a record came from, and who verified it. Flag: Drafter: 'Imepimwa na kihisi' composed; 'kihisi' (sensor) not in glossary. |
 | `source.transaction_derived` | From a transaction | Kutoka kwenye muamala | draft | Provenance wording: where a record came from, and who verified it. Flag: Drafter: 'Kutoka kwenye muamala' composed; 'muamala' (transaction) used by Airtel per glossary but not a glossary row. |
 | `supply.bought` | Bought into lot {{code}}. | Imenunuliwa kwenye fungu {{code}}. | draft | Keep {{code}} Flag: Drafter (8 Dec 2026): reworded to follow Brenda Kiwelu's 7 Dec 2026 word choices (docs/i18n-glossary.md, Editorial decisions). The sentence as a whole is unreviewed. |
 | `supply.buy` | Buy | Nunua | draft |  |
-| `supply.buyConfirmDetail` | {{count}} harvest lines into lot {{code}} at {{price}} {{currency}} per kg. A batch can't be changed later. | Mistari {{count}} ya mavuno kwenye fungu {{code}} kwa {{price}} {{currency}} kwa kilo. Fungu haliwezi kubadilishwa baadaye. | draft | Keep {{count}} {{code}} {{price}} {{currency}} Flag: Drafter (8 Dec 2026): reworded to follow Brenda Kiwelu's 7 Dec 2026 word choices (docs/i18n-glossary.md, Editorial decisions). The sentence as a whole is unreviewed. |
+| `supply.buyConfirmDetail` | {{count}} harvest lines into lot {{code}} at {{warehouse}} for {{price}} {{currency}} per kg. A batch can't be changed later. | Mistari {{count}} ya mavuno kwenye fungu {{code}} katika ghala la {{warehouse}} kwa {{price}} {{currency}} kwa kilo. Fungu haliwezi kubadilishwa baadaye. | draft | Keep {{count}} {{code}} {{warehouse}} {{price}} {{currency}} Flag: Drafter (8 Dec 2026): reworded to follow Brenda Kiwelu's 7 Dec 2026 word choices (docs/i18n-glossary.md, Editorial decisions). The sentence as a whole is unreviewed. |
 | `supply.buyConfirmTitle` | Buy this harvest? | Nunua mavuno haya? | draft |  |
 | `supply.buying` | Buying… | Inanunua… | draft |  |
 | `supply.buyNeeds` | Choose a village, crop and raw product, enter a lot code and price per kg, and keep at least one harvest line. | Chagua kijiji, zao na bidhaa ghafi, weka msimbo wa fungu na bei kwa kilo, na acha angalau mstari mmoja wa mavuno. | draft |  |
 | `supply.buyTitle` | Buy harvest | Nunua mavuno | draft |  |
 | `supply.cancel` | Cancel | Ghairi | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
 | `supply.choose` | Choose… | Chagua… | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
+| `supply.chooseWarehouse` | Choose a receiving warehouse before buying harvest. | Chagua ghala la kupokea mavuno kabla ya kununua. | draft |  |
 | `supply.code` | Lot code | Msimbo wa fungu | draft | Flag: Drafter (8 Dec 2026): reworded to follow Brenda Kiwelu's 7 Dec 2026 word choices (docs/i18n-glossary.md, Editorial decisions). The sentence as a whole is unreviewed. |
 | `supply.createRaw` | Create raw product | Unda bidhaa ghafi | draft |  |
+| `supply.createWarehouse` | Add warehouse | Ongeza ghala | draft |  |
 | `supply.crop` | Crop | Zao | draft |  |
 | `supply.currency` | Currency | Sarafu | draft |  |
-| `supply.dispatchIntro` | Send lot stock to a shop over a live link. | Tuma bidhaa kutoka kwenye fungu kwenda dukani kupitia muunganisho unaotumika. | reviewed |  |
+| `supply.dispatchIntro` | Send harvest you bought to a linked shop. | Tuma bidhaa kutoka kwenye fungu kwenda dukani kupitia muunganisho unaotumika. | reviewed |  |
 | `supply.dispatchTitle` | Dispatch | Tuma mzigo | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
 | `supply.field.farmer_count` | Number of farmers | Idadi ya wakulima | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
 | `supply.field.harvest_window` | Harvest window | Kipindi cha mavuno | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
@@ -717,20 +789,23 @@ string is not.
 | `supply.grantSubmit` | Grant link | Toa muunganisho | draft | Flag: Drafter (8 Dec 2026): reworded to follow Brenda Kiwelu's 7 Dec 2026 word choices (docs/i18n-glossary.md, Editorial decisions). The sentence as a whole is unreviewed. |
 | `supply.grantTitle` | Grant a link | Toa muunganisho | draft | Flag: Drafter (8 Dec 2026): reworded to follow Brenda Kiwelu's 7 Dec 2026 word choices (docs/i18n-glossary.md, Editorial decisions). The sentence as a whole is unreviewed. |
 | `supply.grantTo` | Shop workspace id | Kitambulisho cha akaunti ya duka | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
-| `supply.grantToHint` | Ask the shop for its workspace id. | Uliza duka kitambulisho cha akaunti yake. | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
+| `supply.grantToHint` | Ask the shop to share its workspace ID. Paste the full ID here, then check the shop name. | Omba duka likupe kitambulisho cha akaunti yake. Bandika kitambulisho chote hapa, kisha hakiki jina la duka. | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
 | `supply.grantToShop` | Grant link to {{shop}} | Toa muunganisho kwa {{shop}} | draft | Keep {{shop}} |
+| `supply.invalidShop` | We couldn’t find this shop. Check the workspace ID with the shop and try again. | Hatukupata duka hili. Hakiki kitambulisho cha akaunti na duka kisha ujaribu tena. | draft |  |
 | `supply.lineRow` | {{farmer}} · {{plot}} · {{available}} kg left | {{farmer}} · {{plot}} · kilo {{available}} zimebaki | draft | Keep {{farmer}} {{plot}} {{available}} |
 | `supply.lines` | Harvests to buy (kg) | Mavuno ya kununua (kilo) | draft |  |
 | `supply.link` | Link | Muunganisho | reviewed |  |
 | `supply.linksIntro` | Links this project grants to a shop. The shop sees only the farmer fields you allow, and only once it accepts. | Miunganisho ambayo mradi huu unatoa kwa maduka. Duka linaona tu taarifa za wakulima unazoruhusu, na baada ya kukubali. | draft | Flag: Drafter (8 Dec 2026): reworded to follow Brenda Kiwelu's 7 Dec 2026 word choices (docs/i18n-glossary.md, Editorial decisions). The sentence as a whole is unreviewed. |
 | `supply.linksTitle` | Supply links | Maduka yaliyounganishwa | reviewed |  |
 | `supply.lot` | Lot | Fungu | reviewed |  |
+| `supply.lotNoFreeStock` | No stock is available to send from this lot. Choose another lot. | Hakuna akiba ya kutuma kutoka kwenye fungu hili. Chagua fungu lingine. | draft |  |
 | `supply.noFields` | No farmer fields | Hakuna taarifa za wakulima | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
+| `supply.noFreeStock` | No stock is available to send. Buy harvest into a warehouse in step 1. | Hakuna akiba ya kutuma. Nunua mavuno na uyahifadhi ghalani katika hatua ya 1. | draft |  |
 | `supply.noHarvestsDetail` | Only verified actual harvests of this village and crop with kg left can be bought, and not by the person who verified them. | Mavuno halisi yaliyothibitishwa ya kijiji na zao hili yenye kilo zilizobaki tu ndiyo yanaweza kununuliwa, na si na aliyeyathibitisha. | draft |  |
 | `supply.noHarvestsTitle` | No harvest to buy | Hakuna mavuno ya kununua | draft |  |
 | `supply.noLiveLink` | No shop has accepted a supply link yet. Grant one, then send once the shop accepts it. | Hakuna duka lililokubali muunganisho bado. Toa muunganisho, kisha tuma baada ya duka kuukubali. | draft |  |
 | `supply.noLots` | No lots yet. Buy harvest in step 1 first. | Hakuna fungu bado. Nunua mavuno kwenye hatua ya 1 kwanza. | draft |  |
-| `supply.noneDetail` | Grant a link to a shop to start supplying it. | Toa muunganisho kwa duka ili uanze kulisambazia. | draft | Flag: Drafter (8 Dec 2026): reworded to follow Brenda Kiwelu's 7 Dec 2026 word choices (docs/i18n-glossary.md, Editorial decisions). The sentence as a whole is unreviewed. |
+| `supply.noneDetail` | Grant a link to a shop to start supplying it. | Unganisha duka ili uanze kulisambazia. | draft | Flag: Drafter (8 Dec 2026): reworded to follow Brenda Kiwelu's 7 Dec 2026 word choices (docs/i18n-glossary.md, Editorial decisions). The sentence as a whole is unreviewed. |
 | `supply.noneTitle` | No links yet | Hakuna miunganisho bado | draft | Flag: Drafter (8 Dec 2026): reworded to follow Brenda Kiwelu's 7 Dec 2026 word choices (docs/i18n-glossary.md, Editorial decisions). The sentence as a whole is unreviewed. |
 | `supply.noRawAsk` | Ask a workspace owner or admin to add it in Office → Products. | Muombe mmiliki au msimamizi wa nafasi ya kazi aiongeze katika Office → Products. | draft |  |
 | `supply.noRawDetail` | Create one to hold this harvest as stock. | Iunde ili kuhifadhi mavuno haya kama hisa. | draft |  |
@@ -738,7 +813,7 @@ string is not.
 | `supply.noStock` | This lot holds no stock. | Fungu hili halina akiba. | draft | Flag: Drafter (8 Dec 2026): reworded to follow Brenda Kiwelu's 7 Dec 2026 word choices (docs/i18n-glossary.md, Editorial decisions). The sentence as a whole is unreviewed. |
 | `supply.noTransfersDetail` | Transfers you send show here. | Mizigo unayotuma itaonekana hapa. | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
 | `supply.noTransfersTitle` | Nothing sent yet | Hakuna kilichotumwa bado | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
-| `supply.noWarehouses` | No warehouse to send from. Ask a workspace owner or admin to add one in Office. | Hakuna ghala la kutuma kutoka. Muombe mmiliki au msimamizi wa nafasi ya kazi aongeze moja katika Office. | draft | Flag: Drafter: 'ghala' follows supply.warehouse; 'nafasi ya kazi' follows supply.noRawAsk. Composed sentence. |
+| `supply.noWarehouses` | No warehouse is set up. Ask a workspace owner or admin to add one before buying harvest. | Hakuna ghala lililosajiliwa. Mwombe mmiliki au msimamizi wa nafasi ya kazi aongeze ghala kabla ya kununua mavuno. | draft | Flag: Drafter: 'ghala' follows supply.warehouse; 'nafasi ya kazi' follows supply.noRawAsk. Composed sentence. |
 | `supply.openLinks` | Open Supply links | Fungua Maduka yaliyounganishwa | draft |  |
 | `supply.price` | Price per kg | Bei kwa kilo | draft | Prices are INDICATIVE, never quotations. Must not read as a firm offer. |
 | `supply.product` | Raw product | Bidhaa ghafi | draft |  |
@@ -749,39 +824,52 @@ string is not.
 | `supply.rawName` | Name | Jina | draft |  |
 | `supply.rawTitle` | Create raw product for {{crop}}? | Unda bidhaa ghafi ya {{crop}}? | draft | Keep {{crop}} |
 | `supply.received` | Received {{quantity}} | Imepokelewa {{quantity}} | draft | Keep {{quantity}} Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
+| `supply.receivingWarehouse` | Receiving warehouse | Ghala la kupokea mavuno | draft |  |
 | `supply.revoke` | Revoke | Batilisha | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
 | `supply.revoked` | Link revoked | Muunganisho umebatilishwa | draft | Flag: Drafter (8 Dec 2026): reworded to follow Brenda Kiwelu's 7 Dec 2026 word choices (docs/i18n-glossary.md, Editorial decisions). The sentence as a whole is unreviewed. |
 | `supply.revokeDetail` | {{partner}} can no longer receive lots over it. A revoked link stays revoked. | {{partner}} haitaweza tena kupokea mafungu kupitia muunganisho huu. Muunganisho uliobatilishwa unabaki hivyo. | draft | Keep {{partner}} Flag: Drafter (8 Dec 2026): reworded to follow Brenda Kiwelu's 7 Dec 2026 word choices (docs/i18n-glossary.md, Editorial decisions). The sentence as a whole is unreviewed. |
 | `supply.revokeTitle` | Revoke this link? | Batilisha muunganisho huu? | draft | Flag: Drafter (8 Dec 2026): reworded to follow Brenda Kiwelu's 7 Dec 2026 word choices (docs/i18n-glossary.md, Editorial decisions). The sentence as a whole is unreviewed. |
 | `supply.send` | Send | Tuma | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
 | `supply.sendDetail` | {{quantity}} of lot {{lot}} to {{partner}}. It leaves the lot now. | {{quantity}} ya fungu {{lot}} kwa {{partner}}. Inatoka kwenye fungu sasa. | draft | Keep {{quantity}} {{lot}} {{partner}} Flag: Drafter (8 Dec 2026): reworded to follow Brenda Kiwelu's 7 Dec 2026 word choices (docs/i18n-glossary.md, Editorial decisions). The sentence as a whole is unreviewed. |
-| `supply.sendFormTitle` | Send lot stock to a shop | Tuma akiba ya fungu kwa duka | draft |  |
+| `supply.sendFormTitle` | Send lot stock to a shop | Tuma akiba ya fungu dukani | draft |  |
 | `supply.sending` | Sending… | Inatuma… | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
 | `supply.sendNeeds` | Choose a link, lot and warehouse, and enter a quantity. | Chagua muunganisho, fungu na ghala, na weka kiasi. | draft |  |
 | `supply.sendTitle` | Send this stock? | Tuma akiba hii? | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
 | `supply.sent` | Sent. | Imetumwa. | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
+| `supply.setupWarehouse` | Set up the first warehouse | Sajili ghala la kwanza | draft |  |
 | `supply.status.dispatched` | Dispatched | Kimetumwa | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
 | `supply.status.live` | Live | Inatumika | reviewed |  |
 | `supply.status.pending` | Pending | Inasubiri | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
 | `supply.status.received` | Received | Kimepokelewa | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
 | `supply.status.revoked` | Revoked | Umebatilishwa | draft | Flag: Drafter (8 Dec 2026): reworded to follow Brenda Kiwelu's 7 Dec 2026 word choices (docs/i18n-glossary.md, Editorial decisions). The sentence as a whole is unreviewed. |
 | `supply.stepBuy` | Step 1 · Buy harvest | Hatua ya 1 · Nunua mavuno | draft | Flag: Drafter: 'Hatua ya 1' (step 1) composed; 'hatua' attested only as 'stage' (ESS page, glossary 'under review'). UNVERIFIED as a UI step label. |
-| `supply.stepSend` | Step 2 · Send to shop | Hatua ya 2 · Tuma kwa duka | draft | Flag: Drafter: 'Hatua ya 2' as supply.stepBuy. UNVERIFIED. |
+| `supply.stepSend` | Step 2 · Send to shop | Hatua ya 2 · Tuma dukani | draft | Flag: Drafter: 'Hatua ya 2' as supply.stepBuy. UNVERIFIED. |
 | `supply.stepsLabel` | Dispatch steps | Hatua za kutuma mzigo | draft | Flag: Drafter: 'Hatua za kutuma mzigo' composed (screen-reader tab list label). UNVERIFIED. |
 | `supply.stockRow` | {{available}} available · {{level}} on hand, {{reserved}} held for orders | {{available}} zinapatikana · {{level}} zipo, {{reserved}} zimeshikiliwa kwa oda | draft | Keep {{available}} {{level}} {{reserved}} Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
 | `supply.stockTitle` | Stock of this lot | Akiba ya fungu hili | draft | Flag: Drafter (8 Dec 2026): reworded to follow Brenda Kiwelu's 7 Dec 2026 word choices (docs/i18n-glossary.md, Editorial decisions). The sentence as a whole is unreviewed. |
 | `supply.transfersTitle` | Sent transfers | Mizigo iliyotumwa | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
 | `supply.village` | Village | Kijiji | draft |  |
 | `supply.warehouse` | From warehouse | Kutoka ghala | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
+| `supply.warehouseHint` | This will be the default warehouse for new purchases. Earlier purchases stay unchanged. | Hili litakuwa ghala la kawaida kwa manunuzi mapya. Manunuzi ya awali hayatabadilika. | draft |  |
+| `supply.warehouseName` | Warehouse name | Jina la ghala | draft |  |
+| `supply.warehouseTaken` | A warehouse already uses this name. Enter a different name. | Tayari kuna ghala lenye jina hili. Weka jina lingine. | draft |  |
+| `surveys.addLocation` | Use my current location | Tumia eneo langu la sasa | draft |  |
 | `surveys.answered` | Answered | Limejibiwa | draft | Flag: Drafter: 'Limejibiwa' (class 5 agreement with dodoso), not attested; 'Answered' may also label a card on a survey. Same for 'Halipatikani' (Not available). |
-| `surveys.badge_one` | {{count}} new survey | dodoso jipya {{count}} | draft | Keep {{count}} Flag: Drafter: 'dodoso jipya {{count}}' / 'madodoso mapya {{count}}': agreement chosen by me. |
-| `surveys.badge_other` | {{count}} new surveys | madodoso mapya {{count}} | draft | Keep {{count}} |
+| `surveys.assist` | Help this farmer answer a survey | Msaidie mkulima huyu kujibu dodoso | draft |  |
+| `surveys.assistedDone` | Answers submitted. The voucher belongs to the farmer’s household. Another staff member must pay it. | Majibu yamewasilishwa. Vocha ni ya kaya ya mkulima. Mfanyakazi mwingine anapaswa kuilipa. | draft |  |
+| `surveys.badge_one` | {{count}} new survey | Dodoso {{count}} jipya | draft | Keep {{count}} Flag: Drafter: 'dodoso jipya {{count}}' / 'madodoso mapya {{count}}': agreement chosen by me. |
+| `surveys.badge_other` | {{count}} new surveys | Madodoso {{count}} mapya | draft | Keep {{count}} |
+| `surveys.clearCapture` | Remove answer | Ondoa jibu | draft |  |
 | `surveys.closes` | Closes {{date}} | Linafungwa {{date}} | draft | Keep {{date}} |
+| `surveys.compressing` | Preparing photo… | Inaandaa picha… | draft |  |
+| `surveys.consent` | I read the survey to the farmer. They agreed that I may record and submit their answers. | Nimemsomea mkulima dodoso. Amekubali niandike na kuwasilisha majibu yake. | draft |  |
 | `surveys.emptyDetail` | New surveys will appear here. | Madodoso mapya yataonekana hapa. | draft |  |
 | `surveys.emptyTitle` | No surveys right now | Hakuna madodoso kwa sasa | draft |  |
 | `surveys.incentive` | Incentive | Motisha | draft |  |
 | `surveys.incentiveNote` | Paid in cash at the Ruaha office | Hukabidhiwa kwa fedha taslimu katika ofisi ya Ruaha | draft | Flag: Drafter: 'Paid in cash' -> 'Hukabidhiwa kwa fedha taslimu' (handed over in cash) deliberately, to avoid payment vocabulary. |
-| `surveys.intro` | Answer a survey and your household receives a fixed cash incentive, once per survey, paid at the Ruaha office. | Jibu dodoso na kaya yako itapokea motisha ya kiasi maalum cha fedha taslimu, mara moja kwa kila dodoso, inayokabidhiwa katika ofisi ya Ruaha. | draft | Flag: Drafter: Incentive expressed as 'motisha ya kiasi maalum cha fedha taslimu' (glossary; 'kiasi maalum' UNVERIFIED). Avoided 'kulipwa' entirely; 'kukabidhiwa' (handed over) used for 'paid at the office'. |
+| `surveys.intro` | Answer once per household. Collect cash at the Ruaha office. | Kaya ijibu mara moja. Chukua pesa ofisini Ruaha. | draft | Flag: Drafter: Incentive expressed as 'motisha ya kiasi maalum cha fedha taslimu' (glossary; 'kiasi maalum' UNVERIFIED). Avoided 'kulipwa' entirely; 'kukabidhiwa' (handed over) used for 'paid at the office'. |
+| `surveys.locating` | Finding location… | Inatafuta eneo… | draft |  |
+| `surveys.locationFailed` | Location unavailable. Allow location access and try again. | Eneo halipatikani. Ruhusu matumizi ya eneo na ujaribu tena. | draft |  |
 | `surveys.new` | New | Jipya | draft | Flag: Drafter: 'New' is the badge on a survey (dodoso, class 5): 'Jipya' agrees with dodoso; if used for other nouns it would need to change. |
 | `surveys.no` | No | Hapana | draft |  |
 | `surveys.notAvailable` | Not available | Halipatikani | draft |  |
@@ -790,8 +878,13 @@ string is not.
 | `surveys.onceNote` | Your household can answer this survey once. Check your answers before you submit. | Kaya yako inaweza kujibu dodoso hili mara moja. Kagua majibu yako kabla ya kuwasilisha. | draft |  |
 | `surveys.open` | Answer survey | Jibu dodoso | draft |  |
 | `surveys.optional` | Optional | Si lazima | draft | Flag: Drafter: 'Si lazima' UNVERIFIED in glossary; 'hiari' alternative. |
-| `surveys.questionCount_one` | {{count}} question | swali {{count}} | draft | Keep {{count}} Flag: Drafter: Number placed after noun ('swali {{count}}') to work for count=1 and !=1; reviewer may prefer 'Swali {{count}}'. |
-| `surveys.questionCount_other` | {{count}} questions | maswali {{count}} | draft | Keep {{count}} |
+| `surveys.photoFailed` | Unable to process this photo. Choose another image. | Imeshindikana kuchakata picha hii. Chagua nyingine. | draft |  |
+| `surveys.photoHint` | Take or choose a photo. The date is saved. Add your location only if you agree. | Piga au chagua picha. Tarehe itahifadhiwa. Ongeza eneo lako ukikubali tu. | draft |  |
+| `surveys.photoPreview` | Selected photo | Picha iliyochaguliwa | draft |  |
+| `surveys.photosTooLarge` | Photos are too large together. Remove a photo and try again. | Picha zikijumuishwa ni kubwa sana. Ondoa picha moja na ujaribu tena. | draft |  |
+| `surveys.questionCount_one` | {{count}} question | Swali {{count}} | draft | Keep {{count}} Flag: Drafter: Number placed after noun ('swali {{count}}') to work for count=1 and !=1; reviewer may prefer 'Swali {{count}}'. |
+| `surveys.questionCount_other` | {{count}} questions | Maswali {{count}} | draft | Keep {{count}} |
+| `surveys.removeLocation` | Remove location from photo | Ondoa eneo kwenye picha | draft |  |
 | `surveys.required` | Required | Lazima | draft |  |
 | `surveys.submit` | Submit answers | Wasilisha majibu | draft |  |
 | `surveys.submitting` | Submitting… | Inawasilisha… | draft |  |
@@ -832,23 +925,23 @@ string is not.
 | `tour.farmer.homeOpportunitiesTitle` | Is your harvest in an opportunity? | Je, mavuno yako yamo katika fursa? | draft |  |
 | `tour.farmer.homeSurveysBody` | How many surveys your household can answer now. Each one you answer gets your household a fixed cash incentive, collected at the Ruaha office. The Surveys tab has them. | Idadi ya madodoso ambayo kaya yako inaweza kujibu sasa. Kwa kila dodoso unalojibu, kaya yako inapata motisha ya kiasi maalum cha fedha taslimu, inayochukuliwa katika ofisi ya Ruaha. Kichupo cha Madodoso kinayo. | draft | Flag: Drafter (25 Oct 2026): incentive wording reuses 'motisha ya kiasi maalum cha fedha taslimu' from surveysBody; 'inayochukuliwa' (collected) composed. Unreviewed. |
 | `tour.farmer.homeSurveysTitle` | Surveys waiting for you | Madodoso yanayokusubiri | draft | Flag: Drafter (25 Oct 2026): 'madodoso yanayokusubiri' reuses tour.farmer.surveysBody phrasing; unreviewed. |
-| `tour.farmer.myFarmBadgeBody` | This badge says who reported the record and whether an officer has checked it. Unverified is not the same as wrong. You can read your records here but not change them — ask your field officer. | Lebo hii inaonyesha nani aliripoti rekodi na kama afisa ameihakiki. Haijahakikiwa haimaanishi si sahihi. Unaweza kusoma rekodi zako hapa lakini huwezi kuzibadilisha — mwombe afisa wako wa uwandani. | draft |  |
+| `tour.farmer.myFarmBadgeBody` | This badge says who reported the record and whether an officer has checked it. Unverified is not the same as wrong. You can read your records here but not change them — ask your field officer. | Lebo hii inaonyesha nani aliripoti rekodi na kama afisa ameihakiki. Haijahakikiwa haimaanishi si sahihi. Unaweza kusoma rekodi zako hapa lakini huwezi kuzibadilisha — mwombe afisa wako wa Ruaha. | draft |  |
 | `tour.farmer.myFarmBadgeTitle` | Where every figure came from | Kila kiasi kilitoka wapi | draft |  |
 | `tour.farmer.myFarmCropBody` | The harvest window, and the expected harvest in kilograms. Expected means planned, not weighed — the small badge under it says who reported it and whether it has been checked. | Kipindi cha kuvuna, na mavuno yanayotarajiwa kwa kilo (kg). Yanayotarajiwa yanamaanisha yaliyopangwa, si yaliyopimwa — lebo ndogo iliyo chini yake inaonyesha nani aliyeyaripoti na kama yamehakikiwa. | draft |  |
 | `tour.farmer.myFarmCropTitle` | A crop and its harvest | Zao na mavuno yake | draft |  |
 | `tour.farmer.myFarmPlotBody` | Each plot shows its area in hectares, with the crops grown there listed underneath. | Kila kipande cha shamba kinaonyesha eneo lake kwa hekta, na mazao yanayolimwa hapo yameorodheshwa chini yake. | draft |  |
 | `tour.farmer.myFarmPlotTitle` | Plots and their crops | Vipande vya shamba na mazao yake | draft |  |
-| `tour.farmer.nextFarmBody` | To collect the cash, the household shows the voucher at the Ruaha office. In the demo, sign in next as a field officer who neither registered nor verified this household: they scan the voucher and hand the cash over. | Ili kuchukua fedha taslimu, kaya inaonyesha vocha katika ofisi ya Ruaha. Katika demo, hatua inayofuata ni kuingia kama afisa wa uwandani ambaye hakusajili wala kuhakiki kaya hii: anaskani vocha na kukabidhi fedha taslimu. | draft | Flag: Drafter: 'demo' kept as a loanword; 'ingia' after 'hatua inayofuata ni kuingia' reads as instruction, not action. |
+| `tour.farmer.nextFarmBody` | To collect the cash, the household shows the voucher at the Ruaha office. In the demo, sign in next as a field officer who neither registered nor verified this household: they scan the voucher and hand the cash over. | Ili kuchukua fedha taslimu, kaya inaonyesha vocha katika ofisi ya Ruaha. Katika demo, hatua inayofuata ni kuingia kama afisa wa Ruaha ambaye hakusajili wala kuhakiki kaya hii: anaskani vocha na kukabidhi fedha taslimu. | draft | Flag: Drafter: 'demo' kept as a loanword; 'ingia' after 'hatua inayofuata ni kuingia' reads as instruction, not action. |
 | `tour.farmer.nextFarmTitle` | The farmer side is done | Upande wa mkulima umekamilika | draft |  |
 | `tour.farmer.opportunitiesBody` | An opportunity is a buyer looking for a crop, matched to what your village expects to harvest. It is not a sale, a delivery or a payment — nothing is owed either way. | Fursa ni mnunuzi anayetafuta zao, aliyelinganishwa na mavuno ambayo kijiji chako kinatarajia. Si uuzaji, si uwasilishaji wala malipo — hakuna anayedaiwa upande wowote. | draft | Flag: Drafter: Must say 'not a sale, a delivery or a payment'. Used 'uuzaji' for sale (avoiding mauzo/mkataba per glossary), 'uwasilishaji' for delivery, 'malipo' for payment. Native reviewer to confirm wording; 'malipo' is fine here (not an incentive string) but check any test scanning the whole file. |
 | `tour.farmer.opportunitiesShareBody` | How much of your expected harvest is inside this opportunity, in kilograms. It has been put forward to a buyer — it has not been sold or delivered. | Kiasi cha mavuno yako yanayotarajiwa kilichomo katika fursa hii, kwa kilo (kg). Kimependekezwa kwa mnunuzi — hakijauzwa wala kufikishwa. | draft | Flag: Drafter: 'delivered' = 'kufikishwa' rather than 'kuwasilishwa', which also means 'submitted'; existing bundle uses 'uwasilishaji wa mazao' for delivery. Reviewer to pick one. Cross-check (low): 'kufikishwa' for 'delivered' differs from the bundle's 'uwasilishaji wa mazao' used in the not-a-sale sentences; same idea, different word. |
 | `tour.farmer.opportunitiesShareTitle` | Your share | Sehemu yako | draft |  |
 | `tour.farmer.opportunitiesTitle` | Opportunities near you | Fursa karibu nawe | draft |  |
-| `tour.farmer.opportunitiesTotalBody` | The total across everyone whose harvest is in it, so it is never less than your share. The buyer's name is not shown here — your field officer holds those details. | Jumla ya kila mtu ambaye mavuno yake yamo ndani yake, kwa hiyo haiwezi kuwa chini ya sehemu yako. Jina la mnunuzi halionyeshwi hapa — afisa wako wa uwandani ana taarifa hizo. | draft |  |
+| `tour.farmer.opportunitiesTotalBody` | The total across everyone whose harvest is in it, so it is never less than your share. The buyer's name is not shown here — your field officer holds those details. | Jumla ya kila mtu ambaye mavuno yake yamo ndani yake, kwa hiyo haiwezi kuwa chini ya sehemu yako. Jina la mnunuzi halionyeshwi hapa — afisa wako wa Ruaha ana taarifa hizo. | draft |  |
 | `tour.farmer.opportunitiesTotalTitle` | The whole opportunity | Fursa nzima | draft |  |
 | `tour.farmer.recordsBody` | Each record carries a badge saying who recorded it and whether an officer has verified it. Unverified does not mean wrong; it means nobody has checked it yet. | Kila rekodi ina lebo inayoonyesha nani aliiandika na kama afisa ameihakiki. Haijahakikiwa haimaanishi si sahihi; inamaanisha bado hakuna aliyeikagua. | draft | Flag: Drafter: 'Badge' rendered as 'lebo' (my choice, not in glossary); glossary's ProvenanceBadge wording is 'chanzo cha taarifa'. 'Haijahakikiwa' [UNVERIFIED]. |
 | `tour.farmer.recordsTitle` | Your farm, in detail | Shamba lako kwa undani | draft |  |
-| `tour.farmer.requestsAssumptionsBody` | The figures this request was made with. A sent request cannot be edited: you can withdraw it until ops start reviewing, and after that your field officer can help with a correction. | Namba ambazo ombi hili liliwasilishwa nazo. Ombi lililotumwa haliwezi kubadilishwa: unaweza kuliondoa hadi timu ya uendeshaji ianze kulipitia, na baada ya hapo afisa wako wa uwandani anaweza kusaidia kurekebisha. | draft | Flag: Reworded after the cross-check; unreviewed. |
+| `tour.farmer.requestsAssumptionsBody` | The figures this request was made with. A sent request cannot be edited: you can withdraw it until ops start reviewing, and after that your field officer can help with a correction. | Namba ambazo ombi hili liliwasilishwa nazo. Ombi lililotumwa haliwezi kubadilishwa: unaweza kuliondoa hadi timu ya uendeshaji ianze kulipitia, na baada ya hapo afisa wako wa Ruaha anaweza kusaidia kurekebisha. | draft | Flag: Reworded after the cross-check; unreviewed. |
 | `tour.farmer.requestsAssumptionsTitle` | What you asked for | Ulichoomba | draft |  |
 | `tour.farmer.requestsBody` | Every request you send appears here with its current status, so you can see whether it is waiting, under review, approved or turned down — and why. | Kila ombi unalotuma linaonekana hapa likiwa na hali yake ya sasa, ili uone kama linasubiri, linapitiwa, limeidhinishwa au limekataliwa — na kwa nini. | draft |  |
 | `tour.farmer.requestsDecisionBody` | When ops approve a request or turn it down, their note and the date appear here, so you can see the reason. | Timu ya uendeshaji inapoidhinisha ombi au kulikataa, maelezo yake na tarehe vinaonekana hapa, ili uone sababu. | draft |  |
@@ -856,7 +949,7 @@ string is not.
 | `tour.farmer.requestsEstimateBody` | The estimate saved with your request: peak power, kWh a day and kWh a week. It was worked out from the figures above, and it is an estimate, not a measurement. | Makadirio yaliyohifadhiwa pamoja na ombi lako: kilele kilichokadiriwa, kWh kwa siku na kWh kwa wiki. Yalikokotolewa kutokana na namba zilizo hapo juu, na ni makadirio, si kipimo. | draft | Always labelled an ESTIMATE. Not a measurement, not a commitment. |
 | `tour.farmer.requestsEstimateTitle` | The estimate on file | Makadirio yaliyohifadhiwa | draft | Always labelled an ESTIMATE. Not a measurement, not a commitment. |
 | `tour.farmer.requestsTitle` | What you have asked for | Ulichoomba | draft |  |
-| `tour.farmer.summaryBody` | Your farm, your plots and what you expect to harvest. If something here is wrong, tell your field officer — they are the one who can correct it. | Shamba lako, vipande vya shamba lako na mavuno yanayotarajiwa. Kama kuna kitu kisicho sahihi hapa, mwambie afisa wako wa uwandani — ndiye anayeweza kukirekebisha. | draft |  |
+| `tour.farmer.summaryBody` | Your farm, your plots and what you expect to harvest. If something here is wrong, tell your field officer — they are the one who can correct it. | Shamba lako, vipande vya shamba lako na mavuno yanayotarajiwa. Kama kuna kitu kisicho sahihi hapa, mwambie afisa wako wa Ruaha — ndiye anayeweza kukirekebisha. | draft |  |
 | `tour.farmer.summaryTitle` | What is on file for you | Kilichoandikwa kukuhusu | draft |  |
 | `tour.farmer.surveysBody` | Answer a survey and your household receives a fixed cash incentive, once per survey. You get a voucher code; show it at the Ruaha office to collect the cash. The number on this tab is how many surveys are waiting for you. | Jibu dodoso na kaya yako itapokea motisha ya kiasi maalum cha fedha taslimu, mara moja kwa kila dodoso. Utapata namba ya vocha; ionyeshe kwenye ofisi ya Ruaha ili uchukue fedha hizo. Namba iliyo kwenye kichupo hiki ni idadi ya madodoso yanayokusubiri. | draft | Flag: Drafter: Incentive string: motisha, vocha, kiasi maalum cha fedha taslimu used; none of the banned words present. 'Namba ya vocha' and 'kichupo' (tab) are composed [UNVERIFIED]. |
 | `tour.farmer.surveysCardBody` | New means you can answer it now. Answered keeps your voucher. Not available gives the reason — for example, that the survey has closed. | Jipya linamaanisha unaweza kulijibu sasa. Limejibiwa hutunza vocha yako. Halipatikani hutoa sababu — kwa mfano, dodoso limefungwa. | draft |  |
@@ -882,7 +975,7 @@ string is not.
 | `tour.farmer.voucherValidityTitle` | Valid until, then handed over | Inatumika hadi, kisha imekabidhiwa | draft | Flag: Cross-check (low): 'Inatumika hadi, kisha imekabidhiwa' is an unfinished clause ('until' with no date) and mixes a voucher subject with a cash hand-over; mirrors the English but sounds clumsy. |
 | `tour.farmer.voucherViewBody` | Every survey you have answered keeps a View voucher button. Next opens the first one. | Kila dodoso ulilolijibu lina kitufe cha "Angalia vocha". "Endelea" inafungua cha kwanza. | draft |  |
 | `tour.farmer.voucherViewTitle` | Open a voucher | Fungua vocha | draft |  |
-| `tour.farmer.welcomeBody` | This is your own record. Everything here was written by a field officer who visited your farm, and every figure shows where it came from. The tour button in the header (the person icon on a phone) shows you any part of the app whenever you want. | Hii ni rekodi yako mwenyewe. Kila kitu hapa kiliandikwa na afisa wa uwandani aliyetembelea shamba lako, na kila kiasi kinaonyesha chanzo chake. Kitufe cha Mwongozo kilicho juu ya ukurasa (ikoni ya mtu kwenye simu) kinakuonyesha sehemu yoyote ya programu wakati wowote unapotaka. | draft | Flag: Drafter (8 Dec 2026): reworded to follow Brenda Kiwelu's 7 Dec 2026 word choices (docs/i18n-glossary.md, Editorial decisions). The sentence as a whole is unreviewed. |
+| `tour.farmer.welcomeBody` | This is your own record. Everything here was written by a field officer who visited your farm, and every figure shows where it came from. The tour button in the header (the person icon on a phone) shows you any part of the app whenever you want. | Hii ni rekodi yako mwenyewe. Kila kitu hapa kiliandikwa na afisa wa Ruaha aliyetembelea shamba lako, na kila kiasi kinaonyesha chanzo chake. Kitufe cha Mwongozo kilicho juu ya ukurasa (ikoni ya mtu kwenye simu) kinakuonyesha sehemu yoyote ya programu wakati wowote unapotaka. | draft | Flag: Drafter (8 Dec 2026): reworded to follow Brenda Kiwelu's 7 Dec 2026 word choices (docs/i18n-glossary.md, Editorial decisions). The sentence as a whole is unreviewed. |
 | `tour.farmer.welcomeTabsBody` | The tabs along the bottom open each part of your farm record. Surveys shows a number when one is waiting. The Tour button in the header replays any part of this tour. | Vichupo vilivyo chini vinafungua kila sehemu ya rekodi ya shamba lako. Madodoso huonyesha namba wakati dodoso linakusubiri. Kitufe cha Mwongozo kilicho juu kinarudia sehemu yoyote ya mwongozo huu. | draft | Flag: Drafter (8 Dec 2026): reworded to follow Brenda Kiwelu's 7 Dec 2026 word choices (docs/i18n-glossary.md, Editorial decisions). The sentence as a whole is unreviewed. |
 | `tour.farmer.welcomeTabsTitle` | Finding your way around | Kujua pa kwenda | draft |  |
 | `tour.farmer.welcomeTitle` | Welcome to Ruaha 360 | Karibu Ruaha 360 | draft |  |
@@ -903,7 +996,7 @@ string is not.
 | `tour.officer.homeUnverifiedBody` | This counts records in your villages that still need verifying, including everything you just registered. The button opens the queue. A household you registered needs a second staff member to verify it, so it stays counted until they do. | Hii inahesabu rekodi katika vijiji vyako ambazo bado zinahitaji kuhakikiwa, pamoja na kila ulichosajili sasa hivi. Kitufe kinafungua orodha. Kaya uliyoisajili inahitaji mfanyakazi mwingine kuihakiki, kwa hiyo inaendelea kuhesabiwa hadi afanye hivyo. | draft |  |
 | `tour.officer.homeVillageBody` | The village you are assigned to, with how many people and farms are recorded there. | Kijiji ulichopangiwa, pamoja na idadi ya watu na mashamba yaliyorekodiwa hapo. | draft | Flag: Drafter (25 Oct 2026): 'maombi ya vifaa' dropped from the existing draft because equipment requests sit behind a release flag. Unreviewed. |
 | `tour.officer.homeVillageTitle` | Your village | Kijiji chako | draft |  |
-| `tour.officer.nextBody` | Ask a second staff member to verify your household, and an admin to publish a survey after it. Sign in as the farmer with the phone and temporary password from the login card and answer it. Then redeem the voucher as an officer who neither registered nor verified that household. | Mwombe mfanyakazi mwingine ahakiki kaya yako, kisha msimamizi achapishe dodoso. Ingia kama mkulima kwa simu na neno la siri la muda kutoka kwenye kadi ya kuingia kisha ulijibu. Halafu kabidhi vocha ukiwa afisa ambaye hakusajili wala kuhakiki kaya hiyo. | draft | Flag: Drafter: 'achapishe' (publish a survey): bundle shows survey status 'Linaendelea' but no verb for publish; 'Chapisha' is the plain choice, verify it matches the admin Publish button. |
+| `tour.officer.nextBody` | A second staff member verifies the household before an admin publishes the survey. Let the farmer sign in and answer. A third staff member who did not assist with the survey hands over the voucher. | Mfanyakazi wa pili ahakiki kaya kabla ya msimamizi kuchapisha dodoso. Mkulima aingie na ajibu. Mfanyakazi wa tatu ambaye hakusaidia kujibu dodoso ndiye akabidhi vocha. | draft | Flag: Drafter: 'achapishe' (publish a survey): bundle shows survey status 'Linaendelea' but no verb for publish; 'Chapisha' is the plain choice, verify it matches the admin Publish button. |
 | `tour.officer.nextTitle` | See it through live | Iona hadi mwisho moja kwa moja | draft |  |
 | `tour.officer.outstandingTitle` | What still needs verifying | Kinachosubiri kuhakikiwa | draft |  |
 | `tour.officer.peopleDetailTitle` | Everything about one person | Kila kitu kuhusu mtu mmoja | draft |  |
@@ -912,9 +1005,9 @@ string is not.
 | `tour.officer.peopleFindBody` | Type part of a first or family name, or filter by verification status, and the list follows. Clear the box before you go on. | Andika sehemu ya jina la kwanza au la ukoo, au chuja kwa hali ya uhakiki, na orodha itafuata. Futa maandishi kwenye kisanduku kabla ya kuendelea. | draft |  |
 | `tour.officer.peopleFindTitle` | Search and filter | Tafuta na chuja | draft |  |
 | `tour.officer.peopleListTitle` | One row per person | Mstari mmoja kwa kila mtu | draft | Flag: Drafter: 'Mstari' for table row (glossary has no term); kept 'mstari' in related body strings. |
-| `tour.officer.peopleLoginBody` | Create the farmer's app login here, or reset it if they forget their password, which signs them out everywhere. The temporary password shows once. This card records who issued it and when, and whether the farmer still has to choose their own. | Unda akaunti ya programu ya mkulima hapa, au rudisha neno lake la siri ikiwa amelisahau, jambo linalomtoa kwenye kila kifaa alichoingia. Neno la siri la muda huonyeshwa mara moja. Kadi hii inarekodi nani aliyeitoa na lini, na kama mkulima bado anapaswa kuchagua neno lake mwenyewe. | draft | Flag: Drafter: 'kadi hii' = login card, shortened; 'jambo linalomtoa kwenye kila kifaa alichoingia' for 'signs them out everywhere' is composed. Reworded after the cross-check; unreviewed. |
+| `tour.officer.peopleLoginBody` | Create or reset the login here. Reset signs the farmer out everywhere. The PIN appears once. History shows who issued it and when. | Unda au weka upya akaunti hapa. Kuweka upya humtoa mkulima kwenye vifaa vyote. PIN huonyeshwa mara moja tu. Historia inaonyesha aliyeitoa na lini. | draft | Flag: Drafter: 'kadi hii' = login card, shortened; 'jambo linalomtoa kwenye kila kifaa alichoingia' for 'signs them out everywhere' is composed. Reworded after the cross-check; unreviewed. |
 | `tour.officer.peopleLoginTitle` | The farmer's app login | Akaunti ya programu ya mkulima | draft | Flag: Reworded after the cross-check; unreviewed. |
-| `tour.officer.peopleOutstandingBody` | How many of this person's records still need verifying. Each record has its own Verify button: one decision at a time, and it cannot be undone. | Idadi ya rekodi za mtu huyu ambazo bado zinahitaji kuhakikiwa. Kila rekodi ina kitufe chake cha Hakiki: uamuzi mmoja kwa wakati, na hauwezi kutenguliwa. | draft | Flag: Reworded after the cross-check; unreviewed. |
+| `tour.officer.peopleOutstandingBody` | This count includes your own entries. Ask another staff member to verify them. | Idadi hii inajumuisha rekodi ulizoingiza. Mwombe mfanyakazi mwingine azihakiki. | draft | Flag: Reworded after the cross-check; unreviewed. |
 | `tour.officer.peopleOutstandingTitle` | What is left to verify | Kilichobaki kuhakikiwa | draft |  |
 | `tour.officer.peoplePersonBody` | Households, farms, plots, crop cycles and harvest figures. Each has a badge showing where its data came from, when it was captured and whether it is verified. | Kaya, mashamba, vipande vya shamba, misimu ya mazao na kiasi cha mavuno. Kila kimoja kina lebo inayoonyesha taarifa zilitoka wapi, zilikusanywa lini na kama zimehakikiwa. | draft | Flag: Reworded after the cross-check; unreviewed. |
 | `tour.officer.peopleRowsBody` | Each row shows the phone, the village and a badge saying where the data came from and whether it is verified. Next opens the first person for you. | Kila mstari unaonyesha simu, kijiji na lebo inayosema taarifa zilitoka wapi na kama zimehakikiwa. Endelea inakufungulia mtu wa kwanza. | draft | Flag: Reworded after the cross-check; unreviewed. |
@@ -931,20 +1024,20 @@ string is not.
 | `tour.officer.registerConfidenceTitle` | How sure are you? | Una uhakika kiasi gani? | draft |  |
 | `tour.officer.registerDraftBody` | Fill in a first and family name. Nothing is registered: what you type is kept as a draft on this phone only. Reload the page and it is still there. | Jaza jina la kwanza na jina la ukoo. Hakuna kinachosajiliwa: unachoandika kinahifadhiwa kama rasimu kwenye simu hii pekee. Pakia ukurasa upya na bado kipo. | draft | Flag: Drafter: 'Pakia ukurasa upya' for 'reload the page'; 'pakia' is unverified in glossary. |
 | `tour.officer.registerDraftTitle` | Type a made-up name | Andika jina la kubuni | draft |  |
-| `tour.officer.registerFarmBody` | This phone's GPS fills in the latitude and longitude once you allow location. If it can't, try again or type the coordinates yourself. | GPS ya simu hii hujaza latitudo na longitudo baada ya kuruhusu simu ipate mahali. Ikishindwa, jaribu tena au andika viwianishi mwenyewe. | draft | Flag: Reworded after the cross-check; unreviewed. |
+| `tour.officer.registerFarmBody` | This phone's GPS fills in the latitude and longitude once you allow location. If it can't, try again or type the coordinates yourself. | GPS ya simu hii hujaza latitudo na longitudo baada ya kuruhusu simu ipate mahali. Ikishindwa, jaribu tena au andika latitudo na longitudo mwenyewe. | draft | Flag: Reworded after the cross-check; unreviewed. |
 | `tour.officer.registerFarmTitle` | The farm's position is required | Mahali pa shamba ni lazima | draft |  |
 | `tour.officer.registerPhoneBody` | Type it with the country code. After you register, this number is the farmer's app login. They sign in with it, so check it with them. | Iandike pamoja na msimbo wa nchi. Baada ya kusajili, namba hii ni akaunti ya programu ya mkulima. Ataingia kwa namba hii, kwa hiyo iangalie naye. | draft | Flag: Reworded after the cross-check; unreviewed. |
 | `tour.officer.registerPhoneTitle` | The phone number is required | Namba ya simu ni lazima | draft |  |
-| `tour.officer.registerSubmitBody` | One press creates all six records together, and the farmer's app login. A card then shows their phone and a temporary password, once only, so write it down. The tour never presses this for you. | Kubonyeza mara moja huunda rekodi zote sita pamoja, na akaunti ya programu ya mkulima. Kisha kadi inaonyesha simu yake na neno la siri la muda, mara moja tu, kwa hiyo liandike. Mwongozo haubonyezi kitufe hiki kwa niaba yako. | draft | Flag: Drafter (8 Dec 2026): reworded to follow Brenda Kiwelu's 7 Dec 2026 word choices (docs/i18n-glossary.md, Editorial decisions). The sentence as a whole is unreviewed. |
+| `tour.officer.registerSubmitBody` | Register creates the records and a login. Help the farmer sign in privately with the PIN within ten minutes. The tour never submits the form. | Kusajili huunda rekodi na akaunti. Msaidie mkulima kuingia kwa faragha kwa PIN ndani ya dakika kumi. Mwongozo hautumi fomu. | draft | Flag: Drafter (8 Dec 2026): reworded to follow Brenda Kiwelu's 7 Dec 2026 word choices (docs/i18n-glossary.md, Editorial decisions). The sentence as a whole is unreviewed. |
 | `tour.officer.registerSubmitTitle` | Register creates it all at once | Sajili huunda yote kwa pamoja | draft |  |
 | `tour.officer.registerTitle` | One page, one submit | Ukurasa mmoja, kuwasilisha mara moja | draft |  |
 | `tour.officer.verifyBody` | Everything awaiting verification, in one list. Verifying says you have seen the record yourself. There is no way to un-verify, so leave anything you are unsure of. | Kila kinachosubiri kuhakikiwa, kwenye orodha moja. Kuhakiki kunamaanisha umeiona rekodi mwenyewe. Hakuna njia ya kubatilisha, kwa hiyo acha chochote ambacho huna uhakika nacho. | draft |  |
 | `tour.officer.verifyCountBody` | Records in your villages that nobody has verified yet: people, households, farms, plots, crop cycles and harvest figures. The number falls as they are verified. | Rekodi katika vijiji vyako ambazo hakuna aliyezihakiki bado: watu, kaya, mashamba, vipande vya shamba, misimu ya mazao na kiasi cha mavuno. Namba hupungua kadri zinavyohakikiwa. | draft |  |
 | `tour.officer.verifyCountTitle` | How many are waiting | Ngapi zinasubiri | draft |  |
-| `tour.officer.verifyRowCheckBody` | Check the record first: most rows open it when tapped. Verify attaches your name, asks you to confirm and cannot be undone. A household you registered shows a note instead: another staff member must verify it. | Kagua rekodi kwanza: mistari mingi hufungua rekodi ikiguswa. Hakiki inaambatisha jina lako, inakuomba uthibitishe na haiwezi kutenguliwa. Kaya uliyoisajili huonyesha ujumbe badala yake: mfanyakazi mwingine lazima aihakiki. | draft | Flag: Reworded after the cross-check; unreviewed. |
+| `tour.officer.verifyRowCheckBody` | Check the record first. Verification records your name and cannot be undone. Another staff member must verify records you entered or corrected. | Kagua rekodi kwanza. Uhakiki hurekodi jina lako na hauwezi kutenguliwa. Mfanyakazi mwingine lazima ahakiki rekodi ulizoingiza au kusahihisha. | draft | Flag: Reworded after the cross-check; unreviewed. |
 | `tour.officer.verifyRowTitle` | Verify means you saw it yourself | Hakiki inamaanisha uliona mwenyewe | draft |  |
 | `tour.officer.verifyTitle` | The verify queue | Foleni ya kuhakiki | draft | Flag: Drafter: 'Foleni' (queue) is my choice; alternative 'Orodha ya kuhakiki'. |
-| `tour.officer.welcomeBody` | This is the field officer's surface. You register farmers, verify what you recorded, and hand over survey incentives. The tour button in the header (the person icon on a phone) shows you any part of it again whenever you want. | Hii ni sehemu ya afisa wa uwandani. Unasajili wakulima, unahakiki ulichorekodi, na unakabidhi motisha za madodoso. Kitufe cha Mwongozo juu ya skrini (alama ya mtu kwenye simu) kinakuonyesha sehemu yoyote tena wakati wowote unapotaka. | draft | Flag: Drafter (8 Dec 2026): reworded to follow Brenda Kiwelu's 7 Dec 2026 word choices (docs/i18n-glossary.md, Editorial decisions). The sentence as a whole is unreviewed. |
+| `tour.officer.welcomeBody` | This is your home page. Register farmers, verify other officers’ records and hand over eligible vouchers. The tour button in the header (the person icon on a phone) shows you any part of it again whenever you want. | Huu ni ukurasa wako wa mwanzo. Unasajili wakulima, unahakiki rekodi za maafisa wengine, na unakabidhi motisha za madodoso. Kitufe cha Mwongozo juu ya skrini (alama ya mtu kwenye simu) kinakuonyesha sehemu yoyote tena wakati wowote unapotaka. | draft | Flag: Drafter (8 Dec 2026): reworded to follow Brenda Kiwelu's 7 Dec 2026 word choices (docs/i18n-glossary.md, Editorial decisions). The sentence as a whole is unreviewed. |
 | `tour.officer.welcomeTabsBody` | Register adds a farmer. People finds and opens their records. Verify clears what nobody has checked yet. Redeem hands over a survey incentive. The Tour button in the header replays any part. | Sajili huongeza mkulima. Watu hukuwezesha kutafuta na kufungua rekodi zao. Hakiki huondoa yale ambayo hakuna aliyeyakagua bado. Kabidhi hutumika kukabidhi motisha ya dodoso. Kitufe cha Mwongozo juu ya skrini hurudia sehemu yoyote. | draft | Flag: Drafter (8 Dec 2026): reworded to follow Brenda Kiwelu's 7 Dec 2026 word choices (docs/i18n-glossary.md, Editorial decisions). The sentence as a whole is unreviewed. |
 | `tour.officer.welcomeTabsTitle` | Four tabs, one job each | Vichupo vinne, kazi moja kila kimoja | draft |  |
 | `tour.officer.welcomeTitle` | Welcome to Ruaha 360 | Karibu Ruaha 360 | draft |  |
@@ -962,6 +1055,7 @@ string is not.
 | `verifyDialog.title` | Verify this record? | Hakiki rekodi hii? | draft |  |
 | `verifyQueue.householdNeedsSecondStaff` | You registered this household, so another staff member must verify it. | Ulisajili kaya hii, kwa hiyo mfanyakazi mwingine lazima aihakiki. | draft | Flag: Drafter: 'Mfanyakazi' used for 'staff member'; alternative 'mwenzako wa kazi'. Avoided 'wewe' via verb prefix. |
 | `verifyQueue.intro` | Records captured in your villages that nobody has checked yet. Verifying attaches your name to the record. | Rekodi zilizokusanywa katika vijiji vyako ambazo bado hakuna aliyezikagua. Kuhakiki kunaambatisha jina lako kwenye rekodi. | draft | Flag: Drafter: 'Kuhakiki kunaambatisha jina lako' composed; 'ambatisha' (attach) not in glossary. |
+| `verifyQueue.needsSecondStaff` | You captured this record. Another staff member must verify it. | Uliingiza rekodi hii. Mfanyakazi mwingine lazima aihakiki. | draft |  |
 | `verifyQueue.noneDetail` | Every record in your villages has been checked. | Rekodi zote katika vijiji vyako zimekaguliwa. | draft |  |
 | `verifyQueue.noneTitle` | Nothing waiting to be verified | Hakuna kinachosubiri kuhakikiwa | draft |  |
 | `verifyQueue.outstanding_one` | 1 record waiting | Rekodi 1 inasubiri | draft |  |
@@ -976,7 +1070,7 @@ string is not.
 | `villageOfficers.assign` | Assign officer | Panga afisa | draft |  |
 | `villageOfficers.assignSubmit` | Assign | Panga | draft |  |
 | `villageOfficers.choose` | Choose a person | Chagua mtu | draft |  |
-| `villageOfficers.lead` | Field officers register and verify farmers only in the villages they are assigned to. | Maafisa wa uwandani husajili na kuhakiki wakulima katika vijiji walivyopangiwa tu. | draft |  |
+| `villageOfficers.lead` | Field officers register and verify farmers only in the villages they are assigned to. | Maafisa wa Ruaha husajili na kuhakiki wakulima katika vijiji walivyopangiwa tu. | draft |  |
 | `villageOfficers.noCandidatesDetail` | Only people who already have a login for this project can be assigned. Ask the Ruaha office to create one. | Ni watu wenye akaunti ya kuingia ya mradi huu tu wanaoweza kupangiwa. Omba ofisi ya Ruaha ikufungulie mmoja. | draft |  |
 | `villageOfficers.noCandidatesTitle` | Nobody else to assign | Hakuna mwingine wa kupanga | draft |  |
 | `villageOfficers.none` | No officer assigned yet. | Bado hakuna afisa aliyepangiwa. | draft |  |
@@ -990,7 +1084,7 @@ string is not.
 | `voucher.expires` | Valid until {{date}} | Inatumika hadi {{date}} | draft | Keep {{date}} Flag: Drafter: 'Valid until' -> 'Inatumika hadi' (usable until); composed. |
 | `voucher.qrLabel` | QR code for voucher {{code}} | Msimbo wa QR wa vocha {{code}} | draft | Keep {{code}} |
 | `voucher.redeemedBy` | Collected {{date}} · handed over by {{name}} | Imechukuliwa {{date}} · imekabidhiwa na {{name}} | draft | Keep {{date}} {{name}} Flag: Drafter: 'Collected' = 'Imechukuliwa' (glossary UNVERIFIED) paired with 'imekabidhiwa' (handed over) for the officer; 'Collected/handed over' distinction mirrors English. |
-| `voucher.showAtOffice` | Show this code at the Ruaha office. A staff member scans it and hands over the incentive. It can be used once. | Onyesha msimbo huu katika ofisi ya Ruaha. Mfanyakazi ataskani na kukukabidhi motisha. Vocha hii inaweza kutumika mara moja. | draft | Flag: Drafter: 'staff member' -> 'Mfanyakazi' (no glossary term); 'ataskani' verb form from loan 'skani' unattested. 'Vocha hii inaweza kutumika mara moja' used for 'It can be used once'. |
+| `voucher.showAtOffice` | Show this code at the Ruaha office. A staff member scans it and hands over the incentive. It can be used once. | Onyesha msimbo huu katika ofisi ya Ruaha. Mfanyakazi atauskani na kukukabidhi motisha. Vocha hii inaweza kutumika mara moja. | draft | Flag: Drafter: 'staff member' -> 'Mfanyakazi' (no glossary term); 'ataskani' verb form from loan 'skani' unattested. 'Vocha hii inaweza kutumika mara moja' used for 'It can be used once'. |
 | `voucher.title` | Your incentive voucher | Vocha yako ya motisha | draft |  |
 | `voucher.voided` | Cancelled: {{reason}} | Imeghairiwa: {{reason}} | draft | Keep {{reason}} |
 | `voucherStatus.expired` | Expired | Imeisha muda wake | draft |  |
@@ -1260,8 +1354,11 @@ string is not.
 | `surveyAdmin.held` | Held | Imeshikiliwa | draft |  |
 | `surveyAdmin.highest` | Highest {{value}} | Juu kabisa {{value}} | draft | Keep {{value}} |
 | `surveyAdmin.intro` | Surveys for farmers. Each household can answer a survey once and collects the incentive in cash at the office. | Madodoso kwa wakulima. Kila kaya inaweza kujibu dodoso mara moja na kuchukua motisha kwa fedha taslimu ofisini. | draft |  |
+| `surveyAdmin.kinds.date` | Date | Tarehe | draft |  |
+| `surveyAdmin.kinds.location` | Location | Eneo | draft |  |
 | `surveyAdmin.kinds.multi_choice` | Several choices | Chaguo kadhaa | draft |  |
 | `surveyAdmin.kinds.number` | A number | Namba | draft | Flag: Drafter: 'A number' rendered 'Namba' (as answer type); alternative 'Nambari'. |
+| `surveyAdmin.kinds.photo` | Photo (optional) | Picha (si lazima) | draft |  |
 | `surveyAdmin.kinds.single_choice` | One choice | Chaguo moja | draft |  |
 | `surveyAdmin.kinds.text` | Free text | Maandishi huru | draft | Flag: Drafter: 'Free text' = 'Maandishi huru' composed; unverified. |
 | `surveyAdmin.kinds.yes_no` | Yes or no | Ndiyo au hapana | draft |  |
@@ -1285,13 +1382,15 @@ string is not.
 | `surveyAdmin.noVouchersDetail` | A voucher is issued when a household answers this survey. | Vocha hutolewa kaya inapojibu dodoso hili. | draft |  |
 | `surveyAdmin.preview` | Preview as farmer | Tazama kama mkulima | draft | Flag: Drafter: 'Preview as farmer' -> 'Tazama kama mkulima' (view as a farmer); composed, no glossary term for preview. |
 | `surveyAdmin.previewClose` | Close preview | Funga onyesho | draft | Flag: Drafter: 'Onyesho' (preview) composed, UNVERIFIED. |
-| `surveyAdmin.previewNote` | Preview only. Nothing you tap here is saved. | Onyesho tu. Hakuna unachogusa hapa kinachohifadhiwa. | draft | Flag: Drafter: 'Preview' -> 'Onyesho' composed, UNVERIFIED. |
+| `surveyAdmin.previewNote` | Preview only. Nothing you tap here is saved. | Hili ni onyesho tu. Hakuna unachogusa hapa kinachohifadhiwa. | draft | Flag: Drafter: 'Preview' -> 'Onyesho' composed, UNVERIFIED. |
 | `surveyAdmin.previewTitle` | What a farmer sees | Anachoona mkulima | draft |  |
 | `surveyAdmin.publish` | Publish | Chapisha | draft | Flag: Drafter: 'Chapisha' follows existing bundle 'Limechapishwa'; glossary has no publish row (unverified). |
 | `surveyAdmin.publishDetail` | Farmers see it straight away. Once published, the questions and the incentive cannot be changed. | Wakulima wataliona mara moja. Likishachapishwa, maswali na motisha hayawezi kubadilishwa. | draft |  |
 | `surveyAdmin.publishedBy` | Published {{date}} by {{name}} | Limechapishwa {{date}} na {{name}} | draft | Keep {{date}} {{name}} |
 | `surveyAdmin.publishTitle` | Publish this survey? | Chapisha dodoso hili? | draft |  |
 | `surveyAdmin.question.addOption` | Add option | Ongeza chaguo | draft |  |
+| `surveyAdmin.question.always` | Always show | Onyesha kila wakati | draft |  |
+| `surveyAdmin.question.invalid` | Select a different answer | Chagua jibu lingine | draft |  |
 | `surveyAdmin.question.kind` | Answer type | Aina ya jibu | draft |  |
 | `surveyAdmin.question.moveDown` | Move down | Sogeza chini | draft |  |
 | `surveyAdmin.question.moveUp` | Move up | Sogeza juu | draft |  |
@@ -1302,6 +1401,7 @@ string is not.
 | `surveyAdmin.question.prompt_sw` | Question (Swahili) | Swali (Kiswahili) | draft |  |
 | `surveyAdmin.question.remove` | Remove | Ondoa | draft |  |
 | `surveyAdmin.question.required` | Required | Lazima | draft |  |
+| `surveyAdmin.question.showIf` | Show this question when | Onyesha swali hili ikiwa | draft |  |
 | `surveyAdmin.questions` | Questions | Maswali | draft |  |
 | `surveyAdmin.redemptions` | Redemptions | Motisha zilizokabidhiwa | draft | Flag: Drafter: 'Makabidhiano' (mutual handing over, from kabidhi) composed as a tab/heading for 'Redemptions'; not attested. Reworded after the cross-check; unreviewed. |
 | `surveyAdmin.redemptionsIntro` | Every incentive handed over, for reconciling cash each day. | Kila motisha iliyokabidhiwa, kwa ajili ya kulinganisha fedha taslimu kila siku. | draft |  |
@@ -1349,6 +1449,7 @@ string is not.
 | `surveyAdmin.voucherColumns.submitted` | Answered | Tarehe ya kujibu | draft | Flag: Drafter: Short 'Answered' date column rendered 'Tarehe ya kujibu' (date of answering) to avoid an ambiguous bare verb. |
 | `surveyAdmin.voucherFor` | Voucher for {{household}} | Vocha ya {{household}} | draft | Keep {{household}} |
 | `surveyAdmin.vouchers` | Vouchers | Vocha | draft |  |
+| `surveyAdmin.wholeShillings` | Use whole shillings, for example 1000. | Andika shilingi kamili, kwa mfano 1000. | draft |  |
 | `tour.ops.authoringCreateBody` | New survey opens a short form for a title and the fixed incentive. Open it to look — nothing is saved until you press Save draft. | Dodoso jipya hufungua fomu fupi ya kichwa na motisha ya kiasi maalum. Ifungue uangalie — hakuna kinachohifadhiwa hadi ubonyeze Hifadhi rasimu. | draft |  |
 | `tour.ops.authoringCreateTitle` | Start a new survey | Anza dodoso jipya | draft |  |
 | `tour.ops.authoringDraftBody` | A draft is the only stage where the wording can change. Next opens the draft survey, so you can see how one is written. | Rasimu ndiyo hatua pekee ambapo maneno yanaweza kubadilishwa. Endelea hufungua dodoso ambalo bado ni rasimu, ili uone jinsi linavyoandikwa. | draft |  |
@@ -1452,14 +1553,14 @@ string is not.
 | `tour.ops.towerBody` | Harvest, electricity, market and data quality for one village. Click any heading to see the records behind it. | Mavuno, umeme, soko na ubora wa taarifa za kijiji kimoja. Bofya kichwa chochote kuona rekodi zake. | reviewed |  |
 | `tour.ops.towerCapacityBody` | What the village's power supply is planned to carry, and what that plan is based on. It is a plan, not a measurement — the tag beside it says so. | Kile ambacho umeme wa kijiji umepangwa kubeba, na msingi wa mpango huo. Ni mpango, si kipimo — lebo iliyo kando yake inasema hivyo. | draft | Capacity is PLANNED or NAMEPLATE, never measured. Always shown with its basis. Flag: Drafter (8 Dec 2026): reworded to follow Brenda Kiwelu's 7 Dec 2026 word choices (docs/i18n-glossary.md, Editorial decisions). The sentence as a whole is unreviewed. |
 | `tour.ops.towerCapacityTitle` | Planned capacity, with its basis | Uwezo uliopangwa, na msingi wake | draft | Capacity is PLANNED or NAMEPLATE, never measured. Always shown with its basis. |
-| `tour.ops.towerDrillBody` | The crop and the farmer's name in each row are links. Follow either to the record the officer wrote, with its source and whether it is verified. Every headline can be traced this way. | Zao na jina la mkulima katika kila safu ni viungo. Fuata kimojawapo hadi rekodi aliyoandika afisa, ikiwa na chanzo chake na kama imehakikiwa. Kila kiasi kikuu kinaweza kufuatiliwa hivi. | draft |  |
-| `tour.ops.towerDrillTitle` | Down to the farmer's record | Hadi rekodi ya mkulima | draft |  |
+| `tour.ops.towerDrillBody` | When records are available, select a crop or farmer to see who entered and verified it. Choose Done to finish. | Rekodi zikionekana, chagua zao au mkulima kuona aliyeingiza na aliyehakiki taarifa. Bonyeza Maliza kumaliza. | draft |  |
+| `tour.ops.towerDrillTitle` | Village overview complete | Mwongozo wa Hali ya Kijiji umekamilika | draft |  |
 | `tour.ops.towerHeadroomBody` | Planned capacity less the approved peak: what is still free. Requests still waiting are not on this bar, because they are not real electricity use. | Uwezo uliopangwa ukiondoa kilele kilichoidhinishwa: kinachobaki. Maombi yanayosubiri hayajaonyeshwa kwenye mstari huu, kwa sababu si matumizi halisi ya umeme. | draft | Flag: Drafter (8 Dec 2026): reworded to follow Brenda Kiwelu's 7 Dec 2026 word choices (docs/i18n-glossary.md, Editorial decisions). The sentence as a whole is unreviewed. |
 | `tour.ops.towerHeadroomTitle` | Headroom left | Uwezo uliobaki | draft |  |
 | `tour.ops.towerMarketBody` | Open buyer demand against the expected harvest that is still available, shown as coverage. Available means not yet committed to an opportunity; it is an estimate, not stock in a store. | Mahitaji ya wanunuzi yaliyo wazi dhidi ya mavuno yanayotarajiwa ambayo bado yanapatikana, yakionyeshwa kama asilimia iliyokidhiwa. Kinachopatikana ni ugavi ambao bado haujaahidiwa kwa fursa; ni makadirio, si akiba iliyo ghalani. | draft | Flag: Drafter: Coverage rendered as 'asilimia iliyokidhiwa' (glossary: yaliyokidhiwa, unverified); 'stock in a store' = 'akiba iliyo ghalani'. |
 | `tour.ops.towerMarketTitle` | Market: demand against supply | Soko: mahitaji dhidi ya ugavi | draft |  |
 | `tour.ops.towerProductionBody` | Expected harvest, an estimate, against actual by crop and window, with planted area across cycles — not land area. Next opens See the records to show the rows behind this section. | Mavuno yanayotarajiwa, ambayo ni makadirio, dhidi ya halisi kwa zao na kipindi, pamoja na jumla ya eneo lililopandwa katika mazao yote — si eneo la ardhi. Endelea hufungua Tazama rekodi ili kuonyesha safu zilizo nyuma ya sehemu hii. | draft | Flag: Drafter (8 Dec 2026): reworded to follow Brenda Kiwelu's 7 Dec 2026 word choices (docs/i18n-glossary.md, Editorial decisions). The sentence as a whole is unreviewed. |
-| `tour.ops.towerProductionTableBody` | Each cycle behind the section: crop, farmer, plot, harvest window, planted area, expected and actual weight. The last row is the figure on the overview, so the headline and its rows visibly match. | Kila msimu wa zao ulio nyuma ya sehemu hii: zao, mkulima, kipande cha shamba, kipindi cha kuvuna, eneo lililopandwa, uzito unaotarajiwa na halisi. Safu ya mwisho ni kiasi kilicho kwenye Hali ya Kijiji, ili kiasi kikuu na safu zake zionekane wazi kuwa zinalingana. | draft | Flag: Drafter (8 Dec 2026): reworded to follow Brenda Kiwelu's 7 Dec 2026 word choices (docs/i18n-glossary.md, Editorial decisions). The sentence as a whole is unreviewed. |
+| `tour.ops.towerProductionTableBody` | This page lists crops, farmers, plots and harvest figures for the village you chose. Rows appear after crop cycles are recorded. | Hapa utaona mazao, wakulima, mashamba na mavuno ya kijiji ulichochagua. Rekodi zitaonekana baada ya kuingiza mazao. | draft | Flag: Drafter (8 Dec 2026): reworded to follow Brenda Kiwelu's 7 Dec 2026 word choices (docs/i18n-glossary.md, Editorial decisions). The sentence as a whole is unreviewed. |
 | `tour.ops.towerProductionTableTitle` | One row per crop cycle | Safu moja kwa kila msimu wa zao | draft |  |
 | `tour.ops.towerProductionTitle` | Production, then the records | Uzalishaji, kisha rekodi | draft |  |
 | `tour.ops.towerProspectiveBody` | The estimated peak of requests submitted or under review. These are requests only, not real electricity use, and they are never added to the approved figure. | Kilele kilichokadiriwa cha maombi yaliyowasilishwa au yanayopitiwa. Ni maombi tu, si matumizi halisi ya umeme, na hayajumlishwi kamwe na kiasi kilichoidhinishwa. | draft | Flag: Drafter (8 Dec 2026): reworded to follow Brenda Kiwelu's 7 Dec 2026 word choices (docs/i18n-glossary.md, Editorial decisions). The sentence as a whole is unreviewed. |
@@ -1569,7 +1670,7 @@ string is not.
 | `villages.noneDetail` | No villages are visible for this project. | Hakuna vijiji vinavyoonekana kwa mradi huu. | draft |  |
 | `villages.noneTitle` | No villages | Hakuna vijiji | draft |  |
 | `villages.notANumber` | Enter a number, using a point for decimals. | Andika namba, ukitumia nukta kwa desimali. | draft |  |
-| `villages.officerNote` | Field officers see a new village only once they are assigned to it. | Maafisa wa uwandani wataona kijiji kipya pale tu watakapopangiwa. | draft |  |
+| `villages.officerNote` | Field officers see a new village only once they are assigned to it. | Maafisa wa Ruaha wataona kijiji kipya pale tu watakapopangiwa. | draft |  |
 | `villages.plannedNote` | Capacity is a planned figure, not a measurement. Each figure shows what the plan is based on. | Uwezo ni kiasi kilichopangwa, si kipimo. Kila kiasi kinaonyesha msingi wa mpango huo. | draft | Flag: Drafter (8 Dec 2026): reworded to follow Brenda Kiwelu's 7 Dec 2026 word choices (docs/i18n-glossary.md, Editorial decisions). The sentence as a whole is unreviewed. |
 | `villages.required` | Required. | Hii ni lazima. | draft |  |
 | `villages.setCapacity` | Set capacity | Weka uwezo | draft | Capacity is PLANNED or NAMEPLATE, never measured. Always shown with its basis. Flag: Drafter: Claude, Verzo port step 7; unreviewed. |

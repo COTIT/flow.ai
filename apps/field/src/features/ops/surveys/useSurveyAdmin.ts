@@ -1,3 +1,4 @@
+import { prepared } from '@/lib/offlineStorage'
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { currenciesList } from '@verzo/api-client/endpoints/currencies'
 import {
@@ -57,7 +58,7 @@ export async function fetchSurveyAdminList(): Promise<SurveyListRow[]> {
 }
 
 export function useSurveyAdminList() {
-  return useQuery({ queryKey: queryKeys.surveyAdmin(), queryFn: fetchSurveyAdminList })
+  return useQuery({ queryKey: queryKeys.surveyAdmin(), queryFn: () => prepared('officer-surveys', fetchSurveyAdminList, rows => rows.filter(row => row.status === 'live')) })
 }
 
 export interface SurveyAdminDetail {
@@ -168,6 +169,7 @@ export interface QuestionInput {
   prompt_en: string
   prompt_sw: string
   required: boolean
+  show_if?: QuestionRequest['show_if']
   options: StoredOption[]
 }
 
@@ -178,6 +180,7 @@ function questionBody(input: Omit<QuestionInput, 'id'> | SurveyQuestion, positio
     prompt_en: input.prompt_en.trim(),
     prompt_sw: input.prompt_sw?.trim() || null,
     required: input.required,
+    ...(input.show_if && { show_if: input.show_if }),
     options: input.options as QuestionRequest['options'],
   }
 }

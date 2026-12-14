@@ -12,5 +12,12 @@ import type { ResponseRequestAnswers } from './responseRequestAnswers';
  */
 export interface ResponseRequest {
   answers: ResponseRequestAnswers;
+  /**
+     * For assigned field officers only. Requires the farmer's explicit consent.
+     * @nullable
+     */
+  assisted_person_id?: string | null;
   client_ref: string;
+  /** @nullable */
+  farmer_consented?: boolean | null;
 }

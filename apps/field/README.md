@@ -85,10 +85,51 @@ Not translated: any API message not listed in `src/lib/dbMessages.ts`, which
 is shown as the API wrote it. The sign-in screen also opens in English until a person
 switches language, because the signed-out choice is not remembered.
 
+### Round 2 field checks
+
+Use a test workspace. Apply the API migrations before serving the updated
+Field build. Keep the previous API and Field versions available until queued
+writes have been reconciled. Retain test records for comparison.
+
+- **Registration.** Check GPS position and accuracy outdoors. Decimal commas
+  are accepted. A walked boundary estimates area and stores a polygon in the
+  plot record. Check the outline before saving. Measurements are stored in
+  hectares and displayed alongside acres.
+- **Activation.** Help the farmer enter their single-use PIN within ten
+  minutes. The QR opens sign-in without embedding credentials. Let the farmer
+  choose their own password. See [login configuration](../api/docs/api/farm-logins.md)
+  before enabling optional SMS or Google staff sign-in.
+- **Independent verification.** One officer registers, another verifies all
+  six records. Check names and dates. A corrected household must be verified
+  again. Its original actors remain in the voucher history.
+- **Survey and cash handover.** Check conditional questions, dates, location,
+  optional photo and the farmer preview. Record consent for assisted answers.
+  An independent third person checks ID and hands over cash online. Neither a
+  household member nor the assisting officer can do this. For a held voucher
+  use independent ops or admin staff. Compare both blocked scans and the single
+  successful handover against the ops timeline and daily totals.
+- **Dispatch.** An authorized user creates or selects the receiving warehouse
+  in Field. Check that the purchased lot appears there before dispatching to a
+  confirmed test shop. Review older empty batches before making any adjustment.
+- **Offline.** Open forms online first. On a real phone, disconnect and reload
+  within 24 hours. Queue a registration, harvest revision or survey response.
+  Reconnect with the same account and the app open. Check the queue clears,
+  documents finish uploading and no duplicate record appears. A queued answer
+  is not a voucher. Do not clear browser storage while work is pending.
+- **Updates.** Serve the app shell and service worker with revalidation.
+  Finish in-progress edits before accepting an update. Test on Android and
+  iOS, including menus, date fields, camera permissions and narrow screens.
+
+Run the [read-only integrity report](../api/scripts/ruaha-integrity-review.sql)
+with an authorized reporting role and a single workspace ID. It lists
+self-verified records, purchases without any stock movements, and voucher
+audit discrepancies. Investigate each result against the source documents,
+stock ledger and actor history before taking action. Never backfill a handover
+or stock receipt from a missing event alone.
+
 ### What is deliberately absent
 
-Training, services, progress tracking, photo upload, farm polygons, offline
-sync queues, notifications, meter screens, tariffs, finance terms, repayments,
+Training, services, progress tracking, meter screens, tariffs, finance terms, repayments,
 crowdfarming, wallets, export tracking, buyer self-service, and any AI
 surface. Reference decks show several of these; a screen existing does not put
 it in scope. Plan v2 controls that.

@@ -1,3 +1,8 @@
+import { useScopeNames } from '@/app/scope'
+import { coordinates, checkPosition } from './boundary'
+import { WalkBoundary } from './WalkBoundary'
+import { acresToHectares, hectaresToAcres } from '@/lib/format'
+import { ReportProblem } from '@/components/ReportProblem'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, getRouteApi, useNavigate } from '@tanstack/react-router'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
@@ -37,6 +42,10 @@ import {
 import { useCrops } from '@/features/officer/useCrops'
 import { FarmerLoginCard } from '@/features/officer/FarmerLoginCard'
 import { useFarmLocation, type FarmLocationStatus } from '@/features/officer/useFarmLocation'
+import { QueuedForm } from '@/app/OfflineStatus'
+import { useQueuedForm } from '@/lib/useQueuedForm'
+import { assertOfflineScope, writeOptions, type OfflineScope } from '@/lib/offlineStorage'
+import { sendOrQueue } from '@/lib/outbox'
 import { draftKey, indexedDbDraftStore, useDraft } from '@/lib/drafts'
 import { newUuid } from '@/lib/ids'
 import {
@@ -119,6 +128,7 @@ export function RegisterScreen() {
   }, [draftIdFromUrl, navigate])
 
   const clientRef = draftIdFromUrl ?? ''
+  const queued = useQueuedForm(clientRef)
   /**
    * The shape guard is what stops QA #22: a draft written by an OLDER
    * deployment of this form restored verbatim, rendering `[object Object]` as
@@ -165,10 +175,14 @@ export function RegisterScreen() {
 
   /** Filing happens after the registration, against the plot it created. */
   const [filedCount, setFiledCount] = useState(0)
+  const registeredBy = useRef<OfflineScope | undefined>(undefined)
   const fileDocs = useMutation({
-    mutationFn: (target: { villageId: string; plotId: string; files: DraftFile[] }) =>
-      uploadPlotDocuments(target.villageId, target.plotId, target.files),
+    mutationFn: (target: { villageId: string; plotId: string; files: DraftFile[] }) => {
+      if (registeredBy.current) assertOfflineScope(registeredBy.current)
+      return uploadPlotDocuments(target.villageId, target.plotId, target.files)
+    },
     onSuccess: (result, target) => {
+      if (registeredBy.current) assertOfflineScope(registeredBy.current)
       setFiledCount((n) => n + result.filed.length)
       keepFiles(target.files.filter((f) => !result.filed.includes(f.id)))
     },
@@ -277,6 +291,8 @@ export function RegisterScreen() {
 
   const villageIds = writableVillageIds(activeMemberships(session.data?.memberships ?? []))
   const villageId = villageIds[0]
+  const villagePoint = useScopeNames().data?.positions?.[villageId]
+  const [walking, setWalking] = useState(false)
 
   const measures = useMemo(
     () => Object.fromEntries(cropsQuery.crops.map((c) => [c.id, c.measured_by])) as Record<string, CropMeasure>,
@@ -304,9 +320,13 @@ export function RegisterScreen() {
       const payload = buildRegisterPayload(form, { clientRef, villageId, measures })
       // The ids it created, plus `replayed` when a retry hit the same client_ref
       // rather than creating a second farmer. A refusal rejects with the API body.
-      return (await farmRecordsRegister(workspaceId(), payload)).data as RegistrationResult
+      return sendOrQueue({ kind: 'register', body: payload, files }, async scope => {
+        registeredBy.current = scope
+        return (await farmRecordsRegister(scope?.workspace ?? workspaceId(), payload, ...writeOptions(scope))).data as RegistrationResult
+      })
     },
     onSuccess: async (created) => {
+      if (registeredBy.current) assertOfflineScope(registeredBy.current)
       // The registration is saved; now its title documents, if any.
       if (created?.plot_id && files.length > 0) {
         fileTarget.current = { villageId: created.village_id ?? villageId ?? '', plotId: created.plot_id }
@@ -337,6 +357,17 @@ export function RegisterScreen() {
   // rather than letting the RPC refuse after a full form is typed.
   if (!villageId) {
     return <EmptyState title={t('register.noVillage')} detail={t('register.noVillageDetail')} />
+  }
+
+  if (queued && !submit.isSuccess) {
+    return (
+      <section className="flex max-w-xl flex-col gap-3">
+        <QueuedForm clientRef={clientRef} />
+        <a href="/officer/register" className="inline-flex min-h-12 items-center font-semibold text-primary-ink">
+          {t('register.registerAnother')}
+        </a>
+      </section>
+    )
   }
 
   if (submit.isSuccess) {
@@ -415,6 +446,7 @@ export function RegisterScreen() {
             submit.reset()
             fileDocs.reset()
             fileTarget.current = null
+            registeredBy.current = undefined
             setFiles([])
             setFiledCount(0)
             // A fresh client_ref, so the next registration is a new one rather
@@ -448,7 +480,7 @@ export function RegisterScreen() {
     >
       <BangMark />
       {/* An API message is already the text to show; t() would split it at ':'. */}
-      {fromApi ? message : t(message ?? 'register.required')}
+      <span>{fromApi ? message : t(message ?? 'register.required')}<br /><ReportProblem /></span>
     </p>
   )
 
@@ -514,7 +546,24 @@ export function RegisterScreen() {
   }
 
   const values = watch()
-  const done = (group: RegisterGroup) => isGroupComplete(group, values, measures)
+  const point = coordinates(values.farm_latitude, values.farm_longitude)
+  const invalid = new Set<RegisterGroup>()
+  const mark = (field: string, subfield?: string) => {
+    if (field === 'cycles') invalid.add(subfield === 'harvest_quantity_kg' ? 'harvest' : 'cycle')
+    else if (field.startsWith('plot_')) invalid.add('plot')
+    else if (field.startsWith('farm_')) invalid.add('farm')
+    else if (field === 'household_label' || field === 'is_head') invalid.add('household')
+    else invalid.add('person')
+  }
+  const validation = registerSchema(measures).safeParse(values)
+  for (const issue of validation.error?.issues ?? []) mark(String(issue.path[0]), String(issue.path[2]))
+  for (const key of Object.keys(formState.errors)) {
+    if (key === 'cycles' && Array.isArray(formState.errors.cycles)) {
+      for (const row of formState.errors.cycles) for (const field of Object.keys(row ?? {})) mark(key, field)
+      if ('root' in formState.errors.cycles && formState.errors.cycles.root) mark(key)
+    } else mark(key)
+  }
+  const done = (group: RegisterGroup) => !invalid.has(group) && isGroupComplete(group, values, measures)
   const completeCount = REGISTER_GROUPS.filter(done).length
 
   return (
@@ -616,7 +665,7 @@ export function RegisterScreen() {
         // handler starts; `submit.isPending` is not, because validation is
         // asynchronous and the mutation has not begun on the tick the officer
         // clicks again. The control below is disabled on both.
-        onSubmit={handleSubmit((form) => submit.mutate(form))}
+        onSubmit={handleSubmit((form) => { if (!walking) submit.mutate(form) })}
       >
         <Fieldset number={1} legend={t('register.sections.person')} complete={done('person')} testId="register-group-person">
           <Field label={t('register.givenName')} id="register-given-name">
@@ -712,6 +761,7 @@ export function RegisterScreen() {
             </Field>
             </div>
           </div>
+          {point && checkPosition(point, villagePoint) && <p role="status" className="type-note font-medium">{t('register.checkPosition')}</p>}
           {location.status === 'acquiring' && (
             <p
               data-testid="register-gps-status"
@@ -770,17 +820,34 @@ export function RegisterScreen() {
             />
           </Field>
           {err('plot_label')}
-          <Field label={t('register.plotArea')} id="register-plot-area">
+          <label className="type-note" htmlFor="plot-unit">{t('register.unit')}</label>
+          <select id="plot-unit" className="min-h-11" value={values.plot_unit ?? 'hectare'} onChange={e => {
+            const unit = e.target.value === 'acre' ? 'acre' : 'hectare'
+            const number = Number(plotArea.replace(',', '.'))
+            if (plotArea.trim() && Number.isFinite(number)) {
+              setValue('plot_area_ha', String(Number((unit === 'acre' ? hectaresToAcres(number) : acresToHectares(number)).toFixed(6))))
+            }
+            setValue('plot_unit', unit)
+          }}>
+            <option value="hectare">{t('register.hectares')}</option>
+            <option value="acre">{t('register.acres')}</option>
+          </select>
+          <Field label={values.plot_unit === 'acre' ? t('register.plotAcres') : t('register.plotArea')} id="register-plot-area">
             <input
               id="register-plot-area"
               data-testid="register-plot-area"
+              readOnly={!!values.plot_boundary?.length}
               inputMode="decimal"
               {...fieldProps('plot_area_ha')}
               {...register('plot_area_ha')}
             />
           </Field>
           {err('plot_area_ha')}
-          {rounded('register-plot-area', plotArea, 4)}
+          {values.plot_unit !== 'acre' && rounded('register-plot-area', plotArea, 4)}
+          <WalkBoundary saved={values.plot_boundary} onWalking={setWalking} onChange={(points, ha) => {
+            setValue('plot_boundary', points, { shouldDirty: true })
+            setValue('plot_area_ha', ha ? String(values.plot_unit === 'acre' ? Number(hectaresToAcres(ha).toFixed(6)) : ha) : '', { shouldDirty: true, shouldValidate: true })
+          }} />
           {/* cycle area is "planted area across cycles", never "land area". */}
           <p data-testid="register-plot-area-note" className="type-note" style={{ color: 'var(--ink-3)', textWrap: 'pretty' }}>
             {t('register.plantedAcrossNote')}
@@ -1037,12 +1104,14 @@ export function RegisterScreen() {
                 total: REGISTER_GROUPS.length,
               })}
             </span>
-            <FormDraftStatus dirty={draft.status === 'dirty'} storageError={draft.storageError || docsDraft.storageError} />
+            {draft.storageError || docsDraft.storageError
+              ? <FormDraftStatus dirty={false} storageError />
+              : draft.status === 'dirty' && <span role="status" className="type-note">{t('register.localDraft')}</span>}
           </div>
           <button
             type="submit"
             data-testid="register-submit"
-            disabled={submit.isPending || formState.isSubmitting}
+            disabled={walking || submit.isPending || formState.isSubmitting}
             className="w-full font-semibold disabled:opacity-60"
             style={{
               minHeight: 52,

@@ -22,6 +22,7 @@ dotenvy = "0.15.7"
 getrandom = "0.4.3"
 hex = "0.4.3"
 hmac = "0.13.0"
+jsonwebtoken = { version = "12", default-features = false, features = ["aws_lc_rs"] }
 lettre = { version = "0.11.26", default-features = false, features = ["builder", "smtp-transport", "hostname", "pool", "tokio1-rustls-tls"] }
 lopdf = { version = "0.47.0", default-features = false }
 reqwest = { version = "0.13.5", default-features = false, features = ["rustls-no-provider", "multipart"] }
@@ -49,6 +50,7 @@ zeroize = "1.9.1"
 zip = { version = "9.5.1", default-features = false, features = ["deflate"] }
 
 [dev-dependencies]
+aws-lc-rs = "1.20.0"
 tokio-tungstenite = "0.29.0"
 http-body-util = "0.1.5"
 jsonschema = { version = "0.59.0", default-features = false }

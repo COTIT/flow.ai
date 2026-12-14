@@ -18,7 +18,7 @@ use crate::{
     modules::farm_vouchers::{
         dto::{
             DaysQuery, ListQuery, LookupRequest, LookupResult, MyVoucher, RedeemRequest, Redeemed,
-            Redemption, RedemptionTotal, TrailEntry, VoidRequest,
+            Redemption, RedemptionTotal, TrailEntry, VoidRequest, VoucherSearchRequest,
         },
         service,
     },
@@ -68,6 +68,28 @@ pub async fn lookup(
     ValidatedJson(code): ValidatedJson<LookupRequest>,
 ) -> Result<Data<LookupResult>, AppError> {
     Ok(Data(service::lookup(&state, &access, &code).await?))
+}
+
+#[utoipa::path(
+    post, path = "/workspace/{workspace}/farm/vouchers/find", tag = "farm_vouchers",
+    operation_id = "farm_vouchers_find", summary = "Find outstanding vouchers by respondent",
+    description = "Staff only. Exact full name or phone. Up to 10 unexpired vouchers in the caller's villages, newest first. Each match is logged without the search term. The same staff member may redeem a match by ID for ten minutes.",
+    params(("workspace" = Uuid, Path, description = "Workspace id")),
+    request_body = VoucherSearchRequest,
+    responses(
+        (status = 200, body = Envelope<Vec<LookupResult>>, description = "Scoped matches, without voucher codes"),
+        (status = 403, body = MessageBody, description = "Caller is not field staff"),
+        (status = 404, body = MessageBody, description = "Unknown workspace or access denied"),
+        (status = 422, body = ValidationErrorBody, description = "Invalid search"),
+    ),
+    security(("bearer" = []))
+)]
+pub async fn find(
+    State(state): State<AppState>,
+    access: FarmAccess,
+    ValidatedJson(query): ValidatedJson<VoucherSearchRequest>,
+) -> Result<Data<Vec<LookupResult>>, AppError> {
+    Ok(Data(service::find(&state, &access, &query).await?))
 }
 
 #[utoipa::path(

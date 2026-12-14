@@ -797,10 +797,8 @@ describe('the unsaved-draft badge', () => {
     renderScreen()
 
     await waitFor(() => expect(screen.getByTestId('register-given-name')).toHaveValue('Neema'))
-    expect(screen.getAllByTestId('unsaved-draft-badge')).toHaveLength(1)
-    expect(
-      screen.getByTestId('register-submit-bar').querySelector('[data-testid="unsaved-draft-badge"]'),
-    ).not.toBeNull()
+    expect(screen.getByTestId('register-submit-bar')).toHaveTextContent('Draft kept on this phone. Press Register to send it.')
+    expect(screen.queryByTestId('unsaved-draft-badge')).not.toBeInTheDocument()
   })
 
   test('is absent when the draft is clean', async () => {
@@ -826,6 +824,8 @@ describe('a completed section card', () => {
     fireEvent.change(screen.getByTestId('register-given-name'), { target: { value: 'Neema' } })
     fireEvent.change(screen.getByTestId('register-family-name'), { target: { value: 'Mwakalinga' } })
 
+    expect(person).toHaveAttribute('data-complete', 'no')
+    fireEvent.change(screen.getByTestId('register-phone'), { target: { value: '0712000111' } })
     await waitFor(() => expect(person).toHaveAttribute('data-complete', 'yes'))
   })
 })

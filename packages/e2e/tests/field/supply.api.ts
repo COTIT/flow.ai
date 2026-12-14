@@ -58,6 +58,9 @@ export const dispatchOptions: MockReply = {
       links: [{ id: "l1", partner: { id: "w-shop", name: "afm-shop", display_name: "AFM shop" } }],
       lots: [{ id: "lot1", code: "ILU-H-2026-01" }],
       warehouses: [{ id: "wh1", name: "Iringa store" }],
+      receiving_warehouses: [{ id: "wh1", name: "Iringa store" }, { id: "wh2", name: "Mgama shed" }],
+      default_warehouse_id: "wh1",
+      can_create_warehouse: false,
     },
   },
 }
