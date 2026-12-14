@@ -150,9 +150,9 @@ async function tap(
 ) {
   const el = target.first()
   if (!(await el.isVisible().catch(() => false))) return false
-  if (!(await el.isEnabled().catch(() => false))) return false
+  if (!(await el.isEnabled({ timeout: 1_000 }).catch(() => false))) return false
   await el.scrollIntoViewIfNeeded({ timeout: 1_000 }).catch(() => {})
-  const box = await el.boundingBox().catch(() => null)
+  const box = await el.boundingBox({ timeout: 1_000 }).catch(() => null)
   if (!box) return false
   const x = box.x + box.width / 2
   const y = box.y + box.height / 2
