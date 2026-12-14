@@ -1,4 +1,4 @@
-import type { Query } from "@tanstack/react-query"
+import { hashKey, type QueryClient, type Query } from "@tanstack/react-query"
 import type {
   PersistedClient,
   Persister,
@@ -32,39 +32,134 @@ function run<T>(
   return new Promise((resolve, reject) => {
     const open = indexedDB.open(DB, 1)
     open.onupgradeneeded = () => open.result.createObjectStore(STORE)
-    open.onerror = () => reject(open.error)
+    let expired = false
+    const timeout = setTimeout(() => {
+      expired = true
+      reject(new Error("Query cache unavailable"))
+    }, 750)
+    open.onerror = () => {
+      clearTimeout(timeout)
+      reject(open.error)
+    }
     open.onsuccess = () => {
       const db = open.result
-      const req = act(db.transaction(STORE, mode).objectStore(STORE))
-      req.onsuccess = () => resolve(req.result)
-      req.onerror = () => reject(req.error)
-      req.transaction!.oncomplete = () => db.close()
+      if (expired) return db.close()
+      try {
+        const tx = db.transaction(STORE, mode)
+        const req = act(tx.objectStore(STORE))
+        tx.oncomplete = () => {
+          clearTimeout(timeout)
+          resolve(req.result)
+        }
+        tx.onabort = () => {
+          clearTimeout(timeout)
+          reject(tx.error)
+        }
+      } catch (error) {
+        clearTimeout(timeout)
+        reject(error)
+      } finally {
+        db.close()
+      }
     }
   })
 }
 
-let latest: PersistedClient | null = null
+let latest: { client: PersistedClient; active: () => boolean } | null = null
+
+function schedule(client: PersistedClient, active: () => boolean) {
+  if (!latest)
+    setTimeout(() => {
+      const pending = latest
+      latest = null
+      if (pending?.active())
+        void run("readwrite", (s) => s.put(pending.client, KEY)).catch(() => {})
+    }, 1000)
+  latest = { client, active }
+}
 
 /**
  * The query cache in this browser's IndexedDB, saved as is (structured clone, no JSON).
  * Every cache change asks to save; at most one write a second.
  */
 export const idbPersister: Persister = {
-  persistClient: (client: PersistedClient) => {
-    if (!latest)
-      setTimeout(() => {
-        const client = latest
-        latest = null
-        // Signed out meanwhile (removeClient): nothing to save.
-        if (client)
-          void run("readwrite", (s) => s.put(client, KEY)).catch(() => {})
-      }, 1000)
-    latest = client
-  },
+  persistClient: (client) => schedule(client, () => true),
   restoreClient: () =>
     run<PersistedClient | undefined>("readonly", (s) => s.get(KEY)),
   removeClient: async () => {
     latest = null
-    await run("readwrite", (s) => s.delete(KEY))
+    await run("readwrite", (s) => s.delete(KEY)).catch(() => {})
   },
+}
+
+export const DAY = 24 * 60 * 60 * 1000
+
+export function cacheOwner(
+  build: string,
+  user: string,
+  workspace: string,
+  permissions: readonly string[]
+) {
+  return JSON.stringify([build, user, workspace, [...permissions].sort()])
+}
+
+/** Validate stored reads again. Never restore paused mutations or a different query's hash. */
+export function scopedPersister(
+  allowed: (key: readonly unknown[]) => boolean,
+  active: () => boolean
+): Persister {
+  return {
+    async restoreClient() {
+      try {
+        const saved = await idbPersister.restoreClient()
+        if (
+          !active() ||
+          !saved ||
+          !Number.isFinite(saved.timestamp) ||
+          saved.timestamp > Date.now()
+        )
+          return
+        const queries = saved.clientState.queries.filter((query) => {
+          const { state, queryKey, queryHash } = query
+          const age = Date.now() - state.dataUpdatedAt
+          return (
+            age >= 0 &&
+            age < DAY &&
+            state.data != null &&
+            Array.isArray(queryKey) &&
+            hashKey(queryKey) === queryHash &&
+            shouldPersist(query) &&
+            allowed(queryKey)
+          )
+        })
+        return { ...saved, clientState: { queries, mutations: [] } }
+      } catch {
+        return undefined
+      }
+    },
+    persistClient: (client) => {
+      if (active()) schedule(client, active)
+    },
+    async removeClient() {
+      if (active()) await idbPersister.removeClient()
+    },
+  }
+}
+
+/** TanStack normally keeps old data on refetch errors. Revoked or deleted data must disappear. */
+export function protectReads(client: QueryClient) {
+  return client.getQueryCache().subscribe((event) => {
+    if (event.type !== "updated" || event.action.type !== "error") return
+    const query = event.query
+    const status = (
+      query.state.error as { response?: { status?: number } } | null
+    )?.response?.status
+    if (
+      (status === 401 || status === 403 || status === 404) &&
+      query.state.data !== undefined
+    ) {
+      query.setState({ data: undefined, dataUpdatedAt: 0 })
+      void idbPersister.removeClient()
+    }
+  })
 }

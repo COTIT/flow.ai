@@ -1,16 +1,24 @@
 "use client"
 
 import * as React from "react"
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import {
+  QueryClient,
+  QueryClientProvider,
+  useQueryClient,
+} from "@tanstack/react-query"
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client"
 
-import { idbPersister, shouldPersist } from "./query-persist"
+import {
+  DAY,
+  idbPersister,
+  shouldPersist,
+  scopedPersister,
+  protectReads,
+} from "./query-persist"
 import { clearOnSignOut, sessionStore } from "./session"
 import { connectBrowser } from "./setup"
 
 if (typeof window !== "undefined") connectBrowser()
-
-const DAY = 24 * 60 * 60 * 1000
 
 /**
  * Gives every screen in an app one shared TanStack Query cache, the backend connection and the saved login.
@@ -62,6 +70,74 @@ export function QueryProvider({
       // Saved data is shown at once but never trusted: refresh every query, even one whose
       // staleTime would still call it fresh (accounting's 60 s), so the screen updates behind.
       onSuccess={() => void client.invalidateQueries()}
+    >
+      {children}
+    </PersistQueryClientProvider>
+  )
+}
+
+/** Mount below fresh identity checks. The owner key resets restoration on access changes. */
+export function AuthorizedCache({
+  children,
+  owner,
+  allow,
+}: {
+  children: React.ReactNode
+  owner: string
+  allow: (key: readonly unknown[]) => boolean
+}) {
+  const client = useQueryClient()
+  const [lifetime] = React.useState(() => ({ active: true }))
+  const [persister] = React.useState(() => {
+    const { token, workspaceId } = sessionStore.getState()
+    return scopedPersister(allow, () => {
+      const current = sessionStore.getState()
+      return (
+        lifetime.active &&
+        !!token &&
+        token === current.token &&
+        workspaceId === current.workspaceId
+      )
+    })
+  })
+  React.useLayoutEffect(() => {
+    lifetime.active = true
+    const stop = protectReads(client)
+    const unsubscribe = sessionStore.subscribe((now, before) => {
+      if (
+        now.token !== before.token ||
+        now.workspaceId !== before.workspaceId
+      ) {
+        lifetime.active = false
+        void idbPersister.removeClient()
+      }
+    })
+    return () => {
+      lifetime.active = false
+      unsubscribe()
+      stop()
+      // Do not retain old permissions or data when the owner changes.
+      client.removeQueries({ predicate: (q) => allow(q.queryKey) })
+    }
+  }, [client, lifetime, allow])
+  return (
+    <PersistQueryClientProvider
+      client={client}
+      persistOptions={{
+        persister,
+        buster: owner,
+        maxAge: DAY,
+        dehydrateOptions: {
+          shouldDehydrateMutation: () => false,
+          shouldDehydrateQuery: (q) => shouldPersist(q) && allow(q.queryKey),
+        },
+      }}
+      onSuccess={() =>
+        void client.invalidateQueries({
+          predicate: (q) => allow(q.queryKey),
+          refetchType: "none",
+        })
+      }
     >
       {children}
     </PersistQueryClientProvider>
