@@ -45,7 +45,7 @@ import {
 import { formatMoney } from "@verzo/ui/lib/money"
 import { cn } from "@verzo/ui/lib/utils"
 import { formatDate } from "@verzo/ui/lib/format"
-import { Chip, GhostLink, Metric, Tile, type Tone } from "@/components/bento"
+import { bentoGlow, Chip, GhostLink, Metric, Tile, type Tone } from "@/components/bento"
 import { CardState, ListSkeleton, PageHead } from "@/components/list"
 import { LoadError } from "@/components/states"
 import { StatusBadge } from "@/components/status-badge"
@@ -683,7 +683,7 @@ export default function OverviewPage() {
           gap={16}
           radius={18}
           theme="dark"
-          glowColor="#8fd3c1"
+          glowColor={bentoGlow}
           enableBorderGlow
           enableSpotlight
           spotlightRadius={320}

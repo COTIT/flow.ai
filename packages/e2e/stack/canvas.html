@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sayla · Office and Till</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      color: #172019;
+      background: #f5f5f8;
+      font:
+        14px/1.48 system-ui,
+        sans-serif;
+      letter-spacing: -0.015em;
+    }
+    header,
+    nav,
+    h2,
+    section a,
+    button {
+      display: flex;
+      align-items: center;
+    }
+    header {
+      min-height: 64px;
+      padding: 5px 20px;
+      background: white;
+      border-bottom: 1px solid #e1dfe7;
+      gap: 14px;
+      justify-content: space-between;
+    }
+    h1,
+    h2 {
+      margin: 0;
+      font-weight: 600;
+    }
+    h1 {
+      font-size: 17px;
+      letter-spacing: -0.04em;
+    }
+    nav {
+      gap: 3px;
+      padding: 3px;
+      background: #f5f4f8;
+      border-radius: 12px;
+      border: 1px solid #e5e3ea;
+    }
+    button,
+    section a {
+      color: #514e5a;
+      background: none;
+      border: none;
+      text-decoration: none;
+      cursor: pointer;
+      font: inherit;
+      font-weight: 520;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 9px;
+      justify-content: center;
+    }
+    button:hover,
+    section a:hover {
+      background: #f3effc;
+    }
+    [aria-pressed="true"] {
+      background: white;
+      color: #7058af;
+      box-shadow: 0 1px 4px #17201920;
+    }
+    :focus-visible {
+      outline: 2px solid #7058af;
+      outline-offset: 1px;
+    }
+    header span {
+      font-size: 13px;
+      color: #595664;
+    }
+    header span::before {
+      content: "";
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 100%;
+      margin-right: 7px;
+      background: #7058af;
+    }
+    main {
+      display: grid;
+      gap: 18px;
+      grid-auto-columns: minmax(0, 1fr);
+      grid-auto-flow: column;
+      padding: 0 18px 18px;
+      height: calc(100dvh - 64px);
+    }
+    section {
+      display: grid;
+      grid-template-rows: 54px minmax(0, 1fr);
+      min-width: 0;
+    }
+    section[hidden] {
+      display: none;
+    }
+    h2 {
+      font-size: 15px;
+      gap: 9px;
+      padding: 0 3px;
+    }
+    h2 span {
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      color: #7058af;
+    }
+    section a {
+      margin-left: auto;
+      font-size: 13px;
+      padding: 0 8px;
+    }
+    iframe {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: white;
+      border: 1px solid #dedce5;
+      border-radius: 14px;
+      box-shadow: 0 3px 14px #1925150c;
+    }
+    @media (max-width: 950px) {
+      main {
+        grid-auto-flow: row;
+        height: auto;
+        gap: 12px;
+        padding: 0 8px 12px;
+      }
+      section {
+        height: calc(100dvh - 72px);
+        min-height: 500px;
+      }
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        padding: 8px;
+        justify-content: center;
+      }
+      header span {
+        display: none;
+      }
+    }
+    @media (max-width: 530px) {
+      h1 {
+        display: none;
+      }
+      button {
+        padding: 0 12px;
+      }
+    }
+  </style>
+  <header>
+    <h1>Sayla · Design review</h1>
+    <nav aria-label="Canvas layout">
+      <button value="both" aria-pressed="true">Compare</button>
+      <button value="office" aria-pressed="false">Office</button>
+      <button value="till" aria-pressed="false">Till</button>
+    </nav>
+    <span>Local demo data</span>
+  </header>
+  <main>
+    <section id="office">
+      <h2>
+        <span>01</span> Office
+        <a href="{{office}}/" target="_blank" rel="noopener">Open Office ↗</a>
+      </h2>
+      <iframe title="Sayla Office" src="{{office}}/"></iframe>
+    </section>
+    <section id="till">
+      <h2>
+        <span>02</span> Till
+        <a href="{{till}}/sale" target="_blank" rel="noopener">Open Till ↗</a>
+      </h2>
+      <iframe title="Sayla Till" src="{{till}}/sale"></iframe>
+    </section>
+  </main>
+  <script>
+    for (const button of document.querySelectorAll("button")) {
+      button.onclick = () => {
+        for (const other of document.querySelectorAll("button"))
+          other.setAttribute("aria-pressed", String(button === other))
+        for (const panel of document.querySelectorAll("section"))
+          panel.hidden = button.value !== "both" && button.value !== panel.id
+        window.scrollTo(0, 0)
+      }
+    }
+  </script>
+</html>

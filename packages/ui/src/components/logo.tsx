@@ -59,4 +59,15 @@ function LogoIcon({ className, ...props }: ComponentProps<"svg">) {
   )
 }
 
-export { Logo, LogoIcon }
+/** The original spectrum wordmark switches artwork with the Sayla theme. */
+function SaylaLogo({ className }: { className?: string }) {
+  return (
+    <span
+      role="img"
+      aria-label="Sayla"
+      className={cn("sayla-wordmark", className)}
+    />
+  )
+}
+
+export { Logo, LogoIcon, SaylaLogo }

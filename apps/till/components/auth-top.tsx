@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl"
 
 import { LocaleSwitcher } from "@verzo/i18n/locale-switcher"
-import { Logo } from "@verzo/ui/components/logo"
+import { SaylaLogo } from "@verzo/ui/components/logo"
 import { ThemeToggle } from "@verzo/ui/components/theme-toggle"
 import { useTill } from "@/lib/till-store"
 
@@ -12,8 +12,8 @@ export function AuthTop() {
   const t = useTranslations("common")
   const register = useTill((s) => s.device?.registerName)
   return (
-    <header className="till-top glass-strong">
-      <Logo className="h-[22px] min-w-0 shrink-0" />
+    <header className="till-top">
+      <SaylaLogo className="h-7 w-[108px]" />
       <span className="grow" />
       {register ? <span className="who">{register}</span> : null}
       <LocaleSwitcher className="h-11 shrink-0 border-transparent bg-transparent px-3 font-medium" />

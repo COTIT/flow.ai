@@ -13,7 +13,7 @@ import {
   AlertDialogTitle,
 } from "@verzo/ui/components/alert-dialog"
 import { Button } from "@verzo/ui/components/button"
-import { Logo } from "@verzo/ui/components/logo"
+import { SaylaLogo } from "@verzo/ui/components/logo"
 import { cn } from "@verzo/ui/lib/utils"
 
 import { GroupColumns, NavFlyout, groupCount } from "./nav-flyout"
@@ -209,10 +209,10 @@ export function Sidebar({
     <nav
       aria-label={t("nav.label")}
       data-mode={mode}
-      className="flex min-h-0 flex-1 flex-col gap-2.5"
+      className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto overscroll-contain"
     >
-      <div className="px-2">
-        <Logo className="h-7 w-auto" />
+      <div className="px-3 pb-3">
+        <SaylaLogo className="h-7 w-[108px]" />
       </div>
 
       <NavSearchBox
@@ -279,7 +279,7 @@ export function Sidebar({
                 <React.Fragment key={h}>{link(byHref.get(h)!)}</React.Fragment>
               ))
             ) : (
-              <p className="flex h-9 items-center gap-2 px-3 text-[13px] text-muted-foreground">
+              <p className="flex min-h-9 items-center gap-2 px-3 text-[13px] text-muted-foreground">
                 <Pin
                   aria-hidden="true"
                   strokeWidth={1.75}

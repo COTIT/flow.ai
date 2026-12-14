@@ -10,7 +10,7 @@ import {
   type LucideIcon,
 } from "lucide-react"
 import MagicBento from "@/components/rb/MagicBento"
-import { Chip } from "@/components/bento"
+import { bentoGlow, Chip } from "@/components/bento"
 
 /** Design preview of the overview cards with the Magic Bento glow; development builds only. */
 function Kpi({
@@ -66,7 +66,7 @@ export default function OverviewDesignPage() {
       gap={16}
       radius={18}
       theme="dark"
-      glowColor="#8fd3c1"
+      glowColor={bentoGlow}
       enableBorderGlow
       enableSpotlight
       spotlightRadius={320}

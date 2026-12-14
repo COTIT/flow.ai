@@ -10,7 +10,7 @@ import { useLogin, useSession } from "@verzo/api-client/auth"
 import { Button } from "@verzo/ui/components/button"
 import { Input } from "@verzo/ui/components/input"
 import { Label } from "@verzo/ui/components/label"
-import { Logo } from "@verzo/ui/components/logo"
+import { SaylaLogo } from "@verzo/ui/components/logo"
 import { Notice } from "@verzo/ui/components/notice"
 import { LocaleMenu } from "@/components/shell"
 import { safeNext } from "@/lib/safe-next"
@@ -58,7 +58,7 @@ export default function LoginPage() {
           })
         }}
       >
-        <Logo className="h-auto w-[168px]" />
+        <SaylaLogo className="h-auto w-[168px]" />
         <div className="gold-rule w-12" />
         <div>
           <h1 className="text-[22px] leading-[1.3] font-medium">

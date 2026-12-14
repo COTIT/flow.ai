@@ -24,7 +24,7 @@ import {
   DropdownMenuTrigger,
 } from "@verzo/ui/components/dropdown-menu"
 import { Input } from "@verzo/ui/components/input"
-import { Logo } from "@verzo/ui/components/logo"
+import { SaylaLogo } from "@verzo/ui/components/logo"
 import {
   Select,
   SelectContent,
@@ -41,12 +41,12 @@ import { useNavPrefs } from "@/lib/nav-prefs"
 import { Sidebar } from "@/components/nav/sidebar"
 import { currentItem, navTree } from "@/components/nav/nav-items"
 
-/** Initials on the gold disc (sidebar foot, phone bar). */
+/** Initials on the Sayla avatar (sidebar foot, phone bar). */
 export function Avatar({ initials }: { initials?: string }) {
   return (
     <span
       aria-hidden="true"
-      className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-[image:var(--gold-gradient)] text-[13px] font-semibold text-gold-foreground"
+      className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-(--selection) text-[13px] font-semibold text-gold-ink"
     >
       {initials}
     </span>
@@ -120,7 +120,7 @@ function UserTile() {
   const workspace = useWorkspaces().data?.data.find((w) => w.id === workspaceId)
   const logout = useLogout()
   return (
-    <div className="mt-auto flex items-center gap-2.5 rounded-2xl border border-(--hair) bg-(--glass-subtle) p-2">
+    <div className="mt-auto flex items-center gap-2.5 border-t border-border p-2">
       <Avatar initials={user?.initials} />
       <div className="min-w-0 flex-1">
         {/* min-h: the lines keep their height while the name loads. */}
@@ -233,7 +233,7 @@ function TopBar() {
   return (
     <div
       data-topbar=""
-      className="hidden items-center gap-3 rounded-[20px] glass-strong py-2.5 pr-3 pl-[18px] md:flex"
+      className="hidden min-h-[60px] items-center gap-3 border-b border-border py-2 md:flex"
     >
       {/* Drawn once the workspace name is known, so the page name never slides along. */}
       {/* Below xl the sidebar already marks the page, and the bar has no room for the crumb. */}
@@ -291,7 +291,7 @@ function MobileBar({ onMenu }: { onMenu: () => void }) {
   const user = useUsersMe().data?.data.user
   const search = useSearchAllowed()
   return (
-    <div className="flex items-center gap-2.5 rounded-[18px] glass-strong py-2 pr-2 pl-3.5 md:hidden">
+    <div className="flex min-h-[60px] items-center gap-2.5 border-b border-border py-2 md:hidden">
       <Button
         variant="ghost"
         size="icon"
@@ -300,7 +300,7 @@ function MobileBar({ onMenu }: { onMenu: () => void }) {
       >
         <Menu aria-hidden="true" />
       </Button>
-      <Logo className="h-auto w-[112px]" />
+      <SaylaLogo className="h-auto w-[112px]" />
       <span className="flex-1" />
       {search ? (
         <Link
@@ -317,7 +317,7 @@ function MobileBar({ onMenu }: { onMenu: () => void }) {
 }
 
 /**
- * The signed-in frame (OfficeOverview): glass sidebar and top bar on a desktop; on a phone a
+ * The signed-in frame (OfficeOverview): fixed sidebar and top bar on a desktop; on a phone a
  * slim bar whose menu button slides the same sidebar in as a sheet. Switched by CSS, so the
  * first paint is already right (no layout shift).
  */
@@ -325,11 +325,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const t = useTranslations()
   const [menu, setMenu] = React.useState(false)
   return (
-    <div className="flex min-h-svh items-start gap-5 p-5 max-md:flex-col max-md:items-stretch max-md:gap-3 max-md:p-3">
-      <aside className="sticky top-5 hidden h-[calc(100svh-40px)] w-[264px] shrink-0 flex-col rounded-[24px] glass-strong px-3.5 py-[18px] md:flex">
+    <div className="flex min-h-svh items-start max-md:flex-col max-md:items-stretch">
+      <aside className="sticky top-0 hidden h-dvh w-[238px] shrink-0 flex-col border-r border-border bg-muted px-3.5 pt-6 pb-3 md:flex">
         <NavList footer={<UserTile />} />
       </aside>
-      <div className="flex min-w-0 flex-1 flex-col gap-5 max-md:gap-3">
+      <div className="flex min-w-0 flex-1 flex-col gap-5 px-[22px] pb-5 max-md:gap-3 max-md:px-3">
         <MobileBar onMenu={() => setMenu(true)} />
         <TopBar />
         <main className="flex min-w-0 flex-col gap-5 max-md:gap-3">

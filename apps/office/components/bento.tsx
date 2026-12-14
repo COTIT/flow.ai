@@ -27,6 +27,9 @@ export function Bento({
   )
 }
 
+// MagicBento also draws on a canvas, so it needs Flow’s violet as a literal.
+export const bentoGlow = "#8874c7"
+
 export type Tone = "teal" | "gold" | "red" | "slate"
 
 // glass.css `.chip-ic`: a 36 px tinted square holding a tone-coloured icon.

@@ -18,7 +18,7 @@ import { sessionStore } from "@verzo/api-client/session"
 import { ApiError, fieldErrors } from "@verzo/ui/components/api-error"
 import { Button, buttonVariants } from "@verzo/ui/components/button"
 import { Input } from "@verzo/ui/components/input"
-import { Logo } from "@verzo/ui/components/logo"
+import { SaylaLogo } from "@verzo/ui/components/logo"
 import { Notice } from "@verzo/ui/components/notice"
 import { Skeleton } from "@verzo/ui/components/skeleton"
 import { Field } from "@/components/field"
@@ -38,7 +38,7 @@ export default function AcceptInvitationPage() {
   return (
     <main className="flex min-h-svh flex-col items-center justify-center gap-6 p-6 max-md:p-4">
       <div className="flex w-[min(440px,100%)] flex-col gap-5 rounded-[20px] glass-strong p-8 max-md:p-6">
-        <Logo className="h-auto w-[168px]" />
+        <SaylaLogo className="h-auto w-[168px]" />
         <div className="gold-rule w-12" />
         {/* useSearchParams needs a boundary for the static build; the skeleton is the card's shape. */}
         <React.Suspense fallback={<InviteSkeleton />}>

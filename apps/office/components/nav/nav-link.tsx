@@ -11,12 +11,12 @@ import type { Item } from "./nav-items"
 
 export type Counts = Partial<Record<NonNullable<Item["count"]>, number>>
 
-/** Row look shared by links and group buttons: 40px on a desktop, 44px on a phone. */
+/** Row look shared by links and group buttons: 44px touch targets. */
 export const rowClass =
-  "group/link flex h-10 w-full min-w-0 items-center gap-2.5 rounded-xl px-3 text-left text-[15px] font-medium text-foreground outline-none transition-colors hover:bg-(--glass-subtle) focus-visible:ring-3 focus-visible:ring-ring aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground aria-[current=page]:shadow-[0_8px_18px_-10px_rgb(28_27_24/60%)] motion-reduce:transition-none max-md:h-11"
+  "group/link flex h-11 w-full min-w-0 items-center gap-2.5 px-3 text-left transition-colors motion-reduce:transition-none"
 
 export const iconClass =
-  "size-[18px] shrink-0 text-muted-foreground group-aria-[current=page]/link:text-gold dark:group-aria-[current=page]/link:text-primary-foreground"
+  "size-[17px] shrink-0"
 
 export function CountPill({ value }: { value?: number }) {
   if (!value) return null
@@ -27,7 +27,7 @@ export function CountPill({ value }: { value?: number }) {
   )
 }
 
-/** Small uppercase heading over a list (Pinned, Recent, a flyout column). */
+/** Small heading over a list (Pinned, Recent, a flyout column). */
 export function NavHeading({
   children,
   id,
@@ -38,7 +38,7 @@ export function NavHeading({
   return (
     <p
       id={id}
-      className="px-3 pb-0.5 text-[11px] leading-4 font-bold tracking-[0.08em] text-muted-foreground uppercase"
+      className="px-3 pb-0.5 text-xs leading-4 font-medium text-muted-foreground"
     >
       {children}
     </p>
@@ -122,7 +122,7 @@ export function NavLink({
           aria-pressed={pinned}
           className={cn(
             "absolute top-1/2 right-1 inline-flex size-9 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground outline-none hover:bg-(--glass-subtle) hover:text-foreground focus-visible:opacity-100 focus-visible:ring-3 focus-visible:ring-ring max-md:right-0 max-md:size-11",
-            current && "text-primary-foreground hover:text-primary-foreground",
+            current && "text-gold-ink hover:text-gold-ink",
             pinAlways
               ? "opacity-100"
               : "opacity-0 group-focus-within/row:opacity-100 group-hover/row:opacity-100 pointer-coarse:opacity-100"

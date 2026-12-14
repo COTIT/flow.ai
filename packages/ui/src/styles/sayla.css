@@ -1,0 +1,190 @@
+/* Opt in at the app root. Keep Flow's own stylesheet and the storefront independent. */
+body.theme-glass.theme-sayla {
+  --background: #ffffff;
+  --foreground: #172019;
+  --muted: #f5f7f4;
+  --muted-foreground: #606b65;
+  --border: #e4e8e3;
+  --accent: #eaeee9;
+  --gold: #7058af;
+  --selection: #f3effc;
+  --destructive: #a4302a;
+  --tint-error: #fff0ed;
+  --shadow-color: #1925150c;
+  --success: var(--gold);
+  --warning: #81541c;
+  --card: var(--background);
+  --popover: var(--background);
+  --card-foreground: var(--foreground);
+  --popover-foreground: var(--foreground);
+  --primary: var(--foreground);
+  --primary-foreground: var(--background);
+  --secondary: var(--muted);
+  --secondary-foreground: var(--foreground);
+  --accent-foreground: var(--foreground);
+  --gold-ink: var(--gold);
+  --gold-foreground: var(--background);
+  --gold-gradient: linear-gradient(var(--gold), var(--gold));
+  --teal: var(--success);
+  --teal-foreground: var(--background);
+  --info: var(--gold);
+  --ring: var(--gold);
+  --input: #87858d;
+  --sidebar: var(--muted);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--selection);
+  --sidebar-accent-foreground: var(--gold);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+  --chart-1: var(--gold);
+  --chart-2: #56629a;
+  --chart-3: var(--warning);
+  --chart-4: var(--muted-foreground);
+  --chart-5: var(--foreground);
+  --tone-success: var(--success);
+  --tone-warning: var(--warning);
+  --tone-info: var(--info);
+  --tone-error: var(--destructive);
+  --tint-info: var(--selection);
+  --tint-success: var(--selection);
+  --tint-warning: color-mix(in srgb, var(--warning) 10%, var(--background));
+  --radius: 10px;
+  --ground: var(--background);
+  --ground-base: var(--background);
+  --glass: var(--background);
+  --glass-strong: var(--background);
+  --glass-solid: var(--background);
+  --glass-subtle: var(--muted);
+  --glass-border: var(--border);
+  --glass-highlight: 0 0 transparent;
+  --glass-shadow: 0 3px 14px var(--shadow-color);
+  --glass-blur: 0px;
+  --hair: var(--border);
+  --hair-2: var(--border);
+  --field: var(--background);
+  --field-border: var(--input);
+  color: var(--foreground);
+  background: var(--background);
+  font: 14px/1.48 var(--font-sans);
+  letter-spacing: -0.015em;
+}
+.dark body.theme-glass.theme-sayla {
+  --background: #171a19;
+  --foreground: #f5f7f4;
+  --muted: #202421;
+  --muted-foreground: #adb8b0;
+  --border: #333a36;
+  --accent: #303734;
+  --gold: #d3c3ff;
+  --selection: #332d42;
+  --destructive: #ffb9ae;
+  --tint-error: #472626;
+  --shadow-color: #0003;
+  --warning: #f4cd91;
+  --chart-2: #a6b5fa;
+  --input: #807d88;
+}
+.sayla-wordmark {
+  display: block;
+  flex: none;
+  aspect-ratio: 1140.71 / 287.39;
+  background: url("../assets/sayla/sayla-lockup-ai-spectrum-wordmark-black.svg")
+    left center / contain no-repeat;
+}
+.dark .sayla-wordmark {
+  background-image: url("../assets/sayla/sayla-lockup-ai-spectrum-wordmark-white.svg");
+}
+.theme-sayla :is(.glass, .glass-strong, [data-slot="card"]) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.theme-sayla .heading-1,
+.theme-sayla h1 {
+  font-weight: 560;
+  line-height: 1.22;
+  letter-spacing: -0.045em;
+  text-transform: none;
+}
+.theme-sayla .heading-1 {
+  font-size: clamp(26px, 3vw, 36px);
+}
+.theme-sayla :is(.heading-3, [data-slot="table-head"]) {
+  font-size: 13px;
+  font-weight: 540;
+  letter-spacing: -0.01em;
+  text-transform: none;
+}
+.theme-sayla :is(button:not(:disabled), select) {
+  cursor: pointer;
+}
+.theme-sayla
+  :is(
+    .group\/button,
+    [data-slot="input"],
+    [data-slot="textarea"],
+    [data-slot="select-trigger"]
+  ) {
+  border-radius: 10px;
+}
+.theme-sayla .group\/button.bg-primary:not(:focus-visible) {
+  box-shadow: none;
+}
+.theme-sayla :is([data-nav-link], [data-nav-group], .till-tab) {
+  min-height: 44px;
+  gap: 12px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 520;
+  color: var(--muted-foreground);
+}
+.theme-sayla :is([data-nav-link], [data-nav-group], .till-tab):hover {
+  background: var(--accent);
+}
+.theme-sayla
+  :is([data-nav-link], [data-nav-group], .till-tab):is(
+    [aria-current="page"],
+    [data-current]
+  ) {
+  color: var(--gold);
+  background: var(--selection);
+  box-shadow: inset 3px 0 #8874c7;
+}
+.theme-sayla :is([data-nav-link], [data-nav-group], .till-tab) > svg {
+  width: 17px;
+  height: 17px;
+  stroke-width: 1.75;
+  color: inherit;
+}
+.theme-sayla nav[data-mode] section [data-nav-link][aria-current="page"] {
+  box-shadow: none;
+  background: transparent;
+}
+.theme-sayla nav[data-mode] section [data-nav-link]:hover {
+  background: var(--accent);
+}
+.theme-sayla :is(button, a, select):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  transition: none;
+}
+/* A solid edge keeps keyboard and pointer focus distinct even in clipped search rows. */
+.theme-sayla :is([data-slot="input"], [data-slot="textarea"]):focus {
+  border-color: var(--ring);
+  outline: 2px solid var(--ring);
+  outline-offset: -1px;
+  box-shadow: none;
+  background-color: var(--field);
+  transition: none;
+}
+.theme-sayla
+  :is([data-slot="input"], [data-slot="textarea"])[aria-invalid="true"]:focus {
+  border-color: var(--destructive);
+  outline-color: var(--destructive);
+}
+@media (forced-colors: active) {
+  .theme-sayla :is(button, a, select, input, textarea):focus {
+    outline-color: Highlight !important;
+  }
+}

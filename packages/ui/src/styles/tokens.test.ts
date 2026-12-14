@@ -7,9 +7,9 @@ import { pwaViewport } from "../lib/pwa"
 const css = readFileSync(join(import.meta.dirname, "globals.css"), "utf8")
 
 /** `--name: value` pairs declared directly inside `selector { … }`. */
-function tokens(selector: string): Record<string, string> {
-  const block = css.match(new RegExp(`^${selector} \\{([^}]*)\\}`, "m"))?.[1]
-  if (!block) throw new Error(`no ${selector} block in globals.css`)
+function tokens(selector: string, source = css): Record<string, string> {
+  const block = source.match(new RegExp(`^${selector} \\{([^}]*)\\}`, "m"))?.[1]
+  if (!block) throw new Error(`no ${selector} block in stylesheet`)
   return Object.fromEntries(
     [...block.matchAll(/--([\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2]])
   )
@@ -75,10 +75,31 @@ describe("theme tokens", () => {
     expect(css).not.toMatch(navy)
   })
 
+  const sayla = readFileSync(join(import.meta.dirname, "sayla.css"), "utf8")
+  const officeLight = tokens("body\\.theme-glass\\.theme-sayla", sayla)
+  const officeDark = tokens("\\.dark body\\.theme-glass\\.theme-sayla", sayla)
+  it("uses Flow violet for success indicators in both modes", () => {
+    for (const theme of [officeLight, { ...officeLight, ...officeDark }]) {
+      expect(theme.success).toBe("var(--gold)")
+      expect(theme["tone-success"]).toBe("var(--success)")
+      expect(theme["tint-success"]).toBe("var(--selection)")
+    }
+  })
+
+  for (const theme of [officeLight, officeDark]) {
+    it(`keeps Sayla labels readable on ${theme.background}`, () => {
+      for (const ink of ["foreground", "muted-foreground", "gold", "destructive", "warning"]) {
+        expect(contrast(theme[ink]!, theme.background!), ink).toBeGreaterThanOrEqual(4.5)
+      }
+      expect(contrast(theme.gold!, theme.selection!)).toBeGreaterThanOrEqual(4.5)
+      expect(contrast(theme["muted-foreground"]!, theme.muted!)).toBeGreaterThanOrEqual(4.5)
+    })
+  }
+
   it("colours the browser bar like the page background", () => {
     expect(pwaViewport.themeColor).toEqual([
-      { media: "(prefers-color-scheme: light)", color: light.background },
-      { media: "(prefers-color-scheme: dark)", color: dark.background },
+      { media: "(prefers-color-scheme: light)", color: officeLight.background },
+      { media: "(prefers-color-scheme: dark)", color: officeDark.background },
     ])
   })
 

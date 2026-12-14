@@ -4,6 +4,7 @@ import { getLocale } from "next-intl/server"
 import { headers } from "next/headers"
 
 import "@verzo/ui/globals.css"
+import "@verzo/ui/sayla.css"
 import "./till.css"
 import { QueryProvider } from "@verzo/api-client/query-provider"
 import { ServiceWorker } from "@verzo/ui/components/service-worker"
@@ -34,7 +35,7 @@ export default async function RootLayout({
       suppressHydrationWarning
       className={cn("font-sans antialiased", fontSans.variable)}
     >
-      <body className="theme-glass till-app">
+      <body className="theme-glass theme-sayla till-app">
         <NextIntlClientProvider>
           <ThemeProvider nonce={nonce}>
             <QueryProvider>

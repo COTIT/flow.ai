@@ -8,12 +8,10 @@ import { chromium } from "@playwright/test"
 const root = join(import.meta.dirname, "../../..")
 const read = (p) => readFileSync(join(root, p), "utf8").replace(/^<\?xml[^>]*\?>/, "")
 
-const mark = read("docs/design/sayla/assets/symbol-dark.svg")
+const mark = read("packages/ui/src/assets/sayla/mark.svg")
 const apps = {
-  // Sayla mark in mint on the deck's dark panel.
-  office: { background: "#192827", logo: mark },
-  // Dark mark on mint, so the two apps differ at a glance on the phone.
-  till: { background: "#8fd3c1", logo: mark.replace('fill="#8fd3c1"', 'fill="#192827"') },
+  office: { background: "#ffffff", logo: mark },
+  till: { background: "#171a19", logo: mark },
   // The Ruaha drop only: its first three paths (x 0-171), centred in a 256 square; the
   // wordmark paths are dropped. On the field app's cream.
   field: {
@@ -43,6 +41,10 @@ for (const [app, { background, logo }] of Object.entries(apps)) {
   if (only.length && !only.includes(app)) continue
   const out = join(root, "apps", app, "public/icons")
   mkdirSync(out, { recursive: true })
+  if (app === "office" || app === "till") {
+    const favicon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="${background}"/>${logo.replace("<svg", '<svg x="4" y="4" width="56" height="56"')}</svg>\n`
+    writeFileSync(join(root, "apps", app, "app/icon.svg"), favicon)
+  }
   for (const [file, size, share] of icons) {
     await page.setViewportSize({ width: size, height: size })
     const box = Math.round(size * share)

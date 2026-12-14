@@ -81,12 +81,12 @@
   --al-tile-edge: var(--glass-border) !important;
   --al-tile-highlight: rgb(255 255 255 / 8%) !important;
   --al-tile-shadow: var(--glass-shadow) !important;
-  --al-well: var(--tint-warning) !important;
+  --al-well: var(--selection) !important;
   --al-ink: var(--foreground) !important;
   --al-muted: var(--muted-foreground) !important;
   --al-accent: var(--gold) !important;
   --al-ring: var(--gold) !important;
-  --al-ring-fill: var(--tint-warning) !important;
+  --al-ring-fill: var(--selection) !important;
   --al-hover: brightness(1.08) !important;
   --al-active: brightness(1.12) !important;
   --mb-surface: var(--glass) !important;

@@ -46,11 +46,11 @@ export function pwaMetadata(title: string): Pick<Metadata, "appleWebApp" | "icon
   }
 }
 
-/** Browser bar colour, matching the light and dark page backgrounds of packages/ui. */
+/** Browser bar colour, matching the light and dark page backgrounds of Sayla Office and Till. */
 export const pwaViewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f6f7f5" },
-    { media: "(prefers-color-scheme: dark)", color: "#111a19" },
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#171a19" },
   ],
 }
 

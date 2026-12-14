@@ -151,3 +151,13 @@ Worked around (not `test.fail`, since they depend on timing or on how long the A
   leaks", but Next baked the rewrite at build time (`localhost:8080`), so a browser `/v1` call that
   slips past `mockApi` goes to whatever runs on 8080 (a dev API!) instead of failing. (Field's Vite
   preview proxy reads `API_URL` at start, so it is fine.)
+
+## Office and Till review canvas
+
+With the local stack running, use the same offset and run
+`node packages/e2e/stack/canvas.mjs` from the repository root. Open the printed
+loopback URL. Compare shows both real apps. Office and Till expand one without
+losing the other’s state. Sign in with the local seed and pair a demo register
+from Office. The canvas uses the stack's Shop port + 10 through + 12. Only the
+two local review ports allow framing by that exact canvas origin. Stop the
+canvas with Ctrl+C before stopping the stack.

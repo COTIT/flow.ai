@@ -39,6 +39,7 @@
     "vitest": "^5.0.5"
   },
   "exports": {
+    "./sayla.css": "./src/styles/sayla.css",
     "./globals.css": "./src/styles/globals.css",
     "./postcss.config": "./postcss.config.mjs",
     "./lib/*": "./src/lib/*.ts",

@@ -7,7 +7,7 @@ import { useQueryClient } from "@tanstack/react-query"
 
 import { useTillLogout } from "@verzo/api-client/endpoints/till"
 import { Button } from "@verzo/ui/components/button"
-import { Logo } from "@verzo/ui/components/logo"
+import { SaylaLogo } from "@verzo/ui/components/logo"
 import { QueueRunner } from "@/components/queue-runner"
 import { ThemeToggle } from "@verzo/ui/components/theme-toggle"
 import { tillStore, useTill } from "@/lib/till-store"
@@ -44,8 +44,8 @@ export function TillTop() {
   const session = useTill((s) => s.session)
   const { lock, pending } = useLock()
   return (
-    <header className="till-top glass-strong">
-      <Logo className="h-[22px] min-w-0 shrink-0" />
+    <header className="till-top">
+      <SaylaLogo className="h-7 w-[108px]" />
       <nav aria-label={t("nav.label")} className="flex gap-1">
         {nav.map((item) => (
           <Link
