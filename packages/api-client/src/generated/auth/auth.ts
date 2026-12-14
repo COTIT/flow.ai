@@ -61,8 +61,8 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
 /**
  * @summary Authorize a staff application with an S256 challenge
  */
-export const browserAuthorize = (
-    browserAuthorizeBody: BodyType<BrowserAuthorize>,
+export const authBrowserAuthorize = (
+    browserAuthorize: BodyType<BrowserAuthorize>,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
 
@@ -70,7 +70,7 @@ export const browserAuthorize = (
       return apiRequest<EnvelopeBrowserCode>(
       {url: `/browser/authorize`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
-      data: browserAuthorizeBody, signal
+      data: browserAuthorize, signal
     },
       options);
     }
@@ -78,13 +78,13 @@ export const browserAuthorize = (
 
 
 
-export const getBrowserAuthorizeMutationKey = () => ['browserAuthorize'] as const;
+export const getAuthBrowserAuthorizeMutationKey = () => ['authBrowserAuthorize'] as const;
 
-export const getBrowserAuthorizeMutationOptions = <TError = ErrorType<MessageBody>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof browserAuthorize>>, TError,BrowserAuthorizeMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
-): UseMutationOptions<Awaited<ReturnType<typeof browserAuthorize>>, TError,BrowserAuthorizeMutationVariables, TContext> => {
+export const getAuthBrowserAuthorizeMutationOptions = <TError = ErrorType<MessageBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authBrowserAuthorize>>, TError,AuthBrowserAuthorizeMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof authBrowserAuthorize>>, TError,AuthBrowserAuthorizeMutationVariables, TContext> => {
 
-const mutationKey = getBrowserAuthorizeMutationKey();
+const mutationKey = getAuthBrowserAuthorizeMutationKey();
 const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -94,10 +94,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof browserAuthorize>>, BrowserAuthorizeMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof authBrowserAuthorize>>, AuthBrowserAuthorizeMutationVariables> = (props) => {
           const {data} = props ?? {};
 
-          return  browserAuthorize(data,requestOptions)
+          return  authBrowserAuthorize(data,requestOptions)
         }
 
 
@@ -107,29 +107,29 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type BrowserAuthorizeMutationResult = NonNullable<Awaited<ReturnType<typeof browserAuthorize>>>
-    export type BrowserAuthorizeMutationBody = BodyType<BrowserAuthorize>
-    export type BrowserAuthorizeMutationError = ErrorType<MessageBody>
-    export type BrowserAuthorizeMutationVariables = {data: BodyType<BrowserAuthorize>}
+    export type AuthBrowserAuthorizeMutationResult = NonNullable<Awaited<ReturnType<typeof authBrowserAuthorize>>>
+    export type AuthBrowserAuthorizeMutationBody = BodyType<BrowserAuthorize>
+    export type AuthBrowserAuthorizeMutationError = ErrorType<MessageBody>
+    export type AuthBrowserAuthorizeMutationVariables = {data: BodyType<BrowserAuthorize>}
 
     /**
  * @summary Authorize a staff application with an S256 challenge
  */
-export const useBrowserAuthorize = <TError = ErrorType<MessageBody>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof browserAuthorize>>, TError,BrowserAuthorizeMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+export const useAuthBrowserAuthorize = <TError = ErrorType<MessageBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authBrowserAuthorize>>, TError,AuthBrowserAuthorizeMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof browserAuthorize>>,
+        Awaited<ReturnType<typeof authBrowserAuthorize>>,
         TError,
-        BrowserAuthorizeMutationVariables,
+        AuthBrowserAuthorizeMutationVariables,
         TContext
       > => {
-      return useMutation(getBrowserAuthorizeMutationOptions(options), queryClient);
+      return useMutation(getAuthBrowserAuthorizeMutationOptions(options), queryClient);
     }
     /**
  * @summary Redeem an Office login for Flow or Field
  */
-export const browserExchange = (
-    browserExchangeBody: BodyType<BrowserExchange>,
+export const authBrowserExchange = (
+    browserExchange: BodyType<BrowserExchange>,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
 
@@ -137,7 +137,7 @@ export const browserExchange = (
       return apiRequest<EnvelopeTokenResponse>(
       {url: `/browser/exchange`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
-      data: browserExchangeBody, signal
+      data: browserExchange, signal
     },
       options);
     }
@@ -145,13 +145,13 @@ export const browserExchange = (
 
 
 
-export const getBrowserExchangeMutationKey = () => ['browserExchange'] as const;
+export const getAuthBrowserExchangeMutationKey = () => ['authBrowserExchange'] as const;
 
-export const getBrowserExchangeMutationOptions = <TError = ErrorType<MessageBody>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof browserExchange>>, TError,BrowserExchangeMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
-): UseMutationOptions<Awaited<ReturnType<typeof browserExchange>>, TError,BrowserExchangeMutationVariables, TContext> => {
+export const getAuthBrowserExchangeMutationOptions = <TError = ErrorType<MessageBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authBrowserExchange>>, TError,AuthBrowserExchangeMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof authBrowserExchange>>, TError,AuthBrowserExchangeMutationVariables, TContext> => {
 
-const mutationKey = getBrowserExchangeMutationKey();
+const mutationKey = getAuthBrowserExchangeMutationKey();
 const {mutation: mutationOptions, request: requestOptions} = options ?
       options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
       options
@@ -161,10 +161,10 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof browserExchange>>, BrowserExchangeMutationVariables> = (props) => {
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof authBrowserExchange>>, AuthBrowserExchangeMutationVariables> = (props) => {
           const {data} = props ?? {};
 
-          return  browserExchange(data,requestOptions)
+          return  authBrowserExchange(data,requestOptions)
         }
 
 
@@ -174,23 +174,23 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
   return  { mutationFn, ...mutationOptions }}
 
-    export type BrowserExchangeMutationResult = NonNullable<Awaited<ReturnType<typeof browserExchange>>>
-    export type BrowserExchangeMutationBody = BodyType<BrowserExchange>
-    export type BrowserExchangeMutationError = ErrorType<MessageBody>
-    export type BrowserExchangeMutationVariables = {data: BodyType<BrowserExchange>}
+    export type AuthBrowserExchangeMutationResult = NonNullable<Awaited<ReturnType<typeof authBrowserExchange>>>
+    export type AuthBrowserExchangeMutationBody = BodyType<BrowserExchange>
+    export type AuthBrowserExchangeMutationError = ErrorType<MessageBody>
+    export type AuthBrowserExchangeMutationVariables = {data: BodyType<BrowserExchange>}
 
     /**
  * @summary Redeem an Office login for Flow or Field
  */
-export const useBrowserExchange = <TError = ErrorType<MessageBody>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof browserExchange>>, TError,BrowserExchangeMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+export const useAuthBrowserExchange = <TError = ErrorType<MessageBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof authBrowserExchange>>, TError,AuthBrowserExchangeMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
  , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof browserExchange>>,
+        Awaited<ReturnType<typeof authBrowserExchange>>,
         TError,
-        BrowserExchangeMutationVariables,
+        AuthBrowserExchangeMutationVariables,
         TContext
       > => {
-      return useMutation(getBrowserExchangeMutationOptions(options), queryClient);
+      return useMutation(getAuthBrowserExchangeMutationOptions(options), queryClient);
     }
     /**
  * @summary Sign up with a new workspace

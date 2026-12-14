@@ -243,6 +243,7 @@ pub async fn login(
 #[utoipa::path(
     post, path = "/workspace/{workspace}/till/sso", tag = "till",
     operation_id = "till_sso", summary = "Sign in the linked cashier on a paired register",
+    description = "A locked register or cashier receives 429 until the lock expires.",
     params(("workspace" = Uuid, Path, description = "Workspace id")),
     request_body = TillSsoRequest,
     responses(
@@ -250,7 +251,6 @@ pub async fn login(
         (status = 401, body = MessageBody, description = "Invalid device key or browser authorization"),
         (status = 403, body = MessageBody, description = "Not paired, missing device scope or no unique active cashier link"),
         (status = 404, body = MessageBody, description = "Workspace mismatch"),
-        (status = 429, body = MessageBody, description = "Register or cashier locked"),
     ),
     security(("app_key" = []))
 )]

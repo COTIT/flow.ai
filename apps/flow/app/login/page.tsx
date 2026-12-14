@@ -10,7 +10,7 @@ import {
   takeSignIn,
   takeReturnPath,
 } from "@sayla/api-client/browser"
-import { browserExchange } from "@sayla/api-client/endpoints/auth"
+import { authBrowserExchange } from "@sayla/api-client/endpoints/auth"
 import { sessionStore } from "@sayla/api-client/session"
 import { useLogin, useSession } from "@sayla/api-client/auth"
 import { LocaleSwitcher } from "@sayla/i18n/locale-switcher"
@@ -48,7 +48,7 @@ export default function LoginPage() {
         setFailed(true)
         return
       }
-      const { data } = await browserExchange({ client: "flow", ...grant })
+      const { data } = await authBrowserExchange({ client: "flow", ...grant })
       destination.current = takeReturnPath()
       sessionStore.getState().signIn(data)
     })().catch(() => setFailed(true))

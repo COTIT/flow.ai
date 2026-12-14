@@ -214,7 +214,7 @@ pub struct Grant {
     pub expires_at: DateTime<Utc>,
 }
 
-#[utoipa::path(post,path="/browser/authorize",tag="auth",operation_id="browser_authorize",summary="Authorize a staff application with an S256 challenge",request_body=BrowserAuthorize,security(("bearer"=[])),responses(
+#[utoipa::path(post,path="/browser/authorize",tag="auth",operation_id="auth_browser_authorize",summary="Authorize a staff application with an S256 challenge",request_body=BrowserAuthorize,security(("bearer"=[])),responses(
 (status=200,body=Envelope<BrowserCode>,description="Single-use code valid for 60 seconds"),
 (status=401,body=MessageBody,description="Sign in at Office"),
 (status=403,body=MessageBody,description="Invalid client, origin or workspace")))]
@@ -278,7 +278,7 @@ pub async fn redeem(
     .ok_or(DENIED)
 }
 
-#[utoipa::path(post,path="/browser/exchange",tag="auth",operation_id="browser_exchange",summary="Redeem an Office login for Flow or Field",request_body=BrowserExchange,responses(
+#[utoipa::path(post,path="/browser/exchange",tag="auth",operation_id="auth_browser_exchange",summary="Redeem an Office login for Flow or Field",request_body=BrowserExchange,responses(
 (status=200,body=Envelope<TokenResponse>,description="Cookie-bound application session"),
 (status=403,body=MessageBody,description="Untrusted origin, invalid proof, expired or used code")))]
 pub async fn exchange(

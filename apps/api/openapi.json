@@ -56755,7 +56755,7 @@
     },
     "/browser/authorize": {
       "post": {
-        "operationId": "browser_authorize",
+        "operationId": "auth_browser_authorize",
         "requestBody": {
           "content": {
             "application/json": {
@@ -56897,7 +56897,7 @@
     },
     "/browser/exchange": {
       "post": {
-        "operationId": "browser_exchange",
+        "operationId": "auth_browser_exchange",
         "requestBody": {
           "content": {
             "application/json": {
@@ -180414,6 +180414,7 @@
     },
     "/workspace/{workspace}/till/sso": {
       "post": {
+        "description": "A locked register or cashier receives 429 until the lock expires.",
         "operationId": "till_sso",
         "parameters": [
           {
@@ -180506,7 +180507,15 @@
                 }
               }
             },
-            "description": "Register or cashier locked"
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
           },
           "500": {
             "content": {

@@ -2,7 +2,7 @@ import { createFileRoute, redirect } from '@tanstack/react-router'
 
 import { browserEnabled, startSignIn, takeReturnPath, takeSignIn } from '@sayla/api-client/browser'
 import { sessionStore } from '@sayla/api-client/session'
-import { browserExchange } from '@sayla/api-client/endpoints/auth'
+import { authBrowserExchange } from '@sayla/api-client/endpoints/auth'
 import { LoginScreen } from '@/app/LoginScreen'
 import { resolveLanding, safeRedirect } from '@/app/membership'
 import { ensureSession, sessionQuery } from '@/app/session'
@@ -29,7 +29,7 @@ export const Route = createFileRoute('/(auth)/login')({
         return
       }
       try {
-        const { data } = await browserExchange({ client: 'field', ...grant })
+        const { data } = await authBrowserExchange({ client: 'field', ...grant })
         sessionStore.getState().signIn(data)
         session = await context.queryClient.fetchQuery(sessionQuery)
       } catch {

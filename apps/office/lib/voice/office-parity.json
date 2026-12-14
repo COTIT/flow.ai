@@ -347,7 +347,7 @@
   "auth_login": {
     "officeOnlyBecause": "Signing in happens on the login page; voice starts once you are signed in."
   },
-  "browser_authorize": {
+  "auth_browser_authorize": {
     "officeOnlyBecause": "Office verifies the browser session and issues a single-use authorization code outside the assistant."
   },
   "auth_logout": {

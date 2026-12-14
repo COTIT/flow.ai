@@ -523,7 +523,7 @@
     },
     "confirmationFields": []
   },
-  "browser_exchange": {
+  "auth_browser_exchange": {
     "method": "POST",
     "path": "/browser/exchange",
     "disposition": "external",
@@ -579,7 +579,7 @@
     },
     "confirmationFields": []
   },
-  "browser_authorize": {
+  "auth_browser_authorize": {
     "method": "POST",
     "path": "/browser/authorize",
     "disposition": "identity",

@@ -2455,6 +2455,7 @@ export function useTillShiftsList<TData = Awaited<ReturnType<typeof tillShiftsLi
 
 
 /**
+ * A locked register or cashier receives 429 until the lock expires.
  * @summary Sign in the linked cashier on a paired register
  */
 export const tillSso = (

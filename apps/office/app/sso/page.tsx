@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react"
 import { NoAccess } from "@/components/states"
 import { useTranslations } from "next-intl"
 import { authorizationRequest } from "@sayla/api-client/browser"
-import { browserAuthorize } from "@sayla/api-client/endpoints/auth"
+import { authBrowserAuthorize } from "@sayla/api-client/endpoints/auth"
 import { useSession } from "@sayla/api-client/auth"
 import { sessionStore } from "@sayla/api-client/session"
 
@@ -39,7 +39,7 @@ export default function SignInBridge() {
       if (request.client !== "flow") location.replace(request.callback())
       return
     }
-    void browserAuthorize({
+    void authBrowserAuthorize({
       client: request.client,
       challenge: request.challenge,
       workspace_id: workspaceId,
