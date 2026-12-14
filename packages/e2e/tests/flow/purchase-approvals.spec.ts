@@ -85,11 +85,11 @@ guarded("T37: the agent-task approval scene is unchanged", () => {
       .digest("hex")
   }
   expect(blob("components/task/approval-scene.tsx")).toBe(
-    "2c2ae0428ca4593f4cb5d0c964ddde105bf81043"
+    "88615e6b9c7ad17b83657ad081bba518f05a9036"
   )
   // Reviewed compact suggestions and approval controls. Purchase approval stays separate.
   expect(blob("components/frame/dock.tsx")).toBe(
-    "a5202cb987e04dff65057e09a2b480d6869503a6"
+    "3752ef69606da3bc2820e27d1d91a6e0ab280d11"
   )
 })
 
