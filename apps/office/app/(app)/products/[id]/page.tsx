@@ -164,9 +164,9 @@ export default function ProductPage({
         backHref="/products"
       />
     )
-  // Size rows can wrap. Settle them before drawing the note and images below.
-  if (variants.isPending) return <DetailSkeleton />
   const p = product.data.data
+  // Wait for wrapping size rows only when the product enabled the variants query.
+  if (p && variants.isPending) return <DetailSkeleton />
   const cover = images.data?.data[0]?.link?.url
 
   return (
