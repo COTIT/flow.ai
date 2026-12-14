@@ -71,6 +71,12 @@ export function OfflineNavigation() {
     const onClick = (e: MouseEvent) => {
       if (navigator.onLine || e.defaultPrevented || e.button !== 0) return
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+      // A prefetched Home may commit without a network event. Guard the button like a link.
+      if ((e.target as Element | null)?.closest?.("[data-flow-home]")) {
+        e.preventDefault()
+        block("/")
+        return
+      }
       const a = (e.target as Element | null)?.closest?.("a[href]")
       if (
         !(a instanceof HTMLAnchorElement) ||
@@ -84,8 +90,8 @@ export function OfflineNavigation() {
       block(a.href)
     }
 
-    // shortcut: without the Navigation API (older Safari/Firefox) router.push (Back to home,
-    // the orb) is not guarded, only links; drop the check once those browsers age out.
+    // shortcut: without the Navigation API (older Safari/Firefox) the orb’s router.push
+    // is not guarded; drop the check once those browsers age out.
     window.addEventListener("online", online)
     navigation?.addEventListener("navigate", onNavigate)
     document.addEventListener("click", onClick, true)

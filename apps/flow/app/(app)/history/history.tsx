@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import Link from "next/link"
+import { PendingLink } from "@/components/frame/pending-link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useFormatter, useTranslations } from "next-intl"
 import {
@@ -329,9 +330,7 @@ function HistoryBrowser({ owner, ready }: { owner: string; ready: boolean }) {
           <div className="flex flex-col gap-3" aria-label={t("transcript")}>
             {rows.map((row) => (
               <div key={row.id} className="flex flex-col gap-1">
-                <TranscriptRows
-                  rows={historyRows([row])}
-                />
+                <TranscriptRows rows={historyRows([row])} />
                 <p
                   className={`text-sm text-muted-foreground ${row.role === "user" ? "self-end" : "self-start"}`}
                 >
@@ -385,7 +384,7 @@ function useHistoryList(owner: string, enabled: boolean, q: string) {
     retry: false,
   })
 }
-export function Recent() {
+export function Recent({ onNavigate }: { onNavigate: () => void }) {
   const ws = useSession((s) => s.workspaceId)
   const user = useUsersMe().data?.data.user
   const t = useTranslations()
@@ -399,9 +398,10 @@ export function Recent() {
         <Link
           key={item.id}
           prefetch={false}
-          onClick={(event) => event.currentTarget.closest("dialog")?.close()}
+          onNavigate={onNavigate}
           href={"/history?conversation=" + encodeURIComponent(item.id)}
         >
+          <PendingLink />
           {item.title || t("history.untitled")}
         </Link>
       ))}

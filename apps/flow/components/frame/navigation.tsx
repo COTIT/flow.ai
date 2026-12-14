@@ -1,5 +1,8 @@
 "use client"
 import Link from "next/link"
+import { PendingLink } from "./pending-link"
+import { Freshness } from "../registry/data-state"
+import { TTL } from "@/lib/scene-data"
 import { usePathname, useRouter } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
 import { useTranslations } from "next-intl"
@@ -118,13 +121,19 @@ export function Navigation({
       <Link
         key={href}
         href={href}
-        prefetch={false}
+        // These fixed pages contain only the client shell. Business reads start on mount.
+        prefetch={
+          ["/", "/dashboard", "/explore", "/glass", "/workflows"].includes(href)
+            ? true
+            : null
+        }
         aria-current={path === href ? "page" : undefined}
-        onClick={(e) => {
-          e.currentTarget.closest("dialog")?.close()
+        onNavigate={() => {
+          drawer.current?.close()
           visit(href)
         }}
       >
+        <PendingLink />
         <I />
         {label}
       </Link>
@@ -136,8 +145,8 @@ export function Navigation({
       <Link
         href="/"
         aria-label="Sayla"
-        onClick={(e) => {
-          e.currentTarget.closest("dialog")?.close()
+        onNavigate={() => {
+          drawer.current?.close()
           visit("/")
         }}
       >
@@ -151,7 +160,9 @@ export function Navigation({
         </div>
       </div>
       <nav>{links}</nav>
-      {voice.historyEnabled && <Recent />}
+      {voice.historyEnabled && (
+        <Recent onNavigate={() => drawer.current?.close()} />
+      )}
       <div className="sf-settings">
         <button
           onClick={() => {
@@ -235,7 +246,7 @@ export function Navigation({
             <Link
               href="/"
               aria-label={t("shell.backHome")}
-              onClick={() => visit("/")}
+              onNavigate={() => visit("/")}
             >
               <House />
             </Link>
@@ -243,6 +254,11 @@ export function Navigation({
             <strong>{active?.label ?? t("flow.name")}</strong>
           )}
           {picker}
+          {!path.startsWith("/scenes/") && (
+            <div className="sf-refresh">
+              <Freshness staleAfter={TTL.series} />
+            </div>
+          )}
           <span className="ml-auto" data-phase={phase}>
             <span className={phase === "ready" ? "sr-only" : undefined}>
               {t("shell.phase." + phase)}
@@ -251,13 +267,14 @@ export function Navigation({
           <Link
             href="/scenes/noticed"
             prefetch={false}
-            onClick={() => void query.refetch({ cancelRefetch: false })}
+            onNavigate={() => void query.refetch({ cancelRefetch: false })}
             aria-label={
               query.isSuccess
                 ? t("scenes.noticed.headline", { count: groups.length })
                 : t("design.attention")
             }
           >
+            <PendingLink />
             <Bell />
             {query.isError ? (
               <b>!</b>

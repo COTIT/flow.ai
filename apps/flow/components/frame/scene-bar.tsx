@@ -26,9 +26,11 @@ export function SceneBar({
   return (
     <div className="flex shrink-0 items-center gap-2 pb-2 [@media(max-height:500px)]:pb-1">
       <Button
+        data-flow-home={pathname !== "/" || undefined}
         variant="ghost"
         className="min-h-11 shrink-0"
-        onClick={() => {
+        onClick={(event) => {
+          if (event.defaultPrevented) return
           // Back to home means the home screen (orb-first), from results as from a scene (J4).
           flowStore.setState({ resultOpen: false, immersive: false })
           if (pathname !== "/") router.push("/")

@@ -220,14 +220,14 @@ body.sayla {
 .sf-top > button:hover {
   background: var(--accent);
 }
-.sf-side nav a[aria-current],
-.sf-tabs a[aria-current],
+.sf-side nav a:is([aria-current], :has([data-nav-pending])),
+.sf-tabs a:is([aria-current], :has([data-nav-pending])),
 .sf-editor [aria-pressed="true"],
 .sf-glass [aria-pressed="true"] {
   background: var(--sf-tint);
   color: var(--gold);
 }
-.sf-side nav a[aria-current] {
+.sf-side nav a:is([aria-current], :has([data-nav-pending])) {
   box-shadow: inset 3px 0 #8874c7;
 }
 .sf-top {
@@ -480,7 +480,13 @@ body.sayla {
 .sf-command:focus-within {
   border-color: #9581e0;
 }
-.sayla [data-inline] form :is(input, button:not([type="submit"], :focus-visible, [aria-pressed="true"])) {
+.sayla
+  [data-inline]
+  form
+  :is(
+    input,
+    button:not([type="submit"], :focus-visible, [aria-pressed="true"])
+  ) {
   border: 0;
   box-shadow: none;
   background: transparent;
@@ -871,4 +877,34 @@ body.sayla {
     flex: none;
     width: 100%;
   }
+}
+
+.sf-recent a:has([data-nav-pending]),
+.sf-top a:has([data-nav-pending]) {
+  background: var(--sf-tint);
+}
+.sf-refresh {
+  min-width: 0;
+  width: 10rem;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.sf-refresh p {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 960px) {
+  .sf-refresh {
+    width: 18px;
+    flex: none;
+  }
+  .sf-refresh p:not([data-freshness="refreshing"]) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+}
+.sf-drawer:has([data-nav-pending]) + .sf-body .sf-top {
+  box-shadow: inset 0 -2px currentColor;
 }
