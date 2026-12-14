@@ -24,6 +24,7 @@ import {
   X,
   LogOut,
 } from "lucide-react"
+import { useLogout } from "@sayla/api-client/auth"
 import { useVoice } from "@sayla/voice/components/provider"
 import { LocaleSwitcher } from "@sayla/i18n/locale-switcher"
 import { ThemeToggle } from "@sayla/ui/components/theme-toggle"
@@ -35,7 +36,41 @@ import { usePreference, Wordmark } from "./preferences"
 import { useNotices } from "../home/noticed"
 import { Recent } from "@/app/(app)/history/history"
 
-export function Navigation({
+type NavigationProps = {
+  picker: React.ReactNode
+  user?: string
+  workspace?: string
+  phase?: string
+  onLogout: () => void
+  disabled: boolean
+  children: React.ReactNode
+}
+
+export function Navigation(props: NavigationProps) {
+  const voice = useVoice()
+  const notices = useNotices()
+  return <NavigationFrame {...props} voice={voice} notices={notices} />
+}
+
+/** Only show destinations and the server-confirmed workspace while identity is pending. */
+export function PendingNavigation({
+  workspace,
+  children,
+}: Pick<NavigationProps, "workspace" | "children">) {
+  const logout = useLogout()
+  return (
+    <NavigationFrame
+      workspace={workspace}
+      picker={null}
+      onLogout={() => logout.mutate()}
+      disabled={logout.isPending}
+    >
+      {children}
+    </NavigationFrame>
+  )
+}
+
+function NavigationFrame({
   picker,
   user,
   workspace,
@@ -43,19 +78,15 @@ export function Navigation({
   onLogout,
   disabled,
   children,
-}: {
-  picker: React.ReactNode
-  user?: string
-  workspace?: string
-  phase: string
-  onLogout: () => void
-  disabled: boolean
-  children: React.ReactNode
+  voice,
+  notices,
+}: NavigationProps & {
+  voice?: ReturnType<typeof useVoice>
+  notices?: ReturnType<typeof useNotices>
 }) {
   const t = useTranslations()
   const path = usePathname()
   const router = useRouter()
-  const voice = useVoice()
   const home = usePreference("start")
   const bar = usePreference("bar")
   const [collapsed, collapse] = useState(false)
@@ -66,12 +97,12 @@ export function Navigation({
   const initial = useRef(true)
   const result = useFlow((s) => s.resultOpen)
   const immersive = useFlow((s) => s.immersive)
-  const { groups, alert, query } = useNotices()
+  const { groups = [], alert, query } = notices ?? {}
   const nav = [
     { href: "/", label: t("design.voice"), icon: AudioLines },
     { href: "/dashboard", label: t("design.dashboard"), icon: LayoutDashboard },
     { href: "/explore", label: t("design.explore"), icon: Compass },
-    ...(voice.historyEnabled
+    ...(voice?.historyEnabled
       ? [{ href: "/history", label: t("history.title"), icon: History }]
       : []),
     { href: "/workflows", label: t("flowWorkflows.nav"), icon: Workflow },
@@ -85,7 +116,7 @@ export function Navigation({
   ]
   const active = nav.find((v) => v.href === path)
   useEffect(() => {
-    if (!home.key || !initial.current) return
+    if (!voice || !home.key || !initial.current) return
     initial.current = false
     if (
       path !== "/" ||
@@ -99,16 +130,7 @@ export function Navigation({
       return
     if (home.value === "/dashboard") router.replace("/dashboard")
     else if (home.value !== "/") settings.current?.showModal()
-  }, [
-    home.key,
-    home.value,
-    path,
-    result,
-    voice.review,
-    voice.connected,
-    voice.starting,
-    router,
-  ])
+  }, [home.key, home.value, path, result, voice, router])
   useEffect(() => {
     drawer.current?.close()
   }, [path])
@@ -160,20 +182,22 @@ export function Navigation({
         </div>
       </div>
       <nav>{links}</nav>
-      {voice.historyEnabled && (
+      {voice?.historyEnabled && (
         <Recent onNavigate={() => drawer.current?.close()} />
       )}
       <div className="sf-settings">
-        <button
-          onClick={() => {
-            drawer.current?.close()
-            choose(home.value === "/dashboard" ? "/dashboard" : "/")
-            settings.current?.showModal()
-          }}
-        >
-          <Settings2 />
-          {t("design.opening")}
-        </button>
+        {voice && (
+          <button
+            onClick={() => {
+              drawer.current?.close()
+              choose(home.value === "/dashboard" ? "/dashboard" : "/")
+              settings.current?.showModal()
+            }}
+          >
+            <Settings2 />
+            {t("design.opening")}
+          </button>
+        )}
         <div className="flex items-center gap-1">
           <LocaleSwitcher />
           <ThemeToggle label={t("common.theme")} />
@@ -242,7 +266,7 @@ export function Navigation({
           >
             <PanelLeft />
           </button>
-          {path !== "/" && (voice.connected || voice.starting) ? (
+          {path !== "/" && (voice?.connected || voice?.starting) ? (
             <Link
               href="/"
               aria-label={t("shell.backHome")}
@@ -254,35 +278,39 @@ export function Navigation({
             <strong>{active?.label ?? t("flow.name")}</strong>
           )}
           {picker}
-          {!path.startsWith("/scenes/") && (
+          {voice && !path.startsWith("/scenes/") && (
             <div className="sf-refresh">
               <Freshness staleAfter={TTL.series} />
             </div>
           )}
-          <span className="ml-auto" data-phase={phase}>
-            <span className={phase === "ready" ? "sr-only" : undefined}>
-              {t("shell.phase." + phase)}
+          {phase && (
+            <span className="ml-auto" data-phase={phase}>
+              <span className={phase === "ready" ? "sr-only" : undefined}>
+                {t("shell.phase." + phase)}
+              </span>
             </span>
-          </span>
-          <Link
-            href="/scenes/noticed"
-            prefetch={false}
-            onNavigate={() => void query.refetch({ cancelRefetch: false })}
-            aria-label={
-              query.isSuccess
-                ? t("scenes.noticed.headline", { count: groups.length })
-                : t("design.attention")
-            }
-          >
-            <PendingLink />
-            <Bell />
-            {query.isError ? (
-              <b>!</b>
-            ) : (
-              groups.length > 0 && <b>{groups.length}</b>
-            )}
-          </Link>
-          {path === "/" && !immersive && !result && (
+          )}
+          {query && (
+            <Link
+              href="/scenes/noticed"
+              prefetch={false}
+              onNavigate={() => void query.refetch({ cancelRefetch: false })}
+              aria-label={
+                query.isSuccess
+                  ? t("scenes.noticed.headline", { count: groups.length })
+                  : t("design.attention")
+              }
+            >
+              <PendingLink />
+              <Bell />
+              {query.isError ? (
+                <b>!</b>
+              ) : (
+                groups.length > 0 && <b>{groups.length}</b>
+              )}
+            </Link>
+          )}
+          {voice && path === "/" && !immersive && !result && (
             <div className="sf-switch">
               {["orb", "bar"].map((v) => (
                 <button
@@ -303,8 +331,8 @@ export function Navigation({
           </Link>
         )}
         {children}
-        <nav className="sf-tabs" hidden={voice.connected || voice.starting}>
-          {links.slice(0, voice.historyEnabled ? 4 : 3)}
+        <nav className="sf-tabs" hidden={voice?.connected || voice?.starting}>
+          {links.slice(0, voice?.historyEnabled ? 4 : 3)}
         </nav>
       </div>
       <dialog

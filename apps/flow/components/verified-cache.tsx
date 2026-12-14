@@ -9,6 +9,7 @@ import { Notice } from "@sayla/ui/components/notice"
 import { EmptyState } from "@sayla/ui/components/empty-state"
 import { Button } from "@sayla/ui/components/button"
 import { sessionStore } from "@sayla/api-client/session"
+import { PendingNavigation } from "./frame/navigation"
 import { useWorkspaceChoices } from "./frame/header"
 import { savedRead } from "@/lib/cache"
 import { useWorkspace } from "@/lib/use-scene-data"
@@ -72,8 +73,16 @@ export function VerifiedCache({ children }: { children: React.ReactNode }) {
         ))}
       </div>
     )
-  if (!user || !workspaces.data)
-    return <p role="status">{t("common.loading")}</p>
+  if (!user || !workspaces.data) {
+    const loading = <p role="status">{t("common.loading")}</p>
+    return current ? (
+      <PendingNavigation workspace={current.display_name}>
+        {loading}
+      </PendingNavigation>
+    ) : (
+      loading
+    )
+  }
   const permissions = user.permissions.find(
     (p) => p.workspace === ws
   )?.permissions
