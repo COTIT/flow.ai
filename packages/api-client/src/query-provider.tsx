@@ -127,8 +127,12 @@ export function AuthorizedCache({
     return () => {
       scope.setActive(false)
       unsubscribe()
-      // Do not retain old permissions or data when the owner changes.
-      client.removeQueries({ predicate: (q) => allow(q.queryKey) })
+      // Only verification lives outside this boundary. Memory-only business reads
+      // (including orders and conversations) belong to the old permissions too.
+      client.removeQueries({
+        predicate: ({ queryKey: [path] }) =>
+          path !== "/me" && path !== "/me/workspaces",
+      })
     }
   }, [client, scope, allow])
   return (

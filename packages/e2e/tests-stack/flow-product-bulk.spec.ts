@@ -157,8 +157,9 @@ test("upload boundaries reject unsupported, empty, oversized and malformed sourc
     await page.goto(`${urls.flow}/imports/products`)
     await expect.poll(() => identityFetched).toBe(true)
     await expect(
-      page.locator("[data-product-bulk-list]").getByRole("status")
+      page.getByRole("status").filter({ hasText: "Loading" })
     ).toBeVisible()
+    await expect(page.locator("[data-product-bulk-list]")).toHaveCount(0)
     await expect(page.getByLabel("Source files", { exact: true })).toHaveCount(
       0
     )
