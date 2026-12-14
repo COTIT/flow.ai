@@ -5,9 +5,9 @@ use crate::common;
 
 use axum::http::{Method, StatusCode};
 use common::Api;
+use sayla_360_api::{build_app, mail::Mailer};
 use serde_json::{Value, json};
 use sqlx::PgPool;
-use sayla_360_api::{build_app, mail::Mailer};
 
 const MASK: &str = "********";
 

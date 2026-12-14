@@ -6,9 +6,9 @@ use axum::http::{Method, StatusCode};
 use common::{
     API_PUBLIC_URL, FRONTEND_URL, app_with_mail, get_redirect, send, signup, verification_mails,
 };
+use sayla_360_api::{build_app, mail::Mailer};
 use serde_json::json;
 use sqlx::PgPool;
-use sayla_360_api::{build_app, mail::Mailer};
 
 const RESEND: &str = "/v1/email/verification-notification";
 

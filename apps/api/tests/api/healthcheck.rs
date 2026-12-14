@@ -5,8 +5,8 @@ use crate::common;
 
 use std::{net::SocketAddr, time::Duration};
 
-use sqlx::{PgPool, postgres::PgPoolOptions};
 use sayla_360_api::{build_app, healthcheck::probe, mail::Mailer};
+use sqlx::{PgPool, postgres::PgPoolOptions};
 
 /// Serve `pool` on an ephemeral localhost port, return the port.
 async fn serve(pool: PgPool) -> u16 {

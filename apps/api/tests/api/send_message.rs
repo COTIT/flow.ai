@@ -17,13 +17,13 @@ use axum::{
     routing::{get, post},
 };
 use common::{Api, fake_smtp, member_with};
-use serde_json::{Value, json};
-use sqlx::PgPool;
 use sayla_360_api::{
     build_app, cleanup,
     mail::{Mailer, graph},
     outbound::Outbound,
 };
+use serde_json::{Value, json};
+use sqlx::PgPool;
 
 const PDF_B64: &str = "JVBERi0xLjQKJcOkw7zDtsOfCg==";
 

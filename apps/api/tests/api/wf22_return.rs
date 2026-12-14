@@ -6,10 +6,10 @@
 use std::{sync::Arc, time::Duration};
 
 use axum::http::{Method, StatusCode};
+use sayla_360_api::{build_app, integrations::Runtime, mail::Mailer};
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use tokio::sync::Barrier;
-use sayla_360_api::{build_app, integrations::Runtime, mail::Mailer};
 
 use crate::common::{self, Api, member_with, send_raw};
 

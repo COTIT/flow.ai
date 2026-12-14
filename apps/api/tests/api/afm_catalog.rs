@@ -6,9 +6,9 @@ use crate::common;
 use std::sync::{Arc, Mutex};
 
 use axum::http::StatusCode;
+use sayla_360_api::{bootstrap, demo, mail::Mailer};
 use sqlx::PgPool;
 use uuid::Uuid;
-use sayla_360_api::{bootstrap, demo, mail::Mailer};
 
 const PNG: &[u8] = &[
     0x89, b'P', b'N', b'G', b'\r', b'\n', 0x1a, b'\n', 0, 0, 0, 0,

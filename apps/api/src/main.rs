@@ -2,8 +2,6 @@
 
 use std::{net::SocketAddr, time::Duration};
 
-use sqlx::postgres::PgConnectOptions;
-use tracing_subscriber::EnvFilter;
 use sayla_360_api::{
     AppState, RateLimit, Slots, WorkspaceSlots, build_app,
     config::Config,
@@ -11,6 +9,8 @@ use sayla_360_api::{
     mail::{self, Mailer},
     outbound, payments, pdf, shipping, storage, warm_up,
 };
+use sqlx::postgres::PgConnectOptions;
+use tracing_subscriber::EnvFilter;
 
 fn main() {
     if std::env::args().nth(1).as_deref() == Some("parse-product-source") {
@@ -37,7 +37,12 @@ async fn serve() {
     let log_filter = std::env::var(EnvFilter::DEFAULT_ENV)
         .ok()
         .and_then(|directives| {
-            EnvFilter::try_new(directives.replace("genesy_360_api", "sayla_360_api").replace("verzo_360_api", "sayla_360_api")).ok()
+            EnvFilter::try_new(
+                directives
+                    .replace("genesy_360_api", "sayla_360_api")
+                    .replace("verzo_360_api", "sayla_360_api"),
+            )
+            .ok()
         })
         .unwrap_or_else(|| "info".into());
     tracing_subscriber::fmt().with_env_filter(log_filter).init();

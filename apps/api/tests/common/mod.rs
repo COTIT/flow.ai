@@ -16,11 +16,11 @@ use axum::{
     http::{Method, Request, StatusCode},
 };
 use chrono::Duration;
-use std::net::SocketAddr;
 use sayla_360_api::{
     AppState, RateLimit, Slots, WorkspaceSlots, build_app,
     mail::{Mailer, Outbox},
 };
+use std::net::SocketAddr;
 
 /// Peer address every test request comes from (axum::serve sets it in prod).
 pub const PEER: &str = "127.0.0.1:40000";

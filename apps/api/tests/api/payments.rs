@@ -12,9 +12,6 @@ use axum::{
     http::{Method, Request, StatusCode},
 };
 use common::{Api, invoicing::stock, member_with, send};
-use serde_json::{Value, json};
-use sqlx::PgPool;
-use tower::ServiceExt;
 use sayla_360_api::{
     build_app,
     jobs::{
@@ -25,6 +22,9 @@ use sayla_360_api::{
     mail::Mailer,
     payments::{NewIntent, Provider, Status, fake::Fake},
 };
+use serde_json::{Value, json};
+use sqlx::PgPool;
+use tower::ServiceExt;
 
 struct W {
     api: Api,

@@ -18,13 +18,13 @@ use axum::{
     routing::{get, patch, post},
 };
 use base64::Engine;
-use serde_json::{Value, json};
-use uuid::Uuid;
 use sayla_360_api::shipping::{
     Address, ApiKey, Customs, CustomsItem, Error, LabelFormat, NewShipment, Parcel, Provider,
     TrackerStatus, VoidStatus,
     easypost::{EasyPost, sign_v1},
 };
+use serde_json::{Value, json};
+use uuid::Uuid;
 
 const KEY: &str = "EZTK_workspace_key";
 

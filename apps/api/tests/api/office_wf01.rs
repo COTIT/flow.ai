@@ -7,8 +7,6 @@ use crate::{
 };
 
 use rust_decimal::Decimal;
-use sqlx::PgPool;
-use uuid::Uuid;
 use sayla_360_api::{
     integrations::{
         capability::{
@@ -22,6 +20,8 @@ use sayla_360_api::{
     },
     permission_port::Actor,
 };
+use sqlx::PgPool;
+use uuid::Uuid;
 
 fn dec(s: &str) -> Decimal {
     s.parse().unwrap()

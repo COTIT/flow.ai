@@ -7,9 +7,9 @@ use std::sync::{Arc, Mutex};
 
 use axum::http::{Method, StatusCode};
 use common::send;
+use sayla_360_api::{demo, mail::Mailer};
 use serde_json::json;
 use sqlx::PgPool;
-use sayla_360_api::{demo, mail::Mailer};
 
 #[derive(Clone, Default)]
 struct Captured(Arc<Mutex<Vec<u8>>>);

@@ -1,13 +1,13 @@
 //! Gateway receipts use the invoice ledger exactly once, including late collections.
 use crate::common::{self, invoicing::*};
 use axum::http::{Method, StatusCode};
-use serde_json::json;
-use sqlx::PgPool;
-use uuid::Uuid;
 use sayla_360_api::{
     gateway::repo::Operation, invoice_gateway as gateway, invoice_payments,
     payments::GlobadymeEnvironment,
 };
+use serde_json::json;
+use sqlx::PgPool;
+use uuid::Uuid;
 
 async fn sent_invoice(f: &F, amount: &str) -> Uuid {
     let id = draft(

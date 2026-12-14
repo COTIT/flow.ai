@@ -16,10 +16,10 @@ use axum::{
     http::{HeaderMap, Method, Request, StatusCode},
 };
 use http_body_util::BodyExt;
+use sayla_360_api::{AppState, RateLimit, Slots, WorkspaceSlots, build_app, db, mail::Mailer};
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use tower::ServiceExt;
-use sayla_360_api::{AppState, RateLimit, Slots, WorkspaceSlots, build_app, db, mail::Mailer};
 
 const PEER: &str = "203.0.113.7:4000";
 

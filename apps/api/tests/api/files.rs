@@ -9,10 +9,10 @@ use axum::{
 };
 use common::{Api, member_with};
 use http_body_util::BodyExt;
+use sayla_360_api::{build_app, cleanup, mail::Mailer, storage::Store};
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use tower::ServiceExt;
-use sayla_360_api::{build_app, cleanup, mail::Mailer, storage::Store};
 
 const PDF_B64: &str = "JVBERi0xLjQKJcOkw7zDtsOfCg=="; // "%PDF-1.4\n%äüöß\n"
 

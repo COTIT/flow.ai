@@ -6,9 +6,9 @@ use crate::common;
 
 use axum::http::{Method, StatusCode};
 use common::{Api, fake_pdf, member_with};
+use sayla_360_api::{build_app, mail::Mailer, outbound::Outbound, pdf::Renderer, storage::Store};
 use serde_json::{Value, json};
 use sqlx::PgPool;
-use sayla_360_api::{build_app, mail::Mailer, outbound::Outbound, pdf::Renderer, storage::Store};
 
 const PNG_B64: &str = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
 /// A 1×1 GIF.

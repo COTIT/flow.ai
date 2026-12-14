@@ -9,8 +9,6 @@ use axum::{
     routing::post,
 };
 use common::{app_with_mail, member_with, send, signup, state};
-use serde_json::{Value, json};
-use sqlx::PgPool;
 use sayla_360_api::{
     build_app,
     integrations::{
@@ -23,6 +21,8 @@ use sayla_360_api::{
     mail::Mailer,
     outbound::Outbound,
 };
+use serde_json::{Value, json};
+use sqlx::PgPool;
 
 const NOT_FOUND: &str = "The requested resource could not be found.";
 const UNAUTHORIZED: &str = "This action is unauthorized.";

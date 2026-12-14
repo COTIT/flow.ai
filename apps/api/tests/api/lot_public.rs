@@ -13,10 +13,10 @@ use axum::{
 };
 use common::{Api, PEER, send};
 use http_body_util::BodyExt;
+use sayla_360_api::{RateLimit, build_app, mail::Mailer};
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use tower::ServiceExt;
-use sayla_360_api::{RateLimit, build_app, mail::Mailer};
 
 const PNG_B64: &str = "iVBORw0KGgo=";
 const PDF_B64: &str = "JVBERi0xLjQKJcOkw7zDtsOfCg==";

@@ -5,9 +5,9 @@
 use std::time::Duration;
 
 use axum::http::{Method, StatusCode};
+use sayla_360_api::{build_app, mail::Mailer, outbound::Outbound, pdf::Renderer};
 use serde_json::{Value, json};
 use sqlx::PgPool;
-use sayla_360_api::{build_app, mail::Mailer, outbound::Outbound, pdf::Renderer};
 
 use super::{Api, fake_pdf, fake_smtp};
 

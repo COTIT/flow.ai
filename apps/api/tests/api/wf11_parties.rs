@@ -5,10 +5,10 @@ use axum::{
     Router,
     http::{Method, StatusCode},
 };
+use sayla_360_api::integrations::parties::scan;
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use uuid::Uuid;
-use sayla_360_api::integrations::parties::scan;
 
 use crate::common::{app, member_with, send, send_raw, signup};
 

@@ -20,10 +20,6 @@ use axum::{
     routing::{get, post},
 };
 use common::{Api, invoicing::stock, send};
-use serde_json::{Value, json};
-use sqlx::PgPool;
-use tower::ServiceExt;
-use uuid::Uuid;
 use sayla_360_api::{
     build_app,
     jobs::{
@@ -37,6 +33,10 @@ use sayla_360_api::{
         stripe::{self, Settings, Stripe},
     },
 };
+use serde_json::{Value, json};
+use sqlx::PgPool;
+use tower::ServiceExt;
+use uuid::Uuid;
 
 const KEY: &str = "sk_test_fake";
 const WHSEC: &str = "whsec_fake_endpoint";

@@ -8,14 +8,14 @@ use crate::{
 };
 
 use axum::http::{Method, StatusCode};
-use serde_json::{Value, json};
-use sqlx::PgPool;
-use uuid::Uuid;
 use sayla_360_api::{
     build_app,
     mail::Mailer,
     shipping::{Error, Provider, fake::Fake},
 };
+use serde_json::{Value, json};
+use sqlx::PgPool;
+use uuid::Uuid;
 
 const MOVES: &str = "SELECT count(*) FROM stock_movements WHERE workspace_id = $1::uuid AND movement_type = 'decrease'";
 

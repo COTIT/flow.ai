@@ -8,8 +8,6 @@ use std::time::Duration;
 
 use axum::http::{Method, StatusCode};
 use common::{Api, invoicing::stock, send, send_raw};
-use serde_json::{Value, json};
-use sqlx::PgPool;
 use sayla_360_api::{
     build_app,
     jobs::{
@@ -20,6 +18,8 @@ use sayla_360_api::{
     mail::Mailer,
     payments::{Error, Provider, fake::Fake},
 };
+use serde_json::{Value, json};
+use sqlx::PgPool;
 
 struct W {
     api: Api,

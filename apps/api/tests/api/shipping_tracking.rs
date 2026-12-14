@@ -13,10 +13,6 @@ use axum::{
     http::{Method, Request, StatusCode},
 };
 use chrono::{DateTime, Utc};
-use serde_json::{Value, json};
-use sqlx::PgPool;
-use tower::ServiceExt;
-use uuid::Uuid;
 use sayla_360_api::{
     AppState, CredentialKey, build_app,
     jobs::{
@@ -30,6 +26,10 @@ use sayla_360_api::{
         fake::{self, Fake},
     },
 };
+use serde_json::{Value, json};
+use sqlx::PgPool;
+use tower::ServiceExt;
+use uuid::Uuid;
 
 const API_KEY: &str = "integrations.shipping.easypost.api_key";
 const SECRET: &str = "integrations.shipping.easypost.webhook_secret";

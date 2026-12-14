@@ -1,10 +1,10 @@
 //! Account identity and credential rotation through the settings trust boundary.
 use crate::common::{self, Api};
 use axum::http::{Method, StatusCode};
+use sayla_360_api::{CredentialKey, gateway::accounts, mail::Mailer};
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use uuid::Uuid;
-use sayla_360_api::{CredentialKey, gateway::accounts, mail::Mailer};
 
 fn config(environment: &str, merchant: &str) -> Value {
     json!({"integrations":{"payment":{

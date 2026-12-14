@@ -16,11 +16,11 @@ use axum::{
     http::{HeaderMap, Method, Request, StatusCode},
 };
 use http_body_util::BodyExt;
+use sayla_360_api::{Slots, WorkspaceSlots, build_app, db, mail::Mailer};
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tower::ServiceExt;
-use sayla_360_api::{Slots, WorkspaceSlots, build_app, db, mail::Mailer};
 
 async fn send(app: &Router, req: Request<Body>) -> (StatusCode, HeaderMap, Value) {
     let mut req = req;

@@ -6,9 +6,9 @@ use crate::common;
 
 use axum::http::{Method, StatusCode};
 use common::{send, signup};
+use sayla_360_api::{farm_demo, mail::Mailer};
 use serde_json::json;
 use sqlx::PgPool;
-use sayla_360_api::{farm_demo, mail::Mailer};
 
 async fn seeded(pool: &PgPool) -> farm_demo::Report {
     farm_demo::run(common::state(pool.clone(), Mailer::capture().0))

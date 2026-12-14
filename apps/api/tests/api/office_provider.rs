@@ -5,13 +5,13 @@ use crate::common;
 
 use axum::http::{Method, StatusCode};
 use common::{app, member_with, send, signup};
-use serde_json::{Value, json};
-use sqlx::PgPool;
-use uuid::Uuid;
 use sayla_360_api::{
     integrations::capability::{OFFICE_CAPABILITIES, keys_of},
     permission_port::{Actor, PortError, require},
 };
+use serde_json::{Value, json};
+use sqlx::PgPool;
+use uuid::Uuid;
 
 fn office(label: &str) -> Value {
     json!({"provider": "office", "label": label, "config": {}})

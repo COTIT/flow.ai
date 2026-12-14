@@ -7,10 +7,10 @@ use axum::{
     http::{Method, StatusCode},
 };
 use common::{FRONTEND_URL, PASSWORD, app_with_mail, post, send, signup};
+use sayla_360_api::{build_app, mail::Mailer};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use sqlx::PgPool;
-use sayla_360_api::{build_app, mail::Mailer};
 
 const NOT_FOUND: &str = "The requested resource could not be found.";
 
