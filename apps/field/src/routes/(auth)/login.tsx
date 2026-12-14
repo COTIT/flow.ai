@@ -1,6 +1,6 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
 
-import { browserEnabled, startSignIn, takeReturnPath, takeSignIn } from '@sayla/api-client/browser'
+import { browserEnabled, startSignIn, takeReturnPath } from '@sayla/api-client/browser'
 import { sessionStore } from '@sayla/api-client/session'
 import { authBrowserExchange } from '@sayla/api-client/endpoints/auth'
 import { LoginScreen } from '@/app/LoginScreen'
@@ -22,7 +22,7 @@ export const Route = createFileRoute('/(auth)/login')({
   beforeLoad: async ({ context, search, preload }) => {
     let session = await ensureSession(context.queryClient)
     if (!session && !preload && browserEnabled('field') && navigator.onLine) {
-      const grant = await takeSignIn('field')
+      const grant = await context.takeOfficeCallback?.()
       if (grant === 'anonymous') return
       if (!grant) {
         await startSignIn('field', safeRedirect(search.redirect) ?? '/')
