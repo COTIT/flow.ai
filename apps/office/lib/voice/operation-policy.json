@@ -182,6 +182,142 @@
     },
     "confirmationFields": []
   },
+  "farm_logins_google_login": {
+    "method": "POST",
+    "path": "/farm/login/google",
+    "disposition": "external",
+    "reason": "Public identity, callback, customer or device flow; not an Office staff tool",
+    "authorization": {
+      "schemes": [],
+      "boundary": "public",
+      "allOf": [],
+      "anyOf": [],
+      "predicates": [],
+      "authority": ["apps/api/src/modules/farm_logins/google.rs#login"],
+      "roleAnyOf": [],
+      "requirements": []
+    },
+    "effects": ["record"],
+    "risk": "write",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "farm_logins_google_challenge": {
+    "method": "POST",
+    "path": "/farm/login/google/challenge",
+    "disposition": "external",
+    "reason": "Public identity, callback, customer or device flow; not an Office staff tool",
+    "authorization": {
+      "schemes": [],
+      "boundary": "public",
+      "allOf": [],
+      "anyOf": [],
+      "predicates": [],
+      "authority": ["apps/api/src/modules/farm_logins/google.rs#challenge"],
+      "roleAnyOf": [],
+      "requirements": []
+    },
+    "effects": ["record"],
+    "risk": "write",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "farm_logins_request_otp": {
+    "method": "POST",
+    "path": "/farm/login/otp",
+    "disposition": "external",
+    "reason": "Public identity, callback, customer or device flow; not an Office staff tool",
+    "authorization": {
+      "schemes": [],
+      "boundary": "public",
+      "allOf": [],
+      "anyOf": [],
+      "predicates": [],
+      "authority": [
+        "apps/api/src/modules/farm_sms/handlers.rs#request",
+        "apps/api/src/modules/farm_sms/service.rs"
+      ],
+      "roleAnyOf": [],
+      "requirements": []
+    },
+    "effects": ["record"],
+    "risk": "write",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "farm_logins_verify_otp": {
+    "method": "POST",
+    "path": "/farm/login/otp/verify",
+    "disposition": "external",
+    "reason": "Public identity, callback, customer or device flow; not an Office staff tool",
+    "authorization": {
+      "schemes": [],
+      "boundary": "public",
+      "allOf": [],
+      "anyOf": [],
+      "predicates": [],
+      "authority": [
+        "apps/api/src/modules/farm_sms/handlers.rs#verify",
+        "apps/api/src/modules/farm_sms/service.rs"
+      ],
+      "roleAnyOf": [],
+      "requirements": []
+    },
+    "effects": ["record"],
+    "risk": "write",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "farm_vouchers_find": {
+    "method": "POST",
+    "path": "/workspace/{workspace}/farm/vouchers/find",
+    "disposition": "external",
+    "reason": "Exact respondent searches use personal data and remain in Field.",
+    "authorization": {
+      "schemes": ["bearer"],
+      "boundary": "farm",
+      "allOf": [],
+      "anyOf": [],
+      "predicates": [
+        "FarmAccess live roles, village/person scope; service checks authoritative",
+        "Staff role and applicable village scope required"
+      ],
+      "authority": [
+        "apps/api/src/modules/farm_vouchers/handlers.rs#find",
+        "apps/api/src/modules/farm_vouchers/service.rs"
+      ],
+      "roleAnyOf": ["field_officer", "ops", "admin"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
   "farm_logins_login": {
     "method": "POST",
     "path": "/farm/login",
@@ -4006,7 +4142,8 @@
       "anyOf": [],
       "predicates": [
         "FarmAccess live roles, village/person scope; service checks authoritative",
-        "Staff role and applicable village scope required"
+        "Staff role and applicable village scope required",
+        "The person who entered the record cannot verify it"
       ],
       "authority": [
         "apps/api/src/modules/farm_records/handlers.rs#record_handlers!",
@@ -4444,7 +4581,8 @@
       "anyOf": [],
       "predicates": [
         "FarmAccess live roles, village/person scope; service checks authoritative",
-        "Staff role and applicable village scope required"
+        "Staff role and applicable village scope required",
+        "The person who entered the record cannot verify it"
       ],
       "authority": [
         "apps/api/src/modules/farm_records/handlers.rs#record_handlers!",
@@ -4544,7 +4682,8 @@
       "anyOf": [],
       "predicates": [
         "FarmAccess live roles, village/person scope; service checks authoritative",
-        "Staff role and applicable village scope required"
+        "Staff role and applicable village scope required",
+        "The person who entered the record cannot verify it"
       ],
       "authority": [
         "apps/api/src/modules/farm_records/handlers.rs#verify_harvest",
@@ -4678,7 +4817,8 @@
       "anyOf": [],
       "predicates": [
         "FarmAccess live roles, village/person scope; service checks authoritative",
-        "Staff role and applicable village scope required"
+        "Staff role and applicable village scope required",
+        "The person who entered the record cannot verify it"
       ],
       "authority": [
         "apps/api/src/modules/farm_records/handlers.rs#record_handlers!",
@@ -5324,7 +5464,8 @@
       "anyOf": [],
       "predicates": [
         "FarmAccess live roles, village/person scope; service checks authoritative",
-        "Staff role and applicable village scope required"
+        "Staff role and applicable village scope required",
+        "Single-use activation PIN expires after ten minutes"
       ],
       "authority": [
         "apps/api/src/modules/farm_logins/handlers.rs#issue",
@@ -5594,7 +5735,8 @@
       "anyOf": [],
       "predicates": [
         "FarmAccess live roles, village/person scope; service checks authoritative",
-        "Staff role and applicable village scope required"
+        "Staff role and applicable village scope required",
+        "The person who entered the record cannot verify it"
       ],
       "authority": [
         "apps/api/src/modules/farm_records/handlers.rs#record_handlers!",
@@ -5831,7 +5973,8 @@
       "anyOf": [],
       "predicates": [
         "FarmAccess live roles, village/person scope; service checks authoritative",
-        "Staff role and applicable village scope required"
+        "Staff role and applicable village scope required",
+        "The person who entered the record cannot verify it"
       ],
       "authority": [
         "apps/api/src/modules/farm_records/handlers.rs#record_handlers!",
@@ -7189,7 +7332,7 @@
       "predicates": [
         "FarmAccess live roles, village/person scope; service checks authoritative",
         "Staff role and applicable village scope required",
-        "Physical ID/name check; household four-eyes and redemption status guards"
+        "Physical ID/name check; independent third staff member, audit hold and redemption status checks"
       ],
       "authority": [
         "apps/api/src/modules/farm_vouchers/handlers.rs#redeem",

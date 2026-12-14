@@ -671,7 +671,18 @@ describe("reviewed operation coverage", () => {
       )
     )
     expect(operationManifest.map((op) => op.id).sort()).toEqual(ids.sort())
-    expect(operationManifest).toHaveLength(877)
+    expect(operationManifest).toHaveLength(882)
+    for (const id of [
+      "farm_logins_google_login",
+      "farm_logins_google_challenge",
+      "farm_logins_request_otp",
+      "farm_logins_verify_otp",
+      "farm_vouchers_find",
+    ]) {
+      expect(operationManifest.find((op) => op.id === id)?.disposition).toBe(
+        "external"
+      )
+    }
     expect(tools).toHaveLength(526)
     expect(
       operationManifest.filter((op) => op.disposition === "secure_ui")
