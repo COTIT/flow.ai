@@ -25,7 +25,7 @@ RUN if [ "$ALLOW_FAKE_PAYMENTS" = 1 ]; then set -- --config 'profile.release.pac
 # Same Debian release as build stage (trixie = 13): binary links against its glibc.
 FROM gcr.io/distroless/cc-debian13:nonroot@sha256:46bae1955087b0be4992274c775bbc94896c664fad4a45c0ab0cbbb6d4cf47ea AS runtime
 # Links the GHCR package to the repo (Actions push access) and marks our images on the VPS.
-LABEL org.opencontainers.image.source="https://github.com/COTIT/flow.ai"
+LABEL org.opencontainers.image.source="https://github.com/COTIT/sayla"
 COPY --from=build /verzo-360-api /verzo-360-api
 ENV BIND_ADDR=0.0.0.0:8080
 EXPOSE 8080
