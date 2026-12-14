@@ -1,6 +1,6 @@
 "use client"
 
-import { Loader2 } from "lucide-react"
+import { RefreshStatus } from "@sayla/ui/components/refresh-status"
 import { useFormatter, useTranslations } from "next-intl"
 
 /** The parts of a TanStack query result the stamp reads. */
@@ -21,16 +21,8 @@ export function Freshness({ query }: { query: Fresh }) {
   if (query.isPending) return null
   if (query.isFetching)
     return (
-      <span
-        role="status"
-        data-testid="freshness"
-        className="inline-flex items-center gap-1.5 text-[13px] text-muted-foreground"
-      >
-        <Loader2
-          aria-hidden
-          className="size-3.5 animate-spin motion-reduce:animate-none"
-        />
-        <span className="max-md:sr-only">{t("updating")}</span>
+      <span data-testid="freshness">
+        <RefreshStatus label={t("updating")} />
       </span>
     )
   if (query.isError || !query.dataUpdatedAt) return null
