@@ -101,28 +101,22 @@ function LiveAttention({ row }: { row: TranscriptRow }) {
     !query.isSuccess
   )
     return <VoiceResult views={views} />
-  const groups = query.data.data.groups
+  const groups = query.data.data.groups.filter((group) =>
+    first.sections.some((section) => group.kind.replace(".", "_") === section.key)
+  )
+  // Workflow checks and summaries also use the attention view. Preserve those snapshots.
+  if (groups.length !== first.sections.length) return <VoiceResult views={views} />
   return (
     <div
       data-role="result"
       data-kind="attention"
       className="@container flex min-w-0 flex-col gap-2"
     >
-      {first.sections.map((section) => {
-        const group = groups.find(
-          (g) => g.kind.replace(".", "_") === section.key
-        )
-        return group ? (
-          <ul key={section.key}>
-            <PriorityRows group={group} source="chat" />
-          </ul>
-        ) : (
-          <VoiceResult
-            key={section.key}
-            views={[{ ...first, sections: [section] }]}
-          />
-        )
-      })}
+      <ul className="flex flex-col gap-3">
+        {groups.map((group) => (
+          <PriorityRows key={group.kind} group={group} source="chat" />
+        ))}
+      </ul>
       <VoiceResult views={views.slice(1)} />
     </div>
   )
