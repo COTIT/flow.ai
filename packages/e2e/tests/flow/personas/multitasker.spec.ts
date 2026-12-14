@@ -389,17 +389,27 @@ test.describe("findings", () => {
     await page.reload()
     const resume = page.getByRole("button", { name: "Check it now" })
     await expect(resume).toBeVisible({ timeout: 5_000 })
-    // Hold the new session open so "connecting" lasts long enough to look at.
-    await page.route("**/api/voice/session", async (route) => {
-      await new Promise((resolve) => setTimeout(resolve, 1_500))
-      await route.fallback()
-    })
     // A reload reopens the task view (F2); conversations start from home.
     await backHome(page)
     await expect(resume).toBeVisible()
-    const started = startText(page)
-    await expect(resume).toHaveCount(0, { timeout: 1_000 })
-    await started
+    let release!: () => void
+    const held = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    await page.route("**/api/voice/session", async (route) => {
+      await held
+      await route.fallback()
+    })
+    try {
+      await Promise.all([
+        page.waitForRequest("**/api/voice/session", { timeout: 5_000 }),
+        page.getByRole("button", { name: L.en.textInstead, exact: true }).click(),
+      ])
+      await expect(resume).toHaveCount(0)
+    } finally {
+      release()
+    }
+    await expect(page.locator("[data-phase]")).toHaveAttribute("data-phase", "live")
     await expect(resume).toHaveCount(0)
   })
 })
