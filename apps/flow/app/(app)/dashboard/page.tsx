@@ -18,7 +18,7 @@ import type {
 } from "@sayla/api-client/model"
 import { usePreference } from "@/components/frame/preferences"
 import { Noticed } from "@/components/home/noticed"
-import { useScenes } from "@/components/scenes/scene-view"
+import { useScenes } from "@/lib/use-scenes"
 import { componentFor } from "@/components/registry"
 import { useAttention, useRefreshOnOutcome } from "@/lib/use-scene-data"
 import {

@@ -29,7 +29,7 @@ function visible(groups: PriorityGroup[] = []) {
 export function useNotices() {
   useLiveAttention()
   const query = usePriorities(true)
-  const groups = visible(query.isSuccess ? query.data.data.groups : [])
+  const groups = visible(query.data?.data.groups)
   const t = useTranslations("scenes.noticed")
   const ws = useWorkspace()
   const [notice, setAlert] = useState({ ws: "", text: "" })
@@ -154,14 +154,13 @@ function Priority({ group: g }: { group: PriorityGroup }) {
 export function Noticed() {
   const t = useTranslations()
   const query = usePriorities()
-  const groups = visible(query.isSuccess ? query.data.data.groups : [])
+  const groups = visible(query.data?.data.groups)
   if (!query.data && !query.isError) return null
   return (
     <section className="sf-notices" aria-label={t("scenes.noticed.label")}>
       <div className="sf-heading">
         <h2 id="flow-noticed-label">
-          {t("design.attention")}{" "}
-          {query.isSuccess && <small>{groups.length}</small>}
+          {t("design.attention")} {query.data && <small>{groups.length}</small>}
         </h2>
         <Link aria-label={t("scenes.noticed.review")} href="/scenes/noticed">
           {t("design.all")} <ChevronRight />

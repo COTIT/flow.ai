@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
 
 import type { OpenView } from "@sayla/voice/lib/open-view"
-import { useScenes, useSceneTitle } from "@/components/scenes/scene-view"
+import { useScenes, useSceneTitle } from "@/lib/use-scenes"
 import { flowStore } from "@/lib/flow-store"
 import { resolveView, type View } from "@/lib/open-view"
 import { BUILT_IN } from "@/lib/scenes"

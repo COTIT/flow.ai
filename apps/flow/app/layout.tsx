@@ -30,7 +30,7 @@ export default async function RootLayout({
       <body className="theme-glass sayla">
         <NextIntlClientProvider>
           <ThemeProvider nonce={nonce}>
-            <QueryProvider>{children}</QueryProvider>
+            <QueryProvider scoped>{children}</QueryProvider>
             <OfflineNavigation />
           </ThemeProvider>
         </NextIntlClientProvider>

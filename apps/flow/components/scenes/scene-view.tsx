@@ -10,10 +10,10 @@ import { MoreHorizontal, RefreshCw } from "lucide-react"
 import {
   getFlowScenesListQueryKey,
   useFlowScenesDelete,
-  useFlowScenesList,
   useFlowScenesUpdate,
 } from "@sayla/api-client/endpoints/flow-scenes"
-import type { FlowPeriod, FlowScene } from "@sayla/api-client/model"
+import { useScenes, useSceneTitle } from "@/lib/use-scenes"
+import type { FlowPeriod } from "@sayla/api-client/model"
 import { Button, buttonVariants } from "@sayla/ui/components/button"
 import { Notice } from "@sayla/ui/components/notice"
 import { Skeleton } from "@sayla/ui/components/skeleton"
@@ -55,27 +55,6 @@ const PERIODS: FlowPeriod[] = [
   "last_7_days",
   "this_month",
 ]
-
-export function useScenes() {
-  const ws = useWorkspace()
-  return useFlowScenesList(ws, {
-    query: { enabled: !!ws, staleTime: Infinity },
-  })
-}
-
-/** "Morning Pulse", or "Sales · This month" for a kept sales view. */
-export function useSceneTitle() {
-  const t = useTranslations("scenes")
-  return (scene: FlowScene) => {
-    const layout = sceneLayout(scene.scene)
-    if ((BUILT_IN as readonly string[]).includes(scene.scene))
-      return t(`scene.${layout}.title`)
-    const period = scene.config.components.find((c) => c.period)?.period
-    return layout === "sales" && period
-      ? t("custom.sales", { period: t(`period.${period}`) })
-      : t("custom.stock")
-  }
-}
 
 /** One full-screen scene, drawn from its saved config through the component registry. */
 /**
@@ -144,7 +123,7 @@ export function SceneView({ sceneKey }: { sceneKey: string }) {
 
   if (!layout || (list.isSuccess && !scene))
     return <Notice variant="info" title={t("notFound")} />
-  if (list.isError)
+  if (list.isError && !scene)
     return (
       <Notice
         variant="error"
@@ -211,7 +190,9 @@ export function SceneView({ sceneKey }: { sceneKey: string }) {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 pt-1">
-          <Freshness staleAfter={TTL.attention} />
+          <div className="w-36 max-w-full">
+            <Freshness staleAfter={TTL.attention} />
+          </div>
           <Button
             variant="ghost"
             size="sm"

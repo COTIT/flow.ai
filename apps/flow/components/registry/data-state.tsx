@@ -2,17 +2,24 @@
 
 import { useState, useSyncExternalStore } from "react"
 import { useFormatter, useTranslations } from "next-intl"
-import { useQueryClient, type QueryCache } from "@tanstack/react-query"
+import {
+  onlineManager,
+  useQueryClient,
+  type QueryCache,
+} from "@tanstack/react-query"
 import { Lock } from "lucide-react"
 
 import { Button } from "@sayla/ui/components/button"
 import { EmptyState } from "@sayla/ui/components/empty-state"
 import { Notice } from "@sayla/ui/components/notice"
+import { RefreshStatus } from "@sayla/ui/components/refresh-status"
 import { Skeleton } from "@sayla/ui/components/skeleton"
 import { ageLabel, freshness } from "@/lib/freshness"
 import { freshnessClock } from "@/lib/freshness-clock"
 import { sceneError } from "@/lib/scene-errors"
-import { isSceneData } from "@/lib/use-scene-data"
+import { useWorkspace } from "@/lib/use-scene-data"
+import { usePathname } from "next/navigation"
+import { visibleRead } from "@/lib/cache"
 
 /** The part of a TanStack query a component's states depend on. */
 export type Query = {
@@ -155,16 +162,17 @@ function shown(
 }
 
 /** The queries behind the visible scene: when the oldest answered, and whether any is refetching or failed. */
-function readScenes(cache: QueryCache) {
+function readScenes(cache: QueryCache, route: string, ws: string) {
   const queries = cache.findAll({
-    predicate: (q) => isSceneData(q.queryKey) && q.getObserversCount() > 0,
+    type: "active",
+    predicate: (q) => visibleRead(route, ws, q.queryKey, q.getObserversCount()),
   })
   const answered = queries.filter((q) => q.state.dataUpdatedAt)
   return {
     updatedAt: answered.length
       ? Math.min(...answered.map((q) => q.state.dataUpdatedAt))
       : 0,
-    fetching: queries.some((q) => q.state.fetchStatus === "fetching"),
+    fetching: answered.some((q) => q.state.fetchStatus === "fetching"),
     // A query that never answered (e.g. a role without that data) has no shown data to age.
     failed: answered.some((q) => q.state.status === "error"),
   }
@@ -172,15 +180,36 @@ function readScenes(cache: QueryCache) {
 
 /** "Updated just now" / "Updated 5 min ago" / "Refreshing…" / "Data may be outdated" for the data the visible scene shows. */
 export function Freshness({ staleAfter }: { staleAfter: number }) {
+  const route = usePathname()
+  const ws = useWorkspace()
+  return (
+    <FreshnessLine
+      key={JSON.stringify([ws, route])}
+      route={route}
+      ws={ws}
+      staleAfter={staleAfter}
+    />
+  )
+}
+
+function FreshnessLine({
+  route,
+  ws,
+  staleAfter,
+}: {
+  route: string
+  ws: string
+  staleAfter: number
+}) {
   const t = useTranslations("scenes")
   const format = useFormatter()
   const cache = useQueryClient().getQueryCache()
-  const input = readScenes(cache)
+  const input = readScenes(cache, route, ws)
   // Re-render when a scene query changes (first answer, refetch) as well as when the clock ticks.
   // Stable identity: a new one each render would restart the clock's countdown.
   const [subscribe] = useState(() => (notify: () => void) => {
     const off = freshnessClock.subscribe(notify, () => {
-      const { updatedAt } = readScenes(cache)
+      const { updatedAt } = readScenes(cache, route, ws)
       return updatedAt ? Date.now() - updatedAt : 0
     })
     const unwatch = cache.subscribe(notify)
@@ -192,41 +221,55 @@ export function Freshness({ staleAfter }: { staleAfter: number }) {
   useSyncExternalStore(
     subscribe,
     () => {
-      const live = readScenes(cache)
+      const live = readScenes(cache, route, ws)
       const v = shown(live, staleAfter)
       return v && `${v.state.kind}/${JSON.stringify(v.label)}/${live.updatedAt}`
     },
     () => null
   )
+  const online = useSyncExternalStore(
+    onlineManager.subscribe,
+    () => onlineManager.isOnline(),
+    () => true
+  )
   const view = shown(input, staleAfter)
   if (!view) return null
   const { state, label } = view
+  const kind = online ? state.kind : "offline"
   const text = {
+    offline: t("offline"),
     loading: "",
-    fresh: {
-      now: () => t("freshNow"),
-      minutes: () =>
-        t("freshMinutes", {
-          minutes: label.kind === "minutes" ? label.minutes : 0,
-        }),
-      at: () =>
-        t("freshAt", {
+    fresh: !route.startsWith("/scenes/")
+      ? t("freshAt", {
           time: format.dateTime(new Date(input.updatedAt), {
             hour: "2-digit",
             minute: "2-digit",
           }),
-        }),
-    }[label.kind](),
+        })
+      : {
+          now: () => t("freshNow"),
+          minutes: () =>
+            t("freshMinutes", {
+              minutes: label.kind === "minutes" ? label.minutes : 0,
+            }),
+          at: () =>
+            t("freshAt", {
+              time: format.dateTime(new Date(input.updatedAt), {
+                hour: "2-digit",
+                minute: "2-digit",
+              }),
+            }),
+        }[label.kind](),
     refreshing: t("refreshing"),
     stale: t("stale"),
     failed: t("refreshFailed"),
-  }[state.kind]
+  }[kind]
   return (
-    <p data-freshness={state.kind} className="text-xs text-muted-foreground">
-      {text}
+    <p data-freshness={kind} className="text-xs text-muted-foreground">
+      {kind === "refreshing" ? <RefreshStatus label={text} /> : text}
       {/* Only changes worth hearing: the quiet "Updated 5 min ago" is never announced. */}
       <span aria-live="polite" className="sr-only">
-        {state.kind === "fresh" ? "" : text}
+        {kind === "fresh" || kind === "refreshing" ? "" : text}
       </span>
     </p>
   )

@@ -7,11 +7,7 @@ import { useTranslations } from "next-intl"
 import { Mic, MessageSquare } from "lucide-react"
 
 import { useSession } from "@sayla/api-client/auth"
-import { useUsersMe } from "@sayla/api-client/endpoints/users"
-import { sessionStore } from "@sayla/api-client/session"
 import { Button } from "@sayla/ui/components/button"
-import { EmptyState } from "@sayla/ui/components/empty-state"
-import { Notice } from "@sayla/ui/components/notice"
 import { useVoice } from "@sayla/voice/components/provider"
 import { DiscoveryHint } from "@/components/discovery/hint" // F3
 import { flowStore, useFlow } from "@/lib/flow-store"
@@ -21,7 +17,6 @@ import { Noticed } from "@/components/home/noticed" // F2
 import { YourFlow } from "@/components/home/your-flow" // F2
 import { StudioResume } from "@/components/studio/resume" // F5
 import { EndCall } from "./conversation"
-import { useWorkspaceChoices } from "./header"
 import { Immersive } from "./immersive"
 import { OrbCaption } from "./orb-caption"
 import { OrbSlot } from "./orb-layer"
@@ -46,10 +41,7 @@ const readStarted = () => {
 export function Home() {
   const t = useTranslations()
   const voice = useVoice()
-  const me = useUsersMe()
   const workspaceId = useSession((s) => s.workspaceId)
-  const { query: workspaces, choices } = useWorkspaceChoices()
-  const current = choices.find((w) => w.id === workspaceId)
   const immersive = useFlow((s) => s.immersive)
   const resultOpen = useFlow((s) => s.resultOpen)
   const live = voice.connected || voice.starting || voice.upgrading
@@ -65,51 +57,6 @@ export function Home() {
       // Blocked storage: the note simply keeps showing.
     }
   }, [voice.connected])
-  if (me.isError || workspaces.isError)
-    return (
-      <Notice
-        variant="error"
-        title={t("flow.error")}
-        action={
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              void me.refetch()
-              void workspaces.refetch()
-            }}
-          >
-            {t("flow.retry")}
-          </Button>
-        }
-      />
-    )
-  if (workspaces.isSuccess && !choices.length)
-    return (
-      <EmptyState
-        title={t("flow.noWorkspace")}
-        description={t("flow.noWorkspaceText")}
-      />
-    )
-  if (workspaces.isSuccess && !current)
-    return (
-      <div className="flex flex-col gap-2">
-        <h1 className="font-semibold">{t("flow.chooseWorkspace")}</h1>
-        <p className="text-sm text-muted-foreground">
-          {t("flow.chooseWorkspaceText")}
-        </p>
-        {choices.map((w) => (
-          <Button
-            key={w.id}
-            variant="outline"
-            className="justify-start"
-            onClick={() => sessionStore.getState().selectWorkspace(w.id)}
-          >
-            {w.display_name}
-          </Button>
-        ))}
-      </div>
-    )
   if (resultOpen) return <ApprovalScene /> // F4
   if (live && immersive) return <Immersive />
   const last = [...voice.messages]

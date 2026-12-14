@@ -6,11 +6,9 @@ import { useQueryClient } from "@tanstack/react-query"
 
 import { useSession } from "@sayla/api-client/auth"
 import { sessionStore } from "@sayla/api-client/session"
-import {
-  SaylaVoiceProvider,
-  useVoice,
-} from "@sayla/voice/components/provider"
+import { SaylaVoiceProvider, useVoice } from "@sayla/voice/components/provider"
 import { HistoryContinuity } from "@/components/history-continuity"
+import { VerifiedCache } from "./verified-cache"
 import { Shell } from "@/components/shell"
 import { useDraftKeeper } from "@/lib/draft-keeper"
 import { flowHref } from "@/lib/links"
@@ -34,12 +32,6 @@ export function SignedIn({
   const client = useQueryClient()
   const hydrated = useSession((s) => s.hydrated)
   const token = useSession((s) => s.token)
-  const resolveHref = React.useCallback(
-    (href: string) => flowHref(href, office),
-    [office]
-  )
-  const openView = useOpenView() // P4: the assistant opens a scene or view by name
-
   useDraftKeeper()
   // A logout, login or workspace switch in another tab reaches this one too.
   React.useEffect(() => followOtherTabs(client), [client])
@@ -54,6 +46,26 @@ export function SignedIn({
   }, [hydrated, token, router])
 
   if (!hydrated || !token) return null
+  return (
+    <VerifiedCache key={token}>
+      <VoiceShell office={office}>{children}</VoiceShell>
+    </VerifiedCache>
+  )
+}
+
+function VoiceShell({
+  office,
+  children,
+}: {
+  office: string | null
+  children: React.ReactNode
+}) {
+  const resolveHref = React.useCallback(
+    (href: string) => flowHref(href, office),
+    [office]
+  )
+  const openView = useOpenView() // P4: the assistant opens a scene or view by name
+
   return (
     <SaylaVoiceProvider
       resolveHref={resolveHref}

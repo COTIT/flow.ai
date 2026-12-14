@@ -2,6 +2,7 @@
 
 import { useState } from "react"
 import Link from "next/link"
+import { PendingLink } from "@/components/frame/pending-link"
 import { useLocale, useTranslations } from "next-intl"
 import { useQueryClient } from "@tanstack/react-query"
 
@@ -14,7 +15,7 @@ import type { FlowPeriod, FlowScene } from "@sayla/api-client/model"
 import { Button } from "@sayla/ui/components/button"
 import { ConfirmDialog } from "@sayla/ui/components/confirm-dialog"
 import { formatMoney } from "@sayla/ui/lib/money"
-import { useSceneTitle, useScenes } from "@/components/scenes/scene-view"
+import { useSceneTitle, useScenes } from "@/lib/use-scenes"
 import { hiddenScenes, homeScenes, sceneLayout } from "@/lib/scenes"
 import {
   useAttention,
@@ -137,8 +138,9 @@ export function YourFlow() {
                   ? "/storefront"
                   : `/scenes/${scene.scene}`
               }
-              className="flex h-full min-h-24 flex-col gap-1 rounded-2xl border bg-card p-4 hover:bg-muted focus-visible:ring-2 focus-visible:ring-(--gold) focus-visible:outline-none"
+              className="flex h-full min-h-24 flex-col gap-1 rounded-2xl border bg-card p-4 hover:bg-muted focus-visible:ring-2 focus-visible:ring-(--gold) focus-visible:outline-none has-[[data-nav-pending]]:bg-muted"
             >
+              <PendingLink />
               <span className="flex items-center justify-between gap-2">
                 <span className="font-semibold">{title(scene)}</span>
                 {scene.saved ? (
