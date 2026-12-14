@@ -19,7 +19,7 @@ export class VoiceRequestError extends Error {
   }
 }
 
-/** Verzo's own failure whose message is already translated text, safe to show. */
+/** Sayla's own failure whose message is already translated text, safe to show. */
 export class VoiceShownError extends Error {}
 
 const DEVICE_KEYS: Record<string, string> = {

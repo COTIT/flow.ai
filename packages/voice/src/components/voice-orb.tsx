@@ -1,19 +1,19 @@
 "use client"
 
 import { useVoice } from "./provider"
-import { VerzoOrb, type VerzoOrbProps } from "./verzo-orb"
+import { SaylaOrb, type SaylaOrbProps } from "./sayla-orb"
 import { orbState, type OrbState } from "../lib/orb"
 
-/** The Verzo orb wired to the voice session: state from the session, level from the right voice. */
+/** The Sayla orb wired to the voice session: state from the session, level from the right voice. */
 export function VoiceOrb({
   label,
   ...props
-}: Omit<VerzoOrbProps, "state" | "level" | "label"> & {
+}: Omit<SaylaOrbProps, "state" | "level" | "label"> & {
   label: (state: OrbState) => string
 }) {
   const voice = useVoice()
   const state = orbState(voice)
-  // Listening follows the user's microphone, speaking follows Verzo's voice.
+  // Listening follows the user's microphone, speaking follows Sayla's voice.
   const level =
     state === "speaking"
       ? voice.outputLevel
@@ -21,6 +21,6 @@ export function VoiceOrb({
         ? voice.inputLevel
         : undefined
   return (
-    <VerzoOrb {...props} state={state} level={level} label={label(state)} />
+    <SaylaOrb {...props} state={state} level={level} label={label(state)} />
   )
 }

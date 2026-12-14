@@ -33,9 +33,9 @@ describe("typed Hey Sayla", () => {
       wake: false,
       rest: "Hey Genesys",
     })
-    expect(parseWake("Hey Verzo, show orders")).toEqual({
+    expect(parseWake("Hey Atlas, show orders")).toEqual({
       wake: false,
-      rest: "Hey Verzo, show orders",
+      rest: "Hey Atlas, show orders",
     })
   })
 })

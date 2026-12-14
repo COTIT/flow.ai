@@ -1,4 +1,4 @@
-// G7 of docs/verzo-flow/OFFICE_VOICE_COVERAGE.md: how voice reaches each Office area, printed in CI.
+// G7 of docs/sayla-flow/OFFICE_VOICE_COVERAGE.md: how voice reaches each Office area, printed in CI.
 // `pnpm --filter @sayla/office voice:coverage`; appends to $GITHUB_STEP_SUMMARY when set.
 // Report only: the guards that fail live in lib/voice/office-parity.test.ts and keywords.test.ts.
 import { appendFileSync, readFileSync } from "node:fs"

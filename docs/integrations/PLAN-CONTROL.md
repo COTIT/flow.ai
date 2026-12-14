@@ -1,4 +1,4 @@
-# CONTROL 360 as a Verzo provider (plan rev 0, C0)
+# CONTROL 360 as a Sayla provider (plan rev 0, C0)
 
 > **Superseded 2026-11-30.** The deck's CONTROL is the Office module, not the legacy PHP CONTROL 360. This plan and its WIP code (commit `347bac7a8`) are not for merge. Current plan: [PLAN-OFFICE-NATIVE.md](PLAN-OFFICE-NATIVE.md).
 
@@ -9,12 +9,12 @@ Status: **DRAFT, waiting for parent approval.** Phase C0 is docs only. No code u
 - Templates: [PLAN-ZOHO.md](PLAN-ZOHO.md) (newest provider plan), `apps/api/src/integrations/providers/zoho/*`, [PLAN-WF02-07.md](PLAN-WF02-07.md), [contracts.md](contracts.md) §11–§12.
 
 **Rules this plan obeys** (CLAUDE.md, PLAN-WF02-07 header)
-- Money is exact. CONTROL sends quantities and money as decimal **strings** that it has already rounded through a PHP float (facts §5). Verzo parses each string as exact decimal text (never `f64`), binds it as Postgres `numeric`, and does every sum, variance, extension and cents conversion in SQL. Verzo labels these values "as reported by CONTROL" and never claims more precision than 2 decimals for quantities.
+- Money is exact. CONTROL sends quantities and money as decimal **strings** that it has already rounded through a PHP float (facts §5). Sayla parses each string as exact decimal text (never `f64`), binds it as Postgres `numeric`, and does every sum, variance, extension and cents conversion in SQL. Sayla labels these values "as reported by CONTROL" and never claims more precision than 2 decimals for quantities.
 - Every table and query filters by `workspace_id`; every new route has a cross-workspace refusal test.
 - Business rules live in `apps/api`; Office collects settings and shows results.
 - Strict TDD; doc-copied fake (copied from the CONTROL source, the only "doc" there is); live claims only after the gate's `#[ignore]` test runs green.
 - Pre-release: no feature flags.
-- Brand: every new user-facing string (Office screens, help text, error details, emails) says **Sayla**, never "Verzo". "Verzo" stays only in code names and these internal docs.
+- Brand: every new user-facing string (Office screens, help text, error details, emails) says **Sayla**, never "Sayla". "Sayla" stays only in code names and these internal docs.
 
 ---
 
@@ -37,13 +37,13 @@ So the deck line "CONTROL is integration-ready" is true for **reading** after wa
 | **WF-04** stock discrepancy | **Yes (CW3), after WF-04 merges** | `GET …/products/stocks` (paged, `page_size=100`) → one record per product × warehouse: `stock_lvl`, `minimal_stock_level`, `maximum_stock_level`. `reserved` from this route is the product total (facts §7), so WF-04 compares on-hand only; reservations are shown, not compared, until C-L9 | C-L1, C-L5, C-L7 |
 | **WF-05** reports | **Yes (CW4), single-ERP template `shipped_not_invoiced`** (same key as Zoho ZW4) | Order lines carry `qty_shipped` and `qty_billed` (facts §6); rows where shipped > billed; amounts = open qty × `price` in SQL, per currency | C-L1, C-L7 |
 | **WF-03** recovery | **Yes, no new code** | CONTROL errors map to `ErrorClass` (§3); incidents and health per connection | — |
-| **WF-02** PO / receipt / bill matching | **Partly (CW5), gated** | PO + lines (`quantity`, `quantity_received`, `quantity_closed`) + receipts + linked incoming invoices in one `GET …/erp/purchase-orders/{id}`. CONTROL already runs its own 3-way match (facts §10). Billed qty per PO line is not exposed (C-L10). Default D-C5: Verzo checks ordered vs received itself and **reads** CONTROL's line-match status for billing instead of recomputing it | C-L6, C-L10 |
-| **WF-01** source (draft PO to approve) | **Later (CW6), read-only** | Draft POs (`status = draft`) listed newest-first; Verzo approval; target ERP creates the PO. No write to CONTROL | C-L6, C-L11 |
+| **WF-02** PO / receipt / bill matching | **Partly (CW5), gated** | PO + lines (`quantity`, `quantity_received`, `quantity_closed`) + receipts + linked incoming invoices in one `GET …/erp/purchase-orders/{id}`. CONTROL already runs its own 3-way match (facts §10). Billed qty per PO line is not exposed (C-L10). Default D-C5: Sayla checks ordered vs received itself and **reads** CONTROL's line-match status for billing instead of recomputing it | C-L6, C-L10 |
+| **WF-01** source (draft PO to approve) | **Later (CW6), read-only** | Draft POs (`status = draft`) listed newest-first; Sayla approval; target ERP creates the PO. No write to CONTROL | C-L6, C-L11 |
 | **WF-01** target (create PO) | **No, until §11 K4+K5 or C-L8+C-L13** | Header + lines are separate calls; no exact list filter for `import_id`/`reference` → no safe retry | C-L8, C-L12, C-L13 |
 | **WF-06** replenishment | **Later (CW7)**: read the advice now, write later | Reads `order-advice` / `store-advice` and min/max (facts §7) to propose; creating the PO is the same unsafe write as WF-01 target | C-L9 + WF-01 target gates |
 | **WF-07** orchestration | **Later**: triggers can read orders; steps that write wait | `sales_order_created`-style trigger = poll `GET …/orders?order_by=id` for ids above the cursor (ids are UUIDs, so the cursor is `created_at` + uuid, C-L6); write steps (`ready-for-fulfillment`, `fulfilled`, `convert-shipped-to-invoice`) wait for K1–K5 | C-L6, C-L12 |
 | **wf08_dispatch** (sibling plan in progress) | **Reads yes, writes later** | `GET …/orders/pickable`, pick tasks (`…/warehouse-picking/tasks`, only where the module is on), shipments, `in_backorder` status. Exact step list follows the sibling's merged contracts; this plan adds read helpers only | C-L1, C-L9 |
-| Webhooks | **No** | Hard-coded signing secret `'1212'` (facts §13) → cannot be trusted. Verzo polls | K6 |
+| Webhooks | **No** | Hard-coded signing secret `'1212'` (facts §13) → cannot be trusted. Sayla polls | K6 |
 
 ---
 
@@ -84,7 +84,7 @@ Dispatch changes (explicit, no fall-through):
 | 500–504 | `Transient` | "CONTROL had a server error. It will be tried again." |
 | 2xx not the expected shape | `Unknown` | "CONTROL sent a reply that could not be read (<what>)." |
 
-Messages from CONTROL are translated en/nl (facts §2), so Verzo never matches on message text except the two fixed English strings above; `ProviderError.code` = HTTP status as text (CONTROL has no error codes).
+Messages from CONTROL are translated en/nl (facts §2), so Sayla never matches on message text except the two fixed English strings above; `ProviderError.code` = HTTP status as text (CONTROL has no error codes).
 
 ---
 
@@ -118,7 +118,7 @@ Messages from CONTROL are translated en/nl (facts §2), so Verzo never matches o
 
 A 127.0.0.1 axum server like `providers/zoho/fake.rs`, serving `/v1/login` and `/v1/workspace/{uuid}/{warehouses, products/stocks, orders, orders/{id}, erp/purchase-orders, erp/purchase-orders/{id}, incoming-invoices}` with bodies built from the resource classes cited in the facts pack (`OrderResource`, `ItemResource`, `StockResource`, `PurchaseOrderResource`, `PurchaseOrderItemResource`), an in-memory store and a request log. Adversarial cases, each a named test:
 
-| Case | Expected Verzo behaviour |
+| Case | Expected Sayla behaviour |
 |---|---|
 | quantity `"0.00"`, `"5.1"`, `"1.13"`, `"12"` | stored exactly as sent in `numeric` (0, 5.1, 1.13, 12) |
 | quantity as JSON number `12.5`, as `""`, as `null`, as `"1e3"` | 12.5; NULL; NULL; `unreadable` |
@@ -162,7 +162,7 @@ A 127.0.0.1 axum server like `providers/zoho/fake.rs`, serving `/v1/login` and `
 
 ### 8.3 WF-02 (CW5, gated)
 - Read `GET …/erp/purchase-orders/{id}` (lines, receipts, linked incoming invoices) and `GET …/incoming-invoices/{id}/match-results` per linked bill.
-- Verzo checks ordered vs received (`quantity`, `quantity_received`, `quantity_closed`) in SQL; billing status = CONTROL's line-match status (`matched/partial_match/unmatched/overridden`), shown as "CONTROL says", not recomputed (D-C5). Never writes.
+- Sayla checks ordered vs received (`quantity`, `quantity_received`, `quantity_closed`) in SQL; billing status = CONTROL's line-match status (`matched/partial_match/unmatched/overridden`), shown as "CONTROL says", not recomputed (D-C5). Never writes.
 
 ---
 
@@ -209,8 +209,8 @@ A 127.0.0.1 axum server like `providers/zoho/fake.rs`, serving `/v1/login` and `
 | **K4** | No exact find by `import_id`/`reference` (facts §9, §12) | `import_source` + `import_id` exact filters on PO and order lists; unique `(workspace_id, import_source, import_id)` | WF-01 target, WF-06 writes (find-before-create) |
 | **K5** | PO header and lines are separate calls (facts §9) | Create PO with lines in one transaction (or confirm `bulk-create` does, C-L13) | No half-created POs |
 | **K6** | Webhook secret hard-coded `'1212'` (facts §13) | Per-workspace random secret + timestamp in the signed payload | Push instead of poll |
-| **K7** | No rate limit (facts §3) | Attach the existing `v1` limiter (or a per-token one) | Protects CONTROL from any integration, Verzo included |
-| **K8** | Public `/v1/export/{workspace}/products/stock/{productNr}` builds SQL from a URL segment (facts §14) | Bind parameters; review whether the route should be public | Security (independent of Verzo) |
+| **K7** | No rate limit (facts §3) | Attach the existing `v1` limiter (or a per-token one) | Protects CONTROL from any integration, Sayla included |
+| **K8** | Public `/v1/export/{workspace}/products/stock/{productNr}` builds SQL from a URL segment (facts §14) | Bind parameters; review whether the route should be public | Security (independent of Sayla) |
 
 Reads (CW1–CW4) need none of these. K1 is strongly recommended before any customer pilot. K4 + K5 are required before any CONTROL write.
 
@@ -220,13 +220,13 @@ Reads (CW1–CW4) need none of these. K1 is strongly recommended before any cust
 
 | # | Question | Default | Alternative |
 |---|---|---|---|
-| D-C1 | How Verzo gets a token before K1 | Connection form accepts a pasted token **or** a one-time email+password exchange via `POST /v1/login`; only the token is sealed | Token paste only (customer must call `/v1/login` themselves with curl) |
+| D-C1 | How Sayla gets a token before K1 | Connection form accepts a pasted token **or** a one-time email+password exchange via `POST /v1/login`; only the token is sealed | Token paste only (customer must call `/v1/login` themselves with curl) |
 | D-C2 | Provider key | `control_360` | `control` |
 | D-C3 | Change detection before K2 | Full read each run, hourly, ≤ 100 calls per run; `Partial` label when capped | Read only orders created in the last N days (`limit_days`) and miss later edits |
 | D-C4 | Pacing (CONTROL has no limiter) | ≤ 2 requests/s per connection, ≤ 100 calls per run | No pacing (risk to COTIT's own production) |
-| D-C5 | WF-02 billing side | Read CONTROL's own match status; Verzo checks ordered vs received only | Wait for C-L10 and recompute billed qty in SQL |
+| D-C5 | WF-02 billing side | Read CONTROL's own match status; Sayla checks ordered vs received only | Wait for C-L10 and recompute billed qty in SQL |
 | D-C6 | CONTROL writes (WF-01 target, WF-06, WF-07, wf08) | None until K4 + K5 (or C-L8 + C-L13 prove a safe path) | Write now with `Idempotency-Key` only (cache 60 min, off by default: not durable) |
-| D-C7 | Who builds K1–K8 | A separate CONTROL-repo task, owned by the CONTROL team; Verzo only documents | Verzo team edits CONTROL (outside this repo's rules) |
+| D-C7 | Who builds K1–K8 | A separate CONTROL-repo task, owned by the CONTROL team; Sayla only documents | Sayla team edits CONTROL (outside this repo's rules) |
 | D-C8 | Deck wording now | "CONTROL: read integration (stock, orders, purchasing) after CW1–CW4 + C-L1; writes planned" | Keep "integration-ready" (not supported by the code today) |
 | D-C9 | Test instance for live gates | A CONTROL staging workspace with a dedicated integration user (COTIT provides) | Local CONTROL via its Docker stack (this repo's rules forbid running it from here) |
 

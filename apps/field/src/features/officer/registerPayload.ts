@@ -17,7 +17,7 @@ export interface CycleForm {
 }
 
 /**
- * The register form, as strings. A blank is sent as null (Verzo refuses `''` for a decimal or a
+ * The register form, as strings. A blank is sent as null (Sayla refuses `''` for a decimal or a
  * date); counts go as whole numbers.
  *
  * `cycles` holds one entry per crop ticked. A plot carries several concurrent

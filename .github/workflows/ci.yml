@@ -270,6 +270,7 @@ jobs:
         run: pnpm --filter @sayla/office voice:coverage
       - name: Checkpoint schema matches pinned saver
         run: pnpm --filter @sayla/office exec node scripts/check-voice-schema.mjs
+      - run: node scripts/check-branding.mjs
       - run: pnpm turbo run typecheck lint test build --filter='!@sayla/api' --concurrency=2
       - name: Browser shards cover the complete suite
         run: pnpm --filter @sayla/e2e exec node verify-shards.mjs playwright.config.ts 8

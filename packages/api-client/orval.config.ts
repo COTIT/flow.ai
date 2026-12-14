@@ -3,7 +3,7 @@ import { defineConfig } from "orval"
 // Generates typed axios calls + TanStack Query hooks from the backend's OpenAPI file.
 // Regenerate: `pnpm --filter @sayla/api-client generate`.
 export default defineConfig({
-  verzo: {
+  sayla: {
     input: "../../apps/api/openapi.json",
     output: {
       mode: "tags-split",

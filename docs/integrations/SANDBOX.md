@@ -38,7 +38,7 @@ JSON-2 ships in Community (`addons/rpc`, [ERP-OPTIONS.md §1](ERP-OPTIONS.md)). 
 1. Images: `odoo:19` (`sha256:c30b26d599d06c2fe9ce5c215725f034ad7636326b4f9ce2469eabb5e59ea1a3`, `odoo --version` = `Odoo Server 19.0-20261123`) and `postgres:18-alpine`. Odoo 19 ran on Postgres 18 without complaint.
 2. `docker network create verzo-odoo`; Postgres `verzo-odoo-db` (volume `verzo-odoo-db`, no host port). The image reads the DB host from env `HOST`/`USER`/`PASSWORD` (default host `db`); `--db_host` on the command line was overridden.
 3. Init: `odoo -d verzo -i purchase,stock,account,sale --without-demo=all --stop-after-init` (Odoo 19 warns that `--without-demo` is now a boolean and assumes True). Auto-installed: `rpc`, `purchase_stock`, `sale_stock`.
-4. Company control, bots, API keys and test data: one `odoo shell -d verzo` script (superuser). Since the L11/L12 gate run it is [sandbox/odoo_seed.py](sandbox/odoo_seed.py): `docker run --rm -i … odoo:19 odoo shell -d verzo --no-http < odoo_seed.py`. It prints one `SEEDJSON:` line holding both keys and the ids; send it to a file and copy the values into `~/.verzo/live.env` without printing it. It spaces confirm, receipt, bill create and bill post ≥ 2 s apart (Q6) and makes orderpoints 1, 2 (same vendor) and 3 (no vendor) for L12. Keys via `res.users.apikeys.with_user(bot)._generate(None, name, expiry)`, expiry +89 days, written straight into `~/.verzo/live.env`, never printed. Groups and ids: [facts/odoo-19-ops.md, LIVE probes](facts/odoo-19-ops.md).
+4. Company control, bots, API keys and test data: one `odoo shell -d sayla` script (superuser). Since the L11/L12 gate run it is [sandbox/odoo_seed.py](sandbox/odoo_seed.py): `docker run --rm -i … odoo:19 odoo shell -d verzo --no-http < odoo_seed.py`. It prints one `SEEDJSON:` line holding both keys and the ids; send it to a file and copy the values into `~/.verzo/live.env` without printing it. It spaces confirm, receipt, bill create and bill post ≥ 2 s apart (Q6) and makes orderpoints 1, 2 (same vendor) and 3 (no vendor) for L12. Keys via `res.users.apikeys.with_user(bot)._generate(None, name, expiry)`, expiry +89 days, written straight into `~/.verzo/live.env`, never printed. Groups and ids: [facts/odoo-19-ops.md, LIVE probes](facts/odoo-19-ops.md).
 5. Server: `verzo-odoo` with `-p 127.0.0.1:8069:8069 --db-filter=^verzo$`. `LIVE_ODOO_BASE_URL=http://127.0.0.1:8069`, `LIVE_ODOO_DATABASE=verzo`, `LIVE_OUTBOUND_TRUSTED=127.0.0.1` (the test client refuses loopback otherwise, §4).
 6. A group change made from a separate `odoo shell` was not seen by the running server until `docker restart verzo-odoo`.
 7. Teardown after the run: containers, network, volumes `verzo-odoo-db` / `verzo-odoo-data` and image `odoo:19` removed; `postgres:18-alpine` kept (used by `genesy-dev-pg`).
@@ -117,34 +117,34 @@ Never print or commit these values. Put them in a local file outside the repo an
 Commands (one per gate; `--nocapture` shows the observed blocks). If the local database is behind the latest migrations, the sqlx macros fail to compile; export `SQLX_OFFLINE=true` to build from the committed `.sqlx` cache:
 
 ```bash
-cargo test -p verzo-360-api --lib live_l1 -- --ignored --nocapture
+cargo test -p sayla-360-api --lib live_l1 -- --ignored --nocapture
 ```
 ```bash
-cargo test -p verzo-360-api --lib live_l2 -- --ignored --nocapture
+cargo test -p sayla-360-api --lib live_l2 -- --ignored --nocapture
 ```
 ```bash
-cargo test -p verzo-360-api --lib live_l3 -- --ignored --nocapture
+cargo test -p sayla-360-api --lib live_l3 -- --ignored --nocapture
 ```
 ```bash
-cargo test -p verzo-360-api --lib live_l4 -- --ignored --nocapture
+cargo test -p sayla-360-api --lib live_l4 -- --ignored --nocapture
 ```
 ```bash
-cargo test -p verzo-360-api --lib live_l5 -- --ignored --nocapture
+cargo test -p sayla-360-api --lib live_l5 -- --ignored --nocapture
 ```
 ```bash
-cargo test -p verzo-360-api --lib live_l6 -- --ignored --nocapture
+cargo test -p sayla-360-api --lib live_l6 -- --ignored --nocapture
 ```
 ```bash
-cargo test -p verzo-360-api --lib live_l11 -- --ignored --nocapture
+cargo test -p sayla-360-api --lib live_l11 -- --ignored --nocapture
 ```
 ```bash
-cargo test -p verzo-360-api --lib live_l12 -- --ignored --nocapture
+cargo test -p sayla-360-api --lib live_l12 -- --ignored --nocapture
 ```
 L12 writes. It SKIPs unless the host in `LIVE_ODOO_BASE_URL` is listed in `LIVE_OUTBOUND_TRUSTED` (a local sandbox only), and it needs a fresh seed each run (replenish deletes manual orderpoints).
 
 All of them:
 ```bash
-cargo test -p verzo-360-api --lib live_ -- --ignored --nocapture --test-threads=1
+cargo test -p sayla-360-api --lib live_ -- --ignored --nocapture --test-threads=1
 ```
 
 What each test asserts (documented) and only observes (docs silent):
@@ -160,7 +160,7 @@ What each test asserts (documented) and only observes (docs silent):
 | L11 | every WF-02/04/05/06 Odoo read returns ≥ 1 row for the read bot; Q1 `purchase_method` via `product.product`; Q6 PO `write_date` ≥ receipt `date_done` and bill `create_date`, both after `date_approve`; `'|'` move-line domain = union of both sides | every read, Q6 timestamps, `'|'` counts |
 | L12 | write bot may call `action_replenish`; first call opens exactly one draft RFQ with the product; second orderpoint (same vendor) adds one line to that RFQ, no new RFQ; no-vendor orderpoint fails | responses, RFQ row (`origin`, `create_uid`), lines, orderpoints after, error shape |
 
-**Cleanup.** The adapters have no delete, so tests never delete. Each created PO prints `CLEANUP Lx: purchaseOrder internal id …, external id VERZO-SMOKE-…; delete manually`. If L2's second POST creates a PO, it prints `DUPLICATE CREATED — delete manually` with both ids. Delete them in the NetSuite UI after recording results.
+**Cleanup.** The adapters have no delete, so tests never delete. Each created PO prints `CLEANUP Lx: purchaseOrder internal id …, external id SAYLA-SMOKE-…; delete manually`. If L2's second POST creates a PO, it prints `DUPLICATE CREATED — delete manually` with both ids. Delete them in the NetSuite UI after recording results.
 
 **Secrets in output.** All printing goes through one redacting helper: the Odoo key, the private key (whole and per line) and any JSON value under `access_token`, `client_assertion`, `authorization`, `api_key`, `private_key` are replaced by `[REDACTED]`. Tokens and JWT assertions are never handled by the test code. The in-crate test `printed_output_never_holds_secrets` guards this.
 

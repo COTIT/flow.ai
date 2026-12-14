@@ -1,6 +1,6 @@
 # Prompt for Claude in the browser: set up Odoo 19 + NetSuite sandboxes
 
-Paste everything below the line into Claude in Chrome. It does the setup clicks itself and stops only for sign-in, money/terms, and pasting 2 Odoo API keys into `~/.verzo/live.env`. It ends with a report you forward to the Verzo build session, which then fills the rest of `~/.verzo/live.env` from the report. The NetSuite certificate is already made at `~/.verzo/verzo-ns-ec.crt`; the private key `~/.verzo/verzo-ns-ec.pk8.pem` never leaves the laptop. Runbook it follows: `docs/integrations/SANDBOX.md`.
+Paste everything below the line into Claude in Chrome. It does the setup clicks itself and stops only for sign-in, money/terms, and pasting 2 Odoo API keys into `~/.verzo/live.env`. It ends with a report you forward to the Sayla build session, which then fills the rest of `~/.verzo/live.env` from the report. The NetSuite certificate is already made at `~/.verzo/verzo-ns-ec.crt`; the private key `~/.verzo/verzo-ns-ec.pk8.pem` never leaves the laptop. Runbook it follows: `docs/integrations/SANDBOX.md`.
 
 ---
 
@@ -47,15 +47,15 @@ NetSuite sandboxes are a paid add-on of an existing NetSuite account; there is n
    - SuiteCloud tab: **REST Web Services**, plus any OAuth 2.0 switch you see. Record the label.
    - Transactions: Purchase Orders; record whether **Advanced Shipping** and **Advanced Receiving** are on or off.
    - Record whether the account uses **SuiteTax** or legacy tax.
-3. **Role** `Verzo Integration` (copy nothing from Administrator). Permissions:
+3. **Role** `Sayla Integration` (copy nothing from Administrator). Permissions:
    - Setup: **REST Web Services** = Full; **Log in using OAuth 2.0 Access Tokens** (record the level offered); **SuiteAnalytics Workbook** = Edit; **Records Catalog** (record the level).
    - Transactions, View level unless a test needs more: Purchase Order (Create or Full, needed for L2–L4), Item Receipt, Bill (vendor bill), Sales Order, Invoice, Item Fulfillment, Find Transaction.
    - Lists, View level: Vendors, Items, Subsidiaries, Currency, Locations.
    - Do not add **Log in using Access Tokens** (TBA) unless a test fails without it.
    - Record the exact names and levels you set.
-4. **Integration record** (Setup → Integration → Manage Integrations → New): name `Verzo sandbox`, **Client Credentials (Machine to Machine) grant** on, scope **REST Web Services**, no TBA. On save, NetSuite shows the client id and secret once. Put the **client id** in the report (it is an identifier, not a secret). Do not copy the secret; M2M doesn't use it. Record the exact checkbox labels.
+4. **Integration record** (Setup → Integration → Manage Integrations → New): name `Sayla sandbox`, **Client Credentials (Machine to Machine) grant** on, scope **REST Web Services**, no TBA. On save, NetSuite shows the client id and secret once. Put the **client id** in the report (it is an identifier, not a secret). Do not copy the secret; M2M doesn't use it. Record the exact checkbox labels.
 5. **Certificate:** already made on my laptop. Upload the public certificate file `~/.verzo/verzo-ns-ec.crt` in the next step with your file-upload tool. If you can't upload files, hand over to me for that one click. Never open or upload `verzo-ns-ec.pk8.pem`.
-6. **M2M mapping** (Setup → Integration → Manage Authentication → **OAuth 2.0 Client Credentials (M2M) Setup**): map the integration record, a user (entity), the `Verzo Integration` role and the `.crt`. Record the **certificate id** shown and its expiry.
+6. **M2M mapping** (Setup → Integration → Manage Authentication → **OAuth 2.0 Client Credentials (M2M) Setup**): map the integration record, a user (entity), the `Sayla Integration` role and the `.crt`. Record the **certificate id** shown and its expiry.
 7. **Approval routing (L4).** Turn on purchase order approval routing (Setup → Accounting → Accounting Preferences → Approval Routing, or whatever the account shows). Record the exact labels.
 8. **Test data** (record every internal id; enable Home → Set Preferences → **Show Internal IDs** if ids are hidden, and record that label):
    - 1 subsidiary, 1 vendor in that subsidiary, the vendor's currency, plus a **second currency the vendor is NOT set up for** (L6).
@@ -66,7 +66,7 @@ NetSuite sandboxes are a paid add-on of an existing NetSuite account; there is n
 ## Final report (copy into chat exactly in this format; no secrets)
 
 ```
-VERZO SANDBOX REPORT — <date>
+SAYLA SANDBOX REPORT — <date>
 
 ODOO
 - Option/plan chosen + price shown:

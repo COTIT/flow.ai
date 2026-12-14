@@ -47,7 +47,7 @@ export function useActivityKey() {
 
 /**
  * Runs a capability like the equivalent instruction: a screen opens directly (no AI, no
- * session); an instruction goes to Verzo through the dock (`ask`), as typing it would.
+ * session); an instruction goes to Sayla through the dock (`ask`), as typing it would.
  */
 export function useRunCapability(ask: (text: string) => void) {
   const t = useTranslations("discovery.capabilities")

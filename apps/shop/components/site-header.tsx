@@ -23,7 +23,7 @@ export async function SiteHeader({ shopName }: { shopName?: string }) {
         aria-label={t("nav.home")}
         className="inline-flex min-h-11 items-center rounded-sm md:min-h-0"
       >
-        {/* The shop is AFM's; Verzo is credited in the footer. */}
+        {/* The shop is AFM's; Sayla is credited in the footer. */}
         <span
           aria-hidden
           className="afm-wordmark max-w-[9.5rem] text-[15px] leading-[1.15] font-semibold tracking-[0.01em] md:max-w-none md:text-[17px]"

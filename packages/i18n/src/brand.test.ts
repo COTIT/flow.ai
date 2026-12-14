@@ -49,12 +49,12 @@ describe("brand name", () => {
     expect(metadata.length).toBeGreaterThan(5)
   })
 
-  it.each(messages.map((f) => [relative(root, f), f]))("%s never says Verzo", (_, file) => {
+  it.each(messages.map((f) => [relative(root, f), f]))("%s rejects the previous brand", (_, file) => {
     const hits = strings(JSON.parse(readFileSync(file, "utf8"))).filter(([, s]) => OLD.test(s))
     expect(hits).toEqual([])
   })
 
-  it.each(metadata.map((f) => [relative(root, f), f]))("%s never says Verzo", (_, file) => {
+  it.each(metadata.map((f) => [relative(root, f), f]))("%s rejects the previous brand", (_, file) => {
     const hits = readFileSync(file, "utf8")
       .split("\n")
       .filter((line) => OLD.test(line) && !line.includes("@sayla/"))

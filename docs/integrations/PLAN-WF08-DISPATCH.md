@@ -14,11 +14,11 @@ Status: **waiting for parent approval.** No code written. Branch `claude/dispatc
 | "Warehouse: Pick list PK-204 created" / "create the pick list, backorder 24" | `stock.picking.action_split_transfer`: the original delivery keeps the reserved part (the pick list, state Ready); a new backorder delivery holds the rest. Nothing is shipped | R4-D5 |
 | "Sales order: Order status updated / Ready for dispatch"; "update the order so the next team can act" | note on the order (`sale.order.message_post`, internal note) naming pick list, backorder and expected date. Odoo has no writable dispatch status (R4-D1) | R4-D6 |
 | "Changes applied and logged after approval" / "verify the ERP changes" | WF-01 at-most-once execution, events, X4 expectation, read-back verify | contracts §3.2, §11.3 |
-| Voice or chat "Prepare this order for dispatch." | two Verzo tools (check, submit) | §11.12 pattern |
+| Voice or chat "Prepare this order for dispatch." | two Sayla tools (check, submit) | §11.12 pattern |
 
 UI wording stays honest: "Pick list = delivery WH/OUT/00012 (Ready in Odoo)", never "PK-204 created" unless Odoo named it so.
 
-Inputs read: CLAUDE.md, `verzo-360-api` skill, `contracts.md` (v1.2 + §12), `PLAN-WF02-07.md` §1, §2, §9–§12, facts packs, sibling plans B3 (WF-06) and B4 (WF-07), `workflows/{executions,dispatch}.rs`, `recovery/expectations.rs`, Odoo 19.0 source at the pinned commit. New facts: `facts/odoo-19-ops.md` **R4-D1..D7**, `facts/netsuite-rest-ops.md` **R4-N1**.
+Inputs read: CLAUDE.md, `sayla-360-api` skill, `contracts.md` (v1.2 + §12), `PLAN-WF02-07.md` §1, §2, §9–§12, facts packs, sibling plans B3 (WF-06) and B4 (WF-07), `workflows/{executions,dispatch}.rs`, `recovery/expectations.rs`, Odoo 19.0 source at the pinned commit. New facts: `facts/odoo-19-ops.md` **R4-D1..D7**, `facts/netsuite-rest-ops.md` **R4-N1**.
 
 ---
 
@@ -68,7 +68,7 @@ wf08_execute: claim → precheck (re-read, compare in SQL) → steps reserve →
   - `execute.rs` (`wf08_execute`, dedupe execution id, `max_attempts = 5`): `claim`/`takeover` + W1 gate as WF-01; precheck re-reads and compares in SQL (open, reserved, free per move vs snapshot; order state; picking still open; no picked move) → changed: execution `cancelled` (`remote_attempts = 0`), approval `invalidated` `source_changed`, plan `superseded`. Then `begin_attempt` (attempt 1 = the step sequence) + `expectations::register` (`target_kind = 'stock.picking'`, id = picking id, connection = pair source) + `write_intent` event in one tx. Each step: insert `dispatch_write_steps` row (intent) → commit → one JSON-2 call → set outcome:
     1. `reserve`: skipped (`not_needed`) when every move already holds its `ship_now_qty`; else `stock.picking/action_assign {"ids":[p]}`; read back moves; for `split` the reserved qty per move must equal `ship_now_qty` (SQL) — more or less → execution `blocked` `reservation_differs` (sentence: "Odoo reserved a different quantity than approved. Check the order again."), no split.
     2. `split` (option `split` only): `stock.picking/action_split_transfer {"ids":[p]}`; read back: original moves `quantity = product_uom_qty`, new picking with `backorder_id = p` holding the rest (SQL compare).
-    3. `note`: `sale.order/message_post {"ids":[so],"body":"Ready for dispatch: … (Verzo vz-…)","message_type":"comment","subtype_xmlid":"mail.mt_note"}` (plain text, escaped by Odoo).
+    3. `note`: `sale.order/message_post {"ids":[so],"body":"Ready for dispatch: … (Sayla vz-…)","message_type":"comment","subtype_xmlid":"mail.mt_note"}` (plain text, escaped by Odoo).
     Then `finish_succeeded` (`target_ref = odoo:<conn>:stock.picking:<p>`), `expectations::met_for_execution`, plan `done` + `result`, one tx.
   - Error mapping (JSON-2 discards the call on an exception, `odoo-19.md` l.40): `UserError`/`ValidationError` → step `rejected` → execution `failed`, expectation `failed` category `data`, plan `failed`, readable sentence; `AccessError`/403 → `blocked` `permission_denied` + connection `degraded`; 401 → `blocked` `connection_unauthorized`; no reply/timeout/5xx after send → step `ambiguous` → `awaiting_reconciliation` + `wf08_reconcile`.
   - `reconcile.rs` (`wf08_reconcile`, dedupe `wf08_reconcile:<exec>`, `max_attempts = 10`): reads only; settles the open step from Odoo state (reserve: move `quantity`; split: a picking with `backorder_id = p` created after intent; note: `mail.message` search by `res_id` + correlation id, L17 #5 — if unreadable the note step stays `ambiguous` and a human resolves). Once settled, it continues the **remaining not-started** steps (each has its own intent row, so none is ever sent twice); never re-sends a step with an open row.
@@ -103,9 +103,9 @@ Approval request: `workflow_key 'wf08_dispatch'`, `subject_ref = order_ref`, `am
 
 Error codes (§11.13 style, UI maps each to a sentence): 422 `order_not_found` "No confirmed sales order with that number in Odoo."; 422 `order_too_large` "This order has too many lines to prepare here. Use Odoo."; 422 `erp_unreachable` "Odoo could not be reached. Try again in a minute."; 409 `dispatch_plan_changed` "This plan changed. Check the order again."; 422 `dispatch_option_unavailable` "That option is not possible for this order now."; 422 `dispatch_blocked` "This order cannot be prepared here: <reason sentence>." Execution reasons += `reservation_differs`.
 
-## 5. Verzo (assistant tools + voice policy)
+## 5. Sayla (assistant tools + voice policy)
 
-`operation-policy.json`: `workflows_dispatch_check` (execute, risk `read`, no effects — writes only a Sayla plan row, no ERP write; `integration.view`), `workflows_dispatch_get` (execute, read), `workflows_dispatch_submit` (execute, risk `write`, `confirmationFields: ["option"]`, `integration.view`; the ERP write still needs another person's approval). `workflows_dispatch_list` and approvals stay `internal`. `office-parity.json` entries, catalog regenerate, authorities hashes, `pnpm --filter @sayla/office voice:check` green before each commit. Utterances covered by the catalog descriptions: "Can S00042 ship today?", "Prepare this order for dispatch", "Ship 56 now and backorder the rest". Verzo never computes quantities: it reads `summary`/`lines` from the API.
+`operation-policy.json`: `workflows_dispatch_check` (execute, risk `read`, no effects — writes only a Sayla plan row, no ERP write; `integration.view`), `workflows_dispatch_get` (execute, read), `workflows_dispatch_submit` (execute, risk `write`, `confirmationFields: ["option"]`, `integration.view`; the ERP write still needs another person's approval). `workflows_dispatch_list` and approvals stay `internal`. `office-parity.json` entries, catalog regenerate, authorities hashes, `pnpm --filter @sayla/office voice:check` green before each commit. Utterances covered by the catalog descriptions: "Can S00042 ship today?", "Prepare this order for dispatch", "Ship 56 now and backorder the rest". Sayla never computes quantities: it reads `summary`/`lines` from the API.
 
 ## 6. UI (Office + Flow; shared code in `packages/ui`)
 
@@ -142,8 +142,8 @@ D1 facts + this plan (done, docs only) · D2 migration + schema tests · D3 Odoo
 - **Q4 submit permission.** **`integration.view`** (submit writes nothing to the ERP; another person with `integration.approve` must approve). Alt: `integration.approve` like WF-06 (R-32).
 - **Q5 NetSuite writes.** **Built on fakes, refused at runtime with `gate_not_passed` until L18.** Alt: build reads/options only, no write code.
 - **Q6 one-step deliveries only.** **Orders with an open pick/pack step are `blocked` `multi_step_route` ("prepare it in Odoo").** Alt: read the chain (new facts).
-- **Q7 "order status updated".** **Internal note on the sale order** (no SO field exists). Alt: no note; Verzo's own record only.
-- **Q8 `wait`.** **No ERP write and no approval; Verzo replies with the expected date.** Alt: also post a note.
+- **Q7 "order status updated".** **Internal note on the sale order** (no SO field exists). Alt: no note; Sayla's own record only.
+- **Q8 `wait`.** **No ERP write and no approval; Sayla replies with the expected date.** Alt: also post a note.
 - **Q9 contracts.** I draft §13 (names above) in `contracts.md` for the parent to accept per the change rule; I touch no other section.
 
 Skipped on purpose (no deck claim): printing the pick list PDF, validating/shipping, carrier labels, customer emails, Zoho/ERPNext dispatch.

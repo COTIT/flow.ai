@@ -1695,7 +1695,7 @@
     }
   },
   "reports_cross_definitions_list": {
-    "officeOnlyBecause": "Saved cross-ERP report definitions are browsed on the Office reports screen; Verzo starts and reads runs, and saves a definition as a review card."
+    "officeOnlyBecause": "Saved cross-ERP report definitions are browsed on the Office reports screen; Sayla starts and reads runs, and saves a definition as a review card."
   },
   "reports_cross_templates_list": {
     "ask": {

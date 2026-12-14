@@ -57,7 +57,7 @@ describe("voiceErrorMessage", () => {
     ).toBe("<offline>")
   })
 
-  it("keeps text Verzo already translated", () => {
+  it("keeps text Sayla already translated", () => {
     expect(
       voiceErrorMessage(new VoiceRequestError("Your session expired.", 401), t)
     ).toBe("Your session expired.")

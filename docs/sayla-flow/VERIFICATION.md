@@ -1,4 +1,4 @@
-# Verzo Flow verification
+# Sayla Flow verification
 
 Updated 2026-11-10. Results below were actually executed: staging on `dd6678bfe`, local gates on `codex/flow-foundation`.
 Pending items are listed as pending, never as passed.

@@ -22,7 +22,7 @@ const AREAS = [
 
 /**
  * First-visit guidance under the orb: short, dismissible, only about what this role may do.
- * Dismissed or familiar, it shrinks to one quiet "What can Verzo do?" link to the explorer.
+ * Dismissed or familiar, it shrinks to one quiet "What can Sayla do?" link to the explorer.
  */
 export function DiscoveryHint() {
   const t = useTranslations("discovery.hint")

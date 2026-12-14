@@ -204,9 +204,9 @@ export const r9Replenish = {
     proposal: {
       id: "rp1",
       orderpoint_ref: "odoo:c1:stock.warehouse.orderpoint:1",
-      product: "Verzo Maize 50kg",
+      product: "Sayla Maize 50kg",
       location: "WH/Stock",
-      supplier: "Verzo Vendor One",
+      supplier: "Sayla Vendor One",
       uom: "Units",
       qty: "15.0",
       unit_price: "1.335",

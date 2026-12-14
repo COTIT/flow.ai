@@ -14,7 +14,7 @@ import { ProductBulkIndicator } from "./product-bulk-indicator"
 
 const ENDED: TaskState[] = ["completed", "partial", "failed", "cancelled", "unknown"]
 
-/** The task Verzo is on, from the provider's real state; follows every scene, never covers one. */
+/** The task Sayla is on, from the provider's real state; follows every scene, never covers one. */
 export function useTaskView() {
   const voice = useVoice()
   const decided = useTask((s) => s.decided)

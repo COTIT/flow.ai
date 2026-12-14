@@ -45,7 +45,7 @@ Two API versions are mounted side by side: `/api/*` and `/api/v1/*` use the v1 r
 | Doc method | `GET`/`POST /api/v2/document/<DocType>/<name>/method/<method>` | "Use cases: Submitting/cancelling document"; permission per HTTP method; appends the doc to `"docs"` | F/frappe/api/v2.py:224-242, 323-327 |
 | RPC | `/api/v2/method/<method>` and `/api/v2/method/<DocType>/<method>` | | F/frappe/api/v2.py:309-315 |
 
-### 1c. `frappe.client` methods used by Verzo (`/api/method/frappe.client.<fn>`)
+### 1c. `frappe.client` methods used by Sayla (`/api/method/frappe.client.<fn>`)
 
 | Function | HTTP | Signature / behaviour | Source |
 |---|---|---|---|
@@ -71,7 +71,7 @@ Two API versions are mounted side by side: `/api/*` and `/api/v1/*` use the v1 r
 | Other doctypes | header `Frappe-Authorization-Source: <DocType>` lets a non-User doctype hold keys | F/frappe/auth.py:717, 733-740 |
 
 - A two-part `Authorization` header that authenticates nobody ends the request with `AuthenticationError` (F/frappe/auth.py:654-657).
-- The user's IP allow-list (`restrict_ip`) **is enforced for API-key and bearer requests** too (F/frappe/auth.py:659-664). A customer who restricts the API user's IPs must allow Verzo's egress IPs.
+- The user's IP allow-list (`restrict_ip`) **is enforced for API-key and bearer requests** too (F/frappe/auth.py:659-664). A customer who restricts the API user's IPs must allow Sayla's egress IPs.
 - The API user's roles decide every permission (`check_permission` in §1a); there are no token scopes for API keys.
 - **OAuth2 server:** endpoints `frappe.integrations.oauth2.authorize` (GET/POST), `get_token` (POST), `revoke_token` (POST), `introspect_token` (POST), `openid_profile` (F/frappe/integrations/oauth2.py:93-94, 167-168, 188-189, 207-208, 251-252). Grant types accepted: **`authorization_code` and `refresh_token` only** (F/frappe/oauth.py:181-184). No client-credentials grant.
 
@@ -154,7 +154,7 @@ Two API versions are mounted side by side: `/api/*` and `/api/v1/*` use the v1 r
 | No `Idempotency-Key` handling exists in the v1/v2 handlers read | F/frappe/api/v1.py, F/frappe/api/v2.py (whole files) |
 | Custom Field has `unique`, `no_copy`, `read_only`, `allow_on_submit`, `search_index` options | F/frappe/custom/doctype/custom_field/custom_field.json:42, 259 |
 
-Consequence (fact-derived): the only server-enforced dedupe for a Verzo-created document is a **customer-created unique Custom Field** (e.g. `verzo_correlation_id`) plus find-before-create. Behaviour of a duplicate value on insert: **E-L6**.
+Consequence (fact-derived): the only server-enforced dedupe for a Sayla-created document is a **customer-created unique Custom Field** (e.g. `verzo_correlation_id`) plus find-before-create. Behaviour of a duplicate value on insert: **E-L6**.
 
 ---
 
@@ -171,7 +171,7 @@ Consequence (fact-derived): the only server-enforced dedupe for a Verzo-created 
 | System Settings fields `float_precision`, `currency_precision` | F/frappe/core/doctype/system_settings/system_settings.json:211, 218 |
 | Currency DocType has `fraction_units`, `smallest_currency_fraction_value`, `number_format` | F/frappe/geo/doctype/currency/currency.json:15-19, 47 |
 
-Consequence (fact-derived): money and quantities reach Verzo as **JSON numbers that passed through a binary double**. Values with more than ~15 significant digits can carry float artefacts. Verzo must parse the number token text exactly and round to the field's precision **in SQL**, never trust trailing digits. Real wire samples: **E-L2**.
+Consequence (fact-derived): money and quantities reach Sayla as **JSON numbers that passed through a binary double**. Values with more than ~15 significant digits can carry float artefacts. Sayla must parse the number token text exactly and round to the field's precision **in SQL**, never trust trailing digits. Real wire samples: **E-L2**.
 
 ---
 
@@ -401,20 +401,20 @@ Retrieved 2026-12-01, same pin (v16.61.0), raw files from `raw.githubusercontent
 
 ## Live run Live-E1 (2026-11-30, local sandbox)
 
-Sandbox: `frappe_docker` `pwd.yml` at `9d73378`, image `frappe/erpnext:v16.61.0`, MariaDB 11.8, published on `127.0.0.1:18080`, seeded only through the REST API (setup wizard `frappe.desk.page.setup_wizard.setup_wizard.setup_complete`, country Germany, currency EUR, time zone Europe/Berlin, company "Verzo Test GmbH"). API user `verzo-bot@example.test` with roles Purchase User, Purchase Manager, Stock User, Accounts User, Sales User, keys from `frappe.core.doctype.user.user.generate_keys`. Tests: `apps/api/src/integrations/live.rs` `live_el*`, run with `LIVE_ERPNEXT_*` from a local env file; outputs redacted. Torn down after the run (PLAN-ERPNEXT §12).
+Sandbox: `frappe_docker` `pwd.yml` at `9d73378`, image `frappe/erpnext:v16.61.0`, MariaDB 11.8, published on `127.0.0.1:18080`, seeded only through the REST API (setup wizard `frappe.desk.page.setup_wizard.setup_wizard.setup_complete`, country Germany, currency EUR, time zone Europe/Berlin, company "Sayla Test GmbH"). API user `verzo-bot@example.test` with roles Purchase User, Purchase Manager, Stock User, Accounts User, Sales User, keys from `frappe.core.doctype.user.user.generate_keys`. Tests: `apps/api/src/integrations/live.rs` `live_el*`, run with `LIVE_ERPNEXT_*` from a local env file; outputs redacted. Torn down after the run (PLAN-ERPNEXT §12).
 
 | Gate | Result | Observed |
 |---|---|---|
 | **E-L1** | **passed** | `token key:secret` works on `/api/resource` and `/api/method`. Probe `site.read` + `purchase_match.read` green. The API user can list Material Request, Purchase Order/Receipt/Invoice, Sales Order, Delivery Note, Sales Invoice, Bin, Stock Ledger Entry, Warehouse, Item, Currency and read `Stock Settings`. It gets **403 on `System Settings`, `Workflow` and `Custom Field`** (System Manager only). The active workflow is still visible through `GET /api/method/frappe.desk.form.load.getdoctype?doctype=Purchase Order` → `docs[0].__workflow_docs` (Workflow doc with `transitions[].condition`, plus its Workflow State docs) |
 | **E-L2** (passed 2026-11-30) | **passed** | Currency/Float values are JSON numbers with a float form: `"qty": 10.0`, `"conversion_rate": 1.0`, `"amount": 1234.6`. A rate sent as `123.456789` is stored and returned as `123.46` (rounded to the EUR precision 2 on save); `amount` 1234.6 (= 10 × 123.46). `modified` text `2026-11-30 11:39:31.179417` (space, microseconds, no zone). Child row `name` is a 10-char hash (`dupfp7nhb9`). Document `name` `PUR-ORD-2026-00001` |
-| **E-L3** (passed 2026-11-30) | **passed** | 401 bad secret: JSON `{"exc_type":"AuthenticationError"}` only. 404 unknown doc: `exc_type` `DoesNotExistError` + `_server_messages` ("Purchase Order NOPE-1 not found"). 403 restricted DocType: `exc_type` `PermissionError` + `exception` + `exc` traceback, **no `_server_messages`**. 417 insert with a bad link: `LinkValidationError`, `_server_messages` "Could not find Company: x", plus `exception` and `exc`. This site sends tracebacks (`exc`) to the API user; Verzo never shows them |
-| **E-L6** (passed 2026-11-30) | **passed** | Custom Field `verzo_correlation_id` (Data, Unique, Read Only, No Copy, created by Administrator): insert with the field → 200, draft `docstatus 0`; list filter `[["verzo_correlation_id","=",<id>]]` finds exactly that PO; a second insert with the same value → **417 `UniqueValidationError`**, `_server_messages` "Verzo Correlation ID must be unique" (not 409) |
+| **E-L3** (passed 2026-11-30) | **passed** | 401 bad secret: JSON `{"exc_type":"AuthenticationError"}` only. 404 unknown doc: `exc_type` `DoesNotExistError` + `_server_messages` ("Purchase Order NOPE-1 not found"). 403 restricted DocType: `exc_type` `PermissionError` + `exception` + `exc` traceback, **no `_server_messages`**. 417 insert with a bad link: `LinkValidationError`, `_server_messages` "Could not find Company: x", plus `exception` and `exc`. This site sends tracebacks (`exc`) to the API user; Sayla never shows them |
+| **E-L6** (passed 2026-11-30) | **passed** | Custom Field `verzo_correlation_id` (Data, Unique, Read Only, No Copy, created by Administrator): insert with the field → 200, draft `docstatus 0`; list filter `[["verzo_correlation_id","=",<id>]]` finds exactly that PO; a second insert with the same value → **417 `UniqueValidationError`**, `_server_messages` "Sayla Correlation ID must be unique" (not 409) |
 | **E-L7** (passed 2026-11-30) | **passed** (no Workflow) | `POST /api/resource/Purchase Order/<name>` form `run_method=submit` → 200 with the submitted doc in `data`; `docstatus` 1, `status` "To Receive and Bill". `run_method=cancel` → 200, `docstatus` 2. `PUT` carrying a stale `modified` → **417 `TimestampMismatchError`** ("… has been modified after you have opened it …") |
 | **E-L7** (Workflow active) | **observed** | Workflow "PO Approval" (Draft →Approve→ Approved, allowed Purchase Manager, `allow_self_approval` 0) active. The API user (owner, with Purchase Manager) still submits directly with `run_method=submit` → 200, `docstatus` 1, `workflow_state` set to "Approved" by Frappe. So **a Workflow does not stop a user who holds `submit` permission from submitting directly**; it only constrains the workflow path. `apply_workflow` on that already-submitted doc → 417 "Not a valid Workflow Action". Without a workflow, `apply_workflow` → 403 (no read on Workflow) |
 | **E-L9** (passed 2026-11-30) | **passed** | With site config `rate_limit = {"window": 60, "limit": …}` every response carries `x-ratelimit-reset`, `x-ratelimit-limit` (µs), `x-ratelimit-remaining`; over budget an `/api/` JSON request gets **429 JSON `{"exc_type":"TooManyRequestsError"}`** with `retry-after: <seconds to window end>`. The budget stays spent until the window ends even after the config is removed |
 | **E-L15** (passed 2026-11-30) | **passed** | Item list (601 rows): `limit_page_length` 100 → 100 rows, 500 → 500, 2000 → 601, **0 → all 601 for the non-admin API user**; each ≤ 13 ms after warm-up (first call ~1–5 s) |
 
-| **EW6 sink** (`live_el6b_erpnext_sink_create`) | **passed** | `PurchaseOrderSink::create` through the real client: insert + `run_method=submit` → `Created` (`PUR-ORD-2026-00009`); `find_by_external_id` returns it (submitted) with lines `qty 2.0`, `rate 7.25` and `uom` "Box" filled by ERPNext from the item's purchase UOM although none was sent; a second create with the same correlation id → `Conflict` (417 `UniqueValidationError`, "Verzo Correlation ID must be unique"); the PO was cancelled afterwards |
+| **EW6 sink** (`live_el6b_erpnext_sink_create`) | **passed** | `PurchaseOrderSink::create` through the real client: insert + `run_method=submit` → `Created` (`PUR-ORD-2026-00009`); `find_by_external_id` returns it (submitted) with lines `qty 2.0`, `rate 7.25` and `uom` "Box" filled by ERPNext from the item's purchase UOM although none was sent; a second create with the same correlation id → `Conflict` (417 `UniqueValidationError`, "Sayla Correlation ID must be unique"); the PO was cancelled afterwards |
 
 Not run in Live-E1 (need EW3/EW4/EW7/EW8 data): E-L4, E-L5, E-L8, E-L10, E-L11, E-L12, E-L13, E-L14, E-L16.
 

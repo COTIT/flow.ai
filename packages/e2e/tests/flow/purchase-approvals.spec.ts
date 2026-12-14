@@ -102,7 +102,7 @@ test("a replenishment proposal is approved from Flow with its own card", async (
   await page.getByRole("button", { name: /Replenishment proposal/ }).click()
   await expect(
     page.getByRole("heading", {
-      name: "Replenishment proposal: Verzo Maize 50kg",
+      name: "Replenishment proposal: Sayla Maize 50kg",
     })
   ).toBeVisible()
   const card = page.getByTestId("replenish-approval")

@@ -44,7 +44,7 @@ export type SurveyBody = Omit<SurveyRequest, 'reward_minor'> & { reward_minor?: 
 export type { NumberSummary as NumberSummaryRow, TallyRow } from '@sayla/api-client/model'
 
 /**
- * Surveys, results and vouchers for ops and admin, on the Verzo API.
+ * Surveys, results and vouchers for ops and admin, on the Sayla API.
  *
  * Every figure on these screens is the API's: GET .../results counts
  * responses and vouchers and sums their cash. Nothing here sums or counts

@@ -1,6 +1,6 @@
 # Prompt for Claude in the browser: set up a Zoho Inventory test org
 
-Paste everything below the line into Claude in Chrome. It does the setup clicks itself and stops only for sign-in/MFA, money/terms, and twice for secrets: you paste the client secret (and the client ID next to it) into `~/.verzo/live.env`, then run `~/.verzo/zoho-exchange.sh <data centre>`, which asks for the grant code without echo, exchanges it, and writes `LIVE_ZOHO_REFRESH_TOKEN=` into `live.env` (chmod 600) without printing any secret. It ends with a report you forward to the Verzo build session, which fills the non-secret `LIVE_ZOHO_*` values from it. Facts it relies on: `docs/integrations/facts/zoho-inventory.md`; plan: `docs/integrations/PLAN-ZOHO.md`.
+Paste everything below the line into Claude in Chrome. It does the setup clicks itself and stops only for sign-in/MFA, money/terms, and twice for secrets: you paste the client secret (and the client ID next to it) into `~/.verzo/live.env`, then run `~/.verzo/zoho-exchange.sh <data centre>`, which asks for the grant code without echo, exchanges it, and writes `LIVE_ZOHO_REFRESH_TOKEN=` into `live.env` (chmod 600) without printing any secret. It ends with a report you forward to the Sayla build session, which fills the non-secret `LIVE_ZOHO_*` values from it. Facts it relies on: `docs/integrations/facts/zoho-inventory.md`; plan: `docs/integrations/PLAN-ZOHO.md`.
 
 ---
 
@@ -20,14 +20,14 @@ Do everything else without asking. Group hand-overs so I'm interrupted as few ti
 2. **Choosing options.** Pick the cheapest option that meets the requirements below (the forever-free plan, or the free 14-day trial) and present it to me for the yes/no in one message. Never choose a paid plan.
 3. **Facts only.** Write down the exact menu path and the exact on-screen label for every setting you change or read. If a screen does not match what I describe below, say so and record what you actually saw. Never guess an id, a label, a plan name or a limit.
 4. **Least privilege.** The Self Client gets **READ scopes only** (listed in Part B). Never add `ZohoInventory.FullAccess.all` or any CREATE/UPDATE/DELETE scope.
-5. **Test org only.** Use a new organization named `Verzo Test` (or the name I give). Never touch another Zoho organization I may have; record the organization id you used.
+5. **Test org only.** Use a new organization named `Sayla Test` (or the name I give). Never touch another Zoho organization I may have; record the organization id you used.
 
 ## Part A: Zoho Inventory organization
 
 1. **Sign up** at `https://www.zoho.com/inventory/` (Sign up / Free trial). Hand over for identity. Record the **data centre** Zoho put the account in: the domain in the address bar after sign-in (`.com`, `.eu`, `.in`, `.com.au`, `.ca`, `.jp`, `.com.cn` or `.sa`) and the exact app URL.
-2. **Organization profile:** name `Verzo Test`, a country, base currency, time zone. Record each exact value and label, and the **Organization ID** with the exact place the UI shows it.
+2. **Organization profile:** name `Sayla Test`, a country, base currency, time zone. Record each exact value and label, and the **Organization ID** with the exact place the UI shows it.
 3. **Plan:** open the subscription / plan page. Record the current plan name, trial end date, and, as shown on the plan or comparison screen, which plan includes (a) purchase approvals, (b) webhooks, (c) custom functions, (d) the API calls per day. Do not change the plan.
-4. **Locations:** enable locations if offered; create a second location (`Verzo WH2`). Record both location names and ids (id is usually in the URL when a record is open).
+4. **Locations:** enable locations if offered; create a second location (`Sayla WH2`). Record both location names and ids (id is usually in the URL when a record is open).
 5. **Test data** (record every id; the id is in the URL when a record is open):
    - 2 vendors, 1 customer, 3 inventory-tracked items with a unit, a purchase rate and an opening stock; one item with a reorder level above its stock.
    - Stock for 2 items in **both** locations (opening stock or an adjustment).
@@ -48,15 +48,15 @@ Do everything else without asking. Group hand-overs so I'm interrupted as few ti
      `ZohoInventory.settings.READ,ZohoInventory.purchaseorders.READ,ZohoInventory.purchasereceives.READ,ZohoInventory.bills.READ,ZohoInventory.items.READ,ZohoInventory.salesorders.READ,ZohoInventory.packages.READ,ZohoInventory.invoices.READ`
    - If Zoho rejects a scope name, record the exact error and the spelling Zoho accepts; never widen to FullAccess.
    - Time duration: the longest offered. Record the options shown.
-   - Description: `Verzo test read-only`.
-   - If an organization or portal selector appears, pick `Verzo Test` and record its label.
+   - Description: `Sayla test read-only`.
+   - If an organization or portal selector appears, pick `Sayla Test` and record its label.
    - When the code is shown, follow hard rule 1 (grant code hand-over) immediately; it expires in minutes.
 5. Do not create a "Server-based" or "Client-based" client. Do not revoke anything.
 
 ## Final report (copy into chat exactly in this format; no secrets)
 
 ```
-VERZO ZOHO REPORT — <date>
+SAYLA ZOHO REPORT — <date>
 
 ORG
 - Sign-up path used + any card/sales step seen:

@@ -6,7 +6,7 @@ import { expect, expectNoHorizontalScroll } from "./test"
 
 /**
  * Sayla rebrand (2026-11-30): opens `path` in light then dark mode, checks the title, that no
- * "Verzo" is left on screen and nothing scrolls sideways. With BRAND_SHOTS=<dir> it also saves
+ * obsolete branding is left on screen and nothing scrolls sideways. With BRAND_SHOTS=<dir> it also saves
  * `<app>-<project>-<scheme>.png` there for review.
  */
 export async function expectBrand(

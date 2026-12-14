@@ -153,7 +153,7 @@ export function apiEnv(state) {
     ...process.env,
     DATABASE_URL,
     BIND_ADDR: `127.0.0.1:${PORTS.api}`,
-    RUST_LOG: process.env.RUST_LOG ?? "verzo_360_api=info,tower_http=warn",
+    RUST_LOG: process.env.RUST_LOG ?? "sayla_360_api=info,tower_http=warn",
     FRONTEND_URL: URLS.office,
     API_PUBLIC_URL: URLS.api,
     // The stack's own mail sink: mail lands in MAIL as files, none leaves the machine.
@@ -265,7 +265,7 @@ export const apiBin = () =>
     API_DIR,
     process.env.CARGO_TARGET_DIR ?? "target",
     "debug",
-    "verzo-360-api"
+    "sayla-360-api"
   )
 
 /** The mail sink the API sends to (before the seed: signups mail a verification link). */

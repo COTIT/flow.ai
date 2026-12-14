@@ -89,7 +89,7 @@ describe("reviewed operation coverage", () => {
     ).toThrow()
   })
 
-  it("wf07_verzo_create_requires_confirmation: drafting a workflow is a review card with title and steps", () => {
+  it("wf07_sayla_create_requires_confirmation: drafting a workflow is a review card with title and steps", () => {
     const tool = (id: string) => tools.find((t) => t.id === id)
     const create = tool("workflows_definitions_create")
     expect(create?.write).toBe(true)
@@ -105,7 +105,7 @@ describe("reviewed operation coverage", () => {
     }
   })
 
-  it("wf07_verzo_draft_cannot_publish: publish, resume, cancel and admin routes stay internal", () => {
+  it("wf07_sayla_draft_cannot_publish: publish, resume, cancel and admin routes stay internal", () => {
     for (const id of [
       "workflows_definitions_publish",
       "workflows_definitions_test",
@@ -130,7 +130,7 @@ describe("reviewed operation coverage", () => {
     ).toBe(false)
   })
 
-  it("wf05_verzo_tool_policy_read_only: cross-ERP report tools read, saving a definition is a review card", () => {
+  it("wf05_sayla_tool_policy_read_only: cross-ERP report tools read, saving a definition is a review card", () => {
     const tool = (id: string) => tools.find((t) => t.id === id)
     for (const id of [
       "reports_cross_templates_list",
@@ -782,7 +782,7 @@ describe("reviewed operation coverage", () => {
           "till_sales_return",
         ].some((prefix) => op.id.startsWith(prefix)) ||
           op.id === "till_privileged_session") &&
-        // WF-07 Verzo tools (contracts §11.12), covered by the wf07_verzo tests above.
+        // WF-07 Sayla tools (contracts §11.12), covered by the wf07_sayla tests above.
         !WF07_TOOLS.includes(op.id)
     )
 

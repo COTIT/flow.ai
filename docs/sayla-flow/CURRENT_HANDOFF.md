@@ -1,4 +1,4 @@
-# Verzo Flow current handoff
+# Sayla Flow current handoff
 
 Checkpoint: 2026-11-10. **Phase 1 merged and staging-validated (flag false). Phase 2: 2A (#16) and 2B (#17) merged; follow-ups #18, #19, #21 (gap-triage test speedup) merged; main at `a465a7697`. 2C integrated on `flow/2c-conversation` (see "PR 2C"), PR next; merge when CI is green (standing user authorization). Phase 3 approved, P3-A (Rust) in progress; Phase 5 in progress. Phases 4/6 planned; 2D proposed. Nothing deployed beyond Phase 1 staging.**
 
@@ -34,7 +34,7 @@ Read repository instructions → [MASTER_PLAN.md](MASTER_PLAN.md) → this check
 
 ## PR 2C (integrated, `flow/2c-conversation`)
 
-- Conversation-first Flow `/`: `VerzoVoiceProvider` in `apps/flow/components/signed-in.tsx` (`(app)` only); two panes from 1024 px (conversation left, contextual results right), results sheet with a persistent "Review pending" reopen control below. Shared transcript/review/attachments/composer now live in `@sayla/voice` and Office uses them too. Nothing starts on load.
+- Conversation-first Flow `/`: `SaylaVoiceProvider` in `apps/flow/components/signed-in.tsx` (`(app)` only); two panes from 1024 px (conversation left, contextual results right), results sheet with a persistent "Review pending" reopen control below. Shared transcript/review/attachments/composer now live in `@sayla/voice` and Office uses them too. Nothing starts on load.
 - Office handoff: `apps/flow/lib/links.ts` exact-match policy to `OFFICE_PUBLIC_URL` (runtime, per environment); secure forms stay in Office (proxy unchanged).
 - Storefront: Flow `/storefront` (admin-gated review: revisions, badges, separate publish/restore dialogs, 409 handling, device toggle 375/834/1280) + same-origin frame `/storefront/preview` (only route with `frame-ancestors 'self'`). `useStorefrontReview` shared from `@sayla/api-client` with Office.
 - Edge cases: cross-tab session follow (`apps/flow/lib/other-tabs.ts`), page heading outline in the frame (`StorefrontPage headings="page"`).

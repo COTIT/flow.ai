@@ -47,7 +47,7 @@ const snake = (camel) => camel.replace(/[A-Z]/g, (c) => `_${c.toLowerCase()}`)
 /** Operation ids Office imports from `@sayla/api-client/endpoints/*` (orval names: opId camelCased). */
 export function officeOperations(sources) {
   const ops = new Set()
-  const block = /import\s*\{([^}]*)\}\s*from\s*"@verzo\/api-client\/endpoints\/[^"]+"/g
+  const block = /import\s*\{([^}]*)\}\s*from\s*"@sayla\/api-client\/endpoints\/[^"]+"/g
   for (const src of sources)
     for (const [, names] of src.matchAll(block))
       for (const raw of names.split(",")) {

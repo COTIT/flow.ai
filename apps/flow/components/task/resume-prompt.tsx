@@ -94,7 +94,7 @@ export function ResumePrompt({ idle }: { idle: boolean }) {
         >
           {t("dismiss")}
         </Button>
-        {/* A status question to Verzo in a new conversation; nothing is resumed or sent again. */}
+        {/* A status question to Sayla in a new conversation; nothing is resumed or sent again. */}
         {outcomes.some((o) => outcomeKind(o.task.status) === "unconfirmed") ? (
           <Button
             variant="outline"

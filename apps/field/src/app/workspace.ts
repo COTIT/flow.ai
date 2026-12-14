@@ -1,12 +1,12 @@
-import { useSession as useVerzoSession } from '@sayla/api-client/auth'
+import { useSession as useSaylaSession } from '@sayla/api-client/auth'
 import { sessionStore } from '@sayla/api-client/session'
 
 /**
- * The Verzo workspace the farm screens work in (RUAHA's project): the one chosen at sign-in,
+ * The Sayla workspace the farm screens work in (RUAHA's project): the one chosen at sign-in,
  * from the shared session store. Every farm route is `/v1/workspace/{workspace}/farm/...`.
  */
 export function useWorkspaceId(): string | null {
-  return useVerzoSession((s) => s.workspaceId)
+  return useSaylaSession((s) => s.workspaceId)
 }
 
 /** Same, outside React (query functions, route loaders). */

@@ -30,7 +30,7 @@ export function opOf(name) {
 }
 
 const IMPORT =
-  /import\s+(?:type\s+)?\{([^}]*)\}\s+from\s+"(@verzo\/api-client\/[^"]+|\.\/generated\/[^"]+)"/g
+  /import\s+(?:type\s+)?\{([^}]*)\}\s+from\s+"(@sayla\/api-client\/[^"]+|\.\/generated\/[^"]+)"/g
 const names = (list) =>
   list
     .split(",")

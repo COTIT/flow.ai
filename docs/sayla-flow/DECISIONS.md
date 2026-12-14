@@ -1,4 +1,4 @@
-# Verzo Flow decisions
+# Sayla Flow decisions
 
 Updated 2026-11-10. Approved Phase 1 scope only. See MASTER_PLAN.md for roadmap and VERIFICATION.md for evidence.
 
@@ -18,7 +18,7 @@ Updated 2026-11-10. Approved Phase 1 scope only. See MASTER_PLAN.md for roadmap 
 | Server-only default-false SHOP_DESIGN_ENABLED | Controlled rollout + immediate feature rollback without destructive migration |
 | Dual voice exclusion | TS internal policy plus Rust resolver denial; no live design tools until later review |
 | Original blocks with existing primitives | Keep restricted vendor animation blocks outside configurable capabilities |
-| Four canonical docs under docs/verzo-flow | User continuity protocol; replace earlier single draft handoff, no extra service/tools |
+| Four canonical docs under docs/sayla-flow | User continuity protocol; replace earlier single draft handoff, no extra service/tools |
 | Stale published doc serves `data: null` + warn | Shop must fall back to legacy home, not error, if validation later tightens |
 | DB size CHECK is a 64 KiB backstop | `jsonb::text` adds spaces; Rust compact 32 KiB check stays authoritative |
 | Hero text has no content filter | Rendered as escaped React text; URLs/media rejected as fields; author is the workspace admin |

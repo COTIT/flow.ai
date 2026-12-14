@@ -21,4 +21,4 @@ notice and a copy of `LICENSE.md`), `AnimatedList` and `PromptBar` now live in
 `packages/voice/src/components/rb`, shared by Office and Flow. PromptBar carries a few
 more edits than the others (translated labels, hint, `ready`, keep the draft on a refused send,
 "+" menu focus order), marked
-`// Verzo edit:` in the file. Their palettes are overridden in `packages/voice/src/styles/voice.css`.
+`// Sayla edit:` in the file. Their palettes are overridden in `packages/voice/src/styles/voice.css`.

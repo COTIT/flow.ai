@@ -7,7 +7,7 @@ import { useQueryClient } from "@tanstack/react-query"
 import { useSession } from "@sayla/api-client/auth"
 import { sessionStore } from "@sayla/api-client/session"
 import {
-  VerzoVoiceProvider,
+  SaylaVoiceProvider,
   useVoice,
 } from "@sayla/voice/components/provider"
 import { HistoryContinuity } from "@/components/history-continuity"
@@ -55,7 +55,7 @@ export function SignedIn({
 
   if (!hydrated || !token) return null
   return (
-    <VerzoVoiceProvider
+    <SaylaVoiceProvider
       resolveHref={resolveHref}
       openView={openView}
       historyEnabled
@@ -63,7 +63,7 @@ export function SignedIn({
       <HistoryContinuity />
       <BulkOutcomeRefresh />
       <Shell>{children}</Shell>
-    </VerzoVoiceProvider>
+    </SaylaVoiceProvider>
   )
 }
 

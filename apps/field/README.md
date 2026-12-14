@@ -1,6 +1,6 @@
 # Ruaha 360 (`@sayla/field`)
 
-> Ported from the RUAHA repository into the Verzo monorepo (Vite app, port 3002). It runs on the Verzo API
+> Ported from the RUAHA repository into the Sayla monorepo (Vite app, port 3002). It runs on the Sayla API
 > (`apps/api`, the `/v1/farm/*` endpoints) through `@sayla/api-client`; there is no other backend. Run with
 > `pnpm --filter @sayla/field dev`. The product notes below are RUAHA's own.
 
@@ -27,14 +27,14 @@ that is a view over what the officer wrote:
   records underneath it
 
 The specifications are `docs/schema.md`, `docs/business-rules.md` and
-`docs/screens-and-components.md`; the rules themselves live in the Verzo API.
+`docs/screens-and-components.md`; the rules themselves live in the Sayla API.
 
 ---
 
 ## Running it
 
 ```bash
-pnpm --filter @sayla/field dev     # needs the Verzo API running (see the root README)
+pnpm --filter @sayla/field dev     # needs the Sayla API running (see the root README)
 pnpm --filter @sayla/field test    # vitest
 pnpm --filter @sayla/field typecheck
 ```
@@ -145,7 +145,7 @@ and none should be guessed at.
 
 ## Where the numbers come from
 
-Every figure on a screen is read from the Verzo API. The client does not
+Every figure on a screen is read from the Sayla API. The client does not
 aggregate — see `docs/business-rules.md` §7 and §11. The seeded demo figures
 are part of the specification and are asserted by the test suite:
 

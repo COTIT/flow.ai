@@ -5,7 +5,7 @@ import { coverage, coverageMarkdown } from "../../scripts/voice-coverage.mjs"
 import { discoverTools } from "./catalog"
 import manifest from "./office-parity.json"
 
-// G1 + G5 of docs/verzo-flow/OFFICE_VOICE_COVERAGE.md: whatever an Office screen can do, voice can find,
+// G1 + G5 of docs/sayla-flow/OFFICE_VOICE_COVERAGE.md: whatever an Office screen can do, voice can find,
 // or the manifest says in plain words why it stays in Office.
 type Entry = {
   ask?: Record<"en" | "nl" | "sw", string[]>

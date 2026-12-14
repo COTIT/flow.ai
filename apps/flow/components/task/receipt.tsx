@@ -176,7 +176,7 @@ export function Receipt({
       {receipt.status === "unknown" ? (
         <div className="flex flex-wrap items-center gap-2">
           <p className="mr-auto text-sm">{t("unknownText")}</p>
-          {/* A status question to Verzo; the write itself is never sent again. */}
+          {/* A status question to Sayla; the write itself is never sent again. */}
           {voice.connected ? (
             <Button
               variant="outline"

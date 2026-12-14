@@ -99,7 +99,7 @@ async function seed(request: APIRequestContext) {
     labels: {
       product,
       location: "WH/Stock",
-      supplier: "Verzo Vendor One",
+      supplier: "Sayla Vendor One",
       uom: "Units",
     },
   }

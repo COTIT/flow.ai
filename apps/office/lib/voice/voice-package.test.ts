@@ -10,5 +10,5 @@ const server = ["lib/voice", "app/api/voice"].flatMap((root) =>
 )
 
 it.each(server)("%s imports no @sayla/voice components", (file) => {
-  expect(readFileSync(new URL(file, office), "utf8")).not.toMatch(/["']@verzo\/voice\/components/)
+  expect(readFileSync(new URL(file, office), "utf8")).not.toMatch(/["']@sayla\/voice\/components/)
 })

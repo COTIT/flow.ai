@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation"
 
 import { useSession } from "@sayla/api-client/auth"
 import { useUsersWorkspaces } from "@sayla/api-client/endpoints/users"
-import { VerzoVoiceProvider } from "@sayla/voice/components/provider"
+import { SaylaVoiceProvider } from "@sayla/voice/components/provider"
 import { AppShell } from "@/components/shell"
 import { LoadError, NoAccess } from "@/components/states"
 import { rightFor, useRights } from "@/lib/can"
@@ -27,7 +27,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   if (!hydrated || !token) return null
 
   return (
-    <VerzoVoiceProvider>
+    <SaylaVoiceProvider>
       <AppShell>
         {workspaces.isError ? (
           <LoadError
@@ -41,6 +41,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           <NoAccess />
         ) : null}
       </AppShell>
-    </VerzoVoiceProvider>
+    </SaylaVoiceProvider>
   )
 }

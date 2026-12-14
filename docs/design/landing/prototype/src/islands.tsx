@@ -73,7 +73,7 @@ export const ISLANDS: Record<string, (i: Island) => ReactNode> = {
       logoHeight={40}
       fadeOut
       pauseOnHover
-      ariaLabel="What Verzo does"
+      ariaLabel="What Sayla does"
     />
   ),
   glare: ({ html }) => (

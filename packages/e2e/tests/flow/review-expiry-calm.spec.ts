@@ -23,7 +23,7 @@ test("P8-2: an open review that expires says so in the dock; the orb never reads
   await expect(page.getByRole("alert").first()).toContainText(
     "This review expired"
   )
-  const verzo = orb(page).locator("[data-verzo-orb]")
-  await expect(verzo).toHaveCount(1)
-  await expect(verzo).not.toHaveAttribute("data-state", "error")
+  const sayla = orb(page).locator("[data-sayla-orb]")
+  await expect(sayla).toHaveCount(1)
+  await expect(sayla).not.toHaveAttribute("data-state", "error")
 })

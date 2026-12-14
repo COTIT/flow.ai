@@ -246,7 +246,7 @@ JSON-2 can call a method only if it is public: no `_` prefix and no `@api.privat
 | `Date` fields (for example `account.move.invoice_date`, `date`) are plain `date` columns with no time zone | [fields_temporal.py#L106-L109](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/odoo/orm/fields_temporal.py#L106-L109) |
 | **Grouping by a datetime granularity uses `context['tz']`**: SQL `timezone(tz, timezone('UTC', col))` when `tz` is a known pytz zone. Otherwise it logs a warning and groups in UTC. Domains on datetimes compare raw UTC values | [fields_temporal.py#L80-L87](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/odoo/orm/fields_temporal.py#L80-L87) |
 
-- **Money note (project rule):** Odoo aggregates are inputs only. Verzo's own totals stay in Postgres `numeric` on our side.
+- **Money note (project rule):** Odoo aggregates are inputs only. Sayla's own totals stay in Postgres `numeric` on our side.
 
 ---
 
@@ -279,10 +279,10 @@ JSON-2 can call a method only if it is public: no `_` prefix and no `@api.privat
 | Buy rule | `_run_buy` looks up an existing PO with `_make_po_get_domain`: same partner, `state='draft'`, same `picking_type_id`, company, `user_id = partner.buyer_id`, currency, plus a grouping by `group_rfq`. **If one is found, it appends or merges lines into it. Otherwise it creates a new `purchase.order` as SUPERUSER.** The PO stays in `draft` (RFQ) | [GH/addons/purchase_stock/models/stock_rule.py#L95-L165](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/addons/purchase_stock/models/stock_rule.py#L95-L165), [#L358-L365](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/addons/purchase_stock/models/stock_rule.py#L358-L365) |
 | No vendor | It raises `ProcurementException` "There is no matching vendor price to generate the purchase order …" | [stock_rule.py#L59-L91](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/addons/purchase_stock/models/stock_rule.py#L59-L91) |
 | Vendor choice | `values['supplierinfo_id']`, then `orderpoint.supplier_id`, then `product._select_seller(partner, quantity, date, uom)`, then the first seller with no price check | [stock_rule.py#L174-L199](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/addons/purchase_stock/models/stock_rule.py#L174-L199) |
-| Scheduler | `stock.rule._run_scheduler_tasks` searches orderpoints with **`trigger='auto'`** and an active product, then calls `_procure_orderpoint_confirm`. So **auto orderpoints create RFQs on Odoo's own schedule**, without any Verzo call | [GH/addons/stock/models/stock_rule.py#L694-L708](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/addons/stock/models/stock_rule.py#L694-L708), [#L747-L752](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/addons/stock/models/stock_rule.py#L747-L752) |
+| Scheduler | `stock.rule._run_scheduler_tasks` searches orderpoints with **`trigger='auto'`** and an active product, then calls `_procure_orderpoint_confirm`. So **auto orderpoints create RFQs on Odoo's own schedule**, without any Sayla call | [GH/addons/stock/models/stock_rule.py#L694-L708](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/addons/stock/models/stock_rule.py#L694-L708), [#L747-L752](https://github.com/odoo/odoo/blob/61d8ae93ae5d2af016a794f67df3f1bb3df1d94f/addons/stock/models/stock_rule.py#L747-L752) |
 
 - **Consequence for WF-06** (derived from the code above): if a customer has `auto` orderpoints, Odoo already drafts RFQs.
-  - Verzo creating its own PO for the same product and location would double-order, unless it reads open RFQs first (`_quantity_in_progress` does this inside Odoo).
+  - Sayla creating its own PO for the same product and location would double-order, unless it reads open RFQs first (`_quantity_in_progress` does this inside Odoo).
   - Calling `action_replenish` instead of creating a PO lets Odoo dedupe into the existing draft RFQ.
   - Which cron calls `_run_scheduler_tasks`, and how often, is **UNVERIFIED** (data files not read).
 
@@ -561,7 +561,7 @@ Bots (all `base.group_user`, company 1 only, never `purchase.group_purchase_mana
 
 Every `search_read` below returned 200 with rows for `verzo-read-bot`. This answers R2 UNVERIFIED #6 for this group set and these records (single company): with `purchase.group_purchase_user` + `account.group_account_readonly` + `stock.group_stock_user`, the bot saw the PO, its receipt and backorder, the vendor bill **and** the customer invoice, the SO and its delivery, quants, done move lines, orderpoints and vendor prices. It does not prove behaviour with multi-company record rules.
 
-- Many2one shape: `[id, "display_name"]` (e.g. `"product_id": [1, "Verzo Maize 50kg"]`).
+- Many2one shape: `[id, "display_name"]` (e.g. `"product_id": [1, "Sayla Maize 50kg"]`).
 - Datetimes: whole seconds in JSON (`"write_date": "2026-11-29 19:32:46"`). The ORM in `odoo shell` holds microseconds (`2026-11-29 19:32:42.157477`), so storage keeps sub-second digits; JSON-2 drops them.
 - **Q1 (b21-wf02):** `product.product` `search_read` with `fields: ["purchase_method"]` returns the template value (`"receive"`); delegation works over JSON-2. Default for new storable products in this DB: `receive`.
 - `qty_invoiced` counted the **draft** bill (6.0 before posting), as R2-O2 says.
@@ -582,7 +582,7 @@ So: confirming, validating a receipt and **creating** a bill each moved the PO `
 **L11 purchase.order search_read**
 
 ```text
-POST /json/2/purchase.order/search_read  (bot: verzo-read-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+POST /json/2/purchase.order/search_read  (bot: verzo-read-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: sayla)
 {"domain": [["id", "in", [2, 1]]], "fields": ["name", "state", "invoice_status", "invoice_ids", "picking_ids", "receipt_status", "write_date"], "limit": 5, "order": "id desc"}
 --> HTTP 200
 [
@@ -617,7 +617,7 @@ POST /json/2/purchase.order/search_read  (bot: verzo-read-bot; Authorization: be
 **L11 purchase.order.line search_read**
 
 ```text
-POST /json/2/purchase.order.line/search_read  (bot: verzo-read-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+POST /json/2/purchase.order.line/search_read  (bot: verzo-read-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: sayla)
 {"domain": [["order_id", "=", 2]], "fields": ["product_id", "product_qty", "qty_received", "qty_invoiced", "qty_to_invoice", "invoice_lines", "move_ids", "write_date"], "limit": 5, "order": "id desc"}
 --> HTTP 200
 [
@@ -625,7 +625,7 @@ POST /json/2/purchase.order.line/search_read  (bot: verzo-read-bot; Authorizatio
   "id": 3,
   "product_id": [
    1,
-   "Verzo Maize 50kg"
+   "Sayla Maize 50kg"
   ],
   "product_qty": 10.0,
   "qty_received": 6.0,
@@ -646,7 +646,7 @@ POST /json/2/purchase.order.line/search_read  (bot: verzo-read-bot; Authorizatio
 **L11 product.product search_read**
 
 ```text
-POST /json/2/product.product/search_read  (bot: verzo-read-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+POST /json/2/product.product/search_read  (bot: verzo-read-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: sayla)
 {"domain": [["id", "in", [1, 2, 3]]], "fields": ["purchase_method", "product_tmpl_id", "uom_id"], "limit": 5, "order": "id desc"}
 --> HTTP 200
 [
@@ -655,7 +655,7 @@ POST /json/2/product.product/search_read  (bot: verzo-read-bot; Authorization: b
   "purchase_method": "receive",
   "product_tmpl_id": [
    3,
-   "Verzo Fertilizer 10kg"
+   "Sayla Fertilizer 10kg"
   ],
   "uom_id": [
    1,
@@ -667,7 +667,7 @@ POST /json/2/product.product/search_read  (bot: verzo-read-bot; Authorization: b
   "purchase_method": "receive",
   "product_tmpl_id": [
    2,
-   "Verzo Beans 25kg"
+   "Sayla Beans 25kg"
   ],
   "uom_id": [
    1,
@@ -679,7 +679,7 @@ POST /json/2/product.product/search_read  (bot: verzo-read-bot; Authorization: b
   "purchase_method": "receive",
   "product_tmpl_id": [
    1,
-   "Verzo Maize 50kg"
+   "Sayla Maize 50kg"
   ],
   "uom_id": [
    1,
@@ -692,7 +692,7 @@ POST /json/2/product.product/search_read  (bot: verzo-read-bot; Authorization: b
 **L11 stock.picking search_read**
 
 ```text
-POST /json/2/stock.picking/search_read  (bot: verzo-read-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+POST /json/2/stock.picking/search_read  (bot: verzo-read-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: sayla)
 {"domain": [["id", "in", [1, 3, 2]]], "fields": ["state", "date_done", "backorder_id", "return_id", "picking_type_id", "sale_id"], "limit": 5, "order": "id desc"}
 --> HTTP 200
 [
@@ -744,7 +744,7 @@ POST /json/2/stock.picking/search_read  (bot: verzo-read-bot; Authorization: bea
 **L11 stock.picking.type search_read**
 
 ```text
-POST /json/2/stock.picking.type/search_read  (bot: verzo-read-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+POST /json/2/stock.picking.type/search_read  (bot: verzo-read-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: sayla)
 {"domain": [], "fields": ["code", "name", "warehouse_id"], "limit": 5, "order": "id desc"}
 --> HTTP 200
 [
@@ -772,7 +772,7 @@ POST /json/2/stock.picking.type/search_read  (bot: verzo-read-bot; Authorization
 **L11 stock.move search_read**
 
 ```text
-POST /json/2/stock.move/search_read  (bot: verzo-read-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+POST /json/2/stock.move/search_read  (bot: verzo-read-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: sayla)
 {"domain": [["picking_id", "=", 1]], "fields": ["purchase_line_id", "product_id", "quantity", "product_uom", "state"], "limit": 5, "order": "id desc"}
 --> HTTP 200
 [
@@ -780,11 +780,11 @@ POST /json/2/stock.move/search_read  (bot: verzo-read-bot; Authorization: bearer
   "id": 1,
   "purchase_line_id": [
    3,
-   "Verzo Maize 50kg"
+   "Sayla Maize 50kg"
   ],
   "product_id": [
    1,
-   "Verzo Maize 50kg"
+   "Sayla Maize 50kg"
   ],
   "quantity": 6.0,
   "product_uom": [
@@ -799,7 +799,7 @@ POST /json/2/stock.move/search_read  (bot: verzo-read-bot; Authorization: bearer
 **L11 account.move search_read**
 
 ```text
-POST /json/2/account.move/search_read  (bot: verzo-read-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+POST /json/2/account.move/search_read  (bot: verzo-read-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: sayla)
 {"domain": [["id", "in", [1, 2]]], "fields": ["name", "move_type", "state", "payment_state", "partner_id", "currency_id", "invoice_date", "amount_untaxed"], "limit": 5, "order": "id desc"}
 --> HTTP 200
 [
@@ -811,7 +811,7 @@ POST /json/2/account.move/search_read  (bot: verzo-read-bot; Authorization: bear
   "payment_state": "not_paid",
   "partner_id": [
    10,
-   "Verzo Customer"
+   "Sayla Customer"
   ],
   "currency_id": [
    1,
@@ -828,7 +828,7 @@ POST /json/2/account.move/search_read  (bot: verzo-read-bot; Authorization: bear
   "payment_state": "not_paid",
   "partner_id": [
    9,
-   "Verzo Vendor Two"
+   "Sayla Vendor Two"
   ],
   "currency_id": [
    1,
@@ -843,7 +843,7 @@ POST /json/2/account.move/search_read  (bot: verzo-read-bot; Authorization: bear
 **L11 account.move.line search_read**
 
 ```text
-POST /json/2/account.move.line/search_read  (bot: verzo-read-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+POST /json/2/account.move.line/search_read  (bot: verzo-read-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: sayla)
 {"domain": [["move_id", "=", 1], ["display_type", "=", "product"]], "fields": ["purchase_line_id", "quantity", "price_unit", "price_subtotal", "product_id", "product_uom_id", "display_type"], "limit": 5, "order": "id desc"}
 --> HTTP 200
 [
@@ -851,14 +851,14 @@ POST /json/2/account.move.line/search_read  (bot: verzo-read-bot; Authorization:
   "id": 1,
   "purchase_line_id": [
    3,
-   "Verzo Maize 50kg"
+   "Sayla Maize 50kg"
   ],
   "quantity": 6.0,
   "price_unit": 24.0,
   "price_subtotal": 144.0,
   "product_id": [
    1,
-   "Verzo Maize 50kg"
+   "Sayla Maize 50kg"
   ],
   "product_uom_id": [
    1,
@@ -872,7 +872,7 @@ POST /json/2/account.move.line/search_read  (bot: verzo-read-bot; Authorization:
 **L11 stock.quant search_read**
 
 ```text
-POST /json/2/stock.quant/search_read  (bot: verzo-read-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+POST /json/2/stock.quant/search_read  (bot: verzo-read-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: sayla)
 {"domain": [["location_id", "=", 5]], "fields": ["product_id", "location_id", "quantity", "reserved_quantity", "available_quantity", "in_date"], "limit": 5, "order": "id desc"}
 --> HTTP 200
 [
@@ -880,7 +880,7 @@ POST /json/2/stock.quant/search_read  (bot: verzo-read-bot; Authorization: beare
   "id": 4,
   "product_id": [
    2,
-   "Verzo Beans 25kg"
+   "Sayla Beans 25kg"
   ],
   "location_id": [
    5,
@@ -895,7 +895,7 @@ POST /json/2/stock.quant/search_read  (bot: verzo-read-bot; Authorization: beare
   "id": 2,
   "product_id": [
    1,
-   "Verzo Maize 50kg"
+   "Sayla Maize 50kg"
   ],
   "location_id": [
    5,
@@ -912,7 +912,7 @@ POST /json/2/stock.quant/search_read  (bot: verzo-read-bot; Authorization: beare
 **L11 stock.location search_read**
 
 ```text
-POST /json/2/stock.location/search_read  (bot: verzo-read-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+POST /json/2/stock.location/search_read  (bot: verzo-read-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: sayla)
 {"domain": [["id", "=", 5]], "fields": ["usage", "warehouse_id"], "limit": 5, "order": "id desc"}
 --> HTTP 200
 [
@@ -930,7 +930,7 @@ POST /json/2/stock.location/search_read  (bot: verzo-read-bot; Authorization: be
 **L11 stock.warehouse search_read**
 
 ```text
-POST /json/2/stock.warehouse/search_read  (bot: verzo-read-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+POST /json/2/stock.warehouse/search_read  (bot: verzo-read-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: sayla)
 {"domain": [["id", "=", 1]], "fields": ["lot_stock_id"], "limit": 5, "order": "id desc"}
 --> HTTP 200
 [
@@ -947,7 +947,7 @@ POST /json/2/stock.warehouse/search_read  (bot: verzo-read-bot; Authorization: b
 **L11 stock.move.line search_read**
 
 ```text
-POST /json/2/stock.move.line/search_read  (bot: verzo-read-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+POST /json/2/stock.move.line/search_read  (bot: verzo-read-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: sayla)
 {"domain": [["state", "=", "done"]], "fields": ["date", "state", "is_inventory", "product_id", "location_id", "location_dest_id", "quantity"], "limit": 5, "order": "id desc"}
 --> HTTP 200
 [
@@ -958,7 +958,7 @@ POST /json/2/stock.move.line/search_read  (bot: verzo-read-bot; Authorization: b
   "is_inventory": false,
   "product_id": [
    1,
-   "Verzo Maize 50kg"
+   "Sayla Maize 50kg"
   ],
   "location_id": [
    5,
@@ -977,7 +977,7 @@ POST /json/2/stock.move.line/search_read  (bot: verzo-read-bot; Authorization: b
   "is_inventory": true,
   "product_id": [
    2,
-   "Verzo Beans 25kg"
+   "Sayla Beans 25kg"
   ],
   "location_id": [
    11,
@@ -996,7 +996,7 @@ POST /json/2/stock.move.line/search_read  (bot: verzo-read-bot; Authorization: b
   "is_inventory": true,
   "product_id": [
    1,
-   "Verzo Maize 50kg"
+   "Sayla Maize 50kg"
   ],
   "location_id": [
    11,
@@ -1015,7 +1015,7 @@ POST /json/2/stock.move.line/search_read  (bot: verzo-read-bot; Authorization: b
   "is_inventory": false,
   "product_id": [
    1,
-   "Verzo Maize 50kg"
+   "Sayla Maize 50kg"
   ],
   "location_id": [
    1,
@@ -1033,7 +1033,7 @@ POST /json/2/stock.move.line/search_read  (bot: verzo-read-bot; Authorization: b
 **L11 sale.order search_read**
 
 ```text
-POST /json/2/sale.order/search_read  (bot: verzo-read-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+POST /json/2/sale.order/search_read  (bot: verzo-read-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: sayla)
 {"domain": [["id", "=", 1]], "fields": ["name", "state", "invoice_status", "delivery_status", "effective_date", "partner_id", "currency_id", "amount_untaxed", "date_order"], "limit": 5, "order": "id desc"}
 --> HTTP 200
 [
@@ -1046,7 +1046,7 @@ POST /json/2/sale.order/search_read  (bot: verzo-read-bot; Authorization: bearer
   "effective_date": "2026-11-29 19:32:49",
   "partner_id": [
    10,
-   "Verzo Customer"
+   "Sayla Customer"
   ],
   "currency_id": [
    1,
@@ -1061,7 +1061,7 @@ POST /json/2/sale.order/search_read  (bot: verzo-read-bot; Authorization: bearer
 **L11 sale.order.line search_read**
 
 ```text
-POST /json/2/sale.order.line/search_read  (bot: verzo-read-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+POST /json/2/sale.order.line/search_read  (bot: verzo-read-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: sayla)
 {"domain": [["order_id", "=", 1]], "fields": ["product_id", "qty_delivered", "invoice_status"], "limit": 5, "order": "id desc"}
 --> HTTP 200
 [
@@ -1069,7 +1069,7 @@ POST /json/2/sale.order.line/search_read  (bot: verzo-read-bot; Authorization: b
   "id": 1,
   "product_id": [
    1,
-   "Verzo Maize 50kg"
+   "Sayla Maize 50kg"
   ],
   "qty_delivered": 5.0,
   "invoice_status": "invoiced"
@@ -1080,7 +1080,7 @@ POST /json/2/sale.order.line/search_read  (bot: verzo-read-bot; Authorization: b
 **L11 stock.warehouse.orderpoint search_read**
 
 ```text
-POST /json/2/stock.warehouse.orderpoint/search_read  (bot: verzo-read-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+POST /json/2/stock.warehouse.orderpoint/search_read  (bot: verzo-read-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: sayla)
 {"domain": [["id", "in", [1, 2]]], "fields": ["trigger", "product_min_qty", "product_max_qty", "qty_forecast", "qty_to_order", "supplier_id", "route_id"], "limit": 5, "order": "id desc"}
 --> HTTP 200
 [
@@ -1110,7 +1110,7 @@ POST /json/2/stock.warehouse.orderpoint/search_read  (bot: verzo-read-bot; Autho
 **L11 product.supplierinfo search_read**
 
 ```text
-POST /json/2/product.supplierinfo/search_read  (bot: verzo-read-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+POST /json/2/product.supplierinfo/search_read  (bot: verzo-read-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: sayla)
 {"domain": [], "fields": ["partner_id", "min_qty", "price", "currency_id", "date_start", "date_end", "delay"], "limit": 5, "order": "id desc"}
 --> HTTP 200
 [
@@ -1118,7 +1118,7 @@ POST /json/2/product.supplierinfo/search_read  (bot: verzo-read-bot; Authorizati
   "id": 2,
   "partner_id": [
    9,
-   "Verzo Vendor Two"
+   "Sayla Vendor Two"
   ],
   "min_qty": 1.0,
   "price": 24.0,
@@ -1134,7 +1134,7 @@ POST /json/2/product.supplierinfo/search_read  (bot: verzo-read-bot; Authorizati
   "id": 1,
   "partner_id": [
    8,
-   "Verzo Vendor One"
+   "Sayla Vendor One"
   ],
   "min_qty": 1.0,
   "price": 11.0,
@@ -1152,7 +1152,7 @@ POST /json/2/product.supplierinfo/search_read  (bot: verzo-read-bot; Authorizati
 **L11 product.template search_read**
 
 ```text
-POST /json/2/product.template/search_read  (bot: verzo-read-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+POST /json/2/product.template/search_read  (bot: verzo-read-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: sayla)
 {"domain": [["id", "in", [3, 2, 1]]], "fields": ["purchase_method"], "limit": 5}
 --> HTTP 200
 [
@@ -1180,14 +1180,14 @@ POST /json/2/product.template/search_read  (bot: verzo-read-bot; Authorization: 
 4. **Orderpoint removal.** Orderpoint 1 (trigger `manual`, created by OdooBot) no longer existed after the call (later calls on it: 404 "Record does not exist or has been deleted"). Orderpoint 3 (trigger `manual`, created by the write bot) still existed after its call, `qty_to_order` 0. Why one was removed: source not read (UNVERIFIED).
 5. **Merge.** A second replenish for the same product and vendor while `P00011` was still draft added a **new line** (qty 25) to `P00011`; it did not create a new RFQ and did not change the existing line (qty 20).
 6. **Second rule on the same product/location** is refused: 422 `ValidationError` "A replenishment rule already exists for this product on this location."
-7. **No-rule shape (ProcurementException path).** Orderpoint 2 (no vendor) → HTTP **500** `odoo.exceptions.RedirectWarning`, message `No rule has been found to replenish "Verzo Beans 25kg" in "WH/Stock".`, `arguments[1]` an `ir.actions.act_window` to the product form. It returned this both before and after the write bot got `stock.group_stock_manager`.
+7. **No-rule shape (ProcurementException path).** Orderpoint 2 (no vendor) → HTTP **500** `odoo.exceptions.RedirectWarning`, message `No rule has been found to replenish "Sayla Beans 25kg" in "WH/Stock".`, `arguments[1]` an `ir.actions.act_window` to the product form. It returned this both before and after the write bot got `stock.group_stock_manager`.
 
 Before the group was added:
 
 **L12 read bot calls action_replenish (expect refusal?)**
 
 ```text
-POST /json/2/stock.warehouse.orderpoint/action_replenish  (bot: verzo-read-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+POST /json/2/stock.warehouse.orderpoint/action_replenish  (bot: verzo-read-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: sayla)
 {"ids": [1]}
 --> HTTP 403
 {
@@ -1204,7 +1204,7 @@ POST /json/2/stock.warehouse.orderpoint/action_replenish  (bot: verzo-read-bot; 
 **L12 write bot action_replenish #1**
 
 ```text
-POST /json/2/stock.warehouse.orderpoint/action_replenish  (bot: verzo-write-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+POST /json/2/stock.warehouse.orderpoint/action_replenish  (bot: verzo-write-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: sayla)
 {"ids": [1]}
 --> HTTP 403
 {
@@ -1221,7 +1221,7 @@ POST /json/2/stock.warehouse.orderpoint/action_replenish  (bot: verzo-write-bot;
 **L12 raise min/max to force a second need**
 
 ```text
-POST /json/2/stock.warehouse.orderpoint/write  (bot: verzo-write-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+POST /json/2/stock.warehouse.orderpoint/write  (bot: verzo-write-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: sayla)
 {"ids": [1], "vals": {"product_min_qty": 30, "product_max_qty": 45}}
 --> HTTP 403
 {
@@ -1238,7 +1238,7 @@ POST /json/2/stock.warehouse.orderpoint/write  (bot: verzo-write-bot; Authorizat
 **L12 write bot action_replenish #2 (merge?)**
 
 ```text
-POST /json/2/stock.warehouse.orderpoint/action_replenish  (bot: verzo-write-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+POST /json/2/stock.warehouse.orderpoint/action_replenish  (bot: verzo-write-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: sayla)
 {"ids": [1]}
 --> HTTP 403
 {
@@ -1255,16 +1255,16 @@ POST /json/2/stock.warehouse.orderpoint/action_replenish  (bot: verzo-write-bot;
 **L12 action_replenish with no vendor (ProcurementException shape)**
 
 ```text
-POST /json/2/stock.warehouse.orderpoint/action_replenish  (bot: verzo-write-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+POST /json/2/stock.warehouse.orderpoint/action_replenish  (bot: verzo-write-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: sayla)
 {"ids": [2]}
 --> HTTP 500
 {
  "name": "odoo.exceptions.RedirectWarning",
- "message": "No rule has been found to replenish \"Verzo Beans 25kg\" in \"WH/Stock\".\nVerify the routes configuration on the product.\n{'name': 'Verzo Beans 25kg', 'type': 'ir.actions.act_window', 'res_model': 'product.product', 'res_id': 2, 'views': [(511, 'form')]}\nEdit Product\nNone",
+ "message": "No rule has been found to replenish \"Sayla Beans 25kg\" in \"WH/Stock\".\nVerify the routes configuration on the product.\n{'name': 'Sayla Beans 25kg', 'type': 'ir.actions.act_window', 'res_model': 'product.product', 'res_id': 2, 'views': [(511, 'form')]}\nEdit Product\nNone",
  "arguments": [
-  "No rule has been found to replenish \"Verzo Beans 25kg\" in \"WH/Stock\".\nVerify the routes configuration on the product.",
+  "No rule has been found to replenish \"Sayla Beans 25kg\" in \"WH/Stock\".\nVerify the routes configuration on the product.",
   {
-   "name": "Verzo Beans 25kg",
+   "name": "Sayla Beans 25kg",
    "type": "ir.actions.act_window",
    "res_model": "product.product",
    "res_id": 2,
@@ -1279,7 +1279,7 @@ POST /json/2/stock.warehouse.orderpoint/action_replenish  (bot: verzo-write-bot;
   null
  ],
  "context": {},
- "debug": "odoo.exceptions.RedirectWarning: (UserError('No rule has been found to replenish \"Verzo Beans 25kg\" in \"WH/Stock\".\\nVerify the routes configuration on the product.'), {'name': 'Verzo Beans 25kg', 'type': 'ir.actions.act_window', 'res_model': 'product.product', 'res_id': 2, 'views': [(511, 'form')]}, 'Edit Product', None)"
+ "debug": "odoo.exceptions.RedirectWarning: (UserError('No rule has been found to replenish \"Sayla Beans 25kg\" in \"WH/Stock\".\\nVerify the routes configuration on the product.'), {'name': 'Sayla Beans 25kg', 'type': 'ir.actions.act_window', 'res_model': 'product.product', 'res_id': 2, 'views': [(511, 'form')]}, 'Edit Product', None)"
 }
 ```
 
@@ -1289,7 +1289,7 @@ After the group was added and the server restarted:
 **L12 write bot action_replenish #1**
 
 ```text
-POST /json/2/stock.warehouse.orderpoint/action_replenish  (bot: verzo-write-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+POST /json/2/stock.warehouse.orderpoint/action_replenish  (bot: verzo-write-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: sayla)
 {"ids": [1]}
 --> HTTP 200
 {
@@ -1315,7 +1315,7 @@ POST /json/2/stock.warehouse.orderpoint/action_replenish  (bot: verzo-write-bot;
 **L12 RFQ after #1**
 
 ```text
-POST /json/2/purchase.order/search_read  (bot: verzo-write-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+POST /json/2/purchase.order/search_read  (bot: verzo-write-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: sayla)
 {"domain": [["order_line.product_id", "=", 3]], "fields": ["name", "state", "partner_id", "origin", "create_uid", "user_id", "order_line"], "limit": 5}
 --> HTTP 200
 [
@@ -1325,7 +1325,7 @@ POST /json/2/purchase.order/search_read  (bot: verzo-write-bot; Authorization: b
   "state": "draft",
   "partner_id": [
    8,
-   "Verzo Vendor One"
+   "Sayla Vendor One"
   ],
   "origin": "OP/00001",
   "create_uid": [
@@ -1343,7 +1343,7 @@ POST /json/2/purchase.order/search_read  (bot: verzo-write-bot; Authorization: b
 **L12 orderpoint after #1**
 
 ```text
-POST /json/2/stock.warehouse.orderpoint/search_read  (bot: verzo-write-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+POST /json/2/stock.warehouse.orderpoint/search_read  (bot: verzo-write-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: sayla)
 {"domain": [["id", "=", 1]], "fields": ["qty_forecast", "qty_to_order", "product_min_qty", "product_max_qty", "trigger"]}
 --> HTTP 200
 []
@@ -1352,16 +1352,16 @@ POST /json/2/stock.warehouse.orderpoint/search_read  (bot: verzo-write-bot; Auth
 **L12 action_replenish with no vendor (ProcurementException shape)**
 
 ```text
-POST /json/2/stock.warehouse.orderpoint/action_replenish  (bot: verzo-write-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+POST /json/2/stock.warehouse.orderpoint/action_replenish  (bot: verzo-write-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: sayla)
 {"ids": [2]}
 --> HTTP 500
 {
  "name": "odoo.exceptions.RedirectWarning",
- "message": "No rule has been found to replenish \"Verzo Beans 25kg\" in \"WH/Stock\".\nVerify the routes configuration on the product.\n{'name': 'Verzo Beans 25kg', 'type': 'ir.actions.act_window', 'res_model': 'product.product', 'res_id': 2, 'views': [(511, 'form')]}\nEdit Product\nNone",
+ "message": "No rule has been found to replenish \"Sayla Beans 25kg\" in \"WH/Stock\".\nVerify the routes configuration on the product.\n{'name': 'Sayla Beans 25kg', 'type': 'ir.actions.act_window', 'res_model': 'product.product', 'res_id': 2, 'views': [(511, 'form')]}\nEdit Product\nNone",
  "arguments": [
-  "No rule has been found to replenish \"Verzo Beans 25kg\" in \"WH/Stock\".\nVerify the routes configuration on the product.",
+  "No rule has been found to replenish \"Sayla Beans 25kg\" in \"WH/Stock\".\nVerify the routes configuration on the product.",
   {
-   "name": "Verzo Beans 25kg",
+   "name": "Sayla Beans 25kg",
    "type": "ir.actions.act_window",
    "res_model": "product.product",
    "res_id": 2,
@@ -1376,7 +1376,7 @@ POST /json/2/stock.warehouse.orderpoint/action_replenish  (bot: verzo-write-bot;
   null
  ],
  "context": {},
- "debug": "odoo.exceptions.RedirectWarning: (UserError('No rule has been found to replenish \"Verzo Beans 25kg\" in \"WH/Stock\".\\nVerify the routes configuration on the product.'), {'name': 'Verzo Beans 25kg', 'type': 'ir.actions.act_window', 'res_model': 'product.product', 'res_id': 2, 'views': [(511, 'form')]}, 'Edit Product', None)"
+ "debug": "odoo.exceptions.RedirectWarning: (UserError('No rule has been found to replenish \"Sayla Beans 25kg\" in \"WH/Stock\".\\nVerify the routes configuration on the product.'), {'name': 'Sayla Beans 25kg', 'type': 'ir.actions.act_window', 'res_model': 'product.product', 'res_id': 2, 'views': [(511, 'form')]}, 'Edit Product', None)"
 }
 ```
 
@@ -1384,7 +1384,7 @@ POST /json/2/stock.warehouse.orderpoint/action_replenish  (bot: verzo-write-bot;
 **L12 write bot creates new orderpoint (min 30 / max 45)**
 
 ```text
-POST /json/2/stock.warehouse.orderpoint/create  (bot: verzo-write-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+POST /json/2/stock.warehouse.orderpoint/create  (bot: verzo-write-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: sayla)
 {"vals_list": [{"product_id": 3, "warehouse_id": 1, "location_id": 5, "product_min_qty": 30, "product_max_qty": 45, "trigger": "manual"}]}
 --> HTTP 200
 [
@@ -1395,7 +1395,7 @@ POST /json/2/stock.warehouse.orderpoint/create  (bot: verzo-write-bot; Authoriza
 **L12 new orderpoint before replenish**
 
 ```text
-POST /json/2/stock.warehouse.orderpoint/search_read  (bot: verzo-write-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+POST /json/2/stock.warehouse.orderpoint/search_read  (bot: verzo-write-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: sayla)
 {"domain": [["id", "=", 3]], "fields": ["qty_forecast", "qty_to_order", "trigger"]}
 --> HTTP 200
 [
@@ -1411,7 +1411,7 @@ POST /json/2/stock.warehouse.orderpoint/search_read  (bot: verzo-write-bot; Auth
 **L12 action_replenish #2 (merge into draft P00011?)**
 
 ```text
-POST /json/2/stock.warehouse.orderpoint/action_replenish  (bot: verzo-write-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+POST /json/2/stock.warehouse.orderpoint/action_replenish  (bot: verzo-write-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: sayla)
 {"ids": [3]}
 --> HTTP 200
 {
@@ -1437,7 +1437,7 @@ POST /json/2/stock.warehouse.orderpoint/action_replenish  (bot: verzo-write-bot;
 **L12 RFQ lines for product 3 after #2**
 
 ```text
-POST /json/2/purchase.order.line/search_read  (bot: verzo-write-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+POST /json/2/purchase.order.line/search_read  (bot: verzo-write-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: sayla)
 {"domain": [["product_id", "=", 3]], "fields": ["order_id", "product_qty", "price_unit", "state"]}
 --> HTTP 200
 [
@@ -1467,7 +1467,7 @@ POST /json/2/purchase.order.line/search_read  (bot: verzo-write-bot; Authorizati
 **L12 orderpoint after #2 (still there?)**
 
 ```text
-POST /json/2/stock.warehouse.orderpoint/search_read  (bot: verzo-write-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+POST /json/2/stock.warehouse.orderpoint/search_read  (bot: verzo-write-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: sayla)
 {"domain": [["id", "=", 3]], "fields": ["trigger", "qty_to_order"]}
 --> HTTP 200
 [
@@ -1482,7 +1482,7 @@ POST /json/2/stock.warehouse.orderpoint/search_read  (bot: verzo-write-bot; Auth
 **L12 auto-trigger orderpoint create**
 
 ```text
-POST /json/2/stock.warehouse.orderpoint/create  (bot: verzo-write-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+POST /json/2/stock.warehouse.orderpoint/create  (bot: verzo-write-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: sayla)
 {"vals_list": [{"product_id": 3, "warehouse_id": 1, "location_id": 5, "product_min_qty": 30, "product_max_qty": 45, "trigger": "auto"}]}
 --> HTTP 422
 {
@@ -1504,7 +1504,7 @@ POST /json/2/stock.warehouse.orderpoint/create  (bot: verzo-write-bot; Authoriza
 **DV write bot (purchase user) creates RFQ**
 
 ```text
-POST /json/2/purchase.order/create  (bot: verzo-write-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+POST /json/2/purchase.order/create  (bot: verzo-write-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: sayla)
 {"vals_list": [{"partner_id": 8, "order_line": [[0, 0, {"product_id": 1, "product_qty": 1, "price_unit": 1.0}]]}]}
 --> HTTP 200
 [
@@ -1515,7 +1515,7 @@ POST /json/2/purchase.order/create  (bot: verzo-write-bot; Authorization: bearer
 **DV write bot button_confirm**
 
 ```text
-POST /json/2/purchase.order/button_confirm  (bot: verzo-write-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+POST /json/2/purchase.order/button_confirm  (bot: verzo-write-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: sayla)
 {"ids": [6]}
 --> HTTP 200
 true
@@ -1524,7 +1524,7 @@ true
 **DV state after confirm (read bot)**
 
 ```text
-POST /json/2/purchase.order/search_read  (bot: verzo-read-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+POST /json/2/purchase.order/search_read  (bot: verzo-read-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: sayla)
 {"domain": [["id", "=", 6]], "fields": ["state", "amount_total", "company_id"]}
 --> HTTP 200
 [
@@ -1543,7 +1543,7 @@ POST /json/2/purchase.order/search_read  (bot: verzo-read-bot; Authorization: be
 **DV write bot tries button_approve**
 
 ```text
-POST /json/2/purchase.order/button_approve  (bot: verzo-write-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+POST /json/2/purchase.order/button_approve  (bot: verzo-write-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: sayla)
 {"ids": [6]}
 --> HTTP 200
 {}
@@ -1552,7 +1552,7 @@ POST /json/2/purchase.order/button_approve  (bot: verzo-write-bot; Authorization
 **DV state after approve attempt**
 
 ```text
-POST /json/2/purchase.order/search_read  (bot: verzo-read-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+POST /json/2/purchase.order/search_read  (bot: verzo-read-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: sayla)
 {"domain": [["id", "=", 6]], "fields": ["state"]}
 --> HTTP 200
 [
@@ -1566,7 +1566,7 @@ POST /json/2/purchase.order/search_read  (bot: verzo-read-bot; Authorization: be
 **DV res.company control (read bot)**
 
 ```text
-POST /json/2/res.company/search_read  (bot: verzo-read-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: verzo)
+POST /json/2/res.company/search_read  (bot: verzo-read-bot; Authorization: bearer [REDACTED]; X-Odoo-Database: sayla)
 {"domain": [["id", "=", 1]], "fields": ["po_double_validation", "po_double_validation_amount", "currency_id"]}
 --> HTTP 200
 [
@@ -1616,7 +1616,7 @@ POST /json/2/res.company/search_read  (bot: verzo-read-bot; Authorization: beare
  "params": {"title": "The following replenishment order has been generated",
             "links": [{"label": "P00003", "url": "/odoo/action-purchase.action_rfq_form/3"}], "message": "%s",
             "next": {"type": "ir.actions.act_window_close"}, "sticky": false}}
-purchase.order 3: state "draft", origin "OP/00001", partner [8, "Verzo Vendor A"], create_uid [1, "OdooBot"]
+purchase.order 3: state "draft", origin "OP/00001", partner [8, "Sayla Vendor A"], create_uid [1, "OdooBot"]
 === OBSERVED L12: action_replenish [2] ===   (HTTP 200, same notification, same P00003)
 RFQ 3 lines after merge: [{product [2], product_qty 17.0}, {product [3], product_qty 16.0}]
 orderpoints [1, 2] after replenish: []   (manual orderpoints created by OdooBot are deleted)

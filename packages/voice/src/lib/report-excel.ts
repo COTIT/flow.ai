@@ -213,7 +213,7 @@ export async function reportWorkbook(
       })
     )
     sheet.addTable({
-      name: `VerzoData${++tableId}`,
+      name: `SaylaData${++tableId}`,
       ref: `B${start}`,
       headerRow: true,
       totalsRow: false,

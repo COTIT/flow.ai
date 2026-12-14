@@ -5,7 +5,7 @@ import type { HistoryEvent } from "../lib/history"
 import { createRoot, type Root } from "react-dom/client"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import {
-  VerzoVoiceProvider,
+  SaylaVoiceProvider,
   useVoice,
   type VoiceContextValue,
 } from "./provider"
@@ -89,12 +89,12 @@ async function mount(historyEnabled = true, onUnauthorized?: () => void) {
   root = createRoot(host)
   await act(async () =>
     root.render(
-      <VerzoVoiceProvider
+      <SaylaVoiceProvider
         historyEnabled={historyEnabled}
         onUnauthorized={onUnauthorized}
       >
         <Probe />
-      </VerzoVoiceProvider>
+      </SaylaVoiceProvider>
     )
   )
 }

@@ -20,7 +20,7 @@ Retrieved 2026-11-30. This pack holds facts only. Each fact cites an official Zo
 | Aspect | Fact | Source |
 |---|---|---|
 | Root endpoint | "https://www.zohoapis.com/inventory/v1" | [ZI/introduction](https://www.zoho.com/inventory/api/v1/introduction/) |
-| Version path | Every module page example uses `/inventory/v1/<module>`. The introduction's invoice example uses `/inventory/v3/invoices`. **Which is current for which module: UNVERIFIED (Z-L16).** Verzo uses `v1` (all module pages). | ZI/introduction; ZI/purchaseorders etc. |
+| Version path | Every module page example uses `/inventory/v1/<module>`. The introduction's invoice example uses `/inventory/v3/invoices`. **Which is current for which module: UNVERIFIED (Z-L16).** Sayla uses `v1` (all module pages). | ZI/introduction; ZI/purchaseorders etc. |
 | Data centres (API host) | US `.com` → `https://www.zohoapis.com/inventory/`; EU `.eu`; India `.in`; Australia `.com.au`; Japan `.jp`; Canada `.ca`; China `.com.cn`; Saudi Arabia `.sa` (same pattern `https://www.zohoapis.<dc>/inventory/`) | ZI/introduction |
 | `organization_id` | "The parameter organization_id along with the organization ID should be sent in with every API request". Every module example sends it as a **query parameter** (`…/purchaseorders?organization_id=10234695`) and every operation lists `organization_id string (Required)` under **Query Parameters** | ZI/introduction; ZI/purchaseorders |
 | Finding the org id | "The organization_id can be obtained from the GET /organizations API's JSON response." | ZI/introduction |
@@ -56,7 +56,7 @@ Retrieved 2026-11-30. This pack holds facts only. Each fact cites an official Zo
 | Exchange | `POST {accounts-server-url}/oauth/v2/token` with `client_id`, `client_secret`, `grant_type=authorization_code`, `code`. **No `redirect_uri` is listed** for the Self Client exchange |
 | Response | `access_token` ("Validity: 1 hour"), `refresh_token` ("This token won't expire"), `api_domain` ("The domain the app needs to make service API requests to", example `https://www.zohoapis.in`), `token_type` (`Bearer`), `expires_in` (example `3600`) |
 | Refresh response | Holds `access_token`, `api_domain`, `token_type`, `expires_in`; no new `refresh_token` |
-| Client-credentials variant | "A refresh token won't be provided" in that flow. Verzo does not use it |
+| Client-credentials variant | "A refresh token won't be provided" in that flow. Sayla does not use it |
 
 - **UNVERIFIED (Z-L2):** that a Self Client grant with `ZohoInventory.*` scopes yields a refresh token that works on `/inventory/v1`; whether the refresh call needs `redirect_uri` for a Self Client; whether `api_domain` always equals the org's data-centre API host.
 - **UNVERIFIED (Z-L2):** error bodies of the token endpoint (invalid/revoked refresh token, wrong client secret, wrong data centre). No Zoho page read states them.
@@ -69,7 +69,7 @@ Retrieved 2026-11-30. This pack holds facts only. Each fact cites an official Zo
 | Exact strings on the module pages: `ZohoInventory.purchaseorders.READ`, `ZohoInventory.purchasereceives.READ`, `ZohoInventory.bills.READ`, `ZohoInventory.items.READ`, `ZohoInventory.salesorders.READ`, `ZohoInventory.packages.READ`, `ZohoInventory.shipmentorders.READ`, `ZohoInventory.invoices.READ`, `ZohoInventory.transferorders.READ`, `ZohoInventory.inventoryadjustments.READ`, `ZohoInventory.settings.READ` (locations, organizations) | ZI/<module> "OAuth Scope" lines; ZI/organizations |
 | The OAuth page's scope table names modules differently (e.g. "purchaseorder", "purchase receives", "composite items") and has no per-module `ALL` action | ZI/oauth |
 
-- **Which spelling the server accepts: UNVERIFIED (Z-L2).** Verzo requests the module-page spellings above, READ only.
+- **Which spelling the server accepts: UNVERIFIED (Z-L2).** Sayla requests the module-page spellings above, READ only.
 
 ---
 
@@ -86,7 +86,7 @@ Retrieved 2026-11-30. This pack holds facts only. Each fact cites an official Zo
 | Code 45 | "The API call for this organization has exceeded the maximum call rate limit of 1000." (per-day) | ZI/introduction |
 | Code 1070 | "You have reached the maximum number of in process requests allowed. Kindly try again after some time." (concurrency) | ZI/introduction |
 
-- Free = 1,000/day on both pages; Standard and Premium differ (DOC CONFLICT). Verzo budgets for the lower figure.
+- Free = 1,000/day on both pages; Standard and Premium differ (DOC CONFLICT). Sayla budgets for the lower figure.
 - **UNVERIFIED (Z-L8):** a `Retry-After` (or any rate) header; how long a code-44 block lasts; the daily reset time and time zone; whether token refresh calls count against the org limit.
 
 ---
@@ -116,7 +116,7 @@ Retrieved 2026-11-30. This pack holds facts only. Each fact cites an official Zo
 | `page` ("By default first page will be listed"), `per_page` ("paginated to 200 items by default") | [ZI/pagination](https://www.zoho.com/inventory/api/v1/pagination/) |
 | Response node `page_context`: `{"page": 2, "per_page": 25, "has_more_page": false}` | ZI/pagination |
 | Most list operations repeat "per_page … Default value is 200"; item masters (`GET /itemmasters`) say default 25 | ZI/purchaseorders, ZI/items |
-| Maximum `per_page` | **not stated: UNVERIFIED (Z-L10)**. Verzo sends 200 |
+| Maximum `per_page` | **not stated: UNVERIFIED (Z-L10)**. Sayla sends 200 |
 
 ---
 
@@ -146,7 +146,7 @@ Retrieved 2026-11-30. This pack holds facts only. Each fact cites an official Zo
 
 - Create marks `vendor_id`, `line_items` and `purchaseorder_number` "(Required)"; the number is mandated when `ignore_auto_number_generation=true`. Whether it is required otherwise: **UNVERIFIED** (only matters for Z-L14).
 
-### 6b. Fields read by Verzo (GET one; attribute table + response example)
+### 6b. Fields read by Sayla (GET one; attribute table + response example)
 
 | Field | Type (attribute table) | Example value |
 |---|---|---|
@@ -167,7 +167,7 @@ Retrieved 2026-11-30. This pack holds facts only. Each fact cites an official Zo
 
 - **DOC CONFLICT (Z-L5):** the attribute table describes `quantity_received` as "Quantity invoiced of the line item."
 - **No billed quantity per PO line is documented.** Billed quantity must come from bill lines (§8).
-- **Status values (Z-L6):** the item-transactions filter lists `draft, issued, closed, received, partially_received, billed, partially_billed, cancelled, drop_shipped, pending_approval, approved`; the GET example returns `"Partially_Received"` (capitalised). The PO page itself lists no allowed values. The example `bills[].status` is also `"Partially_Received"`, which looks like a copy error. Verzo compares statuses case-insensitively and stores the raw string.
+- **Status values (Z-L6):** the item-transactions filter lists `draft, issued, closed, received, partially_received, billed, partially_billed, cancelled, drop_shipped, pending_approval, approved`; the GET example returns `"Partially_Received"` (capitalised). The PO page itself lists no allowed values. The example `bills[].status` is also `"Partially_Received"`, which looks like a copy error. Sayla compares statuses case-insensitively and stores the raw string.
 
 ---
 
@@ -217,7 +217,7 @@ Retrieved 2026-11-30. This pack holds facts only. Each fact cites an official Zo
 | Reorder | `reorder_level` (double), example `5` |
 | Variants | `GET /itemvariants`, `GET /itemmasters` (newer item model; `last_modified_time` "on or after this UTC datetime") |
 
-- **DOC CONFLICT (Z-L4, Z-L12):** stock fields are typed `string` but the example sends a number; `location_*` examples are empty strings. Verzo parses either an exact decimal string or a JSON number token and treats `""` as unknown (NULL), never zero.
+- **DOC CONFLICT (Z-L4, Z-L12):** stock fields are typed `string` but the example sends a number; `location_*` examples are empty strings. Sayla parses either an exact decimal string or a JSON number token and treats `""` as unknown (NULL), never zero.
 - **UNVERIFIED (Z-L12):** whether `GET /items` (list) carries `locations[]` or only `GET /items/{id}` does; the unit of the stock numbers (item's base unit assumed by no source).
 
 ## 10. Locations — **VERIFIED** ([ZI/locations](https://www.zoho.com/inventory/api/v1/locations/))
@@ -269,14 +269,14 @@ Retrieved 2026-11-30. This pack holds facts only. Each fact cites an official Zo
 | `price_precision` (e.g. `2`) is sent on the org and on each document | ZI/organizations, ZI/purchaseorders |
 | No page states a decimal-encoding rule (exact text vs binary double) | — |
 
-- **UNVERIFIED (Z-L3, Z-L4):** the live wire type of every id Verzo reads; whether amounts ever arrive with binary-double artefacts (e.g. `0.30000000000000004`); rounding of `item_total` vs `quantity × rate`.
-- **Verzo rule (from CLAUDE.md, not from Zoho):** parse every number token as exact decimal text (`serde_json` `arbitrary_precision` → `rust_decimal`), keep ids as exact digit text, never `f64`. Money becomes Postgres `numeric`; any conversion to integer cents happens in SQL.
+- **UNVERIFIED (Z-L3, Z-L4):** the live wire type of every id Sayla reads; whether amounts ever arrive with binary-double artefacts (e.g. `0.30000000000000004`); rounding of `item_total` vs `quantity × rate`.
+- **Sayla rule (from CLAUDE.md, not from Zoho):** parse every number token as exact decimal text (`serde_json` `arbitrary_precision` → `rust_decimal`), keep ids as exact digit text, never `f64`. Money becomes Postgres `numeric`; any conversion to integer cents happens in SQL.
 
 ## 15. Webhooks — **PARTIAL** ([KB create-webhook](https://www.zoho.com/us/inventory/kb/automation/create-webhook.html))
 
 - Created under Settings → "+ New Webhook"; methods POST, PUT, DELETE; body "Default Payload" (JSON of all module parameters), x-www-form-urlencoded, or Raw; "Authorization Type": "Self-Authorization or Connections"; custom headers; query parameters "like Auth Token, Security Token, API Key".
 - The KB page names no plan. The research report read the comparison page as webhooks and custom functions **Premium and Enterprise only**; the 2026-11-30 WebFetch re-read could see "Unlimited" in two of five columns but not map them. **Plan gating: UNVERIFIED (Z-L1, by looking at the plan screen).**
-- No signing secret, retry policy or timeout is documented: **UNVERIFIED** (Z-L15; not needed while Verzo polls).
+- No signing secret, retry policy or timeout is documented: **UNVERIFIED** (Z-L15; not needed while Sayla polls).
 
 ## 16. Plans and test org — **PARTIAL**
 
@@ -300,7 +300,7 @@ Read with WebFetch and checked by grep on the raw YAML: `https://www.zoho.com/in
 | Fact | Source |
 |---|---|
 | `servers: - url: https://www.zohoapis.com/inventory/v1` | YML/purchaseorders |
-| Security scheme `Zoho_Auth`, `type: oauth2`, scopes spelled `ZohoInventory.<module>.<ACTION>` with module names `purchaseorders`, `purchasereceives`, `bills`, `items`, `salesorders`, `invoices`, `settings` (e.g. `ZohoInventory.purchaseorders.READ: Read Purchaseorders`). This settles the spelling Verzo requests (§1c); acceptance by the server stays Z-L2 | YML/* `securitySchemes` |
+| Security scheme `Zoho_Auth`, `type: oauth2`, scopes spelled `ZohoInventory.<module>.<ACTION>` with module names `purchaseorders`, `purchasereceives`, `bills`, `items`, `salesorders`, `invoices`, `settings` (e.g. `ZohoInventory.purchaseorders.READ: Read Purchaseorders`). This settles the spelling Sayla requests (§1c); acceptance by the server stays Z-L2 | YML/* `securitySchemes` |
 | **Ids (Z-L3, schema):** `purchaseorder_id`, `line_item_id`, `item_id`, `vendor_id`, `currency_id`, `bill_id`, `receive_id`, `purchaseorder_item_id`, `receive_item_id`, `salesorder_id`, `location_id`, `organization_id` are all `type: string`. YAML examples are mostly unquoted digits (`example: 4815000000044972`, a YAML integer) and quoted for `location_id` (`'460000000038080'`) and `organization_id` (`'10229182'`) | YML/purchaseorders, YML/purchasereceives, YML/bills, YML/items, YML/salesorders, YML/organizations |
 | **Statuses (Z-L6):** none of the six files has an `enum:`. `status` is `type: string` with examples only: PO `Partially_Received`, bill `paid`, SO `fulfilled`; PO `billed_status` `type: integer` (`1`); SO package `shipment_status` example `3` | same |
 | Money and quantities: `type: number, format: double` (`quantity`, `quantity_received`, `total`, `sub_total`, `bcy_rate`, `purchase_rate`, `item_total`, `quantity_shipped`, `quantity_invoiced`, `stock_on_hand`, `reorder_level`); `price_precision` is `type: number, format: double` (example `2`) | same |
@@ -312,7 +312,7 @@ Read with WebFetch and checked by grep on the raw YAML: `https://www.zoho.com/in
 
 What this settles and what stays open:
 - **Z-L3:** the documented contract is "ids are strings". Whether the server sends JSON strings or JSON numbers stays a live gate; the parser accepts both (§14 rule).
-- **Z-L6:** no status set is published anywhere read; stays a live gate. Verzo compares case-insensitively and stores the raw text.
+- **Z-L6:** no status set is published anywhere read; stays a live gate. Sayla compares case-insensitively and stores the raw text.
 - **Z-L7:** list rows carry `last_modified_time` per the schema, so a full list read can detect changed POs, bills and SOs without a filter. Filter/sort support and whether receives or bills bump the PO time stay live.
 - **Z-L12:** per-location stock comes from `GET /itemdetails` or `GET /items/{id}`, not from `GET /items`. Units stay live.
 
@@ -337,7 +337,7 @@ Read 2026-12-01 with curl (pages and per-module OpenAPI files, grep on both). Mo
 
 - **UNVERIFIED:** whether GET one returns `vat_reg_no`/`tax_reg_no` on UK/MX orgs; which field holds a tax number on a US/global edition (none documented); whether list `email` is the primary contact person's. Gate: fold into **W2-L8** (read the vendor of the created bill) and **W2-L11** (read the customer of the created SO); no W2 gate is dedicated to G5.
 
-### G6. Bills: vendor invoice number — **DOC CONFLICT / UNVERIFIED** (which field Verzo should use)
+### G6. Bills: vendor invoice number — **DOC CONFLICT / UNVERIFIED** (which field Sayla should use)
 
 | Fact | Source |
 |---|---|

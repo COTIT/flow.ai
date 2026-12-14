@@ -158,7 +158,7 @@ for (const [label, viewport] of [
   test.describe(label, () => {
     test.use({ viewport })
 
-    test("Ship on the order row asks Verzo to ship that order by number; nothing is bought from the row", async ({ page, request }) => {
+    test("Ship on the order row asks Sayla to ship that order by number; nothing is bought from the row", async ({ page, request }) => {
       const who = cred("office (AFM)", "owner")
       const owner = await apiAs(request, who)
       const order = await openOrder(owner)

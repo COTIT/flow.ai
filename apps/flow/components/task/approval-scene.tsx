@@ -15,7 +15,7 @@ import { ResultsList, ReviewPanel } from "./results"
 import { Withdrawn } from "./withdrawn"
 
 /**
- * The task scene; the orb stays compact. A choice Verzo asked for, the action to approve (a
+ * The task scene; the orb stays compact. A choice Sayla asked for, the action to approve (a
  * replaced proposal shown as never sent), then its receipt in the same place, then the results.
  */
 export function ApprovalScene() {

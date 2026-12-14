@@ -56,7 +56,7 @@ type Resolved = {
   candidates?: string[]
 }
 
-/** Exact bytes the user shared in this session; Verzo never stores the sheet. */
+/** Exact bytes the user shared in this session; Sayla never stores the sheet. */
 async function sharedSheet(
   handle: string,
   context: VoiceContext,

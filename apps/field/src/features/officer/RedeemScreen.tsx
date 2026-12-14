@@ -40,7 +40,7 @@ const ID_TYPES = ID_DOCUMENT_TYPES
  * An incentive is a fixed cash amount per household per survey, handed over
  * in cash here. Every rule that decides whether THIS staff member may hand it
  * over — four eyes on the household, the audit hold, expiry, a second redeem,
- * the ID and the name check — lives in the Verzo API. The screen shows the
+ * the ID and the name check — lives in the Sayla API. The screen shows the
  * API's answer and its sentence; it never decides.
  *
  * The lookup is a mutation, never a query: each one writes a 'scanned' event

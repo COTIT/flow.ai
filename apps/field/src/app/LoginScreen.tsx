@@ -31,7 +31,7 @@ const route = getRouteApi('/(auth)/login')
 
 // Messages are i18n keys, resolved at render. Validation is client-side only
 // because it costs a round trip to learn an empty field is empty — it is not a
-// copy of any server rule. Staff type an email (Verzo sign-in); farmers type
+// copy of any server rule. Staff type an email (Sayla sign-in); farmers type
 // the phone their officer registered (farm sign-in, which normalises it).
 const schema = z.object({
   email: z

@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
-import { VerzoVoiceProvider } from "./provider"
+import { SaylaVoiceProvider } from "./provider"
 
 const seen = vi.hoisted(() => ({ options: undefined as Record<string, unknown> | undefined }))
 
@@ -27,14 +27,14 @@ beforeEach(() => {
   seen.options = undefined
 })
 
-describe("VerzoVoiceProvider audio worklets", () => {
+describe("SaylaVoiceProvider audio worklets", () => {
   it("registers a report picker tool that is unavailable without a verified session", () => {
-    renderToStaticMarkup(<VerzoVoiceProvider>x</VerzoVoiceProvider>)
+    renderToStaticMarkup(<SaylaVoiceProvider>x</SaylaVoiceProvider>)
     const clientTools = seen.options?.clientTools as Record<string, () => string>
     expect(JSON.parse(clientTools.open_conversation_report!())).toEqual({ status: "unavailable" })
   })
   it("loads them from Office's /voice-audio by default", () => {
-    renderToStaticMarkup(<VerzoVoiceProvider>x</VerzoVoiceProvider>)
+    renderToStaticMarkup(<SaylaVoiceProvider>x</SaylaVoiceProvider>)
     expect(seen.options).toMatchObject({
       workletPaths: {
         rawAudioProcessor: "/voice-audio/rawAudioProcessor.js",
@@ -45,7 +45,7 @@ describe("VerzoVoiceProvider audio worklets", () => {
   })
 
   it("loads them from the host's audioBase when given", () => {
-    renderToStaticMarkup(<VerzoVoiceProvider audioBase="/assets/voice">x</VerzoVoiceProvider>)
+    renderToStaticMarkup(<SaylaVoiceProvider audioBase="/assets/voice">x</SaylaVoiceProvider>)
     expect(seen.options).toMatchObject({
       workletPaths: {
         rawAudioProcessor: "/assets/voice/rawAudioProcessor.js",

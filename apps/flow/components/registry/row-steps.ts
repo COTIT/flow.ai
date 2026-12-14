@@ -11,7 +11,7 @@ import { capability, dockAsk } from "@/lib/pills"
 import type { RowAction } from "./record-table"
 
 /**
- * Asks Verzo through the dock, as typing it would: a write comes back as the normal review
+ * Asks Sayla through the dock, as typing it would: a write comes back as the normal review
  * card, never straight to the API. Null while a review waits, without the right, or with no dock.
  */
 export function useAskStep(capabilityId: string) {
@@ -23,7 +23,7 @@ export function useAskStep(capabilityId: string) {
 }
 
 /**
- * "Ship" on an open order: asks Verzo to ship it by number. Verzo quotes (cheapest rate that keeps
+ * "Ship" on an open order: asks Sayla to ship it by number. Sayla quotes (cheapest rate that keeps
  * the promise) and the buy comes back as the review card; nothing is bought from the row.
  */
 export function useShip() {

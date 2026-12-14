@@ -46,7 +46,7 @@ const stillLevel = (state: OrbState) =>
   state === "speaking" ? 0.55 : state === "listening" ? 0.4 : 0
 const n = (v: number) => +v.toFixed(3)
 
-export type VerzoOrbProps = {
+export type SaylaOrbProps = {
   state: OrbState
   /** Voice level 0–1, read by the orb on each of its own frames (no re-render of the parent). */
   level?: () => number
@@ -60,8 +60,8 @@ export type VerzoOrbProps = {
   className?: string
 }
 
-/** The Verzo voice orb: one spring-driven light that morphs between ten states. */
-export function VerzoOrb({
+/** The Sayla voice orb: one spring-driven light that morphs between ten states. */
+export function SaylaOrb({
   state,
   level,
   size = 256,
@@ -69,7 +69,7 @@ export function VerzoOrb({
   reducedMotion = false,
   label,
   className = "",
-}: VerzoOrbProps) {
+}: SaylaOrbProps) {
   const appTheme = useSyncExternalStore(
     themeStore.subscribe,
     themeStore.read,
@@ -141,11 +141,11 @@ export function VerzoOrb({
   return (
     <div
       ref={element}
-      data-verzo-orb=""
+      data-sayla-orb=""
       data-state={state}
       data-still={still}
       data-reduced={reducedMotion}
-      className={`verzo-orb relative shrink-0 ${className}`.trim()}
+      className={`sayla-orb relative shrink-0 ${className}`.trim()}
       style={{ width: size, height: size }}
     >
       {f && look ? (
@@ -153,7 +153,7 @@ export function VerzoOrb({
           <OrbSvg f={f} id={id} soft={soft} />
         </div>
       ) : null}
-      <span role="status" aria-live="polite" className="verzo-orb-label">
+      <span role="status" aria-live="polite" className="sayla-orb-label">
         {label}
       </span>
     </div>

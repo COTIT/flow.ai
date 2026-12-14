@@ -142,7 +142,7 @@ test('a successful sign-in navigates to the resolved landing route', async () =>
   await waitFor(() => expect(navigate).toHaveBeenCalledWith({ to: '/ops', replace: true }))
 })
 
-// Staff type an email (Verzo sign-in); farmers type the phone their officer
+// Staff type an email (Sayla sign-in); farmers type the phone their officer
 // registered (farm sign-in, which normalises it server side).
 describe('which sign-in the typed id goes to', () => {
   test('a phone number signs in as a farmer, with the phone as typed', async () => {

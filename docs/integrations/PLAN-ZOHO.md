@@ -7,7 +7,7 @@ Status: **APPROVED by the parent 2026-11-30 (D-Z1..D-Z10 defaults).** Phase Z0 i
 - Existing layer: [PLAN-WF02-07.md](PLAN-WF02-07.md) §1–§2 (X1..X7), [contracts.md](contracts.md) §4, §11, WF-02 code on `claude/verzo-wf02-07-plan` (`workflows/wf02_match/*`, contracts §11.18).
 
 **Rules this plan obeys** (CLAUDE.md, PLAN-WF02-07 header)
-- Money is exact. Zoho sends money and quantities as JSON numbers typed `double` (facts §14). Verzo parses each number token as exact decimal text (`serde_json` `arbitrary_precision` → `rust_decimal`), binds it as Postgres `numeric`, and does all sums, extensions, variances and cents conversion in SQL. Never `f64`. Ids are kept as exact digit text.
+- Money is exact. Zoho sends money and quantities as JSON numbers typed `double` (facts §14). Sayla parses each number token as exact decimal text (`serde_json` `arbitrary_precision` → `rust_decimal`), binds it as Postgres `numeric`, and does all sums, extensions, variances and cents conversion in SQL. Never `f64`. Ids are kept as exact digit text.
 - Every table and query filters by `workspace_id`; every new route has a cross-workspace refusal test.
 - Business rules live in `apps/api`. The Office app only collects connection settings and displays results.
 - Strict TDD; doc-copied fakes; live claims only after the gate's `#[ignore]` test runs green.
@@ -26,7 +26,7 @@ Status: **APPROVED by the parent 2026-11-30 (D-Z1..D-Z10 defaults).** Phase Z0 i
 | **WF-01** source (requests to approve) | **No (not now)** | Zoho has no RFQ/requisition object in the pages read; a draft PO could stand in, but approval then belongs to Zoho's own `submit/approve` (Professional+) | D-Z6 |
 | **WF-01** target (create PO) | **No (not now)** | `POST /purchaseorders` with `ignore_auto_number_generation=true` and `purchaseorder_number` = correlation id is possible, but no documented PO list filter finds it again (find-by-external-id) and duplicate-number behaviour is unknown | Z-L14, Z-L7, D-Z6 |
 | **WF-06** replenishment, **WF-07** orchestration | **Later** | Zoho has `reorder_level` and a replenishment module; WF-06/07 are not built yet | — |
-| Webhooks | **No** | Premium+ only and unsigned per the docs read; Verzo polls | Z-L15 |
+| Webhooks | **No** | Premium+ only and unsigned per the docs read; Sayla polls | Z-L15 |
 
 ---
 
@@ -59,7 +59,7 @@ All Zoho calls in Z waves are reads, so anything that may pass on retry is `Tran
 |---|---|---|
 | Request never answered (DNS, connect, timeout, address guard) | `Transient` | "Zoho could not be reached. It will be tried again." |
 | 429 + `code` 44 (per-minute block) | `Transient` | "Zoho's per-minute limit was reached. It will be tried again." |
-| 429 + `code` 45 (per-day) | `Transient` + read run `failed` | "Zoho's daily API limit for this organization is used up. Verzo tries again tomorrow." The scan then skips the connection until the budget check passes (§4) |
+| 429 + `code` 45 (per-day) | `Transient` + read run `failed` | "Zoho's daily API limit for this organization is used up. Sayla tries again tomorrow." The scan then skips the connection until the budget check passes (§4) |
 | 429 + `code` 1070 (concurrency) or 429 without code | `Transient` | "Zoho is busy. It will be tried again." |
 | 401 after one refresh + retry | `Auth` | "Zoho refused the access token. Create a new Self Client code and save a new refresh token." |
 | Token endpoint refuses the refresh token / client (body per Z-L2) | `Auth` | same as above |
@@ -87,7 +87,7 @@ All Zoho calls in Z waves are reads, so anything that may pass on retry is `Tran
 - `client_id` is not a secret (the NetSuite `client_id` is stored the same way).
 - **Secret** (sealed, `integration_secrets`): one secret named `oauth_refresh` holding JSON `{"client_secret": "...", "refresh_token": "..."}`. One sealed blob keeps the existing "one secret per provider" shape (`secret_name(provider)`, masked as `********`). Both values are needed together on every refresh.
 - **Call budget** (no new table): before each Zoho read run, SQL sums `ext_read_runs.pages` for the connection since 00:00 UTC; if the sum plus the run's cap exceeds `daily_call_budget`, the run is not started and the screen says "Zoho daily budget used; next read after 00:00 UTC". Each Zoho HTTP call counts as one page. Default 500 = half of Free's 1,000/day, leaving the rest for the customer's own use. Per-run cap: 100 calls (`Partial::PageLimit` when hit).
-- **Refresh-token limit:** Zoho keeps 20 refresh tokens per user and deletes the oldest (facts §1a). Verzo never mints one; the connection screen says that creating many more tokens for the same user can revoke Verzo's.
+- **Refresh-token limit:** Zoho keeps 20 refresh tokens per user and deletes the oldest (facts §1a). Sayla never mints one; the connection screen says that creating many more tokens for the same user can revoke Sayla's.
 
 ---
 
@@ -109,7 +109,7 @@ All Zoho calls in Z waves are reads, so anything that may pass on retry is `Tran
 
 A 127.0.0.1 axum server like `wf01_purchase/fake_netsuite.rs`, serving `/oauth/v2/token` and `/inventory/v1/{organizations,purchaseorders,purchasereceives,bills,items,salesorders,invoices}` with bodies copied from the facts pack examples, an in-memory store, and a request log. Adversarial cases, each a named test:
 
-| Case | Expected Verzo behaviour |
+| Case | Expected Sayla behaviour |
 |---|---|
 | ids as JSON numbers, as strings, and one > 2^53 (`2077500000000002000`) | stored as the exact digit text |
 | id sent as `4.8E15` or `1.5` | `unreadable`, no row stored |
@@ -149,7 +149,7 @@ A 127.0.0.1 axum server like `wf01_purchase/fake_netsuite.rs`, serving `/oauth/v
 
 ### 8.2 WF-05 `shipped_not_invoiced` (ZW4)
 - One connection, no join rule. Read: `GET /salesorders` (paged) then `GET /salesorders/{id}` for orders not `void`/`draft` (list has no date filter: Z-L7), within the call budget; `sales_order` + `sales_order_line` records (`qty` = `quantity`, raw keeps `quantity_shipped`, `quantity_invoiced`, `rate`).
-- Rows and totals in SQL: `open_qty = quantity_shipped − quantity_invoiced > 0`; `amount = open_qty × rate` rounded to the sales order's own `price_precision` (SO GET-one carries it, ZI/salesorders example), per currency; date range on SO `date` in the workspace time zone. Verzo tool: existing `reports_cross_runs_create` with the new template key (operation-policy unchanged except the enum).
+- Rows and totals in SQL: `open_qty = quantity_shipped − quantity_invoiced > 0`; `amount = open_qty × rate` rounded to the sales order's own `price_precision` (SO GET-one carries it, ZI/salesorders example), per currency; date range on SO `date` in the workspace time zone. Sayla tool: existing `reports_cross_runs_create` with the new template key (operation-policy unchanged except the enum).
 
 ### 8.3 WF-04 stock (ZW5, after the sibling's WF-04 merges)
 - `GET /items` (paged, `last_modified_time` filter after the first full read) for changed ids, then `GET /itemdetails` for their `locations[]` (the list schema has none, facts §17). One per-location record per item and location. Exact WF-04 kind, key and compare rules come from WF-04's merged contracts §11.8; this plan adds nothing to them.
@@ -283,7 +283,7 @@ Facts cited as `F§n` = `facts/zoho-inventory.md` section n; `ZI/<module>` = `ht
 | Zoho's own suggestions | `GET /replenishments/tasks` (`filter_by` `Status.All/Pending/Replenished/Completed/Dismissed`, `location_ids`, `vendor_ids`; scope `items.READ`); `GET /replenishments/tasks/{task_id}`; `GET /replenishments/orders?replenishment_configuration_id=&order_type=` | ZI/replenishment | VERIFIED (operations); task body fields and plan gating are Z-L18 |
 | Write: create the purchase | `POST /purchaseorders` (required `vendor_id`, `line_items[]`; `purchaseorder_number` with `ignore_auto_number_generation=true`), or Zoho's own `POST /replenishments/{id}/tasks/generate` | F§6a, ZI/replenishment | VERIFIED (contract); duplicate behaviour Z-L14 |
 
-- **How (default D-Z12):** Verzo proposals from Zoho rules + per-location stock (ZW5), computed in SQL like WF-06 (`max_stock_level − on_hand`, rounded up to `order_multiple`, clamped to the min/max order quantity, all `numeric`). Approval in Flow; execution writes **one draft PO** in Zoho (`purchaseorder_number` = `vz-<32hex>` correlation, `ignore_auto_number_generation=true`, `reference_number` = proposal id), at most once through the existing attempt row; never `status/issued`, never approve.
+- **How (default D-Z12):** Sayla proposals from Zoho rules + per-location stock (ZW5), computed in SQL like WF-06 (`max_stock_level − on_hand`, rounded up to `order_multiple`, clamped to the min/max order quantity, all `numeric`). Approval in Flow; execution writes **one draft PO** in Zoho (`purchaseorder_number` = `vz-<32hex>` correlation, `ignore_auto_number_generation=true`, `reference_number` = proposal id), at most once through the existing attempt row; never `status/issued`, never approve.
 - **Re-find before retry:** no documented PO list filter by number (F§6a) → a list scan within budget until Z-L14 shows a filter; an ambiguous result goes to reconciliation, as WF-01.
 - **Gates:** Z-L14, Z-L18, Z-L19 (draft PO create: required fields under a real org's settings, tax defaults).
 - **Migration:** none (built: WF-06's refs and CHECKs fit; contracts §12.12).
@@ -343,7 +343,7 @@ Sibling plan: `PLAN-WF08-DISPATCH.md` (branch `claude/dispatch-wf-b2f261`, Odoo 
 | # | Question | Default | Alternative |
 |---|---|---|---|
 | D-Z11 | WF-04 stock source | `GET /itemdetails` batched over changed item ids | `GET /items/{id}` one by one |
-| D-Z12 | WF-06 with Zoho | Verzo proposals from Zoho rules + stock, Flow approval, one draft PO | Drive Zoho replenishment tasks (`tasks/generate`; plan gating unknown) |
+| D-Z12 | WF-06 with Zoho | Sayla proposals from Zoho rules + stock, Flow approval, one draft PO | Drive Zoho replenishment tasks (`tasks/generate`; plan gating unknown) |
 | D-Z13 | WF-01 role | Zoho as target first, Flow approves | Zoho native `submit/approve` as the approval step (Professional+) |
 | D-Z14 | Zoho as WF-01 source | After the target works and Z-L6/Z-L7 pass | Build now from draft-PO rows |
 | D-Z15 | WF-07 write steps | Read steps + handoff first, then one write step per sub-wave | All three writes in one wave |

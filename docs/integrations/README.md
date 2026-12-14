@@ -1,4 +1,4 @@
-# Verzo integrations (WF-01)
+# Sayla integrations (WF-01)
 
 WF-01: an Odoo 19 draft RFQ goes to a Flow approval, then exactly one NetSuite `purchaseOrder` is created.
 

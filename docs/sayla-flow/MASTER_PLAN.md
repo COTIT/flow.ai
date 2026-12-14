@@ -1,4 +1,4 @@
-# Verzo Flow master plan
+# Sayla Flow master plan
 
 Status: Phase 1 merged and staging-validated (flag false). Phase 2: 2A merged (#16), 2B merged (#17), 2C merged (#23, `dd8d4ad2f`). Phase 3 merged (#28, #30); agent prompt block waits for the D9 staging validation. Phase 4A (files only) PR open; its prompt rule and live probe also wait for D9. Phase 5 component demand built (SQL `assistant_gap_demand`, k ≥ 3 workspaces; Office `voice:demand`), merged (#25). Phases 4 (files only) and 6 planned; Phase 6 choices deferred. 2D proposed only. Updated 2026-11-10.
 
@@ -7,7 +7,7 @@ Read [CURRENT_HANDOFF.md](CURRENT_HANDOFF.md) before resuming. Actual check evid
 ## Instructions and approved scope
 
 Read root `CLAUDE.md`, the user's supplied AGENTS rules, relevant per-app instructions,
-`.claude/skills/verzo-360-api/SKILL.md` and its checklist before work. Office also has
+`.claude/skills/sayla-360-api/SKILL.md` and its checklist before work. Office also has
 `apps/office/AGENTS.md`; consult installed Next.js docs. Read
 `docs/design/web-redesign/README.md` and the closest approved artboards before UI edits.
 No root `AGENTS.md` existed during this implementation.
@@ -78,7 +78,7 @@ Canonical schema, fields, routes and migration behavior: `apps/api/docs/api/stor
 
 ## Product direction (approved 2026-11-10; guides future planning, not scheduled work)
 
-**"Verzo Flow — A business operating system that adapts to how you work."** Voice-first, adaptive business operating environment: value without learning navigation, building dashboards or configuring UI first.
+**"Sayla Flow — A business operating system that adapts to how you work."** Voice-first, adaptive business operating environment: value without learning navigation, building dashboards or configuring UI first.
 
 Target experience:
 1. Users tell Flow, in plain conversation, which information and workflows matter to them.

@@ -124,7 +124,7 @@ export async function up() {
   }
   lap("files up")
 
-  await exec("cargo", ["build", "--bin", "verzo-360-api"], {
+  await exec("cargo", ["build", "--bin", "sayla-360-api"], {
     cwd: API_DIR,
     env: { ...process.env, SQLX_OFFLINE: "true" },
   })

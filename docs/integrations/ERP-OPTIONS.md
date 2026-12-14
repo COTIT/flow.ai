@@ -3,7 +3,7 @@
 Researched 2026-11-30 from official vendor sources only. A URL follows each claim.
 **UNVERIFIED** means no official page confirmed it. Section 4 is a recommendation, not a fact.
 
-Verzo needs: purchase request → approval → PO; PO / receipt / vendor-bill matching; stock levels and
+Sayla needs: purchase request → approval → PO; PO / receipt / vendor-bill matching; stock levels and
 movements per location; sales order → fulfilment → invoice; reporting.
 
 Caveat: some vendor pages render only with JavaScript or block automated reads (developer.intuit.com app
@@ -61,7 +61,7 @@ Searches found no ERP product named "SendDesk". The user confirmed they meant **
 | Rate limits (Support API, requests/min): Team 200, Growth 400, Professional 400, Enterprise 700, Enterprise Plus 2500 | https://developer.zendesk.com/api-reference/introduction/rate-limits/ |
 | Webhooks API exists | https://developer.zendesk.com/api-reference/webhooks/webhooks-api/webhooks/ |
 
-Where it could fit Verzo: as a **side connector**, not ERP glue. Examples: open a ticket when a goods receipt
+Where it could fit Sayla: as a **side connector**, not ERP glue. Examples: open a ticket when a goods receipt
 is short or a delivery is late, or show order and invoice status inside a ticket. It cannot be a source of
 truth for POs, stock or invoices.
 
@@ -193,13 +193,13 @@ SO = sales order, Ful = fulfilment/shipment, Inv = sales invoice.
 
 1. **Self-hosted Odoo 19 Community first.** It unblocks the Odoo work we already built at zero cost:
    run `odoo:19` beside our dev Postgres, install purchase/stock/account/sale, create an API key, and point
-   the existing JSON-2 client at it. It covers every Verzo object, with no signup and no rate limit. Risk: some
+   the existing JSON-2 client at it. It covers every Sayla object, with no signup and no rate limit. Risk: some
    approval features may be Enterprise-only, so check this in the container first.
 2. **ERPNext (Frappe) second.** It is free in Docker and self-serve on Frappe Cloud. It covers all seven
    objects plus a requisition (Material Request) and has signed webhooks. Its generic `/api/resource/<DocType>`
    shape is close to Odoo's model/method style, so the connector should be cheap to build.
 3. **Zoho Inventory third.** It is the strongest *hosted SaaS* option with a free plan: all seven objects,
-   multi-location stock on the free tier, and documented limits. It proves Verzo against a real cloud
+   multi-location stock on the free tier, and documented limits. It proves Sayla against a real cloud
    tenant with OAuth, where the first two are self-hosted. Watch the 1,000 calls/day on the free plan.
 
 Update 2026-11-30 (user decision): Zoho Inventory build starts now in parallel; NetSuite is the lowest priority.

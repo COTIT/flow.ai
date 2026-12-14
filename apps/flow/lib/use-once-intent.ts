@@ -8,7 +8,7 @@ import { INTENT_LIMIT_MS, intentPending, type SentIntent } from "./once-intent"
 
 /**
  * One message per intent for a task-card button: `send` goes out once, then the button stays
- * pending (disable it, mark it aria-busy) until Verzo answers, fails, or the card's subject
+ * pending (disable it, mark it aria-busy) until Sayla answers, fails, or the card's subject
  * (`key`) changes. A failed send frees it at once.
  */
 export function useOnceIntent(key: string) {

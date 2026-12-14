@@ -40,7 +40,7 @@ export function recordLinks(
   return [{ label: label ?? null, href: `/${resource}/${id.toLowerCase()}` }]
 }
 
-/** A WF-05 report run (started or read by Verzo) as its Office page. */
+/** A WF-05 report run (started or read by Sayla) as its Office page. */
 function reportRun(path: string, data: unknown): RecordLink | undefined {
   const [, , , a, b, c, pathId] = path.split(/[/?]/)
   if (a !== "reports" || b !== "cross" || c !== "runs") return

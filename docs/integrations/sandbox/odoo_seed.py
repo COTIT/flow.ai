@@ -1,4 +1,4 @@
-# odoo shell -d verzo < seed.py ; prints one line "SEEDJSON:{...}" (holds keys: never echo)
+# odoo shell -d sayla < seed.py ; prints one line "SEEDJSON:{...}" (holds keys: never echo)
 import json, time, datetime
 
 def commit_gap():
@@ -22,13 +22,13 @@ write_bot = bot('verzo-write-bot', ['base.group_user', 'purchase.group_purchase_
                                     'stock.group_stock_user', 'stock.group_stock_manager'])
 exp = datetime.datetime.now() + datetime.timedelta(days=89)
 K = env['res.users.apikeys']
-read_key = K.with_user(read_bot)._generate(None, 'verzo-l11', exp)
-write_key = K.with_user(write_bot)._generate(None, 'verzo-l12', exp)
+read_key = K.with_user(read_bot)._generate(None, 'sayla-l11', exp)
+write_key = K.with_user(write_bot)._generate(None, 'sayla-l12', exp)
 
 P = env['res.partner']
-v = P.create({'name': 'Verzo Vendor A', 'supplier_rank': 1})
-w = P.create({'name': 'Verzo Vendor B', 'supplier_rank': 1})
-cust = P.create({'name': 'Verzo Customer', 'customer_rank': 1})
+v = P.create({'name': 'Sayla Vendor A', 'supplier_rank': 1})
+w = P.create({'name': 'Sayla Vendor B', 'supplier_rank': 1})
+cust = P.create({'name': 'Sayla Customer', 'customer_rank': 1})
 buy = env.ref('purchase_stock.route_warehouse0_buy')
 
 def prod(name, seller):
@@ -38,10 +38,10 @@ def prod(name, seller):
         vals['seller_ids'] = [(0, 0, {'partner_id': seller.id, 'price': 10, 'min_qty': 1, 'delay': 3})]
     return env['product.product'].create(vals)
 
-p1 = prod('Verzo Maize 50kg', v)
-p2 = prod('Verzo Beans 25kg', v)
-p3 = prod('Verzo Fertilizer 10kg', v)
-p4 = prod('Verzo Seeds 1kg', None)
+p1 = prod('Sayla Maize 50kg', v)
+p2 = prod('Sayla Beans 25kg', v)
+p3 = prod('Sayla Fertilizer 10kg', v)
+p4 = prod('Sayla Seeds 1kg', None)
 wh = env['stock.warehouse'].search([('company_id', '=', co.id)], limit=1)
 stock = wh.lot_stock_id
 
@@ -88,8 +88,8 @@ inv.action_post()
 # All Documents: plain salesman sees only own or unassigned orders (facts: sale ir_rules), and L17 run 1 read [].
 dispatch_bot = bot('verzo-dispatch-bot', ['base.group_user', 'stock.group_stock_user',
                                           'sales_team.group_sale_salesman_all_leads'])
-dispatch_key = K.with_user(dispatch_bot)._generate(None, 'verzo-l17', exp)
-p5 = prod('Verzo Dispatch Maize 10kg', v)
+dispatch_key = K.with_user(dispatch_bot)._generate(None, 'sayla-l17', exp)
+p5 = prod('Sayla Dispatch Maize 10kg', v)
 env['stock.quant'].with_context(inventory_mode=True).create(
     {'product_id': p5.id, 'location_id': stock.id, 'inventory_quantity': 56}).action_apply_inventory()
 thursday = datetime.datetime.now() + datetime.timedelta(days=(3 - datetime.date.today().weekday()) % 7 or 7)

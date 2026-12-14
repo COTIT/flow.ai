@@ -257,7 +257,7 @@ Constraint at [GH/addons/purchase/models/purchase_order_line.py#L105-L107](https
 
 ## L1 live run — **OBSERVED (live, 2026-11-30, self-hosted Odoo 19.0-20261123 Community, local db `verzo`)**
 
-`cargo test -p verzo-360-api --lib live_l1 -- --ignored --nocapture` → `test integrations::live::live_l1_odoo_read ... ok`. Run against `http://127.0.0.1:8069` with `LIVE_OUTBOUND_TRUSTED=127.0.0.1` ([SANDBOX.md §1b](../SANDBOX.md)), read bot `verzo-read-bot` (groups in [odoo-19-ops.md, LIVE probes](odoo-19-ops.md)), company 1, RFQ 1. This is a self-hosted Community DB, not a Custom-plan Odoo Online instance; the JSON-2 controller (`rpc`, auto-installed) and bearer auth behaved as [DOC] describes.
+`cargo test -p sayla-360-api --lib live_l1 -- --ignored --nocapture` → `test integrations::live::live_l1_odoo_read ... ok`. Run against `http://127.0.0.1:8069` with `LIVE_OUTBOUND_TRUSTED=127.0.0.1` ([SANDBOX.md §1b](../SANDBOX.md)), read bot `verzo-read-bot` (groups in [odoo-19-ops.md, LIVE probes](odoo-19-ops.md)), company 1, RFQ 1. This is a self-hosted Community DB, not a Custom-plan Odoo Online instance; the JSON-2 controller (`rpc`, auto-installed) and bearer auth behaved as [DOC] describes.
 
 ```text
 === OBSERVED L1: capability checks ===
@@ -337,10 +337,10 @@ Constraint at [GH/addons/purchase/models/purchase_order_line.py#L105-L107](https
         "buyer:1": "OdooBot",
         "company:1": "My Company",
         "currency:1": "USD",
-        "product:1": "Verzo Maize 50kg",
-        "product:2": "Verzo Beans 25kg",
+        "product:1": "Sayla Maize 50kg",
+        "product:2": "Sayla Beans 25kg",
         "uom:1": "Units",
-        "vendor:8": "Verzo Vendor One"
+        "vendor:8": "Sayla Vendor One"
       },
       "lines": [
         {

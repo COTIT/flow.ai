@@ -14,8 +14,8 @@ const TYPES = ["choose", "set", "add", "remove"] as const
 type Kind = (typeof TYPES)[number]
 
 /**
- * Verzo asked which product: pick it from the answer's own records, and say how stock should
- * change. Set total maps to setting levels, Add/Remove to a stock change; Verzo still proposes
+ * Sayla asked which product: pick it from the answer's own records, and say how stock should
+ * change. Set total maps to setting levels, Add/Remove to a stock change; Sayla still proposes
  * the exact change for review. Only words and the record id leave this card.
  */
 export function Clarify() {

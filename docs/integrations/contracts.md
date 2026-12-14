@@ -20,7 +20,7 @@ Status: **frozen** for children C1, C2, C3a, C3b, C4a, C4b and C5. Source: `docs
 | K5 | Append-only tables use `BEFORE UPDATE OR DELETE … FOR EACH ROW EXECUTE FUNCTION <fn>()`, where the fn raises `ERRCODE = 'restrict_violation'`. | `migrations/20261101120000_farm_supply.up.sql:62-70`; `migrations/20261109130000_farm_supply_corrections.up.sql:81-88` |
 | K6 | Four-eyes enforced in the schema: `CHECK (decided_by <> requested_by)` plus a composite FK to the request's `(id, requested_by)`. | `migrations/20261109130000_farm_supply_corrections.up.sql:52-62` |
 | K7 | Enums are `text NOT NULL CHECK (col IN (...))`. `updated_at` is set by the repo SQL (`updated_at = now()`); there is no trigger. | `migrations/20261115100000_accounting_core.up.sql:40-47`; 63 files under `src/` contain `updated_at = now()` |
-| K8 | Reversible migration pairs `YYYYMMDDHHMMSS_<name>.{up,down}.sql`, created with `sqlx migrate add -r`. The latest on base is `20261115140000_inventory_valuation`. | `.claude/skills/verzo-360-api/SKILL.md:86`; `ls migrations` |
+| K8 | Reversible migration pairs `YYYYMMDDHHMMSS_<name>.{up,down}.sql`, created with `sqlx migrate add -r`. The latest on base is `20261115140000_inventory_valuation`. | `.claude/skills/sayla-360-api/SKILL.md:86`; `ls migrations` |
 | K9 | Routes are `/v1/workspace/{workspace}/<resource>[/{id}]`. The `#[utoipa::path]` path omits the `/v1` prefix, which is added by `.nest("/v1", v1)`. Update is `POST /{id}`, with no PUT or PATCH. | `docs/api/conventions.md` "Routes and errors"; `src/lib.rs:164`; `src/modules/farm_supply_corrections/handlers.rs:27` |
 | K10 | Response shapes: create `201 {"data":{"<x>_id":"<uuid>"}}`; get `{"data":{…}}`; list `{"data":[…],"meta":{current_page,from,last_page,per_page,to,total}}`; update and delete `{"message":"ok"}`. Paging `page`/`page_size` defaults to 50 with a max of 100. | `docs/api/conventions.md` "Routes and errors", "Lists"; `src/http/list.rs:43-60`; `src/http/response.rs:11-30` |
 | K11 | Guard order: 401, then 404 (outsider, or a malformed or unknown workspace), then 403 (inactive member or missing permission via `Can<P>`), then 422. An unknown or foreign `{id}` is 404 with `The requested resource could not be found.` | `src/http/workspace.rs:1-3,58-93,115-125`; `src/error.rs:85-87,278-282` |
@@ -33,7 +33,7 @@ Status: **frozen** for children C1, C2, C3a, C3b, C4a, C4b and C5. Source: `docs
 | K18 | Credentials: `CredentialKey::seal(workspace, path, plain)` / `open(…)`, XChaCha20-Poly1305 with AAD = workspace + path. `workspace_credentials` has PK `(workspace_id, path)`, a fixed path CHECK list, and `PATHS` mirrored and pinned by a test that counts the paths. GET prints the mask `********`. | `src/crypto.rs:19,66-114`; `migrations/20261021151609_credentials.up.sql:5-22`; `src/modules/settings/credentials.rs:5-56` |
 | K19 | Outbound HTTP goes through `Outbound::send` (DNS guard against private and metadata addresses). | `src/outbound.rs:28,43` |
 | K20 | Provider precedent: an enum with one variant per adapter and `async fn` methods; no `async_trait` crate and no trait objects. Errors are a small `thiserror` enum. | `src/payments/mod.rs:113-165`; `Cargo.toml` (no `async-trait`); edition 2024 (`Cargo.toml:4`) |
-| K21 | Layers per module: `mod.rs, routes.rs, handlers.rs, service.rs, repo.rs, dto.rs, model.rs`, created only as needed. API docs go in `apps/api/docs/api/<feature>.md` (the folder exists: 67 files incl. `conventions.md`, `settings.md`, `jobs.md`), with entries in `apps/api/CHANGELOG.md`. There is no repo-root `docs/api/`. | `.claude/skills/verzo-360-api/SKILL.md:28-56,91-96`; `ls apps/api/docs/api` |
+| K21 | Layers per module: `mod.rs, routes.rs, handlers.rs, service.rs, repo.rs, dto.rs, model.rs`, created only as needed. API docs go in `apps/api/docs/api/<feature>.md` (the folder exists: 67 files incl. `conventions.md`, `settings.md`, `jobs.md`), with entries in `apps/api/CHANGELOG.md`. There is no repo-root `docs/api/`. | `.claude/skills/sayla-360-api/SKILL.md:28-56,91-96`; `ls apps/api/docs/api` |
 | K22 | Routes are mounted in `openapi::private()` with `.merge(<module>::routes::private())`. Each module's `routes.rs` lists `routes!(handlers::x)`. | `src/openapi.rs:140-251`; `src/modules/farm_supply_corrections/routes.rs:8-15` |
 | K23 | Generated client: `apps/api/openapi.json` comes from `pnpm --filter @sayla/api openapi`, then `orval` writes `packages/api-client/src/generated/*`. | `apps/api/package.json:10`; `packages/api-client/orval.config.ts:7,10`; `packages/api-client/package.json:11-12` |
 | K24 | Shared UI exports are `@sayla/ui/components/*` → `src/components/*.tsx`. `Notice{variant: info\|success\|warning\|error, title, children?, action?, live?}` and `EmptyState{title, description?, action?, icon?}`. | `packages/ui/package.json:2,41-47`; `packages/ui/src/components/notice.tsx:10,35-48`; `packages/ui/src/components/empty-state.tsx:6-19` |
@@ -1002,7 +1002,7 @@ Status: **frozen** for build children B1.1, B1.2, B2.1, B2.2, B3 and B4. Source:
 - **Version:** `contracts v1.2 (2026-11-21)`: v1.1 plus §11.
 - **Money rule (once for all of §11):** money and quantity columns are `bigint` minor units where the name ends in `_minor`, otherwise Postgres `numeric` (exact; provider decimals parsed via `serde_json` arbitrary_precision → `rust_decimal`, bound as `Decimal`, rendered as JSON strings per K25). Every sum, extension, variance, tolerance, threshold, estimate and rounding is computed in SQL. Rust only parses and binds; frontends only display.
 - **Table rules:** as §2 (K1 id, K2 `workspace_id` + `<t>_workspace_id_id_key`, composite FKs `(workspace_id, x_id) → x (workspace_id, id)`, `created_at`, `updated_at` on mutable tables, `text(a..b)` = `char_length` CHECK, AO = append-only per K5). Not repeated per table below.
-- **Paths:** relative to `/v1` (K9), `{workspace}` as in §5. Every route gets a cross-workspace 404 test (K11). Every route's `operation_id` is listed; it is `disposition: "internal"` in `operation-policy.json` unless §11.12 names it as a Verzo tool.
+- **Paths:** relative to `/v1` (K9), `{workspace}` as in §5. Every route gets a cross-workspace 404 test (K11). Every route's `operation_id` is listed; it is `disposition: "internal"` in `operation-policy.json` unless §11.12 names it as a Sayla tool.
 - **Permissions:** no new keys (catalog stays at 263). `view` = `integration.view`, `reconcile` = `integration.reconcile`, `approve` = `integration.approve`, `manage` = `integration.manage`.
 
 ### 11.1 Migrations (one per build child, reversible, K8)
@@ -1410,7 +1410,7 @@ Terminal: `rejected`, `done`, `superseded`. Approval request for a proposal: `wo
 
 **`workflow_run_steps`**: `run_id` (FK), `step_no int CHECK (>= 0)`, `step_key text(1..64)`, `capability_key text(1..100) NULL`, `status CHECK IN ('pending','running','waiting','done','failed','skipped','handed_off')`, `input jsonb`, `output jsonb NULL`, `due_at timestamptz NULL` (waits), `approval_request_id uuid NULL`, `execution_id uuid NULL` (composite FKs). `UNIQUE (run_id, step_no)`.
 
-**Spec JSON v1** (what Verzo drafts and the validator reads)
+**Spec JSON v1** (what Sayla drafts and the validator reads)
 ```jsonc
 { "v": 1, "title": "Wholesale order",
   "steps": [ { "key": "s1", "kind": "trigger|condition|approval|action|wait_until|manual_handoff",
@@ -1473,7 +1473,7 @@ Terminal: `succeeded`, `failed`, `cancelled`. Step: `pending → running → don
   "steps": [ { "step_no","step_key","capability_key","status","due_at","approval_request_id","execution": ExecutionSummary|null } ] }
 ```
 
-### 11.12 Verzo tools (`apps/office/lib/voice/operation-policy.json`)
+### 11.12 Sayla tools (`apps/office/lib/voice/operation-policy.json`)
 
 | operation_id | disposition | risk | authorization `allOf` | other |
 |---|---|---|---|---|
@@ -1565,12 +1565,12 @@ WF-06 and WF-07 executions reuse the WF-01 kinds (§3.7). New: `expectation_met`
 | # | item | choice | reason |
 |---|---|---|---|
 | B1.2-A | `report_rows` CHECKs (changes §11.9) | `CHECK ((match_state = 'unmatched') = (cardinality(right_record_ids) = 0))` and `CHECK (match_state <> 'ambiguous' OR cardinality(right_record_ids) > 1)`. `ambiguous` = more than one NetSuite sales order matches the template; a `matched` row may cite one sales order's several invoices | the frozen CHECK made a partly invoiced delivery (one SO, two invoices) impossible to store as `matched` |
-| B1.2-B | `rfq_vs_po` window | Odoo `purchase.order.write_date` inside the window; UI and Verzo label it "changed in window", never "ordered" | `purchase.order.date_order` is in no facts pack; `write_date` is the field WF-01 already polls (O1) |
+| B1.2-B | `rfq_vs_po` window | Odoo `purchase.order.write_date` inside the window; UI and Sayla label it "changed in window", never "ordered" | `purchase.order.date_order` is in no facts pack; `write_date` is the field WF-01 already polls (O1) |
 | B1.2-C | NetSuite invoice discovery window (`fulfilled_without_invoice`) | `tranDate ON_OR_AFTER` the earliest matched NetSuite SO `tranDate`, labelled | an invoice made from a sales order is not dated before it; `date_from` would miss invoices issued before the delivery window |
 | B1.2-D | Odoo row ceiling | our own 100,000-row cap, same `row_ceiling` reason, labelled as ours | Odoo documents no ceiling (R2-N8 is NetSuite only) |
 | B1.2-E | `cross_erp_exceptions` content | the member's `saved` definitions: latest finished run counts and per-currency totals; each slot also queues one fresh run per saved definition | no new column on `scheduled_reports` |
 | B1.2-F | WF-05 pair setup (parent decision) | `POST …/integrations/pairs` accepts `workflow_key: "wf05_report"` (same sides: Odoo source, NetSuite target). Activation of a report pair checks only that both connections are active; WF-01's Odoo approval controls do not apply | a report pair only reads; without a route the feature could only be set up with SQL |
-| B1.2-G | Join rule routes (parent decision) | `GET` and `POST …/integrations/pairs/{pair}/join-rules/{rule}` (`integrations_join_rules_get` view, `integrations_join_rules_save` manage), `rule` = `so_external_id_template`; POST inserts or replaces by `(pair, rule_key)`; `{template}` 1..200 chars containing `{source_id}`; 404 for another workspace's pair, a non-report pair or another rule. Both `internal` in the Verzo policy | K9 has no PUT (R-2), so the upsert is a POST |
+| B1.2-G | Join rule routes (parent decision) | `GET` and `POST …/integrations/pairs/{pair}/join-rules/{rule}` (`integrations_join_rules_get` view, `integrations_join_rules_save` manage), `rule` = `so_external_id_template`; POST inserts or replaces by `(pair, rule_key)`; `{template}` 1..200 chars containing `{source_id}`; 404 for another workspace's pair, a non-report pair or another rule. Both `internal` in the Sayla policy | K9 has no PUT (R-2), so the upsert is a POST |
 | B1.2-H | Review limits (rust + security review) | a run covers at most 366 days, years 2000..2100; a run for the same pair, template and dates while one is queued or running answers with that run (no second job); at most 10 saved definitions per member; one-by-one NetSuite record reads stop at 5,000 per run (`partial`, `page_limit`); deliveries without a sale order are left out; a sale order's amount counts on its first delivery only (backorders); NetSuite ids must be `[0-9A-Za-z_-]` | bounded load on the customer's systems; no false exceptions or double totals |
 
 ### 11.18 Resolved by B2.1 (2026-11-21, parent approved)
@@ -1677,7 +1677,7 @@ No new `AppError::Reason` codes in ZW1. Provider errors use the existing `ErrorC
 | not sent / connection lost (read) | `transient` | `Zoho could not be reached. It will be tried again.` |
 | host refused by the address guard | `validation` | `Zoho host refused: <reason>` |
 | 429 code 44 | `transient` | `Zoho's per-minute limit was reached. It will be tried again.` |
-| 429 code 45 | `transient` | `Zoho's daily API limit for this organization is used up. Verzo tries again tomorrow.` |
+| 429 code 45 | `transient` | `Zoho's daily API limit for this organization is used up. Sayla tries again tomorrow.` |
 | 429 other | `transient` | `Zoho is busy. It will be tried again.` |
 | 401 after one refresh + retry | `auth` | `Zoho refused the access token. Create a new Self Client code and save a new refresh token.` |
 | token endpoint refuses | `auth` | `Zoho refused the refresh token (<error or status>).` |
@@ -1748,7 +1748,7 @@ No new `AppError::Reason` codes. `ProviderError.code` = `exc_type` when present;
 | 409, or 417 `UniqueValidationError` (unique Custom Field clash, E-L6) | `conflict` | first server message (≤ 200 chars) or `ERPNext refused a duplicate.` |
 | 417 `TimestampMismatchError` | `conflict` | `The ERPNext document changed meanwhile.` |
 | 417 other | `validation` | first server message (≤ 200 chars, tags stripped) or `ERPNext refused the request.` |
-| 429 | `transient` | `ERPNext asked Verzo to slow down. It will be tried again.` |
+| 429 | `transient` | `ERPNext asked Sayla to slow down. It will be tried again.` |
 | 5xx (incl. 508) | `transient` | `ERPNext had a server error. It will be tried again.` |
 | other status | `unknown` | first server message or `ERPNext refused the request.` |
 | 2xx not the documented shape / not JSON | `unknown` | `ERPNext sent a reply that could not be read (<what>).` |

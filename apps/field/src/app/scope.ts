@@ -8,7 +8,7 @@ import { queryKeys } from '@/lib/queryKeys'
 export interface ScopeNames {
   villages: Record<string, string>
   positions?: Record<string, [number, number]>
-  /** Verzo workspaces (RUAHA projects). */
+  /** Sayla workspaces (RUAHA projects). */
   projects: Record<string, string>
 }
 

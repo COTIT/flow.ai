@@ -94,7 +94,7 @@ export function Headline({ text }: { text: string }) {
   )
 }
 
-/** A slow loop of what Verzo does. Plain: the same items as a still, wrapped list. */
+/** A slow loop of what Sayla does. Plain: the same items as a still, wrapped list. */
 export function FeatureLoop({
   label,
   items,

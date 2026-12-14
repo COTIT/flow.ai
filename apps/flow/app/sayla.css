@@ -394,7 +394,7 @@ body.sayla {
 .sayla [data-orb] {
   position: absolute;
 }
-.sayla .verzo-orb {
+.sayla .sayla-orb {
   opacity: 0.54;
   mix-blend-mode: soft-light;
 }

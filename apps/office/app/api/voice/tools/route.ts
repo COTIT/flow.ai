@@ -254,7 +254,7 @@ async function handle(request: Request, scope: GapScope) {
         !manyRecords.test(query) &&
         !/status|task|pending|last/i.test(query)
       ) {
-        // Logged for review: a real gap in Verzo, or a request outside its scope.
+        // Logged for review: a real gap in Sayla, or a request outside its scope.
         noteVoiceFailure("unsupported", undefined, query)
         return voiceResponse({
           tools: [],

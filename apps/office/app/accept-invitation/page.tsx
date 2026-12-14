@@ -169,7 +169,7 @@ function InviteSkeleton() {
   )
 }
 
-/** New to Verzo: make a login, which joins the account at once. */
+/** New to Sayla: make a login, which joins the account at once. */
 function Register({
   invite,
   code,

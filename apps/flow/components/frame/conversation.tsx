@@ -477,7 +477,7 @@ export function ConversationToggle({
   onToggle,
 }: {
   open: boolean
-  /** Verzo replied while the rail was hidden. */
+  /** Sayla replied while the rail was hidden. */
   unread?: boolean
   onToggle: () => void
 }) {

@@ -198,13 +198,13 @@ export const VoiceContext = createContext<VoiceContextValue | null>(null)
 export type { VoiceContextValue }
 export function useVoice() {
   const value = useContext(VoiceContext)
-  if (!value) throw new Error("Voice controls require VerzoVoiceProvider")
+  if (!value) throw new Error("Voice controls require SaylaVoiceProvider")
   return value
 }
 const signOutExpired = () => sessionStore.getState().signOut("expired")
 const sameHref = (href: string) => href
 
-export function VerzoVoiceProvider({
+export function SaylaVoiceProvider({
   children,
   ...host
 }: { children: ReactNode } & VoiceHost) {

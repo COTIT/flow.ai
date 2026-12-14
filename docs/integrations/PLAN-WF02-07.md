@@ -1,9 +1,9 @@
-# Verzo glue layer: WF-02 to WF-07 plan (rev 1)
+# Sayla glue layer: WF-02 to WF-07 plan (rev 1)
 
 Status: **APPROVED 2026-11-21 by the user, all default decisions D-21..D-74 accepted.** Written on branch `claude/verzo-wf02-07-plan`. Build waves B0a..B4 run one child at a time; B5 (sandbox) last.
 
 **Inputs**
-- Stories: `~/Downloads/verzo_odoo_netsuite_workflow_stories.md` (unvalidated backlog, 2026-11-17).
+- Stories: `~/Downloads/sayla_odoo_netsuite_workflow_stories.md` (unvalidated backlog, 2026-11-17).
 - Facts: `facts/odoo-19-ops.md` (R2-O1..O11), `facts/netsuite-rest-ops.md` (R2-N1..N11), `facts/odoo-19.md` (O1..O6), `facts/netsuite-rest.md` (N1..N6, JWT, PATCH).
 - WF-01: `PLAN.md` (rev 1..5), `contracts.md`, `README.md` (gates L1..L6), `SANDBOX.md`.
 
@@ -37,7 +37,7 @@ Status: **APPROVED 2026-11-21 by the user, all default decisions D-21..D-74 acce
 | Live smoke kit | `#[ignore]` tests per gate | `src/integrations/live.rs:148-582` |
 | Permissions | `integration.{approve, approve_high, manage, reconcile, view}` | `src/modules/permissions/catalog.rs:113-114` |
 | UI | `ApprovalList`, `PurchaseApprovalCard`, `ExecutionStatus`, `IncidentBadge`; `/approvals/purchases` in Office and Flow; Office `/settings/integrations/[pair]/mappings` | `packages/ui/src/components/business-approvals/*`, `apps/{office,flow}/app/(app)/approvals/purchases/`, `apps/office/app/(app)/settings/integrations/` |
-| Verzo tool layer | Tools = OpenAPI operations listed in a reviewed policy file (`disposition`, `risk`, `authorization`), generated into the catalog. WF-01 routes are all `internal` (not assistant tools) | `apps/office/lib/voice/operation-policy.json`, `apps/office/scripts/generate-voice-catalog.mjs`, `apps/office/lib/voice/catalog.{ts,generated.json}` |
+| Sayla tool layer | Tools = OpenAPI operations listed in a reviewed policy file (`disposition`, `risk`, `authorization`), generated into the catalog. WF-01 routes are all `internal` (not assistant tools) | `apps/office/lib/voice/operation-policy.json`, `apps/office/scripts/generate-voice-catalog.mjs`, `apps/office/lib/voice/catalog.{ts,generated.json}` |
 | Scheduled reports | member's own read-only reports by email; `report CHECK IN ('sales_summary','attention','overdue_invoices','stock')` | `src/modules/scheduled_reports/*`, `migrations/20261109120000_scheduled_reports.up.sql:6` |
 
 **Absent for WF-02..07:** any read of receipts, bills, stock, sales or invoices; a generic read snapshot; review cases; expectation tracking; report runs; workflow definitions; any assistant-exposed integration tool.
@@ -113,7 +113,7 @@ Status: **APPROVED 2026-11-21 by the user, all default decisions D-21..D-74 acce
   - `GET /workspace/{ws}/workflows/matches?pair=&result=` · `GET …/matches/{po_ref}` · `POST …/matches/{po_ref}/rerun`
   - `GET /workspace/{ws}/review-cases?workflow_key=` · `POST /workspace/{ws}/review-cases/{id}/decide {decision: accept|request_correction, reason, snapshot_seen}`
   - `GET|PUT /workspace/{ws}/integrations/pairs/{pair}/tolerances`
-- **UI:** Office `/integrations/matching` (list + PO detail with three columns ordered / received / billed per line, source references). Shared `MatchTable`, `ReviewCaseCard` in `packages/ui/src/components/integrations/`. Not a Verzo tool in v1.
+- **UI:** Office `/integrations/matching` (list + PO detail with three columns ordered / received / billed per line, source references). Shared `MatchTable`, `ReviewCaseCard` in `packages/ui/src/components/integrations/`. Not a Sayla tool in v1.
 
 ### 3.5 Acceptance tests
 | Test | Proves |
@@ -288,14 +288,14 @@ Status: **APPROVED 2026-11-21 by the user, all default decisions D-21..D-74 acce
 ## 6. WF-05 Unified operational and financial reporting
 
 ### 6.1 Exists vs gap
-- **Exists:** clients, `external_links` (WF-01 RFQ ↔ PO), scheduled-report runner, the Verzo tool catalog pipeline.
-- **Gap:** X1/X2, report templates, join rules, report runs with traceable rows, totals in SQL, Verzo read tools, saved reports and alerts.
+- **Exists:** clients, `external_links` (WF-01 RFQ ↔ PO), scheduled-report runner, the Sayla tool catalog pipeline.
+- **Gap:** X1/X2, report templates, join rules, report runs with traceable rows, totals in SQL, Sayla read tools, saved reports and alerts.
 
 ### 6.2 Process and ownership
 
 | Question | Rule (default; D-51..D-54) |
 |---|---|
-| Who defines the query | **Fixed templates** in `apps/api`. Verzo picks a template and fills typed params; it never writes SQL or a provider filter |
+| Who defines the query | **Fixed templates** in `apps/api`. Sayla picks a template and fills typed params; it never writes SQL or a provider filter |
 | First templates | `fulfilled_without_invoice` (the story's example) and `rfq_vs_po` (WF-01 links) |
 | Joins | only through a declared join rule (D-51) or `external_links`. 0 candidates → `unmatched`; >1 → `ambiguous` (listed, never picked) |
 | Final accounting values | NetSuite (D-52); Odoo amounts shown as "operational" |
@@ -320,7 +320,7 @@ Status: **APPROVED 2026-11-21 by the user, all default decisions D-21..D-74 acce
 | NetSuite SO `externalId` lookup by `q=externalId IS` | N2 | PARTIAL | L2 |
 | SuiteQL columns, type codes, session time zone | R2-N8 | UNVERIFIED | **L8** (not used until passed) |
 
-### 6.4 Data model, states, jobs, routes, Verzo tools
+### 6.4 Data model, states, jobs, routes, Sayla tools
 - **Migration** `<ts>_wf05_reports.{up,down}.sql` (creates X1 `ext_records`, X2 `ext_read_runs`; widens `workflow_key` with `wf05_report`):
   - `report_join_rules(pair_id, rule_key CHECK('so_external_id_template'), template text)`; e.g. NetSuite `salesOrder.externalId = 'odoo-so-' || <sale.order id>` (customer-declared; D-51).
   - `report_definitions(pair_id, template_key CHECK(fulfilled_without_invoice/rfq_vs_po), params jsonb, saved bool, created_by)`.
@@ -329,11 +329,11 @@ Status: **APPROVED 2026-11-21 by the user, all default decisions D-21..D-74 acce
 - **Jobs:** `wf05_report_run` (on demand, `dedupe_key = run id`). Saved alerts: widen `scheduled_reports.report` with `cross_erp_exceptions` (reuses its mailer and slots; D-54).
 - **Routes** (`integration.view`):
   - `GET /workspace/{ws}/reports/cross/templates` · `POST /workspace/{ws}/reports/cross/runs {template_key, pair_id, date_from, date_to}` → 202 + run id · `GET …/runs/{id}` (rows, totals per currency, filters, tz, as-of, source links) · `POST|GET /workspace/{ws}/reports/cross/definitions`
-- **Verzo tools** (`apps/office/lib/voice/operation-policy.json`, regenerate the catalog):
+- **Sayla tools** (`apps/office/lib/voice/operation-policy.json`, regenerate the catalog):
   - `reports_cross_templates_list`, `reports_cross_runs_create`, `reports_cross_runs_get`: `disposition: "execute"`, `risk: "read"`, `allOf: ["integration.view"]`, `retry.mode: "reconcile_only"`.
   - `reports_cross_definitions_create`: `risk: "write"` (Flow row only), confirmation field `template_key`.
-  - Verzo's answer must quote the run's tz, date range, currency totals and the `unmatched/ambiguous` counts from the API; it never computes a figure itself.
-- **UI:** Office `/reports/cross` (template picker, run table, totals per currency, ambiguous badge, links to source records). Flow: the Verzo answer card links to the same run.
+  - Sayla's answer must quote the run's tz, date range, currency totals and the `unmatched/ambiguous` counts from the API; it never computes a figure itself.
+- **UI:** Office `/reports/cross` (template picker, run table, totals per currency, ambiguous badge, links to source records). Flow: the Sayla answer card links to the same run.
 
 ### 6.5 Acceptance tests
 | Test | Proves |
@@ -348,8 +348,8 @@ Status: **APPROVED 2026-11-21 by the user, all default decisions D-21..D-74 acce
 | `wf05_429_retries_run_completes` | transient then OK |
 | `wf05_odoo_permission_denied_readable` | AccessError → run `failed`, category `authorization` |
 | `wf05_no_writes_either_side` | fake logs: reads only |
-| `wf05_verzo_tool_policy_read_only` | catalog test: the 3 run tools are `risk: read`, require `integration.view` |
-| `wf05_verzo_cannot_pass_raw_filter` | unknown param → 422 |
+| `wf05_sayla_tool_policy_read_only` | catalog test: the 3 run tools are `risk: read`, require `integration.view` |
+| `wf05_sayla_cannot_pass_raw_filter` | unknown param → 422 |
 | `wf05_saved_alert_scheduled_reports` | `cross_erp_exceptions` mails only the member's own login |
 | `wf05_cancelled_delivery_excluded` | `state='cancel'` never appears |
 | `wf05_other_workspace_refused` | 404 on runs, definitions |
@@ -437,14 +437,14 @@ Status: **APPROVED 2026-11-21 by the user, all default decisions D-21..D-74 acce
 ## 8. WF-07 Configurable order-to-fulfillment orchestration
 
 ### 8.1 Exists vs gap
-- **Exists:** static capability registry (`capability.rs`), generic executions/attempts/events (W1), approvals, incidents/expectations (X4), the Verzo tool policy pipeline with `risk` and `confirmationFields`.
-- **Gap:** versioned definitions, a step library bound to capabilities, a validator, a run engine with pinned versions, pause/resume, manual hand-off, Verzo draft tools, UI.
+- **Exists:** static capability registry (`capability.rs`), generic executions/attempts/events (W1), approvals, incidents/expectations (X4), the Sayla tool policy pipeline with `risk` and `confirmationFields`.
+- **Gap:** versioned definitions, a step library bound to capabilities, a validator, a run engine with pinned versions, pause/resume, manual hand-off, Sayla draft tools, UI.
 
 ### 8.2 Process and ownership
 
 | Question | Rule (default; D-71..D-74) |
 |---|---|
-| Who authors | Verzo turns the user's words into a **draft spec** by calling a tool; the API validates it. Verzo never executes steps |
+| Who authors | Sayla turns the user's words into a **draft spec** by calling a tool; the API validates it. Sayla never executes steps |
 | Step kinds | `trigger`, `condition`, `approval`, `action`, `wait_until`, `manual_handoff`. Conditions use a fixed operator set over earlier step outputs; no code, no expressions |
 | Allowed actions | only registered capabilities with `side_effect`, `required_permission`, `required_fields`, `provider`, `owner_system`, `gate` metadata. Unknown → validation error; capability not available on the connection's last probe → `manual_handoff` or activation blocked |
 | Dangerous actions | any `side_effect=true` step must be preceded by an `approval` step; the validator refuses otherwise |
@@ -473,7 +473,7 @@ Status: **APPROVED 2026-11-21 by the user, all default decisions D-21..D-74 acce
 | Odoo `sale.order` fields | F2 | UNVERIFIED | F2 |
 | Capability discovery: `fields_get`; metadata catalog | R2-O9, R2-N10 | VERIFIED / PARTIAL | L13 |
 
-### 8.4 Data model, states, jobs, routes, Verzo tools
+### 8.4 Data model, states, jobs, routes, Sayla tools
 - **Migration** `<ts>_wf07_definitions.{up,down}.sql` (widens `workflow_key` with `wf07_custom`):
   - `workflow_definitions(key, title, status CHECK(draft/published/retired), created_by)`, unique `(ws, key)`.
   - `workflow_definition_versions(definition_id, version int, spec jsonb (≤64KB), spec_hash char(64), validation jsonb, created_by, published_by NULL, published_at NULL)`; trigger forbids UPDATE once `published_at` is set; `CHECK (published_by IS NULL OR published_by <> created_by)` (D-74).
@@ -484,7 +484,7 @@ Status: **APPROVED 2026-11-21 by the user, all default decisions D-21..D-74 acce
   - `POST /workspace/{ws}/workflows/definitions/validate` (spec in, report out: unknown steps, missing fields, owner system per step, dangerous steps, gates not passed)
   - `POST …/definitions` (create draft version) · `GET …/definitions/{id}` · `POST …/definitions/{id}/versions/{v}/test` (dry run against fakes/recorded snapshots, no writes) · `POST …/versions/{v}/publish` · `POST …/definitions/{id}/retire`
   - `GET /workspace/{ws}/workflows/runs?definition=` · `GET …/runs/{id}` · `POST …/runs/{id}/resume` · `POST …/runs/{id}/cancel`
-- **Verzo tools** (policy file): `workflows_definitions_validate` (`risk: read`), `workflows_definitions_create` (`risk: write`, confirmation fields `title`, `steps`), `workflows_runs_list`/`_get` (`risk: read`). **`publish`, `resume`, `cancel` stay `internal`** (Office UI only; humans publish).
+- **Sayla tools** (policy file): `workflows_definitions_validate` (`risk: read`), `workflows_definitions_create` (`risk: write`, confirmation fields `title`, `steps`), `workflows_runs_list`/`_get` (`risk: read`). **`publish`, `resume`, `cancel` stay `internal`** (Office UI only; humans publish).
 - **UI:** Office `/integrations/workflows` (spec view as a step list with owner system and danger marks, validation report, test run, publish, run history with step timeline). Flow shows paused runs that wait on the current user.
 
 ### 8.5 Acceptance tests
@@ -502,8 +502,8 @@ Status: **APPROVED 2026-11-21 by the user, all default decisions D-21..D-74 acce
 | `wf07_invoice_exists_already_no_transform` | existing invoice for SO → step `done` without POST |
 | `wf07_ambiguous_transform_reconciles` | timeout → no second POST without grant |
 | `wf07_test_run_makes_no_writes` | dry run: fake logs reads only |
-| `wf07_verzo_create_requires_confirmation` | catalog: `workflows_definitions_create` has confirmation fields; publish is `internal` |
-| `wf07_verzo_draft_cannot_publish` | tool path cannot reach publish |
+| `wf07_sayla_create_requires_confirmation` | catalog: `workflows_definitions_create` has confirmation fields; publish is `internal` |
+| `wf07_sayla_draft_cannot_publish` | tool path cannot reach publish |
 | `wf07_cancel_does_not_undo_side_effects` | cancel after invoice → run `cancelled`, invoice untouched, event recorded |
 | `wf07_other_workspace_refused` | 404 on definitions and runs |
 | Playwright `wf07-workflows.spec.ts` | validate, test, publish, run timeline; desktop + 375px |
@@ -552,11 +552,11 @@ Rules (memory + WF-01 practice): **one heavy child at a time** (laptop RAM rule)
 | B0a | parent | `contracts.md` §11: frozen names for X1..X7 and every table, enum, route, job kind, error code below | this plan approved | — |
 | B0b | R3 facts | F1..F4 (docs only) | — | Opus 5.5 medium |
 | B1.1 | WF-03 + X4/X5/X6 | incidents widening, expectations, health job, incident UI | B0a | Opus 5.5 high (concurrency) |
-| B1.2 | WF-05 + X1/X2/X7 | snapshots, read runs, fetch helpers, templates, report runs, Verzo read tools, scheduled alert | B1.1, B0b (F2, F3) | Opus 5.5 medium |
+| B1.2 | WF-05 + X1/X2/X7 | snapshots, read runs, fetch helpers, templates, report runs, Sayla read tools, scheduled alert | B1.1, B0b (F2, F3) | Opus 5.5 medium |
 | B2.1 | WF-02 + X3 | matcher, tolerances, review cases (Odoo triad; NetSuite triad stubbed until L7) | B1.2, B0b (F1, F3) | Opus 5.5 medium |
 | B2.2 | WF-04 | stock scopes, checks, cases | B2.1 (X3) | Opus 5.5 medium |
 | B3 | WF-06 | proposals, `action_replenish` execution, reconcile | B2.2, B0b (F4) | Opus 5.5 high (at-most-once write) |
-| B4 | WF-07 | definitions, validator, engine, Verzo draft tools | B3 | Fable 5.2 high |
+| B4 | WF-07 | definitions, validator, engine, Sayla draft tools | B3 | Fable 5.2 high |
 | B5 | sandbox | L7..L14 live runs (REV 5: sandbox last) + facts update | sandboxes exist | parent |
 
 **Why this order holds (fact-based):** WF-03 and WF-05 need no unverified write behaviour and create the pieces others reuse (X4 for every writer, X1/X2 for every reader). WF-02 and WF-04 need X1 and add X3. WF-06 needs WF-04's stock reads and WF-01 links (D-63). WF-07 composes WF-04, WF-06 and X4. The proposed order is kept unchanged.
@@ -568,7 +568,7 @@ Rules (memory + WF-01 practice): **one heavy child at a time** (laptop RAM rule)
 - Releasing, creating, scheduling or approving any payment (`vendorPayment`, Odoo register payment).
 - Stock adjustments in either ERP by default (D-44 alt only, behind approval and L16).
 - PATCH/PUT on records another system owns; bidirectional field sync; FX conversion; tax mapping.
-- Free-form SQL, SuiteQL or Odoo domains from Verzo; LLM-computed figures.
+- Free-form SQL, SuiteQL or Odoo domains from Sayla; LLM-computed figures.
 - Demand forecasting; driving NetSuite Order Items, Demand Planning or MRP (no REST operation, R2-N9).
 - Driving native approval workflows (NetSuite 3 Way Match, Odoo `account_3way_match`).
 - Inbound webhooks (D-33 alt only); NetSuite system notes; observing third-party connectors (D-31 alt only).
@@ -586,10 +586,10 @@ Rules (memory + WF-01 practice): **one heavy child at a time** (laptop RAM rule)
 | Workflow | Buildable now | Gated |
 |---|---|---|
 | WF-03 | all of it (uses WF-01 facts and existing code) | production claim: L1, L5 |
-| WF-05 | Odoo side (after F2/F3), NetSuite invoice reads via record API, templates, totals, Verzo read tools | NetSuite date filter L10; permissions L13; SuiteQL L8 not used |
+| WF-05 | Odoo side (after F2/F3), NetSuite invoice reads via record API, templates, totals, Sayla read tools | NetSuite date filter L10; permissions L13; SuiteQL L8 not used |
 | WF-02 | Odoo triad quantity matching (after F1/F3 for amounts), tolerances, cases, UI | **NetSuite triad not built until L7 + L10** (link semantics are undocumented; a fake would be guesswork) |
 | WF-04 | Odoo quants, NetSuite per-location fields from RAB, compare, cases, UI | unit semantics L9; NetSuite movements L8; permissions L11/L13 |
 | WF-06 | proposals, overlap checks, `action_replenish` execution with W1 | rights L12; F4 for orderpoint fields |
-| WF-07 | definitions, validator, engine, approval/wait/handoff steps, Verzo draft tools | invoice transform step L14; SO fields F2 |
+| WF-07 | definitions, validator, engine, approval/wait/handoff steps, Sayla draft tools | invoice transform step L14; SO fields F2 |
 
 **Open before B1:** approval of this plan; D-21..D-74 (all have defaults); the parent's B0a contracts. **Open before any production claim:** L7..L14 plus the existing L1..L6.

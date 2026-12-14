@@ -178,7 +178,7 @@ string is not.
 | `dbError.lotQuarantined` | This batch is on hold, so it can't be sent. Release it first. | Bechi hii imesimamishwa, kwa hiyo haiwezi kutumwa. Iruhusu kwanza. | draft | Flag: Drafter: 'imesimamishwa' (on hold) and 'Iruhusu' (release) composed; no glossary terms. |
 | `dbError.lotRecalled` | This batch is recalled, so it can't be sent. | Bechi hii imerudishwa, kwa hiyo haiwezi kutumwa. | draft | Flag: Drafter: 'imerudishwa' (recalled) composed; no glossary term for a product recall. |
 | `dbError.notAwaitingVerification` | That record is not awaiting verification. | Rekodi hiyo haisubiri kuhakikiwa. | draft |  |
-| `dbError.noteRequired` | The note field is required to approve or reject. | Maelezo yanahitajika ili kuidhinisha au kukataa. | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
+| `dbError.noteRequired` | The note field is required to approve or reject. | Maelezo yanahitajika ili kuidhinisha au kukataa. | draft | Flag: Drafter: Claude, Sayla port step 7; unreviewed. |
 | `dbError.notLinkedToFarmer` | Your account is not linked to a registered farmer. | Akaunti yako haijaunganishwa na mkulima aliyesajiliwa. | draft |  |
 | `dbError.outsideYourVillages` | Outside your villages | Nje ya vijiji vyako | draft |  |
 | `dbError.payoutAlreadyVoid` | This payout is already voided. | Malipo haya yameshabatilishwa. | draft |  |
@@ -243,7 +243,7 @@ string is not.
 | `equipment.hoursRange` | Hours per day run from 0 to 24. | Saa kwa siku ni kuanzia 0 hadi 24. | draft |  |
 | `equipment.indicative` | Indicative | Ya makadirio | draft | Prices are INDICATIVE, never quotations. Must not read as a firm offer. |
 | `equipment.moreThanZero` | This must be more than zero. | Hii lazima iwe zaidi ya sifuri. | draft |  |
-| `equipment.noEstimateTitle` | No estimate for this machine | Hakuna makadirio ya mashine hii | draft | Always labelled an ESTIMATE. Not a measurement, not a commitment. Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
+| `equipment.noEstimateTitle` | No estimate for this machine | Hakuna makadirio ya mashine hii | draft | Always labelled an ESTIMATE. Not a measurement, not a commitment. Flag: Drafter: Claude, Sayla port step 7; unreviewed. |
 | `equipment.noneDetail` | Equipment appears here once the programme adds it. | Vifaa vitaonekana hapa mradi utakapoviongeza. | draft | Flag: Cross-check (natural): "programu itakapoviongeza" can read as "when the app adds them". |
 | `equipment.noneTitle` | No equipment listed yet | Bado hakuna vifaa vilivyoorodheshwa | draft |  |
 | `equipment.notANumber` | Enter a number. | Weka namba. | draft |  |
@@ -403,7 +403,7 @@ string is not.
 | `nav.closeMenu` | Close menu | Funga menyu | draft |  |
 | `nav.crops` | Crops | Mazao | draft |  |
 | `nav.demand` | Demand | Mahitaji | draft |  |
-| `nav.dispatch` | Dispatch | Tuma mzigo | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
+| `nav.dispatch` | Dispatch | Tuma mzigo | draft | Flag: Drafter: Claude, Sayla port step 7; unreviewed. |
 | `nav.equipment` | Resources | Rasilimali | draft | Flag: Drafter: 'Rasilimali' (resources) not in glossary: unverified. Same word as nav.catalogue; shortened from 'Vifaa na mikopo' on 19 Oct 2026 so the tab label stays on one line. |
 | `nav.featureOff` | This feature isn't switched on for your project | Huduma hii haijawashwa kwa mradi wako | draft |  |
 | `nav.menu` | Menu | Menyu | draft |  |
@@ -743,8 +743,8 @@ string is not.
 | `selectRole.title` | Choose a role | Chagua jukumu | draft | Flag: Drafter: 'Jukumu' used for 'role'; not in glossary. |
 | `selectRole.wholeProject` | Whole project | Mradi mzima | draft |  |
 | `setPassword.confirm` | Type it again | Liandike tena | draft |  |
-| `setPassword.current` | Temporary password or PIN | Neno la siri la muda au PIN | draft | Flag: Drafter: Claude, Verzo port step 2; unreviewed. |
-| `setPassword.currentRequired` | Enter your temporary password or PIN. | Weka neno lako la siri la muda au PIN. | draft | Flag: Drafter: Claude, Verzo port step 2; unreviewed. |
+| `setPassword.current` | Temporary password or PIN | Neno la siri la muda au PIN | draft | Flag: Drafter: Claude, Sayla port step 2; unreviewed. |
+| `setPassword.currentRequired` | Enter your temporary password or PIN. | Weka neno lako la siri la muda au PIN. | draft | Flag: Drafter: Claude, Sayla port step 2; unreviewed. |
 | `setPassword.detail` | You signed in with a temporary password or PIN. Choose a new one that only you know. | Uliingia kwa neno la siri la muda au PIN. Chagua neno la siri jipya ambalo unalijua wewe tu. | draft | Flag: Drafter: 'wewe tu' used for emphasis (only you know it); acceptable per tone rule but reviewer may prefer 'ambalo ni wewe pekee unalijua'. |
 | `setPassword.mismatch` | The two passwords are not the same. | Maneno ya siri uliyoandika hayafanani. | draft |  |
 | `setPassword.password` | New password | Neno la siri jipya | draft |  |
@@ -765,8 +765,8 @@ string is not.
 | `supply.buying` | Buying… | Inanunua… | draft |  |
 | `supply.buyNeeds` | Choose a village, crop and raw product, enter a lot code and price per kg, and keep at least one harvest line. | Chagua kijiji, zao na bidhaa ghafi, weka msimbo wa fungu na bei kwa kilo, na acha angalau mstari mmoja wa mavuno. | draft |  |
 | `supply.buyTitle` | Buy harvest | Nunua mavuno | draft |  |
-| `supply.cancel` | Cancel | Ghairi | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
-| `supply.choose` | Choose… | Chagua… | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
+| `supply.cancel` | Cancel | Ghairi | draft | Flag: Drafter: Claude, Sayla port step 7; unreviewed. |
+| `supply.choose` | Choose… | Chagua… | draft | Flag: Drafter: Claude, Sayla port step 7; unreviewed. |
 | `supply.chooseWarehouse` | Choose a receiving warehouse before buying harvest. | Chagua ghala la kupokea mavuno kabla ya kununua. | draft |  |
 | `supply.code` | Lot code | Msimbo wa fungu | draft | Flag: Drafter (8 Dec 2026): reworded to follow Brenda Kiwelu's 7 Dec 2026 word choices (docs/i18n-glossary.md, Editorial decisions). The sentence as a whole is unreviewed. |
 | `supply.createRaw` | Create raw product | Unda bidhaa ghafi | draft |  |
@@ -774,22 +774,22 @@ string is not.
 | `supply.crop` | Crop | Zao | draft |  |
 | `supply.currency` | Currency | Sarafu | draft |  |
 | `supply.dispatchIntro` | Send harvest you bought to a linked shop. | Tuma bidhaa kutoka kwenye fungu kwenda dukani kupitia muunganisho unaotumika. | reviewed |  |
-| `supply.dispatchTitle` | Dispatch | Tuma mzigo | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
-| `supply.field.farmer_count` | Number of farmers | Idadi ya wakulima | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
-| `supply.field.harvest_window` | Harvest window | Kipindi cha mavuno | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
-| `supply.field.village` | Village | Kijiji | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
+| `supply.dispatchTitle` | Dispatch | Tuma mzigo | draft | Flag: Drafter: Claude, Sayla port step 7; unreviewed. |
+| `supply.field.farmer_count` | Number of farmers | Idadi ya wakulima | draft | Flag: Drafter: Claude, Sayla port step 7; unreviewed. |
+| `supply.field.harvest_window` | Harvest window | Kipindi cha mavuno | draft | Flag: Drafter: Claude, Sayla port step 7; unreviewed. |
+| `supply.field.village` | Village | Kijiji | draft | Flag: Drafter: Claude, Sayla port step 7; unreviewed. |
 | `supply.grantCheckId` | Check the workspace id above. | Kagua kitambulisho cha akaunti hapo juu. | draft |  |
 | `supply.granted` | Link granted | Muunganisho umetolewa | draft | Flag: Drafter (8 Dec 2026): reworded to follow Brenda Kiwelu's 7 Dec 2026 word choices (docs/i18n-glossary.md, Editorial decisions). The sentence as a whole is unreviewed. |
 | `supply.grantedOn` | Granted {{date}} | Umetolewa {{date}} | draft | Keep {{date}} Flag: Drafter (8 Dec 2026): reworded to follow Brenda Kiwelu's 7 Dec 2026 word choices (docs/i18n-glossary.md, Editorial decisions). The sentence as a whole is unreviewed. |
-| `supply.grantFields` | Fields the shop may show | Taarifa ambazo duka linaweza kuonyesha | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
-| `supply.granting` | Granting… | Inatoa… | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
+| `supply.grantFields` | Fields the shop may show | Taarifa ambazo duka linaweza kuonyesha | draft | Flag: Drafter: Claude, Sayla port step 7; unreviewed. |
+| `supply.granting` | Granting… | Inatoa… | draft | Flag: Drafter: Claude, Sayla port step 7; unreviewed. |
 | `supply.grantLooking` | Looking up the shop… | Inatafuta duka… | draft |  |
 | `supply.grantNeedsShop` | Enter the shop's workspace id. Its name shows here before you grant. | Weka kitambulisho cha akaunti ya duka. Jina lake litaonekana hapa kabla ya kutoa muunganisho. | draft | Flag: Drafter: 'kitambulisho cha akaunti' follows supply.grantTo. Composed sentence. |
 | `supply.grantShopFound` | This id belongs to {{shop}}. | Kitambulisho hiki ni cha {{shop}}. | draft | Keep {{shop}} |
 | `supply.grantSubmit` | Grant link | Toa muunganisho | draft | Flag: Drafter (8 Dec 2026): reworded to follow Brenda Kiwelu's 7 Dec 2026 word choices (docs/i18n-glossary.md, Editorial decisions). The sentence as a whole is unreviewed. |
 | `supply.grantTitle` | Grant a link | Toa muunganisho | draft | Flag: Drafter (8 Dec 2026): reworded to follow Brenda Kiwelu's 7 Dec 2026 word choices (docs/i18n-glossary.md, Editorial decisions). The sentence as a whole is unreviewed. |
-| `supply.grantTo` | Shop workspace id | Kitambulisho cha akaunti ya duka | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
-| `supply.grantToHint` | Ask the shop to share its workspace ID. Paste the full ID here, then check the shop name. | Omba duka likupe kitambulisho cha akaunti yake. Bandika kitambulisho chote hapa, kisha hakiki jina la duka. | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
+| `supply.grantTo` | Shop workspace id | Kitambulisho cha akaunti ya duka | draft | Flag: Drafter: Claude, Sayla port step 7; unreviewed. |
+| `supply.grantToHint` | Ask the shop to share its workspace ID. Paste the full ID here, then check the shop name. | Omba duka likupe kitambulisho cha akaunti yake. Bandika kitambulisho chote hapa, kisha hakiki jina la duka. | draft | Flag: Drafter: Claude, Sayla port step 7; unreviewed. |
 | `supply.grantToShop` | Grant link to {{shop}} | Toa muunganisho kwa {{shop}} | draft | Keep {{shop}} |
 | `supply.invalidShop` | We couldn’t find this shop. Check the workspace ID with the shop and try again. | Hatukupata duka hili. Hakiki kitambulisho cha akaunti na duka kisha ujaribu tena. | draft |  |
 | `supply.lineRow` | {{farmer}} · {{plot}} · {{available}} kg left | {{farmer}} · {{plot}} · kilo {{available}} zimebaki | draft | Keep {{farmer}} {{plot}} {{available}} |
@@ -799,7 +799,7 @@ string is not.
 | `supply.linksTitle` | Supply links | Maduka yaliyounganishwa | reviewed |  |
 | `supply.lot` | Lot | Fungu | reviewed |  |
 | `supply.lotNoFreeStock` | No stock is available to send from this lot. Choose another lot. | Hakuna akiba ya kutuma kutoka kwenye fungu hili. Chagua fungu lingine. | draft |  |
-| `supply.noFields` | No farmer fields | Hakuna taarifa za wakulima | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
+| `supply.noFields` | No farmer fields | Hakuna taarifa za wakulima | draft | Flag: Drafter: Claude, Sayla port step 7; unreviewed. |
 | `supply.noFreeStock` | No stock is available to send. Buy harvest into a warehouse in step 1. | Hakuna akiba ya kutuma. Nunua mavuno na uyahifadhi ghalani katika hatua ya 1. | draft |  |
 | `supply.noHarvestsDetail` | Only verified actual harvests of this village and crop with kg left can be bought, and not by the person who verified them. | Mavuno halisi yaliyothibitishwa ya kijiji na zao hili yenye kilo zilizobaki tu ndiyo yanaweza kununuliwa, na si na aliyeyathibitisha. | draft |  |
 | `supply.noHarvestsTitle` | No harvest to buy | Hakuna mavuno ya kununua | draft |  |
@@ -811,45 +811,45 @@ string is not.
 | `supply.noRawDetail` | Create one to hold this harvest as stock. | Iunde ili kuhifadhi mavuno haya kama hisa. | draft |  |
 | `supply.noRawTitle` | No raw product for {{crop}} yet | Bado hakuna bidhaa ghafi ya {{crop}} | draft | Keep {{crop}} |
 | `supply.noStock` | This lot holds no stock. | Fungu hili halina akiba. | draft | Flag: Drafter (8 Dec 2026): reworded to follow Brenda Kiwelu's 7 Dec 2026 word choices (docs/i18n-glossary.md, Editorial decisions). The sentence as a whole is unreviewed. |
-| `supply.noTransfersDetail` | Transfers you send show here. | Mizigo unayotuma itaonekana hapa. | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
-| `supply.noTransfersTitle` | Nothing sent yet | Hakuna kilichotumwa bado | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
+| `supply.noTransfersDetail` | Transfers you send show here. | Mizigo unayotuma itaonekana hapa. | draft | Flag: Drafter: Claude, Sayla port step 7; unreviewed. |
+| `supply.noTransfersTitle` | Nothing sent yet | Hakuna kilichotumwa bado | draft | Flag: Drafter: Claude, Sayla port step 7; unreviewed. |
 | `supply.noWarehouses` | No warehouse is set up. Ask a workspace owner or admin to add one before buying harvest. | Hakuna ghala lililosajiliwa. Mwombe mmiliki au msimamizi wa nafasi ya kazi aongeze ghala kabla ya kununua mavuno. | draft | Flag: Drafter: 'ghala' follows supply.warehouse; 'nafasi ya kazi' follows supply.noRawAsk. Composed sentence. |
 | `supply.openLinks` | Open Supply links | Fungua Maduka yaliyounganishwa | draft |  |
 | `supply.price` | Price per kg | Bei kwa kilo | draft | Prices are INDICATIVE, never quotations. Must not read as a firm offer. |
 | `supply.product` | Raw product | Bidhaa ghafi | draft |  |
-| `supply.quantity` | Quantity | Kiasi | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
+| `supply.quantity` | Quantity | Kiasi | draft | Flag: Drafter: Claude, Sayla port step 7; unreviewed. |
 | `supply.rawCreate` | Create | Unda | draft |  |
 | `supply.rawDefault` | Raw {{crop}} | {{crop}} ghafi | draft | Keep {{crop}} |
 | `supply.rawDetail` | Kept in kg and tracked in stock, net price 0, the workspace's default VAT. Sold nowhere: not in the shop and not at the till. Check the name, then confirm. | Huhifadhiwa kwa kilo na kufuatiliwa kwenye hisa, bei halisi 0, VAT ya kawaida ya nafasi ya kazi. Haiuzwi popote: si dukani wala kwenye till. Kagua jina, kisha thibitisha. | draft |  |
 | `supply.rawName` | Name | Jina | draft |  |
 | `supply.rawTitle` | Create raw product for {{crop}}? | Unda bidhaa ghafi ya {{crop}}? | draft | Keep {{crop}} |
-| `supply.received` | Received {{quantity}} | Imepokelewa {{quantity}} | draft | Keep {{quantity}} Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
+| `supply.received` | Received {{quantity}} | Imepokelewa {{quantity}} | draft | Keep {{quantity}} Flag: Drafter: Claude, Sayla port step 7; unreviewed. |
 | `supply.receivingWarehouse` | Receiving warehouse | Ghala la kupokea mavuno | draft |  |
-| `supply.revoke` | Revoke | Batilisha | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
+| `supply.revoke` | Revoke | Batilisha | draft | Flag: Drafter: Claude, Sayla port step 7; unreviewed. |
 | `supply.revoked` | Link revoked | Muunganisho umebatilishwa | draft | Flag: Drafter (8 Dec 2026): reworded to follow Brenda Kiwelu's 7 Dec 2026 word choices (docs/i18n-glossary.md, Editorial decisions). The sentence as a whole is unreviewed. |
 | `supply.revokeDetail` | {{partner}} can no longer receive lots over it. A revoked link stays revoked. | {{partner}} haitaweza tena kupokea mafungu kupitia muunganisho huu. Muunganisho uliobatilishwa unabaki hivyo. | draft | Keep {{partner}} Flag: Drafter (8 Dec 2026): reworded to follow Brenda Kiwelu's 7 Dec 2026 word choices (docs/i18n-glossary.md, Editorial decisions). The sentence as a whole is unreviewed. |
 | `supply.revokeTitle` | Revoke this link? | Batilisha muunganisho huu? | draft | Flag: Drafter (8 Dec 2026): reworded to follow Brenda Kiwelu's 7 Dec 2026 word choices (docs/i18n-glossary.md, Editorial decisions). The sentence as a whole is unreviewed. |
-| `supply.send` | Send | Tuma | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
+| `supply.send` | Send | Tuma | draft | Flag: Drafter: Claude, Sayla port step 7; unreviewed. |
 | `supply.sendDetail` | {{quantity}} of lot {{lot}} to {{partner}}. It leaves the lot now. | {{quantity}} ya fungu {{lot}} kwa {{partner}}. Inatoka kwenye fungu sasa. | draft | Keep {{quantity}} {{lot}} {{partner}} Flag: Drafter (8 Dec 2026): reworded to follow Brenda Kiwelu's 7 Dec 2026 word choices (docs/i18n-glossary.md, Editorial decisions). The sentence as a whole is unreviewed. |
 | `supply.sendFormTitle` | Send lot stock to a shop | Tuma akiba ya fungu dukani | draft |  |
-| `supply.sending` | Sending… | Inatuma… | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
+| `supply.sending` | Sending… | Inatuma… | draft | Flag: Drafter: Claude, Sayla port step 7; unreviewed. |
 | `supply.sendNeeds` | Choose a link, lot and warehouse, and enter a quantity. | Chagua muunganisho, fungu na ghala, na weka kiasi. | draft |  |
-| `supply.sendTitle` | Send this stock? | Tuma akiba hii? | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
-| `supply.sent` | Sent. | Imetumwa. | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
+| `supply.sendTitle` | Send this stock? | Tuma akiba hii? | draft | Flag: Drafter: Claude, Sayla port step 7; unreviewed. |
+| `supply.sent` | Sent. | Imetumwa. | draft | Flag: Drafter: Claude, Sayla port step 7; unreviewed. |
 | `supply.setupWarehouse` | Set up the first warehouse | Sajili ghala la kwanza | draft |  |
-| `supply.status.dispatched` | Dispatched | Kimetumwa | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
+| `supply.status.dispatched` | Dispatched | Kimetumwa | draft | Flag: Drafter: Claude, Sayla port step 7; unreviewed. |
 | `supply.status.live` | Live | Inatumika | reviewed |  |
-| `supply.status.pending` | Pending | Inasubiri | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
-| `supply.status.received` | Received | Kimepokelewa | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
+| `supply.status.pending` | Pending | Inasubiri | draft | Flag: Drafter: Claude, Sayla port step 7; unreviewed. |
+| `supply.status.received` | Received | Kimepokelewa | draft | Flag: Drafter: Claude, Sayla port step 7; unreviewed. |
 | `supply.status.revoked` | Revoked | Umebatilishwa | draft | Flag: Drafter (8 Dec 2026): reworded to follow Brenda Kiwelu's 7 Dec 2026 word choices (docs/i18n-glossary.md, Editorial decisions). The sentence as a whole is unreviewed. |
 | `supply.stepBuy` | Step 1 · Buy harvest | Hatua ya 1 · Nunua mavuno | draft | Flag: Drafter: 'Hatua ya 1' (step 1) composed; 'hatua' attested only as 'stage' (ESS page, glossary 'under review'). UNVERIFIED as a UI step label. |
 | `supply.stepSend` | Step 2 · Send to shop | Hatua ya 2 · Tuma dukani | draft | Flag: Drafter: 'Hatua ya 2' as supply.stepBuy. UNVERIFIED. |
 | `supply.stepsLabel` | Dispatch steps | Hatua za kutuma mzigo | draft | Flag: Drafter: 'Hatua za kutuma mzigo' composed (screen-reader tab list label). UNVERIFIED. |
-| `supply.stockRow` | {{available}} available · {{level}} on hand, {{reserved}} held for orders | {{available}} zinapatikana · {{level}} zipo, {{reserved}} zimeshikiliwa kwa oda | draft | Keep {{available}} {{level}} {{reserved}} Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
+| `supply.stockRow` | {{available}} available · {{level}} on hand, {{reserved}} held for orders | {{available}} zinapatikana · {{level}} zipo, {{reserved}} zimeshikiliwa kwa oda | draft | Keep {{available}} {{level}} {{reserved}} Flag: Drafter: Claude, Sayla port step 7; unreviewed. |
 | `supply.stockTitle` | Stock of this lot | Akiba ya fungu hili | draft | Flag: Drafter (8 Dec 2026): reworded to follow Brenda Kiwelu's 7 Dec 2026 word choices (docs/i18n-glossary.md, Editorial decisions). The sentence as a whole is unreviewed. |
-| `supply.transfersTitle` | Sent transfers | Mizigo iliyotumwa | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
+| `supply.transfersTitle` | Sent transfers | Mizigo iliyotumwa | draft | Flag: Drafter: Claude, Sayla port step 7; unreviewed. |
 | `supply.village` | Village | Kijiji | draft |  |
-| `supply.warehouse` | From warehouse | Kutoka ghala | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
+| `supply.warehouse` | From warehouse | Kutoka ghala | draft | Flag: Drafter: Claude, Sayla port step 7; unreviewed. |
 | `supply.warehouseHint` | This will be the default warehouse for new purchases. Earlier purchases stay unchanged. | Hili litakuwa ghala la kawaida kwa manunuzi mapya. Manunuzi ya awali hayatabadilika. | draft |  |
 | `supply.warehouseName` | Warehouse name | Jina la ghala | draft |  |
 | `supply.warehouseTaken` | A warehouse already uses this name. Enter a different name. | Tayari kuna ghala lenye jina hili. Weka jina lingine. | draft |  |
@@ -1124,8 +1124,8 @@ string is not.
 | `catalogue.add.loan` | Add a loan listing | Ongeza mkopo kwenye orodha | draft |  |
 | `catalogue.adding` | Adding… | Inaongeza… | draft |  |
 | `catalogue.addSubmit` | Add to the catalogue | Ongeza kwenye orodha | draft |  |
-| `catalogue.categories.add` | Add category | Ongeza aina | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
-| `catalogue.categories.title` | Equipment categories | Aina za vifaa | draft | Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
+| `catalogue.categories.add` | Add category | Ongeza aina | draft | Flag: Drafter: Claude, Sayla port step 7; unreviewed. |
+| `catalogue.categories.title` | Equipment categories | Aina za vifaa | draft | Flag: Drafter: Claude, Sayla port step 7; unreviewed. |
 | `catalogue.categoryCreated` | Category added | Aina imeongezwa | draft | Flag: Drafter: Claude, field states step 3; unreviewed. |
 | `catalogue.chooseCategory` | Choose a category | Chagua kundi | draft |  |
 | `catalogue.code` | Code | Msimbo | draft |  |
@@ -1217,8 +1217,8 @@ string is not.
 | `opportunity.attach` | Attach | Ambatisha | draft | An opportunity is NOT a sale, a delivery or a payment. "Accepted" means both sides agreed to keep talking. |
 | `opportunity.attachClosedDetail` | This opportunity is closed, so its supply no longer counts as committed. A line attached here would record a commitment against nothing. | Fursa hii imefungwa, kwa hiyo ugavi wake haujahesabiwa tena kuwa umeahidiwa. Mstari ulioambatishwa hapa ungerekodi ahadi isiyo na fursa hai inayoihusu. | draft | An opportunity is NOT a sale, a delivery or a payment. "Accepted" means both sides agreed to keep talking. |
 | `opportunity.attachClosedTitle` | Nothing more can be attached | Hakuna kinachoweza kuambatishwa tena | draft | An opportunity is NOT a sale, a delivery or a payment. "Accepted" means both sides agreed to keep talking. |
-| `opportunity.attachConfirmDetail` | {{kg}} from {{farmer}} will count as committed to this opportunity. A supply line cannot be edited or removed afterwards. | Kiasi cha {{kg}} kutoka kwa {{farmer}} kitahesabiwa kuwa kimeahidiwa kwa fursa hii. Mstari wa ugavi hauwezi kuhaririwa wala kuondolewa baadaye. | draft | An opportunity is NOT a sale, a delivery or a payment. "Accepted" means both sides agreed to keep talking. Keep {{kg}} {{farmer}} Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
-| `opportunity.attachConfirmTitle` | Attach this supply? | Ambatisha ugavi huu? | draft | An opportunity is NOT a sale, a delivery or a payment. "Accepted" means both sides agreed to keep talking. Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
+| `opportunity.attachConfirmDetail` | {{kg}} from {{farmer}} will count as committed to this opportunity. A supply line cannot be edited or removed afterwards. | Kiasi cha {{kg}} kutoka kwa {{farmer}} kitahesabiwa kuwa kimeahidiwa kwa fursa hii. Mstari wa ugavi hauwezi kuhaririwa wala kuondolewa baadaye. | draft | An opportunity is NOT a sale, a delivery or a payment. "Accepted" means both sides agreed to keep talking. Keep {{kg}} {{farmer}} Flag: Drafter: Claude, Sayla port step 7; unreviewed. |
+| `opportunity.attachConfirmTitle` | Attach this supply? | Ambatisha ugavi huu? | draft | An opportunity is NOT a sale, a delivery or a payment. "Accepted" means both sides agreed to keep talking. Flag: Drafter: Claude, Sayla port step 7; unreviewed. |
 | `opportunity.attached` | Supply added | Ugavi umeongezwa | draft | An opportunity is NOT a sale, a delivery or a payment. "Accepted" means both sides agreed to keep talking. Flag: Drafter: Claude, field states step 3; unreviewed. |
 | `opportunity.attachHarvest` | Available harvest | Mavuno yanayopatikana | draft | An opportunity is NOT a sale, a delivery or a payment. "Accepted" means both sides agreed to keep talking. |
 | `opportunity.attaching` | Attaching… | Inaambatisha… | draft | An opportunity is NOT a sale, a delivery or a payment. "Accepted" means both sides agreed to keep talking. |
@@ -1273,11 +1273,11 @@ string is not.
 | `ops.colStatus` | Status | Hali | draft |  |
 | `ops.colSubmitted` | Submitted | Imewasilishwa | draft |  |
 | `ops.colVillage` | Village | Kijiji | draft |  |
-| `ops.confirmApproveDetail` | An approved request cannot be undone. | Ombi lililoidhinishwa haliwezi kurudishwa. | draft | Flag: Drafter: Claude, Verzo port step 7c; unreviewed. |
-| `ops.confirmApproveTitle` | Approve this request? | Idhinisha ombi hili? | draft | Flag: Drafter: Claude, Verzo port step 7c; unreviewed. |
-| `ops.confirmCancel` | Go back | Rudi | draft | Flag: Drafter: Claude, Verzo port step 7c; unreviewed. |
-| `ops.confirmRejectDetail` | A rejected request cannot be undone. | Ombi lililokataliwa haliwezi kurudishwa. | draft | Flag: Drafter: Claude, Verzo port step 7c; unreviewed. |
-| `ops.confirmRejectTitle` | Reject this request? | Kataa ombi hili? | draft | Flag: Drafter: Claude, Verzo port step 7c; unreviewed. |
+| `ops.confirmApproveDetail` | An approved request cannot be undone. | Ombi lililoidhinishwa haliwezi kurudishwa. | draft | Flag: Drafter: Claude, Sayla port step 7c; unreviewed. |
+| `ops.confirmApproveTitle` | Approve this request? | Idhinisha ombi hili? | draft | Flag: Drafter: Claude, Sayla port step 7c; unreviewed. |
+| `ops.confirmCancel` | Go back | Rudi | draft | Flag: Drafter: Claude, Sayla port step 7c; unreviewed. |
+| `ops.confirmRejectDetail` | A rejected request cannot be undone. | Ombi lililokataliwa haliwezi kurudishwa. | draft | Flag: Drafter: Claude, Sayla port step 7c; unreviewed. |
+| `ops.confirmRejectTitle` | Reject this request? | Kataa ombi hili? | draft | Flag: Drafter: Claude, Sayla port step 7c; unreviewed. |
 | `ops.decisionNote` | Decision note | Maelezo ya uamuzi | draft |  |
 | `ops.farm` | Farm | Shamba | draft |  |
 | `ops.filterStatus` | Status | Hali | draft |  |
@@ -1342,11 +1342,11 @@ string is not.
 | `surveyAdmin.empty` | No surveys yet. | Bado hakuna madodoso. | draft |  |
 | `surveyAdmin.fields.audit_rate` | Vouchers held for audit (%) | Vocha zinazoshikiliwa kwa ukaguzi (%) | draft | Flag: Drafter: 'Vocha zinazoshikiliwa kwa ukaguzi' composed from glossary 'held for audit'; unverified. |
 | `surveyAdmin.fields.closes_at` | Closes on (optional) | Linafungwa tarehe (si lazima) | draft |  |
-| `surveyAdmin.fields.currency` | Currency | Sarafu | draft | Flag: Drafter: Claude, Verzo port step 5; unreviewed. |
+| `surveyAdmin.fields.currency` | Currency | Sarafu | draft | Flag: Drafter: Claude, Sayla port step 5; unreviewed. |
 | `surveyAdmin.fields.description_en` | Description (English) | Maelezo (Kiingereza) | draft |  |
 | `surveyAdmin.fields.description_sw` | Description (Swahili) | Maelezo (Kiswahili) | draft |  |
 | `surveyAdmin.fields.max_households` | Most households (optional) | Idadi ya juu ya kaya (si lazima) | draft |  |
-| `surveyAdmin.fields.reward_amount` | Incentive per household | Motisha kwa kila kaya | draft | Flag: Drafter: Claude, Verzo port step 5; unreviewed. |
+| `surveyAdmin.fields.reward_amount` | Incentive per household | Motisha kwa kila kaya | draft | Flag: Drafter: Claude, Sayla port step 5; unreviewed. |
 | `surveyAdmin.fields.title_en` | Title (English) | Kichwa (Kiingereza) | draft |  |
 | `surveyAdmin.fields.title_sw` | Title (Swahili) | Kichwa (Kiswahili) | draft |  |
 | `surveyAdmin.from` | From | Kuanzia | draft |  |
@@ -1651,7 +1651,7 @@ string is not.
 | `villages.basis` | Capacity basis | Msingi wa uwezo | draft | Capacity is PLANNED or NAMEPLATE, never measured. Always shown with its basis. |
 | `villages.capacity` | Planned capacity (kW) | Uwezo uliopangwa (kW) | draft | Capacity is PLANNED or NAMEPLATE, never measured. Always shown with its basis. |
 | `villages.capacitySaved` | Capacity saved | Uwezo umehifadhiwa | draft | Capacity is PLANNED or NAMEPLATE, never measured. Always shown with its basis. Flag: Drafter: Claude, field states step 3; unreviewed. |
-| `villages.capacityTitle` | New planned capacity for {{name}} | Uwezo mpya uliopangwa wa {{name}} | draft | Capacity is PLANNED or NAMEPLATE, never measured. Always shown with its basis. Keep {{name}} Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
+| `villages.capacityTitle` | New planned capacity for {{name}} | Uwezo mpya uliopangwa wa {{name}} | draft | Capacity is PLANNED or NAMEPLATE, never measured. Always shown with its basis. Keep {{name}} Flag: Drafter: Claude, Sayla port step 7; unreviewed. |
 | `villages.code` | Code | Msimbo | draft |  |
 | `villages.colCapacity` | Planned capacity | Uwezo uliopangwa | draft | Capacity is PLANNED or NAMEPLATE, never measured. Always shown with its basis. |
 | `villages.colCode` | Code | Msimbo | draft |  |
@@ -1673,7 +1673,7 @@ string is not.
 | `villages.officerNote` | Field officers see a new village only once they are assigned to it. | Maafisa wa Ruaha wataona kijiji kipya pale tu watakapopangiwa. | draft |  |
 | `villages.plannedNote` | Capacity is a planned figure, not a measurement. Each figure shows what the plan is based on. | Uwezo ni kiasi kilichopangwa, si kipimo. Kila kiasi kinaonyesha msingi wa mpango huo. | draft | Flag: Drafter (8 Dec 2026): reworded to follow Brenda Kiwelu's 7 Dec 2026 word choices (docs/i18n-glossary.md, Editorial decisions). The sentence as a whole is unreviewed. |
 | `villages.required` | Required. | Hii ni lazima. | draft |  |
-| `villages.setCapacity` | Set capacity | Weka uwezo | draft | Capacity is PLANNED or NAMEPLATE, never measured. Always shown with its basis. Flag: Drafter: Claude, Verzo port step 7; unreviewed. |
+| `villages.setCapacity` | Set capacity | Weka uwezo | draft | Capacity is PLANNED or NAMEPLATE, never measured. Always shown with its basis. Flag: Drafter: Claude, Sayla port step 7; unreviewed. |
 | `villages.simultaneity` | Simultaneity factor | Kigezo cha wakati mmoja | reviewed |  |
 | `villages.simultaneityHint` | Between 0 and 1. Leave 1 if not yet planned. | Kati ya 0 na 1. Acha 1 kama bado haijapangwa. | draft |  |
 | `villages.simultaneityNote` | Not all machines run at the same time. For example, 0.8 means only 80% of the machines are used together. | Si mashine zote zinawaka kwa wakati mmoja. Mfano: 0.8 maana yake ni asilimia 80 tu ya mashine zinatumika kwa pamoja. | reviewed |  |

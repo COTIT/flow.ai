@@ -24,9 +24,9 @@ const draft = {
   status: "draft",
   blocked_reasons: [] as string[],
   source_provider: "odoo",
-  product_label: "Verzo Maize 50kg",
+  product_label: "Sayla Maize 50kg",
   location_label: "WH/Stock",
-  supplier_label: "Verzo Vendor One" as string | null,
+  supplier_label: "Sayla Vendor One" as string | null,
   qty: "15.0",
   uom_label: "Units",
   unit_price: "1.335" as string | null,
@@ -47,14 +47,14 @@ const blocked = {
   id: "rp2",
   status: "blocked",
   blocked_reasons: ["netsuite_on_order_unacknowledged"],
-  product_label: "Verzo Beans 25kg",
+  product_label: "Sayla Beans 25kg",
   netsuite_on_order: "7",
 }
 const done = {
   ...draft,
   id: "rp3",
   status: "done",
-  product_label: "Verzo Rice 10kg",
+  product_label: "Sayla Rice 10kg",
   approval_request_id: "r6",
   execution: {
     id: "e9",
@@ -168,7 +168,7 @@ test("shows Odoo's numbers and the estimate, checks Odoo, asks for approval", as
   ).toBeVisible()
   const cards = page.getByTestId("replenish-proposal")
   await expect(cards).toHaveCount(3)
-  const first = cards.filter({ hasText: "Verzo Maize 50kg" })
+  const first = cards.filter({ hasText: "Sayla Maize 50kg" })
   await expect(first.getByText("Order 15 Units")).toBeVisible()
   await expect(first.getByText("Odoo says to order")).toBeVisible()
   await expect(first.getByText("20.03 EUR")).toBeVisible()
@@ -203,7 +203,7 @@ test("shows Odoo's numbers and the estimate, checks Odoo, asks for approval", as
     first.getByRole("link", { name: "Open approvals" })
   ).toBeVisible()
 
-  const ordered = cards.filter({ hasText: "Verzo Rice 10kg" })
+  const ordered = cards.filter({ hasText: "Sayla Rice 10kg" })
   await expect(
     ordered.getByText("Odoo request for quotation 11 created.")
   ).toBeVisible()
@@ -303,7 +303,7 @@ test("a replenishment request shows in approvals with its own card", async ({
   await page.getByRole("button", { name: /Replenishment proposal/ }).click()
   await expect(
     page.getByRole("heading", {
-      name: "Replenishment proposal: Verzo Maize 50kg",
+      name: "Replenishment proposal: Sayla Maize 50kg",
     })
   ).toBeVisible()
   const card = page.getByTestId("replenish-approval")
@@ -333,13 +333,13 @@ test("a Sayla Office proposal without a supplier says how to fix it in Sayla Off
     ...office,
     id: "rp8",
     pair_id: "p6",
-    product_label: "Verzo Oil 5l",
+    product_label: "Sayla Oil 5l",
   }
   replenishApi(api, [office, odoo], false, [pair, officePair])
   await page.goto("/integrations/replenishment")
   const card = page
     .getByRole("listitem")
-    .filter({ hasText: "Verzo Maize 50kg" })
+    .filter({ hasText: "Sayla Maize 50kg" })
   await expect(
     card.getByText(
       /No confirmed purchase order in Sayla Office names a supplier/
@@ -350,7 +350,7 @@ test("a Sayla Office proposal without a supplier says how to fix it in Sayla Off
     card.getByRole("link", { name: "New purchase order" })
   ).toHaveAttribute("href", "/purchases/new")
   // An Odoo pair keeps the Odoo text and no link.
-  const other = page.getByRole("listitem").filter({ hasText: "Verzo Oil 5l" })
+  const other = page.getByRole("listitem").filter({ hasText: "Sayla Oil 5l" })
   await expect(
     other.getByText("The product has no vendor or purchase price in Odoo.")
   ).toBeVisible()

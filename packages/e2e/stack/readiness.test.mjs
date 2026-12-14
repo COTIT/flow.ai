@@ -126,10 +126,10 @@ test("preparation uses candidates and publishes its manifest only after scan and
 })
 
 test("CI checks reviewed voice contracts and pinned checkpoint schema before builds", () => {
-  assert.match(workflow, /run: pnpm --filter @verzo\/office voice:check/)
+  assert.match(workflow, /run: pnpm --filter @sayla\/office voice:check/)
   assert.match(
     workflow,
-    /run: pnpm --filter @verzo\/office exec node scripts\/check-voice-schema\.mjs/
+    /run: pnpm --filter @sayla\/office exec node scripts\/check-voice-schema\.mjs/
   )
   assert.ok(
     workflow.indexOf("voice:check") <

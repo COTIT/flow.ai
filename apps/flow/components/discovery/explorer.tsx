@@ -27,7 +27,7 @@ import { CapabilityCard } from "./capability-card"
 
 const GROUPS: FlowGroup[] = ["understand", "operate", "automate", "create"]
 
-/** "Explore what Verzo can do": the registry by kind of task, with this role's real status. */
+/** "Explore what Sayla can do": the registry by kind of task, with this role's real status. */
 export function Explorer() {
   const t = useTranslations("discovery.explorer")
   const rights = useRights()

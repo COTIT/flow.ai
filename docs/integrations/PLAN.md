@@ -1,4 +1,4 @@
-# Verzo glue layer — WF-01 Odoo RFQ → Flow approval → NetSuite PO (rev 2)
+# Sayla glue layer — WF-01 Odoo RFQ → Flow approval → NetSuite PO (rev 2)
 
 Status: plan only, no code. Rev 2 answers the 10-point revision request. Unresolved decisions are in §11; each has a recommended default so you can approve them all at once or change any.
 
@@ -6,11 +6,11 @@ Status: plan only, no code. Rev 2 answers the 10-point revision request. Unresol
 
 ## 0. Context and product intent
 
-- **Flow** is an AI-native business orchestration platform. **Verzo** is its conversational assistant. Verzo (formerly Verzo) is also an ERP. The plan is for it to act first as the glue between a customer's Odoo and NetSuite, and later to offer its own ERP.
-- **Source:** `~/Downloads/verzo_odoo_netsuite_workflow_stories.md`, an unvalidated backlog covering WF-01 to WF-07.
+- **Flow** is an AI-native business orchestration platform. **Sayla** is its conversational assistant. Sayla (formerly Sayla) is also an ERP. The plan is for it to act first as the glue between a customer's Odoo and NetSuite, and later to offer its own ERP.
+- **Source:** `~/Downloads/sayla_odoo_netsuite_workflow_stories.md`, an unvalidated backlog covering WF-01 to WF-07.
 - **WF-01 is the first vertical slice.** It must leave behind reusable *capability* and *execution* contracts, so a second workflow can be added without rewriting the foundation.
 - **WF-07 (user-defined workflows) is deferred, not dropped.** Rev 1 wrongly cited the old "no app builder" note; you have overridden it. The contracts in §3 are shaped so that a later builder only *composes* registered capabilities. No builder, DSL or general engine is built now.
-- **Verzo's own purchasing is not touched.** It is the M3 work on `claude/erp-m3`, which has an active coordinator. WF-01 never imports `modules/purchasing`.
+- **Sayla's own purchasing is not touched.** It is the M3 work on `claude/erp-m3`, which has an active coordinator. WF-01 never imports `modules/purchasing`.
 
 Already decided with you: build now against fakes copied from the official docs; Odoo 19+ JSON-2 only; the source record is the Odoo RFQ (`purchase.order` in RFQ state); approval UI goes in both Flow and Office; no sandboxes exist yet.
 
@@ -37,7 +37,7 @@ Already decided with you: build now against fakes copied from the official docs;
 | Crates available: `sha2`, `hmac`, `base64`, `reqwest`, `rust_decimal`, `serde_json`(arbitrary_precision), `uuid`(v7). **No JWT/RSA/EC signing crate** | `apps/api/Cargo.toml` |
 | Latest migration on main | `20261115140000_inventory_valuation` |
 
-**Absent:** any Odoo or NetSuite code, connectors, workflow runs, approval policies, cross-system links, correlation ids, and Verzo naming in code.
+**Absent:** any Odoo or NetSuite code, connectors, workflow runs, approval policies, cross-system links, correlation ids, and Sayla naming in code.
 
 ### 1b. Odoo 19 (raw source `odoo/odoo@19.0/addons/purchase/models/*`, and the JSON-2 doc)
 
@@ -462,7 +462,7 @@ Children use their own worktrees (`use_worktree: true`), plan first and wait for
 - **Workflow builder (WF-07), natural-language workflow authoring, DSL, generic step engine, versioned workflow definitions.** Deferred. The contracts in §3/§4 keep the door open.
 - **WF-02 to WF-06.** Not started. They will reuse the connections, mappings, links, executions and events.
 - No Odoo writes (unless D2 alt), no NetSuite PATCH/PUT, no FX conversion, no tax mapping, no NetSuite → Odoo sync, no inbound webhooks (polling only; Odoo webhook payloads are undocumented), no XML-RPC.
-- No changes to genesy purchasing, stock or invoices. No Verzo renaming of code or apps.
+- No changes to genesy purchasing, stock or invoices. No Sayla renaming of code or apps.
 - No claim of real-world ERP integration until the LIVE gates pass.
 
 ---

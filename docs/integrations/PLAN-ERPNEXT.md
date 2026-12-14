@@ -8,7 +8,7 @@ Status: **DRAFT — waiting for parent approval.** Phase E0 is docs only. The us
 - Code read: `integrations/{capability.rs, probe.rs, providers/mod.rs, connections/dto.rs}`, migration `20261130140000_zoho_provider`, `integration_poll_cursors` (cursor_id `bigint`), `ext_records` kinds.
 
 **Rules this plan obeys** (CLAUDE.md, PLAN-WF02-07 header)
-- Money is exact. ERPNext stores `decimal(21,9)` but **sends every Currency/Float as a JSON number that went through a Python `float`** (facts §7). Verzo parses each number token's text exactly (`serde_json` `arbitrary_precision` → `rust_decimal`), binds it as `numeric`, and rounds to the field's precision **in SQL** (currency precision read by the probe, facts §7). Never `f64`. All sums, extensions, variances, cents conversion in SQL.
+- Money is exact. ERPNext stores `decimal(21,9)` but **sends every Currency/Float as a JSON number that went through a Python `float`** (facts §7). Sayla parses each number token's text exactly (`serde_json` `arbitrary_precision` → `rust_decimal`), binds it as `numeric`, and rounds to the field's precision **in SQL** (currency precision read by the probe, facts §7). Never `f64`. All sums, extensions, variances, cents conversion in SQL.
 - Ids are text: document `name` (`PUR-ORD-2026-00001`) and child-row `name` (hash) are stored exactly as sent.
 - Every table/query filters by `workspace_id`; composite FKs; every new route gets a cross-workspace refusal test.
 - Business rules only in `apps/api`; Office collects settings and displays.
@@ -25,10 +25,10 @@ Status: **DRAFT — waiting for parent approval.** Phase E0 is docs only. The us
 | **WF-04** stock | **Yes, after WF-04 merges** | `Bin` list (`item_code`, `warehouse`, `actual_qty`, `stock_uom`, `modified`) for mapped warehouses; on-hand = `actual_qty` (D-41 equivalent); movements from `Stock Ledger Entry` (`is_cancelled = 0`) | E-L11 |
 | **WF-06** reorder | **Yes, read + propose; write gated** | Read `Item.reorder_levels` + Bin `projected_qty`; proposal qty computed **in SQL** with ERPNext's documented rule (facts §11.6). Skip the whole connection when Stock Settings `auto_indent = 1` (ERPNext already raises Material Requests daily, as D-62 skips Odoo auto orderpoints). Write after approval = **insert + submit one Material Request** (`material_request_type = Purchase`) carrying the correlation field | E-L6, E-L7, E-L12 |
 | **WF-07** steps | **Read steps yes, invoice step gated** | `check stock` = Bin; `wait_fulfillment` = SO `per_delivered = 100` or all submitted Delivery Notes by `against_sales_order`; `invoice_after_fulfillment` = `make_sales_invoice(source_name=SO)` → insert (with correlation field) → submit | E-L13, E-L14, E-L6, E-L7 |
-| **WF-01 source** (requests to approve) | **Yes** | Source record = **draft Purchase Order** (`docstatus = 0`), the RFQ analogue. `list_changed` = `modified >= cursor_ts` ordered `modified asc, name asc`. `read_controls`: ERPNext has no per-company double-validation flag; controls report "Verzo approval only" unless a PO Workflow is active (D-E6) | E-L4, E-L7 |
+| **WF-01 source** (requests to approve) | **Yes** | Source record = **draft Purchase Order** (`docstatus = 0`), the RFQ analogue. `list_changed` = `modified >= cursor_ts` ordered `modified asc, name asc`. `read_controls`: ERPNext has no per-company double-validation flag; controls report "Sayla approval only" unless a PO Workflow is active (D-E6) | E-L4, E-L7 |
 | **WF-01 target** (create PO) | **Yes, after E-L6 + E-L7** | `find_by_external_id` = list `Purchase Order` filtered `verzo_correlation_id = <vz-…>` (customer-created unique Custom Field, facts §6). `create` = `POST /api/resource/Purchase Order` (draft, field set) then submit via `POST …/<name>` `run_method=submit` (D-E7). A timeout after the POST → `awaiting_reconciliation`, reconcile finds by the field, never re-POSTs without the `allow_retry` grant (rule W1) | E-L6, E-L7 |
 | **WF-03** recovery | **Yes, no new code** | ERPNext errors map to `ErrorClass` (§3); incidents per connection | — |
-| Approval **inside** ERPNext | Read-only use | Without a Workflow, "approved" = `docstatus 1`. With an active PO Workflow, Verzo never forces a state (D-E6) | E-L7 |
+| Approval **inside** ERPNext | Read-only use | Without a Workflow, "approved" = `docstatus 1`. With an active PO Workflow, Sayla never forces a state (D-E6) | E-L7 |
 | Webhooks | **No (poll first)** | HMAC-signed but no timestamp or delivery id (facts §9); later use only as a "re-read now" hint | E-L8 |
 
 ---
@@ -67,7 +67,7 @@ Dispatch (small, appended):
 | 409 `DuplicateEntryError` / `NameError` | `Conflict` | ERPNext message |
 | 417 `TimestampMismatchError` | `Conflict` | "The ERPNext document changed meanwhile." |
 | 417 other `ValidationError` subclasses (`MandatoryError`, `LinkValidationError`, `DocstatusTransitionError`, …) | `Validation` | first `_server_messages` text (≤ 200 chars, HTML stripped) + `exc_type` |
-| 429 (any body, `Retry-After` honoured as the job's next wait) | `Transient` | "ERPNext asked Verzo to slow down. It will be tried again." |
+| 429 (any body, `Retry-After` honoured as the job's next wait) | `Transient` | "ERPNext asked Sayla to slow down. It will be tried again." |
 | 500, 502, 503, 504, 508 | `Transient` (read) / `Ambiguous` (write) | "ERPNext had a server error. It will be tried again." |
 | 2xx not the documented shape, or HTML where JSON was expected | `Unknown` | "ERPNext sent a reply that could not be read (<what>)." |
 
@@ -110,7 +110,7 @@ Dispatch (small, appended):
 
 127.0.0.1 axum server like `wf01_purchase/fake_netsuite.rs`, routes `/api/resource/<DocType>[/<name>]` and `/api/method/<path>`, bodies copied from the DocType fields in facts §11, an in-memory store, a request log, and `modified` bumped on every write. Adversarial cases, each a named test:
 
-| Case | Expected Verzo behaviour |
+| Case | Expected Sayla behaviour |
 |---|---|
 | amounts `1234.5`, `0`, `0.1`, `99999999999.123456789`, `0.30000000000000004` | exact text in `numeric`; SQL rounds to currency precision |
 | quantity `null` | `NULL`, never 0 |
@@ -186,7 +186,7 @@ Timestamps are re-stamped by the parent if a sibling lands later with a higher o
 
 **EW4**: WF-04 suite names with `erpnext_` prefix; live `live_el11_…`.
 
-**EW5**: `wf01_erpnext_source_lists_draft_pos_since_cursor`, `wf01_erpnext_source_reprocessing_same_modified_is_idempotent`, `wf01_erpnext_source_full_scan_offset_terminates`, `wf01_erpnext_source_controls_say_verzo_approval_only`, `wf01_erpnext_source_other_company_ignored`.
+**EW5**: `wf01_erpnext_source_lists_draft_pos_since_cursor`, `wf01_erpnext_source_reprocessing_same_modified_is_idempotent`, `wf01_erpnext_source_full_scan_offset_terminates`, `wf01_erpnext_source_controls_say_sayla_approval_only`, `wf01_erpnext_source_other_company_ignored`.
 
 **EW6**: `wf01_erpnext_sink_finds_by_correlation_field`, `wf01_erpnext_sink_create_inserts_then_submits`, `wf01_erpnext_sink_timeout_after_insert_reconciles_without_second_post`, `wf01_erpnext_sink_submit_failure_leaves_draft_and_opens_incident`, `wf01_erpnext_sink_missing_custom_field_fails_probe`. Live `live_el6_…`, `live_el7_…`.
 
@@ -225,8 +225,8 @@ Pinned: `frappe_docker` commit `9d73378` whose `pwd.yml` pins `frappe/erpnext:v1
 4. Setup wizard: one Company, currency of choice, fiscal year; then in the UI: API user `verzo-bot@example.test` with roles Purchase User, Stock User, Accounts User, Sales User → "Generate Keys"; write `LIVE_ERPNEXT_URL`, `LIVE_ERPNEXT_API_KEY`, `LIVE_ERPNEXT_API_SECRET`, `LIVE_ERPNEXT_COMPANY` to `~/.verzo/live.env` (never committed, never printed).
 5. Custom Field `verzo_correlation_id` (Data, Unique, Read Only, No Copy) on Purchase Order, Material Request, Sales Invoice (for E-L6).
 6. Sample data per gate: supplier, 2 items (one with a purchase UOM ≠ stock UOM), PO → partial receipt with a rejected qty → invoice; SO → partial delivery → invoice; Item Reorder on one item; one Workflow on Purchase Order (E-L7 only, delete afterwards).
-7. Verzo reaches `localhost:8080` only via the existing trusted-hosts list in the test env (as the Odoo CE sandbox).
-8. Run gates: `~/.genesy/heavy.sh cargo test -p verzo-360-api --lib live_el -- --ignored --nocapture` (exact test filter per gate).
+7. Sayla reaches `localhost:8080` only via the existing trusted-hosts list in the test env (as the Odoo CE sandbox).
+8. Run gates: `~/.genesy/heavy.sh cargo test -p sayla-360-api --lib live_el -- --ignored --nocapture` (exact test filter per gate).
 9. Tear down: `docker compose -p verzo-erpnext -f ~/.verzo/sandbox/frappe_docker/pwd.yml down -v`, then prune dangling images/volumes (Docker kept lean). Never touch `genesy-dev-pg` (54320).
 
 ---
@@ -240,9 +240,9 @@ Pinned: `frappe_docker` commit `9d73378` whose `pwd.yml` pins `frappe/erpnext:v1
 | D-E3 | API version | v1 `/api/resource` (documented, oldest, accepted by v16) | v2 `/api/v2/document` (has `has_next_page`; v1 paging params deprecated for v17) |
 | D-E4 | Poll cursor with text ids | `cursor_ts` only, `modified >= ts`, idempotent re-processing; `cursor_id` stays 0 | migration adding `cursor_name text` |
 | D-E5 | WF-01 full scan `after_id: i64` | ERPNext treats it as a row offset (`order_by name asc`); misses caught next sweep | change the trait to a text position (touches WF-01 Odoo code) |
-| D-E6 | ERPNext's own PO Workflow | Source: only drafts whose workflow state is the first state; target: if a PO Workflow is active, Verzo creates the draft and **does not submit**, the run ends `handed_off` "approve in ERPNext" | Verzo calls `apply_workflow` (needs a role per transition; self-approval rules) |
+| D-E6 | ERPNext's own PO Workflow | Source: only drafts whose workflow state is the first state; target: if a PO Workflow is active, Sayla creates the draft and **does not submit**, the run ends `handed_off` "approve in ERPNext" | Sayla calls `apply_workflow` (needs a role per transition; self-approval rules) |
 | D-E7 | Submit call | `POST /api/resource/Purchase Order/<name>` with `run_method=submit` (uses the loaded doc, no full-doc round trip) | `frappe.client.submit` with the full doc (stale-`modified` risk) |
-| D-E8 | Correlation field | customer creates `verzo_correlation_id` by hand (documented in the UI help); probe checks it | Verzo inserts the Custom Field itself (needs System Manager on the API user) |
+| D-E8 | Correlation field | customer creates `verzo_correlation_id` by hand (documented in the UI help); probe checks it | Sayla inserts the Custom Field itself (needs System Manager on the API user) |
 | D-E9 | Change detection before E-L4 | 24 h re-read of open POs plus `modified` cursor | `modified` only |
 | D-E10 | Webhooks | not used; poll | signed webhook as "re-read now" hint after E-L8 |
 

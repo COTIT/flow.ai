@@ -40,8 +40,8 @@
   }
 }
 
-/* VerzoOrb: the state text is screen-reader only while the orb moves, shown under the still orb. */
-.verzo-orb-label {
+/* SaylaOrb: the state text is screen-reader only while the orb moves, shown under the still orb. */
+.sayla-orb-label {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -49,7 +49,7 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
-.verzo-orb[data-reduced="true"] > .verzo-orb-label {
+.sayla-orb[data-reduced="true"] > .sayla-orb-label {
   inset: 100% 0 auto;
   width: auto;
   height: auto;
@@ -61,7 +61,7 @@
   text-align: center;
 }
 @media (prefers-reduced-motion: reduce) {
-  .verzo-orb > .verzo-orb-label {
+  .sayla-orb > .sayla-orb-label {
     inset: 100% 0 auto;
     width: auto;
     height: auto;
