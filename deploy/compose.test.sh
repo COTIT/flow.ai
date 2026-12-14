@@ -171,13 +171,14 @@ assert f["image"] == "ghcr.io/cotit/genesy-flow:test", f["image"]
 assert set(f["networks"]) == {"internal", "edge"}, f["networks"]
 env = f.get("environment", {})
 # FILES_ORIGIN (CSP img-src for signed product images) comes only with the uploads overlay.
-assert set(env) - {"FILES_ORIGIN"} == {"API_URL", "VOICE_UPSTREAM_URL", "OFFICE_PUBLIC_URL", "SHOP_PUBLIC_URL"}, sorted(env)
+assert set(env) - {"FILES_ORIGIN"} == {"API_URL", "VOICE_UPSTREAM_URL", "OFFICE_PUBLIC_URL", "SHOP_PUBLIC_URL", "ASSISTANT_SUPPORT_EMAIL"}, sorted(env)
+assert env["ASSISTANT_SUPPORT_EMAIL"] == s["office"]["environment"]["ASSISTANT_SUPPORT_EMAIL"] == "romeo@cotit.eu"
 assert env.get("FILES_ORIGIN", "https://s3.eu-central-003.backblazeb2.com") == "https://s3.eu-central-003.backblazeb2.com", env
 assert env["VOICE_UPSTREAM_URL"] == "http://office:3000" and env["API_URL"] == "http://api:8080/v1", env
-# Links in Flow's assistant open this environment's own Office, never another one.
+# Assistant links open the Office host for this environment.
 assert env["OFFICE_PUBLIC_URL"] == "https://" + office, env
 assert not f.get("secrets"), f.get("secrets")
-assert not [k for k in env if re.search("SECRET|KEY|TOKEN|ELEVENLABS|BRIDGE|CHECKPOINT|LANGSMITH|ASSISTANT", k)]
+assert not [k for k in env if k != "ASSISTANT_SUPPORT_EMAIL" and re.search("SECRET|KEY|TOKEN|ELEVENLABS|BRIDGE|CHECKPOINT|LANGSMITH|ASSISTANT", k)]
 assert f.get("cap_drop") == ["ALL"] and "no-new-privileges:true" in f.get("security_opt", []), "not hardened"
 assert f.get("restart") == "unless-stopped", f.get("restart")
 l = f["labels"]
