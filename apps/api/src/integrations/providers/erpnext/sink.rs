@@ -19,7 +19,7 @@ use crate::{
 };
 
 const DOCTYPE: &str = "Purchase Order";
-/// The customer-created unique Custom Field (contracts §13.8).
+/// External schema contract (§13.8). Renaming this field breaks retry reconciliation.
 pub const FIELD: &str = "verzo_correlation_id";
 
 fn err(class: ErrorClass, detail: impl Into<String>) -> ProviderError {
@@ -182,7 +182,7 @@ impl PurchaseOrderSink for Client {
             Ok((false, _)) => {
                 return CreateOutcome::Rejected(err(
                     ErrorClass::Validation,
-                    "Add the unique Custom Field verzo_correlation_id to Purchase Order first.",
+                    format!("Add the unique Custom Field {FIELD} to Purchase Order first."),
                 ));
             }
             Err(e) => return CreateOutcome::Rejected(e),

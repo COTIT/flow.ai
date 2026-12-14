@@ -2015,7 +2015,7 @@ fn erpnext_po_body(eid: Option<&str>) -> Option<String> {
         "schedule_date": "2026-12-15",
         "items": [{"item_code": v[1], "qty": 3, "rate": 12.34, "schedule_date": "2026-12-15"}]});
     if let Some(e) = eid {
-        b["verzo_correlation_id"] = json!(e);
+        b[erpnext::sink::FIELD] = json!(e);
     }
     Some(b.to_string())
 }
@@ -2051,8 +2051,8 @@ async fn live_el6_erpnext_correlation_field() {
     let found = c
         .list(
             "Purchase Order",
-            &json!(["name", "verzo_correlation_id", "docstatus"]),
-            &json!([["verzo_correlation_id", "=", eid]]),
+            &json!(["name", erpnext::sink::FIELD, "docstatus"]),
+            &json!([[erpnext::sink::FIELD, "=", eid]]),
             "modified desc",
             0,
             5,
