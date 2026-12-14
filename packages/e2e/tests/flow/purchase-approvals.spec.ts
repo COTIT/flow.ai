@@ -87,9 +87,9 @@ guarded("T37: the agent-task approval scene is unchanged", () => {
   expect(blob("components/task/approval-scene.tsx")).toBe(
     "88615e6b9c7ad17b83657ad081bba518f05a9036"
   )
-  // Reviewed compact suggestions and approval controls. Purchase approval stays separate.
+  // Reviewed keyboard focus transfer on suggestion activation. Purchase approval stays separate.
   expect(blob("components/frame/dock.tsx")).toBe(
-    "3752ef69606da3bc2820e27d1d91a6e0ab280d11"
+    "2dc6c46be9b164859ce361464e04905b9c7cacdd"
   )
 })
 
