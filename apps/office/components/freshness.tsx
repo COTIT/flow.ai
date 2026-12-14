@@ -20,11 +20,7 @@ export function Freshness({ query }: { query: Fresh }) {
   const format = useFormatter()
   if (query.isPending) return null
   if (query.isFetching)
-    return (
-      <span data-testid="freshness">
-        <RefreshStatus label={t("updating")} />
-      </span>
-    )
+    return <RefreshStatus data-testid="freshness" label={t("updating")} />
   if (query.isError || !query.dataUpdatedAt) return null
   const at = new Date(query.dataUpdatedAt)
   const today = at.toDateString() === new Date().toDateString()

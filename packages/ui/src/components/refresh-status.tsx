@@ -1,9 +1,13 @@
 import { Loader2 } from "lucide-react"
 
 /** Inline progress for a background refresh. Keep the current content interactive. */
-export function RefreshStatus({ label }: { label: string }) {
+export function RefreshStatus({
+  label,
+  ...props
+}: { label: string } & React.ComponentPropsWithoutRef<"span">) {
   return (
     <span
+      {...props}
       role="status"
       className="inline-flex items-center gap-1.5 text-[13px] text-muted-foreground"
     >
