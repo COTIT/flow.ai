@@ -83,7 +83,13 @@ test("voice controls have icon targets and localized hover and keyboard hints", 
   const modeBox = (await mode.boundingBox())!
   expect(Math.min(micBox.width, micBox.height)).toBeGreaterThanOrEqual(48)
   expect(Math.min(modeBox.width, modeBox.height)).toBeGreaterThanOrEqual(44)
-  expect(modeBox.x - micBox.x - micBox.width).toBeGreaterThanOrEqual(8)
+  expect(micBox.x - modeBox.x - modeBox.width).toBeGreaterThanOrEqual(8)
+  const row = (await tools.boundingBox())!
+  expect(
+    Math.abs(micBox.x + micBox.width / 2 - row.x - row.width / 2)
+  ).toBeLessThan(1)
+  const wave = tools.locator(".sf-mic-wave")
+  await expect(wave).toHaveCount(0)
   const mobile = page.viewportSize()!.width < 640
   await expect(tools.locator(".lucide-chevron-down")).toBeVisible({
     visible: !mobile,
@@ -94,9 +100,11 @@ test("voice controls have icon targets and localized hover and keyboard hints", 
   await hold.focus()
   await page.keyboard.down("Space")
   await expect(hold).toHaveAttribute("aria-pressed", "true")
+  await expect(wave).toBeVisible()
   await page.keyboard.up("Space")
   await expect(hold).toHaveAttribute("aria-pressed", "false")
-  await page.keyboard.press("Tab")
+  await expect(wave).toHaveCount(0)
+  await page.keyboard.press("Shift+Tab")
   await expect(tools.getByRole("combobox")).toBeFocused()
   await expect(
     page.getByRole("tooltip", { name: s.mic, exact: true })
@@ -123,11 +131,14 @@ test("one composer switches mic modes and toggles the transcript without reconne
   await expect(
     page.getByRole("button", { name: v.holdToTalk, exact: true })
   ).toBeVisible()
-  await page.locator("[data-mic] select").selectOption("open")
+  await page.locator("[data-call-tools] select").selectOption("open")
   await expect(
     page.getByRole("button", { name: v.mute, exact: true })
   ).toBeVisible()
+  const wave = page.locator(".sf-mic-wave")
+  await expect(wave).toBeVisible()
   await page.getByRole("button", { name: v.mute, exact: true }).click()
+  await expect(wave).toHaveCount(0)
   await page.getByRole("button", { name: v.unmute, exact: true }).click()
   await expect(
     page.getByRole("status").filter({ hasText: v.activity.listening }).first()
@@ -178,7 +189,7 @@ test("voice leaves room for typing on a short phone", async ({ page }) => {
     await expect
       .poll(async () => (await box.boundingBox())?.width ?? 0)
       .toBeGreaterThan(100)
-    await expect(page.locator("[data-mic] select")).toBeInViewport({
+    await expect(page.locator("[data-call-tools] select")).toBeInViewport({
       ratio: 0.99,
     })
     for (const name of [v.send, v.holdToTalk, v.endCall]) {

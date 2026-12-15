@@ -541,7 +541,7 @@ export function EndCall() {
       className={
         voice.textOnly
           ? "min-h-11 shrink-0 border-destructive/40 text-destructive"
-          : "size-11 rounded-full border-destructive/40 bg-destructive/10 text-destructive hover:bg-destructive/20 hover:text-destructive"
+          : "col-start-5 size-11 rounded-full border-destructive/40 bg-destructive/10 text-destructive hover:bg-destructive/20 hover:text-destructive"
       }
       aria-label={t(voice.historyEnabled ? "voice.endCall" : "voice.end")}
       onClick={() => void voice.end().catch(() => undefined)}

@@ -223,6 +223,20 @@ export function Dock({ phase }: { phase: SessionPhase["phase"] }) {
   const compact =
     size === "short" ||
     (!voice.connected && (held || size !== "wide" || pathname !== "/"))
+  const compactOrb = conversing &&
+    immersive &&
+    pathname === "/" &&
+    !resultOpen && (
+      <div
+        data-composer-orb
+        className="mr-auto flex min-w-9 items-center gap-2"
+      >
+        <OrbSlot name="compact" className="size-9" />
+        <div className="min-w-0 [&_*]:min-w-0 [&_p]:truncate">
+          <OrbCaption />
+        </div>
+      </div>
+    )
   const handoff = voice.outcome?.handoff?.route
   const handoffHref = handoff ? voice.resolveHref(handoff) : ""
   return (
@@ -241,37 +255,54 @@ export function Dock({ phase }: { phase: SessionPhase["phase"] }) {
         }
         className="relative flex max-h-[calc(var(--flow-vh,100dvh)*0.45-5rem)] min-h-0 min-w-0 shrink flex-col gap-2 overflow-y-auto overscroll-y-contain [@media(max-height:500px)]:max-h-[calc(var(--flow-vh,100dvh)*0.45-1rem)]"
       >
-        <div
-          className={
-            held ? "hidden" : "flex min-w-0 shrink-0 items-center gap-1"
-          }
-        >
-          <ConversationResults
-            menuLabel={t("scenes.stockEdit.more")}
-            rows={voice.messages}
-            completedRequestId={voice.completedRequestId}
-            reportOpen={voice.reportOpen}
-            onReportOpenChange={voice.setReportOpen}
-          />
-          {/* F3: dynamic suggestions; an instruction starts a text conversation, never the mic. */}
-          <div className={draft.trim() ? "hidden" : "min-w-0 flex-1"}>
-            {idleHome && (
-              <span className="sf-say-label">{t("shell.trySaying")}</span>
-            )}
-            <Pills
-              disabled={Boolean(voice.review)}
-              ask={(text) => {
-                // On home the request and its answer show in the full conversation.
-                if (homeDash) flowStore.setState({ immersive: true })
-                // Typing hides the suggestion row. Keep keyboard focus in the editor.
-                if (
-                  document.activeElement?.matches("[data-pill]:focus-visible")
-                )
-                  composer.current?.focus()
-                flowStore.getState().setDraft(text)
-                void submit(text)
-              }}
+        <div className="flex min-w-0 shrink-0 items-center gap-1 empty:hidden">
+          {calling && compactOrb}
+          {calling && voice.speaking && (
+            <CallTip>
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                className="size-11 rounded-full"
+                aria-label={t("voice.stopSpeaking")}
+                onClick={voice.stopSpeaking}
+              >
+                <VolumeX aria-hidden />
+              </Button>
+            </CallTip>
+          )}
+          <div
+            className={
+              held ? "hidden" : "flex min-w-0 flex-1 items-center gap-1"
+            }
+          >
+            <ConversationResults
+              menuLabel={t("scenes.stockEdit.more")}
+              rows={voice.messages}
+              completedRequestId={voice.completedRequestId}
+              reportOpen={voice.reportOpen}
+              onReportOpenChange={voice.setReportOpen}
             />
+            {/* F3: dynamic suggestions; an instruction starts a text conversation, never the mic. */}
+            <div className={draft.trim() ? "hidden" : "min-w-0 flex-1"}>
+              {idleHome && (
+                <span className="sf-say-label">{t("shell.trySaying")}</span>
+              )}
+              <Pills
+                disabled={Boolean(voice.review)}
+                ask={(text) => {
+                  // On home the request and its answer show in the full conversation.
+                  if (homeDash) flowStore.setState({ immersive: true })
+                  // Typing hides the suggestion row. Keep keyboard focus in the editor.
+                  if (
+                    document.activeElement?.matches("[data-pill]:focus-visible")
+                  )
+                    composer.current?.focus()
+                  flowStore.getState().setDraft(text)
+                  void submit(text)
+                }}
+              />
+            </div>
           </div>
         </div>
         {state && state !== "available" && !live ? (
@@ -434,17 +465,7 @@ export function Dock({ phase }: { phase: SessionPhase["phase"] }) {
             data-call-tools
             className={`flex min-w-0 flex-1 items-center justify-end gap-1 ${compact || voiceOnly ? "" : "pl-12"}`}
           >
-            {conversing && immersive && pathname === "/" && !resultOpen && (
-              <div
-                data-composer-orb
-                className="mr-auto flex min-w-9 items-center gap-2"
-              >
-                <OrbSlot name="compact" className="size-9" />
-                <div className="min-w-0 [&_*]:min-w-0 [&_p]:truncate">
-                  <OrbCaption />
-                </div>
-              </div>
-            )}
+            {!calling && compactOrb}
             {calling && voice.connected && !voice.textOnly && (
               <ComposerVoice
                 hidden={hidden}
@@ -530,6 +551,8 @@ function ComposerVoice({
 }) {
   const voice = useVoice()
   const t = useTranslations()
+  const listening =
+    !voice.muted && !voice.capturePaused && !voice.speaking && !voice.busy
   const micLabel = t(
     voice.capturePaused
       ? "voice.resumeVoice"
@@ -545,7 +568,7 @@ function ComposerVoice({
             type="button"
             variant="ghost"
             size="icon"
-            className="size-11 rounded-full aria-expanded:bg-accent"
+            className="col-start-1 size-11 rounded-full aria-expanded:bg-accent"
             aria-label={t(typing ? "shell.hideTyping" : "shell.type")}
             aria-expanded={typing}
             onClick={toggleTyping}
@@ -554,24 +577,18 @@ function ComposerVoice({
           </Button>
         </CallTip>
       )}
-      {voice.speaking && (
-        <CallTip>
-          <Button
-            type="button"
-            variant="outline"
-            size="icon"
-            className="size-11 rounded-full aria-expanded:bg-accent"
-            aria-label={t("voice.stopSpeaking")}
-            onClick={voice.stopSpeaking}
-          >
-            <VolumeX aria-hidden />
-          </Button>
-        </CallTip>
-      )}
-      <div
-        data-mic
-        className="flex shrink-0 items-center gap-2"
-      >
+      <MicMode />
+      <div data-mic className="relative grid place-items-center">
+        {listening && (
+          <span aria-hidden className="sf-mic-wave sf-wave">
+            <i />
+            <i />
+            <i />
+            <i />
+            <i />
+            <i />
+          </span>
+        )}
         {voice.micMode === "hold" && !voice.capturePaused ? (
           <HoldToTalk iconOnly />
         ) : (
@@ -592,7 +609,6 @@ function ComposerVoice({
             </Button>
           </CallTip>
         )}
-        <MicMode />
       </div>
       {!voice.review && (
         <CallTip>
@@ -600,7 +616,7 @@ function ComposerVoice({
             type="button"
             variant="ghost"
             size="icon"
-            className="size-11 rounded-full aria-expanded:bg-accent"
+            className="col-start-4 size-11 rounded-full aria-expanded:bg-accent"
             aria-label={t("voice.transcript")}
             aria-expanded={!hidden}
             onClick={() =>
