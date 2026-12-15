@@ -45,7 +45,7 @@ export function Pills({
     if (focused && gone.some((p) => p.id === focused))
       row.current
         ?.closest("section")
-        ?.querySelector<HTMLInputElement>("input:not([type=file])")
+        ?.querySelector<HTMLElement>("[data-flow-composer]")
         ?.focus()
     // A focused pill that stays may move in the re-ranked row: the sideways row keeps its scroll,
     // so bring it back into view (200% zoom, seed 796778807).

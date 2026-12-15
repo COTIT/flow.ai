@@ -12,6 +12,7 @@ import {
 
 type SdkOptions = NonNullable<Parameters<typeof useConversation>[0]>
 type WireBody = {
+  operationId?: string
   history?: boolean
   logicalConversationId?: string
   command?: string
@@ -190,6 +191,8 @@ beforeEach(() => {
           { status: failEvents ? 503 : 200 }
         )
       }
+      if (path === "tools" && body.operationId === "orders_sales_summary")
+        return Response.json({ status: "completed" })
       if (path === "tools" && body.command === "execute" && issueReview)
         return Response.json({
           status: "requires_confirmation",
@@ -516,6 +519,20 @@ describe("opt-in provider continuity", () => {
     expect(request).toHaveBeenCalledTimes(1)
     await act(async () => voice.end())
     expect(held.size).toBe(0)
+  })
+  it("keeps the agent hint local to a successful Flow read", async () => {
+    await mount()
+    const options = await start()
+    await act(async () => { await voice.send("This week's sales") })
+    await act(async () => {
+      await options.clientTools!.execute_genesy_tool!({
+        operation_id: "orders_sales_summary",
+        arguments_json: "{}",
+        next_action: "sales_trend_followup",
+      })
+    })
+    expect(voice.outcome?.nextAction).toBe("sales_trend_followup")
+    expect(JSON.stringify(calls)).not.toContain("sales_trend_followup")
   })
   it("does not request mic permission while another tab owns capture", async () => {
     await mount()

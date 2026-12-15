@@ -49,7 +49,8 @@ function homeTests() {
     await expect(
       page.getByRole("button", { name: s.tapToTalk })
     ).not.toHaveCount(0)
-    await expect(composer(page)).toBeVisible()
+    await expect(composer(page)).toBeHidden()
+    await expect(page.getByRole("button", { name: s.talkSayla })).toBeVisible()
     await expect(page.getByRole("combobox", { name: "Workspace" })).toBeVisible()
     await expect(page.getByRole("button", { name: s.typeInstead })).toBeVisible()
     await page.locator("#flow-content").focus()

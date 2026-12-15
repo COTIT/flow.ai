@@ -44,7 +44,7 @@ export async function fakeAgent(
         agent_response_event: { agent_response: text, event_id: ++lineId },
       })
     },
-    call(operation: string, args: unknown = {}) {
+    call(operation: string, args: unknown = {}, nextAction?: string) {
       agent.emit({
         type: "client_tool_call",
         client_tool_call: {
@@ -53,6 +53,7 @@ export async function fakeAgent(
           parameters: {
             operation_id: operation,
             arguments_json: JSON.stringify(args),
+            ...(nextAction ? { next_action: nextAction } : {}),
           },
           expects_response: true,
         },

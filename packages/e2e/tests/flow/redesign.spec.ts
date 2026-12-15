@@ -1,5 +1,5 @@
 import { expect, test } from "./storefront-api"
-import { fakeAgent, send, v, watch } from "./voice"
+import { fakeAgent, send, startText, v, watch } from "./voice"
 import { expectNoHorizontalScroll } from "../../src/test"
 
 test.use({ storageState: { cookies: [], origins: [] } })
@@ -93,6 +93,7 @@ test("voice controls, typed conversation and Glass preview", async ({
   await expect(page.locator("[data-home-orb]")).toContainText("Sayla AI")
   await page.getByRole("button", { name: "Orb", exact: true }).click()
   expect(sessions).toHaveLength(0)
+  await startText(page)
   await send(page, "Sales today")
   await expect.poll(() => agent.connections).toBe(1)
   await expect(page.getByRole("log")).toContainText(

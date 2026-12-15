@@ -46,7 +46,7 @@ export function OrbSlot({
 }
 
 /**
- * ONE orb for the whole signed-in app, inside the viewport region (so never over header or dock).
+ * ONE orb for the whole signed-in app.
  * It never remounts on navigation; it glides between slots with a critically damped curve.
  */
 export function OrbLayer() {
@@ -121,6 +121,7 @@ export function OrbLayer() {
     const resize = new ResizeObserver(later)
     resize.observe(box)
     resize.observe(slot)
+    if (slot.parentElement) resize.observe(slot.parentElement)
     const scroller = slot.closest("[data-flow-scroll]")
     scroller?.addEventListener("scroll", later, { passive: true })
     // A slot can move without resizing (the phone sheet rising, the rail opening): follow any
@@ -155,9 +156,10 @@ export function OrbLayer() {
   return (
     <div
       ref={layer}
-      // Above the panes' sticky header rows (z-10), below the dock layer and the header.
+      // Only the decorative composer orb sits above the dock.
       // Clipped and paint-contained: the orb can never widen the page (P10-9).
-      className="pointer-events-none absolute inset-0 z-20 overflow-clip [contain:layout_paint]"
+      style={{ zIndex: picture && mode === "compact" ? 37 : 20 }}
+      className="pointer-events-none absolute inset-0 overflow-clip [contain:layout_paint]"
     >
       <button
         ref={orb}
@@ -169,7 +171,12 @@ export function OrbLayer() {
         // only what a pointer taps.
         tabIndex={picture || mode === "ambient" ? -1 : 0}
         aria-hidden={picture || mode === "ambient" || undefined}
-        style={{ width: BASE, height: BASE, visibility: "hidden" }}
+        style={{
+          pointerEvents: picture ? "none" : undefined,
+          width: BASE,
+          height: BASE,
+          visibility: "hidden",
+        }}
         className="pointer-events-auto absolute top-0 left-0 origin-top-left rounded-full focus-visible:ring-4 focus-visible:ring-(--gold) focus-visible:outline-none"
         // A keyboard user never lands on an orb scrolled out of view (SW1): bring its place in.
         onFocus={() => {

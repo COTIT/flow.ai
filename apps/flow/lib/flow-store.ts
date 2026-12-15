@@ -9,8 +9,9 @@ type FlowState = {
   /** Unsent dock text: kept across navigation. */
   draft: string
   setDraft: (draft: string) => void
+  typingOpen: boolean
   transcriptOpen: boolean
-  /** Home shows the conversation around a larger orb. */
+  /** Home shows the conversation instead of the dashboard. */
   immersive: boolean
   setImmersive: (immersive: boolean) => void
   /** Home shows the result scene (results and the action to review). */
@@ -42,6 +43,7 @@ type FlowState = {
 export const flowStore = createStore<FlowState>()((set) => ({
   draft: "",
   setDraft: (draft) => set({ draft }),
+  typingOpen: false,
   transcriptOpen: false,
   immersive: false,
   setImmersive: (immersive) => set({ immersive }),
@@ -54,6 +56,7 @@ export const flowStore = createStore<FlowState>()((set) => ({
   ended: () =>
     set({
       transcriptOpen: false,
+      typingOpen: false,
       endedByUser: true,
       immersive: false,
       resultOpen: false,

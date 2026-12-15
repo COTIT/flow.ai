@@ -14,6 +14,7 @@ import { useTranslations } from "next-intl"
 import { ArrowDown, PanelRight, PanelRightClose, PhoneOff } from "lucide-react"
 
 import { Button } from "@sayla/ui/components/button"
+import { CallTip } from "@sayla/voice/components/controls"
 import { VoiceThinking } from "@sayla/voice/components/activity"
 import { useVoice } from "@sayla/voice/components/provider"
 import { TranscriptRows } from "@sayla/voice/components/transcript"
@@ -312,7 +313,6 @@ export function Rail({
         <p className="min-w-0 flex-1 truncate text-sm text-muted-foreground">
           {t(`shell.phase.${phase}`)}
         </p>
-        <EndCall />
         <Button
           variant="ghost"
           size="icon"
@@ -471,8 +471,6 @@ export function Sheet({ phase }: { phase: SessionPhase["phase"] }) {
             {last?.text ?? t(`shell.phase.${phase}`)}
           </p>
         )}
-        {/* Short screens keep this line slim: End sits in the dock row there instead. */}
-        <EndCall className="ml-auto [@media(max-height:500px)]:hidden" />
       </div>
       {/* While a review waits the card takes the transcript's place (it comes back after). */}
       {open && !voice.review ? (
@@ -504,8 +502,6 @@ export function ConversationToggle({
   const t = useTranslations("shell")
   return (
     <>
-      {/* The rail (and its End) is hidden: hang up from here. */}
-      {open ? null : <EndCall />}
       <Button
         variant="outline"
         className="min-h-11 shrink-0 rounded-full"
@@ -533,30 +529,26 @@ export function ConversationToggle({
   )
 }
 
-/** Hang up from where the conversation lives (home, rail, sheet, scene bar); only while
- *  connected. Always one labelled button: an icon alone is ambiguous (P6, keep Flow simple). */
-export function EndCall({
-  className = "",
-  tight = false,
-}: {
-  className?: string
-  /** A crowded row (the short-screen dock): less padding, so the message field keeps its room. */
-  tight?: boolean
-}) {
+export function EndCall() {
   const t = useTranslations()
   const voice = useVoice()
   if (!voice.connected) return null
-  return (
+  const button = (
     <Button
+      type="button"
       variant="outline"
-      // The glass theme sizes buttons by their size class: a small one is narrower (P6).
-      size={tight ? "sm" : "default"}
-      className={`min-h-11 shrink-0 ${tight ? "" : "px-3"} ${className}`}
+      size={voice.textOnly ? "sm" : "icon"}
+      className={
+        voice.textOnly
+          ? "min-h-11 shrink-0 border-destructive/40 text-destructive"
+          : "size-11 rounded-full border-destructive/40 bg-destructive/10 text-destructive hover:bg-destructive/20 hover:text-destructive"
+      }
       aria-label={t(voice.historyEnabled ? "voice.endCall" : "voice.end")}
       onClick={() => void voice.end().catch(() => undefined)}
     >
       <PhoneOff aria-hidden />
-      <span>{t("shell.endCall")}</span>
+      {voice.textOnly && <span>{t("shell.endCall")}</span>}
     </Button>
   )
+  return voice.textOnly ? button : <CallTip>{button}</CallTip>
 }

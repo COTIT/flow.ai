@@ -38,7 +38,7 @@ test("opening Flow starts nothing: no session, no microphone, no socket", async 
   await expect(
     page.getByRole("button", { name: typeInstead, exact: true })
   ).toBeVisible()
-  await expect(page.getByText(s.tapToTalk, { exact: true })).toBeVisible()
+  await expect(page.getByRole("button",{name:s.talkSayla,exact:true})).toBeVisible()
   await expect(page.getByText(v.micHint)).toBeVisible()
   // Give a stray auto-start time to show itself.
   await page.waitForTimeout(500)

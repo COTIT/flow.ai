@@ -85,7 +85,7 @@ test("P7-2: the microphone taken away mid-call pauses voice; typing still works"
   await expect(page.getByText(v.capturePaused).first()).toBeVisible()
   await expect(page.getByRole("button", { name: v.resumeVoice })).toBeVisible()
   // Text stays available while the microphone is gone.
-  await page.getByRole("button", { name: v.transcript }).click()
+  await expect(page.getByRole("button", { name: v.transcript })).toHaveAttribute("aria-expanded", "false")
   await send(page, "Sales today?")
   await expect
     .poll(() => agent.sent.filter((e) => e.type === "user_message").length)

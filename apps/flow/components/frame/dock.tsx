@@ -7,9 +7,20 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useTranslations } from "next-intl"
 import { OfficeLink } from "../office-link"
-import { Mic, MicOff, Paperclip, ArrowUp } from "lucide-react"
+import {
+  Keyboard,
+  MessageSquareText,
+  VolumeX,
+  Mic,
+  MicOff,
+  Paperclip,
+  ArrowUp,
+} from "lucide-react"
 
 import { Button, buttonVariants } from "@sayla/ui/components/button"
+import { MicMode } from "./voice-first"
+import { OrbCaption } from "./orb-caption"
+import { OrbSlot } from "./orb-layer"
 import { PromptEditor } from "./prompt-editor"
 import { Notice, type NoticeVariant } from "@sayla/ui/components/notice"
 import {
@@ -18,7 +29,7 @@ import {
 } from "@sayla/voice/components/attachments"
 import { useVoice } from "@sayla/voice/components/provider"
 import { VoiceUnfinished } from "@sayla/voice/components/unfinished"
-import { HoldToTalk } from "@sayla/voice/components/controls"
+import { CallTip, HoldToTalk } from "@sayla/voice/components/controls"
 import { ConversationResults } from "@sayla/voice/components/conversation-results"
 import { isBlankMessage } from "@sayla/voice/lib/blank"
 import { ATTACHMENT_ACCEPT } from "@sayla/voice/lib/helpers"
@@ -66,7 +77,7 @@ export function Dock({ phase }: { phase: SessionPhase["phase"] }) {
   const t = useTranslations()
   const voice = useVoice()
   const pathname = usePathname()
-  const { calling, hidden } = useCallView()
+  const { calling, hidden, compact: conversing } = useCallView()
   const draft = useFlow((s) => s.draft)
   const resultOpen = useFlow((s) => s.resultOpen)
   const sheetShown = useFlow((s) => s.sheetShown)
@@ -81,13 +92,11 @@ export function Dock({ phase }: { phase: SessionPhase["phase"] }) {
   const picker = useRef<HTMLInputElement>(null)
   const previewReturn = useRef<HTMLElement | null>(null)
   const composer = useRef<HTMLElement>(null)
-  const transcript = useRef<HTMLButtonElement>(null)
   const switchByKeyboard = useRef(false)
   useEffect(() => {
     if (!switchByKeyboard.current || voice.upgrading || !voice.connected) return
     switchByKeyboard.current = false
-    if (document.activeElement === document.body)
-      (voice.textOnly ? composer.current : transcript.current)?.focus()
+    if (document.activeElement === document.body) composer.current?.focus()
   }, [voice.upgrading, voice.connected, voice.textOnly])
   const held = Boolean(voice.review)
   // A control turns disabled (upgrading, or held by a review) and the browser drops its focus to
@@ -127,6 +136,20 @@ export function Dock({ phase }: { phase: SessionPhase["phase"] }) {
   }, [voice.connected])
   const [previewKey, setPreviewKey] = useState<string | null>(null)
   const live = phase === "live"
+  const typing = useFlow((s) => s.typingOpen)
+  const voiceOnly = calling && !typing && !voice.capturePaused
+  const idleHome = pathname === "/" && !resultOpen && !live && !draft
+  function toggleTyping() {
+    if (!typing) {
+      if (voice.micMode === "open" && !voice.muted) voice.toggleMute()
+      // The editor becomes visible on the next render. Don't steal focus from a later action.
+      const opener = document.activeElement
+      requestAnimationFrame(() => {
+        if (document.activeElement === opener) composer.current?.focus()
+      })
+    }
+    flowStore.setState({ typingOpen: !typing })
+  }
   const homeDash =
     pathname === "/" &&
     !resultOpen &&
@@ -198,16 +221,18 @@ export function Dock({ phase }: { phase: SessionPhase["phase"] }) {
 
   const size = useSyncExternalStore(watchViewport, screenSize, () => "wide")
   const compact =
-    held || size !== "wide" || (pathname !== "/" && !voice.connected)
+    size === "short" ||
+    (!voice.connected && (held || size !== "wide" || pathname !== "/"))
   const handoff = voice.outcome?.handoff?.route
   const handoffHref = handoff ? voice.resolveHref(handoff) : ""
   return (
     <section
       aria-label={t("shell.dock")}
+      data-voice-first={idleHome || voiceOnly || undefined}
       // Short screens (phone landscape, zoomed laptop): one row, suggestions beside the field.
       // Never taller than ~45% of the visible screen (P4-2): what sits above the field scrolls in
       // the dock's own pane; the field and Send always stay in view.
-      className="flex max-h-[calc(var(--flow-vh,100dvh)*0.45)] min-w-0 shrink-0 flex-col gap-1 rounded-2xl glass-strong p-2 [&_[data-flow-pane]_li_p]:min-w-0 [&_[data-flow-pane]_li_p]:truncate [&_[data-flow-pane]>ul]:shrink-0 [@media(max-height:500px)]:flex-row [@media(max-height:500px)]:flex-wrap [@media(max-height:500px)]:items-center [@media(max-height:500px)]:p-2 [@media(max-height:500px)]:[&>*]:basis-full [@media(max-height:500px)]:[&>[data-flow-pane]]:flex-[2_1_0] [@media(max-height:500px)]:[&>[data-flow-pane]]:basis-0 [@media(max-height:500px)]:[&>form]:flex-[4_1_0] [@media(max-height:500px)]:[&>form]:basis-0"
+      className="@container flex max-h-[calc(var(--flow-vh,100dvh)*0.45)] min-w-0 shrink-0 flex-col gap-1 rounded-2xl glass-strong p-2 [&_[data-flow-pane]_li_p]:min-w-0 [&_[data-flow-pane]_li_p]:truncate [&_[data-flow-pane]>ul]:shrink-0 [@media(max-height:500px)]:flex-row [@media(max-height:500px)]:flex-wrap [@media(max-height:500px)]:items-center [@media(max-height:500px)]:p-2 [@media(max-height:500px)]:[&>*]:basis-full [@media(max-height:500px)]:[&>[data-flow-pane]]:flex-[2_1_0] [@media(max-height:500px)]:[&>[data-flow-pane]]:basis-0 [@media(max-height:500px)]:[&>form]:flex-[4_1_0] [@media(max-height:500px)]:[&>form]:basis-0"
     >
       <div
         data-flow-pane="dock"
@@ -229,7 +254,10 @@ export function Dock({ phase }: { phase: SessionPhase["phase"] }) {
             onReportOpenChange={voice.setReportOpen}
           />
           {/* F3: dynamic suggestions; an instruction starts a text conversation, never the mic. */}
-          <div className={hidden || draft.trim() ? "hidden" : "min-w-0 flex-1"}>
+          <div className={draft.trim() ? "hidden" : "min-w-0 flex-1"}>
+            {idleHome && (
+              <span className="sf-say-label">{t("shell.trySaying")}</span>
+            )}
             <Pills
               disabled={Boolean(voice.review)}
               ask={(text) => {
@@ -332,56 +360,10 @@ export function Dock({ phase }: { phase: SessionPhase["phase"] }) {
           />
         ) : null}
       </div>
-      {/* While an action waits for approval nothing here sends or acts, so nothing cancels it by
-          accident; the field itself stays focused and keeps what the person is typing (SW9). */}
-      {calling && voice.connected && (
-        <div className="flex shrink-0 flex-wrap items-center justify-center gap-2">
-          <HoldToTalk />
-          {hidden &&
-            (voice.micMode === "open" || voice.capturePaused) &&
-            !(immersive && pathname === "/" && !resultOpen) && (
-              <Button
-                type="button"
-                variant="outline"
-                size="icon"
-                className="size-11"
-                aria-label={t(
-                  voice.capturePaused ? "voice.resumeVoice" : "shell.mic"
-                )}
-                aria-pressed={!voice.muted}
-                onClick={voice.toggleMute}
-              >
-                {voice.muted ? <MicOff aria-hidden /> : <Mic aria-hidden />}
-              </Button>
-            )}
-          {!held && (
-            <Button
-              type="button"
-              variant="ghost"
-              className="min-h-11 rounded-full"
-              ref={transcript}
-              aria-expanded={!hidden}
-              onClick={() =>
-                flowStore.setState((state) => ({
-                  transcriptOpen: hidden,
-                  immersive: homeDash ? true : state.immersive,
-                  taskAsked: state.taskAsked + (hidden ? 1 : 0),
-                }))
-              }
-            >
-              {t("voice.transcript")}
-            </Button>
-          )}
-          {hidden && sheetShown && (
-            <EndCall
-              tight
-              className="hidden [@media(max-height:500px)]:inline-flex"
-            />
-          )}
-        </div>
-      )}
       <form
-        style={hidden ? { display: "none" } : undefined}
+        data-inline-editor={compact || undefined}
+        style={idleHome ? { display: "none" } : undefined}
+        data-voice-only={voiceOnly || undefined}
         data-held={held || undefined}
         className={`relative flex min-w-0 shrink-0 rounded-xl border-input bg-input/30 focus-within:border-ring focus-within:ring-1 focus-within:ring-ring ${compact ? "items-center" : "flex-col border p-1"}`}
         onPasteCapture={(event) => {
@@ -417,7 +399,7 @@ export function Dock({ phase }: { phase: SessionPhase["phase"] }) {
             if (voice.connected) voice.activity()
           }}
         />
-        <div className="flex min-w-0 items-center gap-1">
+        <div data-composer-actions className="flex min-w-0 items-center gap-1">
           <input
             ref={picker}
             type="file"
@@ -448,14 +430,31 @@ export function Dock({ phase }: { phase: SessionPhase["phase"] }) {
           >
             <Paperclip aria-hidden />
           </Button>
-          <span className="flex-1" />
-          {/* Short screens: the sheet's line is too slim for End, so it sits here (one on screen). */}
-          {sheetShown ? (
-            <EndCall
-              tight
-              className="hidden [@media(max-height:500px)]:inline-flex"
-            />
-          ) : null}
+          <div
+            data-call-tools
+            className={`flex min-w-0 flex-1 items-center justify-end gap-1 ${compact || voiceOnly ? "" : "pl-12"}`}
+          >
+            {conversing && immersive && pathname === "/" && !resultOpen && (
+              <div
+                data-composer-orb
+                className="mr-auto flex min-w-9 items-center gap-2"
+              >
+                <OrbSlot name="compact" className="size-9" />
+                <div className="min-w-0 [&_*]:min-w-0 [&_p]:truncate">
+                  <OrbCaption />
+                </div>
+              </div>
+            )}
+            {calling && voice.connected && !voice.textOnly && (
+              <ComposerVoice
+                hidden={hidden}
+                homeDash={homeDash}
+                typing={typing}
+                toggleTyping={toggleTyping}
+              />
+            )}
+            <EndCall />
+          </div>
           {!live ? (
             <Button
               ref={startVoice}
@@ -486,25 +485,12 @@ export function Dock({ phase }: { phase: SessionPhase["phase"] }) {
               onClick={(event) => {
                 if (voice.busy || held) return
                 switchByKeyboard.current = event.detail === 0
+                // An upgrade keeps the open editor, selection and unsent text.
+                flowStore.setState({ typingOpen: true, transcriptOpen: true })
                 void voice.upgrade()
               }}
             >
               <Mic aria-hidden />
-            </Button>
-          ) : voice.connected &&
-            (voice.micMode === "open" || voice.capturePaused) ? (
-            <Button
-              type="button"
-              variant="outline"
-              size="icon"
-              className="min-h-11 min-w-11"
-              aria-label={t(
-                voice.capturePaused ? "voice.resumeVoice" : "shell.mic"
-              )}
-              aria-pressed={!voice.muted}
-              onClick={voice.toggleMute}
-            >
-              {voice.muted ? <MicOff aria-hidden /> : <Mic aria-hidden />}
             </Button>
           ) : null}
           <Button
@@ -528,5 +514,107 @@ export function Dock({ phase }: { phase: SessionPhase["phase"] }) {
         finalFocus={previewReturn}
       />
     </section>
+  )
+}
+
+function ComposerVoice({
+  typing,
+  toggleTyping,
+  hidden,
+  homeDash,
+}: {
+  typing: boolean
+  toggleTyping: () => void
+  hidden: boolean
+  homeDash: boolean
+}) {
+  const voice = useVoice()
+  const t = useTranslations()
+  const micLabel = t(
+    voice.capturePaused
+      ? "voice.resumeVoice"
+      : voice.muted
+        ? "voice.unmute"
+        : "voice.mute"
+  )
+  return (
+    <>
+      {!voice.review && !voice.capturePaused && (
+        <CallTip>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="size-11 rounded-full aria-expanded:bg-accent"
+            aria-label={t(typing ? "shell.hideTyping" : "shell.type")}
+            aria-expanded={typing}
+            onClick={toggleTyping}
+          >
+            <Keyboard aria-hidden />
+          </Button>
+        </CallTip>
+      )}
+      {voice.speaking && (
+        <CallTip>
+          <Button
+            type="button"
+            variant="outline"
+            size="icon"
+            className="size-11 rounded-full aria-expanded:bg-accent"
+            aria-label={t("voice.stopSpeaking")}
+            onClick={voice.stopSpeaking}
+          >
+            <VolumeX aria-hidden />
+          </Button>
+        </CallTip>
+      )}
+      <div
+        data-mic
+        className="flex shrink-0 items-center gap-2"
+      >
+        {voice.micMode === "hold" && !voice.capturePaused ? (
+          <HoldToTalk iconOnly />
+        ) : (
+          <CallTip>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="size-11"
+              aria-label={micLabel}
+              onClick={voice.toggleMute}
+            >
+              {voice.muted || voice.capturePaused ? (
+                <MicOff aria-hidden />
+              ) : (
+                <Mic aria-hidden />
+              )}
+            </Button>
+          </CallTip>
+        )}
+        <MicMode />
+      </div>
+      {!voice.review && (
+        <CallTip>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="size-11 rounded-full aria-expanded:bg-accent"
+            aria-label={t("voice.transcript")}
+            aria-expanded={!hidden}
+            onClick={() =>
+              flowStore.setState((state) => ({
+                transcriptOpen: hidden,
+                immersive: homeDash ? true : state.immersive,
+                taskAsked: state.taskAsked + (hidden ? 1 : 0),
+              }))
+            }
+          >
+            <MessageSquareText aria-hidden />
+          </Button>
+        </CallTip>
+      )}
+    </>
   )
 }

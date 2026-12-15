@@ -163,6 +163,33 @@ test("Enter before the readiness answer still starts the text conversation and s
   await expect(box).toHaveText("")
 })
 
+test("conversation formatting opens above the field and keeps the selection", async ({ page, api }) => {
+  designs(api)
+  await fakeAgent(page)
+  await page.goto("/")
+  await startText(page)
+  const panel = dock(page)
+  const box = panel.getByRole("textbox", { name: v.message })
+  await box.fill("Sales")
+  await box.press("ControlOrMeta+a")
+  const toggle = panel.getByRole("button", { name: s.format.toggle })
+  await toggle.click()
+  await expect(toggle).toHaveAttribute("aria-expanded", "true")
+  const bold = panel.getByRole("button", { name: s.format.bold, exact: true })
+  await expect(bold).toBeInViewport({ ratio: 1 })
+  await expect.poll(() => bold.evaluate((button) => {
+    const form = button.closest("form")!.getBoundingClientRect()
+    return button.getBoundingClientRect().top >= form.top
+  })).toBe(true)
+  await bold.click()
+  await expect(box.locator("strong")).toHaveText("Sales")
+  await panel.getByRole("button", { name: s.format.strike }).click()
+  await expect(box.locator("s")).toHaveText("Sales")
+  await toggle.click()
+  await expect(bold).toBeHidden()
+  await expect(box.locator("s")).toHaveText("Sales")
+})
+
 test("format a multiline prompt and send Markdown", async ({ page, api }) => {
   designs(api)
   const agent = await fakeAgent(page)
@@ -186,6 +213,7 @@ test("link editing rejects unsafe URLs and never submits the prompt", async ({pa
   designs(api)
   const agent = await fakeAgent(page)
   await page.goto("/")
+  await startText(page)
   const box = dock(page).getByLabel(v.message)
   await box.fill("Example")
   const toggle = dock(page).getByRole("button", { name: "Toggle formatting" })
@@ -198,13 +226,15 @@ test("link editing rejects unsafe URLs and never submits the prompt", async ({pa
   await dialog.getByRole("textbox").fill("https://example.com")
   await dialog.getByRole("textbox").press("Enter")
   await expect(box.locator("a")).toHaveAttribute("href", "https://example.com")
-  expect(agent.connections).toBe(0)
+  expect(agent.connections).toBe(1)
+  expect(agent.sent.filter(e => e.type === "user_message")).toHaveLength(0)
 })
 
 test("a long draft scrolls inside the editor and keeps Send visible", async ({ page, api }) => {
   designs(api)
   await fakeAgent(page)
   await page.goto("/")
+  await startText(page)
   const box = dock(page).getByLabel(v.message)
   await box.fill("A long draft with several lines of text. ".repeat(50))
   expect(await box.evaluate(el => el.scrollHeight > el.clientHeight)).toBe(true)

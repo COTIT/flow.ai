@@ -23,7 +23,7 @@ test("before any answer there is no result scene and no placeholder chart", asyn
   page,
 }) => {
   await page.goto("/")
-  await expect(page.getByText(s.tapToTalk, { exact: true })).toBeVisible()
+  await expect(page.getByRole("button",{name:s.talkSayla,exact:true})).toBeVisible()
   await expect(scene(page)).toHaveCount(0)
   await expect(page.locator("[data-chart]")).toHaveCount(0)
   await expectNoHorizontalScroll(page)

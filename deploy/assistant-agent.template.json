@@ -232,6 +232,25 @@
               "map"
             ]
           },
+          "next_action": {
+            "type": "string",
+            "is_system_provided": false,
+            "dynamic_variable": "",
+            "allowed_values_dynamic_variable": "",
+            "constant_value": "",
+            "is_omitted": false,
+            "description": "Optional for Flow reads. Choose one useful next step for the user's goal using the current conversation and earlier results. Skip recently offered or completed tasks. Use compare_sales_periods or sales_trend_followup only after a sales summary or top sellers. Omit if unsure. This suggests a button only. Never run another tool just to suggest it.",
+            "enum": [
+              "compare_sales_periods",
+              "sales_trend_followup",
+              "pending_orders",
+              "review_low_stock",
+              "open_invoices",
+              "find_product",
+              "weekly_sales",
+              "review_alerts"
+            ]
+          },
           "replaces": {
             "type": "string",
             "is_system_provided": false,

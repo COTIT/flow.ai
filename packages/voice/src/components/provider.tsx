@@ -741,7 +741,8 @@ function Session({
   }
   async function tool(
     command: "discover" | "execute",
-    body: Record<string, unknown>
+    body: Record<string, unknown>,
+    nextAction?: unknown
   ) {
     const before = generation.current
     const args = body.arguments as Record<string, unknown> | undefined
@@ -918,7 +919,15 @@ function Session({
         turn.stop()
         turnEnd.current("answered", 0)
       } else if (command === "execute") {
-        setOutcome({ ...result, operationId: String(body.operationId) })
+        setOutcome({
+          ...result,
+          operationId: String(body.operationId),
+          nextAction:
+            historyEnabled && requestId && requestId === requests.current &&
+            result.status === "completed" && typeof nextAction === "string"
+              ? nextAction
+              : undefined,
+        })
         showLinks(result, String(body.operationId), requestId)
         if (result.reason && ["failed", "unknown"].includes(result.status))
           setError(t(`requestErrors.${result.reason}`))
@@ -1262,6 +1271,7 @@ function Session({
         arguments_json,
         presentation,
         replaces,
+        next_action,
       }) => {
         try {
           return delivered(
@@ -1271,7 +1281,7 @@ function Session({
               // How to draw a new snapshot and its source picture; Office checks both.
               ...(presentation ? { presentation } : {}),
               ...(replaces ? { replaces } : {}),
-            })
+            }, next_action)
           )
         } catch {
           if (active.current && verified.current) {

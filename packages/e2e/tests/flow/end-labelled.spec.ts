@@ -24,7 +24,7 @@ test("the conversation's End shows the word End and ends the call", async ({ pag
   await page.getByRole("button", { name: typeInstead, exact: true }).click()
   await page.getByLabel(v.message).fill("Hello")
   await page.getByRole("button", { name: v.send, exact: true }).click()
-  const end = page.locator("[data-conversation-header]").getByRole("button", { name: v.endCall })
+  const end = page.locator("[data-dock-layer]").getByRole("button", { name: v.endCall })
   await expect(end).toBeVisible()
   await expect.poll(() => seenWords(end)).toMatch(/^End/)
   const box = (await end.boundingBox())!

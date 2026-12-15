@@ -322,10 +322,10 @@ export function Shell({ children }: { children: React.ReactNode }) {
             />
           ) : null}
           {pane.sheet ? <Sheet phase={phase} /> : null}
-          <OrbLayer />
         </div>
         {bottomDock ? <DockSlot /> : null}
         {/* The one dock, placed over the slot the layout shows (bottom, rail or sheet). */}
+        <OrbLayer />
         <DockLayer key={owner} phase={phase} />
       </div>
     </Header>

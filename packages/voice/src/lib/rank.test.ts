@@ -1,7 +1,8 @@
+import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 
 import { FLOW_CAPABILITIES, type FlowCapability } from "./capabilities"
-import { nextActions, rankPills } from "./rank"
+import { FLOW_HINTS, followUps, nextActions, rankPills } from "./rank"
 
 const cap = (
   id: string,
@@ -108,7 +109,9 @@ describe("nextActions", () => {
     expect(next.map((c) => c.id)).toContain("compare_sales_periods")
     expect(next.map((c) => c.id)).toContain("sales_trend_followup")
     expect(next.every((c) => !c.write)).toBe(true)
-    expect(nextActions(FLOW_CAPABILITIES, "products_top_sellers", () => false)).toEqual([])
+    expect(
+      nextActions(FLOW_CAPABILITIES, "products_top_sellers", () => false)
+    ).toEqual([])
   })
   const after = [
     cap("x", { after: ["stock_set_levels"] }),
@@ -125,5 +128,68 @@ describe("nextActions", () => {
       )
     ).toEqual(["x"])
     expect(nextActions(after, undefined, all)).toEqual([])
+  })
+})
+
+describe("Flow agent hints", () => {
+  it("matches the agent schema to supported read-only capabilities", () => {
+    const template = JSON.parse(
+      readFileSync(
+        new URL(
+          "../../../../deploy/assistant-agent.template.json",
+          import.meta.url
+        ),
+        "utf8"
+      )
+    )
+    const tool = template.clientTools.find(
+      (item: { name: string }) => item.name === "execute_genesy_tool"
+    )
+    expect(tool.parameters.properties.next_action.enum).toEqual(FLOW_HINTS)
+    for (const id of FLOW_HINTS) {
+      expect(FLOW_CAPABILITIES.find((c) => c.id === id)?.write).toBe(false)
+    }
+  })
+  const picks = (
+    hint: string,
+    recent: string[] = [],
+    may: (right: string) => boolean = all
+  ) =>
+    followUps(FLOW_CAPABILITIES, "orders_sales_summary", may, "/", recent, hint)
+
+  it("prioritizes the selected capability once and skips recent tool results", () => {
+    expect(picks("sales_trend_followup")).toEqual([
+      "sales_trend_followup",
+      "compare_sales_periods",
+    ])
+    expect(picks("pending_orders", ["orders_sales_daily"])).toEqual([
+      "pending_orders",
+      "compare_sales_periods",
+    ])
+    expect(picks("weekly_sales")).not.toContain("weekly_sales")
+  })
+  it("rejects arbitrary prompts, writes, unrelated periods, open screens and denied capabilities", () => {
+    for (const hint of [
+      "send an email",
+      "change_price",
+      "conditional_monitoring",
+      "explore",
+    ])
+      expect(picks(hint)).toEqual([
+        "compare_sales_periods",
+        "sales_trend_followup",
+      ])
+    expect(picks("open_invoices", [], () => false)).toEqual([])
+    for (const hint of ["compare_sales_periods", "review_low_stock"])
+      expect(
+        followUps(
+          FLOW_CAPABILITIES,
+          "orders_list",
+          all,
+          "/scenes/stock",
+          [],
+          hint
+        )
+      ).toEqual([])
   })
 })

@@ -1,5 +1,4 @@
-// One-tap End call where the conversation lives: the rail header, the phone sheet's line, the
-// scene bar while the rail is collapsed, and the dock row on short screens (SIMULATED voice).
+// One End call button follows the composer across layouts (SIMULATED voice).
 import type { Page } from "@playwright/test"
 
 import { s } from "./shell"
@@ -58,10 +57,10 @@ test("End shows once in every view, only while connected, and one tap ends the c
     await expect(ends(page)).toHaveCount(1)
     await noOverflow(page)
   } else {
-    // Rail: its header; collapsed, beside Show conversation.
+    // The same dock follows the rail when it collapses.
     const rail = page.getByRole("complementary", { name: s.conversation })
     if (await rail.isVisible())
-      await expect(rail.getByRole("button", { name: v.endCall })).toBeVisible()
+      await expect(dock(page).getByRole("button", { name: v.endCall })).toBeVisible()
     const hide = page.getByRole("button", { name: s.hideConversation }).first()
     if (await hide.isVisible()) await hide.click() // a tablet opens scenes with it collapsed
     await expect(

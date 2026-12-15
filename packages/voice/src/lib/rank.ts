@@ -66,3 +66,45 @@ export const nextActions = (
         )
         .slice(0, max)
     : []
+
+// Only these read-only shortcuts may be nominated by the agent. The client owns labels,
+// routes and prompts. Period-relative prompts also need a compatible result.
+export const FLOW_HINTS = [
+  "compare_sales_periods",
+  "sales_trend_followup",
+  "pending_orders",
+  "review_low_stock",
+  "open_invoices",
+  "find_product",
+  "weekly_sales",
+  "review_alerts",
+]
+
+export function freshCapabilities(list: FlowCapability[], recent: string[]) {
+  return list.filter((c) => !c.ops.some((id) => recent.includes(id)))
+}
+
+export function followUps(
+  list: FlowCapability[],
+  operation: string,
+  may: (right: string) => boolean,
+  pathname: string,
+  recent: string[],
+  hint?: string
+) {
+  const available = freshCapabilities(list, [operation, ...recent]).filter(
+    (c) => !("href" in c.entry && c.entry.href === pathname)
+  )
+  const next = nextActions(available, operation, may)
+  const suggested = available.find(
+    (c) =>
+      c.id === hint &&
+      FLOW_HINTS.includes(c.id) &&
+      !c.write &&
+      !c.planned &&
+      c.rights.every(may) &&
+      (!["compare_sales_periods", "sales_trend_followup"].includes(c.id) ||
+        next.includes(c))
+  )
+  return [...new Set(suggested ? [suggested, ...next] : next)].map((c) => c.id)
+}

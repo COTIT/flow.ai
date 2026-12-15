@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useLayoutEffect, useState, type RefObject } from "react"
+import { useEffect, useId, useLayoutEffect, useState, type RefObject } from "react"
 import { Button } from "@sayla/ui/components/button"
 import { Input } from "@sayla/ui/components/input"
 import { Dialog, DialogContent, DialogTitle } from "@sayla/ui/components/dialog"
@@ -34,8 +34,8 @@ export function PromptEditor({
 }) {
   const t = useTranslations("shell.format")
   const labels = useTranslations()
-  const [showTools, setShowTools] = useState<boolean>()
-  const expanded = showTools ?? false
+  const toolsId = useId()
+  const [expanded, setExpanded] = useState(false)
   const editor = useEditor({
     immediatelyRender: false,
     shouldRerenderOnTransaction: true,
@@ -162,15 +162,20 @@ export function PromptEditor({
         type="button"
         aria-label={t("toggle")}
         aria-expanded={expanded}
-        onClick={() => setShowTools(!expanded)}
+        aria-controls={expanded ? toolsId : undefined}
+        onMouseDown={(event) => event.preventDefault()}
+        onClick={() => setExpanded(!expanded)}
         className={`size-11 shrink-0 rounded-lg font-medium text-muted-foreground underline hover:bg-accent focus-visible:-outline-offset-2 ${inline ? "" : "absolute bottom-1 left-14"}`}
       >
         Aa
       </button>
       {expanded ? (
         <div
+          id={toolsId}
+          role="group"
+          aria-label={t("toggle")}
           data-format-popover={inline || undefined}
-          className={`flex min-w-0 overflow-x-auto text-muted-foreground ${inline ? "absolute inset-x-0 bottom-full z-10 rounded-lg bg-card shadow-lg" : ""}`}
+          className={`flex min-w-0 overflow-x-auto text-muted-foreground ${inline ? "absolute inset-x-0 top-0 z-10 rounded-lg bg-card shadow-lg" : ""}`}
         >
           {actions.map(([name, Icon, run]) => (
             <button

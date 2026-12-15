@@ -89,6 +89,14 @@ function NavigationFrame({
   const t = useTranslations()
   const path = usePathname()
   const router = useRouter()
+  // Keep the microphone state visible even while the last task's result is on screen.
+  const micStatus = voice?.connected && !voice.textOnly
+    ? voice.capturePaused
+      ? "voice.activity.capturePaused"
+      : voice.muted
+        ? voice.micMode === "hold" ? "voice.holdToTalk" : "voice.activity.muted"
+        : voice.speaking ? "voice.activity.speaking" : "voice.activity.listening"
+    : null
   const home = usePreference("start")
   const bar = usePreference("bar")
   const [collapsed, collapse] = useState(false)
@@ -279,7 +287,14 @@ function NavigationFrame({
           >
             <PanelLeft />
           </button>
-          {path !== "/" && (voice?.connected || voice?.starting) ? (
+          {path === "/" && immersive && !result && phase === "live" ? (
+            <button type="button" aria-label={t("shell.backHome")} title={t("shell.backHome")} onClick={() => {
+              visit("/")
+              requestAnimationFrame(() => document.querySelector<HTMLElement>("[data-home-orb]")?.focus())
+            }}>
+              <House />
+            </button>
+          ) : path !== "/" && (voice?.connected || voice?.starting) ? (
             <Link
               href="/"
               aria-label={t("shell.backHome")}
@@ -297,11 +312,12 @@ function NavigationFrame({
             </div>
           )}
           {phase && (
-            <span className="ml-auto" data-phase={phase}>
-              <span className={phase === "ready" ? "sr-only" : undefined}>
+            <div className="ml-auto min-w-0 truncate text-xs text-muted-foreground" data-phase={phase}>
+              <span className={phase === "ready" || micStatus ? "sr-only" : "max-[960px]:sr-only"}>
                 {t("shell.phase." + phase)}
               </span>
-            </span>
+              {micStatus && <span role="status">{t(micStatus)}</span>}
+            </div>
           )}
           {query && (
             <Link

@@ -49,6 +49,8 @@ export type VoiceOutcome = {
   reason?: string
   /** Client-only: the operation this execute result answered (picks the follow-up chip). */
   operationId?: string
+  /** Client-only capability hint, never executable arguments. */
+  nextAction?: string
 }
 export type VoiceAttachmentReceipt =
   | { id: string; fileId: string; status: "uploaded"; kind?: undefined }

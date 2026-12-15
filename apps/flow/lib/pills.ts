@@ -17,7 +17,7 @@ import {
   statusOf,
   type FlowCapability,
 } from "@sayla/voice/lib/capabilities"
-import { nextActions, rankPills } from "@sayla/voice/lib/rank"
+import { followUps, freshCapabilities, rankPills } from "@sayla/voice/lib/rank"
 import { activityKey, readActivity, recordUse } from "./activity"
 
 /** A suggestion: a capability id (stable key) and what it does. */
@@ -104,11 +104,33 @@ export function usePills(ask: (text: string) => void): {
   const sent = voice.messages.filter((m) => m.role === "user").length
   const outcome = voice.outcome
   const op = outcome?.status === "completed" ? outcome.operationId : undefined
-  const [done, setDone] = useState<{ op: string; at: string; sent: number }>()
+  const conversation = voice.logicalConversationId
+  const [done, setDone] = useState<{
+    op: string
+    at: string
+    sent: number
+    conversation: string | null
+    recent: string[]
+    hint?: string
+  }>()
   const [seen, setSeen] = useState(outcome)
   if (outcome !== seen) {
     setSeen(outcome)
-    if (op) setDone({ op, at: pathname, sent })
+    if (op) {
+      const previous = done && done.conversation === conversation ? done : null
+      const recent = previous
+        ? [previous.op, ...previous.recent].slice(0, 2)
+        : []
+      const hint = outcome?.nextAction
+      setDone({
+        op,
+        at: pathname,
+        sent,
+        conversation,
+        recent,
+        hint: hint === previous?.hint ? undefined : hint,
+      })
+    }
   }
   useEffect(() => {
     if (key && op)
@@ -117,11 +139,17 @@ export function usePills(ask: (text: string) => void): {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [outcome])
 
+  const current = done?.conversation === conversation ? done : undefined
   const ids = useMemo(
     () =>
       allowed
         ? rankPills({
-            list: FLOW_CAPABILITIES,
+            list: current
+              ? freshCapabilities(FLOW_CAPABILITIES, [
+                  current.op,
+                  ...current.recent,
+                ])
+              : FLOW_CAPABILITIES,
             scene,
             may: rights.may,
             uses: key ? readActivity(key).uses : {},
@@ -130,12 +158,26 @@ export function usePills(ask: (text: string) => void): {
         : [],
     // Activity is read here, not watched: recording a use must not move pills under the pointer.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [scene, allowed, attention, key, version, done]
+    [scene, allowed, attention, key, version, current]
   )
 
   const following =
-    done && done.at === pathname && done.sent === sent && rights.read
-      ? nextActions(FLOW_CAPABILITIES, done.op, rights.may).map((c) => c.id)
+    current &&
+    op === current.op &&
+    current.at === pathname &&
+    current.sent === sent &&
+    rights.read &&
+    !voice.questions &&
+    !voice.review &&
+    !voice.error
+      ? followUps(
+          FLOW_CAPABILITIES,
+          current.op,
+          rights.may,
+          pathname,
+          current.recent,
+          current.hint
+        )
       : []
   const shown = following.length ? following : ids
   return {

@@ -5,6 +5,11 @@ import { useEffect, useState } from "react"
 import { useTranslations } from "next-intl"
 import { AudioLines, Mic, MicOff, PhoneOff, VolumeX } from "lucide-react"
 import { Button, buttonVariants } from "@sayla/ui/components/button"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@sayla/ui/components/tooltip"
 import { useVoice } from "./provider"
 import { VoiceActivity } from "./activity"
 
@@ -155,8 +160,29 @@ const editable = (target: EventTarget | null) =>
   (target.isContentEditable ||
     ["INPUT", "TEXTAREA", "SELECT", "BUTTON", "A"].includes(target.tagName))
 
+export function CallTip({
+  children,
+}: {
+  children: React.ReactElement<{ "aria-label": string }>
+}) {
+  return (
+    <Tooltip>
+      <TooltipTrigger delay={300} render={children} />
+      <TooltipContent role="tooltip" sideOffset={8}>
+        {children.props["aria-label"]}
+      </TooltipContent>
+    </Tooltip>
+  )
+}
+
 /** Push-to-talk: the mic is open only while this is held (pointer, touch, or Space). */
-export function HoldToTalk({ compact = false }: { compact?: boolean }) {
+export function HoldToTalk({
+  compact = false,
+  iconOnly = false,
+}: {
+  compact?: boolean
+  iconOnly?: boolean
+}) {
   const voice = useVoice()
   const t = useTranslations("voice")
   const [held, setHeld] = useState(false)
@@ -197,10 +223,10 @@ export function HoldToTalk({ compact = false }: { compact?: boolean }) {
     }
   }, [shown, compact, voice])
   if (!shown) return null
-  return (
+  const button = (
     <Button
       type="button"
-      variant={held ? "default" : "outline"}
+      variant={held ? "default" : iconOnly ? "ghost" : "outline"}
       aria-pressed={held}
       aria-label={t("holdToTalk")}
       data-voice-hold=""
@@ -228,7 +254,8 @@ export function HoldToTalk({ compact = false }: { compact?: boolean }) {
       onContextMenu={(event) => event.preventDefault()}
     >
       <Mic aria-hidden />
-      {compact ? null : t(held ? "talking" : "holdToTalk")}
+      {compact || iconOnly ? null : t(held ? "talking" : "holdToTalk")}
     </Button>
   )
+  return iconOnly ? <CallTip>{button}</CallTip> : button
 }

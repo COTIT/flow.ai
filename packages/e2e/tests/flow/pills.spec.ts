@@ -13,7 +13,7 @@ import {
   visitExplorer,
 } from "./discovery"
 import { dock, expectOrbClear } from "./shell"
-import { fakeAgent, startText, v, watch } from "./voice"
+import { fakeAgent, send, startText, v, watch } from "./voice"
 
 // SAMPLE data and a SIMULATED agent: mock API, mock voice upstream, fake ElevenLabs socket.
 
@@ -129,6 +129,21 @@ test("suggestions learn from use: three explorer visits make it the first pill",
     label("morning_briefing"),
     label("review_alerts"),
   ]) // at most three
+})
+
+test("a permitted agent hint leads the follow-ups without running another tool", async ({ page }) => {
+  await mockApi(page, api(OWNER))
+  const agent = await fakeAgent(page, (_, a) =>
+    a.call("orders_sales_summary", {}, "review_low_stock")
+  )
+  await page.goto("/")
+  await startText(page)
+  await send(page, "How did sales affect inventory?")
+  await expect.poll(agent.results).toBe(1)
+  await expect(pills(page).first()).toHaveText(label("review_low_stock"))
+  await expect(dock(page)).toContainText(d.next)
+  await expect(page).toHaveURL(/\/$/)
+  expect(agent.results()).toBe(1)
 })
 
 test("after a completed action: here's what you can do next", async ({

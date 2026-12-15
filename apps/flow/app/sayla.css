@@ -248,10 +248,6 @@ body.sayla {
   font-size: 12px;
   border-radius: 12px;
 }
-.sf-top > span {
-  font-size: 12px;
-  color: var(--muted-foreground);
-}
 .sf-switch {
   padding: 3px;
   background: var(--muted);
@@ -468,13 +464,9 @@ body.sayla {
     0 4px 16px var(--sf-shadow),
     0 1px 3px var(--sf-shadow);
 }
-/* The home dock clips anything outside its measured height. */
-[data-inline] form:has([data-format-popover]) {
+/* Keep the compact toolbar inside the measured dock, clear of suggestions and chat. */
+[data-dock-layer] form:not([data-voice-only]):has([data-format-popover]) {
   padding-top: 3rem;
-}
-[data-inline] [data-format-popover] {
-  top: 0;
-  bottom: auto;
 }
 [data-inline] form:focus-within,
 .sf-command:focus-within {
@@ -716,11 +708,6 @@ body.sayla {
     gap: 1px;
     min-height: 55px;
   }
-  .sf-top > span {
-    width: 0;
-    overflow: hidden;
-    white-space: nowrap;
-  }
 }
 @media (max-width: 640px) {
   .sf-welcome > div,
@@ -907,4 +894,233 @@ body.sayla {
 }
 .sf-drawer:has([data-nav-pending]) + .sf-body .sf-top {
   box-shadow: inset 0 -2px currentColor;
+}
+
+/* The editor stays mounted when a caller hides the transcript. */
+[data-voice-only] > :not([data-composer-actions]),
+[data-voice-only] [data-composer-actions] > :not([data-call-tools]) {
+  display: none;
+}
+[data-voice-only] [data-call-tools] {
+  justify-content: center;
+}
+[data-call-tools]:has([data-mic]) svg:not(.lucide-chevron-down) {
+  width: 20px;
+  height: 20px;
+}
+@container (max-width: 760px) {
+  [data-composer-orb] .sf-wave {
+    display: none;
+  }
+}
+@container (max-width: 585px) {
+  [data-composer-actions]:has([data-mic]) {
+    flex-wrap: wrap;
+  }
+  [data-call-tools]:has([data-mic]) {
+    order: -1;
+    flex-basis: 100%;
+    padding-left: 0;
+  }
+  [data-call-tools]:has([data-mic]):not(:has([data-composer-orb])) {
+    justify-content: center;
+    gap: clamp(4px, 2vw, 14px);
+  }
+  [data-composer-actions]:has([data-mic]) [type=submit] {
+    margin-left: auto;
+  }
+  [data-call-tools]:not(:has([data-mic])) .lucide-phone-off {
+    display: none;
+  }
+  [data-composer-orb] > :last-child {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    overflow: hidden;
+  }
+}
+@container (max-width: 425px) {
+  [data-call-tools] {
+    gap: 2px;
+  }
+  [data-call-tools] > button {
+    padding-inline: 5px;
+  }
+}
+
+/* The phone keyboard can leave only enough height for two rows. Keep the
+   editor beside its own actions and give the call controls the full width. */
+[data-inline-editor]:has([data-mic]) {
+  flex-wrap: wrap;
+}
+[data-inline-editor]:has([data-mic]) [data-composer-actions] {
+  display: contents;
+}
+[data-inline-editor] [data-call-tools]:has([data-mic]) {
+  order: -1;
+  flex-basis: 100%;
+}
+[data-composer-orb] [role="status"] {
+  display: block;
+}
+@media (max-height: 500px) and (max-width: 580px) {
+  [data-dock-layer] section:has([data-mic]) > [data-flow-pane="dock"] {
+    flex-basis: 100%;
+    max-height: 44px;
+  }
+  [data-dock-layer] section:has([data-mic]) [data-pills] {
+    display: none;
+  }
+}
+@container (max-width: 335px) {
+  [data-call-tools]:has(.lucide-volume-x) {
+    flex-wrap: wrap;
+  }
+}
+
+/* Voice-first home and the live call share the same orb and microphone mode. */
+.sf-voice-hero {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+}
+.sf-voice-waves {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(100%, 550px);
+  height: 64%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.sf-voice-waves span {
+  display: flex;
+  height: 100%;
+  align-items: center;
+  justify-content: space-evenly;
+  width: calc(50% - 85px);
+  mask-image: linear-gradient(90deg,transparent,#000 80%);
+}
+.sf-voice-waves span:last-child { transform: scaleX(-1); }
+.sf-voice-waves i {
+  width: 2px;
+  border-radius: 4px;
+  background: linear-gradient(#a7d48f,#ddbe86 40%,#a88ce9 70%);
+}
+.sf-home[data-bar="true"] .sf-voice-waves { display:none }
+.sf-voice-ready, .sf-say-label, .sf-voice-greeting p {
+  color: var(--muted-foreground);
+  text-align: center;
+}
+.sf-voice-ready, .sf-say-label { font-size: 13px; }
+.sf-voice-ready::before {
+  content: "";
+  display: inline-block;
+  border-radius: 50%;
+  background: #9882d7;
+  width: 7px;
+  height: 7px;
+  margin-right: 7px;
+}
+.sf-voice-greeting p { margin-top: 6px; }
+.sf-say-label { display: block; margin: 4px 0 8px; }
+.sf-voice-start, .sf-voice-primary, .sf-voice-start a, .sf-voice-primary button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.sf-voice-start {
+  flex-wrap: wrap;
+  margin: 4px 0;
+  color: var(--muted-foreground);
+}
+.sf-voice-start a,.sf-voice-start > button { min-width: 44px; min-height: 44px; padding: 0 12px; }
+@media(min-width: 720px) {
+  .sf-voice-start { display:grid;grid-template-columns:1fr auto 1fr;width:100%; }
+  .sf-voice-start > button { justify-self:end; }
+  .sf-voice-start a { justify-self:start; }
+  .sf-voice-primary { grid-column:2; }
+}
+.sf-voice-start svg { width: 18px; height:18px; }
+.sf-voice-primary button,
+.sayla [data-mic] button[data-slot] {
+  border-radius: 28px;
+  background: #6845b7;
+  color: white;
+  min-height: 52px;
+}
+.dark .sf-voice-primary button,
+.dark .sayla [data-mic] button[data-slot] {
+  background: #c8b5ff;
+  color: #211735;
+}
+.sf-voice-primary button {
+  font-weight: 550;
+  padding: 0 20px;
+}
+.sf-voice-primary button:disabled { opacity: .55; }
+.sayla [data-mic] button[data-slot] {
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  touch-action: manipulation;
+}
+.sayla [data-mic] button[data-voice-hold] { touch-action: none; }
+.sayla [data-mic] button:is(:hover, [aria-pressed=true]) {
+  box-shadow: inset 0 0 0 30px rgb(0 0 0 / 16%);
+}
+@media (max-height: 500px) {
+  .sayla [data-mic] button[data-slot] {
+    min-height: 48px;
+    width: 48px;
+    height: 48px;
+  }
+}
+.sf-voice-latest { max-width: min(100%, 540px); text-align: center; overflow-wrap: anywhere; }
+.sf-voice-latest [data-role] { margin: auto; max-width: 100%; border: none; }
+.sayla [data-inline] section[data-voice-first] { flex-direction: column; background: transparent; }
+.sayla [data-inline] [data-pill] { min-height:44px; font-size:13px; color:var(--foreground); }
+[data-voice-first] [data-pills] ul { justify-content: safe center; }
+[data-voice-only] { background:transparent; border:0; }
+[data-voice-only] [data-call-tools] { gap: clamp(4px, 2vw, 14px); }
+@container (max-width: 509px) {
+  [data-call-tools]:has([data-mic]) { flex-wrap:wrap; }
+}
+@media (max-width: 640px) {
+  .sf-voice-waves span { width: calc(50% - 65px); }
+  .sf-voice-waves i:nth-child(even) { display:none; }
+  .sf-voice-start > button,.sf-voice-start a { flex-direction:column; gap:3px; font-size:12px; padding:0 4px; }
+  .sf-voice-start a { max-width: 84px; line-height:1.2; }
+  .sf-voice-start .sf-voice-primary button { padding:0 10px; }
+}
+@media(max-width:410px){
+  .sf-voice-start .sf-voice-primary { order:-1; margin-inline:14%; }
+  .sf-voice-start > button,.sf-voice-start a { flex-direction:row; max-width:none; }
+}
+@media(max-height:500px){
+  .sf-say-label { display:none; }
+  .sf-voice-waves span { width:calc(50% - 45px); }
+}
+
+@media(max-width:480px) and (min-height:600px) {
+  .sayla [data-inline] [data-voice-first] [data-pills] ul {
+    height:auto;
+    flex-direction:column;
+    gap:5px;
+  }
+  .sayla [data-inline] [data-voice-first] [data-pill] {
+    width:100%;
+    border-radius:14px;
+    justify-content:space-between;
+  }
+  .sayla [data-inline] [data-voice-first] [data-pill]::after { content:"↗" / ""; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  [data-call-view] .sf-voice-waves i { animation: sf-pulse 1.4s ease-in-out infinite alternate; }
+  [data-call-view] .sf-voice-waves i:nth-child(even) { animation-delay:-1s; }
+  @keyframes sf-pulse { from { transform:scaleY(.5); } to { transform:scaleY(1.15); } }
 }

@@ -274,7 +274,7 @@ test("conversation view: the orb stays pinned while the transcript scrolls (one 
   await expect(page.getByLabel(v.message)).toBeVisible()
   const log = page.locator('[data-flow-pane="chat"]')
   await expectSingleScroller(page, '[data-flow-pane="chat"]', { strict: true })
-  const header = page.locator("[data-conversation-header]")
+  const header = page.locator("[data-flow-header]")
   const before = (await header.boundingBox())!
   expect((await log.boundingBox())!.y).toBeGreaterThanOrEqual(before.y + before.height)
   await log.evaluate(el => { el.scrollTop = 0 })
@@ -337,7 +337,7 @@ test("SW9: the composer is one stable field: focus and draft survive a review op
   await expectSingleScroller(page)
 })
 
-test("conversing: the orb steps aside (small, in the header row) and the transcript gets the height", async ({
+test("conversing: the orb steps aside (small, in the composer) and the transcript gets the height", async ({
   page,
 }) => {
   await fakeAgent(page, (text, a) => a.say(`Answer: ${text}`))
@@ -345,9 +345,10 @@ test("conversing: the orb steps aside (small, in the header row) and the transcr
   await startText(page)
   await send(page, "Hello")
   await expect(page.getByRole("log")).toContainText("Answer: Hello")
-  const header = page.locator("[data-conversation-header]")
+  await expect(page.locator("[data-conversation-header]")).toHaveCount(0)
+  const header = page.locator("[data-dock-layer]")
   await expect(header).toBeVisible()
-  // The orb glides into the header row and stays visible there, at most 56 px.
+  // The orb glides into the composer and stays visible there, at most 56 px.
   await expect
     .poll(async () => {
       const o = (await page.locator("[data-orb]").boundingBox())!
@@ -360,16 +361,11 @@ test("conversing: the orb steps aside (small, in the header row) and the transcr
   await expect(page.locator("[data-orb]")).toBeVisible()
   // The transcript has at least 70% of the screen above the dock.
   const room = await page.evaluate(() => {
-    const main = document
-      .querySelector("[data-flow-scroll]")!
-      .getBoundingClientRect()
-    const head = document
-      .querySelector("[data-conversation-header]")!
-      .getBoundingClientRect()
+    const log = document.querySelector('[data-flow-pane="chat"]')!.getBoundingClientRect()
     const dock = document
       .querySelector("[data-dock-layer]")!
       .getBoundingClientRect()
-    return (main.bottom - head.bottom) / (window.innerHeight - dock.height)
+    return log.height / (window.innerHeight - dock.height)
   })
   expect(room).toBeGreaterThanOrEqual(0.7)
   await expectSingleScroller(page)
@@ -927,7 +923,7 @@ test("P10-8: on a short, narrow screen the conversation bar's words never run in
   await startText(page)
   await send(page, "hi")
   await expect(page.getByRole("log")).toContainText("Answer: hi")
-  const bar = page.locator("[data-conversation-header]")
+  const bar = page.locator("[data-call-tools]")
   await expect(bar).toBeVisible()
   const clash = await bar.evaluate((b) => {
     const words = [
