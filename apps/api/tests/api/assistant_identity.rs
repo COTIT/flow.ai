@@ -97,10 +97,20 @@ async fn identity_matches_me_and_leaves_session_body_alone(pool: PgPool) {
     let (_, me) = get(&app, "/v1/me", &owner).await;
     assert!(identity["user_id"].is_string());
     assert_eq!(identity["user_id"], me["data"]["user"]["id"]);
+    assert_eq!(identity["recent_login"], true);
+    // A fresh Flow token must not make an old Office login fresh again.
+    sqlx::query("WITH root AS (INSERT INTO access_tokens(user_id,name,token_hash,expires_at,created_at,browser_client) VALUES ($1::uuid,'auth_token',decode(repeat('12',32),'hex'),now()+interval '1 day',now()-interval '16 minutes','office') RETURNING id) UPDATE access_tokens SET browser_root_id=root.id, browser_client='flow' FROM root WHERE access_tokens.user_id=$1::uuid")
+        .bind(identity["user_id"].as_str().unwrap())
+        .execute(&pool)
+        .await
+        .unwrap();
+    let (status, stale) = get(&app, &uri(&ws, &id, "?with=identity"), &owner).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(stale["data"]["identity"]["recent_login"], false);
     assert_eq!(identity["farm_roles"], json!([]));
     assert_eq!(
         identity.as_object().unwrap().len(),
-        4,
+        5,
         "exact keys: {identity}"
     );
 }

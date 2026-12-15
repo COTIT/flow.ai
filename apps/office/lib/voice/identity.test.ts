@@ -38,6 +38,7 @@ const identity = (extra: Record<string, unknown> = {}) =>
       ...live,
       identity: {
         user_id: "member",
+        recent_login: true,
         workspaces: [ws, "other"],
         permissions: ["order.get"],
         farm_roles: ["ops", "field_officer", "superuser"],
@@ -69,6 +70,7 @@ it("verifies login, workspace, permissions, farm roles and session in one backen
   )
   expect(context).toMatchObject({
     userId: "member",
+    recentLogin: true,
     token: "staff",
     workspaceId: ws,
     apiUrl: "https://api.test/v1",

@@ -13,6 +13,7 @@ import { withVoiceTracing } from "./tracing"
 type SessionIdentity = AssistantSession & {
   identity?: {
     user_id?: unknown
+    recent_login?: unknown
     workspaces?: unknown
     permissions?: unknown
     farm_roles?: unknown
@@ -55,6 +56,7 @@ export async function authorizeVoiceSession(
       throw new VoiceError("You do not have access to this workspace.", 403)
     context = {
       ...base,
+      recentLogin: identity.recent_login === true,
       userId: typeof identity.user_id === "string" ? identity.user_id : undefined,
       permissions: [
         ...identity.permissions.filter(

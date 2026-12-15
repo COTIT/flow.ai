@@ -29,6 +29,10 @@ const test = base.extend({
     page.on("response", (r) => {
       if (r.status() >= 400) problems.push(`HTTP ${r.status()} ${r.request().method()} ${r.url()}`)
     })
+    // Keep the target route cold until the click, even when Next prefetches visible links.
+    await page.route(/\/(storefront|scenes\/[^/?]+)\?/, (route) =>
+      route.request().headers()["next-router-prefetch"] ? route.abort("aborted") : route.fallback()
+    )
     await use()
     expect(problems, "page problems").toEqual([])
   },

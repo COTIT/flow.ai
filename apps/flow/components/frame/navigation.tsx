@@ -103,11 +103,11 @@ function NavigationFrame({
   const nav = [
     { href: "/", label: t("design.voice"), icon: AudioLines },
     { href: "/dashboard", label: t("design.dashboard"), icon: LayoutDashboard },
-    { href: "/business", label: t("navx.business"), icon: BriefcaseBusiness },
     { href: "/explore", label: t("design.explore"), icon: Compass },
     ...(voice?.historyEnabled
       ? [{ href: "/history", label: t("history.title"), icon: History }]
       : []),
+    { href: "/business", label: t("navx.business"), icon: BriefcaseBusiness },
     { href: "/workflows", label: t("flowWorkflows.nav"), icon: Workflow },
     { href: "/glass", label: "Sayla Glass", icon: Glasses },
     { href: "/storefront", label: t("flow.chat.storefront"), icon: Store },

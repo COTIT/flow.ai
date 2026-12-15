@@ -99,6 +99,8 @@ async function setup(page: Page, api: import("../../office/fake-api").FakeApi) {
 async function startVoice(page: Page) {
   await startControl(page).first().click()
   await expect(page.getByRole("button", { name: v.endCall })).toBeVisible()
+  // End is already present while connecting. Wait for the verified microphone.
+  await expect(page.getByRole("button", { name: v.transcript })).toBeVisible()
 }
 
 // ---- probes ------------------------------------------------------------------------------------

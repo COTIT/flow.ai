@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT s.id, s.language, s.state, s.conversation_id, s.expires_at, s.last_seen_at,\n                  (s.state='active' AND s.expires_at>now() AND s.last_seen_at>now()-interval '15 minutes') AS \"usable!\",\n                  ARRAY(SELECT m.workspace_id FROM workspace_members m\n                        JOIN workspaces w ON w.id = m.workspace_id AND w.deleted_at IS NULL\n                        WHERE m.user_id = s.user_id AND m.active\n                        ORDER BY m.created_at, m.workspace_id) AS \"workspaces!\",\n                  ARRAY(SELECT f.role FROM farm_memberships f\n                        JOIN workspaces w ON w.id = f.workspace_id AND w.deleted_at IS NULL\n                        WHERE f.user_id = s.user_id AND f.workspace_id = s.workspace_id\n                          AND f.revoked_at IS NULL\n                          AND (f.role = 'farmer' OR EXISTS (\n                                SELECT 1 FROM workspace_members wm\n                                WHERE wm.workspace_id = f.workspace_id AND wm.user_id = f.user_id AND wm.active))\n                        GROUP BY f.role\n                        ORDER BY array_position(ARRAY['admin','ops','field_officer','farmer'], f.role)) AS \"farm_roles!\"\n           FROM assistant_sessions s\n           WHERE s.workspace_id=$1 AND s.user_id=$2 AND s.login_id=$3 AND s.id=$4 AND s.access_scope=assistant_access_scope($1,$2)",
+  "query": "SELECT s.id, s.language, s.state, s.conversation_id, s.expires_at, s.last_seen_at,\n                  (s.state='active' AND s.expires_at>now() AND s.last_seen_at>now()-interval '15 minutes') AS \"usable!\",\n                  EXISTS (SELECT 1 FROM access_tokens t\n                          JOIN access_tokens root ON root.id = COALESCE(t.browser_root_id, t.id)\n                          WHERE t.id = s.login_id AND t.user_id = s.user_id AND root.user_id = s.user_id\n                            AND root.expires_at > now()\n                            AND root.created_at BETWEEN now() - interval '15 minutes' AND now()) AS \"recent_login!\",\n                  ARRAY(SELECT m.workspace_id FROM workspace_members m\n                        JOIN workspaces w ON w.id = m.workspace_id AND w.deleted_at IS NULL\n                        WHERE m.user_id = s.user_id AND m.active\n                        ORDER BY m.created_at, m.workspace_id) AS \"workspaces!\",\n                  ARRAY(SELECT f.role FROM farm_memberships f\n                        JOIN workspaces w ON w.id = f.workspace_id AND w.deleted_at IS NULL\n                        WHERE f.user_id = s.user_id AND f.workspace_id = s.workspace_id\n                          AND f.revoked_at IS NULL\n                          AND (f.role = 'farmer' OR EXISTS (\n                                SELECT 1 FROM workspace_members wm\n                                WHERE wm.workspace_id = f.workspace_id AND wm.user_id = f.user_id AND wm.active))\n                        GROUP BY f.role\n                        ORDER BY array_position(ARRAY['admin','ops','field_officer','farmer'], f.role)) AS \"farm_roles!\"\n           FROM assistant_sessions s\n           WHERE s.workspace_id=$1 AND s.user_id=$2 AND s.login_id=$3 AND s.id=$4 AND s.access_scope=assistant_access_scope($1,$2)",
   "describe": {
     "columns": [
       {
@@ -77,12 +77,18 @@
       },
       {
         "ordinal": 7,
+        "name": "recent_login!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 8,
         "name": "workspaces!",
         "type_info": "UuidArray",
         "origin": "Expression"
       },
       {
-        "ordinal": 8,
+        "ordinal": 9,
         "name": "farm_roles!",
         "type_info": "TextArray",
         "origin": "Expression"
@@ -105,8 +111,9 @@
       false,
       null,
       null,
+      null,
       null
     ]
   },
-  "hash": "802b56099b4cdfb11b3f45bc2251503890778bf21841903aa2dc3bbdd7eaf421"
+  "hash": "904a37d5e068895421b842e1bad40362a96f607e216077b394a57c6592c1731f"
 }

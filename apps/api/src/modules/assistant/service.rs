@@ -23,12 +23,13 @@ pub async fn session_with_identity(
     id: Uuid,
     permissions: Vec<String>,
 ) -> Result<Value, AppError> {
-    let (session, workspaces, farm_roles) = repo::session_identity(db, o, id)
+    let (session, workspaces, farm_roles, recent_login) = repo::session_identity(db, o, id)
         .await?
         .ok_or(AppError::NotFound)?;
     let mut value = session.resource();
     value["identity"] = serde_json::json!({
         "user_id": o.user_id,
+        "recent_login": recent_login,
         "workspaces": workspaces,
         "permissions": permissions,
         "farm_roles": farm_roles,

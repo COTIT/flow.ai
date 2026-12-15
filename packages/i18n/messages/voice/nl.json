@@ -316,6 +316,7 @@
       "margin": "Verzendmarge"
     },
     "requestErrors": {
+      "reauthenticate": "Voor deze goedkeuring moet je opnieuw inloggen. Annuleer de controle, log uit en weer in en vraag een nieuwe controle aan. Deel je wachtwoord nooit in de chat.",
       "unsupported": "Sayla kan dit nog niet. Er is niets gewijzigd.",
       "invalid": "Controleer de gevraagde gegevens en maak daarna een nieuw voorstel. Controleer onzekere acties in Office voordat je ze herhaalt.",
       "expired": "Je sessie is verlopen. Meld je opnieuw aan om de vastgelegde taak te controleren.",

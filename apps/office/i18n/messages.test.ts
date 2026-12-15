@@ -246,9 +246,12 @@ describe("Office messages", () => {
       unchanged as Record<string, unknown>
     ).resources as Record<string, unknown>
     expect(shipments).toBeDefined()
+    const { reauthenticate, ...requestErrors } = rest.requestErrors as Record<string, string>
+    expect(reauthenticate).toBeTruthy()
     expect(
       hash({
         ...rest,
+        requestErrors,
         capabilities,
         pages,
         resources,

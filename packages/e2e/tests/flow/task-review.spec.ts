@@ -147,3 +147,24 @@ test.describe("the approval's answer is lost", () => {
     await expect(page.getByRole("link", { name: /ORD-0043/ })).toHaveCount(0)
   })
 })
+
+test.describe("recent sign-in required", () => {
+  test.use({
+    allow: { responses: [{ url: "/api/voice/confirm", status: 428 }] },
+  })
+  test("keeps the review available to cancel without claiming execution", async ({
+    page,
+  }) => {
+    await page.route("**/api/voice/confirm", (route) =>
+      route.fulfill({ status: 428, json: { message: "untrusted" } })
+    )
+    const { actions, confirms } = await propose(page)
+    await actions.getByRole("button", { name: v.approve }).click()
+    await expect(page.getByRole("alert").first()).toContainText(
+      v.requestErrors.reauthenticate
+    )
+    await expect(actions).toBeVisible()
+    await expect(receipt(page)).toHaveCount(0)
+    expect(confirms).toHaveLength(1)
+  })
+})

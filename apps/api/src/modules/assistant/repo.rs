@@ -72,10 +72,15 @@ pub async fn session_identity(
     db: impl PgExecutor<'_>,
     o: Owner,
     id: Uuid,
-) -> Result<Option<(Session, Vec<Uuid>, Vec<String>)>, sqlx::Error> {
+) -> Result<Option<(Session, Vec<Uuid>, Vec<String>, bool)>, sqlx::Error> {
     let row = sqlx::query!(
         r#"SELECT s.id, s.language, s.state, s.conversation_id, s.expires_at, s.last_seen_at,
                   (s.state='active' AND s.expires_at>now() AND s.last_seen_at>now()-interval '15 minutes') AS "usable!",
+                  EXISTS (SELECT 1 FROM access_tokens t
+                          JOIN access_tokens root ON root.id = COALESCE(t.browser_root_id, t.id)
+                          WHERE t.id = s.login_id AND t.user_id = s.user_id AND root.user_id = s.user_id
+                            AND root.expires_at > now()
+                            AND root.created_at BETWEEN now() - interval '15 minutes' AND now()) AS "recent_login!",
                   ARRAY(SELECT m.workspace_id FROM workspace_members m
                         JOIN workspaces w ON w.id = m.workspace_id AND w.deleted_at IS NULL
                         WHERE m.user_id = s.user_id AND m.active
@@ -111,6 +116,7 @@ pub async fn session_identity(
             },
             r.workspaces,
             r.farm_roles,
+            r.recent_login,
         )
     }))
 }

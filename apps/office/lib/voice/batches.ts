@@ -30,7 +30,7 @@ import {
   cancelReview,
 } from "./workflow"
 import { voiceSetting } from "./settings"
-import { VoiceError, type VoiceContext } from "./server"
+import { requireRecentLogin, VoiceError, type VoiceContext } from "./server"
 import type { MultipartReview } from "./multipart"
 import { IMPORT_PAGE } from "./sheet"
 import type { VoiceOutcome, VoiceReviewStep } from "@sayla/voice/lib/client-contract"
@@ -349,6 +349,7 @@ export async function confirmBatch(
   for (let index = 0; index < plan.actions.length; index++) {
     const action = plan.actions[index]!
     allowed(action, context)
+    requireRecentLogin(context, action)
     const transport = await actionTransport(
       action,
       context,

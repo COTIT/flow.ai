@@ -239,6 +239,16 @@ it("requires on-screen approval when one batch step is high risk", async () => {
       refresh
     )
   ).rejects.toThrow("on-screen")
+  await expect(
+    confirmBatch(
+      bound,
+      { decision: "approve", method: "click" },
+      context,
+      new Map(),
+      new AbortController().signal,
+      refresh
+    )
+  ).rejects.toMatchObject({ status: 428 })
   expect(
     mocks.ledger.mock.calls.some((call) => String(call[1]).endsWith("/approve"))
   ).toBe(false)

@@ -81,6 +81,14 @@ export function Dock({ phase }: { phase: SessionPhase["phase"] }) {
   const picker = useRef<HTMLInputElement>(null)
   const previewReturn = useRef<HTMLElement | null>(null)
   const composer = useRef<HTMLElement>(null)
+  const transcript = useRef<HTMLButtonElement>(null)
+  const switchByKeyboard = useRef(false)
+  useEffect(() => {
+    if (!switchByKeyboard.current || voice.upgrading || !voice.connected) return
+    switchByKeyboard.current = false
+    if (document.activeElement === document.body)
+      (voice.textOnly ? composer.current : transcript.current)?.focus()
+  }, [voice.upgrading, voice.connected, voice.textOnly])
   const held = Boolean(voice.review)
   // A control turns disabled (upgrading, or held by a review) and the browser drops its focus to
   // the page: a keyboard user goes on at the review's button (K1), else in the message box (P9-4;
@@ -351,6 +359,7 @@ export function Dock({ phase }: { phase: SessionPhase["phase"] }) {
               type="button"
               variant="ghost"
               className="min-h-11 rounded-full"
+              ref={transcript}
               aria-expanded={!hidden}
               onClick={() =>
                 flowStore.setState((state) => ({
@@ -474,8 +483,10 @@ export function Dock({ phase }: { phase: SessionPhase["phase"] }) {
               // while it has focus (a held line, sent when the answer lands) must not drop it.
               aria-disabled={voice.busy || held || undefined}
               disabled={voice.upgrading}
-              onClick={() => {
-                if (!voice.busy && !held) void voice.upgrade()
+              onClick={(event) => {
+                if (voice.busy || held) return
+                switchByKeyboard.current = event.detail === 0
+                void voice.upgrade()
               }}
             >
               <Mic aria-hidden />

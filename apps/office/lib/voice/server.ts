@@ -21,6 +21,7 @@ export type VoiceContext = {
   apiUrl: string
   /** From /me; only the session greeting uses them. */
   userId?: string
+  recentLogin?: boolean
   firstName?: string
   sessionId?: string
   language?: string
@@ -91,6 +92,13 @@ const invoiceOutcomes: Record<string, Pick<Outcome, "status" | "message">> = {
     message:
       "Invoice is numbered; its delivery outcome is uncertain. Check the delivery record before repeating.",
   },
+}
+
+/** Only the API can attest to the original login, including browser SSO. */
+export function requireRecentLogin(context: VoiceContext, action: PreparedAction) {
+  const operation = getOperation(action.operationId)
+  if (operation?.risk === "high" && context.recentLogin !== true)
+    throw new VoiceError("Sign in again and prepare a new review.", 428)
 }
 
 export class VoiceError extends Error {

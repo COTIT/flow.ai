@@ -1,5 +1,10 @@
 import { reserveUsage } from "@/lib/voice/usage"
-import { VoiceError, voiceFailure, voiceResponse } from "@/lib/voice/server"
+import {
+  requireRecentLogin,
+  VoiceError,
+  voiceFailure,
+  voiceResponse,
+} from "@/lib/voice/server"
 import { assistantRequest } from "@/lib/voice/bridge"
 import { authorizeVoiceSession } from "@/lib/voice/identity"
 import {
@@ -7,7 +12,11 @@ import {
   actionTransport,
   type StoredAction,
 } from "@/lib/voice/actions"
-import { canApproveByVoice, getOperation, isToolAllowed } from "@/lib/voice/catalog"
+import {
+  canApproveByVoice,
+  getOperation,
+  isToolAllowed,
+} from "@/lib/voice/catalog"
 import { cancelReview, executeAction, verifyReview } from "@/lib/voice/workflow"
 import { voiceSetting } from "@/lib/voice/settings"
 import { takeFilePermit, voiceInput } from "@/lib/voice/input"
@@ -130,6 +139,7 @@ async function handle(request: Request, scope: GapScope) {
         .update(session.id + ":" + input.eventId)
         .digest("hex")
     }
+    requireRecentLogin(context, review.action)
     const operation = getOperation(review.action.operationId)
     if (
       !operation ||

@@ -2299,7 +2299,7 @@ function Session({
       const interim = {
         status: "running",
         narration:
-          "Approved in Office and running now. Tell the user you are just finalizing, then wait for the verified result again.",
+          "Checking approval. Wait for the verified result before saying the action ran.",
       }
       const key =
         current.kind === "batch"
@@ -2366,6 +2366,21 @@ function Session({
       return result.status
     } catch (e) {
       if (active.current && before === generation.current) {
+        if (e instanceof VoiceRequestError && e.status === 428) {
+          setProgress(null)
+          setError(t("requestErrors.reauthenticate"))
+          if (verified.current)
+            conversation.sendContextualUpdate(
+              JSON.stringify({
+                assistant_progress: {
+                  status: "awaiting_review",
+                  narration:
+                    "Approval blocked. The user must sign out and sign back in. Never ask for credentials.",
+                },
+              })
+            )
+          return
+        }
         updateReview(null)
         setDecided(current)
         const id =

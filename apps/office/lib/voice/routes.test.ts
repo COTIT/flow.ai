@@ -1234,3 +1234,37 @@ it("throttles approval attempts before verifying a ticket", async () => {
   expect(mocks.verify).not.toHaveBeenCalled()
   expect(mocks.execute).not.toHaveBeenCalled()
 })
+
+it("requires a recent root login even for a clicked payment approval", async () => {
+  const operationId = "invoice_payments_create"
+  mocks.verify.mockReturnValue({
+    id: "a1",
+    session: "s1",
+    action: { ...action, operationId },
+    confirmationCode: "123456",
+  })
+  mocks.ledger.mockResolvedValue({
+    id: "a1",
+    session_id: "s1",
+    operation_id: operationId,
+    state: "proposed",
+  })
+  const approve = () =>
+    confirmationRequest(
+      request({
+        ticket: "ticket",
+        decision: "approve",
+        method: "click",
+        workspaceId: "w1",
+        sessionId: "s1",
+      })
+    )
+  expect((await approve()).status).toBe(428)
+  expect(
+    mocks.ledger.mock.calls.some((call) => String(call[1]).endsWith("/approve"))
+  ).toBe(false)
+  expect(mocks.execute).not.toHaveBeenCalled()
+  mocks.authorize.mockResolvedValueOnce({ ...context, recentLogin: true })
+  expect((await approve()).status).toBe(200)
+  expect(mocks.execute).toHaveBeenCalledOnce()
+})

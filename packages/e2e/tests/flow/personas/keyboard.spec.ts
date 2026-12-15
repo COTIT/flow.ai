@@ -560,14 +560,16 @@ test.describe("200% zoom", () => {
           .locator("[role=status][data-state]")
       ).not.toHaveAttribute("data-state", "connecting")
       expect(await onScreen(), "heading off screen: connected").toBe(true)
-      // A reply turns the page into the conversation and scrolls to it; the heading stays in view.
+      // Speech keeps the heading in place until the listener asks for a transcript.
       persona.agent.emit({
         type: "agent_response",
         agent_response_event: { agent_response: "Hello Amina.", event_id: 1 },
       })
-      await expect(page.getByRole("log")).toContainText("Hello Amina.")
       await page.waitForTimeout(120)
       expect(await onScreen(), "heading off screen: conversing").toBe(true)
+      await expect(page.getByRole("log")).toHaveCount(0)
+      await page.getByRole("button", { name: v.transcript }).press("Enter")
+      await expect(page.getByRole("log")).toContainText("Hello Amina.")
     })
   })
 

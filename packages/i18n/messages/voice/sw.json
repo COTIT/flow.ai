@@ -316,6 +316,7 @@
       "margin": "Faida ya usafirishaji"
     },
     "requestErrors": {
+      "reauthenticate": "Unahitaji kuingia tena ili kuidhinisha. Ghairi ukaguzi, ondoka, ingia tena kisha omba ukaguzi mpya. Usishiriki nenosiri lako kwenye gumzo.",
       "unsupported": "Sayla haiwezi kufanya hili bado. Hakuna kilichobadilishwa.",
       "invalid": "Angalia taarifa zilizoombwa, kisha andaa pendekezo jipya. Angalia kitendo chenye matokeo yasiyojulikana katika Office kabla ya kukirudia.",
       "expired": "Kipindi chako kimeisha. Ingia tena ili kuangalia kazi iliyorekodiwa.",
