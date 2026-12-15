@@ -232,7 +232,7 @@ export function Dock({ phase }: { phase: SessionPhase["phase"] }) {
         className="mr-auto flex min-w-9 items-center gap-2"
       >
         <OrbSlot name="compact" className="size-9" />
-        <div className="min-w-0 [&_*]:min-w-0 [&_p]:truncate">
+        <div className="min-w-0 [overflow-wrap:anywhere] [&_*]:min-w-0 [&_p]:leading-tight">
           <OrbCaption />
         </div>
       </div>
