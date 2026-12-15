@@ -19,6 +19,7 @@ import {
 } from "@/lib/voice/actions"
 import { executeAction } from "@/lib/voice/workflow"
 import { takeFilePermit, voiceInput } from "@/lib/voice/input"
+import { reserveUsage } from "@/lib/voice/usage"
 import { requireAssistantAdmission } from "@/lib/voice/admission"
 import {
   batchFailure,
@@ -154,7 +155,7 @@ async function handle(request: Request, scope: GapScope) {
       input.command === "status" ||
       (input.command === "execute" &&
         input.operationId === PRODUCT_BULK_OPERATION &&
-        ["status", "rows", "raw", "template", "cancel"].includes(
+        ["status", "cancel"].includes(
           String(
             (input.arguments as Record<string, unknown> | undefined)?.command
           )
@@ -174,6 +175,14 @@ async function handle(request: Request, scope: GapScope) {
       throw new VoiceError("Conversation identity has not been bound.", 409)
     language = context.language ?? "en"
     if (!statusRequest) {
+      const write =
+        input.command === "execute" &&
+        (input.operationId === BATCH_PREPARE_OPERATION ||
+          input.operationId === IMPORT_PRICES_OPERATION ||
+          input.operationId === PRODUCT_BULK_OPERATION ||
+          (typeof input.operationId === "string" &&
+            getOperation(input.operationId)?.write))
+      await reserveUsage(context, write ? "write" : "tool")
       scope.context = context
       scope.operationId =
         input.command === "execute"
@@ -484,7 +493,7 @@ async function handle(request: Request, scope: GapScope) {
         status: "handoff",
         message:
           operation.handoff?.kind === "native_review"
-            ? operation.reason
+            ? "Open the review screen and check the details. No change has been made."
             : "Open the secure Office form. The conversation will stop before confidential input.",
         handoff: { route, operationId: operation.id },
       })

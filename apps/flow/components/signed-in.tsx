@@ -9,6 +9,7 @@ import { useSession } from "@sayla/api-client/auth"
 import { sessionStore } from "@sayla/api-client/session"
 import { SaylaVoiceProvider, useVoice } from "@sayla/voice/components/provider"
 import { HistoryContinuity } from "@/components/history-continuity"
+import { OfficeOrigin } from "@sayla/ui/components/office-origin"
 import { VerifiedCache } from "./verified-cache"
 import { Shell } from "@/components/shell"
 import { useDraftKeeper } from "@/lib/draft-keeper"
@@ -84,7 +85,9 @@ function VoiceShell({
     >
       <HistoryContinuity />
       <BulkOutcomeRefresh />
-      <Shell>{children}</Shell>
+      <OfficeOrigin value={office}>
+        <Shell>{children}</Shell>
+      </OfficeOrigin>
     </SaylaVoiceProvider>
   )
 }

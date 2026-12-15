@@ -1,3 +1,5 @@
+import { reserveUsage } from "./usage"
+import { VoiceError } from "./server"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { createHash } from "node:crypto"
 import * as catalog from "./catalog"
@@ -19,6 +21,7 @@ const mocks = vi.hoisted(() => ({
   spans: [] as string[],
   modes: [] as string[],
 }))
+vi.mock("./usage", () => ({ reserveUsage: vi.fn() }))
 vi.mock("./identity", () => ({
   authorizeVoiceSession: async (
     request: Request,
@@ -1149,4 +1152,85 @@ it("routes a versioned finding change through review, never direct execution", a
   })
   expect((await execute("attention_advisor_update", { body })).status).toBe(403)
   expect(mocks.propose).toHaveBeenCalledTimes(1)
+})
+
+it.each([
+  "invoice_payments_create",
+  "vat_groups_update",
+  "orders_delete",
+  "supply_links_grant",
+])(
+  "rejects speech even with the exact challenge for %s",
+  async (operationId) => {
+    mocks.verify.mockReturnValue({
+      id: "a1",
+      session: "s1",
+      action: { ...action, operationId },
+      confirmationCode: "123456",
+    })
+    mocks.ledger.mockResolvedValue({
+      id: "a1",
+      session_id: "s1",
+      operation_id: operationId,
+      state: "proposed",
+    })
+    const response = await confirmationRequest(
+      request({
+        ticket: "ticket",
+        decision: "approve",
+        method: "speech",
+        eventId: "12",
+        confirmationCode: "123456",
+        locale: "en",
+        utterance: "Confirm action 123456",
+        workspaceId: "w1",
+        sessionId: "s1",
+      })
+    )
+    expect(response.status).toBe(403)
+    expect(mocks.execute).not.toHaveBeenCalled()
+    expect(
+      mocks.ledger.mock.calls.some((call) =>
+        String(call[1]).endsWith("/approve")
+      )
+    ).toBe(false)
+  }
+)
+
+it("returns retry instructions without preparing or dispatching over-quota work", async () => {
+  vi.mocked(reserveUsage).mockRejectedValueOnce(
+    new VoiceError("Try later", 429, 17)
+  )
+  const response = await toolRequest(
+    request({
+      command: "execute",
+      operationId: "orders_create",
+      arguments: { body: orderBody },
+      workspaceId: context.workspaceId,
+      sessionId: "s1",
+    })
+  )
+  expect(response.status).toBe(429)
+  expect(response.headers.get("Retry-After")).toBe("17")
+  expect(response.headers.get("Cache-Control")).toBe("no-store")
+  expect(mocks.propose).not.toHaveBeenCalled()
+  expect(mocks.execute).not.toHaveBeenCalled()
+})
+
+it("throttles approval attempts before verifying a ticket", async () => {
+  vi.mocked(reserveUsage).mockRejectedValueOnce(
+    new VoiceError("Try later", 429, 17)
+  )
+  const response = await confirmationRequest(
+    request({
+      decision: "approve",
+      method: "click",
+      ticket: "review",
+      workspaceId: context.workspaceId,
+      sessionId: "s1",
+    })
+  )
+  expect(response.status).toBe(429)
+  expect(mocks.verify).not.toHaveBeenCalled()
+  expect(mocks.execute).not.toHaveBeenCalled()
 })

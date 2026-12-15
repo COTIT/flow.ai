@@ -1,0 +1,46 @@
+/* Phones: table rows become cards (glass.css `.tbl` at max-width 760). Cells say where they go:
+   no data-m = the title (left, first line), "sub" = second line, "right" = top right,
+   "badge" = bottom right, "hide" = not shown. */
+@media (max-width: 767px) {
+  :is(.theme-glass:where(:not(.sayla)), .sf-business) [data-slot="table-header"] {
+    display: none;
+  }
+  :is(.theme-glass:where(:not(.sayla)), .sf-business) [data-slot="table-row"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 12px;
+    align-items: center;
+    padding: 12px 16px;
+  }
+  :is(.theme-glass:where(:not(.sayla)), .sf-business) table [data-slot="table-cell"] {
+    padding: 0;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  /* The row's title link is a 44 px tap target without making the card taller. */
+  :is(.theme-glass:where(:not(.sayla)), .sf-business) [data-slot="table-cell"]:not([data-m]) a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-block: -12px;
+  }
+  :is(.theme-glass:where(:not(.sayla)), .sf-business) [data-slot="table-cell"][data-m="hide"] {
+    display: none;
+  }
+  :is(.theme-glass:where(:not(.sayla)), .sf-business) [data-slot="table-cell"][data-m="sub"] {
+    grid-column: 1;
+    font-size: 13px;
+    color: var(--muted-foreground);
+  }
+  :is(.theme-glass:where(:not(.sayla)), .sf-business) [data-slot="table-cell"][data-m="right"] {
+    grid-column: 2;
+    grid-row: 1;
+    text-align: right;
+  }
+  :is(.theme-glass:where(:not(.sayla)), .sf-business) [data-slot="table-cell"][data-m="badge"] {
+    grid-column: 2;
+    grid-row: 2;
+    text-align: right;
+  }
+}

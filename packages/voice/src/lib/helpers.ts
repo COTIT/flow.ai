@@ -233,8 +233,7 @@ export async function whenSlow<T>(
 /** Expressive TTS tags ("[happy]") shape the voice only; the transcript shows the words. */
 export function spokenText(text: string) {
   return text
-    .replace(/\s*\[[a-z][a-z _-]*\]\s*/g, " ")
-    .replace(/\s{2,}/g, " ")
+    .replace(/[ \t]*\[[a-z][a-z _-]*\](?![([])[ \t]*/g, " ")
     .trim()
 }
 

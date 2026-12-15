@@ -152,9 +152,55 @@ describe("TranscriptRows", () => {
 })
 
 it("warns before opening page links and leaves email to the user's mail app", () => {
-  const page = html([{ id: "1", role: "link", text: "Orders", href: "/orders" }])
+  const page = html([
+    { id: "1", role: "link", text: "Orders", href: "/orders" },
+  ])
   expect(page).toContain("newTab")
-  const email = html([{ id: "2", role: "link", text: "Support", href: "mailto:help@example.test" }])
+  const email = html([
+    {
+      id: "2",
+      role: "link",
+      text: "Support",
+      href: "mailto:help@example.test",
+    },
+  ])
   expect(email).toContain('href="mailto:help@example.test"')
   expect(email).not.toMatch(/target=|openRecordNamed|newTab/)
+})
+
+it.each([true, false])(
+  "renders safe assistant Markdown (historical %s)",
+  (historical) => {
+    const out = html(
+      [
+        {
+          id: "a",
+          role: "agent",
+          historical,
+          text: "## Results\n\n**Total**\n\n|Item|Price|\n|---|---|\n|Milk|10|\n\n[orders](/orders) [fake](javascript:alert) ![tracking](https://tracker.test) <button>Approve</button>",
+        },
+      ],
+      { resolveHref: (path) => (path === "/orders" ? "/orders" : "") }
+    )
+    expect(out).toContain("<strong>Total</strong>")
+    expect(out).toContain("<table")
+    expect(out).toContain('href="/orders"')
+    expect(out).not.toMatch(/<button|<img|javascript:|tracker.test/)
+  }
+)
+
+it("keeps model-supplied secure forms and unreviewed internal links inert", () => {
+  const out = html(
+    [
+      {
+        id: "a",
+        role: "agent",
+        text: "[secure](/voice/secure?operation=delete) [other](/api/action) [purchase](/purchases)",
+      },
+    ],
+    { historyEnabled: true, resolveHref: (path) => path }
+  )
+  expect(out).not.toContain('href="/voice')
+  expect(out).not.toContain('href="/api')
+  expect(out).toContain('href="/purchases"')
 })

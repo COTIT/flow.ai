@@ -1,14 +1,41 @@
-import { connection } from "next/server"
+"use client"
 
-import { exactOrigin } from "@/lib/links"
-import { Replenishment } from "./replenishment"
+import { useLocale, useTranslations } from "next-intl"
 
-/** Read per request: a new purchase order opens in Office, whose address differs per environment. */
-export default async function ReplenishmentPage() {
-  await connection()
+import { useIntegrationList } from "@sayla/api-client/business-approvals"
+import { useReplenishmentScreen } from "@sayla/api-client/replenishment"
+import type { ConnectionView } from "@sayla/ui/components/business-approvals/types"
+import { ReplenishmentScreen } from "@sayla/ui/components/integrations/replenishment"
+import type {
+  ProposalStatus,
+  ReplenishProposalView,
+} from "@sayla/ui/components/integrations/replenishment-types"
+import { WorkflowPage } from "@/components/workflows/workflow-page"
+
+export default function Replenishment() {
+  const t = useTranslations("replenishment")
+  const tx = useTranslations("businessApprovals")
+  const locale = useLocale()
+  const s = useReplenishmentScreen<ReplenishProposalView>()
+  const connections = useIntegrationList<ConnectionView>("connections")
+  const officeSources = (connections.data?.data ?? [])
+    .filter((c) => c.provider === "office")
+    .map((c) => c.id)
   return (
-    <Replenishment
-      office={exactOrigin(process.env.OFFICE_PUBLIC_URL) ?? null}
-    />
+    <WorkflowPage title={t("title")} intro={t("intro")} say={t("say")}>
+      <ReplenishmentScreen
+        s={{
+          ...s,
+          status: s.status as ProposalStatus | null,
+          setStatus: (v) => s.setStatus(v),
+        }}
+        t={t}
+        tx={tx}
+        locale={locale}
+        approvalsHref="/approvals/purchases"
+        officeSources={officeSources}
+        newPurchaseHref="/purchases/new"
+      />
+    </WorkflowPage>
   )
 }

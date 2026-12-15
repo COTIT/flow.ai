@@ -94,10 +94,13 @@ async fn identity_matches_me_and_leaves_session_body_alone(pool: PgPool) {
             .unwrap()
             .contains(&json!("workspace_owner"))
     );
+    let (_, me) = get(&app, "/v1/me", &owner).await;
+    assert!(identity["user_id"].is_string());
+    assert_eq!(identity["user_id"], me["data"]["user"]["id"]);
     assert_eq!(identity["farm_roles"], json!([]));
     assert_eq!(
         identity.as_object().unwrap().len(),
-        3,
+        4,
         "exact keys: {identity}"
     );
 }

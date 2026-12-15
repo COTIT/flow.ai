@@ -1,5 +1,6 @@
 {
   "shell": {
+    "muteReplies": "Nyamazisha majibu ya sauti",
     "format": {
       "apply": "Tumia",
       "toggle": "Onyesha au ficha umbizo",

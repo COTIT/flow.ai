@@ -207,7 +207,9 @@ export async function flowVoice(req, res, path, send, readJson) {
     if (body.command !== "execute")
       return (send(res, 200, { status: "completed", data: [] }), true)
     const answer =
-      body.operationId === "orders_list"
+      body.operationId === "tax_profiles_create"
+        ? {status:"handoff", handoff:{route:"/settings/taxes",operationId:"tax_profiles_create"}}
+        : body.operationId === "orders_list"
         ? orders
         : body.operationId === "orders_sales_summary"
           ? sales

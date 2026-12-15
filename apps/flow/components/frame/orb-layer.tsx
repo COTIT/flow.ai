@@ -1,5 +1,7 @@
 "use client"
 
+import { useCallView } from "./use-call-view"
+
 import { useCallback, useLayoutEffect, useRef } from "react"
 import { usePathname, useRouter } from "next/navigation"
 import { useTranslations } from "next-intl"
@@ -54,7 +56,7 @@ export function OrbLayer() {
   const voice = useVoice()
   const immersive = useFlow((s) => s.immersive)
   const resultOpen = useFlow((s) => s.resultOpen)
-  const conversing = voice.messages.length > 0
+  const { compact: conversing } = useCallView()
   const sheetShown = useFlow((s) => s.sheetShown)
   const mode = orbMode({
     pathname,

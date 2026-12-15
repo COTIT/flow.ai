@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it, vi } from "vitest"
+import { localPages } from "../../../flow/lib/business"
 import modules from "../../../../packages/i18n/messages/voice/help/modules.json"
 import catalog from "./catalog.generated.json"
 import { voiceHelp } from "@sayla/i18n/voice"
@@ -252,6 +253,9 @@ describe("guide coverage", () => {
       ],
       flow: [
         // Alternate hosts, previews, and equivalent Office guides.
+        ...localPages,
+        "/business",
+        "/accounting/opening",
         "/dashboard",
         "/glass",
         "/login",

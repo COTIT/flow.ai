@@ -6,7 +6,7 @@ import { HONEY, TEA, menuItem, moreMenu, sc, sceneWorld } from "./scenes-api"
 import { expect, member, test } from "./storefront-api"
 import { stockReview } from "./task"
 import discoveryEn from "../../../../apps/flow/messages/en/discovery.json" with { type: "json" }
-import { OFFICE, fakeAgent, send, startText } from "./voice"
+import { fakeAgent, send, startText } from "./voice"
 
 const O1 = "01950000-0000-7000-8000-0000000000b1"
 const O2 = "01950000-0000-7000-8000-0000000000b2"
@@ -162,7 +162,7 @@ test("while a review waits, no row can start another request", async ({
   await expect(restock(page, TEA)).toHaveCount(0)
 })
 
-test("Order Focus: Ship is the row's step; Open in Office (under More) opens that order in a new tab; only record ids pass", async ({
+test("Order Focus: Ship is the row's step; Open in Flow (under More) opens that order in a new tab; only record ids pass", async ({
   page,
   api,
 }) => {
@@ -182,9 +182,9 @@ test("Order Focus: Ship is the row's step; Open in Office (under More) opens tha
     .getByRole("button", { name: /^(More|Actions for) ORD-0042$/ })
     .filter({ visible: true })
     .click()
-  const open = page.getByRole("menuitem", { name: "Open in Office" })
+  const open = page.getByRole("menuitem", { name: "Open in Flow" })
   await expect(open).toBeVisible()
-  await expect(open).toHaveAttribute("href", `${OFFICE}/orders/${O1}`)
+  await expect(open).toHaveAttribute("href", `/orders/${O1}`)
   await expect(open).toHaveAttribute("target", "_blank")
   await expect(open).toHaveAttribute("rel", /noopener/)
   await expect(
@@ -241,13 +241,13 @@ test("Flow noticed: each item's next step is its button; acknowledge and snooze 
   await expect(
     page
       .locator(`[data-item="${O1}"]`)
-      .getByRole("link", { name: /^Open in Office/ })
-  ).toHaveAttribute("href", `${OFFICE}/orders/${O1}`)
+      .getByRole("link", { name: /^Open in Flow/ })
+  ).toHaveAttribute("href", `/orders/${O1}`)
   await expect(
     page
       .locator(`[data-item="${I1}"]`)
-      .getByRole("link", { name: /^Open in Office/ })
-  ).toHaveAttribute("href", `${OFFICE}/invoices/${I1}`)
+      .getByRole("link", { name: /^Open in Flow/ })
+  ).toHaveAttribute("href", `/invoices/${I1}`)
   // Acknowledge is no longer the row's button: it waits with Snooze.
   await expect(
     honey.getByRole("button", { name: sc.noticed.acknowledge, exact: true })

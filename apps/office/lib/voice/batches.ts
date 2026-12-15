@@ -8,6 +8,7 @@ import {
   restoreAction,
 } from "./actions"
 import {
+  canApproveByVoice,
   getOperation,
   isToolAllowed,
   prepareAction,
@@ -231,12 +232,10 @@ async function batchReview(
       batchId: stored.id,
       ticket,
       summary: action.summary,
-      confirmationCode: code,
-      confirmationPhrase: confirmationPhrase(
-        code,
-        context.language ?? "en",
-        "batch"
-      )!,
+      confirmationCode: actions.every(canApproveByVoice) ? code : "",
+      confirmationPhrase: actions.every(canApproveByVoice)
+        ? confirmationPhrase(code, context.language ?? "en", "batch")!
+        : "",
       target: batchWords(context.language).target,
       details: {
         actionCount: actions.length,
@@ -320,11 +319,13 @@ export async function confirmBatch(
     return batchStatus(stored, context.language)
   if (
     input.decision !== "approve" ||
-    !["click", "speech"].includes(String(input.method))
+    (input.method !== "click" && input.method !== "speech")
   )
     throw new VoiceError("Confirm the exact fixed batch in Office.")
   let event: string | undefined
   if (input.method === "speech") {
+    if (!plan.actions.every(canApproveByVoice))
+      throw new VoiceError("Use the on-screen approval for this batch.", 403)
     if (
       typeof input.eventId !== "string" ||
       !/^\d{1,20}$/.test(input.eventId) ||

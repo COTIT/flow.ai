@@ -1,3 +1,4 @@
+import { reserveUsage } from "@/lib/voice/usage"
 import { VoiceError, voiceFailure, voiceResponse } from "@/lib/voice/server"
 import { assistantRequest } from "@/lib/voice/bridge"
 import { authorizeVoiceSession } from "@/lib/voice/identity"
@@ -6,7 +7,7 @@ import {
   actionTransport,
   type StoredAction,
 } from "@/lib/voice/actions"
-import { getOperation, isToolAllowed } from "@/lib/voice/catalog"
+import { canApproveByVoice, getOperation, isToolAllowed } from "@/lib/voice/catalog"
 import { cancelReview, executeAction, verifyReview } from "@/lib/voice/workflow"
 import { voiceSetting } from "@/lib/voice/settings"
 import { takeFilePermit, voiceInput } from "@/lib/voice/input"
@@ -44,8 +45,10 @@ async function handle(request: Request, scope: GapScope) {
       input.sessionId,
       "live"
     )
-    if (input.decision !== "cancel")
+    if (input.decision !== "cancel") {
       await requireAssistantAdmission(context.workspaceId)
+      await reserveUsage(context, "write")
+    }
     language = context.language ?? "en"
     const secret = await voiceSetting("ASSISTANT_BRIDGE_SECRET")
     if (secret.length < 32)
@@ -101,11 +104,13 @@ async function handle(request: Request, scope: GapScope) {
     }
     if (
       input.decision !== "approve" ||
-      !["click", "speech"].includes(String(input.method))
+      (input.method !== "click" && input.method !== "speech")
     )
       throw new VoiceError("Confirm the exact proposal in Office.")
     let approvalEvent: string | undefined
     if (input.method === "speech") {
+      if (!canApproveByVoice(review.action))
+        throw new VoiceError("Use the on-screen approval for this action.", 403)
       if (
         typeof input.eventId !== "string" ||
         !/^\d{1,20}$/.test(input.eventId) ||

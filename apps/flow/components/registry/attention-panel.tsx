@@ -229,7 +229,7 @@ export function PriorityRows({
                   disabled={mark.isPending}
                   onClick={openSelected}
                 >
-                  {t("rowAction.openInOffice")}
+                  {t([...destinations.keys()].every(href => href.startsWith("/")) ? "rowAction.openInFlow" : "rowAction.openInOffice")}
                 </Button>
               ) : null}
               {can("acknowledge") && selected.some((i) => !i.acknowledged) ? (

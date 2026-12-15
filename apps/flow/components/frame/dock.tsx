@@ -1,9 +1,13 @@
 "use client"
 
+import { useCallView } from "./use-call-view"
+
 import { useEffect, useRef, useState, useSyncExternalStore } from "react"
+import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { useTranslations } from "next-intl"
-import { ExternalLink, Mic, MicOff, Paperclip, ArrowUp } from "lucide-react"
+import { OfficeLink } from "../office-link"
+import { Mic, MicOff, Paperclip, ArrowUp } from "lucide-react"
 
 import { Button, buttonVariants } from "@sayla/ui/components/button"
 import { PromptEditor } from "./prompt-editor"
@@ -14,6 +18,7 @@ import {
 } from "@sayla/voice/components/attachments"
 import { useVoice } from "@sayla/voice/components/provider"
 import { VoiceUnfinished } from "@sayla/voice/components/unfinished"
+import { HoldToTalk } from "@sayla/voice/components/controls"
 import { ConversationResults } from "@sayla/voice/components/conversation-results"
 import { isBlankMessage } from "@sayla/voice/lib/blank"
 import { ATTACHMENT_ACCEPT } from "@sayla/voice/lib/helpers"
@@ -61,6 +66,7 @@ export function Dock({ phase }: { phase: SessionPhase["phase"] }) {
   const t = useTranslations()
   const voice = useVoice()
   const pathname = usePathname()
+  const { calling, hidden } = useCallView()
   const draft = useFlow((s) => s.draft)
   const resultOpen = useFlow((s) => s.resultOpen)
   const sheetShown = useFlow((s) => s.sheetShown)
@@ -215,14 +221,16 @@ export function Dock({ phase }: { phase: SessionPhase["phase"] }) {
             onReportOpenChange={voice.setReportOpen}
           />
           {/* F3: dynamic suggestions; an instruction starts a text conversation, never the mic. */}
-          <div className={draft.trim() ? "hidden" : "min-w-0 flex-1"}>
+          <div className={hidden || draft.trim() ? "hidden" : "min-w-0 flex-1"}>
             <Pills
               disabled={Boolean(voice.review)}
               ask={(text) => {
                 // On home the request and its answer show in the full conversation.
                 if (homeDash) flowStore.setState({ immersive: true })
                 // Typing hides the suggestion row. Keep keyboard focus in the editor.
-                if (document.activeElement?.matches("[data-pill]:focus-visible"))
+                if (
+                  document.activeElement?.matches("[data-pill]:focus-visible")
+                )
                   composer.current?.focus()
                 flowStore.getState().setDraft(text)
                 void submit(text)
@@ -277,19 +285,24 @@ export function Dock({ phase }: { phase: SessionPhase["phase"] }) {
         {/* F4; P5-1: also after a reload, never while starting */}
         {handoffHref.startsWith("/imports/products/") ? (
           <MigrationReviewHandoff href={handoffHref} />
+        ) : handoffHref.startsWith("/") ? (
+          <Notice variant="info" title={t("flow.chat.reviewInFlow")}>
+            <Link
+              href={handoffHref}
+              prefetch={false}
+              className={buttonVariants({ className: "mt-2 min-h-11" })}
+            >
+              {t("flow.chat.continueInFlow")}
+            </Link>
+          </Notice>
         ) : handoff ? (
           <Notice variant="info" title={t("flow.chat.secureTitle")}>
             {handoffHref ? (
               <>
-                <a
+                <OfficeLink
                   href={handoffHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
                   className={buttonVariants({ className: "mt-2 min-h-11" })}
-                >
-                  {t("flow.chat.openInOffice")}
-                  <ExternalLink aria-hidden />
-                </a>
+                />
                 <p className="mt-2 text-xs">{t("flow.chat.officeSignIn")}</p>
               </>
             ) : (
@@ -313,7 +326,53 @@ export function Dock({ phase }: { phase: SessionPhase["phase"] }) {
       </div>
       {/* While an action waits for approval nothing here sends or acts, so nothing cancels it by
           accident; the field itself stays focused and keeps what the person is typing (SW9). */}
+      {calling && voice.connected && (
+        <div className="flex shrink-0 flex-wrap items-center justify-center gap-2">
+          <HoldToTalk />
+          {hidden &&
+            (voice.micMode === "open" || voice.capturePaused) &&
+            !(immersive && pathname === "/" && !resultOpen) && (
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                className="size-11"
+                aria-label={t(
+                  voice.capturePaused ? "voice.resumeVoice" : "shell.mic"
+                )}
+                aria-pressed={!voice.muted}
+                onClick={voice.toggleMute}
+              >
+                {voice.muted ? <MicOff aria-hidden /> : <Mic aria-hidden />}
+              </Button>
+            )}
+          {!held && (
+            <Button
+              type="button"
+              variant="ghost"
+              className="min-h-11 rounded-full"
+              aria-expanded={!hidden}
+              onClick={() =>
+                flowStore.setState((state) => ({
+                  transcriptOpen: hidden,
+                  immersive: homeDash ? true : state.immersive,
+                  taskAsked: state.taskAsked + (hidden ? 1 : 0),
+                }))
+              }
+            >
+              {t("voice.transcript")}
+            </Button>
+          )}
+          {hidden && sheetShown && (
+            <EndCall
+              tight
+              className="hidden [@media(max-height:500px)]:inline-flex"
+            />
+          )}
+        </div>
+      )}
       <form
+        style={hidden ? { display: "none" } : undefined}
         data-held={held || undefined}
         className={`relative flex min-w-0 shrink-0 rounded-xl border-input bg-input/30 focus-within:border-ring focus-within:ring-1 focus-within:ring-ring ${compact ? "items-center" : "flex-col border p-1"}`}
         onPasteCapture={(event) => {
@@ -421,13 +480,16 @@ export function Dock({ phase }: { phase: SessionPhase["phase"] }) {
             >
               <Mic aria-hidden />
             </Button>
-          ) : voice.connected ? (
+          ) : voice.connected &&
+            (voice.micMode === "open" || voice.capturePaused) ? (
             <Button
               type="button"
               variant="outline"
               size="icon"
               className="min-h-11 min-w-11"
-              aria-label={t("shell.mic")}
+              aria-label={t(
+                voice.capturePaused ? "voice.resumeVoice" : "shell.mic"
+              )}
               aria-pressed={!voice.muted}
               onClick={voice.toggleMute}
             >

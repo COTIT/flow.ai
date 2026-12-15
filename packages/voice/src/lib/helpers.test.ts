@@ -45,6 +45,7 @@ it("takes status, steps and narration from a server result", () => {
 })
 
 it.each([
+  ["## Stock\n\n- [orders](/orders)\n- **items**", "## Stock\n\n- [orders](/orders)\n- **items**"],
   ["[happy] I am still here.", "I am still here."],
   ["  [warmly] [excited]  Hallo, ik ben er nog.", "Hallo, ik ben er nog."],
   ["Sawa. [laughs] Nimeelewa.", "Sawa. Nimeelewa."],

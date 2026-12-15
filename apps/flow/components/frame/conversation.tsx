@@ -1,5 +1,7 @@
 "use client"
 
+import { useCallView } from "./use-call-view"
+
 import {
   useCallback,
   useEffect,
@@ -33,6 +35,7 @@ import {
   type SheetState,
 } from "@/lib/rail"
 import { DockSlot } from "./dock-layer"
+import { OrbCaption } from "./orb-caption"
 import { OrbSlot } from "./orb-layer"
 
 const KEY = "flow.rail"
@@ -139,7 +142,8 @@ export function useConversationLayout() {
   // (A new line may merge into the last row, so the last row changing is the signal.)
   // A row ADDED is the signal (a reply updated in place keeps its id, so a hide holds while it
   // grows); a review card arriving counts as a reply.
-  const lastId = last?.id
+  const { hidden } = useCallView()
+  const lastId = hidden ? undefined : last?.id
   const ticket = voice.review?.ticket ?? voice.questions?.requestId
   const asked = useFlow((s) => s.taskAsked) // P5: the capsule's way back to the card
   const turn = useRef({ lastId, ticket, asked })
@@ -160,7 +164,12 @@ export function useConversationLayout() {
     /** The rail exists (open or closed) beside the results. */
     rail: shown && !sheetOnly,
     open,
-    unread: !open && replies > seenReplies && !!last && last.role !== "user",
+    unread:
+      !hidden &&
+      !open &&
+      replies > seenReplies &&
+      !!last &&
+      last.role !== "user",
     sheet: shown && sheetOnly,
     width: Math.min(
       clampWidth(store.width ?? (b === "tablet" ? RAIL.tablet : RAIL.desktop)),
@@ -249,6 +258,7 @@ export function Rail({
   onWidth: (width: number) => void
   onHide: () => void
 }) {
+  const { hidden } = useCallView()
   const { review } = useVoice()
   const t = useTranslations()
   const drag = useRef<{ x: number; width: number } | null>(null)
@@ -315,7 +325,14 @@ export function Rail({
           <PanelRightClose aria-hidden />
         </Button>
       </div>
-      {!review ? <PaneLog pane="rail" /> : null}
+      {!review &&
+        (hidden ? (
+          <div className="flex min-h-0 flex-1 items-center justify-center">
+            <OrbCaption />
+          </div>
+        ) : (
+          <PaneLog pane="rail" />
+        ))}
       <TaskPane active={!!review} pane="rail-task" />
       <DockSlot />
     </aside>
@@ -329,8 +346,8 @@ export function TaskPane({ active, pane }: { active: boolean; pane: string }) {
       data-flow-pane={pane}
       className={
         active
-          ? "relative flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto overscroll-contain scroll-pb-16 max-sm:scroll-pb-28 [&_[data-review-buttons]]:sticky [&_[data-review-buttons]]:bottom-0 [&_[data-review-buttons]]:bg-card [&_[data-review-buttons]]:py-2"
-          : "min-h-0 max-h-[65%] min-w-0 overflow-y-auto overscroll-contain has-[[data-inline-task]:empty]:hidden"
+          ? "relative flex min-h-0 min-w-0 flex-1 scroll-pb-16 flex-col overflow-y-auto overscroll-contain max-sm:scroll-pb-28 [&_[data-review-buttons]]:sticky [&_[data-review-buttons]]:bottom-0 [&_[data-review-buttons]]:bg-card [&_[data-review-buttons]]:py-2"
+          : "max-h-[65%] min-h-0 min-w-0 overflow-y-auto overscroll-contain has-[[data-inline-task]:empty]:hidden"
       }
     >
       <InlineTask />
@@ -368,7 +385,8 @@ export function Sheet({ phase }: { phase: SessionPhase["phase"] }) {
   )
   // A send or a reply raises a lowered sheet (focus stays where it was).
   // A row added, not one updated in place (same id), so lowering holds while a reply grows.
-  const newest = voice.messages.at(-1)?.id
+  const { hidden } = useCallView()
+  const newest = hidden ? undefined : voice.messages.at(-1)?.id
   const ticket = voice.review?.ticket ?? voice.questions?.requestId
   const asked = useFlow((s) => s.taskAsked)
   const seen = useRef({ newest, ticket, asked })
@@ -442,7 +460,9 @@ export function Sheet({ phase }: { phase: SessionPhase["phase"] }) {
           name="compact"
           className="size-11 [@media(max-height:500px)]:size-6"
         />
-        {open ? (
+        {hidden ? (
+          <OrbCaption />
+        ) : open ? (
           <p className="text-sm text-muted-foreground">
             {t(`shell.phase.${phase}`)}
           </p>
@@ -461,7 +481,7 @@ export function Sheet({ phase }: { phase: SessionPhase["phase"] }) {
           tabIndex={-1}
           className="flex min-h-0 flex-1 flex-col rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-(--gold)"
         >
-          <PaneLog pane="sheet" />
+          {!hidden && <PaneLog pane="sheet" />}
         </div>
       ) : null}
       {open ? <TaskPane active={!!voice.review} pane="sheet-task" /> : null}

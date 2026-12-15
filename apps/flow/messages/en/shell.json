@@ -1,5 +1,6 @@
 {
   "shell": {
+    "muteReplies": "Mute spoken replies",
     "format": {
       "apply": "Apply",
       "toggle": "Toggle formatting",

@@ -51,7 +51,7 @@ export function useOpenInOffice() {
     return href
       ? ({
           key: "office",
-          label: t("rowAction.openInOffice"),
+          label: t(href.startsWith("/") ? "rowAction.openInFlow" : "rowAction.openInOffice"),
           href,
         } satisfies RowAction)
       : undefined

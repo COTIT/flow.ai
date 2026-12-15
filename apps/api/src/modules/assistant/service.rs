@@ -28,6 +28,7 @@ pub async fn session_with_identity(
         .ok_or(AppError::NotFound)?;
     let mut value = session.resource();
     value["identity"] = serde_json::json!({
+        "user_id": o.user_id,
         "workspaces": workspaces,
         "permissions": permissions,
         "farm_roles": farm_roles,

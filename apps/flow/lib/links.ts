@@ -1,12 +1,6 @@
+import { localPages } from "./business"
 import { appOrigins } from "@sayla/api-client/browser"
 import { HELP_DESTINATIONS } from "@sayla/voice/lib/help"
-
-/**
- * Where a link the assistant shows may lead in Flow. Office builds its links as Office-relative
- * paths; Flow is another origin, so each one is checked against a fixed list and sent to the
- * Office origin (OFFICE_PUBLIC_URL, read on the server per request). Anything else, including
- * every absolute URL the model or a review field carries, is refused with "".
- */
 
 /** Exactly one http(s) origin: no path, query, credentials or fragment. */
 export function exactOrigin(value: string | undefined): string | undefined {
@@ -76,6 +70,7 @@ const RECORD =
 const SECURE = /^\/voice\/secure\?operation=[a-z0-9_]{1,64}$/
 
 // Exact matches only: no prefix, decoding or normalising, so no path trick can widen the list.
+/** Only reviewed business destinations open in Flow. Protected forms stay in Office. */
 export function flowHref(
   href: string,
   office: string | null,
@@ -92,7 +87,10 @@ export function flowHref(
     const id = href.slice(5)
     if (!Object.hasOwn(HELP_DESTINATIONS, id)) return ""
     const page = HELP_DESTINATIONS[id]!
-    if (page.app === "office") return office ? office + page.path : ""
+    if (page.app === "office") {
+      if (localPages.has(page.path)) return page.path
+      return office ? office + page.path : ""
+    }
     const origins = office && appOrigins("office", office)
     if (origins) return origins[page.app] + page.path
     return page.app === "flow" ? page.path : ""
@@ -104,10 +102,12 @@ export function flowHref(
     )
   )
     return href
-  if (!office) return ""
-  if (OFFICE_PAGES.has(href) || SECURE.test(href)) return `${office}${href}`
+  if (localPages.has(href)) return href
   const record = RECORD.exec(href)
-  return record ? `${office}/${record[1]}/${record[2]!.toLowerCase()}` : ""
+  if (record) return `/${record[1]}/${record[2]!.toLowerCase()}`
+  return office && (OFFICE_PAGES.has(href) || SECURE.test(href))
+    ? office + href
+    : ""
 }
 
 /** A preview token as the API issues it: 64 lower-case hex characters, nothing else. */

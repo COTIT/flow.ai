@@ -29,7 +29,7 @@ test("before any answer there is no result scene and no placeholder chart", asyn
   await expectNoHorizontalScroll(page)
 })
 
-test("a list answer shows in the results with record links to Office in a new tab", async ({
+test("a list answer shows in the results with record links to Flow in a new tab", async ({
   page,
 }) => {
   const agent = await fakeAgent(page)
@@ -42,12 +42,12 @@ test("a list answer shows in the results with record links to Office in a new ta
   await expect(pane).toBeVisible()
   const row = pane.getByRole("link", { name: /ORD-0042/ })
   await expect(row).toBeVisible()
-  await expect(row).toHaveAttribute("href", `${OFFICE}/orders/${FLOW_ORDER}`)
+  await expect(row).toHaveAttribute("href", `/orders/${FLOW_ORDER}`)
   await expect(row).toHaveAttribute("target", "_blank")
   await expect(row).toHaveAttribute("rel", "noopener noreferrer")
   await expect(
     pane.getByRole("link", { name: v.results.openAll })
-  ).toHaveAttribute("href", `${OFFICE}/orders`)
+  ).toHaveAttribute("href", `/orders`)
   await expectNoHorizontalScroll(page)
   // Back lands on home (J4); the orb's words continue the same conversation, its answer there.
   await page.getByRole("button", { name: s.backHome }).click()
@@ -111,7 +111,7 @@ test("daily sales over a week draw as a trend line, never a progress bar per day
   await expect(chart.getByRole("table")).toContainText("$50.00")
 })
 
-test("links go only where Flow allows: Office records, Flow's storefront; the rest stays text", async ({
+test("links go only where Flow allows: local records, Flow's storefront; the rest stays text", async ({
   page,
 }) => {
   const agent = await fakeAgent(page)
@@ -126,17 +126,17 @@ test("links go only where Flow allows: Office records, Flow's storefront; the re
   agent.call("office_page_open", { page: "orders" })
   await expect(log.getByRole("link", { name: /Orders/ })).toHaveAttribute(
     "href",
-    `${OFFICE}/orders`
+    `/orders`
   )
 
-  // Agent-text links pass Flow's policy: an Office record maps to Office, anything else stays text.
+  // Agent-text links pass Flow's policy: a shared record opens in Flow, anything else stays text.
   agent.say(
     `See [Order 42](/orders/${FLOW_ORDER}) or [Steal this](https://evil.example/steal) or [Password](/settings/password).`
   )
   const line = log.locator('[data-role="agent"]').last()
   await expect(line.getByRole("link", { name: "Order 42" })).toHaveAttribute(
     "href",
-    `${OFFICE}/orders/${FLOW_ORDER}`
+    `/orders/${FLOW_ORDER}`
   )
   await expect(line).toContainText("Steal this")
   await expect(line).toContainText("Password")
@@ -163,4 +163,15 @@ test("a secure-form task becomes an Open in Office action with no token in it", 
   await expect(open).toHaveAttribute("rel", "noopener noreferrer")
   await expect(notice).toContainText(chat.officeSignIn)
   await expectNoHorizontalScroll(page)
+})
+
+test("tax setup stays in the Flow workspace", async ({page}) => {
+  const agent = await fakeAgent(page)
+  await page.goto("/")
+  await startText(page)
+  agent.call("tax_profiles_create")
+  const link = page.getByRole("link", {name: "Continue in Flow"})
+  await expect(link).toHaveAttribute("href", "/settings/taxes")
+  await expect(link).not.toHaveAttribute("target", "_blank")
+  await expect(page.getByText(chat.officeSignIn)).toHaveCount(0)
 })

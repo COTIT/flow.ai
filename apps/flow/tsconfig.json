@@ -2,7 +2,7 @@
   "extends": "@sayla/typescript-config/nextjs.json",
   "compilerOptions": {
     "paths": {
-      "@/*": ["./*"],
+      "@/*": ["./*", "../office/*"],
       "@sayla/ui/*": ["../../packages/ui/src/*"]
     },
     "plugins": [{ "name": "next" }]

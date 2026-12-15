@@ -22,11 +22,13 @@ export const flowMessages = async (locale: Locale): Promise<Messages> => {
         (await import(`../messages/${locale}/${name}.json`)).default as Messages
     )
   )
-  return Object.assign(
+  const office = (await import(`../../office/messages/${locale}.json`)).default
+  const flow = Object.assign(
     { ...voiceMessages[locale] },
     (await import(`../messages/${locale}.json`)).default,
     ...parts
   )
+  return { ...office, ...flow, shell: { ...office.shell, ...flow.shell } }
 }
 
 export default createRequestConfig("en", flowMessages)

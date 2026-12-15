@@ -11,6 +11,7 @@ import {
 } from "@/lib/voice/bridge"
 import { signedProviderSession } from "@/lib/voice/provider"
 import { voiceInput } from "@/lib/voice/input"
+import { reserveUsage } from "@/lib/voice/usage"
 import { requireAssistantAdmission } from "@/lib/voice/admission"
 import {
   assistantReadiness,
@@ -70,6 +71,7 @@ export async function POST(request: Request) {
       throw new VoiceError("Invalid greeting.")
     if (!(await assistantReadiness()).ready)
       throw new VoiceError("Assistant configuration is not ready.", 503)
+    await reserveUsage({ ...context, language }, "session")
     if (input.history === true) {
       try {
         await requireConversationHistoryReady()

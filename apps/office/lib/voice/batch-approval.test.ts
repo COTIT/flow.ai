@@ -215,3 +215,31 @@ it("the signed remaining count reaches the completed outcome; a bad one is refus
     )
   ).rejects.toThrow("Invalid fixed batch review.")
 })
+
+it("requires on-screen approval when one batch step is high risk", async () => {
+  const high = { ...actions[0]!, operationId: "invoice_payments_create" }
+  const bound = review("batch", undefined, { actions: [high, actions[1]] })
+  const stored = row("batch")
+  stored.steps[0]!.operation_id = high.operationId
+  mocks.ledger.mockResolvedValue(stored)
+  await expect(
+    confirmBatch(
+      bound,
+      {
+        decision: "approve",
+        method: "speech",
+        eventId: "4",
+        locale: "en",
+        confirmationCode: bound.confirmationCode,
+        utterance: confirmationPhrase(bound.confirmationCode, "en", "batch"),
+      },
+      context,
+      new Map(),
+      new AbortController().signal,
+      refresh
+    )
+  ).rejects.toThrow("on-screen")
+  expect(
+    mocks.ledger.mock.calls.some((call) => String(call[1]).endsWith("/approve"))
+  ).toBe(false)
+})

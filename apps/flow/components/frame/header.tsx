@@ -71,7 +71,7 @@ export function Header({
       {logout.isError?<p role="alert">{t("common.error")}</p>:null}
       <a
         href="#flow-content"
-        className="sr-only z-50 rounded-xl bg-foreground px-4 py-3 text-sm text-background focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:flex focus:min-h-11 focus:items-center"
+        className="fixed top-3 left-3 z-50 flex min-h-11 -translate-y-[200%] items-center rounded-xl bg-foreground px-4 py-3 text-sm text-background focus:translate-y-0"
       >
         {t("shell.skipToContent")}
       </a>

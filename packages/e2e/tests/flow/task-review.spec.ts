@@ -6,7 +6,6 @@ import { flowApi, mockApi } from "./api"
 import {
   fakeAgent,
   FLOW_ORDER,
-  OFFICE,
   startText,
   v,
   watch,
@@ -67,7 +66,7 @@ test("approving runs the action once, and only the backend's answer says it is d
     ticket: "flow-review-ticket",
   })
   const link = page.getByRole("log").getByRole("link", { name: /ORD-0043/ })
-  await expect(link).toHaveAttribute("href", `${OFFICE}/orders/${FLOW_ORDER}`)
+  await expect(link).toHaveAttribute("href", `/orders/${FLOW_ORDER}`)
   // The conversation's activity line and the task line both say completed.
   await expect(
     page.locator('[role="status"][data-state="completed"]')

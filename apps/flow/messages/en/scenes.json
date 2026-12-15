@@ -210,6 +210,7 @@
     "moreActions": "More",
     "rowAction": {
       "restock": "Restock",
+      "openInFlow": "Open in Flow",
       "openInOffice": "Open in Office",
       "newTab": "{action}: {name} (opens a new tab)",
       "ship": "Ship",

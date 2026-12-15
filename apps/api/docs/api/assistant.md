@@ -12,7 +12,7 @@ Under `/v1/workspace/{workspace}/assistant/sessions`:
 
 - `POST` with `{language: "en" | "nl" | "sw"}` returns 201 `{data: session}`.
 - `GET /{session}` returns 200 `{data: session}`.
-- `GET /{session}?with=identity` returns 200 `{data: session + identity}`, where `identity` is `{workspaces: [uuid], permissions: [string], farm_roles: [string]}`. `workspaces` lists the same ids as `GET /v1/me/workspaces`, in the same order. `permissions` matches this workspace's entry in `GET /v1/me` (sorted grants, then `workspace_owner`). `farm_roles` holds every live farm role in this workspace that `GET /v1/farm/me` lists, ordered `admin`, `ops`, `field_officer`, `farmer`, or `[]` when there are none. Token, ownership and membership rules match the plain `GET` (401, 403 and 404 as above). Any other `with` value returns 422 `errors.with: ["The selected with is invalid."]`. Without `with`, the body is unchanged. The request costs three database statements however many workspaces, teams or roles the caller has: token, membership and one read for session plus identity. Nothing is cached, so a revoked token or removed member is refused on the next call.
+- `GET /{session}?with=identity` returns 200 `{data: session + identity}`, where `identity` is `{user_id: uuid, workspaces: [uuid], permissions: [string], farm_roles: [string]}`. `workspaces` lists the same ids as `GET /v1/me/workspaces`, in the same order. `permissions` matches this workspace's entry in `GET /v1/me` (sorted grants, then `workspace_owner`). `farm_roles` holds every live farm role in this workspace that `GET /v1/farm/me` lists, ordered `admin`, `ops`, `field_officer`, `farmer`, or `[]` when there are none. Token, ownership and membership rules match the plain `GET` (401, 403 and 404 as above). Any other `with` value returns 422 `errors.with: ["The selected with is invalid."]`. Without `with`, the body is unchanged. The request costs three database statements however many workspaces, teams or roles the caller has: token, membership and one read for session plus identity. Nothing is cached, so a revoked token or removed member is refused on the next call.
 - `DELETE /{session}` closes it and returns its current resource.
 - `POST /{session}/heartbeat` refreshes `last_seen_at`. Send every 30 seconds. It cannot revive an ended session.
 - `POST /{session}/attach` with `{conversation_id}` requires bridge signature. Same reference repeats safely; replacement returns 409.
@@ -155,3 +155,13 @@ SQL function `assistant_gap_demand(days int, min_workspaces int DEFAULT 3)` (mig
 - A cluster appears only when at least 3 workspaces hit it. `greatest(min_workspaces, 3)`: callers may raise the floor, never lower it. One busy workspace never makes demand alone.
 - `days` is clamped to 1-90 (the ledger keeps 90 days). At most 200 clusters, largest first.
 - No workspace id, salted rank, gap id, timestamp or per-row data. SECURITY INVOKER, no grants, no HTTP route.
+
+## Assistant usage
+
+Apply migration 20261215165420 and deploy the API before Office. Session identity now includes the authenticated user ID. The bridge hashes workspace and member keys before reserving capacity in PostgreSQL. No transcript, login or provider secret enters those counters. Deploy the previous Office release before rolling back the migration.
+
+The default fixed UTC windows allow 30 session starts and tool requests combined per member per minute, 300 per workspace per minute and 20 write proposals per member per minute. A batch proposal counts once. Workspace session attempts are capped at 100 per day and 1,500 per month, including text conversations and failed provider starts. These caps do not measure billed minutes. Status, cancellation and logout stay available. Exceeding a limit returns 429 with Retry-After in seconds. Missing storage or identity fails closed.
+
+Office accepts positive integer overrides via ASSISTANT_MEMBER_PER_MINUTE, ASSISTANT_WORKSPACE_PER_MINUTE, ASSISTANT_WRITES_PER_MINUTE, ASSISTANT_DAILY_SESSIONS and ASSISTANT_MONTHLY_SESSIONS. Apply identical values across replicas.
+
+The Office bridge accepts speech only when the current catalog classifies each operation as ordinary `write`. High-risk and unrecognized operations have no spoken challenge. A batch with any protected step requires on-screen review. The UI channel is not additional identity proof.

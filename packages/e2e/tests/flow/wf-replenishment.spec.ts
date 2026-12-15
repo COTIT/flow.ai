@@ -92,7 +92,7 @@ test("Flow: a proposal shows Odoo's numbers and asks for approval", async ({
   ).toHaveLength(1)
 })
 
-test("Flow: a Sayla Office proposal without a supplier links to a new purchase order in Office", async ({
+test("Flow: a Sayla Office proposal without a supplier links to a new purchase order in Flow", async ({
   page,
   api,
 }) => {
@@ -115,7 +115,7 @@ test("Flow: a Sayla Office proposal without a supplier links to a new purchase o
   await page.goto("/integrations/replenishment")
   await expect(
     page.getByRole("link", { name: "New purchase order" })
-  ).toHaveAttribute("href", "https://office.genesy.test/purchases/new")
+  ).toHaveAttribute("href", "/purchases/new")
   await expectFits(page)
   await expectNoRawValues(page)
 })

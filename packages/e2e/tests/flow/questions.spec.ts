@@ -163,7 +163,7 @@ test("discover page links are deduplicated and warn before opening a new tab", a
   const links = page.locator('[data-role="link"]')
   await expect(links).toHaveCount(3)
   const orders = links.filter({ hasText: "Orders" })
-  await expect(orders).toHaveAttribute("href", `${OFFICE}/orders`)
+  await expect(orders).toHaveAttribute("href", `/orders`)
   await expect(orders).toHaveAttribute("target", "_blank")
   await expect(orders).toHaveAttribute("rel", "noopener noreferrer")
   await expect(orders).toContainText(v.newTab)

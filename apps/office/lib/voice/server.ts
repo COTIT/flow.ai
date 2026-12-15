@@ -96,7 +96,8 @@ const invoiceOutcomes: Record<string, Pick<Outcome, "status" | "message">> = {
 export class VoiceError extends Error {
   constructor(
     message: string,
-    public readonly status = 400
+    public readonly status = 400,
+    public readonly retryAfter?: number
   ) {
     super(message)
   }
@@ -450,6 +451,19 @@ export function voiceFailure(error: unknown) {
       ? error
       : undefined
   const status = known?.status ?? 503
+  if (error instanceof VoiceError && error.retryAfter) {
+    noteVoiceFailure("rate_limited", status)
+    return Response.json(
+      { message: error.message, reason: failureReason(status) },
+      {
+        status,
+        headers: {
+          "Cache-Control": "no-store",
+          "Retry-After": String(error.retryAfter),
+        },
+      }
+    )
+  }
   const reason = failureReason(status)
   noteVoiceFailure(reason, status)
   return voiceResponse(

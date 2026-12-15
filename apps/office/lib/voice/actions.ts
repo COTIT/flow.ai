@@ -1,7 +1,7 @@
 import "server-only"
 import { createHash } from "node:crypto"
 import { assistantRequest } from "./bridge"
-import { getOperation, prepareAction, type PreparedAction } from "./catalog"
+import { canApproveByVoice, getOperation, prepareAction, type PreparedAction } from "./catalog"
 import { serializeMultipart } from "./multipart"
 import { VoiceError, type VoiceContext } from "./server"
 import { voiceSetting } from "./settings"
@@ -210,12 +210,13 @@ async function reviewAction(
       code: verifyReview(ticket, context, secret).confirmationCode,
     }
   })
+  const spoken = canApproveByVoice(action)
   const review: VoiceReview = {
     operationId: step.operationId,
     method: step.method,
     ticket,
-    confirmationCode: code,
-    confirmationPhrase: confirmationPhrase(code, context.language ?? "en")!,
+    confirmationCode: spoken ? code : "",
+    confirmationPhrase: spoken ? confirmationPhrase(code, context.language ?? "en")! : "",
     summary: step.summary,
     target: step.target,
     details: step.details,

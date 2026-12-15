@@ -7,6 +7,7 @@ import { useSession } from "@sayla/api-client/auth"
 import { apiRequest } from "@sayla/api-client/mutator"
 import type { InvoiceResource } from "@sayla/api-client/model"
 import { ApiError, fieldErrors } from "@sayla/ui/components/api-error"
+import { OfficeOrigin } from "@sayla/ui/components/office-origin"
 import { Button } from "@sayla/ui/components/button"
 import {
   Dialog,
@@ -30,6 +31,7 @@ export function InvoiceRefund({
   onChanged: () => void
 }) {
   const t = useTranslations()
+  const office = React.useContext(OfficeOrigin)
   const mayRefund = useCan("invoice.credit")
   const workspace = useSession((s) => s.workspaceId)
   const [open, setOpen] = React.useState(false)
@@ -59,6 +61,12 @@ export function InvoiceRefund({
     !["pending", "partially_credited"].includes(invoice.status)
   )
     return null
+  if (office !== undefined)
+    return office ? (
+      <a href={`${office}/invoices/${invoice.id}`} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center underline">
+        {t("payments.refund")} · Office ↗
+      </a>
+    ) : null
   const errors = fieldErrors(refund.error)
   return (
     <>

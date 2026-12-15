@@ -52,7 +52,7 @@
   "apps/api/src/modules/assistant/repo.rs": "9c08c8bf8150369b704abf92ccf5a314712b9757390234dc2afc8e91b5b89bee",
   "apps/api/src/modules/assistant/retention.rs": "e02361c7141a69fd8d3c2307fe73fae8603cbf7ba8543506797bc683b7fea0ef",
   "apps/api/src/modules/assistant/routes.rs": "28806bb3bd620a2a25aaaf0fbf362305cd9972632158523fbd841f5083c138ba",
-  "apps/api/src/modules/assistant/service.rs": "731d20163a85e432e809c6d9b1df724ca90a5af171adc7a96e821b5f0699bc5e",
+  "apps/api/src/modules/assistant/service.rs": "ce5408fde8757c69d60422043fb42d06232bdec2c804ee12871e6f76581bff48",
   "apps/api/src/modules/attention/advisor.rs": "56aaa16b357c272b6bcf775ad37101b2ac889260319f79949b2c455c828bd7c6",
   "apps/api/src/modules/attention/handlers.rs": "b75695d6edbcfe0fb4812263b408ac4f2c74f1865692da216c91126f26796051",
   "apps/api/src/modules/attention/service.rs": "c46bce0da72c2c4fd9fb556d07cf473869cc387fe01dc1460e6d8a5fb8828770",

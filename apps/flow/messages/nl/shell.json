@@ -1,5 +1,6 @@
 {
   "shell": {
+    "muteReplies": "Gesproken antwoorden dempen",
     "format": {
       "apply": "Toepassen",
       "toggle": "Opmaak tonen of verbergen",

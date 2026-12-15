@@ -147,3 +147,21 @@ The first assistant release cannot use compatible rollback to a pre-assistant or
 Assistant releases require `--compatible-assistant` even when the schema is unchanged. Ordinary rollback remains available for releases without the assistant fingerprint. `--restore-db` remains disaster recovery: it replaces the whole database and loses writes since the selected dump. Do not use it for routine assistant rollback.
 
 Reinstall the ops kit after deploying these scripts so restore drills use its root-owned copy of the role SQL. Both restore paths create role identities before restoring ACLs, then verify checkpoint privileges when that schema exists. Fresh disaster-recovery clusters still need private login passwords and runtime secret files; `pg_dump` contains neither role passwords nor cluster-wide role definitions. Reauthorize users before resuming any retained task.
+
+## Flow and Office usage controls
+
+Apply migration `20261215165420_assistant_usage_limits` and deploy the API before Office. Provision the restricted runtime login with `deploy/assistant-role.sql`. Missing verified identity or unavailable quota storage stops new work. Roll back Office before removing the function. Run `apps/api/scripts/test-assistant-usage.sql` on a disposable migrated database.
+
+Both apps share fixed UTC windows. New sessions, tool requests and approval attempts count toward both request limits. A write proposal and its approval count separately. Status checks and cancellation remain available. Reservations precede dispatch and count even if later work fails. HTTP 429 includes Retry-After in seconds.
+
+| Environment variable | Default | Scope |
+| --- | ---: | --- |
+| ASSISTANT_MEMBER_PER_MINUTE | 30 | Member in one workspace |
+| ASSISTANT_WORKSPACE_PER_MINUTE | 300 | Workspace |
+| ASSISTANT_WRITES_PER_MINUTE | 20 | Member in one workspace |
+| ASSISTANT_DAILY_SESSIONS | 100 | Workspace |
+| ASSISTANT_MONTHLY_SESSIONS | 1500 | Workspace |
+
+These are starting limits without usage history. Session counts do not cap minutes or monetary spend. The counter table holds hashed subjects and window counts. Hiding the transcript leaves chat retention unchanged. Muting replies only controls playback.
+
+Speech can confirm only the operations reviewed in `canApproveByVoice`, with a session-bound challenge. Every batch item must qualify. Financial posting and tax verification require on-screen review. A click is not reauthentication. Keep credentials in Office. Before rollout, verify provider limits, retention, microphone teardown, and real calls in English, Dutch and Swahili. The Development voice is Talia. Publication preserves each environment’s voice selection.

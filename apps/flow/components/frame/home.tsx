@@ -1,5 +1,7 @@
 "use client"
 
+import { useCallView } from "./use-call-view"
+
 import { useEffect, useSyncExternalStore } from "react"
 import { usePreference } from "./preferences"
 import { InlineDock } from "./dock-layer"
@@ -42,6 +44,7 @@ export function Home() {
   const t = useTranslations()
   const voice = useVoice()
   const workspaceId = useSession((s) => s.workspaceId)
+  const { calling: voiceMode } = useCallView()
   const immersive = useFlow((s) => s.immersive)
   const resultOpen = useFlow((s) => s.resultOpen)
   const live = voice.connected || voice.starting || voice.upgrading
@@ -99,7 +102,7 @@ export function Home() {
             <span className="block text-base font-medium">
               {t("shell.continueConversation")}
             </span>
-            {last ? (
+            {last && !voiceMode ? (
               <span className="block max-w-xs truncate text-sm text-muted-foreground sm:max-w-md">
                 {last.text}
               </span>

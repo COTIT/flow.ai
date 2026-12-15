@@ -12,6 +12,7 @@ import { withVoiceTracing } from "./tracing"
 /** Rust `GET …/assistant/sessions/{id}?with=identity`: the bearer's own claims, never cached. */
 type SessionIdentity = AssistantSession & {
   identity?: {
+    user_id?: unknown
     workspaces?: unknown
     permissions?: unknown
     farm_roles?: unknown
@@ -54,6 +55,7 @@ export async function authorizeVoiceSession(
       throw new VoiceError("You do not have access to this workspace.", 403)
     context = {
       ...base,
+      userId: typeof identity.user_id === "string" ? identity.user_id : undefined,
       permissions: [
         ...identity.permissions.filter(
           (permission): permission is string => typeof permission === "string"

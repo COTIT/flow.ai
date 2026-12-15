@@ -116,6 +116,8 @@ type VoiceContextValue = {
   thinking: boolean
   requesting: boolean
   textOnly: boolean
+  privateAudio: boolean
+  setPrivateAudio: (enabled: boolean) => void
   muted: boolean
   capturePaused: boolean
   speaking: boolean
@@ -1023,6 +1025,13 @@ function Session({
       setIdentityVerified(true)
       setStarting(false)
       conversation.sendContextualUpdate(timeZoneUpdate(timeZone.current))
+      if (historyEnabled) {
+        conversation.sendContextualUpdate(
+          sessionTextOnly.current
+            ? "For written replies, use short Markdown headings, lists, bold totals and small comparison tables when helpful. Only use links supplied by tools. Leave approvals to the review controls. Never request credentials."
+            : "Speak naturally and briefly. Leave tables, links and detailed figures on screen. Never speak Markdown syntax, credentials or full bank details."
+        )
+      }
       // A new conversation has heard no scene yet.
       scene.reset()
       if (sceneWanted.current) scene.update(sceneWanted.current)
@@ -1153,7 +1162,7 @@ function Session({
         }
         if (activeBatch.current && dispatching.current && !replayed)
           void stopBatch("pause")
-        if (proposal.current && !dispatching.current && !replayed) {
+        if (proposal.current?.confirmationPhrase && !dispatching.current && !replayed) {
           if (
             finalizedEvent &&
             verified.current &&
@@ -1278,9 +1287,11 @@ function Session({
       },
     },
   }
+  const [privateAudio, setPrivateAudio] = useState(false)
   const conversation = useConversation(
     historyEnabled
       ? {
+          volume: textOnly || !identityVerified ? undefined : privateAudio ? 0 : 1,
           workletPaths: callbacks.workletPaths,
           libsampleratePath: callbacks.libsampleratePath,
         }
@@ -2558,6 +2569,8 @@ function Session({
         thinking,
         requesting: toolRequests > 0,
         textOnly,
+        privateAudio,
+        setPrivateAudio,
         muted: conversation.isMuted,
         capturePaused,
         speaking: conversation.isSpeaking,

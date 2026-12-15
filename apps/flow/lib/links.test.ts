@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 
+import { localPages } from "./business"
 import { exactOrigin, flowHref, OFFICE_PAGES, shopPreviewHref } from "./links"
 
 const OFFICE = "https://office.genesy.test"
@@ -117,17 +118,19 @@ describe("flowHref", () => {
   })
 
   it.each([...OFFICE_PAGES])(
-    "opens Office page %s on the Office origin",
+    "resolves reviewed page %s on its owning origin",
     (path) => {
-      expect(flowHref(path, OFFICE)).toBe(`${OFFICE}${path}`)
+      expect(flowHref(path, OFFICE)).toBe(
+        localPages.has(path) ? path : `${OFFICE}${path}`
+      )
     }
   )
 
   it.each(["orders", "invoices", "products", "lots"])(
-    "opens one %s record on the Office origin, id in lower case",
+    "opens one %s record in Flow, id in lower case",
     (resource) => {
       expect(flowHref(`/${resource}/${ID.toUpperCase()}`, OFFICE)).toBe(
-        `${OFFICE}/${resource}/${ID}`
+        `/${resource}/${ID}`
       )
     }
   )
@@ -187,8 +190,8 @@ describe("flowHref", () => {
   })
 
   it("refuses every Office address when Flow has no Office origin", () => {
-    expect(flowHref("/orders", null)).toBe("")
-    expect(flowHref(`/orders/${ID}`, null)).toBe("")
+    expect(flowHref("/settings/payments", null)).toBe("")
+    expect(flowHref(`/orders/${ID}`, null)).toBe(`/orders/${ID}`)
     expect(flowHref("/voice/secure?operation=app_keys_create", null)).toBe("")
   })
 })

@@ -31,6 +31,11 @@ BEGIN
             GRANT SELECT ON assistant_checkpoint.checkpoint_migrations TO assistant_checkpoint_runtime;
             GRANT SELECT, INSERT, UPDATE, DELETE ON assistant_checkpoint.checkpoints,
                 assistant_checkpoint.checkpoint_blobs, assistant_checkpoint.checkpoint_writes TO assistant_checkpoint_runtime;
+            IF to_regclass('assistant_checkpoint.usage_limits') IS NOT NULL THEN
+                GRANT SELECT, INSERT, UPDATE ON assistant_checkpoint.usage_limits TO assistant_checkpoint_runtime;
+                GRANT EXECUTE ON FUNCTION assistant_checkpoint.reserve_usage(text,text,text,integer,integer,integer,integer,integer)
+                    TO assistant_checkpoint_runtime;
+            END IF;
         END IF;
     ELSE
         IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = runtime_role)

@@ -16,7 +16,7 @@ const runtime = globalThis as typeof globalThis & {
 const shared = (runtime.__genesyVoiceCheckpoint ??= { writers: 0 })
 
 /** Restricted checkpoint connection; SQLx migration owns setup and grants. */
-async function checkpointPool(): Promise<pg.Pool> {
+export async function checkpointPool(): Promise<pg.Pool> {
   if (!shared.pool) {
     const connectionString = await voiceSetting("ASSISTANT_CHECKPOINT_URL")
     if (!connectionString)

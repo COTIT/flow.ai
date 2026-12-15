@@ -21,6 +21,8 @@ export function stubVoice(overrides: Partial<VoiceContextValue> = {}): VoiceCont
     thinking: false,
     requesting: false,
     textOnly: true,
+    privateAudio: false,
+    setPrivateAudio: () => {},
     muted: false,
     capturePaused: false,
     speaking: false,

@@ -1,5 +1,7 @@
 "use client"
 
+import { useCallView } from "./use-call-view"
+
 import { Fragment, useEffect, useRef } from "react"
 import { useTranslations } from "next-intl"
 
@@ -35,9 +37,7 @@ export function Immersive() {
     if (voice.upgrading && (active === document.body || active?.disabled))
       heading.current?.focus()
   }, [voice.upgrading])
-  // Once there is something to read the orb steps aside (user decision): a compact orb at the
-  // start of a header row, and the transcript gets the full height between it and the dock.
-  const conversing = voice.messages.length > 0 || !!voice.review
+  const { hidden, compact: conversing } = useCallView()
   const back = (
     <Button
       variant="ghost"
@@ -50,8 +50,9 @@ export function Immersive() {
   return (
     <section
       aria-labelledby="flow-conversation-title"
-      data-conversing={conversing || undefined}
-      className={`flex flex-col ${conversing ? "h-full min-h-0 gap-2" : "items-center gap-4 py-4"}`}
+      data-conversing={conversing || hidden || undefined}
+      data-call-view={hidden || undefined}
+      className={`flex flex-col ${conversing ? "h-full min-h-0 gap-2" : hidden ? "min-h-full items-center justify-center gap-4 py-4" : "items-center gap-4 py-4"}`}
     >
       {/* The heading stays above the scrolling transcript while conversing, so focus on it stays in view
           as the page follows the newest line; before that this wrapper draws no box. */}
@@ -86,13 +87,16 @@ export function Immersive() {
           </Fragment>
         ) : (
           <Fragment key="starting">
-            <OrbSlot name="immersive" className="size-48 sm:size-64" />
+            <OrbSlot
+              name="immersive"
+              className="size-[clamp(6rem,30dvh,16rem)]"
+            />
             <OrbCaption />
             <VoiceControls />
           </Fragment>
         )}
       </div>
-      {!voice.review ? <PaneLog pane="chat" /> : null}
+      {!voice.review && !hidden ? <PaneLog pane="chat" /> : null}
       <TaskPane active={!!voice.review} pane="chat-task" />
       <div className={conversing ? "self-center md:hidden" : "self-center"}>
         {back}

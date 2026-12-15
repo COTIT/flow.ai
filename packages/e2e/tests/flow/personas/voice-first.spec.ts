@@ -99,8 +99,6 @@ async function setup(page: Page, api: import("../../office/fake-api").FakeApi) {
 async function startVoice(page: Page) {
   await startControl(page).first().click()
   await expect(page.getByRole("button", { name: v.endCall })).toBeVisible()
-  // The dock's attach button exists only once the session is verified.
-  await expect(page.getByRole("button", { name: v.addFiles })).toBeVisible()
 }
 
 // ---- probes ------------------------------------------------------------------------------------
@@ -263,7 +261,7 @@ test("voice-first talker: barge-in, voice+text, mic flips, spoken yes, scenes, s
     if (slowTools) await new Promise((r) => setTimeout(r, 2500))
     await route.fallback().catch(() => {})
   })
-  const live = () => page.getByRole("button", { name: v.addFiles }).isVisible()
+  const live = () => page.getByRole("button", { name: v.endCall }).isVisible()
   const talk = (words: string, interrupt = persona.chance(0.4)) => {
     const id = speak(persona, words, { interrupt })
     replies.push(`Heard: ${words.slice(0, 40)}`)
@@ -366,7 +364,7 @@ test("voice-first talker: barge-in, voice+text, mic flips, spoken yes, scenes, s
         persona.agent.call("products_list", {})
         await page.waitForTimeout(persona.int(100, 800))
         await end.click()
-        await expect(page.getByRole("button", { name: v.addFiles }), "the call ended").toBeHidden()
+        await expect(page.getByRole("button", { name: v.endCall }), "the call ended").toBeHidden()
         await page.waitForTimeout(persona.int(0, 600))
         slowTools = false
         if (persona.chance(0.7)) await persona.click(startControl(page))

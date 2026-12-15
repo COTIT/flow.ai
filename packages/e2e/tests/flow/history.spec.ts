@@ -166,7 +166,8 @@ test("history browsing preserves live socket, draft and transcript; history neve
   const confirms = watch(page, "confirm")
   await page.goto("/")
   await startText(page)
-  agent.say("Current live conversation")
+  agent.say("**Current live conversation**")
+  await expect(page.locator('[data-role="agent"] strong').filter({hasText:"Current live conversation"}).first()).toBeVisible()
   await page.getByLabel(v.message).fill("Unsent draft")
   agent.call("orders_create", { body: { reference: "Flow e2e order" } })
   await expect(
@@ -611,7 +612,7 @@ for (const target of ["active", "other"] as const) {
     })
     await page.goto("/")
     await page.locator("[data-orb]").click()
-    await expect(page.getByRole("button", { name: v.addFiles })).toBeVisible()
+    await expect(page.getByRole("button", { name: v.transcript })).toBeVisible()
     await expect
       .poll(async () => (await resources()).liveMicrophones)
       .toBeGreaterThan(0)
@@ -637,7 +638,7 @@ for (const target of ["active", "other"] as const) {
       expect(ordered).toEqual(["history-delete"])
       expect(atDeletion).toMatchObject({ openSockets: 1 })
       expect(atDeletion!.liveMicrophones).toBeGreaterThan(0)
-      await expect(page.getByRole("button", { name: v.addFiles })).toBeVisible()
+      await expect(page.getByRole("button", { name: v.transcript })).toBeVisible()
       expect(
         await page.evaluate(
           () =>
@@ -665,7 +666,7 @@ for (const target of ["active", "other"] as const) {
       closedSockets: 1,
       liveMicrophones: 0,
     })
-    await expect(page.getByRole("button", { name: v.addFiles })).toHaveCount(0)
+    await expect(page.getByRole("button", { name: v.transcript })).toHaveCount(0)
     await expect
       .poll(() =>
         page.evaluate(() => sessionStorage.getItem("flow.conversation"))
@@ -709,12 +710,7 @@ test("history is available without a rollout setting and starts no call while br
   const agent = await fakeAgent(page)
   const sessions = watch(page, "session")
   await page.goto("/")
-  await page
-    .getByRole("link", { name: "Conversation history", exact: true })
-    .click()
-  await expect(
-    page.getByRole("heading", { name: "Conversation history", exact: true })
-  ).toBeVisible()
+  await openHistory(page)
   await expect(
     page.getByText("No saved conversations yet.", { exact: true })
   ).toBeVisible()

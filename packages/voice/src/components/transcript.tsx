@@ -5,7 +5,7 @@ import Markdown from "react-markdown"
 import remarkGfm from "remark-gfm"
 import { useLocale, useTranslations } from "next-intl"
 import { Check, CheckCheck, ExternalLink } from "lucide-react"
-import { splitLinks, type TranscriptRow } from "../lib/helpers"
+import { SAFE_HREF, type TranscriptRow } from "../lib/helpers"
 import { useVoice } from "./provider"
 import { SentAttachments } from "./attachments"
 import { VoiceResult } from "./results/index"
@@ -70,12 +70,19 @@ export function TranscriptRows({
         href={row.href}
         target={row.href.startsWith("mailto:") ? undefined : "_blank"}
         rel="noopener noreferrer"
-        aria-label={row.href.startsWith("mailto:") ? undefined : t("openRecordNamed", { name: row.text })}
+        aria-label={
+          row.href.startsWith("mailto:")
+            ? undefined
+            : t("openRecordNamed", { name: row.text })
+        }
         className="inline-flex min-h-11 max-w-[80%] items-center gap-2 self-start rounded-2xl rounded-bl-md border border-(--gold) px-4 py-2 text-sm font-medium break-all text-foreground underline-offset-4 transition-transform duration-100 hover:underline focus-visible:ring-2 focus-visible:ring-(--gold) focus-visible:outline-none active:scale-[0.97] motion-reduce:transition-none"
       >
         {row.text}
         {row.href.startsWith("mailto:") ? null : (
-          <span aria-hidden className="inline-flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
+          <span
+            aria-hidden
+            className="inline-flex shrink-0 items-center gap-1 text-xs text-muted-foreground"
+          >
             {t("newTab")} <ExternalLink className="size-4" />
           </span>
         )}
@@ -96,22 +103,86 @@ export function TranscriptRows({
       >
         <span className="sr-only">{t(`roles.${row.role}`)}: </span>
         {row.role === "agent" ? (
-          splitLinks(row.text).map((part, i) => {
-            const href = part.href ? resolveHref(part.href) : ""
-            return href ? (
-              <a
-                key={i}
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-medium underline underline-offset-4"
-              >
-                {part.text} <span className="text-xs">({t("newTab")})</span>
-              </a>
+          <div className="min-w-0 space-y-2 [overflow-wrap:anywhere] whitespace-normal [&_blockquote]:border-l-2 [&_blockquote]:pl-3 [&_code]:rounded [&_code]:bg-foreground/10 [&_code]:px-1 [&_li+li]:mt-1 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:whitespace-pre-wrap [&_pre]:overflow-x-auto [&_pre]:p-2 [&_td]:border-b [&_td]:p-2 [&_th]:border-b [&_th]:p-2 [&_ul]:list-disc [&_ul]:pl-5">
+            {row.text.length > 32768 ? (
+              <p>{row.text}</p>
             ) : (
-              part.text
-            )
-          })
+              <Markdown
+                remarkPlugins={[remarkGfm]}
+                skipHtml
+                allowedElements={[
+                  "p",
+                  "br",
+                  "strong",
+                  "em",
+                  "del",
+                  "pre",
+                  "code",
+                  "blockquote",
+                  "ol",
+                  "ul",
+                  "li",
+                  "a",
+                  "h1",
+                  "h2",
+                  "h3",
+                  "h4",
+                  "h5",
+                  "h6",
+                  "table",
+                  "thead",
+                  "tbody",
+                  "tr",
+                  "th",
+                  "td",
+                ]}
+                components={{
+                  h1: ({ children }) => (
+                    <h3 className="text-base font-semibold">{children}</h3>
+                  ),
+                  h2: ({ children }) => (
+                    <h3 className="text-base font-semibold">{children}</h3>
+                  ),
+                  h3: ({ children }) => (
+                    <h4 className="font-semibold">{children}</h4>
+                  ),
+                  table: ({ children }) => (
+                    <div className="max-w-full overflow-x-auto" tabIndex={0}>
+                      <table className="w-full text-start whitespace-nowrap">
+                        {children}
+                      </table>
+                    </div>
+                  ),
+                  a: ({ href, children }) => {
+                    const target =
+                      href &&
+                      (SAFE_HREF.test(href) ||
+                        (historyEnabled &&
+                          /^\/(accounting|purchases|purchase-returns|sales-returns|supplier-bills|supplier-payments|customers|finance|reports|imports|search|payments)(\/|$)/.test(
+                            href
+                          )))
+                        ? resolveHref(href)
+                        : ""
+                    return target ? (
+                      <a
+                        href={target}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-medium underline underline-offset-4"
+                      >
+                        {children}{" "}
+                        <span className="text-xs">({t("newTab")})</span>
+                      </a>
+                    ) : (
+                      <>{children}</>
+                    )
+                  },
+                }}
+              >
+                {row.text}
+              </Markdown>
+            )}
+          </div>
         ) : row.role === "user" && historyEnabled ? (
           <div className="whitespace-normal [&_a]:underline [&_blockquote]:border-l-2 [&_blockquote]:pl-2 [&_code]:rounded [&_code]:bg-black/10 [&_ol]:list-decimal [&_ol]:pl-5 [&_p]:whitespace-pre-wrap [&_pre]:overflow-auto [&_ul]:list-disc [&_ul]:pl-5">
             <Markdown

@@ -93,6 +93,30 @@ export const tools = operationManifest.filter(
 )
 const byId = new Map(operationManifest.map((op) => [op.id, op]))
 export const getOperation = (id: string): Tool | undefined => byId.get(id)
+
+// A generic write can still delete records, change tax rates or grant access.
+// New operations require an explicit review before speech can approve them.
+const spokenWrites = new Set([
+  "orders_create",
+  "products_create",
+  "product_brands_create",
+  "product_categories_create",
+  "warehouses_create",
+  "storage_locations_create",
+  "warehouse_locations_create",
+  "attention_marks_set",
+])
+export function canApproveByVoice({
+  operationId,
+}: Pick<PreparedAction, "operationId">) {
+  const tool = getOperation(operationId)
+  return (
+    tool?.disposition === "execute" &&
+    tool.risk === "write" &&
+    spokenWrites.has(operationId)
+  )
+}
+
 // Trigger words (en/nl/sw) are matched by discovery only; never shown on screen.
 const triggerWords = new Map(
   Object.entries(keywords as Record<string, Record<string, string[]>>).map(

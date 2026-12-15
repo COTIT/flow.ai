@@ -210,6 +210,7 @@
     "moreActions": "Zaidi",
     "rowAction": {
       "restock": "Ongeza akiba",
+      "openInFlow": "Fungua katika Flow",
       "openInOffice": "Fungua katika Office",
       "newTab": "{action}: {name} (inafungua kichupo kipya)",
       "ship": "Safirisha",

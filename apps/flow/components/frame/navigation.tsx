@@ -7,7 +7,9 @@ import { usePathname, useRouter } from "next/navigation"
 import { useEffect, useRef, useState } from "react"
 import { useTranslations } from "next-intl"
 import {
+  VolumeX,
   AudioLines,
+  BriefcaseBusiness,
   House,
   Workflow,
   LayoutDashboard,
@@ -101,6 +103,7 @@ function NavigationFrame({
   const nav = [
     { href: "/", label: t("design.voice"), icon: AudioLines },
     { href: "/dashboard", label: t("design.dashboard"), icon: LayoutDashboard },
+    { href: "/business", label: t("navx.business"), icon: BriefcaseBusiness },
     { href: "/explore", label: t("design.explore"), icon: Compass },
     ...(voice?.historyEnabled
       ? [{ href: "/history", label: t("history.title"), icon: History }]
@@ -186,6 +189,16 @@ function NavigationFrame({
         <Recent onNavigate={() => drawer.current?.close()} />
       )}
       <div className="sf-settings">
+        {voice?.historyEnabled && (
+          <button
+            aria-pressed={voice.privateAudio}
+            onClick={() => voice.setPrivateAudio(!voice.privateAudio)}
+          >
+            <VolumeX aria-hidden />
+            {t("shell.muteReplies")}
+            {voice.privateAudio && <Check aria-hidden />}
+          </button>
+        )}
         {voice && (
           <button
             onClick={() => {
