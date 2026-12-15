@@ -87,9 +87,9 @@ guarded("T37: the agent-task approval scene is unchanged", () => {
   expect(blob("components/task/approval-scene.tsx")).toBe(
     "88615e6b9c7ad17b83657ad081bba518f05a9036"
   )
-  // Reviewed call controls, keyboard focus and protected handoffs. Purchase approval stays separate.
+  // Reviewed the voice-first dock and review lock. Purchase approval stays separate.
   expect(blob("components/frame/dock.tsx")).toBe(
-    "3efd6af545f296fc3c39650314b66b3f276d6bbe"
+    "3a98d269f2680122e892ef773dc737b7843d5050"
   )
 })
 

@@ -360,7 +360,17 @@ function NavigationFrame({
           </Link>
         )}
         {children}
-        <nav className="sf-tabs" hidden={voice?.connected || voice?.starting}>
+        <nav
+          className="sf-tabs"
+          hidden={voice?.connected || voice?.starting}
+          // The tabs reappear beneath End outside the frame's double-click guard.
+          onClickCapture={(event) => {
+            if (event.detail > 1) {
+              event.preventDefault()
+              event.stopPropagation()
+            }
+          }}
+        >
           {links.slice(0, voice?.historyEnabled ? 4 : 3)}
         </nav>
       </div>
