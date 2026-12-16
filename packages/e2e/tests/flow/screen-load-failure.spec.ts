@@ -8,7 +8,8 @@ import { designs, expect, test as base } from "./storefront-api"
 import { dock, openNavigation, s } from "./shell"
 import { notice } from "./offline"
 import { sc } from "./scenes-api"
-import { v } from "./voice"
+import { backToCard, scene, taskLine } from "./task"
+import { fakeAgent, startText, v, watch } from "./voice"
 
 const down = new WeakMap<Page, boolean>()
 
@@ -125,7 +126,7 @@ test("P3-5 the code failed but the browser stayed online: Try again loads that p
   await expect(page.getByLabel(v.message)).toHaveText(DRAFT)
 })
 
-test("P3-5 a scene whose code never arrived offers a real reload, not the same failure again", async ({ page, api }) => {
+test("P3-5 a failed scene retries its code in place", async ({ page, api }) => {
   // The draft is typed on the storefront (its own code), so no scene's code has loaded yet.
   designs(api)
   await page.goto("/storefront")
@@ -142,6 +143,7 @@ test("P3-5 a scene whose code never arrived offers a real reload, not the same f
   await page.getByRole("button", { name: "Try again" }).click()
   await expect(failed(page)).toHaveCount(0)
   await expect(page.getByText(sc.sceneError)).toHaveCount(0)
+  await expect(page.locator("#scene-title")).toBeVisible()
   await expect(page).toHaveURL(/\/scenes\//)
   await expect(page.getByLabel(v.message)).toHaveText(DRAFT)
 })
@@ -164,4 +166,37 @@ test("a queued return home takes priority over reloading the failed scene", asyn
   await expect(page.locator("[data-home-orb]")).toBeVisible()
   await expect(page.getByLabel(v.message)).toHaveText(DRAFT)
   expect(reloads).toEqual([])
+
+  // Next may remember the rejected module even though the connection is back.
+  await card.click()
+  await expect(page).toHaveURL(/\/scenes\//)
+  await expect(page.locator("#scene-title")).toBeVisible()
+  await expect(failed(page)).toHaveCount(0)
+  await expect(page.getByLabel(v.message)).toHaveText(DRAFT)
+  expect(reloads).toEqual([])
+})
+
+test("a failed scene can reopen with a pending review and the same session", async ({ page }) => {
+  const agent = await fakeAgent(page)
+  const decisions = watch(page, "confirm")
+  await page.goto("/")
+  await startText(page)
+  await page.getByLabel(v.message).fill(DRAFT)
+  agent.call("orders_create", { body: { reference: "Flow e2e order" } })
+  await expect(scene(page)).toContainText("Confirm action 135790")
+  await taskLine(page)
+  const card = page.getByRole("region", { name: sc.yourFlow }).getByRole("link").first()
+  const reconnect = await dropMidNavigation(page, { open: () => card.click() })
+  await page.locator("[data-flow-home]").click()
+  await expect(notice(page)).toBeVisible()
+  await reconnect()
+  await expect(card).toBeVisible()
+  await card.click()
+  await expect(page.locator("#scene-title")).toBeVisible()
+  await expect(page.getByLabel(v.message)).toHaveText(DRAFT)
+  await taskLine(page)
+  await backToCard(page)
+  await expect(scene(page)).toContainText("Confirm action 135790")
+  expect(agent.connections).toBe(1)
+  expect(decisions).toEqual([])
 })

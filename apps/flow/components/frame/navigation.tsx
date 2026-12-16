@@ -147,9 +147,7 @@ function NavigationFrame({
   const homePrefetch = path.startsWith("/scenes/") ? false : undefined
   function prefetch(href: string) {
     if (href === "/") return homePrefetch ?? true
-    // Dashboard shares chunks with scenes, even when no scene link prefetches.
-    if (href === "/dashboard") return path !== "/"
-    return ["/explore", "/glass", "/workflows"].includes(href) ? true : null
+    return ["/dashboard", "/explore", "/glass", "/workflows"].includes(href) ? true : null
   }
   function navLink({ href, label, icon: I }: (typeof nav)[number]) {
     return (

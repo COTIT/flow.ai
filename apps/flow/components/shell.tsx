@@ -2,7 +2,7 @@
 
 import { askFlowContext } from "@sayla/api-client/ask-flow"
 import { useEffect, useRef, useState } from "react"
-import { usePathname } from "next/navigation"
+import { useParams, usePathname } from "next/navigation"
 
 import { useSession } from "@sayla/api-client/auth"
 import { useVoice } from "@sayla/voice/components/provider"
@@ -18,6 +18,7 @@ import {
 import { DockLayer, DockSlot } from "@/components/frame/dock-layer"
 import { Header } from "@/components/frame/header"
 import { OrbLayer } from "@/components/frame/orb-layer"
+import { SceneEntry } from "@/components/scenes/scene-entry"
 import { SceneBar } from "@/components/frame/scene-bar"
 import { flowStore, useFlow } from "@/lib/flow-store"
 import { useTaskWatch } from "@/lib/task-store" // F4
@@ -34,6 +35,7 @@ export { useWorkspaceChoices } from "@/components/frame/header"
 export function Shell({ children }: { children: React.ReactNode }) {
   const voice = useVoice()
   const pathname = usePathname()
+  const { scene } = useParams<{ scene?: string }>()
   const workspace = useSession((s) => s.workspaceId)
   const [origin] = useState(() =>
     typeof window !== "undefined" ? askFlowContext(location.hash) : null
@@ -300,7 +302,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
               <div
                 className={`mx-auto flex w-full min-w-0 flex-col gap-5 has-[[data-conversing]]:h-full max-md:gap-3 ${home && !resultOpen && !pane.conversationView ? "max-w-3xl" : ""}`}
               >
-                {children}
+                {scene && pathname.startsWith("/scenes/") ? (
+                  <SceneEntry key={scene} sceneKey={scene} />
+                ) : (
+                  children
+                )}
               </div>
             </main>
           </div>

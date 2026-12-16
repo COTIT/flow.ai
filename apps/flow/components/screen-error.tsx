@@ -17,12 +17,14 @@ const watchOnline = (changed: () => void) => {
   }
 }
 
-/**
- * A screen that failed. Its code or data never arrived (P3-5): say so, and load that page again
- * for real once online (reset() would re-render the same failed import). A real crash: reset().
- * Either way, a way home.
- */
-export function ScreenError({ error, reset }: { error: Error; reset: () => void }) {
+const reload = () => location.reload()
+
+/** Scenes retry their own import. Other routes need a reload to clear Next's failed import. */
+export function ScreenError({ error, reset, retryLoad = reload }: {
+  error: Error
+  reset: () => void
+  retryLoad?: () => void
+}) {
   const t = useTranslations("flow")
   const load = isLoadFailure(error)
   const online = useSyncExternalStore(watchOnline, () => navigator.onLine, () => true)
@@ -30,10 +32,9 @@ export function ScreenError({ error, reset }: { error: Error; reset: () => void 
   // Back online: load the page once by itself.
   useEffect(() => {
     if (!load) return
-    const again = () => location.reload()
-    addEventListener(RETRY_FAILED_SCREEN, again, { once: true })
-    return () => removeEventListener(RETRY_FAILED_SCREEN, again)
-  }, [load])
+    addEventListener(RETRY_FAILED_SCREEN, retryLoad, { once: true })
+    return () => removeEventListener(RETRY_FAILED_SCREEN, retryLoad)
+  }, [load, retryLoad])
 
   return (
     <Notice
@@ -44,7 +45,7 @@ export function ScreenError({ error, reset }: { error: Error; reset: () => void 
           <Button
             variant="outline"
             size="sm"
-            onClick={() => (load ? navigator.onLine && location.reload() : reset())}
+            onClick={() => (load ? navigator.onLine && retryLoad() : reset())}
           >
             {t("retry")}
           </Button>
