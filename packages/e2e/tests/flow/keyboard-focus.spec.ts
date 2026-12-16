@@ -310,12 +310,11 @@ test("P9-6: Shift+Tab from the dock reaches the orb only where it can be seen (h
   expect(onScreen, "the focused orb is off screen").toBe(true)
 })
 
-// Seed 796778807 (keyboard persona at 200% zoom): Tab scrolled home's sideways suggestion row to
-// its last pill; browser Back to a scene re-ranked the pills, the focused one moved to the front
-// and the row kept its scroll, so focus sat off screen to the left.
+// At 200% zoom the editor leaves room only for the Suggestions trigger.
+// Back re-ranks its items. The keyboard must still reach them without clipping.
 test.describe("P9-7: 200% zoom", () => {
   test.use({ viewport: { width: 640, height: 400 }, deviceScaleFactor: 2 })
-  test("a focused suggestion that moves when the pills re-rank stays in view", async ({
+  test("the focused suggestions menu stays in view when actions re-rank", async ({
     page,
     api,
   }) => {
@@ -339,15 +338,16 @@ test.describe("P9-7: 200% zoom", () => {
       .getByRole("region", { name: s.dock })
       .getByRole("list")
       .getByRole("button")
-    await expect(pills).toHaveCount(3)
-    await page.keyboard.press("Tab")
-    await pills.last().focus()
-    const label = await pills.last().innerText()
+    const focused = pills.filter({ hasText: d.moreSuggestions })
+    await focused.press("Enter")
+    const items = page.getByRole("menuitem")
+    await expect(items).toHaveCount(3)
+    const previous = await items.allTextContents()
+    await page.keyboard.press("Escape")
+    await expect(focused).toBeFocused()
     await page.goBack()
     await expect(page).toHaveURL(/\/scenes\/stock$/)
-    const focused = page.getByRole("button", { name: label, exact: true })
     await expect(focused).toBeFocused()
-    // Inside the viewport and not clipped away by the row's sideways scroll.
     await expect
       .poll(() =>
         focused.evaluate((el) => {
@@ -362,5 +362,10 @@ test.describe("P9-7: 200% zoom", () => {
         })
       )
       .toBe(true)
+    await page.keyboard.press("Enter")
+    await expect(items.first()).toBeInViewport()
+    await expect(items).not.toHaveText(previous)
+    await page.keyboard.press("Escape")
+    await expect(focused).toBeFocused()
   })
 })
