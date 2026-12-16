@@ -1,5 +1,6 @@
 {
   "discovery": {
+    "moreSuggestions": "Suggesties",
     "suggested": "Voorgesteld voor jou",
     "next": "Dit kun je nu doen",
     "hint": {

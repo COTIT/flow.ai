@@ -3,6 +3,12 @@
 import { useEffect, useRef, useState } from "react"
 import { useTranslations } from "next-intl"
 
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@sayla/ui/components/dropdown-menu"
 import { Button } from "@sayla/ui/components/button"
 import { dockAsk, usePills, type Pill } from "@/lib/pills"
 
@@ -11,7 +17,7 @@ const EXIT_MS = 150
 /**
  * "Suggested for you" (or "Here's what you can do next"). Keys are capability ids, so pills that
  * stay keep their place; new ones fade in, removed ones fade out. The row keeps its height, so
- * the composer below never jumps; on a phone it scrolls sideways.
+ * the composer below never jumps; overflow actions move into a menu.
  */
 export function Pills({
   ask,
@@ -23,7 +29,8 @@ export function Pills({
   disabled?: boolean
 }) {
   const t = useTranslations("discovery")
-  const { next, pills } = usePills(ask)
+  const { next, pills: ranked } = usePills(ask)
+  const pills = ranked.slice(0, 3)
   useEffect(() => {
     dockAsk.setState({ ask })
     return () => dockAsk.setState({ ask: undefined })
@@ -33,6 +40,38 @@ export function Pills({
   const previous = useRef<Pill[]>(pills)
 
   const ids = pills.map((p) => p.id).join()
+  const [fit, setFit] = useState(3)
+  const more = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    const list = row.current
+    const trigger = more.current
+    if (!list || !trigger) return
+    // Keep the real buttons measurable when outside the row, including after a locale change.
+    const buttons = Array.from(
+      list.querySelectorAll<HTMLElement>("[data-pill]")
+    )
+    const observer = new ResizeObserver(() => {
+      const gap = parseFloat(getComputedStyle(list).columnGap)
+      const width = list.clientWidth
+      let used = 0
+      let count = 0
+      for (const button of buttons) {
+        const next = used + button.offsetWidth + (count ? gap : 0)
+        if (
+          next + (count < buttons.length - 1 ? trigger.offsetWidth + gap : 0) >
+          width
+        )
+          break
+        used = next
+        count++
+      }
+      if (buttons.slice(count).includes(document.activeElement as HTMLElement))
+        requestAnimationFrame(() => trigger.focus())
+      setFit(count)
+    })
+    for (const el of [list, trigger, ...buttons]) observer.observe(el)
+    return () => observer.disconnect()
+  }, [ids])
   useEffect(() => {
     const gone = previous.current.filter(
       (p) => !pills.some((q) => q.id === p.id)
@@ -78,11 +117,16 @@ export function Pills({
         ref={row}
         aria-labelledby="flow-pills-title"
         // A single row keeps suggestions from displacing the composer.
-        className="flex h-11 min-w-0 gap-2 overflow-x-auto overflow-y-hidden overscroll-x-contain"
+        className="relative flex h-11 min-w-0 gap-2 overflow-hidden"
       >
-        {pills.slice(0, 3).map((pill) => (
+        {pills.map((pill, index) => (
           <li
             key={pill.id}
+            style={
+              index >= fit
+                ? { position: "absolute", visibility: "hidden" }
+                : undefined
+            }
             className="shrink-0 animate-in duration-200 fade-in slide-in-from-bottom-1 motion-reduce:animate-none"
           >
             <Button
@@ -95,11 +139,48 @@ export function Pills({
             </Button>
           </li>
         ))}
+        <li
+          className="shrink-0"
+          style={
+            fit >= pills.length
+              ? { position: "absolute", visibility: "hidden" }
+              : undefined
+          }
+        >
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              ref={more}
+              render={
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="min-h-11 rounded-full px-3"
+                />
+              }
+            >
+              {t("moreSuggestions")}
+            </DropdownMenuTrigger>
+            {fit < pills.length && !disabled && (
+              <DropdownMenuContent align="end">
+                {pills.slice(fit).map((pill) => (
+                  <DropdownMenuItem
+                    key={pill.id}
+                    className="min-h-11"
+                    onClick={pill.run}
+                  >
+                    {pill.label}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            )}
+          </DropdownMenu>
+        </li>
         {leaving.map((pill) => (
           <li
             key={`leaving-${pill.id}`}
             aria-hidden
-            className="shrink-0 animate-out duration-150 fill-mode-forwards fade-out motion-reduce:hidden"
+            inert
+            className="absolute shrink-0 animate-out duration-150 fill-mode-forwards fade-out motion-reduce:hidden"
           >
             <Button
               variant="outline"

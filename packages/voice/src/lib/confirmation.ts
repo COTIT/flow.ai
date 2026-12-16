@@ -24,6 +24,14 @@ export function confirmationPhrase(
   return prefix && /^[0-9]{6}$/.test(code) ? `${prefix} ${code}` : null
 }
 
+// Acknowledgments and common questions about the existing card do not express
+// a new intent. Match the whole utterance so appended corrections still withdraw it.
+export function keepsReviewPending(text: string) {
+  return /^(?:yes|okay|ok|what (?:will change|changes|does this mean|is this|happens next|is the total)|who is this for|how much|can you (?:explain|repeat) (?:this|that)|ja|oké|wat (?:verandert er|betekent dit|is dit|is het totaal)|voor wie is dit|hoeveel|ndiyo|sawa|nini kitabadilika|hii ni nini|hii ina maana gani|ni kiasi gani|ni ya nani)[.!?]*$/iu.test(
+    text.trim().replace(/\s+/gu, " ")
+  )
+}
+
 /** Only case and whitespace vary. Negation, extra words and spoken digit words fail closed. */
 export function matchesSpokenConfirmation(
   text: string,

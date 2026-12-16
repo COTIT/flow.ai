@@ -77,7 +77,7 @@ test("what needs attention reads plainly on home and in its scene", async ({ pag
   await noJargon(page)
 })
 
-test("a call that ends says so plainly, and how to start again", async ({ page }) => {
+test("a call that ends announces it once and keeps typing available", async ({ page }) => {
   await fakeAgent(page)
   await page.goto("/scenes/routines")
   await expect(page.getByRole("heading", { level: 1, name: "Scheduled reports" })).toBeVisible()
@@ -85,7 +85,8 @@ test("a call that ends says so plainly, and how to start again", async ({ page }
   await page.getByRole("button", { name: v.send, exact: true }).click()
   await page.getByRole("button", { name: v.endCall }).first().click()
   await expect(page.getByText("Call ended.")).toBeVisible()
-  await expect(page.getByText("Tap the orb to talk again, or type below.")).toBeVisible()
+  await expect(page.getByText("Tap the orb to talk again, or type below.")).toHaveCount(0)
+  await expect(page.getByLabel(v.message)).toBeEditable()
   await noJargon(page)
 })
 

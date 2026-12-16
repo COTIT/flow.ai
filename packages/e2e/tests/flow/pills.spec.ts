@@ -9,6 +9,7 @@ import {
   d,
   label,
   pills,
+  selectPill,
   stubScenes,
   visitExplorer,
 } from "./discovery"
@@ -61,9 +62,7 @@ test("a screen pill opens its scene directly: no session, no AI", async ({
   const sessions = watch(page, "session")
   const agent = await fakeAgent(page)
   await page.goto("/")
-  await pills(page)
-    .filter({ hasText: label("review_low_stock") })
-    .click()
+  await selectPill(page, label("review_low_stock"))
   await expect(page).toHaveURL(/\/scenes\/stock$/)
   expect(sessions).toHaveLength(0)
   expect(agent.connections).toBe(0)
@@ -83,9 +82,7 @@ test("an instruction pill starts a text conversation and sends it, never the mic
     )
   )
   await page.goto("/explore")
-  await pills(page)
-    .filter({ hasText: label("weekly_sales") })
-    .click()
+  await selectPill(page, label("weekly_sales"))
   await expect
     .poll(() => JSON.stringify(agent.sent))
     .toContain(d.capabilities.weekly_sales.prompt)
@@ -197,8 +194,11 @@ test("the hint opens the explorer; the composer moves from inline to dock and no
   await expectNoHorizontalScroll(page)
   if ((page.viewportSize()?.width ?? 0) < 600) {
     const row = dock(page).getByRole("list", { name: d.suggested })
-    expect(await row.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(
-      true
-    )
+    const more = row.getByRole("button", { name: d.moreSuggestions })
+    await expect(more).toBeInViewport()
+    await more.press("Enter")
+    await expect(page.getByRole("menuitem").first()).toBeInViewport()
+    await page.keyboard.press("Escape")
+    await expect(more).toBeFocused()
   }
 })

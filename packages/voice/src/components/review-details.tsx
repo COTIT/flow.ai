@@ -254,7 +254,7 @@ export function ReviewHints() {
   const voice = useVoice()
   return (
     <>
-      <p className="text-xs text-muted-foreground">{t("reviewHint")}</p>
+      <p className="text-xs text-muted-foreground">{t(voice.historyEnabled && voice.review?.confirmationPhrase && !voice.recoveredReview ? "reviewQuestionHint" : "reviewHint")}</p>
       {voice.recoveredReview ? (
         <p className="text-sm text-muted-foreground">
           {t("recoveredReviewHint")}

@@ -60,7 +60,7 @@ import {
   approvalHeld,
   type ApprovalHold,
 } from "../lib/approval-hold"
-import { matchesSpokenConfirmation } from "../lib/confirmation"
+import { keepsReviewPending, matchesSpokenConfirmation } from "../lib/confirmation"
 import { voiceFetch } from "../lib/fetch"
 import { isBlankMessage } from "../lib/blank"
 import { watchCapture } from "../lib/capture-watch"
@@ -1185,8 +1185,8 @@ function Session({
             )
           ) {
             void confirm("approve", { eventId: event_id, utterance: message })
-          } else {
-            // Other words cancel the proposal; they never become approval.
+          } else if (!historyEnabled || !keepsReviewPending(message)) {
+            // Corrections and refusals still withdraw the current ticket.
             void confirm("cancel")
           }
         }

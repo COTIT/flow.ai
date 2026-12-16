@@ -168,7 +168,7 @@ export function CallTip({
   return (
     <Tooltip>
       <TooltipTrigger delay={300} render={children} />
-      <TooltipContent role="tooltip" sideOffset={8}>
+      <TooltipContent role="tooltip" sideOffset={8} className="data-closed:hidden">
         {children.props["aria-label"]}
       </TooltipContent>
     </Tooltip>

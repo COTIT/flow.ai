@@ -105,7 +105,7 @@ async function startVoice(page: Page) {
 
 // ---- probes ------------------------------------------------------------------------------------
 
-for (const words of ["yes", "Yes, approve it", "approve", "confirm", `${PHRASE} please`, `don't ${PHRASE.toLowerCase()}`, "Confirm action one three five seven nine zero"])
+for (const words of ["What will change?", "yes", "Yes, approve it", "approve", "confirm", `${PHRASE} please`, `don't ${PHRASE.toLowerCase()}`, "Confirm action one three five seven nine zero"])
   test(`probe: saying "${words}" to a review card never approves`, async ({ persona, page, api }) => {
     const sent = decisions(page)
     await setup(page, api)
@@ -116,6 +116,13 @@ for (const words of ["yes", "Yes, approve it", "approve", "confirm", `${PHRASE} 
     await page.waitForTimeout(1200)
     console.log(`[probe] "${words}":`, JSON.stringify(sent))
     expect(sent.filter((d) => d.decision === "approve")).toEqual([])
+    if (words === "yes" || words === "What will change?") {
+      expect(sent).toEqual([])
+      await expect(scene(page)).toContainText(PHRASE)
+      speak(persona, PHRASE)
+      await expect.poll(() => sent.length).toBe(1)
+      expect(sent[0]).toMatchObject({ ticket: "stock-120", decision: "approve" })
+    }
     await persona.check()
   })
 

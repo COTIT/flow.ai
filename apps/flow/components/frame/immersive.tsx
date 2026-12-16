@@ -5,6 +5,9 @@ import { useCallView } from "./use-call-view"
 import { useEffect, useRef } from "react"
 import { useTranslations } from "next-intl"
 
+import { ListChecks } from "lucide-react"
+import { Button } from "@sayla/ui/components/button"
+import { flowStore } from "@/lib/flow-store"
 import { PaneLog, TaskPane } from "./conversation"
 import { useVoice } from "@sayla/voice/components/provider"
 import { TranscriptRows } from "@sayla/voice/components/transcript"
@@ -37,11 +40,16 @@ export function Immersive() {
       heading.current?.focus()
   }, [voice.upgrading])
   const { hidden, compact: conversing } = useCallView()
+  // A new request clears the previous subtitle. Keep both speakers in the full transcript.
   const latest = hidden
     ? [...voice.messages].reverse().find(
         (row) => row.role === "agent" || row.role === "user"
       )
     : undefined
+  const results = hidden
+    ? voice.messages.filter((row) => row.role === "result" && row.views?.length)
+    : []
+  const newest = results.at(-1)
   return (
     <section
       aria-labelledby="flow-conversation-title"
@@ -66,11 +74,32 @@ export function Immersive() {
               className="size-[clamp(4rem,21dvh,9rem)]"
             />
           </div>
-          <OrbCaption />
-          {latest && (
-            <div className="sf-voice-latest" aria-live="polite">
-              <TranscriptRows rows={[latest]} />
+          {(!hidden || voice.outcome?.status !== "completed" || voice.busy || voice.thinking) && (
+            <OrbCaption />
+          )}
+          {hidden && (
+            <div
+              className="sf-voice-latest"
+              aria-live="polite"
+              aria-atomic="true"
+            >
+              {latest?.role === "agent" && <TranscriptRows rows={[latest]} />}
             </div>
+          )}
+          {newest && (
+            <Button
+              type="button"
+              variant="outline"
+              className="min-h-11 shrink-0 rounded-full px-4"
+              onClick={() =>
+                flowStore.setState({ resultOpen: true, resultFocus: newest.id })
+              }
+            >
+              <ListChecks aria-hidden />
+              {results.length === 1 && newest.views?.[0]?.kind === "records"
+                ? t("shell.viewList")
+                : t("shell.viewResults", { count: results.length })}
+            </Button>
           )}
         </>
       )}

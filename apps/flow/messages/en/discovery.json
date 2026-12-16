@@ -1,5 +1,6 @@
 {
   "discovery": {
+    "moreSuggestions": "Suggestions",
     "suggested": "Suggested for you",
     "next": "Here's what you can do next",
     "hint": {

@@ -1,7 +1,16 @@
 import { describe, expect, it } from "vitest"
-import { confirmationPhrase, matchesSpokenConfirmation } from "./confirmation"
+import { keepsReviewPending, confirmationPhrase, matchesSpokenConfirmation } from "./confirmation"
 
 describe("explicit spoken approval", () => {
+  it("keeps acknowledgments and clarification separate from approval or corrections", () => {
+    for (const words of ["Yes.", "What will change?", "Wat verandert er?", "Nini kitabadilika?"]) {
+      expect(keepsReviewPending(words)).toBe(true)
+      expect(matchesSpokenConfirmation(words, "123456", "en")).toBe(false)
+    }
+    for (const words of ["No", "Cancel", "Yes, make it 150", "What will change? Cancel.", "Confirm action 123456"])
+      expect(keepsReviewPending(words)).toBe(false)
+  })
+
   it.each([
     ["en", "Confirm action 123456"],
     ["nl", "Bevestig actie 123456"],

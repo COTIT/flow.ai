@@ -50,7 +50,7 @@ test("the microphone opens only after Start, and can be muted", async ({
   await expect.poll(() => agent.connections).toBe(1)
   const status = page.getByRole("status").filter({
     hasText: new RegExp(
-      [v.activity.listening, v.activity.holdToTalk, v.activity.muted].join("|")
+      [v.activity.listening, v.holdToTalk, v.activity.muted].join("|")
     ),
   })
   await expect(status.first()).toBeVisible()
@@ -79,11 +79,21 @@ test("voice controls have icon targets and localized hover and keyboard hints", 
   }
   const hold = tools.getByRole("button", { name: v.holdToTalk, exact: true })
   const mode = tools.getByRole("combobox", { name: s.mic })
+  if (info.project.name === "flow-desktop") {
+    await hold.focus()
+    await page.keyboard.press("Shift+Tab")
+    await expect(mode).toBeFocused()
+    await expect(mode.locator("..")).toHaveCSS("outline-style", "solid")
+    await expect(page.getByRole("tooltip")).toHaveText(s.mic)
+  }
   const micBox = (await hold.boundingBox())!
   const modeBox = (await mode.boundingBox())!
   expect(Math.min(micBox.width, micBox.height)).toBeGreaterThanOrEqual(48)
   expect(Math.min(modeBox.width, modeBox.height)).toBeGreaterThanOrEqual(44)
-  expect(micBox.x - modeBox.x - modeBox.width).toBeGreaterThanOrEqual(8)
+  const gap = micBox.x - modeBox.x - modeBox.width
+  if (info.project.name === "flow-desktop")
+    expect(Math.abs(gap)).toBeLessThan(1)
+  else expect(gap).toBeGreaterThanOrEqual(8)
   const row = (await tools.boundingBox())!
   expect(
     Math.abs(micBox.x + micBox.width / 2 - row.x - row.width / 2)
@@ -206,9 +216,13 @@ test("voice-first home lets the user choose a mic mode and review a proposal wit
   const agent = await fakeAgent(page)
   await page.goto("/")
   await expect(page.getByLabel(v.message)).toBeHidden()
-  await page.getByRole("combobox", { name: s.mic }).selectOption("open")
+  const mode = page.getByRole("combobox", { name: s.mic })
+  const desktop = test.info().project.name === "flow-desktop"
+  await expect(mode).toBeVisible({ visible: !desktop })
+  if (!desktop) await mode.selectOption("open")
   expect(await page.evaluate(() => Reflect.get(window, "micRequests"))).toBe(0)
   await page.getByRole("button", { name: s.talkSayla }).click()
+  if (desktop) await mode.selectOption("open")
   await expect(
     page.getByRole("button", { name: v.mute, exact: true })
   ).toBeVisible()
@@ -226,5 +240,62 @@ test("voice-first home lets the user choose a mic mode and review a proposal wit
   await review.getByRole("button", { name: v.approve }).click()
   await expect(review.getByRole("button", { name: v.approve })).toHaveCount(0)
   await expect(page.locator("[data-pill]").first()).toBeVisible()
+  expect(agent.connections).toBe(1)
+})
+
+test("saved mic mode is shown before connection and the off hint clears after hang-up", async ({ page }) => {
+  await fakeAgent(page)
+  await page.addInitScript(() => localStorage.setItem("genesy.voice.micMode", "open"))
+  await page.goto("/")
+  await expect(page.getByText(s.startsOpen)).toBeVisible()
+  expect(await page.evaluate(() => Reflect.get(window, "micRequests"))).toBe(0)
+  await page.getByRole("button", { name: s.talkSayla }).click()
+  await expect(page.getByRole("button", { name: v.mute, exact: true })).toBeVisible()
+  await page.getByRole("button", { name: v.endCall }).click()
+  await expect(page.getByText(s.micOff)).toBeVisible()
+  await expect(page.getByText(s.micOff)).toBeHidden()
+  await expect(page.getByText(s.startsOpen)).toBeVisible()
+})
+
+test("the subtitle only shows Sayla and a list opens without showing the transcript", async ({
+  page,
+}) => {
+  const agent = await fakeAgent(page)
+  await page.goto("/")
+  await page.getByRole("button", { name: s.talkSayla }).click()
+  const call = page.locator("[data-call-view]")
+  await expect(call).toBeVisible()
+  await expect(page.locator("[data-phase]")).toHaveAttribute("data-phase", "live")
+  await expect(page.getByRole("button", { name: v.endCall })).toBeVisible()
+  await expect.poll(() => agent.connections).toBe(1)
+  agent.say("How can I help?")
+  await expect(call).toContainText("How can I help?")
+  agent.emit({
+    type: "user_transcript",
+    user_transcription_event: {
+      user_transcript: "Show my orders",
+      event_id: 309,
+    },
+  })
+  await expect(call).not.toContainText("How can I help?")
+  await expect(call).not.toContainText("Show my orders")
+  agent.say("Checking orders.")
+  await expect(call).toContainText("Checking orders.")
+  await page.getByRole("button", { name: s.type, exact: true }).click()
+  await page.getByLabel(v.message).fill("Only pending ones")
+  await page.getByLabel(v.message).press("Enter")
+  await expect(call).not.toContainText("Checking orders.")
+  await expect(call).not.toContainText("Only pending ones")
+  agent.call("orders_list")
+  await expect.poll(agent.results).toBe(1)
+  agent.say("Here are your orders.")
+  await expect(call).toContainText("Here are your orders.")
+  await expect(call).not.toContainText(v.activity.completed)
+  await expect(page.locator("[data-mic-status]")).toBeInViewport()
+  await expect(page.getByRole("log")).toHaveCount(0)
+  const list = call.getByRole("button", { name: s.viewList })
+  await expect(list).toBeInViewport()
+  await list.click()
+  await expect(page.getByText("ORD-0042").first()).toBeVisible()
   expect(agent.connections).toBe(1)
 })

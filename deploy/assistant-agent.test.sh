@@ -47,7 +47,7 @@ assert execute['force_pre_tool_speech'] is False,'one acknowledgement per user t
 assert 'once per user turn' in prompt and 'nothing between tool calls' in prompt,'agent must acknowledge once per turn, then stay quiet between tool calls'
 assert "language of the user's current message" in prompt,'narration and answer follow the language of the current message, not an earlier turn'
 assert '[Review honesty]' in prompt and '500 cents or $500?' in prompt,'review honesty block missing'
-assert 'I cancelled the card because you sent a new message' in prompt,'cancel-on-new-message line missing'
+assert 'Check the current task status before claiming cancellation' in prompt and 'A correction needs a fresh review' in prompt,'review clarification and replacement rules missing'
 assert 'Never answer a question about an open card by reading out its confirmation phrase' in prompt,'phrase echo guard missing'
 assert '[Discoverability]' in prompt and '[/Discoverability]' in prompt,'discoverability block missing'
 assert 'Each account is private' in prompt and 'supply link with consent' in prompt,'account privacy line missing'

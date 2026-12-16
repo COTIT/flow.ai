@@ -45,9 +45,17 @@ export const api = (user: typeof OWNER, priorities: unknown = NO_ALERTS) =>
 
 /** The dock's suggestion buttons, in order. */
 export const pills = (page: Page) =>
-  dock(page)
-    .getByRole("list", { name: new RegExp(`${d.suggested}|${d.next}`) })
-    .getByRole("button")
+  dock(page).locator("[data-pill]")
+
+export async function selectPill(page: Page, name: string) {
+  const button = dock(page).getByRole("button", { name, exact: true })
+  const more = dock(page).getByRole("button", { name: d.moreSuggestions, exact: true })
+  await expect(pills(page).filter({ hasText: name })).toBeAttached()
+  await expect(button.or(more).first()).toBeVisible()
+  if (await button.isVisible()) return button.click()
+  await more.click()
+  await page.getByRole("menuitem", { name, exact: true }).click()
+}
 
 /**
  * TODO(F2 merge): remove. The scene routes are F2's; until they land, a stub page stands in so a

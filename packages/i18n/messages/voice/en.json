@@ -57,6 +57,7 @@
     "newTab": "Opens in a new tab",
     "approve": "Approve",
     "cancel": "Cancel",
+    "reviewQuestionHint": "Say “What will change?” to ask about this review. A correction requires a new review.",
     "reviewHint": "Review the proposed changes before you approve. Other spoken replies cancel this review.",
     "requestFailed": "The request could not be completed.",
     "finishReview": "Finish the current review first.",

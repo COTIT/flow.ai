@@ -89,14 +89,7 @@ function NavigationFrame({
   const t = useTranslations()
   const path = usePathname()
   const router = useRouter()
-  // Keep the microphone state visible even while the last task's result is on screen.
-  const micStatus = voice?.connected && !voice.textOnly
-    ? voice.capturePaused
-      ? "voice.activity.capturePaused"
-      : voice.muted
-        ? voice.micMode === "hold" ? "voice.holdToTalk" : "voice.activity.muted"
-        : voice.speaking ? "voice.activity.speaking" : "voice.activity.listening"
-    : null
+  const voiceCall = voice?.connected && !voice.textOnly
   const home = usePreference("start")
   const bar = usePreference("bar")
   const [collapsed, collapse] = useState(false)
@@ -306,17 +299,16 @@ function NavigationFrame({
             <strong>{active?.label ?? t("flow.name")}</strong>
           )}
           {picker}
-          {voice && !path.startsWith("/scenes/") && (
+          {voice && !path.startsWith("/scenes/") && (path !== "/" || result || voice.connected || voice.starting) && (
             <div className="sf-refresh">
               <Freshness staleAfter={TTL.series} />
             </div>
           )}
           {phase && (
             <div className="ml-auto min-w-0 truncate text-xs text-muted-foreground" data-phase={phase}>
-              <span className={phase === "ready" || micStatus ? "sr-only" : "max-[960px]:sr-only"}>
+              <span className={phase === "ready" || phase === "ended" || voiceCall ? "sr-only" : "max-[960px]:sr-only"}>
                 {t("shell.phase." + phase)}
               </span>
-              {micStatus && <span role="status">{t(micStatus)}</span>}
             </div>
           )}
           {query && (

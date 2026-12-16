@@ -4,6 +4,8 @@ import { useCallView } from "./use-call-view"
 
 import { useEffect, useSyncExternalStore } from "react"
 import { usePreference } from "./preferences"
+import { Freshness } from "../registry/data-state"
+import { TTL } from "@/lib/scene-data"
 import { InlineDock } from "./dock-layer"
 import { useTranslations } from "next-intl"
 import { AudioLines, Keyboard, History } from "lucide-react"
@@ -49,11 +51,13 @@ export function Home() {
   const workspaceId = useSession((s) => s.workspaceId)
   const { calling: voiceMode } = useCallView()
   const immersive = useFlow((s) => s.immersive)
+  const ended = useFlow((s) => s.endedByUser)
   const resultOpen = useFlow((s) => s.resultOpen)
   const live = voice.connected || voice.starting || voice.upgrading
   const { state } = useReadiness()
   const bar = usePreference("bar").value === "bar"
   // The server renders no note; the client shows it until the first conversation (P6).
+  const hydrated = useSyncExternalStore(noChange, () => true, () => false)
   const started = useSyncExternalStore(noChange, readStarted, () => true)
   useEffect(() => {
     if (!voice.connected) return
@@ -92,12 +96,6 @@ export function Home() {
           {bar && <strong>Sayla AI</strong>}
         </button>
       </div>
-      {!live && state === "available" && (
-        <span className="sf-voice-ready">
-          {t("shell.readyToTalk")} ·{" "}
-          {t(voice.micMode === "hold" ? "shell.holdMode" : "shell.handsFree")}
-        </span>
-      )}
       <Greeting />
       {voice.connected ? (
         <div className="flex max-w-full items-center gap-3">
@@ -122,6 +120,26 @@ export function Home() {
         <OrbCaption />
       ) : (
         <>
+          <div className="sf-voice-primary">
+            <button
+              type="button"
+              onClick={orbAction}
+              disabled={state !== "available"}
+            >
+              <AudioLines aria-hidden />
+              {t("shell.talkSayla")}
+            </button>
+          </div>
+          {state === "available" && (
+            <p className="relative min-h-4 text-xs text-muted-foreground">
+              <span>
+                {hydrated && t(voice.micMode === "open" ? "shell.startsOpen" : "shell.startsHeld")}
+              </span>
+              {ended && !voice.textOnly && (
+                <span aria-hidden className="sf-mic-off">{t("shell.micOff")}</span>
+              )}
+            </p>
+          )}
           <InlineDock />
           <div className="sf-voice-start">
             {state === "available" && (
@@ -146,23 +164,14 @@ export function Home() {
                 {t("shell.type")}
               </Button>
             )}
-            <div className="sf-voice-primary">
-              <button
-                type="button"
-                onClick={orbAction}
-                disabled={state !== "available"}
-              >
-                <AudioLines aria-hidden />
-                {t("shell.talkSayla")}
-              </button>
-              <MicMode />
-            </div>
             {voice.historyEnabled && (
               <Link href="/history" aria-label={t("history.title")}>
                 <History aria-hidden />
                 {t("history.title")}
               </Link>
             )}
+            <MicMode />
+            <Freshness staleAfter={TTL.series} />
           </div>
         </>
       )}

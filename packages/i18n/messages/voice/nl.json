@@ -57,6 +57,7 @@
     "newTab": "Opent in een nieuw tabblad",
     "approve": "Goedkeuren",
     "cancel": "Annuleren",
+    "reviewQuestionHint": "Vraag “Wat verandert er?” voor uitleg. Een correctie vereist een nieuw voorstel.",
     "reviewHint": "Controleer de voorgestelde wijzigingen voordat je ze goedkeurt. Andere gesproken antwoorden annuleren dit voorstel.",
     "requestFailed": "Het verzoek kon niet worden voltooid.",
     "finishReview": "Rond eerst de huidige controle af.",

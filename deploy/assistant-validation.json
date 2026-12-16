@@ -194,7 +194,7 @@
     "environmentAgentBindings": "Production agent matches verified development conversation/platform settings; private credentials and single-workspace allowlist prepared on server, admission disabled. Applying runtime configuration remains pending deployment.",
     "physicalDevices": "user-owned after production deployment: Android/Chrome and iPhone/Safari microphone, speaker and camera; not tested",
     "agentKnowledgeAhead": "Knowledge d558d36543a0f86d761d486a21392e5c4654365d6ec7da2692e302b2b2d5555e is pending publication to development.",
-    "agentTemplateAhead": "Template 3d14806aa717 is not yet published by deploy/assistant-agent.sh to: development. Published and read back: staging (agtvrsn_6001m9xcbjnkefv8nvpbfxvta439), production (agtvrsn_2301m9xeyjrpeq1s7xsetn2ctngw)."
+    "agentTemplateAhead": "Template a48eb4385aec37a89e267a1d5204c39081ba5ab5c57b094cb8db089af07814b6 with review clarification guidance is pending publication to development, staging and production."
   },
   "scopeCorrection": "User directed stop scope creep: finish existing implementation and queued checks; no added features, test matrices or exhaustive model benchmark.",
   "continuity": {

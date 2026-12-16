@@ -57,6 +57,8 @@ function homeTests() {
     await page.keyboard.press("Tab")
     await expect(page.locator(":focus")).toHaveAccessibleName(s.tapToTalk)
     await page.keyboard.press("Tab")
+    await expect(page.locator(":focus")).toHaveAccessibleName(s.talkSayla)
+    await page.keyboard.press("Tab")
     await expect(page.locator(":focus")).toHaveAccessibleName(s.typeInstead)
     await noOverflow(page)
   })

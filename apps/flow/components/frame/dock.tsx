@@ -278,16 +278,13 @@ export function Dock({ phase }: { phase: SessionPhase["phase"] }) {
           >
             <ConversationResults
               menuLabel={t("scenes.stockEdit.more")}
-              rows={voice.messages}
-              completedRequestId={voice.completedRequestId}
+              rows={idleHome ? [] : voice.messages}
+              completedRequestId={hidden ? null : voice.completedRequestId}
               reportOpen={voice.reportOpen}
               onReportOpenChange={voice.setReportOpen}
             />
             {/* F3: dynamic suggestions; an instruction starts a text conversation, never the mic. */}
             <div className={draft.trim() ? "hidden" : "min-w-0 flex-1"}>
-              {idleHome && (
-                <span className="sf-say-label">{t("shell.trySaying")}</span>
-              )}
               <Pills
                 disabled={Boolean(voice.review)}
                 ask={(text) => {
@@ -333,14 +330,11 @@ export function Dock({ phase }: { phase: SessionPhase["phase"] }) {
             : ""}
         </p>
         {phase === "ended" ? (
-          <p role="status" className="text-sm">
+          <p role="status" className="sr-only">
             {t("shell.ended")}{" "}
             {voice.unfinished || voice.recoveredTasks.length
-              ? `${t("shell.preserved")} `
+              ? t("shell.preserved")
               : null}
-            <span className="text-muted-foreground">
-              {t("shell.startAgain")}
-            </span>
           </p>
         ) : null}
         <VoiceUnfinished />
@@ -430,6 +424,13 @@ export function Dock({ phase }: { phase: SessionPhase["phase"] }) {
             if (voice.connected) voice.activity()
           }}
         />
+        {calling && voice.connected && !voice.textOnly && (
+          <p data-mic-status role="status" className="text-center text-xs text-muted-foreground">
+            {t(voice.capturePaused ? "voice.activity.capturePaused"
+              : voice.muted ? voice.micMode === "hold" ? "voice.holdToTalk" : "voice.activity.muted"
+              : voice.speaking ? "voice.activity.speaking" : "voice.activity.listening")}
+          </p>
+        )}
         <div data-composer-actions className="flex min-w-0 items-center gap-1">
           <input
             ref={picker}
