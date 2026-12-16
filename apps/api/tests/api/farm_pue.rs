@@ -491,7 +491,12 @@ async fn requests_are_read_by_their_farmer_and_village_staff(pool: PgPool) {
     let (status, _) = p.act(&mine, "withdraw", &p.f.officer_mga).await;
     assert_eq!(status, StatusCode::NOT_FOUND);
     let all = p.f.list("/pue-requests", &p.f.ops).await;
-    assert_eq!(all["meta"]["total"], 3);
+    assert_eq!(all["meta"]["total"], 2);
+    assert_eq!(p.get(&asha, &p.f.ops).await.0, StatusCode::NOT_FOUND);
+    assert_eq!(
+        p.act(&asha, "submit", &p.f.ops).await.0,
+        StatusCode::NOT_FOUND
+    );
     // Newest first, filters by status list and village.
     assert_eq!(ids(&all)[0], joseph);
     let open =
@@ -504,7 +509,7 @@ async fn requests_are_read_by_their_farmer_and_village_staff(pool: PgPool) {
             &p.f.ops,
         )
         .await;
-    assert_eq!(ilundo["meta"]["total"], 2, "{ilundo}");
+    assert_eq!(ilundo["meta"]["total"], 1, "{ilundo}");
 }
 
 #[sqlx::test]
@@ -775,4 +780,68 @@ async fn the_estimate_preview_is_the_estimate_a_request_gets(pool: PgPool) {
         .await;
     assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{res}");
     assert!(res["errors"]["equipment_id"].is_array(), "{res}");
+}
+
+#[sqlx::test]
+async fn a_request_may_only_name_the_applicants_own_farm(pool: PgPool) {
+    let p = pue(pool).await;
+    for token in [&p.neema, &p.f.officer_ilu] {
+        let (status, res) = p
+            .request(
+                token,
+                json!({
+                    "equipment_id": p.mill, "person_id": p.c.neema.person, "farm_id": p.c.asha.farm
+                }),
+            )
+            .await;
+        assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{res}");
+        assert!(res["errors"]["farm_id"].is_array());
+    }
+    let (status, res) = p
+        .request(
+            &p.neema,
+            json!({"equipment_id":p.mill,"farm_id":p.c.neema.farm}),
+        )
+        .await;
+    assert_eq!(status, StatusCode::CREATED, "{res}");
+}
+
+#[sqlx::test]
+async fn retired_equipment_blocks_new_estimates_and_submissions_but_keeps_replays(pool: PgPool) {
+    let p = pue(pool).await;
+    let body = json!({"id":"019a0000-0000-7000-8000-0000000000d1","equipment_id":p.mill});
+    let submitted = p.requested(&p.neema, body.clone()).await;
+    let draft = p
+        .requested(&p.neema, json!({"equipment_id":p.mill,"status":"draft"}))
+        .await;
+    let path = format!("/equipment/{}", p.mill);
+    let (_, machine) = p.f.call(Method::GET, &path, None, &p.f.ops).await;
+    let retire = json!({"expected_updated_at":machine["data"]["updated_at"],"is_active":false});
+    let (status, res) = p.f.call(Method::PATCH, &path, Some(retire), &p.f.ops).await;
+    assert_eq!(status, StatusCode::OK, "{res}");
+    assert_eq!(p.request(&p.neema, body).await.0, StatusCode::OK);
+    assert_eq!(
+        p.get(&submitted, &p.neema).await.1["data"]["estimate"]["rated_power_kw"],
+        "15.000"
+    );
+    assert_eq!(
+        p.request(&p.neema, json!({"equipment_id":p.mill})).await.0,
+        StatusCode::UNPROCESSABLE_ENTITY
+    );
+    assert_eq!(
+        p.f.call(
+            Method::POST,
+            "/pue-requests/estimate",
+            Some(json!({"equipment_id":p.mill,"quantity":1})),
+            &p.neema
+        )
+        .await
+        .0,
+        StatusCode::UNPROCESSABLE_ENTITY
+    );
+    assert_eq!(
+        p.act(&draft, "submit", &p.neema).await.0,
+        StatusCode::UNPROCESSABLE_ENTITY
+    );
+    assert_eq!(p.act(&draft, "withdraw", &p.neema).await.0, StatusCode::OK);
 }

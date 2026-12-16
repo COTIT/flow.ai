@@ -72,7 +72,7 @@ pub async fn lookup(
 
 #[utoipa::path(
     post, path = "/workspace/{workspace}/farm/vouchers/find", tag = "farm_vouchers",
-    operation_id = "farm_vouchers_find", summary = "Find outstanding vouchers by respondent",
+    operation_id = "farm_vouchers_find", summary = "Find recent vouchers by respondent, outstanding first",
     description = "Staff only. Exact full name or phone. Up to 10 unexpired vouchers in the caller's villages, newest first. Each match is logged without the search term. The same staff member may redeem a match by ID for ten minutes.",
     params(("workspace" = Uuid, Path, description = "Workspace id")),
     request_body = VoucherSearchRequest,

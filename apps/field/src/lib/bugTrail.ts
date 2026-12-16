@@ -94,10 +94,11 @@ let installed = false
 export function installBugTrail(router: AnyRouter) {
   if (installed) return
   installed = true
+  recordTrail('nav', `start · ${navigator.onLine ? 'online' : 'offline'} · ${navigator.serviceWorker?.controller ? 'controlled' : 'uncontrolled'}`)
   installClickTrail()
   trailApi(api)
   router.subscribe('onResolved', ({ fromLocation, toLocation }) => {
-    recordTrail('nav', `${fromLocation ? redactUrl(fromLocation.href) : '(start)'} → ${redactUrl(toLocation.href)}`)
+    recordTrail('nav', `+${Math.round(performance.now())}ms ${fromLocation ? redactUrl(fromLocation.href) : '(start)'} → ${redactUrl(toLocation.href)}`)
   })
   window.addEventListener('error', (event) => recordTrail('error', event.message))
   window.addEventListener('unhandledrejection', (event) =>

@@ -10,9 +10,12 @@ const envelope = z.object({
   clientRef: z.string().uuid(),
   values: z.record(z.string(), z.string()),
   version: z.string().nullish(),
+  savedAt: z.number().optional(),
 })
 
 export interface PersistentFormOptions {
+  /** Fields added after drafts already existed. Only these can be missing on restore. */
+  optionalFields?: readonly string[]
   store?: DraftStore
   /**
    * The server record's version (e.g. its `captured_at`). A stored draft of a
@@ -22,7 +25,7 @@ export interface PersistentFormOptions {
   version?: string | null
 }
 
-type PersistentState = { key: string; ready: boolean; dirty: boolean; storageError: boolean; clientRef: string; touched?: boolean }
+type PersistentState = { restoredAt?: number | null; key: string; ready: boolean; dirty: boolean; storageError: boolean; clientRef: string; touched?: boolean }
 
 const versioned = (version: string | null | undefined) => (version == null ? {} : { version })
 
@@ -46,6 +49,7 @@ export function usePersistentForm<T extends Record<string, string>>(
   // Fields the user typed before the stored draft had been read.
   const early = useRef<Partial<T>>({})
   const defaultsRef = useRef(defaults)
+  const optionalFields = useRef('get' in options ? [] : options.optionalFields ?? [])
   // Compare form values, not the existence of a local draft. Keep the replay ID
   // in memory even after undoing the last edit.
   const changed = (snapshot: Record<string, string>) =>
@@ -72,6 +76,11 @@ export function usePersistentForm<T extends Record<string, string>>(
       try {
         const raw = await storeRef.current.get(key)
         const parsed = envelope.safeParse(raw)
+        if (parsed.success) {
+          for (const field of optionalFields.current) {
+            parsed.data.values[field] ??= defaultsRef.current[field]
+          }
+        }
         const expected = versionRef.current
         if (
           parsed.success
@@ -92,7 +101,7 @@ export function usePersistentForm<T extends Record<string, string>>(
         setState({ key, ready: true, dirty: changed(merged), storageError, clientRef })
         try {
           if (!changed(merged)) await storeRef.current.clear(key)
-          else await storeRef.current.set(key, { clientRef, values: merged, ...versioned(versionRef.current) })
+          else await storeRef.current.set(key, { clientRef, savedAt: Date.now(), values: merged, ...versioned(versionRef.current) })
         } catch {
           if (!cancelled) setState(s => ({ ...s, storageError: true }))
         }
@@ -100,7 +109,7 @@ export function usePersistentForm<T extends Record<string, string>>(
       }
       const dirty = !!restored && changed(restored.values)
       reset((dirty ? restored!.values : defaultsRef.current) as DefaultValues<T>)
-      setState({ key, ready: true, dirty, storageError, clientRef })
+      setState({ key, ready: true, dirty, storageError, clientRef, restoredAt: dirty ? restored?.savedAt ?? null : undefined })
       if (restored && !dirty) {
         try { await storeRef.current.clear(key) }
         catch { if (!cancelled) setState(s => ({ ...s, storageError: true })) }
@@ -124,29 +133,46 @@ export function usePersistentForm<T extends Record<string, string>>(
       const snapshot = { ...getValues(), [name]: value }
       const dirty = changed(snapshot)
       setState(s => ({ ...s, dirty }))
-      if (!owner) return
-      const clientRef = state.clientRef
-      void queueDraft(key, async () => {
-        if (closed.current || active.current !== key) return
-        try {
-          if (!dirty) await storeRef.current.clear(key)
-          else await storeRef.current.set(key, { clientRef, values: snapshot, ...versioned(versionRef.current) })
-          if (active.current === key) setState(s => ({ ...s, storageError: false }))
-        } catch {
-          if (active.current === key) setState(s => ({ ...s, storageError: true }))
-        }
-      })
+      if (owner) void persist(snapshot)
     }]
   }
 
-  async function finish() {
+  // Manual and automatic saves share the queue, replay ID, timestamp and version.
+  function persist(snapshot: T) {
+    const clientRef = state.clientRef
+    const version = versionRef.current
+    return queueDraft(key, async () => {
+      if (active.current !== key || closed.current || version !== versionRef.current) return false
+      try {
+        if (!changed(snapshot)) await storeRef.current.clear(key)
+        else await storeRef.current.set(key, { clientRef, savedAt: Date.now(), values: snapshot, ...versioned(version) })
+        if (active.current === key) setState(s => ({ ...s, storageError: false }))
+        return true
+      } catch {
+        if (active.current === key) setState(s => ({ ...s, storageError: true }))
+        return false
+      }
+    })
+  }
+
+  async function saveDraft() {
+    if (!owner || !state.ready || state.key !== key || !state.dirty || closed.current) return false
+    return persist({ ...getValues() })
+  }
+
+  async function clearDraft(submitted: boolean) {
     closed.current = true
     try { await queueDraft(key, () => storeRef.current.clear(key)) }
     catch {
-      // The server write succeeded; only the local copy survived. It keeps its
-      // clientRef, so resubmitting it reconciles by id instead of duplicating.
       closed.current = false
       if (active.current !== key) return
+      if (!submitted) {
+        // Failed discard leaves the answers available for retry.
+        setState(s => ({ ...s, storageError: true }))
+        return
+      }
+      // The server write succeeded; only the local copy survived. It keeps its
+      // clientRef, so resubmitting it reconciles by id instead of duplicating.
       reset(defaultsRef.current as DefaultValues<T>)
       setState({ key, ready: true, dirty: false, storageError: true, clientRef: newUuid() })
       return
@@ -157,8 +183,12 @@ export function usePersistentForm<T extends Record<string, string>>(
     setState({ key, ready: true, dirty: false, storageError: false, clientRef: newUuid() })
   }
 
+  const finish = () => clearDraft(true)
+  const discardDraft = () => clearDraft(false)
+
   /** A submit was tried: the screen's own checks may now show. Cleared by finish() (QA #7). */
   const touch = () => setState(s => (s.touched ? s : { ...s, touched: true }))
 
-  return { ...form, field, values, finish, touch, ...state, touched: !!state.touched, ready: state.key === key && state.ready }
+  const continueDraft = () => setState(s => ({ ...s, restoredAt: undefined }))
+  return { ...form, field, values, finish, saveDraft, discardDraft, touch, continueDraft, ...state, touched: !!state.touched, ready: state.key === key && state.ready }
 }

@@ -35,6 +35,55 @@ async fn eligibility(f: &Farm, token: &str) -> Value {
 // ---- authoring ----
 
 #[sqlx::test]
+async fn starter_questions_create_one_complete_editable_draft(pool: PgPool) {
+    let (f, s) = setup(pool).await;
+    let id = client_ref();
+    let draft = json!({
+        "id": id, "title_en": "Before", "currency_id": s.tzs, "reward_minor": 100,
+        "starter_questions": [
+            { "position": 1, "kind": "yes_no", "prompt_en": "First?", "prompt_sw": "Kwanza?" },
+            { "position": 2, "kind": "text", "prompt_en": "Second?", "required": false }
+        ]
+    });
+    for (key, value) in [
+        ("position", json!(1)),
+        ("prompt_en", json!("  ")),
+        ("kind", json!("other")),
+    ] {
+        let mut invalid = draft.clone();
+        invalid["starter_questions"][1][key] = value;
+        let (status, res) = f
+            .call(Method::POST, "/surveys", Some(invalid), &f.owner)
+            .await;
+        assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{res}");
+    }
+    let (status, res) = f
+        .call(Method::POST, "/surveys", Some(draft.clone()), &f.owner)
+        .await;
+    assert_eq!(status, StatusCode::CREATED, "{res}");
+    assert_eq!(res["data"]["status"], "draft");
+    assert_eq!(res["data"]["revision"], 1);
+    let questions = &res["data"]["questions"];
+    assert_eq!(questions.as_array().unwrap().len(), 2);
+    assert_eq!(questions[0]["prompt_sw"], "Kwanza?");
+    assert_eq!(questions[1]["required"], false);
+    let (status, replay) = f
+        .call(Method::POST, "/surveys", Some(draft.clone()), &f.owner)
+        .await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(replay["data"]["questions"], *questions);
+    let (status, _) = f
+        .call(
+            Method::PATCH,
+            &format!("/surveys/{id}?revision=1"),
+            Some(draft),
+            &f.owner,
+        )
+        .await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+}
+
+#[sqlx::test]
 async fn only_an_admin_authors_and_publishing_checks_the_content(pool: PgPool) {
     let (f, s) = setup(pool).await;
     let body = json!({ "title_en": "X", "reward_minor": 100, "currency_id": s.tzs });
@@ -54,7 +103,7 @@ async fn only_an_admin_authors_and_publishing_checks_the_content(pool: PgPool) {
     let (status, res) = f
         .call(
             Method::POST,
-            &format!("/surveys/{empty_id}/publish"),
+            &format!("/surveys/{empty_id}/publish?revision=1"),
             None,
             &f.owner,
         )
@@ -68,7 +117,7 @@ async fn only_an_admin_authors_and_publishing_checks_the_content(pool: PgPool) {
     let one_option = json!({ "position": 1, "kind": "single_choice", "prompt_en": "?", "options": [{ "value": "a", "label_en": "A" }] });
     f.call(
         Method::POST,
-        &format!("/surveys/{empty_id}/questions"),
+        &format!("/surveys/{empty_id}/questions?revision=1"),
         Some(one_option),
         &f.owner,
     )
@@ -76,7 +125,7 @@ async fn only_an_admin_authors_and_publishing_checks_the_content(pool: PgPool) {
     let (status, res) = f
         .call(
             Method::POST,
-            &format!("/surveys/{empty_id}/publish"),
+            &format!("/surveys/{empty_id}/publish?revision=2"),
             None,
             &f.owner,
         )
@@ -90,7 +139,7 @@ async fn only_an_admin_authors_and_publishing_checks_the_content(pool: PgPool) {
     let (status, res) = f
         .call(
             Method::POST,
-            &format!("/surveys/{id}/publish"),
+            &format!("/surveys/{id}/publish?revision=3"),
             None,
             &f.owner,
         )
@@ -114,7 +163,7 @@ async fn a_live_survey_is_frozen_and_a_closed_one_stays_closed(pool: PgPool) {
     let (status, res) = f
         .call(
             Method::PATCH,
-            &format!("/surveys/{id}"),
+            &format!("/surveys/{id}?revision=4"),
             Some(json!({ "reward_minor": 900_000 })),
             &f.owner,
         )
@@ -125,7 +174,7 @@ async fn a_live_survey_is_frozen_and_a_closed_one_stays_closed(pool: PgPool) {
     let (status, res) = f
         .call(
             Method::POST,
-            &format!("/surveys/{id}/questions"),
+            &format!("/surveys/{id}/questions?revision=4"),
             Some(q),
             &f.owner,
         )
@@ -138,7 +187,7 @@ async fn a_live_survey_is_frozen_and_a_closed_one_stays_closed(pool: PgPool) {
     let (status, _) = f
         .call(
             Method::DELETE,
-            &format!("/surveys/{id}/questions/{}", questions[1]),
+            &format!("/surveys/{id}/questions/{}?revision=4", questions[1]),
             None,
             &f.owner,
         )
@@ -158,7 +207,7 @@ async fn a_live_survey_is_frozen_and_a_closed_one_stays_closed(pool: PgPool) {
     let (status, res) = f
         .call(
             Method::POST,
-            &format!("/surveys/{id}/close"),
+            &format!("/surveys/{id}/close?revision=4"),
             None,
             &f.owner,
         )
@@ -167,7 +216,7 @@ async fn a_live_survey_is_frozen_and_a_closed_one_stays_closed(pool: PgPool) {
     let (status, res) = f
         .call(
             Method::POST,
-            &format!("/surveys/{id}/publish"),
+            &format!("/surveys/{id}/publish?revision=5"),
             None,
             &f.owner,
         )
@@ -446,7 +495,7 @@ async fn the_household_cap_stops_the_next_household(pool: PgPool) {
     let (_, q) = f
         .call(
             Method::POST,
-            &format!("/surveys/{id}/questions"),
+            &format!("/surveys/{id}/questions?revision=1"),
             Some(json!({ "position": 1, "kind": "yes_no", "prompt_en": "Ok?" })),
             &f.owner,
         )
@@ -454,7 +503,7 @@ async fn the_household_cap_stops_the_next_household(pool: PgPool) {
     let q = q["data"]["id"].as_str().unwrap().to_owned();
     f.call(
         Method::POST,
-        &format!("/surveys/{id}/publish"),
+        &format!("/surveys/{id}/publish?revision=2"),
         None,
         &f.owner,
     )
@@ -717,7 +766,7 @@ async fn survey_total_is_reward_times_households_from_sql(pool: PgPool) {
     let (status, response) = f
         .call(
             Method::PATCH,
-            &tail,
+            &format!("{tail}?revision=3"),
             Some(json!({ "reward_minor": 20_000, "max_households": 50 })),
             &f.owner,
         )
@@ -735,7 +784,7 @@ async fn survey_total_is_reward_times_households_from_sql(pool: PgPool) {
     let (status, response) = f
         .call(
             Method::PATCH,
-            &tail,
+            &format!("{tail}?revision=4"),
             Some(json!({ "reward_minor": i64::MAX, "max_households": 2 })),
             &f.owner,
         )
@@ -753,7 +802,7 @@ async fn draft_edits_replace_and_remove_questions_preserve_requested_state(pool:
     let (status, response) = f
         .call(
             Method::PATCH,
-            &tail,
+            &format!("{tail}?revision=3"),
             Some(json!({
                 "title_en":"Updated storage survey", "title_sw":null,
                 "description_sw":"Maelezo", "reward_minor":125_000,
@@ -782,7 +831,7 @@ async fn draft_edits_replace_and_remove_questions_preserve_requested_state(pool:
     let (status, response) = f
         .call(
             Method::PUT,
-            &format!("{tail}/questions/{}", questions[0]),
+            &format!("{tail}/questions/{}?revision=4", questions[0]),
             Some(replacement.clone()),
             &f.owner,
         )
@@ -812,7 +861,7 @@ async fn draft_edits_replace_and_remove_questions_preserve_requested_state(pool:
     let (status, response) = f
         .call(
             Method::POST,
-            &format!("{tail}/questions"),
+            &format!("{tail}/questions?revision=5"),
             Some(json!({"position":3,"kind":"text","prompt_en":"Other storage?","required":false})),
             &f.owner,
         )
@@ -825,7 +874,14 @@ async fn draft_edits_replace_and_remove_questions_preserve_requested_state(pool:
     assert_eq!(saved["questions"][2]["prompt_en"], "Other storage?");
 
     let removed = format!("{tail}/questions/{}", questions[1]);
-    let (status, response) = f.call(Method::DELETE, &removed, None, &f.owner).await;
+    let (status, response) = f
+        .call(
+            Method::DELETE,
+            &format!("{removed}?revision=6"),
+            None,
+            &f.owner,
+        )
+        .await;
     assert_eq!((status, response), (StatusCode::NO_CONTENT, Value::Null));
     let saved = f.list(&tail, &f.owner).await["data"].clone();
     let remaining: Vec<_> = saved["questions"]
@@ -837,13 +893,25 @@ async fn draft_edits_replace_and_remove_questions_preserve_requested_state(pool:
     assert_eq!(remaining, [questions[0].as_str(), added.as_str()]);
     assert_eq!(saved["questions"][0]["kind"], "multi_choice");
     assert_eq!(
-        f.call(Method::DELETE, &removed, None, &f.owner).await.0,
+        f.call(
+            Method::DELETE,
+            &format!("{removed}?revision=7"),
+            None,
+            &f.owner
+        )
+        .await
+        .0,
         StatusCode::NOT_FOUND
     );
     assert_eq!(
-        f.call(Method::PUT, &removed, Some(replacement), &f.owner)
-            .await
-            .0,
+        f.call(
+            Method::PUT,
+            &format!("{removed}?revision=7"),
+            Some(replacement),
+            &f.owner
+        )
+        .await
+        .0,
         StatusCode::NOT_FOUND
     );
 }
@@ -858,22 +926,22 @@ async fn draft_edit_routes_reject_non_admin_foreign_targets_and_invalid_fields(p
     let calls = [
         (
             Method::PATCH,
-            tail.clone(),
+            format!("{tail}?revision=3"),
             Some(json!({"title_en":"Changed"})),
         ),
         (
             Method::POST,
-            format!("{tail}/questions"),
+            format!("{tail}/questions?revision=3"),
             Some(json!({"position":3,"kind":"text","prompt_en":"Added"})),
         ),
         (
             Method::PUT,
-            format!("{tail}/questions/{}", questions[0]),
+            format!("{tail}/questions/{}?revision=3", questions[0]),
             Some(question.clone()),
         ),
         (
             Method::DELETE,
-            format!("{tail}/questions/{}", questions[0]),
+            format!("{tail}/questions/{}?revision=3", questions[0]),
             None,
         ),
     ];
@@ -894,19 +962,19 @@ async fn draft_edit_routes_reject_non_admin_foreign_targets_and_invalid_fields(p
     for (method, path, body, field) in [
         (
             Method::PATCH,
-            tail.clone(),
+            format!("{tail}?revision=3"),
             json!({"title_en":null}),
             "title_en",
         ),
         (
             Method::POST,
-            format!("{tail}/questions"),
+            format!("{tail}/questions?revision=3"),
             json!({"position":0,"kind":"text","prompt_en":"Invalid"}),
             "position",
         ),
         (
             Method::PUT,
-            format!("{tail}/questions/{}", questions[0]),
+            format!("{tail}/questions/{}?revision=3", questions[0]),
             json!({"position":1,"kind":"invented","prompt_en":"Invalid"}),
             "kind",
         ),
@@ -922,7 +990,7 @@ async fn draft_edit_routes_reject_non_admin_foreign_targets_and_invalid_fields(p
         let (status, _) = f
             .call(
                 method,
-                &format!("{tail}/questions/{}", other_questions[0]),
+                &format!("{tail}/questions/{}?revision=3", other_questions[0]),
                 body,
                 &f.owner,
             )
@@ -1094,9 +1162,10 @@ async fn assisted_answers_require_consent_assignment_and_separate_cashier(pool: 
 async fn capture_answers_validate_only_visible_questions_and_photos_are_optional(pool: PgPool) {
     let (f, s) = setup(pool.clone()).await;
     let (id, q) = f.survey(&s.tzs, 1000, 0, true).await;
-    let path = format!("/surveys/{id}/questions");
+
     let mut keys = Vec::new();
     for (pos, kind) in [(3, "date"), (4, "location"), (5, "photo")] {
+        let path = format!("/surveys/{id}/questions?revision={pos}");
         let mut question = json!({"position":pos, "kind":kind, "prompt_en":kind,
             "show_if":{"question_id":q[0], "value":"home"}});
         if kind == "photo" {
@@ -1116,7 +1185,7 @@ async fn capture_answers_validate_only_visible_questions_and_photos_are_optional
     let (status, result) = f
         .call(
             Method::POST,
-            &format!("/surveys/{id}/publish"),
+            &format!("/surveys/{id}/publish?revision=6"),
             None,
             &f.owner,
         )
@@ -1180,5 +1249,351 @@ async fn capture_answers_validate_only_visible_questions_and_photos_are_optional
     assert_eq!(
         f.answer(&id, answers, &client_ref(), &s.asha).await.0,
         StatusCode::CREATED
+    );
+}
+
+#[sqlx::test]
+async fn publishing_requires_an_admin_limit_for_the_reward_currency(pool: PgPool) {
+    let f = Farm::new(pool.clone()).await;
+    let tzs = f.tzs().await;
+    let (id, _) = f.survey(&tzs, 1000, 0, true).await;
+    let path = format!("/surveys/{id}");
+    let limit = format!("/surveys/incentive-caps/{tzs}");
+    let publish = format!("{path}/publish?revision=3");
+    assert_eq!(
+        f.list(&path, &f.owner).await["data"]["publish_blockers"],
+        json!(["missingCap"])
+    );
+    assert_eq!(
+        f.call(Method::POST, &publish, None, &f.owner).await.0,
+        StatusCode::UNPROCESSABLE_ENTITY
+    );
+    let set = json!({"max_minor":999});
+    let other = Farm::new_named(pool, "limit-other.test", "limit-other").await;
+    assert_eq!(
+        other
+            .call(Method::PUT, &limit, Some(set.clone()), &other.owner)
+            .await
+            .0,
+        StatusCode::NOT_FOUND
+    );
+    assert_eq!(
+        f.call(Method::PUT, &limit, Some(set.clone()), &f.ops)
+            .await
+            .0,
+        StatusCode::FORBIDDEN
+    );
+    assert_eq!(
+        f.call(Method::PUT, &limit, Some(json!({"max_minor":0})), &f.owner)
+            .await
+            .0,
+        StatusCode::UNPROCESSABLE_ENTITY
+    );
+    assert_eq!(
+        f.call(Method::PUT, &limit, Some(set.clone()), &f.owner)
+            .await
+            .0,
+        StatusCode::NO_CONTENT
+    );
+    assert_eq!(
+        f.call(Method::PUT, &limit, Some(set), &f.owner).await.0,
+        StatusCode::CONFLICT
+    );
+    assert_eq!(
+        f.list(&path, &f.owner).await["data"]["publish_blockers"],
+        json!(["overCap"])
+    );
+    assert_eq!(
+        f.call(Method::POST, &publish, None, &f.owner).await.0,
+        StatusCode::UNPROCESSABLE_ENTITY
+    );
+    assert_eq!(
+        f.call(
+            Method::PUT,
+            &limit,
+            Some(json!({"expected_minor":999, "max_minor":1000})),
+            &f.owner
+        )
+        .await
+        .0,
+        StatusCode::NO_CONTENT
+    );
+    assert_eq!(
+        f.call(Method::POST, &publish, None, &f.owner).await.0,
+        StatusCode::OK
+    );
+    assert_eq!(
+        f.call(
+            Method::POST,
+            &format!("{path}/close?revision=3"),
+            None,
+            &f.owner
+        )
+        .await
+        .0,
+        StatusCode::CONFLICT
+    );
+    assert_eq!(
+        f.call(
+            Method::DELETE,
+            &format!("{path}?revision=4"),
+            None,
+            &f.owner
+        )
+        .await
+        .0,
+        StatusCode::UNPROCESSABLE_ENTITY
+    );
+}
+
+#[sqlx::test]
+async fn invalid_edits_roll_back_and_copied_drafts_keep_local_dependencies(pool: PgPool) {
+    let (f, s) = setup(pool).await;
+    let (id, q) = f.survey(&s.tzs, 1000, 0, true).await;
+    let path = format!("/surveys/{id}");
+    let questions = format!("{path}/questions");
+    let source = format!("{questions}/{}", q[0]);
+    let edit = json!({"position":1,"kind":"text","prompt_en":"Changed"});
+    for (value, label) in [
+        ("", "Other"),
+        (" A ", "Other"),
+        ("b", "  "),
+        ("b", " HOME "),
+    ] {
+        let options = json!([{"value":"a","label_en":"Home"},{"value":value,"label_en":label}]);
+        let choice =
+            json!({"position":1,"kind":"single_choice","prompt_en":"Where?","options":options});
+        let (status, result) = f
+            .call(
+                Method::PUT,
+                &format!("{source}?revision=3"),
+                Some(choice),
+                &f.owner,
+            )
+            .await;
+        assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{result}");
+        assert!(result["errors"]["options"].is_array());
+    }
+    assert_eq!(
+        f.call(
+            Method::PATCH,
+            &format!("{path}?revision=3"),
+            Some(json!({"closes_at":"2000-01-01T00:00:00Z"})),
+            &f.owner
+        )
+        .await
+        .0,
+        StatusCode::UNPROCESSABLE_ENTITY
+    );
+    let conditional = json!({"position":3, "kind":"text", "prompt_en":"Where?", "show_if":{"question_id":q[0],"value":"home"}});
+    let (status, result) = f
+        .call(
+            Method::POST,
+            &format!("{questions}?revision=3"),
+            Some(conditional),
+            &f.owner,
+        )
+        .await;
+    assert_eq!(status, StatusCode::CREATED);
+    let swap = json!({"first":q[0], "second":result["data"]["id"]});
+    let exchange = format!("{path}/swap-questions");
+    for (method, endpoint, body) in [
+        (Method::PUT, source.clone(), Some(edit.clone())),
+        (Method::DELETE, source.clone(), None),
+        (Method::POST, exchange.clone(), Some(swap.clone())),
+    ] {
+        assert_eq!(
+            f.call(method, &format!("{endpoint}?revision=4"), body, &f.owner)
+                .await
+                .0,
+            StatusCode::UNPROCESSABLE_ENTITY
+        );
+    }
+    for (method, endpoint, body) in [
+        (Method::PATCH, path.clone(), Some(json!({"title_en":"Old"}))),
+        (Method::POST, questions.clone(), Some(edit.clone())),
+        (Method::PUT, source.clone(), Some(edit)),
+        (Method::DELETE, source, None),
+        (Method::POST, exchange.clone(), Some(swap)),
+        (Method::POST, format!("{path}/publish"), None),
+        (Method::POST, format!("{path}/copy"), None),
+        (Method::DELETE, path.clone(), None),
+    ] {
+        assert_eq!(
+            f.call(method, &format!("{endpoint}?revision=3"), body, &f.owner)
+                .await
+                .0,
+            StatusCode::CONFLICT,
+            "{endpoint}"
+        );
+    }
+    let (status, result) = f
+        .call(
+            Method::POST,
+            &format!("{path}/copy?revision=4"),
+            None,
+            &f.owner,
+        )
+        .await;
+    assert_eq!(status, StatusCode::CREATED, "{result}");
+    let copy = &result["data"];
+    assert_eq!(copy["revision"], 1);
+    assert_eq!(copy["status"], "draft");
+    assert_eq!(copy["responses"], 0);
+    assert_ne!(copy["questions"][0]["id"], q[0]);
+    assert_eq!(
+        copy["questions"][2]["show_if"]["question_id"],
+        copy["questions"][0]["id"]
+    );
+    let copied_path = format!("/surveys/{}", copy["id"].as_str().unwrap());
+    assert_eq!(
+        f.call(
+            Method::DELETE,
+            &format!("{copied_path}?revision=1"),
+            None,
+            &f.owner
+        )
+        .await
+        .0,
+        StatusCode::NO_CONTENT
+    );
+    assert_eq!(
+        f.call(Method::GET, &copied_path, None, &f.owner).await.0,
+        StatusCode::NOT_FOUND
+    );
+    let valid = json!({"first":q[0],"second":q[1]});
+    assert_eq!(
+        f.call(
+            Method::POST,
+            &format!("{exchange}?revision=4"),
+            Some(valid),
+            &f.owner
+        )
+        .await
+        .0,
+        StatusCode::NO_CONTENT
+    );
+    let saved = &f.list(&path, &f.owner).await["data"];
+    assert_eq!(saved["revision"], 5);
+    assert_eq!(saved["questions"][1]["id"], q[0]);
+}
+
+#[sqlx::test]
+async fn only_respondent_reviews_an_answer_and_requests_a_correction(pool: PgPool) {
+    let (f, s) = setup(pool.clone()).await;
+    let (id, q) = f.survey(&s.tzs, 1000, 0, false).await;
+    let eligibility_path = format!(
+        "/surveys/eligibility?assisted_person_id={}",
+        s.c.neema.person
+    );
+    for (token, status) in [
+        (&s.neema, StatusCode::FORBIDDEN),
+        (&f.ops, StatusCode::FORBIDDEN),
+        (&f.officer_mga, StatusCode::NOT_FOUND),
+    ] {
+        assert_eq!(
+            f.call(Method::GET, &eligibility_path, None, token).await.0,
+            status
+        );
+    }
+    assert_eq!(
+        f.list(&eligibility_path, &s.juma).await["data"][0]["eligible"],
+        true
+    );
+    let path = format!("/surveys/{id}");
+    let (status, result) = f
+        .call(
+            Method::POST,
+            &format!("{path}/responses"),
+            Some(json!({
+                "client_ref": client_ref(), "answers": { q[0].clone(): "store" },
+                "assisted_person_id": s.c.neema.person, "farmer_consented": true
+            })),
+            &s.juma,
+        )
+        .await;
+    assert_eq!(status, StatusCode::CREATED, "{result}");
+    let assisted = &f.list(&eligibility_path, &s.juma).await["data"][0];
+    assert_eq!(assisted["eligible"], false);
+    assert_eq!(
+        assisted["reason"],
+        "your household has already answered this survey"
+    );
+    assert!(assisted["response_id"].is_null() && assisted["voucher_id"].is_null());
+
+    let review = format!(
+        "{path}/responses/{}",
+        result["data"]["response_id"].as_str().unwrap()
+    );
+    let request = format!("{review}/correction");
+    let list = format!("{path}/corrections");
+    let body = json!({"reason":"Please correct my storage answer."});
+    for token in [&s.asha, &s.juma, &f.ops, &f.owner] {
+        assert_eq!(
+            f.call(Method::GET, &review, None, token).await.0,
+            StatusCode::NOT_FOUND
+        );
+        assert_eq!(
+            f.call(Method::POST, &request, Some(body.clone()), token)
+                .await
+                .0,
+            StatusCode::NOT_FOUND
+        );
+    }
+    let saved = &f.list(&review, &s.neema).await["data"];
+    assert_eq!(saved["answers"][&q[0]], "store");
+    assert!(saved.get("code").is_none());
+    assert!(saved["correction_reason"].is_null());
+    assert_eq!(
+        f.call(
+            Method::POST,
+            &request,
+            Some(json!({"reason":"  "})),
+            &s.neema
+        )
+        .await
+        .0,
+        StatusCode::UNPROCESSABLE_ENTITY
+    );
+    for _ in 0..2 {
+        assert_eq!(
+            f.call(Method::POST, &request, Some(body.clone()), &s.neema)
+                .await
+                .0,
+            StatusCode::NO_CONTENT
+        );
+    }
+    assert_eq!(
+        f.call(
+            Method::POST,
+            &request,
+            Some(json!({"reason":"different"})),
+            &s.neema
+        )
+        .await
+        .0,
+        StatusCode::CONFLICT
+    );
+    for token in [&s.neema, &s.juma] {
+        assert_eq!(
+            f.call(Method::GET, &list, None, token).await.0,
+            StatusCode::FORBIDDEN
+        );
+    }
+    let requests = f.list(&list, &f.ops).await;
+    assert_eq!(requests["meta"]["total"], 1);
+    assert_eq!(requests["data"][0]["reason"], body["reason"]);
+    assert!(requests["data"][0].get("answers").is_none());
+    let other = Farm::new_named(pool, "correction-other.test", "correction-other").await;
+    assert_eq!(
+        other.call(Method::GET, &list, None, &other.owner).await.0,
+        StatusCode::NOT_FOUND
+    );
+    let current = &f.list(&review, &s.neema).await["data"];
+    assert_eq!(current["answers"], saved["answers"]);
+    assert_eq!(current["correction_reason"], body["reason"]);
+    assert_eq!(
+        f.list(&format!("{path}/results"), &f.ops).await["data"]["issued"]["count"],
+        1
     );
 }

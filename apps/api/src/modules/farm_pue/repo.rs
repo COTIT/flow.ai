@@ -11,6 +11,7 @@ use uuid::Uuid;
 pub struct Seen<'a> {
     pub ws: Uuid,
     pub all: bool,
+    pub actor: Uuid,
     pub villages: &'a [Uuid],
     pub person: Option<Uuid>,
 }
@@ -115,6 +116,7 @@ pub async fn requests(
              AND ($2 OR r.village_id = ANY($3) OR r.person_id = $4)
              AND ($5::uuid IS NULL OR r.village_id = $5) AND ($6::uuid IS NULL OR r.id = $6)
              AND ($7::text[] IS NULL OR r.status = ANY($7))
+             AND (r.status <> 'draft' OR r.captured_by = $10 OR r.person_id = $4)
            ORDER BY r.created_at DESC, r.id DESC LIMIT $8 OFFSET $9"#,
         s.ws,
         s.all,
@@ -125,6 +127,7 @@ pub async fn requests(
         p.statuses.as_deref(),
         p.limit,
         p.offset,
+        s.actor,
     )
     .fetch_all(db)
     .await?;
@@ -133,7 +136,8 @@ pub async fn requests(
            WHERE r.workspace_id = $1 AND r.deleted_at IS NULL
              AND ($2 OR r.village_id = ANY($3) OR r.person_id = $4)
              AND ($5::uuid IS NULL OR r.village_id = $5) AND ($6::uuid IS NULL OR r.id = $6)
-             AND ($7::text[] IS NULL OR r.status = ANY($7))"#,
+             AND ($7::text[] IS NULL OR r.status = ANY($7))
+             AND (r.status <> 'draft' OR r.captured_by = $8 OR r.person_id = $4)"#,
         s.ws,
         s.all,
         s.villages,
@@ -141,6 +145,7 @@ pub async fn requests(
         p.village,
         p.id,
         p.statuses.as_deref(),
+        s.actor,
     )
     .fetch_one(db)
     .await?;
@@ -216,16 +221,16 @@ pub async fn lock(
     conn: &mut PgConnection,
     ws: Uuid,
     id: Uuid,
-) -> Result<Option<(Uuid, Uuid, String)>, sqlx::Error> {
+) -> Result<Option<(Uuid, Uuid, String, Option<Uuid>)>, sqlx::Error> {
     let row = sqlx::query!(
-        "SELECT village_id, person_id, status FROM farm_pue_requests
+        "SELECT village_id, person_id, status, captured_by FROM farm_pue_requests
          WHERE workspace_id = $1 AND id = $2 AND deleted_at IS NULL FOR UPDATE",
         ws,
         id,
     )
     .fetch_optional(conn)
     .await?;
-    Ok(row.map(|r| (r.village_id, r.person_id, r.status)))
+    Ok(row.map(|r| (r.village_id, r.person_id, r.status, r.captured_by)))
 }
 
 /// Move a request to `status`; stamps submission and decision server-side.
@@ -292,7 +297,7 @@ pub async fn energy(db: &sqlx::PgPool, ws: Uuid, village: Uuid) -> Result<Energy
                   round(c.capacity_kw - l.approved * c.simultaneity_factor, 3) AS "headroom_kw?",
                   l.kwh_week AS "approved_kwh_per_week!", l.assets AS "approved_assets!"
            FROM load l
-           LEFT JOIN farm_village_capacities c ON c.village_id = $2 AND c.is_current"#,
+           LEFT JOIN farm_effective_capacities c ON c.village_id = $2"#,
         ws,
         village,
     )
@@ -351,7 +356,7 @@ pub struct PreviewRow {
 
 /// The estimate a request would get; None when the machine has no rated power.
 pub async fn preview(
-    db: &sqlx::PgPool,
+    db: impl PgExecutor<'_>,
     ws: Uuid,
     equipment: Uuid,
     quantity: i32,
@@ -376,4 +381,25 @@ pub async fn preview(
     )
     .fetch_optional(db)
     .await
+}
+
+/// A concurrent catalogue edit cannot change an offer between this check and the estimate trigger.
+pub async fn lock_offer(
+    conn: &mut PgConnection,
+    ws: Uuid,
+    id: Uuid,
+) -> Result<Option<(bool, bool)>, sqlx::Error> {
+    sqlx::query_as("SELECT can_rent, can_buy FROM farm_equipment WHERE workspace_id=$1 AND id=$2 AND is_active FOR SHARE")
+        .bind(ws).bind(id).fetch_optional(conn).await
+}
+
+pub async fn draft_still_offered(
+    conn: &mut PgConnection,
+    ws: Uuid,
+    id: Uuid,
+) -> Result<bool, sqlx::Error> {
+    sqlx::query_scalar("SELECT e.is_active AND CASE WHEN r.acquisition='rent' THEN e.can_rent ELSE e.can_buy END
+        FROM farm_pue_requests r JOIN farm_equipment e ON e.id=r.equipment_id AND e.workspace_id=r.workspace_id
+        WHERE r.workspace_id=$1 AND r.id=$2 FOR SHARE OF e")
+        .bind(ws).bind(id).fetch_one(conn).await
 }

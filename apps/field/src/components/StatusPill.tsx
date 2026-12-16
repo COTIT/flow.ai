@@ -6,7 +6,7 @@ import type { Enums } from '@/lib/enums'
 type RequestStatus = Enums['pue_status']
 type DemandStatus = Enums['demand_status']
 type OpportunityStatus = Enums['opportunity_status']
-type SurveyStatus = Enums['survey_status']
+type SurveyStatus = Enums['survey_status'] | 'expired'
 /** `expired` is derived from `expires_at`; the database never stores it. */
 export type VoucherDisplayStatus = Enums['voucher_status'] | 'expired'
 
@@ -146,6 +146,7 @@ const OPPORTUNITY_STYLE: Record<OpportunityStatus, CSSProperties> = {
 }
 
 const SURVEY_STYLE: Record<SurveyStatus, CSSProperties> = {
+  expired: PROVISIONAL,
   draft: { ...OUTLINE, color: 'var(--ink-3)' },
   live: {
     border: '1px solid var(--primary)',

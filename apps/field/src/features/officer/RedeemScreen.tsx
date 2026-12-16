@@ -204,6 +204,7 @@ export function RedeemScreen() {
                         <strong>{row.respondent_name} · {row.household_label}</strong><br />
                         {localisedField(row, 'survey_title', i18n.resolvedLanguage)} · {money(row.amount, i18n.language)}<br />
                         {formatTimestamp(row.issued_at)}
+                        {row.blocked_reason && <span className="block text-sm">{dbReasonText(t, row.blocked_reason)}</span>}
                       </span>
                     </label>
                   ))}

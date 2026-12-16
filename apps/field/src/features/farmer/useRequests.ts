@@ -112,6 +112,7 @@ export async function fetchRequest(id: string): Promise<PueRequestResource | nul
 }
 
 export interface NewRequest {
+  farmId?: string
   /** Made when the form opens and kept with the draft, so a retry is the same request. */
   id: string
   equipmentId: string
@@ -127,6 +128,7 @@ export interface NewRequest {
 export async function submitRequest(input: NewRequest): Promise<PueRequestResource> {
   const res = await farmPueRequestsCreate(workspaceId(), {
     id: input.id,
+    ...(input.farmId && { farm_id: input.farmId }),
     equipment_id: input.equipmentId,
     acquisition: input.acquisition,
     quantity: Number(input.quantity),

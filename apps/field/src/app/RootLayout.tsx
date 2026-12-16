@@ -9,6 +9,7 @@ import { LanguageSwitch } from '@/app/LanguageSwitch'
 import { useApplyStoredLocale } from '@/app/useApplyStoredLocale'
 import { SurfaceNav } from '@/app/SurfaceNav'
 import { UserMenu } from '@/app/UserMenu'
+import { useReportBug } from '@/components/bugReportContext'
 import { BugReportProvider } from '@/components/BugReport'
 import { TourButton } from '@/app/tour/TourButton'
 import { TourProvider } from '@/app/tour/TourProvider'
@@ -86,7 +87,7 @@ export function RootLayout() {
                     <TourButton />
                   </div>
                 )}
-                {signedIn ? <UserMenu /> : <LanguageSwitch className="w-auto" />}
+                {signedIn ? <UserMenu surface={surface} /> : <LanguageSwitch className="w-auto" />}
               </div>
             </div>
           </header>
@@ -119,6 +120,7 @@ export function RootLayout() {
                   </div>
                 )}
                 <Outlet />
+                {layout === 'tabs' && <ReportLink />}
               </div>
             </main>
           </div>
@@ -127,5 +129,16 @@ export function RootLayout() {
         </div>
       </BugReportProvider>
     </TourProvider>
+  )
+}
+
+function ReportLink() {
+  const report = useReportBug()
+  const { t } = useTranslation()
+  if (!report) return null
+  return (
+    <button type="button" data-bug-report data-testid="field-report" className="mt-4 min-h-11 text-sm underline underline-offset-4" onClick={report}>
+      {t('bugReport.open')}
+    </button>
   )
 }

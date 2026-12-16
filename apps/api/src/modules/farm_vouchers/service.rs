@@ -8,7 +8,7 @@ use crate::{
     error::AppError,
     http::{farm::FarmAccess, workspace::NOT_ALLOWED},
     modules::{
-        farm_records::{phone::normalize_phone, service::path_id},
+        farm_records::{phone::normalize_phone, service::path_id, shared_phone},
         farm_surveys::{dto::Money, repo::insert_event},
         farm_vouchers::{
             dto::{Claim, LookupResult, Redeem, Redeemed, StaffRef},
@@ -114,8 +114,6 @@ pub async fn find(
     for id in ids {
         if let Some(v) = repo::by_id(&state.db, ws, id).await?
             && access.staff_in(v.village_id)
-            && v.status == "issued"
-            && v.expires_at > Utc::now()
         {
             matches.push(preview(state, access, v, "respondent").await?);
         }
@@ -160,11 +158,14 @@ async fn preview(
     method: &str,
 ) -> Result<LookupResult, AppError> {
     let ws = access.workspace_id;
-    let block = block_reason(
+    let mut block = block_reason(
         &facts(&v, access.user_id),
         &redeemer(&state.db, access, &v).await?,
         Utc::now(),
     );
+    if block.is_none() && shared_phone::blocked(&state.db, v.household_id).await? {
+        block = Some(shared_phone::HOLD.to_owned());
+    }
     let detail = json!({ "method": method, "status_seen": v.status, "can_redeem": block.is_none(),
                          "blocked_reason": block, "needs_ops": v.audit_required });
     insert_event(
@@ -233,10 +234,18 @@ pub async fn redeem(
     let missing_search = matches!(input.claim, Claim::Search(_))
         && !repo::recently_found(&mut *tx, ws, v.id, access.user_id).await?;
     let id_type = input.id_type.filter(|t| ID_TYPES.contains(&t.as_str()));
+    let phone_hold = if !outside && !missing_search {
+        shared_phone::lock_household(&mut tx, v.household_id).await?;
+        shared_phone::blocked(&mut *tx, v.household_id).await?
+    } else {
+        false
+    };
     let refusal = if outside {
         Some("outside your villages".to_owned())
     } else if missing_search {
         Some("no recent voucher search by this staff member".to_owned())
+    } else if phone_hold {
+        Some(shared_phone::HOLD.to_owned())
     } else {
         block_reason(
             &facts(&v, access.user_id),

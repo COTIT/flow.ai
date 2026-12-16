@@ -11,13 +11,15 @@ import { FormField as Field } from '@/components/FormField'
 import { CONTROL } from '@/components/controlStyles'
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/ui/select'
+import type { EquipmentItem } from '@/features/farmer/useEquipment'
+import type { LoanItem } from '@/features/farmer/useResources'
 import type { ResourceKind } from '@/features/farmer/resourceKind'
 import {
   useCreateEquipment,
   useCreateLoanProduct,
   useEquipmentCategories,
 } from '@/features/ops/useCatalogue'
-import { amountToMinor } from '@/features/ops/surveys/figures'
+import { amountToMinor, minorToAmount } from '@/features/ops/surveys/figures'
 import { useCurrencies } from '@/features/ops/surveys/useSurveyAdmin'
 import { firstFailure } from '@/lib/apiError'
 import { finishDraftWhenSaved } from '@/lib/drafts'
@@ -25,8 +27,7 @@ import { useFieldErrors } from '@/lib/useFieldErrors'
 import { usePersistentForm } from '@/lib/usePersistentForm'
 
 /**
- * Add a row to the resource catalogue — just enough of a form, not a full
- * editor. Equipment or a loan listing, by the tab that is open.
+ * Add or edit equipment or a loan listing, by the tab that is open.
  *
  * What is checked here is only what a form owns: a required box is not empty,
  * a number is a number (`Number('12,5')` is NaN and would be sent as null,
@@ -34,7 +35,7 @@ import { usePersistentForm } from '@/lib/usePersistentForm'
  * that runs forwards, a unique code — is the database's, and its message is
  * shown.
  */
-export function CatalogueCreatePanel({ kind, onClose }: { kind: ResourceKind; onClose: () => void }) {
+export function CatalogueCreatePanel({ kind, onClose, listing }: { kind: ResourceKind; onClose: () => void; listing?: EquipmentItem | LoanItem }) {
   const { t } = useTranslation()
   const session = useSession()
   const projectId = session.data?.memberships.find((m) => m.role === 'ops' || m.role === 'admin')?.project_id
@@ -47,12 +48,14 @@ export function CatalogueCreatePanel({ kind, onClose }: { kind: ResourceKind; on
       style={{ border: '1px solid var(--rule)', borderRadius: 'var(--radius-card)', background: 'var(--paper)' }}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="type-section" style={{ color: 'var(--ink-3)' }}>{t(`catalogue.createTitle.${kind}`)}</h2>
+        <h2 className="type-section" style={{ color: 'var(--ink-3)' }}>{listing ? t('catalogue.edit', { name: listing.name }) : t(`catalogue.createTitle.${kind}`)}</h2>
         <Button type="button" data-testid="catalogue-create-close" variant="ghost" size="sm" onClick={onClose}>
           {t('common.close')}
         </Button>
       </div>
-      {kind === 'equipment' ? <EquipmentForm projectId={projectId} /> : <LoanForm projectId={projectId} />}
+      {kind === 'equipment'
+        ? <EquipmentForm projectId={projectId} listing={listing && 'category' in listing ? listing : undefined} onClose={onClose} />
+        : <LoanForm projectId={projectId} listing={listing && 'indicative_min' in listing ? listing : undefined} onClose={onClose} />}
     </section>
   )
 }
@@ -79,20 +82,28 @@ const EQUIPMENT_DEFAULTS = {
   canRent: 'false', canBuy: 'true', price: '', rent: '',
 }
 
-function EquipmentForm({ projectId }: { projectId: string | undefined }) {
+function EquipmentForm({ projectId, listing, onClose }: { projectId: string | undefined; listing?: EquipmentItem; onClose: () => void }) {
   const { t } = useTranslation()
-  const create = useCreateEquipment()
+  const create = useCreateEquipment(listing)
   const categories = useEquipmentCategories()
-  // shortcut: prices are in the account's default currency (the labels say TZS); add a currency
-  // picker when an account prices equipment in more than one.
   const currencyQuery = useCurrencies()
   const currencies = currencyQuery.data ?? []
-  const currency = currencies.find((c) => c.default_currency) ?? currencies[0]
+  const currency = listing
+    ? currencies.find(c => c.id === (listing.currency_id ?? listing.indicative_price?.currency_id ?? listing.indicative_rent_per_day?.currency_id))
+    : currencies.find(c => c.asset_type.toLowerCase() === 'tzs') ?? currencies.find(c => c.default_currency) ?? currencies[0]
   /** Integer minor units of the currency, by string maths; null when blank or not an amount. */
   const minor = (text: string) => (text.trim() === '' ? null : amountToMinor(text.trim(), currency?.decimals ?? 0))
   const priceError = (text: string) =>
     numberError(text) ?? (text.trim() !== '' && minor(text) === null ? 'catalogue.notANumber' : undefined)
-  const draft = usePersistentForm('catalogue-equipment-create', projectId ?? 'project', EQUIPMENT_DEFAULTS, zodResolver(equipmentSchema))
+  const defaults = listing ? {
+    code: listing.code, nameEn: listing.name_en, nameSw: listing.name_sw, categoryId: listing.category.id,
+    power: listing.rated_power_kw?.toString() ?? '', hours: listing.typical_hours_per_day?.toString() ?? '',
+    days: listing.typical_days_per_week?.toString() ?? '', canRent: String(listing.can_rent), canBuy: String(listing.can_buy),
+    price: listing.indicative_price ? minorToAmount(listing.indicative_price.minor, listing.indicative_price.decimals) : '',
+    rent: listing.indicative_rent_per_day ? minorToAmount(listing.indicative_rent_per_day.minor, listing.indicative_rent_per_day.decimals) : '',
+  } : EQUIPMENT_DEFAULTS
+  const draft = usePersistentForm(listing ? 'catalogue-equipment-edit' : 'catalogue-equipment-create',
+    listing?.id ?? projectId ?? 'project', defaults, zodResolver(equipmentSchema), { version: listing?.updated_at })
   const [code, setCode] = draft.field('code')
   const [nameEn, setNameEn] = draft.field('nameEn')
   const [nameSw, setNameSw] = draft.field('nameSw')
@@ -106,6 +117,10 @@ function EquipmentForm({ projectId }: { projectId: string | undefined }) {
   const [rent, setRent] = draft.field('rent')
   const [touched, setTouched] = useState(false)
   const inFlight = useRef(false)
+  const finish = async () => {
+    await draft.finish()
+    if (listing) onClose()
+  }
 
   const errors = {
     code: textError(code),
@@ -131,7 +146,7 @@ function EquipmentForm({ projectId }: { projectId: string | undefined }) {
     inFlight.current = true
     // Figures go as the decimal text typed, money as integer minor units: no floats.
     void finishDraftWhenSaved(create.mutateAsync({
-      id: draft.clientRef,
+      id: listing?.id ?? draft.clientRef,
       category_id: categoryId,
       code: code.trim(),
       name_en: nameEn.trim(),
@@ -144,7 +159,7 @@ function EquipmentForm({ projectId }: { projectId: string | undefined }) {
       indicative_price_minor: minor(price),
       indicative_rent_per_day_minor: minor(rent),
       currency_id: currency.id,
-    }), draft.finish).finally(() => { inFlight.current = false })
+    }), finish).finally(() => { inFlight.current = false })
   }
 
   const input = (id: keyof typeof errors, value: string, set: (v: string) => void, numeric = false) => (
@@ -160,7 +175,7 @@ function EquipmentForm({ projectId }: { projectId: string | undefined }) {
   )
 
   return (
-    <CreateForm onSubmit={submit} loadFailure={firstFailure([categories, currencyQuery])} dirty={draft.dirty} storageError={draft.storageError} create={create} refusal={refusal} saved={create.isSuccess && !draft.dirty && t('catalogue.equipmentCreated')} onRetry={() => void finishDraftWhenSaved(create.mutateAsync(create.variables!), draft.finish)} ready={draft.ready && Boolean(currency)}>
+    <CreateForm editing={!!listing} onSubmit={submit} loadFailure={firstFailure([categories, currencyQuery])} dirty={draft.dirty} storageError={draft.storageError} create={create} refusal={refusal} saved={create.isSuccess && !draft.dirty && t('catalogue.equipmentCreated')} onRetry={() => void finishDraftWhenSaved(create.mutateAsync(create.variables!), finish)} ready={draft.ready && Boolean(currency) && (!listing || draft.dirty)}>
       <Field label={t('catalogue.code')} id="catalogue-code" error={shown('code')} errorTestId="catalogue-code-error">
         {input('code', code, setCode)}
       </Field>
@@ -196,10 +211,10 @@ function EquipmentForm({ projectId }: { projectId: string | undefined }) {
           <Check testId="catalogue-can-buy" label={t('resources.offered.buy')} checked={canBuy === 'true'} onChange={(on) => setCanBuy(String(on))} />
         </div>
       </fieldset>
-      <Field label={t('catalogue.priceInput')} id="catalogue-buy-price" error={shown('buy-price')} errorTestId="catalogue-buy-price-error">
+      <Field label={t('catalogue.priceInput', { currency: currency?.asset_type.toUpperCase() ?? '—' })} id="catalogue-buy-price" error={shown('buy-price')} errorTestId="catalogue-buy-price-error">
         {input('buy-price', price, setPrice, true)}
       </Field>
-      <Field label={t('catalogue.rentInput')} id="catalogue-rent-price" error={shown('rent-price')} errorTestId="catalogue-rent-price-error">
+      <Field label={t('catalogue.rentInput', { currency: currency?.asset_type.toUpperCase() ?? '—' })} id="catalogue-rent-price" error={shown('rent-price')} errorTestId="catalogue-rent-price-error">
         {input('rent-price', rent, setRent, true)}
       </Field>
     </CreateForm>
@@ -217,18 +232,25 @@ const LOAN_DEFAULTS = { code: '', nameEn: '', nameSw: '', descriptionEn: '', des
  * deliberately nothing else. Research item C is open, so no interest,
  * deposit, term or repayment field exists to fill in.
  */
-function LoanForm({ projectId }: { projectId: string | undefined }) {
+function LoanForm({ projectId, listing, onClose }: { projectId: string | undefined; listing?: LoanItem; onClose: () => void }) {
   const { t } = useTranslation()
-  const create = useCreateLoanProduct()
-  // shortcut: amounts are in the account's default currency, as for equipment; add a currency
-  // picker when an account lists loans in more than one.
+  const create = useCreateLoanProduct(listing)
   const currencyQuery = useCurrencies()
   const currencies = currencyQuery.data ?? []
-  const currency = currencies.find((c) => c.default_currency) ?? currencies[0]
+  const currency = listing
+    ? currencies.find(c => c.id === (listing.indicative_min.currency_id))
+    : currencies.find(c => c.asset_type.toLowerCase() === 'tzs') ?? currencies.find(c => c.default_currency) ?? currencies[0]
   const minor = (text: string) => amountToMinor(text.trim(), currency?.decimals ?? 0)
   const amountError = (text: string) =>
     numberError(text, true) ?? (minor(text) === null ? 'catalogue.notANumber' : undefined)
-  const draft = usePersistentForm('catalogue-loan-create', projectId ?? 'project', LOAN_DEFAULTS, zodResolver(loanSchema))
+  const defaults = listing ? {
+    code: listing.code, nameEn: listing.name_en, nameSw: listing.name_sw,
+    descriptionEn: listing.description_en ?? '', descriptionSw: listing.description_sw ?? '',
+    min: minorToAmount(listing.indicative_min.minor, listing.indicative_min.decimals),
+    max: minorToAmount(listing.indicative_max.minor, listing.indicative_max.decimals),
+  } : LOAN_DEFAULTS
+  const draft = usePersistentForm(listing ? 'catalogue-loan-edit' : 'catalogue-loan-create',
+    listing?.id ?? projectId ?? 'project', defaults, zodResolver(loanSchema), { version: listing?.updated_at })
   const [code, setCode] = draft.field('code')
   const [nameEn, setNameEn] = draft.field('nameEn')
   const [nameSw, setNameSw] = draft.field('nameSw')
@@ -238,6 +260,10 @@ function LoanForm({ projectId }: { projectId: string | undefined }) {
   const [max, setMax] = draft.field('max')
   const [touched, setTouched] = useState(false)
   const inFlight = useRef(false)
+  const finish = async () => {
+    await draft.finish()
+    if (listing) onClose()
+  }
 
   const errors = {
     code: textError(code),
@@ -258,7 +284,7 @@ function LoanForm({ projectId }: { projectId: string | undefined }) {
     inFlight.current = true
     // Amounts as integer minor units by string maths: no floats. The range rule is the API's.
     void finishDraftWhenSaved(create.mutateAsync({
-      id: draft.clientRef,
+      id: listing?.id ?? draft.clientRef,
       code: code.trim(),
       name_en: nameEn.trim(),
       name_sw: nameSw.trim(),
@@ -267,7 +293,7 @@ function LoanForm({ projectId }: { projectId: string | undefined }) {
       indicative_min_minor: minor(min)!,
       indicative_max_minor: minor(max)!,
       currency_id: currency.id,
-    }), draft.finish).finally(() => { inFlight.current = false })
+    }), finish).finally(() => { inFlight.current = false })
   }
 
   const input = (id: string, value: string, set: (v: string) => void, numeric = false) => (
@@ -283,9 +309,9 @@ function LoanForm({ projectId }: { projectId: string | undefined }) {
   )
 
   return (
-    <CreateForm onSubmit={submit} loadFailure={firstFailure([currencyQuery])} dirty={draft.dirty} storageError={draft.storageError} create={create} refusal={refusal} saved={create.isSuccess && !draft.dirty && t('catalogue.loanCreated')}
-      onRetry={() => void finishDraftWhenSaved(create.mutateAsync(create.variables!), draft.finish)}
-      ready={draft.ready && Boolean(currency)} note={t('resources.loanNote')}
+    <CreateForm editing={!!listing} onSubmit={submit} loadFailure={firstFailure([currencyQuery])} dirty={draft.dirty} storageError={draft.storageError} create={create} refusal={refusal} saved={create.isSuccess && !draft.dirty && t('catalogue.loanCreated')}
+      onRetry={() => void finishDraftWhenSaved(create.mutateAsync(create.variables!), finish)}
+      ready={draft.ready && Boolean(currency) && (!listing || draft.dirty)} note={t('resources.loanNote')}
     >
       <Field label={t('catalogue.code')} id="catalogue-code" error={shown('code')} errorTestId="catalogue-code-error">
         {input('code', code, setCode)}
@@ -302,10 +328,10 @@ function LoanForm({ projectId }: { projectId: string | undefined }) {
       <Field label={t('catalogue.descriptionSw')} id="catalogue-description-sw" error={server('description-sw')} errorTestId="catalogue-description-sw-error">
         {input('description-sw', descriptionSw, setDescriptionSw)}
       </Field>
-      <Field label={t('catalogue.minInput')} id="catalogue-min" error={shown('min')} errorTestId="catalogue-min-error">
+      <Field label={t('catalogue.minInput', { currency: currency?.asset_type.toUpperCase() ?? '—' })} id="catalogue-min" error={shown('min')} errorTestId="catalogue-min-error">
         {input('min', min, setMin, true)}
       </Field>
-      <Field label={t('catalogue.maxInput')} id="catalogue-max" error={shown('max')} errorTestId="catalogue-max-error">
+      <Field label={t('catalogue.maxInput', { currency: currency?.asset_type.toUpperCase() ?? '—' })} id="catalogue-max" error={shown('max')} errorTestId="catalogue-max-error">
         {input('max', max, setMax, true)}
       </Field>
     </CreateForm>
@@ -314,6 +340,7 @@ function LoanForm({ projectId }: { projectId: string | undefined }) {
 
 /** The form frame both kinds share: grid, draft status, error, submit. */
 function CreateForm({
+  editing,
   onSubmit,
   loadFailure,
   dirty,
@@ -326,6 +353,7 @@ function CreateForm({
   note,
   children,
 }: {
+  editing: boolean
   onSubmit: () => void
   /** A read the form needs (categories, currency) that failed: without it "Add" stays disabled, so say why. */
   loadFailure: { error: unknown; retry: () => void }
@@ -372,7 +400,8 @@ function CreateForm({
         </div>
       )}
       <Button type="submit" data-testid="catalogue-create-submit" disabled={!ready || create.isPending} className="w-fit">
-        {create.isPending ? t('catalogue.adding') : t('catalogue.addSubmit')}
+        {editing ? t(create.isPending ? 'officerEdit.saving' : 'officerEdit.save')
+          : t(create.isPending ? 'catalogue.adding' : 'catalogue.addSubmit')}
       </Button>
     </form>
   )

@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH questions AS MATERIALIZED (\n            SELECT q.*, uuidv7() AS new_id FROM farm_survey_questions q\n            WHERE survey_id = $1 AND deleted_at IS NULL\n        )\n        INSERT INTO farm_survey_questions (id, workspace_id, survey_id, position, kind, prompt_en, prompt_sw,\n                                           required, options, show_if)\n        SELECT q.new_id, q.workspace_id, $2, q.position, q.kind, q.prompt_en, q.prompt_sw,\n               q.required, q.options,\n               CASE WHEN q.show_if IS NOT NULL THEN\n                   jsonb_set(q.show_if, '{question_id}', to_jsonb(source.new_id)) END\n        FROM questions q LEFT JOIN questions source ON source.id::text = q.show_if->>'question_id'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f62d2eb02815bb931cf6a68869a6a30ea3af88ccd6f9cc18065b240f097b9c54"
+}

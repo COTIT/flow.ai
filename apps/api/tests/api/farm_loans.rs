@@ -135,3 +135,50 @@ async fn a_loan_code_is_unique_and_retries_replay(pool: PgPool) {
     assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{res}");
     assert!(res["errors"]["code"].is_array(), "{res}");
 }
+
+#[sqlx::test]
+async fn loan_updates_validate_ranges_preserve_ids_and_honor_versions(pool: PgPool) {
+    let f = Farm::new(pool).await;
+    let mut values = listing(&f.tzs().await);
+    let (_, created) = f
+        .call(Method::POST, "/loan-products", Some(values.clone()), &f.ops)
+        .await;
+    let path = format!("/loan-products/{}", created["data"]["id"].as_str().unwrap());
+    let stamp = &created["data"]["updated_at"];
+    values["indicative_min_minor"] = json!(100_000_000);
+    let mut edit = json!({"expected_updated_at":stamp,"values":values});
+    assert_eq!(
+        f.call(Method::PATCH, &path, Some(edit.clone()), &f.ops)
+            .await
+            .0,
+        StatusCode::UNPROCESSABLE_ENTITY
+    );
+    edit["values"]["indicative_min_minor"] = json!(10_000_000);
+    assert_eq!(
+        f.call(Method::PATCH, &path, Some(edit.clone()), &f.officer_ilu)
+            .await
+            .0,
+        StatusCode::FORBIDDEN
+    );
+    let (status, updated) = f
+        .call(Method::PATCH, &path, Some(edit.clone()), &f.ops)
+        .await;
+    assert_eq!(status, StatusCode::OK, "{updated}");
+    assert_eq!(updated["data"]["id"], created["data"]["id"]);
+    assert_eq!(updated["data"]["indicative_min"]["minor"], 10_000_000);
+    assert_eq!(
+        f.call(Method::PATCH, &path, Some(edit), &f.ops).await.0,
+        StatusCode::CONFLICT
+    );
+    let retire = json!({"expected_updated_at":updated["data"]["updated_at"],"is_active":false});
+    assert_eq!(
+        f.call(Method::PATCH, &path, Some(retire), &f.ops).await.0,
+        StatusCode::OK
+    );
+    let history = f.list(&format!("{path}/history"), &f.ops).await;
+    assert_eq!(history["data"][0]["action"], "retired");
+    assert_eq!(
+        history["data"][1]["changed_fields"],
+        json!(["indicative_min_minor"])
+    );
+}

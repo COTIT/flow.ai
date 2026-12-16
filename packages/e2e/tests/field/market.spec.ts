@@ -161,6 +161,7 @@ test("ops renames a buyer, then retires and brings it back (QA #21)", async ({ p
 test("ops records a demand: kg as text, the price in minor units, with its draft id", async ({ page }) => {
   const { sent } = await open(page, "ops", "/ops/demand", {
     extra: {
+      [`GET ${W}/demand-limit`]: { body: { data: { quantity_kg: null } } },
       [`GET ${W}/buyer-demands`]: demands(),
       [`GET ${W}/buyers`]: buyers(iringa),
       [`GET ${W}/crops`]: crops,
@@ -184,7 +185,7 @@ test("ops records a demand: kg as text, the price in minor units, with its draft
   const row = page.getByTestId("demand-row")
   await expect(row).toHaveCount(1)
   await expect(row).toContainText("9,000 kg")
-  await expect(row).toContainText("780.00")
+  await expect(row).toContainText("780")
   expect(sent.find((s) => s.key === `POST ${W}/buyer-demands`)!.body).toEqual({
     id: expect.stringMatching(UUID),
     buyer_id: "b1",
@@ -203,6 +204,7 @@ test("ops records a demand: kg as text, the price in minor units, with its draft
 test("ops opens a demand's comparison, then its opportunity with every supply line", async ({ page }) => {
   await open(page, "ops", `/ops/demand/${DEMAND}`, {
     extra: {
+      [`GET ${W}/demand-limit`]: { body: { data: { quantity_kg: null } } },
       [`GET ${W}/buyer-demands/${DEMAND}`]: one(demand),
       [`GET ${W}/buyer-demands/${DEMAND}/matches`]: matches,
       [`GET ${W}/opportunities/${OPPORTUNITY}`]: one(opportunity),
@@ -266,5 +268,32 @@ test("a field officer gets no matches section", async ({ page }) => {
   await expect(page).toHaveURL(/\/officer$/)
   await expect(page.getByTestId("demand-matches")).toHaveCount(0)
   expect(calls.filter((c) => c.includes("/matches") || c.includes("/buyer-demands"))).toEqual([])
+  await expectNoHorizontalScroll(page)
+})
+
+test("demand evidence requires a caption and uploads a compressed JPEG", async ({ page }) => {
+  const path = `${W}/buyer-demands/${DEMAND}`
+  const { sent } = await open(page, "ops", `/ops/demand/${DEMAND}`, {
+    extra: {
+      [`GET ${W}/demand-limit`]: { body: { data: { quantity_kg: null } } },
+      [`GET ${path}`]: one(demand),
+      [`GET ${path}/matches`]: matches,
+      [`GET ${path}/photos`]: { body: { data: { photos: [] } } },
+      [`POST ${path}/photos`]: { body: { data: {} } },
+    },
+  })
+  await page.getByText("Demand photos", { exact: true }).click()
+  await page.getByLabel("Choose photo").setInputFiles({
+    name: "sample.png", mimeType: "image/png",
+    buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=", "base64"),
+  })
+  await expect(page.getByAltText("Choose photo")).toBeVisible()
+  const attach = page.getByRole("button", { name: "Attach photo" })
+  await expect(attach).toBeDisabled()
+  await page.getByLabel("Describe the photo").fill("Packing sample")
+  await attach.click()
+  await expect.poll(() => sent).toEqual([{ key: `POST ${path}/photos`, body: {
+    id: expect.stringMatching(UUID), caption: "Packing sample", jpeg: expect.stringMatching(/^\/9j\//),
+  } }])
   await expectNoHorizontalScroll(page)
 })

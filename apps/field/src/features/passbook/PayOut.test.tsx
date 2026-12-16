@@ -87,6 +87,6 @@ describe('pay out', () => {
     payout.isSuccess = true
     payout.data = { amount: { minor: 300000, currency: 'TZS', decimals: 2, currency_id: 'tzs' } }
     render(<PayOut personId="p1" personName="Neema Mwakalinga" balance={tzs} />)
-    expect(screen.getByTestId('payout-done')).toHaveTextContent('3,000.00')
+    expect(screen.getByTestId('payout-done')).toHaveTextContent('3,000')
   })
 })

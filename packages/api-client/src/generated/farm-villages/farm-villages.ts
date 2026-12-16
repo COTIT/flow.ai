@@ -29,8 +29,10 @@ import type {
   CreateVillageRequest,
   EnvelopeCapacityResource,
   EnvelopeVillageResource,
+  FarmVillagesCapacityHistoryParams,
   FarmVillagesListParams,
   MessageBody,
+  PaginatedCapacityResource,
   PaginatedVillageResource,
   UpdateVillageRequest,
   ValidationErrorBody
@@ -298,7 +300,114 @@ export const useFarmVillagesUpdate = <TError = ErrorType<MessageBody | Validatio
       return useMutation(getFarmVillagesUpdateMutationOptions(options), queryClient);
     }
     /**
- * ops or admin. The new figure becomes current; the previous one is kept.
+ * @summary Capacity history and scheduled changes
+ */
+export const farmVillagesCapacityHistory = (
+    workspace: string,
+    village: string,
+    params?: FarmVillagesCapacityHistoryParams,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<PaginatedCapacityResource>(
+      {url: `/workspace/${workspace}/farm/villages/${village}/capacity`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+
+
+
+
+export const getFarmVillagesCapacityHistoryQueryKey = (workspace: string,
+    village: string,
+    params?: FarmVillagesCapacityHistoryParams,) => {
+    return [
+    `/workspace/${workspace}/farm/villages/${village}/capacity`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getFarmVillagesCapacityHistoryQueryOptions = <TData = Awaited<ReturnType<typeof farmVillagesCapacityHistory>>, TError = ErrorType<MessageBody>>(workspace: string,
+    village: string,
+    params?: FarmVillagesCapacityHistoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof farmVillagesCapacityHistory>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getFarmVillagesCapacityHistoryQueryKey(workspace,village,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof farmVillagesCapacityHistory>>> = ({ signal }) => farmVillagesCapacityHistory(workspace,village,params, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspace !== null && workspace !== undefined && village !== null && village !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof farmVillagesCapacityHistory>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type FarmVillagesCapacityHistoryQueryResult = NonNullable<Awaited<ReturnType<typeof farmVillagesCapacityHistory>>>
+export type FarmVillagesCapacityHistoryQueryError = ErrorType<MessageBody>
+
+
+export function useFarmVillagesCapacityHistory<TData = Awaited<ReturnType<typeof farmVillagesCapacityHistory>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    village: string,
+    params: undefined |  FarmVillagesCapacityHistoryParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof farmVillagesCapacityHistory>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof farmVillagesCapacityHistory>>,
+          TError,
+          Awaited<ReturnType<typeof farmVillagesCapacityHistory>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useFarmVillagesCapacityHistory<TData = Awaited<ReturnType<typeof farmVillagesCapacityHistory>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    village: string,
+    params?: FarmVillagesCapacityHistoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof farmVillagesCapacityHistory>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof farmVillagesCapacityHistory>>,
+          TError,
+          Awaited<ReturnType<typeof farmVillagesCapacityHistory>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useFarmVillagesCapacityHistory<TData = Awaited<ReturnType<typeof farmVillagesCapacityHistory>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    village: string,
+    params?: FarmVillagesCapacityHistoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof farmVillagesCapacityHistory>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Capacity history and scheduled changes
+ */
+
+export function useFarmVillagesCapacityHistory<TData = Awaited<ReturnType<typeof farmVillagesCapacityHistory>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    village: string,
+    params?: FarmVillagesCapacityHistoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof farmVillagesCapacityHistory>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getFarmVillagesCapacityHistoryQueryOptions(workspace,village,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * ops or admin. The latest effective date through today in Tanzania wins. Future figures are scheduled.
  * @summary Record a new village capacity
  */
 export const farmVillagesCapacityCreate = (

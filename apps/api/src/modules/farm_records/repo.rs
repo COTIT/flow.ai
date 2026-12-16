@@ -115,6 +115,7 @@ pub struct CycleRow {
 }
 
 pub struct HarvestRow {
+    pub exception_reason: Option<String>,
     pub id: Uuid,
     pub village_id: Uuid,
     pub crop_cycle_id: Uuid,
@@ -440,7 +441,7 @@ pub async fn harvests(
     let rows = sqlx::query_as!(
         HarvestRow,
         r#"SELECT t.id, t.village_id, t.crop_cycle_id, t.kind, t.quantity_kg::text AS "quantity_kg!",
-                  t.reported_for, t.is_current,
+                  t.reported_for, t.is_current, t.exception_reason,
                   farm_provenance(t.source, t.captured_at, t.captured_by, t.verification,
                                   t.verified_by, t.verified_at, t.confidence, t.evidence_ref) AS "provenance!",
                   t.created_at, t.updated_at
@@ -484,7 +485,7 @@ pub async fn harvest_list(
     let rows = sqlx::query_as!(
         HarvestRow,
         r#"SELECT t.id, t.village_id, t.crop_cycle_id, t.kind, t.quantity_kg::text AS "quantity_kg!",
-                  t.reported_for, t.is_current,
+                  t.reported_for, t.is_current, t.exception_reason,
                   farm_provenance(t.source, t.captured_at, t.captured_by, t.verification,
                                   t.verified_by, t.verified_at, t.confidence, t.evidence_ref) AS "provenance!",
                   t.created_at, t.updated_at
@@ -843,6 +844,20 @@ pub async fn insert_cycle(
     .await
 }
 
+pub async fn exceptional_harvest(
+    db: impl PgExecutor<'_>,
+    cycle: Uuid,
+    kg: Decimal,
+) -> Result<bool, sqlx::Error> {
+    sqlx::query_scalar(
+        "SELECT coalesce(round($2::numeric, 2) > CASE c.measured_by
+            WHEN 'tree_count' THEN c.kg_per_tree_limit * y.tree_count
+            WHEN 'area' THEN c.kg_per_ha_limit * y.area_ha END, false)
+         FROM farm_crop_cycles y JOIN farm_crops c ON c.id = y.crop_id WHERE y.id = $1 FOR SHARE OF c")
+        .bind(cycle).bind(kg).fetch_one(db).await
+}
+
+#[allow(clippy::too_many_arguments)]
 pub async fn insert_harvest(
     db: impl PgExecutor<'_>,
     s: &Stamp<'_>,
@@ -851,11 +866,12 @@ pub async fn insert_harvest(
     quantity_kg: Decimal,
     reported_for: Option<NaiveDate>,
     client_ref: Option<Uuid>,
+    exception_reason: Option<&str>,
 ) -> Result<Uuid, sqlx::Error> {
     sqlx::query_scalar!(
         "INSERT INTO farm_harvest_reports (workspace_id, village_id, crop_cycle_id, kind, quantity_kg,
-                                           reported_for, source, captured_by, confidence, client_ref)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10) RETURNING id",
+                                           reported_for, source, captured_by, confidence, client_ref, exception_reason)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING id",
         s.ws,
         s.village,
         cycle,
@@ -866,6 +882,7 @@ pub async fn insert_harvest(
         s.actor,
         s.confidence,
         client_ref,
+        exception_reason,
     )
     .fetch_one(db)
     .await
@@ -875,6 +892,7 @@ pub async fn insert_harvest(
 
 /// The harvest figure an earlier request with this ref wrote, as that request sent it.
 pub struct RefRow {
+    pub exception_reason: Option<String>,
     pub id: Uuid,
     pub crop_cycle_id: Uuid,
     pub kind: String,
@@ -891,7 +909,7 @@ pub async fn harvest_by_ref(
 ) -> Result<Option<RefRow>, sqlx::Error> {
     sqlx::query_as!(
         RefRow,
-        "SELECT id, crop_cycle_id, kind, quantity_kg, source, confidence, reported_for
+        "SELECT id, crop_cycle_id, kind, quantity_kg, source, confidence, reported_for, exception_reason
          FROM farm_harvest_reports WHERE workspace_id = $1 AND client_ref = $2",
         ws,
         client_ref
@@ -971,7 +989,7 @@ pub async fn harvests_of_cycles(
     sqlx::query_as!(
         HarvestRow,
         r#"SELECT t.id, t.village_id, t.crop_cycle_id, t.kind, t.quantity_kg::text AS "quantity_kg!",
-                  t.reported_for, t.is_current,
+                  t.reported_for, t.is_current, t.exception_reason,
                   farm_provenance(t.source, t.captured_at, t.captured_by, t.verification,
                                   t.verified_by, t.verified_at, t.confidence, t.evidence_ref) AS "provenance!",
                   t.created_at, t.updated_at

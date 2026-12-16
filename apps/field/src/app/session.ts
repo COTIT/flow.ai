@@ -55,6 +55,7 @@ export async function fetchSession(): Promise<AppSession | null> {
       project_id: m.workspace_id,
       village_id: m.village_id,
       revoked_at: null,
+      ...(m.can_manage_supply_links && m.workspace_id === sessionStore.getState().workspaceId ? { canManageSupplyLinks: true } : {}),
     })),
     me,
   }

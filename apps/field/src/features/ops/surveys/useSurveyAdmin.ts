@@ -1,9 +1,15 @@
+import { useContext } from 'react'
 import { prepared } from '@/lib/offlineStorage'
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import { currenciesList } from '@sayla/api-client/endpoints/currencies'
 import {
   farmSurveysAddQuestion,
   farmSurveysClose,
+  farmSurveysCopy,
+  farmSurveysCorrections,
+  farmSurveysDelete,
+  farmSurveysSetIncentiveCap,
+  farmSurveysSwapQuestions,
   farmSurveysCreate,
   farmSurveysGet,
   farmSurveysList,
@@ -27,6 +33,7 @@ import type {
 
 import { workspaceId } from '@/app/workspace'
 import { allPages } from '@/features/farmer/pages'
+import { SurveyRevisionContext } from '@/features/ops/surveys/pageSave'
 import type { QuestionKind, StoredOption } from '@/features/ops/surveys/questionOptions'
 import { apiStatus } from '@/lib/apiError'
 import { isUuid } from '@/lib/ids'
@@ -83,6 +90,8 @@ export function useSurveyAdminDetail(surveyId: string) {
   return useQuery({
     queryKey: queryKeys.surveyAdminDetail(surveyId),
     queryFn: () => fetchSurveyAdminDetail(surveyId),
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
   })
 }
 
@@ -140,25 +149,56 @@ export function useCreateSurvey() {
   })
 }
 
-export function useUpdateSurvey(surveyId: string) {
+/** A single locked write advances the revision once, including a two-question swap. */
+function useSurveyWrite<Input, Result>(
+  surveyId: string,
+  write: (workspace: string, input: Input, params: { revision: number }) => Promise<Result>,
+) {
+  const versionRef = useContext(SurveyRevisionContext)
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async (patch: SurveyBody) =>
-      (await farmSurveysUpdate(workspaceId(), surveyId, patch as SurveyRequest)).data,
+    mutationFn: async (input: Input) => {
+      if (!versionRef) throw new Error('Missing survey revision')
+      const revision = versionRef.current
+      const result = await write(workspaceId(), input, { revision })
+      versionRef.current = revision + 1
+      return result
+    },
     onSuccess: () => invalidateSurvey(queryClient, surveyId),
   })
 }
 
-/**
- * Publish (draft -> live) and close (live -> closed). The API owns the status
- * machine and every precondition of going live; its message is the error.
- */
+export function useUpdateSurvey(surveyId: string) {
+  return useSurveyWrite(surveyId, async (workspace, patch: SurveyBody, params) =>
+    (await farmSurveysUpdate(workspace, surveyId, patch as SurveyRequest, params)).data)
+}
+
 export function useSetSurveyStatus(surveyId: string) {
+  return useSurveyWrite(surveyId, (workspace, status: 'live' | 'closed', params) =>
+    (status === 'live' ? farmSurveysPublish : farmSurveysClose)(workspace, surveyId, params))
+}
+
+export function useSetIncentiveCap(survey: Survey) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async (status: Extract<SurveyStatus, 'live' | 'closed'>) =>
-      (status === 'live' ? farmSurveysPublish : farmSurveysClose)(workspaceId(), surveyId),
-    onSuccess: () => invalidateSurvey(queryClient, surveyId),
+    mutationFn: (minor: number) => farmSurveysSetIncentiveCap(workspaceId(), survey.reward.currency_id, {
+      max_minor: minor,
+      expected_minor: survey.incentive_cap_minor,
+    }),
+    onSuccess: () => invalidateSurvey(queryClient, survey.id),
+  })
+}
+
+export function useSurveyAction(survey: Survey) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (action: 'copy' | 'delete') => {
+      const params = { revision: survey.revision }
+      if (action === 'copy') return (await farmSurveysCopy(workspaceId(), survey.id, params)).data.id
+      await farmSurveysDelete(workspaceId(), survey.id, params)
+      return null
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.surveyAdmin(), exact: true }),
   })
 }
 
@@ -173,9 +213,9 @@ export interface QuestionInput {
   options: StoredOption[]
 }
 
-function questionBody(input: Omit<QuestionInput, 'id'> | SurveyQuestion, position = input.position): QuestionRequest {
+function questionBody(input: Omit<QuestionInput, 'id'>): QuestionRequest {
   return {
-    position,
+    position: input.position,
     kind: input.kind,
     prompt_en: input.prompt_en.trim(),
     prompt_sw: input.prompt_sw?.trim() || null,
@@ -186,39 +226,23 @@ function questionBody(input: Omit<QuestionInput, 'id'> | SurveyQuestion, positio
 }
 
 export function useSaveQuestion(surveyId: string) {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: async ({ id, ...input }: QuestionInput) => {
-      const workspace = workspaceId()
-      if (id) {
-        await farmSurveysReplaceQuestion(workspace, surveyId, id, questionBody(input))
-        return { id }
-      }
-      return (await farmSurveysAddQuestion(workspace, surveyId, questionBody(input))).data
-    },
-    onSuccess: () => invalidateSurvey(queryClient, surveyId),
+  return useSurveyWrite(surveyId, async (workspace, { id, ...input }: QuestionInput, params) => {
+    if (id) {
+      await farmSurveysReplaceQuestion(workspace, surveyId, id, questionBody(input), params)
+      return { id }
+    }
+    return (await farmSurveysAddQuestion(workspace, surveyId, questionBody(input), params)).data
   })
 }
 
 export function useRemoveQuestion(surveyId: string) {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (questionId: string) => farmSurveysRemoveQuestion(workspaceId(), surveyId, questionId),
-    onSuccess: () => invalidateSurvey(queryClient, surveyId),
-  })
+  return useSurveyWrite(surveyId, (workspace, questionId: string, params) =>
+    farmSurveysRemoveQuestion(workspace, surveyId, questionId, params))
 }
 
-/** Move up / down: two questions trade positions, each replaced whole (PUT). */
 export function useSwapQuestions(surveyId: string) {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: async ({ first, second }: { first: SurveyQuestion; second: SurveyQuestion }) => {
-      const workspace = workspaceId()
-      await farmSurveysReplaceQuestion(workspace, surveyId, first.id, questionBody(first, second.position))
-      await farmSurveysReplaceQuestion(workspace, surveyId, second.id, questionBody(second, first.position))
-    },
-    onSettled: () => invalidateSurvey(queryClient, surveyId),
-  })
+  return useSurveyWrite(surveyId, (workspace, { first, second }: { first: SurveyQuestion; second: SurveyQuestion }, params) =>
+    farmSurveysSwapQuestions(workspace, surveyId, { first: first.id, second: second.id }, params))
 }
 
 /** Unredeemed vouchers only, a reason required, ops/admin only — all the API's rules. */
@@ -236,5 +260,13 @@ export function useVoidVoucher(surveyId: string) {
         queryClient.invalidateQueries({ queryKey: ['redemptionLog'] }),
       ])
     },
+  })
+}
+
+export function useSurveyCorrections(surveyId: string) {
+  return useQuery({
+    queryKey: queryKeys.surveyCorrections(surveyId),
+    queryFn: () => allPages((params) => farmSurveysCorrections(workspaceId(), surveyId, params)),
+    gcTime: 0,
   })
 }

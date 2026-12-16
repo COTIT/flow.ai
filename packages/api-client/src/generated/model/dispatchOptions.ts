@@ -15,6 +15,8 @@ import type { DispatchWarehouse } from './dispatchWarehouse';
 export interface DispatchOptions {
   /** Permission to use POST /warehouses. Farm roles alone do not grant it. */
   can_create_warehouse: boolean;
+  can_set_default_warehouse: boolean;
+  can_update_warehouse: boolean;
   /**
      * Preselected receiving warehouse, if configured.
      * @nullable

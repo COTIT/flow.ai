@@ -69,3 +69,7 @@ Lock order, the same in both guards: the harvest report rows `FOR UPDATE` (in id
 `GET …/villages/{village}/supply`: by crop and harvest month: `{crop_id, window_month, window_start, window_end, expected_kg, committed_kg, available_kg, cycle_count, verified_cycles}`.
 
 `GET …/buyer-demands/{demand}/matches` and `GET …/villages/{village}/demand-matches`: one row per open demand and village whose current expected harvests of the demand's crop overlap the demand's window, each harvest counted once however many months the window spans: `{buyer_demand_id, buyer {id, name}, buyer_name, crop_id, demand_kg, window_start, window_end, village {id, name}, available_kg, committed_kg, coverable_kg, coverage_pct, opportunity {id, status} | null}`. `coverable_kg` = least(demand, available); `coverage_pct` has 1 decimal. A comparison, not an allocation: nothing is ranked or assigned.
+
+## Demand photos
+
+Farm Operations and Admin members can use `GET` and `POST` on `/v1/workspace/{workspace}/farm/buyer-demands/{demand}/photos`. Send a client-generated `id`, a caption of up to 200 characters and base64 `jpeg` data without a URI prefix. The limit is three photos per open demand and 300,000 decoded bytes per photo. Reuse the same ID and payload when retrying. Image data is fetched separately from the demand list.

@@ -71,6 +71,7 @@ pub struct NewCapacity {
 }
 
 /// A stored capacity row.
+#[derive(sqlx::FromRow)]
 pub struct CapacityRow {
     pub id: Uuid,
     pub capacity_kw: Decimal,
@@ -94,7 +95,7 @@ pub async fn list(
                   c.simultaneity_factor AS "simultaneity_factor?", c.source_note,
                   c.effective_from AS "effective_from?"
            FROM farm_villages v
-           LEFT JOIN farm_village_capacities c ON c.village_id = v.id AND c.is_current
+           LEFT JOIN farm_effective_capacities c ON c.village_id = v.id
            WHERE v.workspace_id = $1
            ORDER BY v.code, v.id LIMIT $2 OFFSET $3"#,
         workspace_id,
@@ -125,7 +126,7 @@ pub async fn find(
                   c.simultaneity_factor AS "simultaneity_factor?", c.source_note,
                   c.effective_from AS "effective_from?"
            FROM farm_villages v
-           LEFT JOIN farm_village_capacities c ON c.village_id = v.id AND c.is_current
+           LEFT JOIN farm_effective_capacities c ON c.village_id = v.id
            WHERE v.workspace_id = $1 AND v.id = $2"#,
         workspace_id,
         id,
@@ -225,7 +226,7 @@ pub async fn replace_capacity(
         "INSERT INTO farm_village_capacities (id, workspace_id, village_id, capacity_kw, basis,
              simultaneity_factor, source_note, effective_from, created_by)
          VALUES (coalesce($9, uuidv7()), $1, $2, $3, coalesce($4, 'planned'), coalesce($5, 1.000), $6,
-                 coalesce($7, current_date), $8)
+                 coalesce($7, (now() AT TIME ZONE 'Africa/Dar_es_Salaam')::date), $8)
          RETURNING id, capacity_kw, basis, simultaneity_factor, source_note, effective_from",
         workspace_id,
         village_id,
@@ -266,4 +267,32 @@ pub async fn find_capacity(
         };
         (r.village_id, c)
     }))
+}
+
+pub async fn history(
+    db: &sqlx::PgPool,
+    ws: Uuid,
+    village: Uuid,
+    limit: i64,
+    offset: i64,
+) -> Result<(Vec<CapacityRow>, i64), sqlx::Error> {
+    let rows = sqlx::query_as::<_, CapacityRow>(
+        "SELECT id,capacity_kw,basis,simultaneity_factor,source_note,effective_from
+        FROM farm_village_capacities WHERE workspace_id=$1 AND village_id=$2
+        ORDER BY effective_from DESC,created_at DESC,id DESC LIMIT $3 OFFSET $4",
+    )
+    .bind(ws)
+    .bind(village)
+    .bind(limit)
+    .bind(offset)
+    .fetch_all(db)
+    .await?;
+    let total = sqlx::query_scalar(
+        "SELECT count(*) FROM farm_village_capacities WHERE workspace_id=$1 AND village_id=$2",
+    )
+    .bind(ws)
+    .bind(village)
+    .fetch_one(db)
+    .await?;
+    Ok((rows, total))
 }

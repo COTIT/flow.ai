@@ -48,8 +48,9 @@ test("the queue lists outstanding records from the API and a verified one leaves
   expect(reads[0]?.searchParams.get("verification")).toBe("unverified,pending")
   await expect(page.getByTestId(`verify-needs-second-staff-${HOUSEHOLD}`)).toBeVisible()
   // A cycle is named by its embedded crop; a harvest figure is in the queue and opens its cycle.
-  await expect(page.getByTestId("verify-queue-row").filter({ hasText: "Maize · Masika" })).toHaveCount(1)
+  await expect(page.getByTestId("verify-queue-row").filter({ hasText: "Maize · Masika" })).toHaveCount(2)
   const figure = page.getByTestId("verify-queue-row").filter({ has: page.getByTestId(`verify-harvest_report-${HARVEST}`) })
+  await expect(figure).toContainText("Maize · Masika")
   await expect(figure).toContainText("Expected · 4,100 kg")
 
   await verify(page, `verify-person-${PERSON}`)

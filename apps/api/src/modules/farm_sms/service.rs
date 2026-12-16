@@ -110,7 +110,7 @@ fn recipient(sms: &FarmSms, voucher: Uuid, phone: &str) -> Result<Hmac<Sha256>, 
     sms.mac(&[b"voucher", voucher.as_bytes(), phone.as_bytes()])
 }
 
-/// Called once inside the issuance transaction. Retries deliver the existing code.
+/// Called once inside the issuance transaction. Only the published reminder is sent.
 pub(crate) async fn enqueue(
     db: &mut PgConnection,
     sms: &FarmSms,
@@ -126,7 +126,7 @@ pub(crate) async fn enqueue(
         &NewJob {
             workspace_id: Some(ws),
             dedupe_key: Some(format!("voucher_sms:{voucher}")),
-            payload: json!({ "voucher_id": voucher, "recipient": digest }),
+            payload: json!({ "voucher_id": voucher, "recipient": digest, "choice": row.choice }),
             ..NewJob::new(kinds::FARM_VOUCHER_SMS)
         },
     )
@@ -156,16 +156,8 @@ pub(crate) async fn deliver(state: &AppState, job: &Claimed) -> Result<(), AppEr
     {
         return Ok(());
     }
-    let body = if row.sw {
-        format!(
-            "Ruaha: Vocha yako ni {}. Onyesha ofisini Ruaha pamoja na kitambulisho. Usimpe mtu mwingine.",
-            row.code
-        )
-    } else {
-        format!(
-            "Ruaha: Your voucher is {}. Show it with ID at the Ruaha office. Do not share it.",
-            row.code
-        )
-    };
-    sms.send(&row.phone, &body).await
+    if job.payload["choice"] != json!(row.choice) {
+        return Ok(());
+    }
+    sms.send(&row.phone, &row.body).await
 }

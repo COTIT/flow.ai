@@ -25,10 +25,16 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AddDemandPhoto,
   BuyerDemandRequest,
   BuyerRequest,
+  DemandChange,
+  DemandLimit,
   EnvelopeBuyerDemandResource,
   EnvelopeBuyerResource,
+  EnvelopeDemandLimit,
+  EnvelopeDemandPhoto,
+  EnvelopeDemandPhotos,
   EnvelopeOpportunityResource,
   EnvelopeVecDemandMatchResource,
   EnvelopeVecVillageSupplyResource,
@@ -341,6 +347,75 @@ export function useFarmMarketDemandsGet<TData = Awaited<ReturnType<typeof farmMa
 
 
 /**
+ * @summary Edit, fill or cancel open demand
+ */
+export const farmMarketDemandsChange = (
+    workspace: string,
+    demand: string,
+    demandChange: BodyType<DemandChange>,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeBuyerDemandResource>(
+      {url: `/workspace/${workspace}/farm/buyer-demands/${demand}`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: demandChange, signal
+    },
+      options);
+    }
+
+
+
+
+export const getFarmMarketDemandsChangeMutationKey = () => ['farmMarketDemandsChange'] as const;
+
+export const getFarmMarketDemandsChangeMutationOptions = <TError = ErrorType<MessageBody | ValidationErrorBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof farmMarketDemandsChange>>, TError,FarmMarketDemandsChangeMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof farmMarketDemandsChange>>, TError,FarmMarketDemandsChangeMutationVariables, TContext> => {
+
+const mutationKey = getFarmMarketDemandsChangeMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof farmMarketDemandsChange>>, FarmMarketDemandsChangeMutationVariables> = (props) => {
+          const {workspace,demand,data} = props ?? {};
+
+          return  farmMarketDemandsChange(workspace,demand,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type FarmMarketDemandsChangeMutationResult = NonNullable<Awaited<ReturnType<typeof farmMarketDemandsChange>>>
+    export type FarmMarketDemandsChangeMutationBody = BodyType<DemandChange>
+    export type FarmMarketDemandsChangeMutationError = ErrorType<MessageBody | ValidationErrorBody>
+    export type FarmMarketDemandsChangeMutationVariables = {workspace: string;demand: string;data: BodyType<DemandChange>}
+
+    /**
+ * @summary Edit, fill or cancel open demand
+ */
+export const useFarmMarketDemandsChange = <TError = ErrorType<MessageBody | ValidationErrorBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof farmMarketDemandsChange>>, TError,FarmMarketDemandsChangeMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof farmMarketDemandsChange>>,
+        TError,
+        FarmMarketDemandsChangeMutationVariables,
+        TContext
+      > => {
+      return useMutation(getFarmMarketDemandsChangeMutationOptions(options), queryClient);
+    }
+    /**
  * ops or admin. One row per village whose current expected harvests of the demand's crop overlap its window; each harvest counted once. A comparison, not an allocation.
  * @summary Villages that could cover a demand
  */
@@ -509,6 +584,174 @@ export const useFarmMarketOpportunitiesCreate = <TError = ErrorType<MessageBody 
         TContext
       > => {
       return useMutation(getFarmMarketOpportunitiesCreateMutationOptions(options), queryClient);
+    }
+    /**
+ * @summary Read the demand's private photos
+ */
+export const farmMarketDemandPhotos = (
+    workspace: string,
+    demand: string,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeDemandPhotos>(
+      {url: `/workspace/${workspace}/farm/buyer-demands/${demand}/photos`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getFarmMarketDemandPhotosQueryKey = (workspace: string,
+    demand: string,) => {
+    return [
+    `/workspace/${workspace}/farm/buyer-demands/${demand}/photos`
+    ] as const;
+    }
+
+
+export const getFarmMarketDemandPhotosQueryOptions = <TData = Awaited<ReturnType<typeof farmMarketDemandPhotos>>, TError = ErrorType<MessageBody>>(workspace: string,
+    demand: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof farmMarketDemandPhotos>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getFarmMarketDemandPhotosQueryKey(workspace,demand);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof farmMarketDemandPhotos>>> = ({ signal }) => farmMarketDemandPhotos(workspace,demand, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspace !== null && workspace !== undefined && demand !== null && demand !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof farmMarketDemandPhotos>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type FarmMarketDemandPhotosQueryResult = NonNullable<Awaited<ReturnType<typeof farmMarketDemandPhotos>>>
+export type FarmMarketDemandPhotosQueryError = ErrorType<MessageBody>
+
+
+export function useFarmMarketDemandPhotos<TData = Awaited<ReturnType<typeof farmMarketDemandPhotos>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    demand: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof farmMarketDemandPhotos>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof farmMarketDemandPhotos>>,
+          TError,
+          Awaited<ReturnType<typeof farmMarketDemandPhotos>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useFarmMarketDemandPhotos<TData = Awaited<ReturnType<typeof farmMarketDemandPhotos>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    demand: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof farmMarketDemandPhotos>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof farmMarketDemandPhotos>>,
+          TError,
+          Awaited<ReturnType<typeof farmMarketDemandPhotos>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useFarmMarketDemandPhotos<TData = Awaited<ReturnType<typeof farmMarketDemandPhotos>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    demand: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof farmMarketDemandPhotos>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Read the demand's private photos
+ */
+
+export function useFarmMarketDemandPhotos<TData = Awaited<ReturnType<typeof farmMarketDemandPhotos>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    demand: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof farmMarketDemandPhotos>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getFarmMarketDemandPhotosQueryOptions(workspace,demand,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * @summary Add a captioned JPEG to an open demand
+ */
+export const farmMarketDemandAddPhoto = (
+    workspace: string,
+    demand: string,
+    addDemandPhoto: BodyType<AddDemandPhoto>,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeDemandPhoto>(
+      {url: `/workspace/${workspace}/farm/buyer-demands/${demand}/photos`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: addDemandPhoto, signal
+    },
+      options);
+    }
+
+
+
+
+export const getFarmMarketDemandAddPhotoMutationKey = () => ['farmMarketDemandAddPhoto'] as const;
+
+export const getFarmMarketDemandAddPhotoMutationOptions = <TError = ErrorType<MessageBody | ValidationErrorBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof farmMarketDemandAddPhoto>>, TError,FarmMarketDemandAddPhotoMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof farmMarketDemandAddPhoto>>, TError,FarmMarketDemandAddPhotoMutationVariables, TContext> => {
+
+const mutationKey = getFarmMarketDemandAddPhotoMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof farmMarketDemandAddPhoto>>, FarmMarketDemandAddPhotoMutationVariables> = (props) => {
+          const {workspace,demand,data} = props ?? {};
+
+          return  farmMarketDemandAddPhoto(workspace,demand,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type FarmMarketDemandAddPhotoMutationResult = NonNullable<Awaited<ReturnType<typeof farmMarketDemandAddPhoto>>>
+    export type FarmMarketDemandAddPhotoMutationBody = BodyType<AddDemandPhoto>
+    export type FarmMarketDemandAddPhotoMutationError = ErrorType<MessageBody | ValidationErrorBody>
+    export type FarmMarketDemandAddPhotoMutationVariables = {workspace: string;demand: string;data: BodyType<AddDemandPhoto>}
+
+    /**
+ * @summary Add a captioned JPEG to an open demand
+ */
+export const useFarmMarketDemandAddPhoto = <TError = ErrorType<MessageBody | ValidationErrorBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof farmMarketDemandAddPhoto>>, TError,FarmMarketDemandAddPhotoMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof farmMarketDemandAddPhoto>>,
+        TError,
+        FarmMarketDemandAddPhotoMutationVariables,
+        TContext
+      > => {
+      return useMutation(getFarmMarketDemandAddPhotoMutationOptions(options), queryClient);
     }
     /**
  * ops or admin: the order book is not a farmer or officer surface.
@@ -748,6 +991,166 @@ export const useFarmMarketBuyersUpdate = <TError = ErrorType<MessageBody | Valid
         TContext
       > => {
       return useMutation(getFarmMarketBuyersUpdateMutationOptions(options), queryClient);
+    }
+    /**
+ * @summary Demand quantity requiring confirmation
+ */
+export const farmMarketDemandsLimit = (
+    workspace: string,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeDemandLimit>(
+      {url: `/workspace/${workspace}/farm/demand-limit`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getFarmMarketDemandsLimitQueryKey = (workspace: string,) => {
+    return [
+    `/workspace/${workspace}/farm/demand-limit`
+    ] as const;
+    }
+
+
+export const getFarmMarketDemandsLimitQueryOptions = <TData = Awaited<ReturnType<typeof farmMarketDemandsLimit>>, TError = ErrorType<MessageBody>>(workspace: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof farmMarketDemandsLimit>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getFarmMarketDemandsLimitQueryKey(workspace);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof farmMarketDemandsLimit>>> = ({ signal }) => farmMarketDemandsLimit(workspace, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspace !== null && workspace !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof farmMarketDemandsLimit>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type FarmMarketDemandsLimitQueryResult = NonNullable<Awaited<ReturnType<typeof farmMarketDemandsLimit>>>
+export type FarmMarketDemandsLimitQueryError = ErrorType<MessageBody>
+
+
+export function useFarmMarketDemandsLimit<TData = Awaited<ReturnType<typeof farmMarketDemandsLimit>>, TError = ErrorType<MessageBody>>(
+ workspace: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof farmMarketDemandsLimit>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof farmMarketDemandsLimit>>,
+          TError,
+          Awaited<ReturnType<typeof farmMarketDemandsLimit>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useFarmMarketDemandsLimit<TData = Awaited<ReturnType<typeof farmMarketDemandsLimit>>, TError = ErrorType<MessageBody>>(
+ workspace: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof farmMarketDemandsLimit>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof farmMarketDemandsLimit>>,
+          TError,
+          Awaited<ReturnType<typeof farmMarketDemandsLimit>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useFarmMarketDemandsLimit<TData = Awaited<ReturnType<typeof farmMarketDemandsLimit>>, TError = ErrorType<MessageBody>>(
+ workspace: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof farmMarketDemandsLimit>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Demand quantity requiring confirmation
+ */
+
+export function useFarmMarketDemandsLimit<TData = Awaited<ReturnType<typeof farmMarketDemandsLimit>>, TError = ErrorType<MessageBody>>(
+ workspace: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof farmMarketDemandsLimit>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getFarmMarketDemandsLimitQueryOptions(workspace,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * @summary Set the demand quantity requiring confirmation
+ */
+export const farmMarketDemandsSetLimit = (
+    workspace: string,
+    demandLimit: BodyType<DemandLimit>,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeDemandLimit>(
+      {url: `/workspace/${workspace}/farm/demand-limit`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: demandLimit, signal
+    },
+      options);
+    }
+
+
+
+
+export const getFarmMarketDemandsSetLimitMutationKey = () => ['farmMarketDemandsSetLimit'] as const;
+
+export const getFarmMarketDemandsSetLimitMutationOptions = <TError = ErrorType<MessageBody | ValidationErrorBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof farmMarketDemandsSetLimit>>, TError,FarmMarketDemandsSetLimitMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof farmMarketDemandsSetLimit>>, TError,FarmMarketDemandsSetLimitMutationVariables, TContext> => {
+
+const mutationKey = getFarmMarketDemandsSetLimitMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof farmMarketDemandsSetLimit>>, FarmMarketDemandsSetLimitMutationVariables> = (props) => {
+          const {workspace,data} = props ?? {};
+
+          return  farmMarketDemandsSetLimit(workspace,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type FarmMarketDemandsSetLimitMutationResult = NonNullable<Awaited<ReturnType<typeof farmMarketDemandsSetLimit>>>
+    export type FarmMarketDemandsSetLimitMutationBody = BodyType<DemandLimit>
+    export type FarmMarketDemandsSetLimitMutationError = ErrorType<MessageBody | ValidationErrorBody>
+    export type FarmMarketDemandsSetLimitMutationVariables = {workspace: string;data: BodyType<DemandLimit>}
+
+    /**
+ * @summary Set the demand quantity requiring confirmation
+ */
+export const useFarmMarketDemandsSetLimit = <TError = ErrorType<MessageBody | ValidationErrorBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof farmMarketDemandsSetLimit>>, TError,FarmMarketDemandsSetLimitMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof farmMarketDemandsSetLimit>>,
+        TError,
+        FarmMarketDemandsSetLimitMutationVariables,
+        TContext
+      > => {
+      return useMutation(getFarmMarketDemandsSetLimitMutationOptions(options), queryClient);
     }
     /**
  * Current expected figures with committed and available kg. Staff read their villages; a farmer reads their own cycles. Committed counts every figure of the cycle's expected series on live opportunities.

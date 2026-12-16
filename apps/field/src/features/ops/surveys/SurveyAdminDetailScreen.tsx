@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { getRouteApi, useBlocker } from '@tanstack/react-router'
+import { useRef, useState } from 'react'
+import { getRouteApi, useBlocker, useNavigate } from '@tanstack/react-router'
 import { Check, Circle, X } from 'lucide-react'
 import { Notice } from '@sayla/ui/components/notice'
 import { useTranslation } from 'react-i18next'
@@ -12,17 +12,23 @@ import { Loading } from '@/components/controls'
 import { PageHeader } from '@/components/PageHeader'
 import { StatusPill } from '@/components/StatusPill'
 import { Button } from '@/components/ui/button'
-import { UNKNOWN } from '@/features/ops/surveys/figures'
+import { CONTROL } from '@/components/controlStyles'
+import { Field } from '@/features/ops/surveys/Field'
+import { amountToMinor, invalidShillings, minorToAmount, UNKNOWN } from '@/features/ops/surveys/figures'
 import { canAuthorSurveys } from '@/features/ops/surveys/permissions'
 import { QuestionList, QuestionsEditor } from '@/features/ops/surveys/QuestionsEditor'
-import { PageSaveContext, usePageSaveRoot } from '@/features/ops/surveys/pageSave'
+import { PageSaveContext, SurveyRevisionContext, usePageSaveRoot } from '@/features/ops/surveys/pageSave'
 import { SurveyEditor } from '@/features/ops/surveys/SurveyEditor'
 import { SurveyPreview } from '@/features/ops/surveys/SurveyPreview'
 import { SurveyResults } from '@/features/ops/surveys/SurveyResults'
 import { SurveyVouchers } from '@/features/ops/surveys/SurveyVouchers'
-import { timestampToDarDate } from '@/features/ops/surveys/surveyDates'
+import { surveyDisplayStatus, timestampToDarDate } from '@/features/ops/surveys/surveyDates'
 import {
   useSetSurveyStatus,
+  useSurveyCorrections,
+  useSetIncentiveCap,
+  useSurveyAction,
+  type SurveyAdminDetail,
   useSurveyAdminDetail,
   useUpdateSurvey,
   type Survey,
@@ -47,8 +53,38 @@ type StatusChange = 'live' | 'closed'
  */
 export function SurveyAdminDetailScreen() {
   const { surveyId } = route.useParams()
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const query = useSurveyAdminDetail(surveyId)
+  if (query.error) return <ErrorState error={query.error} onRetry={() => void query.refetch()} />
+  if (query.isLoading) return <Loading testId="survey-detail-loading" />
+  // Zero rows is an answer: this survey is not visible to this user.
+  if (!query.data) return <EmptyState title={t('empty.noAccessToThis')} detail={t('empty.noAccessDetail')} />
+  const { survey, questions } = query.data
+  if (!Array.isArray(survey.publish_blockers) || !Number.isSafeInteger(survey.revision)
+    || !Array.isArray(questions) || questions.some(q => !Array.isArray(q?.options))) {
+    return <ErrorState error={new Error(t('surveys.incomplete'))} onRetry={() => void query.refetch()} />
+  }
+
+  return <SurveyVersion key={surveyId} detail={query.data} />
+}
+
+function SurveyVersion({ detail }: { detail: SurveyAdminDetail }) {
+  const revision = useRef(detail.survey.revision)
+  return (
+    <SurveyRevisionContext.Provider value={revision}>
+      <SurveyDetail {...detail} />
+    </SurveyRevisionContext.Provider>
+  )
+}
+
+function SurveyDetail({ survey, questions }: SurveyAdminDetail) {
+  const surveyId = survey.id
+  const navigate = useNavigate()
+  const { t, i18n } = useTranslation()
+  const action = useSurveyAction(survey)
+  const cap = useSetIncentiveCap(survey)
+  const [showRequests, setShowRequests] = useState(false)
+  const [deleting, setDeleting] = useState(false)
   const { data: session } = useSession()
   const admin = canAuthorSurveys(session?.memberships)
   const update = useUpdateSurvey(surveyId)
@@ -62,17 +98,24 @@ export function SurveyAdminDetailScreen() {
     withResolver: true,
   })
 
-  if (query.error) return <ErrorState error={query.error} onRetry={() => void query.refetch()} />
-  if (query.isLoading) return <Loading testId="survey-detail-loading" />
-  // Zero rows is an answer: this survey is not visible to this user.
-  if (!query.data) return <EmptyState title={t('empty.noAccessToThis')} detail={t('empty.noAccessDetail')} />
-
-  const { survey, questions } = query.data
   const title = localisedField(survey, 'title', i18n.resolvedLanguage)
   const draft = survey.status === 'draft'
+  const busy = setStatus.isPending || cap.isPending || action.isPending || page.saving
+  const blocked = survey.publish_blockers.length > 0 || questions.length === 0 || page.unsaved || busy
   const next: StatusChange | null = !admin ? null : draft ? 'live' : survey.status === 'live' ? 'closed' : null
 
+  const manage = (operation: 'copy' | 'delete') => {
+    if (busy || page.unsaved) return
+    action.mutate(operation, {
+      onSuccess: (id) => void (id
+        ? navigate({ to: '/ops/surveys/$surveyId', params: { surveyId: id } })
+        : navigate({ to: '/ops/surveys', replace: true })),
+      onSettled: () => setDeleting(false),
+    })
+  }
+
   const change = (status: StatusChange) => {
+    if (busy || (status === 'live' && blocked)) return
     setStatus
       .mutateAsync(status)
       // The mutation's error state shows the guard's refusal.
@@ -85,7 +128,7 @@ export function SurveyAdminDetailScreen() {
       <PageHeader
         title={
           <>
-            {title} <StatusPill kind="survey" status={survey.status} />
+            {title} <StatusPill kind="survey" status={surveyDisplayStatus(survey)} />
           </>
         }
         backTo="/ops/surveys"
@@ -100,8 +143,7 @@ export function SurveyAdminDetailScreen() {
               <Button
                 type="button"
                 data-testid="survey-publish"
-                // Facts, not the API's rules: it still checks every question when asked.
-                disabled={setStatus.isPending || questions.length === 0 || page.unsaved}
+                disabled={blocked}
                 onClick={() => setConfirming('live')}
               >
                 {t('surveyAdmin.publish')}
@@ -112,7 +154,7 @@ export function SurveyAdminDetailScreen() {
               type="button"
               variant="secondary"
               data-testid="survey-close"
-              disabled={setStatus.isPending}
+              disabled={busy}
               onClick={() => setConfirming('closed')}
             >
               {t('surveyAdmin.close')}
@@ -122,6 +164,30 @@ export function SurveyAdminDetailScreen() {
       />
 
       <SurveyFacts survey={survey} />
+      {admin && (
+        <div className="flex flex-wrap gap-2">
+          <Button variant="secondary" disabled={busy || page.unsaved} onClick={() => manage('copy')}>
+            {t('surveyAdmin.copy')}
+          </Button>
+          {draft && (
+            <Button variant="danger" disabled={busy || page.unsaved} onClick={() => setDeleting(true)}>
+              {t('surveyAdmin.delete')}
+            </Button>
+          )}
+        </div>
+      )}
+      {action.isError && <ErrorState error={action.error} />}
+      {deleting && (
+        <ConfirmDialog
+          title={t('surveyAdmin.deleteTitle')}
+          detail={t('surveyAdmin.deleteDetail', { title })}
+          confirmLabel={t('surveyAdmin.delete')}
+          cancelLabel={t('surveyAdmin.goBack')}
+          confirming={action.isPending}
+          onCancel={() => setDeleting(false)}
+          onConfirm={() => manage('delete')}
+        />
+      )}
 
       {setStatus.isError && (
         <div data-testid="survey-status-error">
@@ -137,10 +203,11 @@ export function SurveyAdminDetailScreen() {
       {draft && admin ? (
         <PageSaveContext.Provider value={page.context}>
           <PublishChecklist survey={survey} questions={questions.length} unsaved={page.unsaved} />
-          {/* Keyed by the stored version: a confirmed save comes back with a
-              new updated_at, and the form starts again from what was saved. */}
-          <SurveyEditor key={survey.updated_at} survey={survey} update={update} />
-          <QuestionsEditor surveyId={survey.id} questions={questions} />
+          <IncentiveLimit key={survey.incentive_cap_minor} survey={survey} cap={cap} disabled={busy || page.unsaved} />
+          <fieldset className="flex min-w-0 flex-col gap-5" disabled={busy}>
+            <SurveyEditor key={survey.updated_at} survey={survey} update={update} />
+            <QuestionsEditor surveyId={survey.id} questions={questions} lockOrder={page.unsaved} />
+          </fieldset>
           <SaveBar unsaved={page.unsaved} saving={page.saving} saved={page.saved} onSave={() => void page.saveAll()} />
         </PageSaveContext.Provider>
       ) : draft ? (
@@ -153,6 +220,10 @@ export function SurveyAdminDetailScreen() {
       ) : (
         <>
           <SurveyResults surveyId={survey.id} decimals={survey.reward.decimals} questions={questions} />
+          <Button variant="secondary" className="w-fit" aria-expanded={showRequests} onClick={() => setShowRequests(!showRequests)}>
+            {t('surveys.corrections')}
+          </Button>
+          {showRequests && <CorrectionRequests surveyId={survey.id} />}
           <SurveyVouchers surveyId={survey.id} />
         </>
       )}
@@ -177,6 +248,7 @@ export function SurveyAdminDetailScreen() {
           confirmLabel={t(confirming === 'live' ? 'surveyAdmin.publish' : 'surveyAdmin.close')}
           cancelLabel={t('surveyAdmin.goBack')}
           confirming={setStatus.isPending}
+          confirmDisabled={confirming === 'live' && blocked}
           onCancel={() => setConfirming(null)}
           onConfirm={() => change(confirming)}
         />
@@ -254,21 +326,26 @@ function Fact({ label, value, testId }: { label: string; value: string; testId: 
 function PublishChecklist({ survey, questions, unsaved }: { survey: Survey; questions: number; unsaved: boolean }) {
   const { t, i18n } = useTranslation()
   const { minor, decimals, currency } = survey.reward
+  const issues = survey.publish_blockers
+  const badQuestions = issues.filter((issue) => ['fewOptions', 'invalidOptions', 'invalidCondition'].includes(issue))
+  const incentiveIssue = issues.find((issue) => issue === 'missingCap' || issue === 'overCap')
   const items: { key: string; state: 'ok' | 'todo' | 'note'; text: string }[] = [
     {
       key: 'questions',
-      state: questions > 0 ? 'ok' : 'todo',
-      text: questions > 0 ? t('surveyAdmin.checklist.questions', { count: questions }) : t('surveyAdmin.checklist.noQuestions'),
+      state: questions > 0 && !badQuestions.length ? 'ok' : 'todo',
+      text: badQuestions.length
+        ? badQuestions.map((issue) => t(`surveyAdmin.checklist.${issue}`)).join(' ')
+        : questions > 0 ? t('surveyAdmin.checklist.questions', { count: questions }) : t('surveyAdmin.checklist.noQuestions'),
     },
     {
       key: 'incentive',
-      state: 'ok',
-      text: t('surveyAdmin.checklist.incentive', { amount: formatMoney(minor, decimals, currency, i18n.language) }),
+      state: incentiveIssue ? 'todo' : 'ok',
+      text: incentiveIssue ? t(`surveyAdmin.checklist.${incentiveIssue}`) : t('surveyAdmin.checklist.incentive', { amount: formatMoney(minor, decimals, currency, i18n.language) }),
     },
     {
       key: 'closes',
-      state: survey.closes_at ? 'ok' : 'note',
-      text: survey.closes_at
+      state: issues.includes('pastClosing') ? 'todo' : survey.closes_at ? 'ok' : 'note',
+      text: issues.includes('pastClosing') ? t('surveyAdmin.checklist.pastClosing') : survey.closes_at
         ? t('surveyAdmin.checklist.closes', { date: formatPlainDate(timestampToDarDate(survey.closes_at)) })
         : t('surveyAdmin.checklist.noClose'),
     },
@@ -281,7 +358,7 @@ function PublishChecklist({ survey, questions, unsaved }: { survey: Survey; ques
       <h2 className="type-section" style={{ color: 'var(--ink-3)' }}>
         {t('surveyAdmin.checklist.title')}
       </h2>
-      <ul className="flex flex-col gap-1">
+      <ul aria-live="polite" className="flex flex-col gap-1">
         {items.map(({ key, state, text }) => {
           const Mark = Icon[state]
           return (
@@ -319,5 +396,67 @@ function SaveBar({ unsaved, saving, saved, onSave }: { unsaved: boolean; saving:
         ) : null}
       </span>
     </div>
+  )
+}
+
+
+function IncentiveLimit({ survey, cap, disabled }: { survey: Survey; cap: ReturnType<typeof useSetIncentiveCap>; disabled: boolean }) {
+  const { t, i18n } = useTranslation()
+  const { currency, decimals } = survey.reward
+  const limit = survey.incentive_cap_minor
+  const [amount, setAmount] = useState(limit == null ? '' : minorToAmount(limit, decimals))
+  const minor = amountToMinor(amount, decimals)
+  const invalid = invalidShillings(amount, currency, decimals) ? t('surveyAdmin.wholeShillings')
+    : amount && (minor == null || minor < 1) ? t('surveyAdmin.invalidLimit') : undefined
+  return (
+    <details open={limit == null} className="min-w-0">
+      <summary className="type-body-strong w-fit cursor-pointer py-3">
+        {limit == null ? t('surveyAdmin.setLimit') : t('surveyAdmin.limitAmount', {
+          amount: formatMoney(limit, decimals, currency, i18n.language),
+        })}
+      </summary>
+      <form className="flex max-w-lg flex-col gap-2" onSubmit={(event) => {
+        event.preventDefault()
+        if (!disabled && !invalid && minor != null && minor > 0 && limit !== minor) cap.mutate(minor)
+      }}>
+        <Field label={t('surveyAdmin.limitField', { currency: currency.toUpperCase() })} htmlFor="survey-limit" error={invalid}>
+          <input
+            id="survey-limit"
+            className="w-full"
+            style={CONTROL}
+            inputMode="decimal"
+            disabled={disabled}
+            aria-invalid={!!invalid}
+            aria-describedby={invalid ? 'survey-limit-error survey-limit-help' : 'survey-limit-help'}
+            value={amount}
+            onChange={(event) => { cap.reset(); setAmount(event.target.value) }}
+          />
+        </Field>
+        <p id="survey-limit-help" className="type-note">{t('surveyAdmin.limitHelp')}</p>
+        <Button type="submit" className="w-fit" variant="secondary" disabled={disabled || !!invalid || minor == null || limit === minor}>
+          {t('surveyAdmin.saveLimit')}
+        </Button>
+        {cap.isError && <ErrorState error={cap.error} />}
+      </form>
+    </details>
+  )
+}
+
+function CorrectionRequests({ surveyId }: { surveyId: string }) {
+  const { t } = useTranslation()
+  const requests = useSurveyCorrections(surveyId)
+  if (requests.isLoading) return <Loading testId="survey-corrections-loading" />
+  if (requests.error) return <ErrorState error={requests.error} onRetry={() => void requests.refetch()} />
+  if (!requests.data?.length) return <p role="status">{t('surveys.noCorrections')}</p>
+  return (
+    <ul className="flex flex-col gap-3" aria-label={t('surveys.corrections')}>
+      {requests.data.map((row) => (
+        <li key={row.response_id} className="min-w-0 wrap-anywhere">
+          <h3 className="type-body-strong">{row.respondent_name} · {row.household_label}</h3>
+          <p className="type-note">{t('surveys.requestedOn', { date: formatTimestamp(row.requested_at) })}</p>
+          <p>{row.reason}</p>
+        </li>
+      ))}
+    </ul>
   )
 }

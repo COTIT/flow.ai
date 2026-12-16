@@ -13,6 +13,11 @@ import type { Provenance } from './provenance';
 export interface HarvestReportResource {
   created_at: string;
   crop_cycle_id: string;
+  /**
+     * Why staff accepted a quantity above the configured warning limit.
+     * @nullable
+     */
+  exception_reason?: string | null;
   id: string;
   /** False once a newer figure replaced it; kept for the record. */
   is_current: boolean;

@@ -3,6 +3,8 @@ import { getRouteApi } from '@tanstack/react-router'
 import { Notice } from '@sayla/ui/components/notice'
 import { useTranslation } from 'react-i18next'
 
+import { DemandPhotos } from './DemandPhotos'
+import { DemandActions } from './DemandActions'
 import { CoverageBar } from '@/components/CoverageBar'
 import { DrillLink } from '@/components/DrillLink'
 import { EmptyState } from '@/components/EmptyState'
@@ -82,6 +84,8 @@ export function DemandDetailScreen() {
           {demand.quality_note && <Row label={t('demand.qualityNote')} value={demand.quality_note} />}
         </dl>
       </header>
+      <DemandPhotos id={demand.id} editable={demand.status === 'open'} />
+      {demand.status === 'open' && demand.updated_at && <DemandActions key={demand.updated_at} demand={demand} revision={demand.updated_at} />}
 
       <section className="flex flex-col gap-2.5">
         <h2 className="type-section" style={{ color: 'var(--ink-3)' }}>

@@ -4,6 +4,7 @@ import { mockApi, type MockReply } from "../../src/api-mock"
 import { seedSession } from "../../src/session"
 import { expect, expectNoHorizontalScroll, test } from "../../src/test"
 import { me, role, staffLogin } from "./api"
+import { batches, transfers } from "./supply.api"
 import { farmerHome } from "./farmer.api"
 import { officerHome } from "./officer-records.api"
 import { W, crops, total, villages } from "./tower.api"
@@ -23,12 +24,12 @@ const homes: Record<string, MockReply> = {
 const memberships = (roles: Role[]) => roles.map((r) => role(r, r === "ops" || r === "admin" ? null : { id: "v1", name: "Ilundo" }))
 
 /** Signed in with `roles`, every tour seen; opens `path`. */
-async function as(page: Page, roles: Role[], path: string) {
+async function as(page: Page, roles: Role[], path: string, extra: Record<string, MockReply> = {}) {
   await seedSession(page)
   await page.addInitScript(() =>
     localStorage.setItem("ruaha360:tours-seen", JSON.stringify(["farmer:u1", "officer:u1", "ops:u1"])),
   )
-  await mockApi(page, { ...homes, "GET /farm/me": me({ memberships: memberships(roles) }) })
+  await mockApi(page, { ...homes, "GET /farm/me": me({ memberships: memberships(roles) }), ...extra })
   await page.goto(path)
 }
 
@@ -97,4 +98,61 @@ test("signed out, a deep link goes to sign-in and keeps where it was going", asy
   await page.goto("/ops/dispatch")
   await expect(page).toHaveURL(/\/login\?redirect=/)
   expect(decodeURIComponent(page.url())).toContain("/ops/dispatch")
+})
+
+test("admin assigns Operations to another member only after confirmation", async ({ page }) => {
+  await as(page, ["admin"], "/ops", {
+    [`GET ${W}/memberships`]: total(0),
+    [`GET ${W}/memberships/candidates`]: { body: { data: [{ id: "u1", name: "Self" }, { id: "u2", name: "Juma" }], meta: { last_page: 1 } } },
+    [`POST ${W}/memberships`]: { body: { data: {} } },
+  })
+  await page.getByText("Staff access", { exact: true }).click()
+  const member = page.getByLabel("Workspace member")
+  await member.selectOption("u2")
+  await expect(member.locator('option[value="u1"]')).toHaveCount(0)
+  await page.getByRole("button", { name: "Assign role" }).click()
+  const request = page.waitForRequest(r => r.method() === "POST" && r.url().endsWith("/memberships"))
+  await page.getByTestId("confirm-dialog-confirm").click()
+  expect((await request).postDataJSON()).toEqual({ user_id: "u2", role: "ops" })
+})
+
+test("privacy reminder needs explicit consent and clears on withdrawal", async ({ page }) => {
+  const notice = { revision: 3, text_en: "Current notice", accepted: false, sms: false, sms_available: true }
+  await as(page, ["ops"], "/ops", {
+    [`GET ${W}/privacy`]: { body: { data: notice } },
+    [`PUT ${W}/privacy/choice`]: { body: { data: { ...notice, accepted: true, sms: true } } },
+  })
+  await page.getByTestId("user-menu-trigger").click()
+  await page.getByTestId("privacy-settings").click()
+  const dialog = page.getByRole("dialog")
+  const checks = dialog.getByRole("checkbox")
+  await expect(checks.nth(1)).toBeDisabled()
+  await checks.first().check()
+  await expect(checks.nth(1)).not.toBeChecked()
+  await checks.nth(1).check()
+  const request = page.waitForRequest(r => r.url().endsWith("/privacy/choice"))
+  await dialog.getByText("Save my choices").click()
+  expect((await request).postDataJSON()).toEqual({ revision: 3, accepted: true, sms: true })
+  await checks.first().uncheck()
+  await expect(checks.nth(1)).not.toBeChecked()
+  await expect(checks.nth(1)).toBeDisabled()
+})
+
+test("trace a received lot and download only matching lots", async ({ page }) => {
+  await as(page, ["ops"], "/ops", {
+    [`GET ${W}/supply-batches`]: batches,
+    [`GET ${W}/supply-corrections`]: total(0),
+    "GET /workspace/w1/supply-transfers": transfers,
+  })
+  await page.getByText("Trace and export supply lots").click()
+  await page.getByLabel("Inspect a lot").selectOption("b1")
+  await expect(page.getByText(/AFM-R-01/)).toBeVisible()
+  const download = page.waitForEvent("download")
+  const button = page.getByRole("button", { name: /Download all matching lots/ })
+  await button.click()
+  expect((await download).suggestedFilename()).toBe("ruaha-lots.xlsx")
+  await page.getByRole("searchbox").fill("unknown")
+  await expect(button).toHaveCount(0)
+  await expect(page.getByText(/AFM-R-01/)).toHaveCount(0)
+  await expectNoHorizontalScroll(page)
 })

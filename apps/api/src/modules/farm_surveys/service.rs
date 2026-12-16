@@ -13,7 +13,10 @@ use crate::{
     error::AppError,
     http::{farm::FarmAccess, workspace::NOT_ALLOWED},
     modules::{
-        farm_records::service::{one, path_id},
+        farm_records::{
+            service::{one, path_id},
+            shared_phone,
+        },
         farm_surveys::{
             dto::{
                 CountMinor, Eligibility, Money, QuestionInput, ResponseInput, Submitted,
@@ -74,6 +77,12 @@ async fn check_refs(
     c: &SurveyCols<'_>,
 ) -> Result<(), AppError> {
     let ws = access.workspace_id;
+    if c.closes_at.is_some_and(|t| t <= Utc::now()) {
+        return Err(AppError::field(
+            "closes_at",
+            "the closing date must be in the future",
+        ));
+    }
     if !repo::currency_exists(&state.db, ws, c.currency_id).await? {
         return Err(AppError::field(
             "currency_id",
@@ -143,8 +152,33 @@ pub async fn create(
                 _ => e.into(),
             },
         )?;
+    for q in i.starter_questions.iter().flatten() {
+        repo::insert_question(&mut *tx, access.workspace_id, id, &question_cols(q)).await?;
+    }
     tx.commit().await?;
     Ok((get(state, access, id).await?, true))
+}
+
+fn check_revision(actual: i64, expected: i64) -> Result<(), AppError> {
+    if actual != expected {
+        return Err(AppError::Conflict(
+            "Survey changed. Reload it before saving.",
+        ));
+    }
+    Ok(())
+}
+
+async fn lock_revision(
+    tx: &mut sqlx::PgConnection,
+    access: &FarmAccess,
+    survey: Uuid,
+    revision: i64,
+) -> Result<repo::Lock, AppError> {
+    let lock = repo::lock(tx, access.workspace_id, survey)
+        .await?
+        .ok_or(AppError::NotFound)?;
+    check_revision(lock.revision, revision)?;
+    Ok(lock)
 }
 
 /// Change a draft; a live or closed survey is frozen.
@@ -152,11 +186,19 @@ pub async fn update(
     state: &AppState,
     access: &FarmAccess,
     id: &str,
+    revision: i64,
     i: SurveyInput,
 ) -> Result<SurveyRow, AppError> {
     require_admin(access)?;
+    if i.starter_questions.is_some() {
+        return Err(AppError::field(
+            "starter_questions",
+            "Starter questions are only accepted on creation.",
+        ));
+    }
     let id = path_id(id)?;
     let cur = get(state, access, id).await?;
+    check_revision(cur.revision, revision)?;
     if cur.status != "draft" {
         return Err(unprocessable("a live survey cannot be edited"));
     }
@@ -179,9 +221,7 @@ pub async fn update(
     check_refs(state, access, &cols).await?;
     let mut tx = access.begin(&state.db).await?;
     // The lock and the trigger catch a publish that raced this edit.
-    let lock = repo::lock(&mut *tx, access.workspace_id, id)
-        .await?
-        .ok_or(AppError::NotFound)?;
+    let lock = lock_revision(&mut tx, access, id, revision).await?;
     if lock.status != "draft" {
         return Err(unprocessable("a live survey cannot be edited"));
     }
@@ -195,10 +235,9 @@ async fn draft_for_questions(
     tx: &mut sqlx::PgConnection,
     access: &FarmAccess,
     survey: Uuid,
+    revision: i64,
 ) -> Result<(), AppError> {
-    let lock = repo::lock(&mut *tx, access.workspace_id, survey)
-        .await?
-        .ok_or(AppError::NotFound)?;
+    let lock = lock_revision(tx, access, survey, revision).await?;
     if lock.status != "draft" {
         return Err(unprocessable(
             "questions can only change while the survey is a draft",
@@ -223,14 +262,16 @@ pub async fn add_question(
     state: &AppState,
     access: &FarmAccess,
     survey: &str,
+    revision: i64,
     q: QuestionInput,
 ) -> Result<Uuid, AppError> {
     require_admin(access)?;
     let survey = path_id(survey)?;
     let mut tx = access.begin(&state.db).await?;
-    draft_for_questions(&mut tx, access, survey).await?;
+    draft_for_questions(&mut tx, access, survey, revision).await?;
     let id =
         repo::insert_question(&mut *tx, access.workspace_id, survey, &question_cols(&q)).await?;
+    finish_questions(&mut tx, survey).await?;
     tx.commit().await?;
     Ok(id)
 }
@@ -240,15 +281,17 @@ pub async fn replace_question(
     access: &FarmAccess,
     survey: &str,
     id: &str,
+    revision: i64,
     q: QuestionInput,
 ) -> Result<(), AppError> {
     require_admin(access)?;
     let (survey, id) = (path_id(survey)?, path_id(id)?);
     let mut tx = access.begin(&state.db).await?;
-    draft_for_questions(&mut tx, access, survey).await?;
+    draft_for_questions(&mut tx, access, survey, revision).await?;
     if !repo::update_question(&mut *tx, survey, id, &question_cols(&q)).await? {
         return Err(AppError::NotFound);
     }
+    finish_questions(&mut tx, survey).await?;
     tx.commit().await?;
     Ok(())
 }
@@ -258,88 +301,216 @@ pub async fn remove_question(
     access: &FarmAccess,
     survey: &str,
     id: &str,
+    revision: i64,
 ) -> Result<(), AppError> {
     require_admin(access)?;
     let (survey, id) = (path_id(survey)?, path_id(id)?);
     let mut tx = access.begin(&state.db).await?;
-    draft_for_questions(&mut tx, access, survey).await?;
+    draft_for_questions(&mut tx, access, survey, revision).await?;
     if !repo::delete_question(&mut *tx, survey, id).await? {
         return Err(AppError::NotFound);
+    }
+    finish_questions(&mut tx, survey).await?;
+    tx.commit().await?;
+    Ok(())
+}
+
+async fn finish_questions(tx: &mut sqlx::PgConnection, survey: Uuid) -> Result<(), AppError> {
+    let questions = repo::edited_questions(&mut *tx, survey).await?;
+    if !valid_conditions(questions.as_array().map(Vec::as_slice).unwrap_or_default()) {
+        return Err(unprocessable(CONDITION_ERROR));
+    }
+    repo::bump_revision(tx, survey).await?;
+    Ok(())
+}
+
+pub async fn swap_questions(
+    state: &AppState,
+    access: &FarmAccess,
+    id: &str,
+    revision: i64,
+    first: Uuid,
+    second: Uuid,
+) -> Result<(), AppError> {
+    require_admin(access)?;
+    let survey = path_id(id)?;
+    let mut tx = access.begin(&state.db).await?;
+    draft_for_questions(&mut tx, access, survey, revision).await?;
+    if !repo::swap_questions(&mut *tx, survey, first, second).await? {
+        return Err(AppError::NotFound);
+    }
+    finish_questions(&mut tx, survey).await?;
+    tx.commit().await?;
+    Ok(())
+}
+
+pub async fn delete_draft(
+    state: &AppState,
+    access: &FarmAccess,
+    id: &str,
+    revision: i64,
+) -> Result<(), AppError> {
+    require_admin(access)?;
+    let id = path_id(id)?;
+    let mut tx = access.begin(&state.db).await?;
+    if lock_revision(&mut tx, access, id, revision).await?.status != "draft" {
+        return Err(unprocessable("only a draft may be deleted"));
+    }
+    repo::delete_draft(&mut *tx, id).await?;
+    tx.commit().await?;
+    Ok(())
+}
+
+pub async fn copy(
+    state: &AppState,
+    access: &FarmAccess,
+    id: &str,
+    revision: i64,
+) -> Result<SurveyRow, AppError> {
+    require_admin(access)?;
+    let id = path_id(id)?;
+    let mut tx = access.begin(&state.db).await?;
+    lock_revision(&mut tx, access, id, revision).await?;
+    let questions = repo::edited_questions(&mut *tx, id).await?;
+    if !valid_conditions(questions.as_array().map(Vec::as_slice).unwrap_or_default()) {
+        return Err(unprocessable(CONDITION_ERROR));
+    }
+    let copy = repo::copy_draft(&mut tx, id, access.user_id).await?;
+    tx.commit().await?;
+    get(state, access, copy).await
+}
+
+pub async fn set_incentive_cap(
+    state: &AppState,
+    access: &FarmAccess,
+    currency: &str,
+    expected: Option<i64>,
+    cap: i64,
+) -> Result<(), AppError> {
+    require_admin(access)?;
+    let currency = path_id(currency)?;
+    if cap <= 0 {
+        return Err(AppError::field(
+            "max_minor",
+            "the incentive limit must be positive",
+        ));
+    }
+    if !repo::currency_exists(&state.db, access.workspace_id, currency).await? {
+        return Err(AppError::NotFound);
+    }
+    let mut tx = access.begin(&state.db).await?;
+    if !repo::set_incentive_cap(
+        &mut *tx,
+        access.workspace_id,
+        currency,
+        access.user_id,
+        expected,
+        cap,
+    )
+    .await?
+    {
+        return Err(AppError::Conflict(
+            "Incentive limit changed. Reload it before saving.",
+        ));
     }
     tx.commit().await?;
     Ok(())
 }
 
-/// What a survey needs before it goes live.
-fn publish_problem(s: &SurveyRow) -> Option<&'static str> {
+const CONDITION_ERROR: &str = "each condition must match an earlier choice or yes/no question";
+
+fn valid_conditions(questions: &[Value]) -> bool {
+    questions.iter().all(|q| {
+        let condition = &q["show_if"];
+        condition.is_null()
+            || questions.iter().any(|source| {
+                source["id"] == condition["question_id"]
+                    && source["position"].as_i64() < q["position"].as_i64()
+                    && match source["kind"].as_str() {
+                        Some("yes_no") => matches!(condition["value"].as_str(), Some("yes" | "no")),
+                        Some("single_choice" | "multi_choice") => {
+                            source["options"].as_array().is_some_and(|opts| {
+                                opts.iter().any(|o| o["value"] == condition["value"])
+                            })
+                        }
+                        _ => false,
+                    }
+            })
+    })
+}
+
+/// Shared by the checklist and the locked publication check.
+pub(super) fn publish_problems(s: &SurveyRow) -> Vec<(&'static str, &'static str)> {
+    let mut errors = Vec::new();
+    if s.status != "draft" {
+        return errors;
+    }
     let questions = s
         .questions
         .as_array()
         .map(Vec::as_slice)
         .unwrap_or_default();
     if questions.is_empty() {
-        return Some("a survey needs at least one question before it goes live");
+        errors.push((
+            "noQuestions",
+            "a survey needs at least one question before it goes live",
+        ));
     }
-    let choice = |q: &&Value| matches!(q["kind"].as_str(), Some("single_choice" | "multi_choice"));
-    let options = |q: &Value| q["options"].as_array().cloned().unwrap_or_default();
-    if questions
+    if questions.iter().any(|q| {
+        matches!(q["kind"].as_str(), Some("single_choice" | "multi_choice"))
+            && q["options"].as_array().is_none_or(|opts| opts.len() < 2)
+    }) {
+        errors.push((
+            "fewOptions",
+            "every choice question needs at least two options",
+        ));
+    }
+    if let Some(problem) = questions
         .iter()
-        .filter(choice)
-        .any(|q| options(q).len() < 2)
+        .find_map(|q| super::dto::option_problem(&q["options"]))
     {
-        return Some("every choice question needs at least two options");
+        errors.push(("invalidOptions", problem));
     }
-    let blank = |o: &Value, k: &str| o[k].as_str().is_none_or(|s| s.trim().is_empty());
-    if questions
-        .iter()
-        .flat_map(options)
-        .any(|o| blank(&o, "value") || blank(&o, "label_en"))
-    {
-        return Some("every option needs a value and an English label");
-    }
-    // Recheck after every draft edit, including reordering and deleting the source.
-    for q in questions.iter().filter(|q| !q["show_if"].is_null()) {
-        let condition = &q["show_if"];
-        let valid = questions.iter().any(|source| {
-            source["id"] == condition["question_id"]
-                && source["position"].as_i64() < q["position"].as_i64()
-                && match source["kind"].as_str() {
-                    Some("yes_no") => matches!(condition["value"].as_str(), Some("yes" | "no")),
-                    Some("single_choice" | "multi_choice") => options(source)
-                        .iter()
-                        .any(|o| o["value"] == condition["value"]),
-                    _ => false,
-                }
-        });
-        if !valid {
-            return Some("each condition must match an earlier choice or yes/no question");
-        }
+    if !valid_conditions(questions) {
+        errors.push(("invalidCondition", CONDITION_ERROR));
     }
     if s.closes_at.is_some_and(|t| t <= Utc::now()) {
-        return Some("the closing date must be in the future");
+        errors.push(("pastClosing", "the closing date must be in the future"));
     }
-    None
+    match s.incentive_cap_minor {
+        None => errors.push((
+            "missingCap",
+            "set an incentive limit for this currency before publishing",
+        )),
+        Some(cap) if s.reward_minor > cap => errors.push((
+            "overCap",
+            "the incentive exceeds the workspace limit for this currency",
+        )),
+        _ => {}
+    }
+    errors
 }
 
 pub async fn publish(
     state: &AppState,
     access: &FarmAccess,
     id: &str,
+    revision: i64,
 ) -> Result<SurveyRow, AppError> {
     require_admin(access)?;
     let id = path_id(id)?;
     let mut tx = access.begin(&state.db).await?;
-    let lock = repo::lock(&mut *tx, access.workspace_id, id)
-        .await?
-        .ok_or(AppError::NotFound)?;
+    let lock = lock_revision(&mut tx, access, id, revision).await?;
     if lock.status != "draft" {
         return Err(unprocessable(format!(
             "illegal survey transition {} -> live",
             lock.status
         )));
     }
-    let cur = get(state, access, id).await?;
-    if let Some(problem) = publish_problem(&cur) {
+    let mut cur = get(state, access, id).await?;
+    cur.incentive_cap_minor =
+        repo::incentive_cap(&mut *tx, access.workspace_id, cur.currency_id).await?;
+    if let Some((_, problem)) = publish_problems(&cur).into_iter().next() {
         return Err(unprocessable(problem));
     }
     repo::publish(&mut *tx, id, access.user_id).await?;
@@ -347,13 +518,16 @@ pub async fn publish(
     get(state, access, id).await
 }
 
-pub async fn close(state: &AppState, access: &FarmAccess, id: &str) -> Result<SurveyRow, AppError> {
+pub async fn close(
+    state: &AppState,
+    access: &FarmAccess,
+    id: &str,
+    revision: i64,
+) -> Result<SurveyRow, AppError> {
     require_admin(access)?;
     let id = path_id(id)?;
     let mut tx = access.begin(&state.db).await?;
-    let lock = repo::lock(&mut *tx, access.workspace_id, id)
-        .await?
-        .ok_or(AppError::NotFound)?;
+    let lock = lock_revision(&mut tx, access, id, revision).await?;
     if lock.status != "live" {
         return Err(unprocessable(format!(
             "illegal survey transition {} -> closed",
@@ -392,24 +566,67 @@ fn household_facts(rows: &[repo::HouseholdRow], survey: Uuid) -> Vec<HouseholdFa
         .collect()
 }
 
-/// Every live or closed survey the caller sees, with whether their household may answer it.
-/// The reason is the same text the submit would answer with.
+async fn check_assistance(
+    db: impl sqlx::PgExecutor<'_>,
+    access: &FarmAccess,
+    assignments: &[Uuid],
+    households: &[repo::HouseholdRow],
+) -> Result<(), AppError> {
+    if households.is_empty()
+        || households
+            .iter()
+            .any(|h| !assignments.contains(&h.village_id))
+    {
+        return Err(AppError::NotFound);
+    }
+    if let (Some(me), [house]) = (access.person_id, households)
+        && crate::modules::farm_vouchers::repo::in_household(db, house.id, me).await?
+    {
+        return Err(AppError::Forbidden(NOT_ALLOWED));
+    }
+    Ok(())
+}
+
+/// The same respondent and household checks apply before and during assisted capture.
 pub async fn eligibility(
     state: &AppState,
     access: &FarmAccess,
+    assisted: Option<Uuid>,
     limit: i64,
     offset: i64,
 ) -> Result<(Vec<Eligibility>, i64), AppError> {
-    let villages = access.member_villages();
-    let (surveys, total) =
-        repo::surveys(&state.db, &scope(access, &villages), None, limit, offset).await?;
-    let must_change = repo::must_change_password(&state.db, access.user_id).await?;
-    let households = match access.person_id {
+    let respondent = assisted.or(access.person_id);
+    let assignments = access.staff_scope().villages;
+    if assisted.is_some() && (assignments.is_empty() || respondent == access.person_id) {
+        return Err(AppError::Forbidden(NOT_ALLOWED));
+    }
+    let households = match respondent {
         Some(p) => repo::households_of(&state.db, p).await?,
         None => Vec::new(),
     };
+    let villages = if assisted.is_some() {
+        check_assistance(&state.db, access, &assignments, &households).await?;
+        households.iter().map(|h| h.village_id).collect()
+    } else {
+        access.member_villages()
+    };
+    let mut visible = scope(access, &villages);
+    if assisted.is_some() {
+        visible.all = false;
+        visible.staff = false;
+    }
+    let (surveys, total) = repo::surveys(&state.db, &visible, None, limit, offset).await?;
+    let must_change = repo::must_change_password(&state.db, access.user_id).await?;
+    let phone_hold = match households.as_slice() {
+        [h] => shared_phone::blocked(&state.db, h.id).await?,
+        _ => false,
+    };
     let house_ids: Vec<Uuid> = households.iter().map(|h| h.id).collect();
-    let answered = repo::answered_by(&state.db, &house_ids).await?;
+    let answered = if assisted.is_some() {
+        Vec::new()
+    } else {
+        repo::answered_by(&state.db, &house_ids).await?
+    };
     let now = Utc::now();
     let rows = surveys
         .iter()
@@ -417,7 +634,8 @@ pub async fn eligibility(
         .map(|s| {
             let facts = household_facts(&households, s.id);
             let caller = CallerFacts {
-                linked: access.person_id.is_some(),
+                phone_hold,
+                linked: respondent.is_some(),
                 must_change_password: must_change,
                 households: &facts,
             };
@@ -645,21 +863,18 @@ pub async fn submit(
         None => Vec::new(),
     };
     if assisted {
-        if households.is_empty()
-            || households
-                .iter()
-                .any(|h| !assignments.contains(&h.village_id))
-        {
-            return Err(AppError::NotFound);
-        }
-        if let (Some(me), [house]) = (access.person_id, households.as_slice())
-            && crate::modules::farm_vouchers::repo::in_household(&mut *tx, house.id, me).await?
-        {
-            return Err(AppError::Forbidden(NOT_ALLOWED));
-        }
+        check_assistance(&mut *tx, access, &assignments, &households).await?;
     }
+    let phone_hold = match households.as_slice() {
+        [h] => {
+            shared_phone::lock_household(&mut tx, h.id).await?;
+            shared_phone::blocked(&mut *tx, h.id).await?
+        }
+        _ => false,
+    };
     let facts = household_facts(&households, s.id);
     let caller = CallerFacts {
+        phone_hold,
         linked: respondent.is_some(),
         must_change_password: repo::must_change_password(&mut *tx, access.user_id).await?,
         households: &facts,
@@ -791,4 +1006,65 @@ pub async fn vouchers(
     }
     let s = get(state, access, path_id(id)?).await?;
     Ok(repo::survey_vouchers(&state.db, access.workspace_id, s.id, limit, offset).await?)
+}
+
+pub async fn submission(
+    state: &AppState,
+    access: &FarmAccess,
+    survey: Uuid,
+    response: Uuid,
+) -> Result<super::dto::SurveySubmission, AppError> {
+    let person = access.person_id.ok_or(AppError::NotFound)?;
+    get(state, access, survey).await?;
+    repo::submission(&state.db, access.workspace_id, survey, response, person)
+        .await?
+        .ok_or(AppError::NotFound)
+}
+
+pub async fn request_correction(
+    state: &AppState,
+    access: &FarmAccess,
+    survey: Uuid,
+    response: Uuid,
+    reason: String,
+) -> Result<(), AppError> {
+    let person = access.person_id.ok_or(AppError::NotFound)?;
+    get(state, access, survey).await?;
+    let mut tx = access.begin(&state.db).await?;
+    if !repo::request_correction(
+        &mut *tx,
+        access.workspace_id,
+        survey,
+        response,
+        person,
+        access.user_id,
+        &reason,
+    )
+    .await?
+    {
+        let existing = repo::submission(&mut *tx, access.workspace_id, survey, response, person)
+            .await?
+            .ok_or(AppError::NotFound)?;
+        if existing.correction_reason.as_deref() != Some(reason.as_str()) {
+            return Err(AppError::Conflict(
+                "A correction has already been requested for this response.",
+            ));
+        }
+    }
+    tx.commit().await?;
+    Ok(())
+}
+
+pub async fn corrections(
+    state: &AppState,
+    access: &FarmAccess,
+    survey: Uuid,
+    limit: i64,
+    offset: i64,
+) -> Result<(Vec<super::dto::SurveyCorrection>, i64), AppError> {
+    if !access.manages() {
+        return Err(AppError::Forbidden(NOT_ALLOWED));
+    }
+    get(state, access, survey).await?;
+    Ok(repo::corrections(&state.db, access.workspace_id, survey, limit, offset).await?)
 }

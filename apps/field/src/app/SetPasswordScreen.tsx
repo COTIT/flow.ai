@@ -38,13 +38,13 @@ type FormValues = z.infer<typeof schema>
  * Staff and farmers replace their temporary password here. The API verifies
  * the current password, applies the account's password rules and clears the flag.
  */
-export function SetPasswordScreen() {
+export function SetPasswordScreen({ voluntary = false }: { voluntary?: boolean } = {}) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [formError, setFormError] = useState<string | null>(null)
   // Copied out of memory once, then cleared there: it lives only in this screen's state.
-  const [heldCurrent] = useState(peekTempPassword)
+  const [heldCurrent] = useState(() => voluntary ? null : peekTempPassword())
   useEffect(() => clearTempPassword(), [])
   // The raw message is kept and read at render, so it follows a language
   // switch. A message the app names exactly is read from the bundle, machine
@@ -85,7 +85,7 @@ export function SetPasswordScreen() {
           <BrandLockup height={34} />
           <h1 className="type-screen-title">{t('setPassword.title')}</h1>
           <p className="type-note" style={{ color: 'var(--ink-2)' }}>
-            {t('setPassword.detail')}
+            {t(voluntary ? 'setPassword.changeDetail' : 'setPassword.detail')}
           </p>
         </div>
 
@@ -143,6 +143,11 @@ export function SetPasswordScreen() {
           >
             {isSubmitting ? t('setPassword.submitting') : t('setPassword.submit')}
           </Button>
+          {voluntary && (
+            <Button type="button" variant="ghost" disabled={isSubmitting} onClick={() => void navigate({ to: '/' })}>
+              {t('common.close')}
+            </Button>
+          )}
         </form>
       </Card>
     </section>

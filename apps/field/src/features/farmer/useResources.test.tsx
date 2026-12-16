@@ -30,7 +30,7 @@ test('lists the active loan listings, named in the reader’s language, amounts 
   )
   const { result } = renderHook(() => useLoanProducts(), { wrapper })
 
-  await waitFor(() => expect(result.current.items).toEqual([{
+  await waitFor(() => expect(result.current.items).toMatchObject([{
     id: 'l1', code: 'INPUT', name: 'Input loan', description: 'Seed and fertiliser.',
     indicative_min: tzs(20000000), indicative_max: tzs(150000000),
   }]))

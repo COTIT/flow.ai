@@ -36,7 +36,7 @@ test("the name pill says who and which role, and opens the account menu", async 
   const menu = page.getByTestId("user-menu-popup")
   await expect(menu.getByTestId("user-menu-roles")).toHaveText("Administrator · Whole project")
   await expect(menu.getByTestId("language-switch")).toBeVisible()
-  await expect(menu.getByTestId("user-menu-report")).toHaveText("Report a problem")
+  await expect(menu.getByText(/Ask Flow|Report a problem/)).toHaveCount(0)
   const signOut = menu.getByTestId("sign-out")
   await expect(signOut).toBeVisible()
   // One line, never "Sign / out".

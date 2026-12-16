@@ -508,6 +508,8 @@ pub struct DispatchOptions {
     pub default_warehouse_id: Option<Uuid>,
     /// Permission to use POST /warehouses. Farm roles alone do not grant it.
     pub can_create_warehouse: bool,
+    pub can_update_warehouse: bool,
+    pub can_set_default_warehouse: bool,
 }
 
 /// A live link and the shop it goes to.

@@ -64,9 +64,9 @@ describe('the summary figures', () => {
     renderResults()
 
     expect(screen.getByTestId('summary-responses')).toHaveTextContent('3')
-    expect(screen.getByTestId('summary-issued')).toHaveTextContent('3 · TZS 15,000.00')
-    expect(screen.getByTestId('summary-redeemed')).toHaveTextContent('1 · TZS 5,000.00')
-    expect(screen.getByTestId('summary-outstanding')).toHaveTextContent('1 · TZS 5,000.00')
+    expect(screen.getByTestId('summary-issued')).toHaveTextContent('3 · TZS 15,000')
+    expect(screen.getByTestId('summary-redeemed')).toHaveTextContent('1 · TZS 5,000')
+    expect(screen.getByTestId('summary-outstanding')).toHaveTextContent('1 · TZS 5,000')
     expect(screen.getByTestId('summary-expired')).toHaveTextContent('0')
     expect(screen.getByTestId('summary-void')).toHaveTextContent('1')
   })

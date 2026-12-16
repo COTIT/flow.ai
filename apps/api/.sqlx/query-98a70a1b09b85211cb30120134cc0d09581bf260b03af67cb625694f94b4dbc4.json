@@ -1,0 +1,50 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT r.submitted_at, c.reason AS \"correction_reason?\",\n                  coalesce((SELECT jsonb_object_agg(a.question_id::text, a.value)\n                            FROM farm_survey_answers a WHERE a.response_id = r.id), '{}') AS \"answers!\"\n           FROM farm_survey_responses r\n           LEFT JOIN farm_survey_correction_requests c ON c.response_id = r.id\n           WHERE r.workspace_id = $1 AND r.survey_id = $2 AND r.id = $3\n             AND r.person_id = $4 AND r.deleted_at IS NULL",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "submitted_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "farm_survey_responses",
+            "name": "submitted_at"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "correction_reason?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "farm_survey_correction_requests",
+            "name": "reason"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "answers!",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      null
+    ]
+  },
+  "hash": "98a70a1b09b85211cb30120134cc0d09581bf260b03af67cb625694f94b4dbc4"
+}

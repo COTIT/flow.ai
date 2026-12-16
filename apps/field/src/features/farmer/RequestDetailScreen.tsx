@@ -55,6 +55,7 @@ export function RequestDetailScreen() {
           <AcquisitionPill mode={request.acquisition} />
         </div>
         <ProvenanceBadge source={request.source} verification={request.verification} confidence={request.confidence} capturedAt={request.captured_at} capturedBy={request.captured_by_name} />
+        {request.farm_label && <p className="wrap-anywhere">{request.farm_label}</p>}
         {request.purpose && (
           <p style={{ fontSize: 15, color: 'var(--ink-2)' }}>{request.purpose}</p>
         )}
@@ -76,7 +77,7 @@ export function RequestDetailScreen() {
         </Card>
       </section>
 
-      <section
+      <details
         data-testid="request-stored-estimate"
         className="flex flex-col gap-2.5 p-4"
         style={{
@@ -85,7 +86,7 @@ export function RequestDetailScreen() {
           background: 'var(--paper)',
         }}
       >
-        <h2 className="type-section inline-flex flex-wrap items-center gap-2" style={{ color: 'var(--ink-3)' }}>
+        <summary className="type-section min-h-12 cursor-pointer py-3" style={{ color: 'var(--ink-3)' }}>
           {t('requests.storedEstimate')}
           <span
             className="type-microlabel px-2 py-px"
@@ -98,7 +99,7 @@ export function RequestDetailScreen() {
           >
             {t('estimate.tag')}
           </span>
-        </h2>
+        </summary>
         {estimate ? (
           <dl className="flex flex-col gap-1.5">
             <Row
@@ -121,7 +122,7 @@ export function RequestDetailScreen() {
           <Notice variant="info" title={t('requests.noEstimate')}>{t('requests.noEstimateDetail')}</Notice>
         )}
         <p style={{ fontSize: 13, lineHeight: 1.5, fontWeight: 500 }}>{t('estimate.isEstimate')}</p>
-      </section>
+      </details>
 
       {request.decision_note && (
         <section data-testid="request-decision" className="flex flex-col gap-1.5">

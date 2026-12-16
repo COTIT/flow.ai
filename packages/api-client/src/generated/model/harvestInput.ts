@@ -9,6 +9,13 @@
 export interface HarvestInput {
   /** @nullable */
   confidence?: string | null;
+  /** @nullable */
+  exception_acknowledged?: boolean | null;
+  /**
+     * @maxLength 500
+     * @nullable
+     */
+  exception_reason?: string | null;
   quantity_kg: string;
   /** @nullable */
   reported_for?: string | null;

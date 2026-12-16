@@ -6,7 +6,7 @@ import { expect, expectNoHorizontalScroll, test } from "../../src/test"
 import { me, role, villages } from "./api"
 import { emptyPassbook, noPayouts } from "./passbook.api"
 import { MILL, mill, one as oneMachine } from "./equipment.api"
-import { eligibilityBefore, farmerMe } from "./farmer.api"
+import { eligibilityBefore, farmerMe, records } from "./farmer.api"
 import { FARM, PERSON, PLOT, crops, documents, holdings, person, record, tourSeen } from "./officer-records.api"
 import { REQUEST, estimatePreview, one, pueRequest, requestList } from "./requests.api"
 import { factorRefused, ilundo, mlowa, villageList, noOfficers, OFFICERS } from "./villages.api"
@@ -74,7 +74,7 @@ async function openFarmer(page: Page, path: string, routes: Record<string, MockR
   await seedSession(page)
   await page.addInitScript(() => localStorage.setItem("ruaha360:tours-seen", JSON.stringify(["farmer:u1"])))
   const table: Record<string, MockReply> = {
-    "GET /farm/me": farmerMe,
+    ...records, "GET /farm/me": farmerMe,
     "GET /workspace/w1/farm/surveys/eligibility": eligibilityBefore,
     "GET /workspace/w1/farm/villages": villages,
     [`POST ${REQUESTS}/estimate`]: estimatePreview({ quantity: 1, hours_per_day: "6", days_per_week: "5" }),

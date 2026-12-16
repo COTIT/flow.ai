@@ -6,6 +6,7 @@ const useEquipmentList = vi.fn()
 const useLoanProducts = vi.fn()
 const createEquipment = vi.fn()
 const createLoan = vi.fn()
+const changeStatus = vi.fn()
 const createCategory = vi.fn()
 const createState = { isPending: false, isError: false, error: null as Error | null }
 const search = { kind: undefined as string | undefined }
@@ -30,6 +31,10 @@ vi.mock('@/features/ops/useCatalogue', () => ({
     isLoading: false,
     data: [{ id: 'cat1', code: 'MILLING', name: 'Milling' }, { id: 'cat2', code: 'IRRIGATION', name: 'Irrigation' }],
   }),
+  useListingStatus: () => ({ isPending: false, mutate: changeStatus }),
+  useListingHistory: () => ({ data: { meta: { last_page: 1 }, data: [
+    { id: '1', actor_name: 'Omari', action: 'edited', changed_fields: ['rated_power_kw'], occurred_at: '2026-11-02T09:00:00Z' },
+  ] } }),
   useCreateCategory: () => ({ mutateAsync: createCategory, reset: vi.fn(), isPending: false, isError: false, error: null }),
   useCreateEquipment: () => ({ mutateAsync: createEquipment, reset: vi.fn(), ...createState }),
   useCreateLoanProduct: () => ({ mutateAsync: createLoan, reset: vi.fn(), ...createState }),
@@ -58,6 +63,8 @@ await import('@/i18n')
 const tzs = (minor: number) => ({ minor, currency: 'TZS', decimals: 2, currency_id: 'c1' })
 const item = (over: Record<string, unknown> = {}) => ({
   id: '51000000-0000-4000-8000-000000000001',
+  code: 'MILL', is_active: true, category: { id: 'cat1' }, currency_id: 'c1',
+  name_en: 'Maize mill', name_sw: 'Kinu', updated_at: '2026-11-01T09:00:00Z',
   name: 'Maize mill 500 kg/hr',
   category_name: 'Milling',
   rated_power_kw: 15,
@@ -72,7 +79,8 @@ const item = (over: Record<string, unknown> = {}) => ({
 
 const loan = (over: Record<string, unknown> = {}) => ({
   id: '52000000-0000-4000-8000-000000000001',
-  code: 'INPUT',
+  code: 'INPUT', is_active: true, updated_at: '2026-11-01T09:00:00Z',
+  name_en: 'Input loan', name_sw: 'Mkopo', description_en: 'Seed', description_sw: 'Mbegu',
   name: 'Input loan: seed and fertiliser',
   description: 'For a season of seed and fertiliser.',
   indicative_min: tzs(20000000),
@@ -87,6 +95,7 @@ beforeEach(() => {
   useLoanProducts.mockReset()
   createEquipment.mockReset()
   createLoan.mockReset()
+  changeStatus.mockReset()
   navigate.mockReset()
   createEquipment.mockResolvedValue(undefined)
   createLoan.mockResolvedValue(undefined)
@@ -153,7 +162,7 @@ describe('the resource catalogue', () => {
     expect(table).toHaveTextContent('Maize mill 500 kg/hr')
     expect(table).toHaveTextContent('Milling')
     expect(table).toHaveTextContent('15 kW')
-    expect(table).toHaveTextContent('TZS 22,000,000.00')
+    expect(table).toHaveTextContent('TZS 22,000,000')
   })
 
   test('says how each machine is offered, with its rent per day', () => {
@@ -168,7 +177,7 @@ describe('the resource catalogue', () => {
     expect(mill).toHaveTextContent(/rent/i)
     expect(mill).toHaveTextContent(/buy/i)
     expect(cold).not.toHaveTextContent(/rent/i)
-    expect(screen.getAllByTestId('catalogue-rent')[0]).toHaveTextContent('TZS 150,000.00')
+    expect(screen.getAllByTestId('catalogue-rent')[0]).toHaveTextContent('TZS 150,000')
     expect(screen.getAllByTestId('catalogue-rent')[0]).toHaveTextContent(/indicative/i)
   })
 
@@ -209,7 +218,7 @@ describe('loan listings', () => {
     const row = screen.getByTestId('catalogue-loan-row')
     expect(row).toHaveTextContent('Input loan: seed and fertiliser')
     expect(screen.getByRole('columnheader', { name: 'Loan' })).toBeInTheDocument()
-    expect(screen.getByTestId('catalogue-loan-range')).toHaveTextContent('TZS 200,000.00 – TZS 1,500,000.00')
+    expect(screen.getByTestId('catalogue-loan-range')).toHaveTextContent('TZS 200,000 – TZS 1,500,000')
     expect(screen.getByTestId('catalogue-loan-range')).toHaveTextContent(/indicative/i)
     expect(screen.getByTestId('catalogue-loan-note')).toHaveTextContent(/not an offer/i)
   })
@@ -417,4 +426,49 @@ test('a failed currency read is an error with a retry in the create form', async
   expect(screen.getByTestId('catalogue-options-error')).toHaveTextContent('currencies failed')
   await userEvent.click(screen.getByTestId('error-retry'))
   expect(refetch).toHaveBeenCalled()
+})
+
+describe('manage listings', () => {
+  test('history and full equipment edit retain currency, minor units and the listing id', async () => {
+    render(<CatalogueScreen />)
+    await userEvent.click(screen.getByTestId('catalogue-manage'))
+    expect(screen.getByTestId('catalogue-history')).toHaveTextContent(/Omari.*Rated power/)
+    await userEvent.click(screen.getByTestId('catalogue-edit'))
+    expect(screen.getByTestId('catalogue-buy-price')).toHaveValue('22000000.00')
+    expect(screen.getByTestId('catalogue-create-submit')).toBeDisabled()
+    fireEvent.change(screen.getByTestId('catalogue-name-en'), { target: { value: 'New name' } })
+    await userEvent.click(screen.getByTestId('catalogue-create-submit'))
+    expect(createEquipment).toHaveBeenCalledWith(expect.objectContaining({
+      id: item().id, name_en: 'New name', name_sw: 'Kinu', currency_id: 'c1', indicative_price_minor: 2200000000,
+    }))
+  })
+
+  test('a loan retirement needs confirmation and a retired listing can be restored', async () => {
+    search.kind = 'loan'
+    const { unmount } = render(<CatalogueScreen />)
+    await userEvent.click(screen.getByTestId('catalogue-manage'))
+    await userEvent.click(screen.getByTestId('catalogue-status'))
+    expect(changeStatus).not.toHaveBeenCalled()
+    await userEvent.click(screen.getByTestId('confirm-dialog-confirm'))
+    expect(changeStatus).toHaveBeenCalledWith(false, expect.anything())
+    unmount()
+    useLoanProducts.mockReturnValue({ items: [loan({ is_active: false })] })
+    render(<CatalogueScreen />)
+    await userEvent.click(screen.getByTestId('catalogue-manage'))
+    await userEvent.click(screen.getByTestId('catalogue-status'))
+    await userEvent.click(screen.getByTestId('confirm-dialog-confirm'))
+    expect(changeStatus).toHaveBeenCalledWith(true, expect.anything())
+  })
+
+  test('loan editing keeps the untouched translated description and amount', async () => {
+    search.kind = 'loan'
+    render(<CatalogueScreen />)
+    await userEvent.click(screen.getByTestId('catalogue-manage'))
+    await userEvent.click(screen.getByTestId('catalogue-edit'))
+    fireEvent.change(screen.getByTestId('catalogue-min'), { target: { value: '140' } })
+    await userEvent.click(screen.getByTestId('catalogue-create-submit'))
+    expect(createLoan).toHaveBeenCalledWith(expect.objectContaining({
+      id: loan().id, description_sw: 'Mbegu', indicative_min_minor: 14000, indicative_max_minor: 150000000,
+    }))
+  })
 })

@@ -46,6 +46,7 @@ const page = (data: unknown[]) => ({
 /** GET /farm/surveys/{survey}: questions embedded and already in position order. */
 const surveyRow = (over: Record<string, unknown> = {}) => ({
   id: SURVEY,
+  revision: 4,
   title_en: 'Maize storage — DEMO',
   title_sw: null,
   description_en: 'How you store maize after harvest.',
@@ -267,6 +268,7 @@ describe('submitting a survey', () => {
 
 const survey = (id: string, over: Record<string, unknown> = {}) => ({
   id,
+  revision: 4,
   title_en: `Survey ${id.slice(-1)}`,
   title_sw: null,
   description_en: null,

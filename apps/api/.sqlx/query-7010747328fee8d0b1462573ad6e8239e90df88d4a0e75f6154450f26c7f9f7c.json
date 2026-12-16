@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE farm_surveys SET deleted_at = now(), revision = revision + 1 WHERE id = $1 AND status = 'draft'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "7010747328fee8d0b1462573ad6e8239e90df88d4a0e75f6154450f26c7f9f7c"
+}

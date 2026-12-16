@@ -1,0 +1,1 @@
+DROP TABLE farm_survey_correction_requests;

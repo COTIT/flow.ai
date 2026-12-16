@@ -81,12 +81,16 @@ pub async fn create_buyer(
         if pkey(&e, "farm_buyers_pkey") {
             AppError::Conflict(ID_TAKEN)
         } else {
-            AppError::unique(
-                e,
-                "farm_buyers_name_key",
-                "name",
-                "The name has already been taken.",
-            )
+            if pkey(&e, "farm_buyers_name_normalized") {
+                AppError::field("name", "The name has already been taken.")
+            } else {
+                AppError::unique(
+                    e,
+                    "farm_buyers_name_key",
+                    "name",
+                    "The name has already been taken.",
+                )
+            }
         }
     })?;
     tx.commit().await?;
@@ -106,12 +110,16 @@ pub async fn update_buyer(
     let row = repo::update_buyer(&mut *tx, access.workspace_id, id, &patch)
         .await
         .map_err(|e| {
-            AppError::unique(
-                e,
-                "farm_buyers_name_key",
-                "name",
-                "The name has already been taken.",
-            )
+            if pkey(&e, "farm_buyers_name_normalized") {
+                AppError::field("name", "The name has already been taken.")
+            } else {
+                AppError::unique(
+                    e,
+                    "farm_buyers_name_key",
+                    "name",
+                    "The name has already been taken.",
+                )
+            }
         })?
         .ok_or(AppError::NotFound)?;
     tx.commit().await?;
@@ -195,6 +203,12 @@ pub async fn create_demand(
             Err(AppError::Conflict(ID_TAKEN))
         };
     }
+    if d.window_end < (chrono::Utc::now() + chrono::Duration::hours(3)).date_naive() {
+        return Err(AppError::field(
+            "window_end",
+            "The delivery window has already ended.",
+        ));
+    }
     if repo::find_buyer(&state.db, ws, d.buyer_id).await?.is_none() {
         return Err(invalid("buyer_id"));
     }
@@ -207,6 +221,7 @@ pub async fn create_demand(
         return Err(invalid("currency_id"));
     }
     let mut tx = access.begin(&state.db).await?;
+    confirm_quantity(&mut tx, ws, d.quantity_kg, d.quantity_confirmed).await?;
     let id = repo::insert_demand(&mut *tx, ws, &d, access.user_id)
         .await
         .map_err(|e| {
@@ -334,10 +349,18 @@ pub async fn propose(
             Err(AppError::Conflict(ID_TAKEN))
         };
     }
+    if d.status != "open" {
+        return Err(unprocessable("This demand is no longer open."));
+    }
     if !repo::village_exists(&state.db, ws, o.village_id).await? {
         return Err(invalid("village_id"));
     }
     let mut tx = access.begin(&state.db).await?;
+    let open: bool = sqlx::query_scalar("SELECT status = 'open' AND window_end >= (now() AT TIME ZONE 'Africa/Dar_es_Salaam')::date FROM farm_buyer_demands WHERE workspace_id=$1 AND id=$2 AND deleted_at IS NULL FOR UPDATE")
+        .bind(ws).bind(demand).fetch_optional(&mut *tx).await?.ok_or(AppError::NotFound)?;
+    if !open {
+        return Err(unprocessable("This demand is no longer open."));
+    }
     let id = repo::insert_opportunity(
         &mut *tx,
         ws,
@@ -538,4 +561,127 @@ pub async fn village_matches(
     require_manager(access)?;
     let village = staff_village(state, access, village).await?;
     Ok(repo::matches(&state.db, access.workspace_id, None, Some(village)).await?)
+}
+
+fn demand_quantity(text: Option<&str>) -> Result<rust_decimal::Decimal, AppError> {
+    use rust_decimal::Decimal;
+    text.and_then(|s| Decimal::from_str_exact(s.trim()).ok())
+        .filter(|n| *n > Decimal::ZERO && *n <= Decimal::new(999_999_999_999, 2) && n.scale() <= 2)
+        .ok_or_else(|| {
+            AppError::field(
+                "quantity_kg",
+                "Enter a positive quantity with at most two decimal places.",
+            )
+        })
+}
+
+pub async fn demand_limit(
+    state: &AppState,
+    access: &FarmAccess,
+    change: Option<super::dto::DemandLimit>,
+) -> Result<super::dto::DemandLimit, AppError> {
+    require_manager(access)?;
+    if let Some(input) = change {
+        if !access.is_admin() {
+            return Err(AppError::Forbidden(NOT_ALLOWED));
+        }
+        let kg = demand_quantity(input.quantity_kg.as_deref())?;
+        let mut tx = access.begin(&state.db).await?;
+        sqlx::query("INSERT INTO farm_demand_limits (workspace_id,quantity_kg,updated_by) VALUES ($1,$2,$3)
+            ON CONFLICT (workspace_id) DO UPDATE SET quantity_kg=excluded.quantity_kg,updated_by=excluded.updated_by,updated_at=now()")
+            .bind(access.workspace_id).bind(kg).bind(access.user_id).execute(&mut *tx).await?;
+        tx.commit().await?;
+    }
+    let quantity_kg = sqlx::query_scalar(
+        "SELECT quantity_kg::text FROM farm_demand_limits WHERE workspace_id=$1",
+    )
+    .bind(access.workspace_id)
+    .fetch_optional(&state.db)
+    .await?;
+    Ok(super::dto::DemandLimit { quantity_kg })
+}
+
+async fn confirm_quantity(
+    db: &mut sqlx::PgConnection,
+    ws: Uuid,
+    kg: rust_decimal::Decimal,
+    confirmed: bool,
+) -> Result<(), AppError> {
+    let limit: Option<rust_decimal::Decimal> = sqlx::query_scalar(
+        "SELECT quantity_kg FROM farm_demand_limits WHERE workspace_id=$1 FOR SHARE",
+    )
+    .bind(ws)
+    .fetch_optional(db)
+    .await?;
+    if !confirmed && limit.is_some_and(|limit| kg > limit) {
+        return Err(AppError::field(
+            "quantity_kg",
+            "Confirm this unusually large quantity.",
+        ));
+    }
+    Ok(())
+}
+
+pub async fn change_demand(
+    state: &AppState,
+    access: &FarmAccess,
+    id: &str,
+    input: super::dto::DemandChange,
+) -> Result<DemandRow, AppError> {
+    require_manager(access)?;
+    let ws = access.workspace_id;
+    let id = Uuid::parse_str(id).map_err(|_| AppError::NotFound)?;
+    let reason = input.reason.trim();
+    if reason.is_empty() || reason.chars().count() > 500 {
+        return Err(invalid("reason"));
+    }
+    let status = match input.action.as_str() {
+        "edit" => "open",
+        "fill" => "closed",
+        "cancel" => "cancelled",
+        _ => return Err(invalid("action")),
+    };
+    let mut tx = access.begin(&state.db).await?;
+    let current: bool = sqlx::query_scalar("SELECT updated_at=$3 AND status='open' AND window_end >= (now() AT TIME ZONE 'Africa/Dar_es_Salaam')::date
+        FROM farm_buyer_demands WHERE workspace_id=$1 AND id=$2 AND deleted_at IS NULL FOR UPDATE")
+        .bind(ws).bind(id).bind(input.updated_at).fetch_optional(&mut *tx).await?.ok_or(AppError::NotFound)?;
+    if !current {
+        return Err(AppError::Conflict(
+            "Demand changed or closed. Reload before editing.",
+        ));
+    }
+    let committed: bool = sqlx::query_scalar("SELECT EXISTS (SELECT 1 FROM farm_opportunities WHERE workspace_id=$1 AND buyer_demand_id=$2 AND deleted_at IS NULL AND status IN ('proposed','shared','accepted'))")
+        .bind(ws).bind(id).fetch_one(&mut *tx).await?;
+    if committed && status != "closed" {
+        return Err(AppError::Conflict(
+            "Resolve active opportunities before editing or cancelling demand.",
+        ));
+    }
+    if status == "open" {
+        let kg = demand_quantity(input.quantity_kg.as_deref())?;
+        confirm_quantity(&mut tx, ws, kg, input.quantity_confirmed.unwrap_or(false)).await?;
+        let start = input.window_start.ok_or_else(|| invalid("window_start"))?;
+        let end = input.window_end.ok_or_else(|| invalid("window_end"))?;
+        if end < start || end < (chrono::Utc::now() + chrono::Duration::hours(3)).date_naive() {
+            return Err(invalid("window_end"));
+        }
+        if input
+            .quality_note
+            .as_ref()
+            .is_some_and(|s| s.chars().count() > 500)
+            || input
+                .delivery_point
+                .as_ref()
+                .is_some_and(|s| s.chars().count() > 200)
+        {
+            return Err(invalid("delivery_point"));
+        }
+        sqlx::query("UPDATE farm_buyer_demands SET quantity_kg=$3,window_start=$4,window_end=$5,quality_note=$6,delivery_point=$7,verification='unverified',quantity_confirmed=$8,change_actor=$9,change_reason=$10,updated_at=clock_timestamp() WHERE workspace_id=$1 AND id=$2")
+            .bind(ws).bind(id).bind(kg).bind(start).bind(end).bind(input.quality_note).bind(input.delivery_point).bind(input.quantity_confirmed.unwrap_or(false)).bind(access.user_id).bind(reason).execute(&mut *tx).await?;
+    } else {
+        sqlx::query("UPDATE farm_buyer_demands SET status=$3,change_actor=$4,change_reason=$5,updated_at=clock_timestamp() WHERE workspace_id=$1 AND id=$2")
+            .bind(ws).bind(id).bind(status).bind(access.user_id).bind(reason).execute(&mut *tx).await?;
+    }
+    tx.commit().await?;
+    find_demand(state, ws, id).await?.ok_or(AppError::NotFound)
 }

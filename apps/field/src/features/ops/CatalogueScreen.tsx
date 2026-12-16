@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { getRouteApi } from '@tanstack/react-router'
 import { createColumnHelper } from '@tanstack/react-table'
 import { ChevronDown, ChevronUp } from 'lucide-react'
@@ -19,6 +19,7 @@ import { useEquipmentList, type EquipmentItem } from '@/features/farmer/useEquip
 import { useLoanProducts, type LoanItem } from '@/features/farmer/useResources'
 import { kindOf, type ResourceKind } from '@/features/farmer/resourceKind'
 import { CatalogueCategories } from '@/features/ops/CatalogueCategories'
+import { CatalogueManagePanel, type Listing } from './CatalogueManagePanel'
 import { CatalogueCreatePanel } from '@/features/ops/CatalogueCreatePanel'
 import { formatKw, formatPrice } from '@/lib/format'
 
@@ -45,9 +46,21 @@ export function CatalogueScreen() {
   const navigate = route.useNavigate()
   const kind = kindOf(search)
   const [createOpen, setCreateOpen] = useState(false)
+  const [selected, setSelected] = useState<Listing | null>(null)
+  const trigger = useRef<HTMLButtonElement | null>(null)
+  const manage = useCallback((listing: Listing, button: HTMLButtonElement) => {
+    trigger.current = button
+    setCreateOpen(false)
+    setSelected(listing)
+  }, [])
+  const close = () => {
+    setSelected(null)
+    trigger.current?.focus()
+  }
 
   const setKind = (next: ResourceKind) => {
     setCreateOpen(false)
+    setSelected(null)
     void navigate({ search: next === 'loan' ? { kind: 'loan' } : {} })
   }
 
@@ -63,7 +76,7 @@ export function CatalogueScreen() {
             aria-expanded={createOpen}
             aria-controls="catalogue-create-panel"
             variant={createOpen ? 'secondary' : 'primary'}
-            onClick={() => setCreateOpen((open) => !open)}
+            onClick={() => { setSelected(null); setCreateOpen((open) => !open) }}
           >
             {createOpen ? t('common.close') : t(`catalogue.add.${kind}`)}
             {createOpen ? <ChevronUp aria-hidden size={16} /> : <ChevronDown aria-hidden size={16} />}
@@ -78,16 +91,31 @@ export function CatalogueScreen() {
 
       {createOpen && <CatalogueCreatePanel kind={kind} onClose={() => setCreateOpen(false)} />}
 
-      {kind === 'equipment' ? <EquipmentTable /> : <LoanTable />}
+      {selected && <CatalogueManagePanel key={selected.id} listing={selected} onClose={close} />}
+      {kind === 'equipment' ? <EquipmentTable manage={manage} /> : <LoanTable manage={manage} />}
 
       {kind === 'equipment' && <CatalogueCategories />}
     </section>
   )
 }
 
-function EquipmentTable() {
+type Manage = (listing: Listing, button: HTMLButtonElement) => void
+
+function ManageButton({ listing, manage }: { listing: Listing; manage: Manage }) {
+  const { t } = useTranslation()
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <span>{t(listing.is_active ? 'catalogue.active' : 'catalogue.retired')}</span>
+      <Button type="button" variant="secondary" data-testid="catalogue-manage"
+        aria-label={t('catalogue.manage') + ' ' + listing.name + ' · ' + listing.code}
+        onClick={e => manage(listing, e.currentTarget)}>{t('catalogue.manage')}</Button>
+    </div>
+  )
+}
+
+function EquipmentTable({ manage }: { manage: Manage }) {
   const { t, i18n } = useTranslation()
-  const query = useEquipmentList()
+  const query = useEquipmentList(true)
 
   const columns = useMemo(() => {
     const col = createColumnHelper<EquipmentItem>()
@@ -141,15 +169,20 @@ function EquipmentTable() {
         meta: { numeric: true },
         cell: (c) => money(c.row.original.indicative_rent_per_day, 'catalogue-rent'),
       }),
+      col.display({
+        id: 'manage',
+        header: t('catalogue.status'),
+        cell: c => <ManageButton listing={c.row.original} manage={manage} />,
+      }),
     ]
-  }, [t, i18n.language])
+  }, [t, i18n.language, manage])
 
   if (query.error) return <ErrorState error={query.error} onRetry={() => void query.refetch()} />
   if (query.isLoading) return <Loading testId="catalogue-loading" />
 
   return (
     <TableSurface>
-      <DataTable
+      <DataTable mobileCards
         columns={columns}
         data={query.items}
         testId="catalogue-table"
@@ -160,9 +193,9 @@ function EquipmentTable() {
   )
 }
 
-function LoanTable() {
+function LoanTable({ manage }: { manage: Manage }) {
   const { t, i18n } = useTranslation()
-  const query = useLoanProducts()
+  const query = useLoanProducts(true)
 
   const columns = useMemo(() => {
     const col = createColumnHelper<LoanItem>()
@@ -186,8 +219,13 @@ function LoanTable() {
           </span>
         ),
       }),
+      col.display({
+        id: 'manage',
+        header: t('catalogue.status'),
+        cell: c => <ManageButton listing={c.row.original} manage={manage} />,
+      }),
     ]
-  }, [t, i18n.language])
+  }, [t, i18n.language, manage])
 
   if (query.error) return <ErrorState error={query.error} onRetry={() => void query.refetch()} />
   if (query.isLoading) return <Loading testId="catalogue-loading" />
@@ -198,7 +236,7 @@ function LoanTable() {
         {t('resources.loanNote')}
       </p>
       <TableSurface>
-        <DataTable
+        <DataTable mobileCards
           columns={columns}
           data={query.items}
           testId="catalogue-loans-table"

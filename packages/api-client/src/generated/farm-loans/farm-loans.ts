@@ -26,9 +26,12 @@ import type {
 
 import type {
   EnvelopeLoanProductResource,
+  FarmLoansHistoryParams,
   FarmLoansListParams,
   LoanProductRequest,
+  LoanProductUpdate,
   MessageBody,
+  PaginatedCatalogueHistoryEntry,
   PaginatedLoanProductResource,
   ValidationErrorBody
 } from '../model';
@@ -158,7 +161,7 @@ export function useFarmLoansList<TData = Awaited<ReturnType<typeof farmLoansList
 
 
 /**
- * ops or admin. Never deleted; no route edits one.
+ * ops or admin. Retire listings to preserve history.
  * @summary Add a loan listing
  */
 export const farmLoansCreate = (
@@ -226,3 +229,175 @@ export const useFarmLoansCreate = <TError = ErrorType<MessageBody | ValidationEr
       > => {
       return useMutation(getFarmLoansCreateMutationOptions(options), queryClient);
     }
+    /**
+ * Ops or admin. Send expected_updated_at and exactly one of values or is_active. Currency and id remain fixed.
+ * @summary Edit, retire or restore a loan listing
+ */
+export const farmLoansUpdate = (
+    workspace: string,
+    loan: string,
+    loanProductUpdate: BodyType<LoanProductUpdate>,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeLoanProductResource>(
+      {url: `/workspace/${workspace}/farm/loan-products/${loan}`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: loanProductUpdate, signal
+    },
+      options);
+    }
+
+
+
+
+export const getFarmLoansUpdateMutationKey = () => ['farmLoansUpdate'] as const;
+
+export const getFarmLoansUpdateMutationOptions = <TError = ErrorType<MessageBody | ValidationErrorBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof farmLoansUpdate>>, TError,FarmLoansUpdateMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof farmLoansUpdate>>, TError,FarmLoansUpdateMutationVariables, TContext> => {
+
+const mutationKey = getFarmLoansUpdateMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof farmLoansUpdate>>, FarmLoansUpdateMutationVariables> = (props) => {
+          const {workspace,loan,data} = props ?? {};
+
+          return  farmLoansUpdate(workspace,loan,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type FarmLoansUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof farmLoansUpdate>>>
+    export type FarmLoansUpdateMutationBody = BodyType<LoanProductUpdate>
+    export type FarmLoansUpdateMutationError = ErrorType<MessageBody | ValidationErrorBody>
+    export type FarmLoansUpdateMutationVariables = {workspace: string;loan: string;data: BodyType<LoanProductUpdate>}
+
+    /**
+ * @summary Edit, retire or restore a loan listing
+ */
+export const useFarmLoansUpdate = <TError = ErrorType<MessageBody | ValidationErrorBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof farmLoansUpdate>>, TError,FarmLoansUpdateMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof farmLoansUpdate>>,
+        TError,
+        FarmLoansUpdateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getFarmLoansUpdateMutationOptions(options), queryClient);
+    }
+    /**
+ * Ops or admin. Most recent first.
+ * @summary List changes to a loan listing
+ */
+export const farmLoansHistory = (
+    workspace: string,
+    loan: string,
+    params?: FarmLoansHistoryParams,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<PaginatedCatalogueHistoryEntry>(
+      {url: `/workspace/${workspace}/farm/loan-products/${loan}/history`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+
+
+
+
+export const getFarmLoansHistoryQueryKey = (workspace: string,
+    loan: string,
+    params?: FarmLoansHistoryParams,) => {
+    return [
+    `/workspace/${workspace}/farm/loan-products/${loan}/history`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getFarmLoansHistoryQueryOptions = <TData = Awaited<ReturnType<typeof farmLoansHistory>>, TError = ErrorType<MessageBody>>(workspace: string,
+    loan: string,
+    params?: FarmLoansHistoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof farmLoansHistory>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getFarmLoansHistoryQueryKey(workspace,loan,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof farmLoansHistory>>> = ({ signal }) => farmLoansHistory(workspace,loan,params, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspace !== null && workspace !== undefined && loan !== null && loan !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof farmLoansHistory>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type FarmLoansHistoryQueryResult = NonNullable<Awaited<ReturnType<typeof farmLoansHistory>>>
+export type FarmLoansHistoryQueryError = ErrorType<MessageBody>
+
+
+export function useFarmLoansHistory<TData = Awaited<ReturnType<typeof farmLoansHistory>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    loan: string,
+    params: undefined |  FarmLoansHistoryParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof farmLoansHistory>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof farmLoansHistory>>,
+          TError,
+          Awaited<ReturnType<typeof farmLoansHistory>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useFarmLoansHistory<TData = Awaited<ReturnType<typeof farmLoansHistory>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    loan: string,
+    params?: FarmLoansHistoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof farmLoansHistory>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof farmLoansHistory>>,
+          TError,
+          Awaited<ReturnType<typeof farmLoansHistory>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useFarmLoansHistory<TData = Awaited<ReturnType<typeof farmLoansHistory>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    loan: string,
+    params?: FarmLoansHistoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof farmLoansHistory>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary List changes to a loan listing
+ */
+
+export function useFarmLoansHistory<TData = Awaited<ReturnType<typeof farmLoansHistory>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    loan: string,
+    params?: FarmLoansHistoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof farmLoansHistory>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getFarmLoansHistoryQueryOptions(workspace,loan,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}

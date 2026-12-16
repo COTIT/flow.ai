@@ -42,7 +42,7 @@ describe('integer minor units back to form text', () => {
 
 describe('a count and its cash', () => {
   test("formats the API's figures without deriving any", () => {
-    expect(countAndAmount({ count: 3, minor: 1500000 }, 'TZS', 2, 'en')).toMatch(/^3 · TZS\s15,000\.00$/)
+    expect(countAndAmount({ count: 3, minor: 1500000 }, 'TZS', 2, 'en')).toMatch(/^3 · TZS\s15,000$/)
   })
 
   test('an absent figure is a dash, not a zero', () => {

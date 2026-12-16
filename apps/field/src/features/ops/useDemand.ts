@@ -7,6 +7,7 @@ import {
   farmMarketDemandsCreate,
   farmMarketDemandsGet,
   farmMarketDemandsList,
+  farmMarketDemandsLimit,
   farmMarketOpportunitiesCreate,
 } from '@sayla/api-client/endpoints/farm-market'
 import type { BuyerDemandRequest, BuyerDemandResource, Money } from '@sayla/api-client/model'
@@ -20,7 +21,15 @@ import { isUuid, newUuid } from '@/lib/ids'
 import { localisedName } from '@/lib/names'
 import { queryKeys, isTowerQueryForVillage } from '@/lib/queryKeys'
 
+export function useDemandLimit() {
+  return useQuery({
+    queryKey: ['demandLimit', workspaceId()],
+    queryFn: async () => (await farmMarketDemandsLimit(workspaceId())).data.quantity_kg ?? null,
+  })
+}
+
 export interface Demand {
+  updated_at?: string
   id: string
   buyer_name: string
   crop_name: string
@@ -37,6 +46,7 @@ export interface Demand {
 function shape(row: BuyerDemandResource, language: string | undefined): Demand {
   return {
     id: row.id,
+    updated_at: row.updated_at,
     buyer_name: row.buyer.name,
     crop_name: localisedName(row.crop, language),
     quantity_kg: Number(row.quantity_kg),

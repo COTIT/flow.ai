@@ -89,6 +89,9 @@ pub struct EquipmentCategoryRef {
 pub struct EquipmentResource {
     id: Uuid,
     category: EquipmentCategoryRef,
+    /// The denomination also exists when both indicative prices are absent.
+    #[schema(required = false)]
+    currency_id: Uuid,
     code: String,
     name_en: String,
     name_sw: String,
@@ -126,6 +129,7 @@ impl From<EquipmentRow> for EquipmentResource {
         let indicative_rent_per_day = money(e.indicative_rent_per_day_minor);
         Self {
             id: e.id,
+            currency_id: e.currency_id,
             category: EquipmentCategoryRef {
                 id: e.category_id,
                 code: e.category_code,
@@ -418,4 +422,83 @@ impl Validate for LoanProductRequest {
             currency_id: currency_id?,
         })
     }
+}
+
+/// A versioned replacement of the editable fields OR a status change.
+pub enum Change<T> {
+    Edit(T),
+    SetActive(bool),
+}
+
+fn change<T: Validate>(
+    r: &mut Rules,
+    values: Option<T>,
+    active: Option<bool>,
+) -> Option<Change<T::Valid>> {
+    match (values, active) {
+        (Some(v), None) => v.validate(r).map(Change::Edit),
+        (None, Some(v)) => Some(Change::SetActive(v)),
+        _ => {
+            r.add(
+                "values",
+                "Provide either edited values or an active status.",
+            );
+            None
+        }
+    }
+}
+
+#[derive(Deserialize, ToSchema)]
+pub struct EquipmentUpdate {
+    expected_updated_at: DateTime<Utc>,
+    values: Option<EquipmentRequest>,
+    is_active: Option<bool>,
+}
+
+impl Validate for EquipmentUpdate {
+    type Valid = (DateTime<Utc>, Change<NewEquipment>);
+
+    fn validate(self, r: &mut Rules) -> Option<Self::Valid> {
+        Some((
+            self.expected_updated_at,
+            change(r, self.values, self.is_active)?,
+        ))
+    }
+}
+
+#[derive(Deserialize, ToSchema)]
+pub struct LoanProductUpdate {
+    expected_updated_at: DateTime<Utc>,
+    values: Option<LoanProductRequest>,
+    is_active: Option<bool>,
+}
+
+impl Validate for LoanProductUpdate {
+    type Valid = (DateTime<Utc>, Change<NewLoan>);
+
+    fn validate(self, r: &mut Rules) -> Option<Self::Valid> {
+        Some((
+            self.expected_updated_at,
+            change(r, self.values, self.is_active)?,
+        ))
+    }
+}
+
+#[derive(Deserialize, IntoParams)]
+#[into_params(parameter_in = Query)]
+pub struct HistoryQuery {
+    #[param(value_type = Option<i64>)]
+    pub page: Option<String>,
+    #[param(value_type = Option<i64>)]
+    pub page_size: Option<String>,
+}
+
+/// Only catalogue fields are exposed, never raw audit payloads or workspace metadata.
+#[derive(Serialize, ToSchema, sqlx::FromRow)]
+pub struct CatalogueHistoryEntry {
+    pub id: String,
+    pub occurred_at: DateTime<Utc>,
+    pub actor_name: Option<String>,
+    pub action: String,
+    pub changed_fields: Vec<String>,
 }

@@ -11,6 +11,7 @@ import { railColour } from '@/components/controlStyles'
 import { Loading } from '@/components/controls'
 import { useCycleDetail, useFarmDetail } from '@/features/officer/useOfficerRecords'
 import { RecordEditAction } from '@/features/officer/RecordEditAction'
+import { harvestLimit } from './harvestLimit'
 import { useCrops } from '@/features/officer/useCrops'
 import { VerifyButton } from '@/features/officer/VerifyButton'
 import { useVerifyFromQueue } from '@/features/officer/useVerifyQueue'
@@ -217,7 +218,7 @@ export function OfficerFarmScreen() {
                   <VerifyButton
                     table="plot"
                     id={plot.id}
-                    recordLabel={plot.label}
+                    recordLabel={`${farm.label} · ${plot.label}`}
                     verification={plot.verification}
                     ownCapture={userId !== undefined && plot.captured_by === userId}
                     pending={verify.isPending && verify.variables?.table === 'plot' && verify.variables?.id === plot.id}
@@ -303,7 +304,7 @@ export function OfficerCycleScreen() {
         <VerifyButton
           table="crop_cycle"
           id={cycle.id}
-          recordLabel={cycle.crop_name}
+          recordLabel={[cycle.crop_name, cycle.plot_label, cycle.season_label].filter(Boolean).join(' · ')}
           verification={cycle.verification}
           ownCapture={userId !== undefined && cycle.captured_by === userId}
           pending={verify.isPending && verify.variables?.table === 'crop_cycle' && verify.variables?.id === cycle.id}
@@ -416,6 +417,8 @@ export function OfficerCycleScreen() {
                     </span>
                   )}
                 </p>
+                {h.exception_reason && <p className="wrap-anywhere">{t('register.harvestReason')} · {h.exception_reason}</p>}
+                {h.reported_for && <p>{formatPlainDate(h.reported_for)}</p>}
                 <ProvenanceBadge
                   compact
                   source={h.source}
@@ -430,7 +433,7 @@ export function OfficerCycleScreen() {
                   <VerifyButton
                     table="harvest_report"
                     id={h.id}
-                    recordLabel={`${t(`harvestKind.${h.kind}`)} ${formatKg(h.quantity_kg)}`}
+                    recordLabel={[cycle.crop_name, cycle.plot_label, cycle.season_label, `${t(`harvestKind.${h.kind}`)} ${formatKg(h.quantity_kg)}`, h.reported_for && formatPlainDate(h.reported_for)].filter(Boolean).join(' · ')}
                     verification={h.verification}
                     ownCapture={userId !== undefined && h.captured_by === userId}
                     pending={verify.isPending && verify.variables?.table === 'harvest_report' && verify.variables?.id === h.id}
@@ -442,6 +445,7 @@ export function OfficerCycleScreen() {
                       id={h.id}
                       title="officerEdit.titles.harvest_report"
                       fields={harvestFields()}
+                      harvestLimit={harvestLimit(cycle, crops.crops.find(c => c.id === cycle.crop_id))}
                       initialValues={{ quantity_kg: h.quantity_kg.toString(), reported_for: h.reported_for ?? '', confidence: h.confidence ?? 'medium' }}
                       context={{ villageId: cycle.village_id, cycleId: cycle.id, harvestKind: h.kind }}
                       version={h.captured_at}

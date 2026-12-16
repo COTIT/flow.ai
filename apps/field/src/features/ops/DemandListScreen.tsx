@@ -1,3 +1,5 @@
+import { WorkbookDownload } from './WorkbookDownload'
+import { DemandLimitEditor } from './DemandActions'
 import { useMemo, useRef, useState } from 'react'
 import { z } from 'zod'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -16,11 +18,13 @@ import { PageHeader } from '@/components/PageHeader'
 import { StatusPill } from '@/components/StatusPill'
 import { TableSurface } from '@/components/TableSurface'
 import { Button } from '@/components/ui/button'
+import { RestoredDraft } from '@/components/RestoredDraft'
 import { FormDraftStatus } from '@/components/FormDraftStatus'
 import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/ui/select'
 import {
   useCreateDemand,
   useDemandFormOptions,
+  useDemandLimit,
   useDemands,
   type Demand,
 } from '@/features/ops/useDemand'
@@ -47,14 +51,17 @@ export function DemandListScreen() {
   const currencies = currencyQuery.data ?? []
   // Without its buyers, crops and currency the form cannot be filled in: say why, with a retry.
   const optionsFailure = firstFailure([options, currencyQuery])
-  const currency = currencies.find((c) => c.default_currency) ?? currencies[0]
+  const currency = currencies.find((c) => c.asset_type.toLowerCase() === 'tzs') ?? currencies.find((c) => c.default_currency) ?? currencies[0]
   const session = useSession()
+  const limit = useDemandLimit()
+  const [confirmed, setConfirmed] = useState(false)
   const projectScope = session.data?.memberships.find(m => m.role === 'ops' || m.role === 'admin')?.project_id ?? 'project'
   const draft = usePersistentForm('demand-create', projectScope, DEMAND_DEFAULTS, zodResolver(demandSchema))
 
   const [buyerId, setBuyerId] = draft.field('buyerId')
   const [cropId, setCropId] = draft.field('cropId')
   const [quantity, setQuantity] = draft.field('quantity')
+  const large = limit.data != null && Number(quantity) > Number(limit.data)
   const [windowStart, setWindowStart] = draft.field('windowStart')
   const [windowEnd, setWindowEnd] = draft.field('windowEnd')
   const [deliveryPoint, setDeliveryPoint] = draft.field('deliveryPoint')
@@ -135,7 +142,7 @@ export function DemandListScreen() {
   ].filter(Boolean).length
 
   const submit = () => {
-    if (inFlight.current || create.isPending || !draft.ready) return
+    if ((large && !confirmed) || inFlight.current || create.isPending || !draft.ready || draft.restoredAt !== undefined) return
     draft.touch()
     // Only what cannot be sent stops here. A missing buyer, crop, quantity or
     // date is the API's rule: it is asked, so every refusal arrives at once
@@ -150,6 +157,7 @@ export function DemandListScreen() {
         buyer_id: buyerId,
         crop_id: cropId,
         quantity_kg: quantity.trim(),
+        ...(large && confirmed ? { quantity_confirmed: true } : {}),
         window_start: windowStart,
         window_end: windowEnd,
         delivery_point: deliveryPoint.trim() || null,
@@ -157,7 +165,7 @@ export function DemandListScreen() {
         indicative_price_per_kg_minor: priceMinor,
         currency_id: priceMinor === null ? null : currency.id,
       },
-    ).then(() => setCreateOpen(false)), draft.finish).finally(() => { inFlight.current = false })
+    ).then(() => { setConfirmed(false); setCreateOpen(false) }), draft.finish).finally(() => { inFlight.current = false })
   }
 
   return (
@@ -182,6 +190,8 @@ export function DemandListScreen() {
         }
       />
 
+      {session.data?.memberships.some(m => m.role === 'admin' && !m.revoked_at) && <DemandLimitEditor limit={limit.data} />}
+      {limit.error && <ErrorState error={limit.error} onRetry={() => void limit.refetch()} />}
       {createOpen && (
         <section
           id="demand-create-panel"
@@ -209,6 +219,7 @@ export function DemandListScreen() {
               submit()
             }}
           >
+        {draft.restoredAt !== undefined && <RestoredDraft savedAt={draft.restoredAt} onContinue={draft.continueDraft} onDiscard={draft.finish} />}
         <FormDraftStatus dirty={draft.dirty} storageError={draft.storageError} errorCount={errorCount} />
         {optionsFailure.error && (
           <div data-testid="demand-options-error">
@@ -243,9 +254,10 @@ export function DemandListScreen() {
           </Field>
 
           <Field label={t('demand.quantity')} id="demand-quantity" error={touched && quantityError ? t(quantityError) : server('quantity')} errorTestId="demand-quantity-error">
-            <input id="demand-quantity" data-testid="demand-quantity" inputMode="decimal" value={quantity} onChange={(e) => setQuantity(e.target.value)} className={input} style={CONTROL} />
+            <input id="demand-quantity" data-testid="demand-quantity" inputMode="decimal" value={quantity} onChange={(e) => { setConfirmed(false); setQuantity(e.target.value) }} className={input} style={CONTROL} />
           </Field>
 
+          {large && <label><input type="checkbox" checked={confirmed} onChange={e => setConfirmed(e.target.checked)} /> {t('demand.confirmLarge', { limit: limit.data })}</label>}
           <Field label={currency ? t('demand.pricePerKgIn', { currency: currency.asset_type.toUpperCase() }) : t('demand.pricePerKg')} id="demand-price" error={touched && priceError ? t(priceError) : server('pricePerKg')} errorTestId="demand-price-error">
             <input id="demand-price" data-testid="demand-price" inputMode="decimal" value={pricePerKg} onChange={(e) => setPricePerKg(e.target.value)} className={input} style={CONTROL} />
           </Field>
@@ -269,14 +281,14 @@ export function DemandListScreen() {
 
         {create.isError && refusal != null && (
           <div data-testid="demand-create-error">
-            <ErrorState error={refusal} onRetry={() => void finishDraftWhenSaved(create.mutateAsync(create.variables!).then(() => setCreateOpen(false)), draft.finish)} />
+            <ErrorState error={refusal} onRetry={() => void finishDraftWhenSaved(create.mutateAsync(create.variables!).then(() => { setConfirmed(false); setCreateOpen(false) }), draft.finish)} />
           </div>
         )}
 
             <Button
               type="submit"
               data-testid="demand-create-submit"
-              disabled={!draft.ready || !currency || create.isPending}
+              disabled={draft.restoredAt !== undefined || !draft.ready || !currency || create.isPending}
               className="w-fit"
             >
               {create.isPending ? t('demand.creating') : t('demand.create')}
@@ -296,6 +308,14 @@ export function DemandListScreen() {
         <Loading testId="demand-loading" />
       ) : (
         <TableSurface>
+          {query.demands.length > 0 && <WorkbookDownload name="ruaha-demand"
+            label={t('extra.exportDemand', { count: query.demands.length })}
+            rows={() => [
+              [t('demand.colBuyer'), t('demand.colCrop'), t('demand.colQuantity'), t('demand.windowStart'),
+                t('demand.windowEnd'), t('demand.colPrice'), t('demand.colStatus')],
+              ...query.demands.map(d => [d.buyer_name, d.crop_name, Number(d.quantity_kg), d.window_start,
+                d.window_end, formatPrice(d.indicative_price_per_kg, i18n.language), t(`demandStatus.${d.status}`)]),
+            ]} />}
           <DataTable
             columns={columns}
             data={query.demands}
@@ -334,7 +354,8 @@ function quantityErrorKey(value: string): string | undefined {
   if (text === '') return 'demand.required'
   const n = Number(text)
   if (!Number.isFinite(n)) return 'demand.notANumber'
-  if (!(n > 0)) return 'demand.required'
+  if (!(n > 0)) return 'demand.positive'
+  if (n > 9999999999.99) return 'demand.limit'
   if (!hasAtMostDecimals(n, 2)) return 'demand.twoDecimals'
   return undefined
 }

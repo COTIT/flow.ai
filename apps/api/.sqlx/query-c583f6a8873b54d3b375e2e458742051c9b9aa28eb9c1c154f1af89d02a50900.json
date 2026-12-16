@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO farm_surveys (workspace_id, village_id, title_en, title_sw, description_en, description_sw,\n                                      reward_minor, currency_id, max_households, audit_percent, created_by)\n            SELECT workspace_id, village_id, left('Copy of ' || title_en, 200),\n                   left('Nakala ya ' || title_sw, 200), description_en, description_sw,\n                   reward_minor, currency_id, max_households, audit_percent, $2\n            FROM farm_surveys WHERE id = $1 RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "farm_surveys",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "c583f6a8873b54d3b375e2e458742051c9b9aa28eb9c1c154f1af89d02a50900"
+}

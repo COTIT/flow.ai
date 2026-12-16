@@ -40,7 +40,7 @@ test("an officer looks up a voucher, checks the ID and the name, and hands it ov
   const redeems = await open(page, lookup())
 
   expect(await lookUp(page)).toEqual({ code: "K7QXM2PA9D" })
-  await expect(page.getByTestId("redeem-amount")).toHaveText("TZS 5,000.00")
+  await expect(page.getByTestId("redeem-amount")).toHaveText("TZS 5,000")
   await expect(page.getByTestId("redeem-household")).toHaveText("Kaya ya Mwakalinga")
 
   await page.getByTestId("redeem-id-type").click()
@@ -50,7 +50,7 @@ test("an officer looks up a voucher, checks the ID and the name, and hands it ov
   await page.getByTestId("redeem-confirm").click()
   expect((await sent).postDataJSON()).toEqual({ code: "K7QXM2PA9D", id_type: "voter", name_confirmed: true })
 
-  await expect(page.getByTestId("redeem-done")).toContainText("TZS 5,000.00 handed over.")
+  await expect(page.getByTestId("redeem-done")).toContainText("TZS 5,000 handed over.")
   await expect(page.getByTestId("audit-event-redeemed")).toContainText("ID checked: Voter card")
   expect(redeems.count).toBe(1)
   await expectNoHorizontalScroll(page)

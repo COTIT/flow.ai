@@ -133,10 +133,9 @@ pub async fn find_ids(
          JOIN farm_survey_responses r ON r.id = v.response_id AND r.workspace_id = v.workspace_id
          JOIN farm_persons p ON p.id = r.person_id AND p.workspace_id = v.workspace_id
          WHERE v.workspace_id = $1 AND ($2::bool OR v.village_id = ANY($3))
-           AND v.status = 'issued' AND v.expires_at > now()
            AND (($5::text IS NOT NULL AND p.phone = $5)
              OR ($5 IS NULL AND lower(concat_ws(' ', p.given_name, p.family_name)) = lower($4)))
-         ORDER BY v.issued_at DESC, v.id LIMIT 10",
+         ORDER BY (v.status = 'issued' AND v.expires_at > now()) DESC, v.issued_at DESC, v.id LIMIT 10",
         ws,
         scope.all,
         &scope.villages,

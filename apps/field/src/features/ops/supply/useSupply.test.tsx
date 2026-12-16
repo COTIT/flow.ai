@@ -15,6 +15,8 @@ const farmSupplyRawProduct = vi.fn()
 const farmSupplyCreate = vi.fn()
 const warehousesList = vi.fn()
 const warehousesCreate = vi.fn()
+const warehousesUpdate = vi.fn()
+const warehousesSetDefault = vi.fn()
 const lotsStock = vi.fn()
 
 vi.mock('@sayla/api-client/endpoints/supply-links', () => ({
@@ -38,6 +40,8 @@ vi.mock('@sayla/api-client/endpoints/farm-supply', () => ({
 vi.mock('@sayla/api-client/endpoints/warehouses', () => ({
   warehousesList: (...a: unknown[]) => warehousesList(...a),
   warehousesCreate: (...a: unknown[]) => warehousesCreate(...a),
+  warehousesUpdate: (...a: unknown[]) => warehousesUpdate(...a),
+  warehousesSetDefault: (...a: unknown[]) => warehousesSetDefault(...a),
 }))
 vi.mock('@sayla/api-client/endpoints/lots', () => ({
   lotsStock: (...a: unknown[]) => lotsStock(...a),
@@ -129,9 +133,9 @@ describe('dispatch', () => {
     farmSupplyDispatchOptions.mockResolvedValue({ data: { receiving_warehouses: [] } })
     warehousesCreate.mockResolvedValue({ data: { warehouse_id: 'wh1' } })
     const options = renderHook(() => hooks.useDispatchOptions(), { wrapper: provider })
-    const create = renderHook(() => hooks.useCreateWarehouse(), { wrapper: provider })
+    const create = renderHook(() => hooks.useSaveWarehouse(), { wrapper: provider })
     await waitFor(() => expect(options.result.current.isSuccess).toBe(true))
-    await act(async () => { await create.result.current.mutateAsync('Iringa') })
+    await act(async () => { await create.result.current.mutateAsync({ action: 'create', name: 'Iringa' }) })
     expect(warehousesCreate).toHaveBeenCalledWith('w1', { name: 'Iringa' })
     expect(farmSupplyDispatchOptions).toHaveBeenCalledTimes(2)
   })
@@ -210,4 +214,12 @@ describe('buying harvest into a batch', () => {
     })
     expect(farmSupplyCreate).toHaveBeenCalledWith('w1', body)
   })
+})
+
+test('renaming and selecting a default use separate workspace endpoints', async () => {
+  const { result } = renderHook(() => hooks.useSaveWarehouse(), { wrapper: wrapper() })
+  await act(async () => { await result.current.mutateAsync({ action: 'rename', id: 'w2', name: 'Shed' }) })
+  expect(warehousesUpdate).toHaveBeenCalledWith('w1', 'w2', { name: 'Shed' })
+  await act(async () => { await result.current.mutateAsync({ action: 'default', id: 'w2' }) })
+  expect(warehousesSetDefault).toHaveBeenCalledWith('w1', 'w2')
 })

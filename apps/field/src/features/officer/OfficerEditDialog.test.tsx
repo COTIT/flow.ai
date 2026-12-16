@@ -241,3 +241,20 @@ describe('OfficerEditDialog labels', () => {
     )
   })
 })
+
+test('an exceptional revision needs a fresh confirmation after changing the amount', () => {
+  const { onSave } = renderForm({
+    table: 'harvest_report', fields: [{ name: 'quantity_kg', label: 'Harvest' }],
+    initialValues: { quantity_kg: '120' }, harvestLimit: 100,
+  })
+  const save = screen.getByTestId('officer-edit-save')
+  expect(save).toBeDisabled()
+  fireEvent.click(screen.getByLabelText(/I checked the harvest/))
+  fireEvent.change(screen.getByLabelText(/Reason for the unusually/), { target: { value: 'New trees' } })
+  expect(save).toBeEnabled()
+  fireEvent.change(screen.getByTestId('edit-quantity_kg'), { target: { value: '110' } })
+  expect(save).toBeDisabled()
+  fireEvent.change(screen.getByTestId('edit-quantity_kg'), { target: { value: '100' } })
+  fireEvent.click(save)
+  expect(onSave).toHaveBeenCalledWith({ quantity_kg: '100' }, expect.any(String))
+})

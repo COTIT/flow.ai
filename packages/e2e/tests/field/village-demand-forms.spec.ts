@@ -63,6 +63,7 @@ test.describe("villages", () => {
 
 test.describe("record demand", () => {
   const routes = (extra: Record<string, MockReply> = {}): Record<string, MockReply> => ({
+    [`GET ${W}/demand-limit`]: { body: { data: { quantity_kg: null } } },
     [`GET ${W}/buyer-demands`]: demands(),
     [`GET ${W}/buyers`]: buyers(iringa),
     [`GET ${W}/crops`]: crops,

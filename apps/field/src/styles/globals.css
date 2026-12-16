@@ -374,3 +374,26 @@
     outline-offset: 2px;
   }
 }
+
+/* Keep labels, values and actions together without duplicating interactive cells. */
+@media (max-width: 47.99rem) {
+  .field-cards, .field-cards tbody { display: block; }
+  .field-cards thead, .field-cards thead tr { display: flex; flex-wrap: wrap; }
+  .field-cards thead th { padding: 0 0.625rem; }
+  .field-cards thead button { min-height: 44px; }
+  .field-cards thead th:not(:has(button)) { position: absolute; clip-path: inset(50%); }
+  .field-cards tbody tr { display: block; padding: 0.75rem; }
+  .field-cards tbody tr + tr { border-block-start: 0.4rem solid var(--sand-2) !important; }
+  .field-cards tbody td {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 0.5rem;
+    padding: 0.375rem 0;
+    text-align: start;
+    overflow-wrap: anywhere;
+  }
+  .field-cards td[data-label]::before { content: attr(data-label); font-size: 0.875rem; color: var(--ink-2); }
+  .field-cards td:not([data-label]), .field-cards td:has(button) { display: block; }
+  .field-cards td:has(button)::before { display: none; }
+  .field-cards td button { min-height: 44px; }
+}

@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 
+vi.mock('@/app/session', () => ({ useSession: () => ({ data: null }) }))
 const useOpsHome = vi.fn()
 const flags = vi.hoisted(() => ({ resources: true }))
 vi.mock('@/lib/features', () => ({

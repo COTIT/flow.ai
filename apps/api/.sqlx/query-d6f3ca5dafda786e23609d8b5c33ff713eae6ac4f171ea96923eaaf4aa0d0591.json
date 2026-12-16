@@ -1,0 +1,26 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT count(*) AS \"n!\" FROM farm_surveys s\n           WHERE s.workspace_id = $1 AND s.deleted_at IS NULL AND ($4::uuid IS NULL OR s.id = $4)\n             AND ($2 OR (s.status <> 'draft' AND (s.village_id IS NULL OR s.village_id = ANY($3))))",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "n!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Bool",
+        "UuidArray",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "d6f3ca5dafda786e23609d8b5c33ff713eae6ac4f171ea96923eaaf4aa0d0591"
+}

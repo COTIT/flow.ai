@@ -76,7 +76,7 @@ async function answer(page: Page) {
 async function expectVoucher(page: Page) {
   const card = page.getByTestId("voucher-card")
   await expect(card.getByTestId("voucher-code")).toHaveText("K7QXM-2PA9D")
-  await expect(card.getByTestId("voucher-amount")).toHaveText("TZS 5,000.00")
+  await expect(card.getByTestId("voucher-amount")).toHaveText("TZS 5,000")
   // The QR carries the prefixed code and nothing about the household.
   await expect(card.getByTestId("voucher-qr")).toHaveAttribute("data-payload", `R360V:${CODE}`)
   await expect(card.getByRole("img", { name: /K7QXM-2PA9D/ })).toBeVisible()
@@ -100,10 +100,10 @@ test("the farmer's home shows their passbook balance and opens the passbook", as
     "GET /workspace/w1/farm/passbook/mine": passbook,
     "GET /workspace/w1/farm/payouts": { body: { data: [], meta: { current_page: 1, from: null, to: null, last_page: 1, per_page: 100, total: 0 } } },
   })
-  await expect(page.getByTestId("passbook-home-TZS")).toContainText("5,000.00")
+  await expect(page.getByTestId("passbook-home-TZS")).toContainText("5,000")
   await page.getByTestId("farm-home-passbook").getByRole("link").click()
   await expect(page).toHaveURL(/\/farm\/passbook$/)
-  await expect(page.getByTestId("passbook-balance-TZS")).toContainText("5,000.00")
+  await expect(page.getByTestId("passbook-balance-TZS")).toContainText("5,000")
   await expectNoHorizontalScroll(page)
 })
 
@@ -139,6 +139,7 @@ test("answering a survey posts once with a client_ref and shows the voucher", as
 
   await answer(page)
   await page.getByTestId("survey-submit").click()
+  await page.getByTestId("survey-confirm").click()
 
   await expectVoucher(page)
   expect(posted).toHaveLength(1)
@@ -186,8 +187,10 @@ test.describe("a submit whose reply was lost", () => {
 
     await answer(page)
     await page.getByTestId("survey-submit").click()
+    await page.getByTestId("survey-confirm").click()
     await expect(page.getByTestId("survey-submit-error")).toBeVisible()
     await page.getByTestId("survey-submit").click()
+    await page.getByTestId("survey-confirm").click()
 
     await expectVoucher(page)
     expect(posted).toHaveLength(2)

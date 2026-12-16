@@ -4,6 +4,8 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
 const useSurveyAdminDetail = vi.fn()
 const statusMutateAsync = vi.fn()
+const actionMutate = vi.fn()
+const capMutate = vi.fn()
 const statusState = { isPending: false, isError: false, error: null as Error | null }
 const idle = { isPending: false, isError: false, isSuccess: false, error: null, reset: vi.fn() }
 const updateMutateAsync = vi.fn()
@@ -11,6 +13,8 @@ const blocker = { status: 'idle' as 'idle' | 'blocked', proceed: vi.fn(), reset:
 let shouldBlock: (() => boolean) | undefined
 
 vi.mock('@/features/ops/surveys/useSurveyAdmin', () => ({
+  useSurveyAction: () => ({ ...idle, mutate: actionMutate }),
+  useSetIncentiveCap: () => ({ ...idle, mutate: capMutate }),
   useSurveyAdminDetail: (id: string) => useSurveyAdminDetail(id),
   useUpdateSurvey: () => ({ ...idle, mutateAsync: updateMutateAsync }),
   useSetSurveyStatus: () => ({ ...idle, mutateAsync: statusMutateAsync, ...statusState }),
@@ -25,6 +29,7 @@ vi.mock('@/features/officer/useVoucherRedeem', () => ({
   useVoucherTimeline: () => ({ isLoading: false, error: null, data: undefined }),
 }))
 vi.mock('@tanstack/react-router', () => ({
+  useNavigate: () => vi.fn(),
   getRouteApi: () => ({ useParams: () => ({ surveyId: '30000000-0000-4000-8000-000000000001' }) }),
   useBlocker: ({ shouldBlockFn }: { shouldBlockFn: () => boolean }) => {
     shouldBlock = shouldBlockFn
@@ -58,6 +63,9 @@ const as = (role: 'admin' | 'ops') => {
 const survey = (over: Record<string, unknown> = {}) => ({
   id: '30000000-0000-4000-8000-000000000001',
   village_id: null,
+  revision: 3,
+  incentive_cap_minor: 500000,
+  publish_blockers: [],
   title_en: 'Harvest intentions',
   title_sw: 'Nia ya mavuno',
   description_en: null,
@@ -99,7 +107,19 @@ const detail = (s = survey()) => ({
   data: { survey: s, questions: [question] },
 })
 
+test('an older response without publishing checks offers a retry and blocks edits', async () => {
+  const stale = detail(survey({ publish_blockers: undefined }))
+  as('admin')
+  useSurveyAdminDetail.mockReturnValue(stale)
+  render(<SurveyAdminDetailScreen />)
+  await userEvent.click(screen.getByTestId('error-retry'))
+  expect(stale.refetch).toHaveBeenCalledOnce()
+  expect(screen.queryByRole('button', { name: 'Publish' })).not.toBeInTheDocument()
+})
+
 beforeEach(() => {
+  actionMutate.mockReset()
+  capMutate.mockReset()
   updateMutateAsync.mockReset()
   updateMutateAsync.mockResolvedValue(undefined)
   Object.assign(blocker, { status: 'idle' })
@@ -151,7 +171,7 @@ describe('the header', () => {
 
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Harvest intentions')
     expect(screen.getByTestId('page-header')).toContainElement(screen.getAllByTestId('status-pill')[0])
-    expect(screen.getByTestId('survey-fact-reward').textContent).toMatch(/TZS\s5,000\.00/)
+    expect(screen.getByTestId('survey-fact-reward').textContent).toMatch(/TZS\s5,000/)
     expect(screen.getByTestId('survey-fact-audit')).toHaveTextContent('15%')
     expect(screen.getByTestId('survey-created-by')).toHaveTextContent('Created by Amina Admin')
   })
@@ -280,6 +300,37 @@ describe('a live survey', () => {
 })
 
 describe('before publishing (QA #24)', () => {
+  test('shows all stored blockers and accepts an explicit currency limit in minor units', async () => {
+    as('admin')
+    useSurveyAdminDetail.mockReturnValue(detail(survey({
+      incentive_cap_minor: null, publish_blockers: ['missingCap', 'pastClosing', 'invalidCondition', 'fewOptions'],
+    })))
+    render(<SurveyAdminDetailScreen />)
+    expect(screen.getByTestId('survey-publish')).toBeDisabled()
+    expect(screen.getByTestId('publish-check-questions')).toHaveTextContent('at least two options')
+    expect(screen.getByTestId('publish-check-questions')).toHaveTextContent('earlier question')
+    expect(screen.getByTestId('publish-check-incentive')).toHaveTextContent('Set a workspace incentive limit')
+    expect(screen.getByTestId('publish-check-closes')).toHaveTextContent('future closing date')
+    const amount = screen.getByLabelText('Maximum per household (TZS)')
+    const submit = screen.getByRole('button', { name: 'Save workspace limit' })
+    expect(submit).toBeDisabled()
+    await userEvent.type(amount, '5000')
+    await userEvent.click(submit)
+    expect(capMutate).toHaveBeenCalledWith(500000)
+  })
+
+  test('copy starts a separate draft and deleting requires confirmation', async () => {
+    as('admin')
+    render(<SurveyAdminDetailScreen />)
+    await userEvent.click(screen.getByRole('button', { name: 'Copy to new draft' }))
+    expect(actionMutate).toHaveBeenCalledWith('copy', expect.anything())
+    await userEvent.click(screen.getByRole('button', { name: 'Delete draft' }))
+    expect(screen.getByRole('alertdialog')).toHaveTextContent('Harvest intentions')
+    expect(actionMutate).toHaveBeenCalledTimes(1)
+    await userEvent.click(screen.getByTestId('confirm-dialog-confirm'))
+    expect(actionMutate).toHaveBeenCalledWith('delete', expect.anything())
+  })
+
   test('Publish waits for a question, and the checklist says what is missing', () => {
     as('admin')
     useSurveyAdminDetail.mockReturnValue({ ...detail(), data: { survey: survey(), questions: [] } })
@@ -297,7 +348,7 @@ describe('before publishing (QA #24)', () => {
 
     expect(screen.getByTestId('survey-publish')).toBeEnabled()
     expect(screen.getByTestId('publish-check-questions')).toHaveTextContent('1 question')
-    expect(screen.getByTestId('publish-check-incentive')).toHaveTextContent(/TZS\s5,000\.00 per household/)
+    expect(screen.getByTestId('publish-check-incentive')).toHaveTextContent(/TZS\s5,000 per household/)
     expect(screen.getByTestId('publish-check-closes')).toHaveTextContent('Closes 31 Oct 2026')
   })
 

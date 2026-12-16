@@ -19,9 +19,9 @@ import { errorText } from '@/lib/errors'
 import type { Enums } from '@/lib/enums'
 
 const MEASURES: Enums['crop_measure'][] = ['area', 'tree_count', 'unit_count']
-const FIELDS = ['code', 'name_en', 'name_sw', 'measured_by'] as const
+const FIELDS = ['code', 'name_en', 'name_sw', 'measured_by', 'kg_per_tree_limit', 'kg_per_ha_limit'] as const
 type Form = Record<(typeof FIELDS)[number], string>
-const BLANK: Form = { code: '', name_en: '', name_sw: '', measured_by: 'area' }
+const BLANK: Form = { code: '', name_en: '', name_sw: '', measured_by: 'area', kg_per_tree_limit: '', kg_per_ha_limit: '' }
 
 /**
  * #2 — the crops a workspace grows: list, add, edit, deactivate. Crops feed registration, Record
@@ -41,7 +41,7 @@ export function CropsScreen() {
     save.reset()
     setSaved(false)
     setEditing(crop)
-    setForm(crop === 'new' ? BLANK : { code: crop.code, name_en: crop.name_en, name_sw: crop.name_sw, measured_by: crop.measured_by })
+    setForm(crop === 'new' ? BLANK : { code: crop.code, name_en: crop.name_en, name_sw: crop.name_sw, measured_by: crop.measured_by, kg_per_tree_limit: crop.kg_per_tree_limit ?? '', kg_per_ha_limit: crop.kg_per_ha_limit ?? '' })
   }
 
   const columns = useMemo(() => {
@@ -85,10 +85,13 @@ export function CropsScreen() {
   }, [t, toggle.isPending])
 
   const { fields, general } = fieldErrorsOf(save.error, FIELDS)
+  const limit = form.measured_by === 'tree_count' ? 'kg_per_tree_limit' : form.measured_by === 'area' ? 'kg_per_ha_limit' : null
   const submit = (e: React.FormEvent) => {
     e.preventDefault()
     if (!editing) return
-    const body = { ...form, code: form.code.trim(), name_en: form.name_en.trim(), name_sw: form.name_sw.trim() }
+    const body = { measured_by: form.measured_by, code: form.code.trim(), name_en: form.name_en.trim(), name_sw: form.name_sw.trim(),
+      ...(limit && form[limit].trim() !== (editing === 'new' ? '' : editing[limit] ?? '') && { [limit]: form[limit].trim() || null }),
+    }
     save.mutate(editing === 'new' ? { body } : { id: editing.id, body }, {
       onSuccess: () => {
         setEditing(null)
@@ -96,7 +99,7 @@ export function CropsScreen() {
       },
     })
   }
-  const input = (field: Exclude<keyof Form, 'measured_by'>, testId: string) => (
+  const input = (field: 'code' | 'name_en' | 'name_sw', testId: string) => (
     <Field label={t(`cropAdmin.${field === 'code' ? 'code' : field === 'name_en' ? 'nameEn' : 'nameSw'}`)} id={testId} error={fields[field] && errorText(fields[field], t)} errorTestId={`${testId}-error`}>
       <input
         id={testId}
@@ -157,6 +160,12 @@ export function CropsScreen() {
                 </Select>
               </Field>
             </div>
+            {limit && (
+              <Field id="crop-limit" label={t('cropAdmin.' + limit)} hint={t('cropAdmin.limitHint')} error={fields[limit] && errorText(fields[limit], t)}>
+                <input id="crop-limit" data-testid="crop-limit" value={form[limit]} inputMode="decimal"
+                  onChange={e => setForm({ ...form, [limit]: e.target.value })} className="w-full" style={CONTROL} />
+              </Field>
+            )}
             {save.error != null && general != null && (
               <ErrorState error={general} onRetry={() => save.variables && save.mutate(save.variables)} />
             )}
@@ -181,6 +190,7 @@ export function CropsScreen() {
           <DataTable
             columns={columns}
             data={query.data ?? []}
+            mobileCards
             testId="crops-table"
             rowTestId="crop-row"
             empty={{ title: t('cropAdmin.noneTitle'), detail: t('cropAdmin.noneDetail') }}

@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
 import { farmMarketBuyersCreate, farmMarketBuyersList, farmMarketBuyersUpdate } from '@sayla/api-client/endpoints/farm-market'
-import { farmVillagesCapacityCreate, farmVillagesCreate, farmVillagesList } from '@sayla/api-client/endpoints/farm-villages'
+import { farmVillagesCapacityHistory, farmVillagesCapacityCreate, farmVillagesCreate, farmVillagesList } from '@sayla/api-client/endpoints/farm-villages'
 import type { BuyerRequest, CapacityRequest, UpdateBuyerRequest } from '@sayla/api-client/model'
 
 import { workspaceId } from '@/app/workspace'
@@ -22,6 +22,7 @@ export interface VillageCapacity {
   id: string
   name: string
   code: string
+  capacity_id?: string | null
   capacity_kw: number | null
   basis: Enums['capacity_basis'] | null
   /** Decimal text as the API sends it (3 decimals). */
@@ -95,12 +96,20 @@ export async function fetchVillageCapacity(): Promise<VillageCapacity[]> {
     name: row.name,
     code: row.code,
     // kW for display only; the API keeps the exact figure.
+    capacity_id: row.capacity?.id ?? null,
     capacity_kw: row.capacity ? Number(row.capacity.capacity_kw) : null,
     basis: (row.capacity?.basis ?? null) as VillageCapacity['basis'],
     simultaneity_factor: row.capacity?.simultaneity_factor ?? null,
     effective_from: row.capacity?.effective_from ?? null,
     source_note: row.capacity?.source_note ?? null,
   }))
+}
+
+export function useCapacityHistory(village: string) {
+  return useQuery({
+    queryKey: [...queryKeys.villageCapacity(), 'history', village],
+    queryFn: () => allPages(params => farmVillagesCapacityHistory(workspaceId(), village, params)),
+  })
 }
 
 export function useVillageCapacity() {

@@ -25,5 +25,10 @@ export interface RegistrationRequest {
   household?: HouseholdInput | null;
   person?: PersonInput | null;
   plot?: PlotInput | null;
+  /**
+     * The officer confirmed that the farmer shares this contact number.
+     * @nullable
+     */
+  shared_phone_acknowledged?: boolean | null;
   village_id: string;
 }

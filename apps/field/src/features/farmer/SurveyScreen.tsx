@@ -6,6 +6,8 @@ import { useTranslation } from 'react-i18next'
 
 import { QueuedForm } from '@/app/OfflineStatus'
 import { useQueuedForm } from '@/lib/useQueuedForm'
+import { ConfirmDialog } from '@/components/ConfirmDialog'
+import { ReadQuestions, SubmittedAnswers, AnswerReview } from '@/features/farmer/SurveyReview'
 import { SurveyCapture } from '@/features/farmer/SurveyCapture'
 import { EmptyState } from '@/components/EmptyState'
 import { ErrorState } from '@/components/ErrorState'
@@ -18,6 +20,7 @@ import { SurveyFacts, SurveyIncentive } from '@/features/farmer/SurveysListScree
 import { VoucherCard } from '@/features/farmer/VoucherCard'
 import { useSurveyEligibility } from '@/features/farmer/useSurveyEligibility'
 import {
+  hasSurveyQuestions,
   readChoices,
   sentence,
   toSurveyAnswers,
@@ -86,6 +89,10 @@ export function SurveyScreen() {
   // A voucher from the submit that just returned wins over an eligibility
   // row that has not been refetched yet.
   const voucherId = submit.data?.voucher_id ?? row.voucher_id
+  const responseId = submit.data?.response_id ?? row.response_id
+  if (!Array.isArray(survey.questions) || (row.eligible && !voucherId && !hasSurveyQuestions(survey.questions))) {
+    return <ErrorState error={new Error(t('surveys.incomplete'))} onRetry={() => void query.refetch()} />
+  }
   const description = localisedField(survey, 'description', language)
 
   return (
@@ -106,7 +113,7 @@ export function SurveyScreen() {
       {voucherId ? (
         <VoucherCard voucherId={voucherId} />
       ) : row.eligible ? (
-        <SurveyAnswerForm survey={survey} submit={submit} />
+        <SurveyAnswerForm key={`${survey.id}:${survey.revision}`} survey={survey} submit={submit} />
       ) : row.response_id ? (
         <p data-testid="survey-answered" className="type-body-strong">
           {t('surveys.answered')}
@@ -126,6 +133,7 @@ export function SurveyScreen() {
           {row.reason ? dbReasonText(t, row.reason) : t('surveys.notAvailable')}
         </p>
       )}
+      {responseId && <SubmittedAnswers key={responseId} survey={survey} responseId={responseId} />}
     </Shell>
   )
 }
@@ -170,11 +178,18 @@ export function SurveyAnswerForm({ survey, submit, assistedPersonId }: {
     Object.fromEntries(survey.questions.map((question) => [question.id, ''])),
   )
   const [consented, setConsented] = useState(false)
+  const [reviewing, setReviewing] = useState(false)
+  const [discarding, setDiscarding] = useState(false)
+  const [savingDraft, setSavingDraft] = useState(false)
+  const [savedDraft, setSavedDraft] = useState(false)
   const [tooLarge, setTooLarge] = useState(false)
   const [capturing, setCapturing] = useState(0)
   const captureBusy = useCallback((pending: boolean) => setCapturing((count) => count + (pending ? 1 : -1)), [])
   const key = assistedPersonId ? `${survey.id}:${assistedPersonId}` : survey.id
-  const draft = usePersistentForm<Record<string, string>>('survey-answers', key, defaults)
+  const draft = usePersistentForm<Record<string, string>>('survey-answers', key, defaults, undefined, {
+    // Pre-revision live surveys were already frozen. Preserve their existing device drafts.
+    version: survey.revision > 1 ? String(survey.revision) : undefined,
+  })
   const queued = useQueuedForm(draft.clientRef)
   const {
     handleSubmit,
@@ -188,8 +203,10 @@ export function SurveyAnswerForm({ survey, submit, assistedPersonId }: {
    * outcome keeps it, and shows through the mutation's error.
    */
   const onSubmit = handleSubmit((values) => {
-    if (!draft.ready || capturing > 0 || (assistedPersonId && !consented)) return
+    if (!reviewing || !draft.ready || capturing > 0 || (assistedPersonId && !consented)) return
+    setReviewing(false)
     const answers = toSurveyAnswers(survey.questions, values)
+    if (!answers) return
     // Reserve space for client_ref and assisted metadata in the route's 2 MiB limit.
     if (new Blob([JSON.stringify(answers)]).size > 2 * 1024 * 1024 - 256) {
       setTooLarge(true)
@@ -204,7 +221,15 @@ export function SurveyAnswerForm({ survey, submit, assistedPersonId }: {
     )
   })
 
-  const busy = submit.isPending || isSubmitting
+  const busy = submit.isPending || isSubmitting || savingDraft
+  const allowed = !assistedPersonId || consented
+  const questions = allowed ? visibleQuestions(survey.questions, draft.values) : survey.questions
+  const answers = allowed && draft.ready ? toSurveyAnswers(survey.questions, draft.values) : null
+  const draftDisabled = !draft.ready || busy || capturing > 0 || !allowed
+  const disabled = draftDisabled || !answers
+  useEffect(() => {
+    if (reviewing) document.getElementById('survey-review-title')?.focus()
+  }, [reviewing])
   // The database names the question it refuses ("question 3 is required"): that refusal is shown
   // there, and goes once that answer changes. Any other refusal stays below the form.
   const refusal = submit.error ? refusalOf(submit.error, t) : null
@@ -216,9 +241,24 @@ export function SurveyAnswerForm({ survey, submit, assistedPersonId }: {
   }, [submit.error, refusedId])
 
   if (queued) return <QueuedForm clientRef={draft.clientRef} />
+  if (reviewing && answers) {
+    return (
+      <form data-testid="survey-form" className="flex flex-col gap-4" onSubmit={onSubmit}>
+        <h2 id="survey-review-title" className="type-section" tabIndex={-1}>{t('surveys.review')}</h2>
+        <AnswerReview questions={questions} answers={answers} />
+        <ProductNote>{t('surveys.onceNote')}</ProductNote>
+        <Button variant="secondary" disabled={busy} onClick={() => setReviewing(false)}>{t('surveys.editAnswers')}</Button>
+        <Button type="submit" size="lg" disabled={disabled} data-testid="survey-confirm">{t('surveys.submit')}</Button>
+      </form>
+    )
+  }
   return (
-    <form data-testid="survey-form" className="flex flex-col gap-5" noValidate onSubmit={onSubmit}>
-      <FormDraftStatus dirty={draft.dirty} storageError={draft.storageError} />
+    <form data-testid="survey-form" className="flex flex-col gap-5" noValidate onSubmit={(event) => {
+      event.preventDefault()
+      if (!disabled) setReviewing(true)
+    }}>
+      {allowed && <FormDraftStatus dirty={draft.dirty && !savedDraft} storageError={draft.storageError} />}
+      <ReadQuestions key={language} questions={questions} />
 
       {assistedPersonId && (
         <label className="flex min-h-12 items-center gap-3">
@@ -227,25 +267,76 @@ export function SurveyAnswerForm({ survey, submit, assistedPersonId }: {
         </label>
       )}
 
-      {(!assistedPersonId || consented) && visibleQuestions(survey.questions, draft.values).map((question) => {
-        const [value, setValue] = draft.field(question.id)
-        return (
-          <QuestionField
-            key={question.id}
-            question={question}
-            onBusy={captureBusy}
-            value={value ?? ''}
-            onChange={(next) => {
-              setValue(next)
-              setTooLarge(false)
-              if (question.id === refusedId || apiStatus(submit.error) === 413) submit.reset()
-            }}
-            language={language}
-            error={question.id === refusedId ? refusal?.text : undefined}
-          />
-        )
-      })}
+      {assistedPersonId && !consented && (
+        <ol className="list-decimal space-y-3 pl-6" data-testid="assisted-read-through">
+          {survey.questions.map(question => (
+            <li key={question.id}>
+              {localisedField(question, 'prompt', language)}
+              {question.options.length > 0 && (
+                <ul className="list-disc pl-5">
+                  {question.options.map(option => <li key={option.value}>{localisedField(option, 'label', language)}</li>)}
+                </ul>
+              )}
+            </li>
+          ))}
+        </ol>
+      )}
+      {allowed && (
+        <fieldset disabled={busy} className="flex min-w-0 flex-col gap-5">
+          {questions.map((question) => {
+            const [value, setValue] = draft.field(question.id)
+            return (
+              <QuestionField
+                key={question.id}
+                question={question}
+                onBusy={captureBusy}
+                value={value ?? ''}
+                onChange={(next) => {
+                  setValue(next)
+                  setSavedDraft(false)
+                  setTooLarge(false)
+                  if (question.id === refusedId || apiStatus(submit.error) === 413) submit.reset()
+                }}
+                language={language}
+                error={question.id === refusedId ? refusal?.text : undefined}
+              />
+            )
+          })}
+        </fieldset>
+      )}
 
+      {allowed && draft.dirty && (
+        <div className="flex flex-wrap items-center gap-2">
+          <Button variant="secondary" disabled={draftDisabled} onClick={async () => {
+            setSavingDraft(true)
+            try { setSavedDraft(await draft.saveDraft()) } finally { setSavingDraft(false) }
+          }}>{t('surveys.saveDraft')}</Button>
+          <Button variant="danger" disabled={draftDisabled} onClick={() => setDiscarding(true)}>{t('surveys.deleteDraft')}</Button>
+          {savedDraft && <p role="status">{t('surveys.savedDraft')}</p>}
+        </div>
+      )}
+      {discarding && allowed && (
+        <ConfirmDialog
+          title={t('surveys.discardTitle')}
+          detail={t('surveys.discardDetail')}
+          confirmLabel={t('surveys.deleteDraft')}
+          cancelLabel={t('surveys.editAnswers')}
+          confirming={savingDraft}
+          onCancel={() => setDiscarding(false)}
+          onConfirm={async () => {
+            setSavingDraft(true)
+            try {
+              await draft.discardDraft()
+              setSavedDraft(false)
+              setTooLarge(false)
+              submit.reset()
+            } finally {
+              setSavingDraft(false)
+              setDiscarding(false)
+            }
+          }}
+        />
+      )}
       <ProductNote>{t('surveys.onceNote')}</ProductNote>
 
       {tooLarge && <p className="order-last" role="alert">{t('surveys.photosTooLarge')}</p>}
@@ -263,9 +354,9 @@ export function SurveyAnswerForm({ survey, submit, assistedPersonId }: {
         size="lg"
         data-testid="survey-submit"
         className="w-full font-semibold"
-        disabled={!draft.ready || busy || capturing > 0 || Boolean(assistedPersonId && !consented)}
+        disabled={disabled}
       >
-        {busy ? t('surveys.submitting') : t('surveys.submit')}
+        {submit.isPending || isSubmitting ? t('surveys.submitting') : t('surveys.review')}
       </Button>
     </form>
   )

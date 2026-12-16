@@ -43,7 +43,7 @@ pub async fn market(pool: PgPool) -> Market {
         &f,
         "/buyer-demands",
         json!({ "buyer_id": buyer, "crop_id": c.maize, "quantity_kg": "5000",
-            "window_start": "2026-09-01", "window_end": "2026-10-31",
+            "window_start": "2026-09-01", "window_end": "2099-10-31",
             "indicative_price_per_kg_minor": 80_000, "currency_id": tzs }),
     )
     .await;
@@ -307,7 +307,7 @@ async fn ops_records_a_demand_and_its_capture_is_the_servers(pool: PgPool) {
             "/buyer-demands",
             Some(
                 json!({ "buyer_id": m.buyer, "crop_id": m.c.maize, "quantity_kg": "1200.5",
-                "window_start": "2026-11-01", "window_end": "2026-11-30",
+                "window_start": "2026-11-01", "window_end": "2099-11-30",
                 "quality_note": "grade 1", "delivery_point": "Iringa",
                 "verification": "verified", "captured_by": "019a0000-0000-7000-8000-000000000001",
                 "status": "matched" }),
@@ -345,7 +345,7 @@ async fn ops_records_a_demand_and_its_capture_is_the_servers(pool: PgPool) {
 async fn demand_figures_are_checked(pool: PgPool) {
     let m = market(pool).await;
     let base = json!({ "buyer_id": m.buyer, "crop_id": m.c.maize, "quantity_kg": "100",
-        "window_start": "2026-11-01", "window_end": "2026-11-30" });
+        "window_start": "2026-11-01", "window_end": "2099-11-30" });
     for (patch, field) in [
         (json!({ "quantity_kg": "0" }), "quantity_kg"),
         (json!({ "window_end": "2026-10-01" }), "window_end"),
@@ -581,7 +581,7 @@ async fn the_market_of_another_workspace_is_404(pool: PgPool) {
         &format!("{base}/buyer-demands"),
         Some(
             json!({ "buyer_id": m.buyer, "crop_id": m.c.maize, "quantity_kg": "1",
-            "window_start": "2026-11-01", "window_end": "2026-11-30" }),
+            "window_start": "2026-11-01", "window_end": "2099-11-30" }),
         ),
         Some(&other),
     )
@@ -617,7 +617,7 @@ impl Market {
             &self.f,
             "/buyer-demands",
             json!({ "buyer_id": self.buyer, "crop_id": self.c.maize, "quantity_kg": "4000",
-                "window_start": "2026-09-01", "window_end": "2026-09-30" }),
+                "window_start": "2026-09-01", "window_end": "2099-09-30" }),
         )
         .await
     }
@@ -978,7 +978,7 @@ async fn village_supply_and_matches_count_each_harvest_once(pool: PgPool) {
         &m.f,
         "/buyer-demands",
         json!({ "buyer_id": m.buyer, "crop_id": m.c.maize, "quantity_kg": "5000",
-            "window_start": "2026-08-01", "window_end": "2026-12-31" }),
+            "window_start": "2026-08-01", "window_end": "2099-12-31" }),
     )
     .await;
     let (status, res) =
@@ -1046,4 +1046,93 @@ async fn a_farmer_reads_harvest_availability_of_their_own_cycles_only(pool: PgPo
     let none = m.f.list("/harvest-available", &m.f.officer_mga).await;
     assert_eq!(none["meta"]["total"], 1, "Joseph's Mgama figure: {none}");
     assert_eq!(none["data"][0]["village_id"], m.f.mgama);
+}
+
+#[sqlx::test]
+async fn demand_changes_check_role_confirmation_revision_and_closure(pool: PgPool) {
+    let m = market(pool).await;
+    let f = &m.f;
+    for (token, expected) in [(&f.ops, StatusCode::FORBIDDEN), (&f.owner, StatusCode::OK)] {
+        let (status, res) = f
+            .call(
+                Method::PUT,
+                "/demand-limit",
+                Some(json!({"quantity_kg":"500"})),
+                token,
+            )
+            .await;
+        assert_eq!(status, expected, "{res}");
+    }
+    let path = format!("/buyer-demands/{}", m.demand);
+    let (_, row) = f.call(Method::GET, &path, None, &f.ops).await;
+    let mut change = json!({"action":"edit","reason":"Buyer correction","updated_at":row["data"]["updated_at"],"quantity_kg":"600","window_start":"2026-09-01","window_end":"2099-10-31"});
+    let (status, res) = f
+        .call(Method::PATCH, &path, Some(change.clone()), &f.ops)
+        .await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY, "{res}");
+    change["quantity_confirmed"] = json!(true);
+    let (status, res) = f
+        .call(Method::PATCH, &path, Some(change.clone()), &f.ops)
+        .await;
+    assert_eq!(status, StatusCode::OK, "{res}");
+    change["action"] = json!("cancel");
+    assert_eq!(
+        f.call(Method::PATCH, &path, Some(change.clone()), &f.ops)
+            .await
+            .0,
+        StatusCode::CONFLICT
+    );
+    change["updated_at"] = res["data"]["updated_at"].clone();
+    let (status, res) = f.call(Method::PATCH, &path, Some(change), &f.ops).await;
+    assert_eq!(status, StatusCode::OK, "{res}");
+    assert_eq!(res["data"]["status"], "cancelled");
+    assert_eq!(
+        m.propose(&f.ilundo).await.0,
+        StatusCode::UNPROCESSABLE_ENTITY
+    );
+}
+
+#[sqlx::test]
+async fn demand_photos_are_private_bounded_and_replayable(pool: PgPool) {
+    let m = market(pool).await;
+    let path = format!("/buyer-demands/{}/photos", m.demand);
+    let mut body =
+        json!({"id": "019a0000-0000-7000-8000-0000000000dd","caption":"Maize","jpeg":"bad"});
+    assert_eq!(
+        m.f.call(Method::GET, &path, None, &m.neema).await.0,
+        StatusCode::FORBIDDEN
+    );
+    assert_eq!(
+        m.f.call(Method::POST, &path, Some(body.clone()), &m.f.ops)
+            .await
+            .0,
+        StatusCode::UNPROCESSABLE_ENTITY
+    );
+    use base64::{Engine, engine::general_purpose::STANDARD};
+    body["jpeg"] = json!(
+        STANDARD.encode(b"\xff\xd8\xff\xe0\x00\x10JFIF\x00\x01\x01\x01\x00H\x00H\x00\x00\xff\xd9")
+    );
+    for _ in 0..2 {
+        let (status, res) =
+            m.f.call(Method::POST, &path, Some(body.clone()), &m.f.ops)
+                .await;
+        assert_eq!(status, StatusCode::OK, "{res}");
+    }
+    let (status, res) = m.f.call(Method::GET, &path, None, &m.f.ops).await;
+    assert_eq!(status, StatusCode::OK, "{res}");
+    assert_eq!(res["data"]["photos"].as_array().unwrap().len(), 1);
+    assert_eq!(res["data"]["photos"][0]["jpeg"], body["jpeg"]);
+    for i in 0..3 {
+        body["id"] = json!(uuid::Uuid::now_v7());
+        assert_eq!(
+            m.f.call(Method::POST, &path, Some(body.clone()), &m.f.ops)
+                .await
+                .0,
+            if i < 2 {
+                StatusCode::OK
+            } else {
+                StatusCode::CONFLICT
+            }
+        );
+    }
 }

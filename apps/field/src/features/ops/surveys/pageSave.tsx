@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type RefObject } from 'react'
 
 /**
  * One Save for a draft survey's page (QA #25): the survey's fields and every
@@ -13,6 +13,10 @@ interface PageSave {
   report: (key: string, dirty: boolean, save: Save) => void
   forget: (key: string) => void
 }
+
+// Pin the revision the editor opened. Only confirmed local writes advance it.
+// An unrelated refetch must never upgrade a stale edit to a newer revision.
+export const SurveyRevisionContext = createContext<RefObject<number> | null>(null)
 
 export const PageSaveContext = createContext<PageSave | null>(null)
 
@@ -37,12 +41,15 @@ export function usePageSaveRoot() {
   const saveAll = useCallback(async () => {
     setSaving(true)
     let ok = true
-    for (const [key, save] of saves.current) {
+    for (const [key, save] of [...saves.current]) {
       if (!dirty.has(key)) continue
-      // Each form shows its own refusal; the rest still save.
-      await save().catch(() => {
+      try {
+        await save()
+      } catch {
+        // A revision conflict invalidates all following writes in this batch.
         ok = false
-      })
+        break
+      }
     }
     setSaving(false)
     setSaved(ok)

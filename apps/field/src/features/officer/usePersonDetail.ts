@@ -101,6 +101,7 @@ export async function fetchPersonDetail(personId: string): Promise<PersonDetail 
             id: h.id,
             kind: h.kind as Harvest['kind'],
             // Display only: a weight, never money, and never summed here.
+            exception_reason: h.exception_reason,
             quantity_kg: Number(h.quantity_kg),
             is_current: h.is_current,
             reported_for: h.reported_for,

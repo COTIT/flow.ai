@@ -68,7 +68,7 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
 };
 
 /**
- * ops or admin. The live supply links this workspace granted (with the shop's name), the raw lots of its supply batches, the warehouses holding their free stock, all receiving warehouses, the default and warehouse creation permission. The Field dispatch form reads this instead of the office's link and warehouse lists.
+ * ops or admin. The live supply links this workspace granted (with the shop's name), the raw lots of its supply batches, the warehouses holding their free stock, all receiving warehouses, the default and workspace warehouse permissions. The Field dispatch form reads this instead of the office's link and warehouse lists.
  * @summary What a dispatch may send
  */
 export const farmSupplyDispatchOptions = (

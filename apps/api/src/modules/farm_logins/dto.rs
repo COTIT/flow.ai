@@ -61,6 +61,8 @@ pub struct FarmMembershipRef {
     village_id: Option<Uuid>,
     #[schema(required = true)]
     village_name: Option<String>,
+    /// Whether workspace permissions allow managing shop links.
+    can_manage_supply_links: Option<bool>,
     /// The registered person this account is in that workspace, if any.
     #[schema(required = true)]
     person_id: Option<Uuid>,

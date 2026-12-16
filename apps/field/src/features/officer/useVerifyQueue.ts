@@ -21,7 +21,7 @@ import { workspaceId } from '@/app/workspace'
 import { allPages } from '@/features/farmer/pages'
 import type { VerifiableTable } from '@/features/officer/personDetail'
 import { provenanceOf } from '@/features/officer/useOfficerRecords'
-import { formatKg } from '@/lib/format'
+import { formatKg, formatPlainDate } from '@/lib/format'
 import { localisedName } from '@/lib/names'
 import { queryKeys } from '@/lib/queryKeys'
 import type { Enums } from '@/lib/enums'
@@ -41,6 +41,10 @@ export interface QueueRow {
   verification: Enums['verification_status']
   confidence: Enums['confidence_level'] | null
   captured_at: string
+  member_id?: string
+  context?: string
+  reported_for?: string | null
+  exception_reason?: string | null
   farm_id?: string
   crop_cycle_id?: string
   captured_by?: string | null
@@ -80,17 +84,36 @@ export async function fetchVerifyQueue(): Promise<QueueRow[]> {
     label: string,
   ): QueueRow => ({ table, id: record.id, label, village_id: record.village_id, ...provenanceOf(record.provenance) })
 
+  // Enrich from the same scoped responses. Already verified parents may be absent.
+  const names = new Map(persons.map(p => [p.id, `${p.given_name} ${p.family_name}`]))
+  const heads = new Map(households.map(h => [h.id, (h.members?.find(m => m.is_head) ?? h.members?.[0])?.person_id]))
+  const join = (...parts: (string | null | undefined)[]) => parts.filter(Boolean).join(' · ')
+  const managers = new Map(farms.map(f => {
+    const manager = (f.managers?.find(m => m.is_primary) ?? f.managers?.[0])?.person_id
+    return [f.id, names.get(manager ?? '') ?? names.get(heads.get(f.household_id ?? '') ?? '')]
+  }))
+  const farmNames = new Map(farms.map(f => [f.id, join(managers.get(f.id), f.label)]))
+  const plotNames = new Map(plots.map(p => [p.id, join(farmNames.get(p.farm_id), p.label)]))
+  const byCycle = new Map(cycles.map(c => [c.id, c]))
+
   const rows: QueueRow[] = [
     ...persons.map((p) => row('person', p, `${p.given_name} ${p.family_name}`)),
-    ...households.map((h) => row('household', h, h.label)),
-    ...farms.map((f) => row('farm', f, f.label)),
-    ...plots.map((p) => ({ ...row('plot', p, p.label), farm_id: p.farm_id })),
-    ...cycles.map((c) => ({ ...row('crop_cycle', c, c.season_label ?? ''), crop: c.crop })),
-    ...harvests.map((h) => ({
-      ...row('harvest_report', h, formatKg(Number(h.quantity_kg))),
-      crop_cycle_id: h.crop_cycle_id,
-      harvest_kind: h.kind,
-    })),
+    ...households.map(h => ({ ...row('household', h, h.label), member_id: heads.get(h.id), context: names.get(heads.get(h.id) ?? '') })),
+    ...farms.map(f => ({ ...row('farm', f, f.label), context: managers.get(f.id) })),
+    ...plots.map((p) => ({ ...row('plot', p, p.label), farm_id: p.farm_id, context: farmNames.get(p.farm_id) })),
+    ...cycles.map((c) => ({ ...row('crop_cycle', c, c.season_label ?? ''), crop: c.crop, context: plotNames.get(c.plot_id), reported_for: c.harvest_start })),
+    ...harvests.map(h => {
+      const cycle = byCycle.get(h.crop_cycle_id)
+      return {
+        ...row('harvest_report', h, formatKg(Number(h.quantity_kg))),
+        crop_cycle_id: h.crop_cycle_id,
+        harvest_kind: h.kind,
+        crop: cycle?.crop,
+        context: cycle && join(plotNames.get(cycle.plot_id), cycle.season_label),
+        reported_for: h.reported_for,
+        exception_reason: h.exception_reason,
+      }
+    }),
   ]
 
   // Most recently captured first: the queue is worked from the newest
@@ -111,8 +134,10 @@ export function useVerifyQueue() {
   const data = useMemo(
     () =>
       query.data?.map((row) => {
-        const lead = row.crop ? localisedName(row.crop, language) : row.harvest_kind ? t(`harvestKind.${row.harvest_kind}`) : ''
-        return lead ? { ...row, label: [lead, row.label].filter(Boolean).join(' · ') } : row
+        const crop = row.crop && localisedName(row.crop, language)
+        const lead = row.harvest_kind ? t(`harvestKind.${row.harvest_kind}`) : crop
+        const context = [row.harvest_kind && crop, row.context, row.reported_for && formatPlainDate(row.reported_for)].filter(Boolean).join(' · ')
+        return { ...row, context, label: [lead, row.label].filter(Boolean).join(' · ') }
       }),
     [query.data, language, t],
   )

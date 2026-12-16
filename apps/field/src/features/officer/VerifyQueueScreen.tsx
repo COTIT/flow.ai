@@ -11,7 +11,7 @@ import { VerificationMark } from '@/components/marks'
 import { VerifyButton } from '@/features/officer/VerifyButton'
 import { useVerifyFromQueue, useVerifyQueue, type QueueRow } from '@/features/officer/useVerifyQueue'
 import { getVerifyTarget } from '@/features/officer/verifyNavigation'
-import { UNKNOWN } from '@/lib/format'
+import { formatTimestamp, UNKNOWN } from '@/lib/format'
 
 /**
  * Spec 5.7 — the officer's verify queue: records still carrying
@@ -129,7 +129,7 @@ export function VerifyQueueScreen() {
                   ownCapture={userId !== undefined && row.captured_by === userId}
                   table={row.table}
                   id={row.id}
-                  recordLabel={row.label}
+                  recordLabel={[row.label, row.context, scope.data?.villages[row.village_id], formatTimestamp(row.captured_at)].filter(Boolean).join(' · ')}
                   verification={row.verification}
                   pending={verify.isPending}
                   onVerify={(target) => verify.mutateAsync(target)}
@@ -151,6 +151,7 @@ function QueueSummary({
   tableLabel: string
   villageLabel: string
 }) {
+  const { t } = useTranslation()
   return (
     <>
       {/* The mark leads. State is legible before any word is read. */}
@@ -169,8 +170,10 @@ function QueueSummary({
                   >
                     {tableLabel}
                   </span>
-                  <b style={{ fontSize: 16, fontWeight: 600 }}>{row.label}</b>
+                  <b className="wrap-anywhere" style={{ fontSize: 16, fontWeight: 600 }}>{row.label}</b>
                 </p>
+                {row.context && <p className="wrap-anywhere">{row.context}</p>}
+                {row.exception_reason && <p className="wrap-anywhere">{t('register.harvestReason')} · {row.exception_reason}</p>}
                 <ProvenanceBadge
                   compact
                   recordLabel={villageLabel}

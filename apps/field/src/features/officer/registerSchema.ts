@@ -1,5 +1,6 @@
 import { acresToHectares } from '@/lib/format'
 import { z } from 'zod'
+import { normalizePhone } from '@/lib/phone'
 
 import type { CycleForm, RegisterForm } from '@/features/officer/registerPayload'
 import type { Enums } from '@/lib/enums'
@@ -127,8 +128,7 @@ const cycle = z.object({
 const base = z.object({
   given_name: requiredText,
   family_name: requiredText,
-  // The farmer's login name. Its format is app_normalize_phone's call.
-  phone: requiredText,
+  phone: requiredText.refine(value => !value || normalizePhone(value) !== null, 'dbError.phoneFormat'),
   household_label: optionalText,
   is_head: z.boolean(),
   farm_label: requiredText,

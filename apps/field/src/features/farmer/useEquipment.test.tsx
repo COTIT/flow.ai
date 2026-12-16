@@ -53,6 +53,15 @@ describe('the equipment list', () => {
 })
 
 describe('one machine', () => {
+  test('a retired machine remains visible only on the full catalogue list', async () => {
+    const row = machine({ is_active: false })
+    api.farmEquipmentGet.mockResolvedValue({ data: row })
+    api.farmEquipmentList.mockResolvedValue(page([row]))
+    expect(await fetchEquipmentItem(ID)).toBeNull()
+    expect(await fetchEquipment(true)).toEqual([row])
+    expect(api.farmEquipmentList).toHaveBeenCalledWith('w1', { page: 1, page_size: 100 })
+  })
+
   test('is read by id', async () => {
     api.farmEquipmentGet.mockResolvedValue({ data: machine() })
 

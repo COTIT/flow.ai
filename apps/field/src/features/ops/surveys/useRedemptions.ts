@@ -38,6 +38,7 @@ export async function fetchRedemptions(from: string, to: string): Promise<Redemp
 
 export function useRedemptions(from: string, to: string) {
   return useQuery({
+    enabled: from <= to,
     queryKey: queryKeys.redemptionLog(from, to),
     queryFn: () => fetchRedemptions(from, to),
   })

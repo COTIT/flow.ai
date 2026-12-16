@@ -7,6 +7,9 @@ import { useQueuedForm } from '@/lib/useQueuedForm'
 import { FormDraftStatus } from '@/components/FormDraftStatus'
 import { usePersistentForm } from '@/lib/usePersistentForm'
 
+import { fieldErrorsOf } from '@/lib/apiError'
+import { HarvestException, type HarvestConfirmation } from './HarvestException'
+import { exceedsLimit } from './harvestLimit'
 import { errorText } from '@/lib/errors'
 import { useFieldErrors } from '@/lib/useFieldErrors'
 import { validateEdit, type CropMeasure, type EditableTable, type EditValues } from '@/features/officer/officerEdit'
@@ -29,6 +32,7 @@ export function OfficerEditDialog({
   initialValues,
   measure,
   measureByCrop,
+  harvestLimit,
   version,
   pending,
   error,
@@ -42,6 +46,7 @@ export function OfficerEditDialog({
   fields: EditField[]
   initialValues: EditValues
   measure?: Enums['crop_measure']
+  harvestLimit?: number | null
   measureByCrop?: Readonly<Record<string, CropMeasure>>
   /** The record's captured_at: a draft typed against an older one is discarded. */
   version?: string | null
@@ -56,6 +61,12 @@ export function OfficerEditDialog({
   const draft = usePersistentForm<EditValues>('officer-edit', `${table}:${recordId ?? title}`, initialValues, zodResolver(editSchema), { version })
   const queued = useQueuedForm(draft.clientRef)
   const values = draft.values
+  const [confirmation, setConfirmation] = useState<HarvestConfirmation>()
+  const [submittedKg, setSubmittedKg] = useState('')
+  const unusual = table === 'harvest_report' && (exceedsLimit(values.quantity_kg, harvestLimit)
+    || (submittedKg === values.quantity_kg && !!fieldErrorsOf(error, ['exception_reason']).fields.exception_reason))
+  const needsConfirmation = unusual && !(confirmation?.confirmed && confirmation.reason.trim())
+  const [sharedContact, setSharedContact] = useState('')
   const [validationError, setValidationError] = useState<string | null>(null)
   const activeMeasure = table === 'crop_cycle'
     ? measureByCrop?.[values.crop_id ?? ''] ?? measure
@@ -72,7 +83,7 @@ export function OfficerEditDialog({
 
   const submit = async (event: React.FormEvent) => {
     event.preventDefault()
-    if (!draft.ready || queued) return
+    if (!draft.ready || queued || pending || needsConfirmation) return
     const nextError = validateEdit(table, values, activeMeasure)
     if (nextError) {
       setValidationError(nextError)
@@ -80,7 +91,13 @@ export function OfficerEditDialog({
     }
     setValidationError(null)
     try {
-      await onSave(values, draft.clientRef)
+      const acknowledged = table === 'person' && values.phone && values.phone === sharedContact
+      if (table === 'harvest_report') setSubmittedKg(values.quantity_kg)
+      await onSave({
+        ...values,
+        ...(acknowledged && { shared_phone_acknowledged: 'yes' }),
+        ...(unusual && confirmation && { exception_reason: confirmation.reason.trim() }),
+      }, draft.clientRef)
       await draft.finish()
       onComplete?.()
     } catch {
@@ -132,7 +149,10 @@ export function OfficerEditDialog({
                 value={values?.[field.name] ?? ''}
                 required={field.required}
                 step={field.step}
-                onChange={(event) => draft.field(field.name)[1](event.target.value)}
+                onChange={(event) => {
+                  if (field.name === 'quantity_kg') setConfirmation(undefined)
+                  draft.field(field.name)[1](event.target.value)
+                }}
                 disabled={pending}
                 style={inputStyle}
               />
@@ -144,6 +164,14 @@ export function OfficerEditDialog({
             )}
           </label>
         ))}
+        {!queued && unusual && <HarvestException value={confirmation} onChange={setConfirmation} pending={pending} />}
+        {!queued && table === 'person' && values.phone && values.phone !== initialValues.phone && (
+          <label className="flex min-h-12 items-center gap-3">
+            <input type="checkbox" className="size-5 shrink-0" disabled={pending}
+              checked={sharedContact === values.phone} onChange={event => setSharedContact(event.target.checked ? values.phone : '')} />
+            {t('register.sharedConfirm')}
+          </label>
+        )}
         {!queued && (validationError || refusal != null) && (
           <p role="alert" data-testid="officer-edit-error" style={{ color: 'var(--flag-ink)', fontSize: 13 }}>
             {refusal != null ? errorText(refusal, t) : validationError}
@@ -153,7 +181,7 @@ export function OfficerEditDialog({
           <button type="button" data-testid="officer-edit-cancel" onClick={onCancel} disabled={pending} style={secondaryStyle}>
             {t('officerEdit.cancel')}
           </button>
-          {!queued && <button type="submit" data-testid="officer-edit-save" disabled={!draft.ready || pending} style={primaryStyle}>
+          {!queued && <button type="submit" data-testid="officer-edit-save" disabled={!draft.ready || pending || needsConfirmation} style={primaryStyle}>
             {pending ? t('officerEdit.saving') : t('officerEdit.save')}
           </button>}
         </div>

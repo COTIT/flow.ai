@@ -29,9 +29,12 @@ import type {
   EnvelopeEquipmentResource,
   EquipmentCategoryRequest,
   EquipmentRequest,
+  EquipmentUpdate,
   FarmEquipmentCategoriesListParams,
+  FarmEquipmentHistoryParams,
   FarmEquipmentListParams,
   MessageBody,
+  PaginatedCatalogueHistoryEntry,
   PaginatedEquipmentCategoryResource,
   PaginatedEquipmentResource,
   ValidationErrorBody
@@ -486,6 +489,184 @@ export function useFarmEquipmentGet<TData = Awaited<ReturnType<typeof farmEquipm
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
 
   const queryOptions = getFarmEquipmentGetQueryOptions(workspace,equipment,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Ops or admin. Send expected_updated_at and exactly one of values or is_active. Currency and id remain fixed.
+ * @summary Edit, retire or restore a equipment listing
+ */
+export const farmEquipmentUpdate = (
+    workspace: string,
+    equipment: string,
+    equipmentUpdate: BodyType<EquipmentUpdate>,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeEquipmentResource>(
+      {url: `/workspace/${workspace}/farm/equipment/${equipment}`, method: 'PATCH',
+      headers: {'Content-Type': 'application/json', },
+      data: equipmentUpdate, signal
+    },
+      options);
+    }
+
+
+
+
+export const getFarmEquipmentUpdateMutationKey = () => ['farmEquipmentUpdate'] as const;
+
+export const getFarmEquipmentUpdateMutationOptions = <TError = ErrorType<MessageBody | ValidationErrorBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof farmEquipmentUpdate>>, TError,FarmEquipmentUpdateMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof farmEquipmentUpdate>>, TError,FarmEquipmentUpdateMutationVariables, TContext> => {
+
+const mutationKey = getFarmEquipmentUpdateMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof farmEquipmentUpdate>>, FarmEquipmentUpdateMutationVariables> = (props) => {
+          const {workspace,equipment,data} = props ?? {};
+
+          return  farmEquipmentUpdate(workspace,equipment,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type FarmEquipmentUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof farmEquipmentUpdate>>>
+    export type FarmEquipmentUpdateMutationBody = BodyType<EquipmentUpdate>
+    export type FarmEquipmentUpdateMutationError = ErrorType<MessageBody | ValidationErrorBody>
+    export type FarmEquipmentUpdateMutationVariables = {workspace: string;equipment: string;data: BodyType<EquipmentUpdate>}
+
+    /**
+ * @summary Edit, retire or restore a equipment listing
+ */
+export const useFarmEquipmentUpdate = <TError = ErrorType<MessageBody | ValidationErrorBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof farmEquipmentUpdate>>, TError,FarmEquipmentUpdateMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof farmEquipmentUpdate>>,
+        TError,
+        FarmEquipmentUpdateMutationVariables,
+        TContext
+      > => {
+      return useMutation(getFarmEquipmentUpdateMutationOptions(options), queryClient);
+    }
+    /**
+ * Ops or admin. Most recent first.
+ * @summary List changes to a equipment listing
+ */
+export const farmEquipmentHistory = (
+    workspace: string,
+    equipment: string,
+    params?: FarmEquipmentHistoryParams,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<PaginatedCatalogueHistoryEntry>(
+      {url: `/workspace/${workspace}/farm/equipment/${equipment}/history`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+
+
+
+
+export const getFarmEquipmentHistoryQueryKey = (workspace: string,
+    equipment: string,
+    params?: FarmEquipmentHistoryParams,) => {
+    return [
+    `/workspace/${workspace}/farm/equipment/${equipment}/history`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getFarmEquipmentHistoryQueryOptions = <TData = Awaited<ReturnType<typeof farmEquipmentHistory>>, TError = ErrorType<MessageBody>>(workspace: string,
+    equipment: string,
+    params?: FarmEquipmentHistoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof farmEquipmentHistory>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getFarmEquipmentHistoryQueryKey(workspace,equipment,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof farmEquipmentHistory>>> = ({ signal }) => farmEquipmentHistory(workspace,equipment,params, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspace !== null && workspace !== undefined && equipment !== null && equipment !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof farmEquipmentHistory>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type FarmEquipmentHistoryQueryResult = NonNullable<Awaited<ReturnType<typeof farmEquipmentHistory>>>
+export type FarmEquipmentHistoryQueryError = ErrorType<MessageBody>
+
+
+export function useFarmEquipmentHistory<TData = Awaited<ReturnType<typeof farmEquipmentHistory>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    equipment: string,
+    params: undefined |  FarmEquipmentHistoryParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof farmEquipmentHistory>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof farmEquipmentHistory>>,
+          TError,
+          Awaited<ReturnType<typeof farmEquipmentHistory>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useFarmEquipmentHistory<TData = Awaited<ReturnType<typeof farmEquipmentHistory>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    equipment: string,
+    params?: FarmEquipmentHistoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof farmEquipmentHistory>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof farmEquipmentHistory>>,
+          TError,
+          Awaited<ReturnType<typeof farmEquipmentHistory>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useFarmEquipmentHistory<TData = Awaited<ReturnType<typeof farmEquipmentHistory>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    equipment: string,
+    params?: FarmEquipmentHistoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof farmEquipmentHistory>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary List changes to a equipment listing
+ */
+
+export function useFarmEquipmentHistory<TData = Awaited<ReturnType<typeof farmEquipmentHistory>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    equipment: string,
+    params?: FarmEquipmentHistoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof farmEquipmentHistory>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getFarmEquipmentHistoryQueryOptions(workspace,equipment,params,options)
 
   const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 

@@ -182,3 +182,45 @@ test("signing out ends the token and forgets it", async ({ page }) => {
   await expect(page).toHaveURL(/\/login/)
   expect(await allStorage(page)).not.toContain("e2e-token")
 })
+
+test("cold start reaches sign-in without mounting an error page", async ({ page }) => {
+  await page.addInitScript(() => {
+    const observer = new MutationObserver(records => {
+      for (const record of records) {
+        for (const node of record.addedNodes) {
+          const selector = '[data-testid="error-state"]'
+          if (node instanceof Element && (node.matches(selector) || node.querySelector(selector))) {
+            document.documentElement.dataset.startupError = "true"
+          }
+        }
+      }
+    })
+    observer.observe(document, { childList: true, subtree: true })
+  })
+  await mockApi(page, {})
+  await page.goto("/")
+  await expect(page.getByLabel("Phone number or email")).toBeVisible()
+  expect(await page.locator("html").getAttribute("data-startup-error")).toBeNull()
+})
+
+test("a phone-only farmer can voluntarily replace the password using current credentials", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("ruaha360:tours-seen", JSON.stringify(["farmer:u1"])))
+  await mockApi(page, {
+    ...farmerHome,
+    "POST /farm/login": farmLogin(false),
+    "GET /farm/me": me({ name: "Neema", email: null, phone: "+255712345678", memberships: [role("farmer")] }),
+    "GET /workspace/w1/farm/villages": villages,
+    "POST /farm/password": { status: 204 },
+  })
+  await signIn(page, "0712 345 678", "previous-pass")
+  await page.getByTestId("user-menu-trigger").click()
+  await page.getByTestId("change-password").click()
+  await page.getByTestId("set-password-current").fill("previous-pass")
+  await page.getByTestId("set-password-new").fill("another-pass")
+  await page.getByTestId("set-password-confirm").fill("another-pass")
+  const change = page.waitForRequest("**/v1/farm/password")
+  await page.getByTestId("set-password-submit").click()
+  expect((await change).postDataJSON()).toEqual({ current_password: "previous-pass", password: "another-pass" })
+  await expect(page).toHaveURL(/\/farm$/)
+  expect(await allStorage(page)).not.toMatch(/previous-pass|another-pass/)
+})

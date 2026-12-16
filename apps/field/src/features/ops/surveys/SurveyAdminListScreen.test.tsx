@@ -120,15 +120,24 @@ describe('the survey table', () => {
     const row = screen.getByTestId('survey-row')
     expect(row).toHaveTextContent('Harvest intentions')
     expect(within(row).getByTestId('status-pill')).toHaveAttribute('data-status', 'live')
-    expect(row.textContent).toMatch(/TZS\s5,000\.00/)
+    expect(row.textContent).toMatch(/TZS\s5,000/)
     expect(within(row).getByTestId('survey-responses')).toHaveTextContent('3')
   })
 
   test("shows the API's collected and not-yet-collected sums per survey", () => {
     render(<SurveyAdminListScreen />)
     const row = screen.getByTestId('survey-row')
-    expect(within(row).getByTestId('survey-redeemed').textContent).toMatch(/^2 · TZS\s10,000\.00$/)
-    expect(within(row).getByTestId('survey-outstanding').textContent).toMatch(/^1 · TZS\s5,000\.00$/)
+    expect(within(row).getByTestId('survey-redeemed').textContent).toMatch(/^2 · TZS\s10,000$/)
+    expect(within(row).getByTestId('survey-outstanding').textContent).toMatch(/^1 · TZS\s5,000$/)
+  })
+
+  test('shows expired surveys and voucher counts from the API', () => {
+    const row = survey({ closes_at: '2000-01-01T00:00:00Z' })
+    useSurveyAdminList.mockReturnValue({ data: [{ ...row, summary: { ...row.summary, expired_count: 2, void_count: 3 } }] })
+    render(<SurveyAdminListScreen />)
+    expect(screen.getByTestId('status-pill')).toHaveAttribute('data-status', 'expired')
+    expect(screen.getByTestId('survey-expired')).toHaveTextContent('2')
+    expect(screen.getByTestId('survey-void')).toHaveTextContent('3')
   })
 
   test('no sums is shown as unknown, never 0', () => {
@@ -193,6 +202,52 @@ describe('the survey table', () => {
 })
 
 describe('authoring controls', () => {
+  test('training drafts share three bilingual prompts and keep distinct final questions', async () => {
+    asAdmin()
+    const payloads = []
+    for (const name of ['before', 'after']) {
+      const { unmount } = render(<SurveyAdminListScreen />)
+      await userEvent.click(screen.getByTestId('survey-create-open'))
+      await userEvent.selectOptions(screen.getByLabelText('Questionnaire template'), name)
+      expect(screen.getByText('Do you dry grain before storing it?')).toBeVisible()
+      await userEvent.type(screen.getByTestId('survey-new-reward'), '5000')
+      await userEvent.click(screen.getByTestId('survey-new-submit'))
+      await waitFor(() => expect(navigate).toHaveBeenCalledTimes(payloads.length + 1))
+      payloads.push(mutateAsync.mock.lastCall?.[0])
+      unmount()
+    }
+    expect(mutateAsync).toHaveBeenCalledTimes(2)
+    expect(payloads[0].title_en).toBe('Before training on grain storage')
+    expect(payloads[1].title_sw).toBe('Baada ya mafunzo ya kuhifadhi nafaka')
+    const [before, after] = payloads.map(p => p.starter_questions)
+    expect(before).toHaveLength(4)
+    expect(before[0]).toMatchObject({ position: 1, kind: 'yes_no', prompt_sw: 'Je, unakausha nafaka kabla ya kuzihifadhi?' })
+    expect(before.slice(0, 3)).toEqual(after.slice(0, 3))
+    expect(before[3].prompt_en).not.toEqual(after[3].prompt_en)
+  })
+
+  test('non-farmer templates download only the bilingual draft and never create a survey', async () => {
+    asAdmin()
+    render(<SurveyAdminListScreen />)
+    await userEvent.click(screen.getByTestId('survey-create-open'))
+    await userEvent.type(screen.getByTestId('survey-new-title'), 'Existing farmer draft')
+    const picker = screen.getByLabelText('Questionnaire template')
+    await userEvent.selectOptions(picker, 'community')
+    expect(screen.getByText(/Draft for review only/)).toBeVisible()
+    expect(screen.queryByTestId('survey-new-reward')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('survey-new-submit')).not.toBeInTheDocument()
+    const link = screen.getByRole('link', { name: /Download editable draft/ })
+    expect(link).toHaveAttribute('download', 'survey-community.txt')
+    const draft = decodeURIComponent(link.getAttribute('href')!)
+    expect(draft).toContain('Is it easy to access the service?')
+    expect(draft).toContain('Je, ni rahisi kupata huduma?')
+    expect(draft).not.toContain('Existing farmer draft')
+    fireEvent.submit(picker.closest('form')!)
+    expect(mutateAsync).not.toHaveBeenCalled()
+    await userEvent.selectOptions(picker, 'after')
+    expect(screen.getByTestId('survey-new-title')).toHaveValue('Existing farmer draft')
+  })
+
   test('ops see no "New survey" control', () => {
     render(<SurveyAdminListScreen />)
     expect(screen.queryByTestId('survey-create-open')).not.toBeInTheDocument()

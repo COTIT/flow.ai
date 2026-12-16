@@ -6,6 +6,7 @@ export const role = (
   village: { id: string; name: string } | null = { id: "v1", name: "Ilundo" }
 ) => ({
   id: `m-${role}`,
+  can_manage_supply_links: role === "admin",
   workspace_id: "w1",
   workspace_name: "ruaha-demo",
   display_name: "Ruaha demo",

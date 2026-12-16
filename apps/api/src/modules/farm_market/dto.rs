@@ -361,6 +361,7 @@ impl From<DemandRow> for BuyerDemandResource {
     retries safe."
 )]
 pub struct BuyerDemandRequest {
+    quantity_confirmed: Option<bool>,
     #[schema(value_type = Option<Uuid>)]
     id: Option<String>,
     #[schema(value_type = Uuid)]
@@ -439,6 +440,7 @@ impl Validate for BuyerDemandRequest {
             None,
         );
         Some(NewDemand {
+            quantity_confirmed: self.quantity_confirmed.unwrap_or(false),
             id,
             buyer_id: buyer_id?,
             crop_id: crop_id?,
@@ -887,4 +889,22 @@ impl From<MatchRow> for DemandMatchResource {
                 .map(|(id, status)| MatchOpportunityRef { id, status }),
         }
     }
+}
+
+#[derive(Deserialize, ToSchema)]
+pub struct DemandChange {
+    pub action: String,
+    pub updated_at: DateTime<Utc>,
+    pub reason: String,
+    pub quantity_kg: Option<String>,
+    pub window_start: Option<NaiveDate>,
+    pub window_end: Option<NaiveDate>,
+    pub quality_note: Option<String>,
+    pub delivery_point: Option<String>,
+    pub quantity_confirmed: Option<bool>,
+}
+
+#[derive(Deserialize, Serialize, ToSchema)]
+pub struct DemandLimit {
+    pub quantity_kg: Option<String>,
 }

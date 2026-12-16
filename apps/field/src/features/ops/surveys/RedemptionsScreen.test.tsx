@@ -90,6 +90,7 @@ describe('the date range', () => {
     search.mockReturnValue({ from: 'last-week', to: '2026-09-15' })
     render(<RedemptionsScreen />)
     expect(useRedemptions).toHaveBeenCalledWith('2026-09-22', '2026-09-15')
+    expect(screen.getByRole('alert')).toHaveTextContent('The end date must be on or after the start date.')
   })
 
   test('changing a date writes it to the URL', () => {
@@ -125,7 +126,7 @@ describe('the totals', () => {
     expect(rows[0]).toHaveTextContent('29 Sep 2026')
     expect(rows[0]).toHaveTextContent('Asha Officer')
     expect(rows[0]).toHaveTextContent('2')
-    expect(rows[0]).toHaveTextContent('TZS 10,000.00')
+    expect(rows[0]).toHaveTextContent('TZS 10,000')
   })
 })
 
@@ -139,7 +140,7 @@ describe('the log', () => {
     expect(row).toHaveTextContent('Ilundo')
     expect(row).toHaveTextContent('Mwakalinga household')
     expect(row).toHaveTextContent('Harvest intentions')
-    expect(row).toHaveTextContent('TZS 5,000.00')
+    expect(row).toHaveTextContent('TZS 5,000')
     expect(row).toHaveTextContent('NIDA card')
   })
 

@@ -103,10 +103,15 @@ describe('navItemsFor', () => {
       '/ops/crops',
       '/ops/surveys',
       '/officer/redeem',
-      '/ops/supply-links',
       '/ops/dispatch',
       '/ops/tower',
     ])
+  })
+
+  test('supply links require a workspace grant, even for a farm admin', () => {
+    const visible = (grant: boolean) => navItemsFor('ops', [{ ...m('admin'), canManageSupplyLinks: grant }]).some(i => i.to === '/ops/supply-links')
+    expect(visible(false)).toBe(false)
+    expect(visible(true)).toBe(true)
   })
 
   // Brenda #5: ops and admin redeem vouchers too (held-for-audit ones only they may), so the

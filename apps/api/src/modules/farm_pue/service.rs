@@ -9,7 +9,6 @@ use crate::{
     error::AppError,
     http::{farm::FarmAccess, workspace::NOT_ALLOWED},
     modules::{
-        farm_catalogue::repo::find_equipment,
         farm_pue::{
             dto::{NewPreview, NewRequest},
             repo::{self, EnergyRow, NewRow, Pick, PipelineRow, PreviewRow, RequestRow, Seen},
@@ -34,6 +33,7 @@ pub async fn list(
 ) -> Result<(Vec<RequestRow>, i64), AppError> {
     let scope = access.staff_scope();
     let seen = Seen {
+        actor: access.user_id,
         ws: access.workspace_id,
         all: scope.all,
         villages: &scope.villages,
@@ -136,28 +136,31 @@ pub async fn create(
         };
     }
     if let Some(farm) = r.farm_id
-        && !repo::farm_in(&state.db, ws, village, farm).await?
+        && (!repo::farm_in(&state.db, ws, village, farm).await?
+            || !crate::modules::farm_records::repo::farm_ids_of(&state.db, ws, person)
+                .await?
+                .contains(&farm))
     {
         return Err(invalid("farm_id"));
     }
-    let machine = find_equipment(&state.db, ws, r.equipment_id)
+    let mut tx = access.begin(&state.db).await?;
+    let (can_rent, can_buy) = repo::lock_offer(&mut tx, ws, r.equipment_id)
         .await?
         .ok_or_else(|| invalid("equipment_id"))?;
     // RUAHA pue_request_acquisition_check: ask only for what the catalogue offers.
     match r.acquisition.as_str() {
-        "rent" if !machine.can_rent => {
+        "rent" if !can_rent => {
             return Err(AppError::Unprocessable(
                 "this equipment is not offered for rent".into(),
             ));
         }
-        "buy" if !machine.can_buy => {
+        "buy" if !can_buy => {
             return Err(AppError::Unprocessable(
                 "this equipment is not offered for sale".into(),
             ));
         }
         _ => {}
     }
-    let mut tx = access.begin(&state.db).await?;
     let new = NewRow {
         id: r.id,
         village_id: village,
@@ -195,10 +198,12 @@ pub async fn transition(
 ) -> Result<RequestRow, AppError> {
     let id = Uuid::parse_str(id).map_err(|_| AppError::NotFound)?;
     let mut tx = access.begin(&state.db).await?;
-    let (village, person, from) = repo::lock(&mut tx, access.workspace_id, id)
+    let (village, person, from, author) = repo::lock(&mut tx, access.workspace_id, id)
         .await?
         .ok_or(AppError::NotFound)?;
-    if access.person_id != Some(person) && !access.staff_in(village) {
+    if access.person_id != Some(person)
+        && (!access.staff_in(village) || (from == "draft" && author != Some(access.user_id)))
+    {
         return Err(AppError::NotFound);
     }
     match rules::check(&from, to, access.manages()) {
@@ -209,6 +214,11 @@ pub async fn transition(
         }
         Err(Refusal::NotReviewer) => return Err(AppError::Forbidden(REVIEW_ONLY)),
         Ok(()) => {}
+    }
+    if to == "submitted" && !repo::draft_still_offered(&mut tx, access.workspace_id, id).await? {
+        return Err(AppError::Unprocessable(
+            "This equipment is no longer offered for this request.".into(),
+        ));
     }
     repo::move_to(&mut tx, access.workspace_id, id, to, access.user_id, note).await?;
     tx.commit().await?;
@@ -246,19 +256,22 @@ pub async fn preview(
     p: NewPreview,
 ) -> Result<Option<PreviewRow>, AppError> {
     let ws = access.workspace_id;
-    if find_equipment(&state.db, ws, p.equipment_id)
+    let mut tx = access.begin(&state.db).await?;
+    if repo::lock_offer(&mut tx, ws, p.equipment_id)
         .await?
         .is_none()
     {
         return Err(invalid("equipment_id"));
     }
-    Ok(repo::preview(
-        &state.db,
+    let preview = repo::preview(
+        &mut *tx,
         ws,
         p.equipment_id,
         p.quantity,
         p.hours_per_day,
         p.days_per_week,
     )
-    .await?)
+    .await?;
+    tx.commit().await?;
+    Ok(preview)
 }

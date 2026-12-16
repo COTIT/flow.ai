@@ -53,7 +53,7 @@ test("ops sees the catalogue: machines with indicative prices, and their categor
   const row = page.getByTestId("catalogue-row")
   await expect(row).toHaveCount(1)
   await expect(row).toContainText("Maize mill")
-  await expect(row.getByTestId("catalogue-price")).toContainText("TZS 22,000,000.00")
+  await expect(row.getByTestId("catalogue-price")).toContainText("TZS 22,000,000")
   await expect(row.getByTestId("catalogue-price")).toContainText(/indicative/i)
   await expect(page.getByTestId("category-row")).toContainText(["Milling"])
   await expectNoHorizontalScroll(page)
@@ -142,4 +142,24 @@ test("a replayed create (200, the stored row) is accepted like a new one", async
   await expect(page.getByTestId("category-code")).toHaveValue("")
   await expect(page.getByTestId("category-create-error")).toHaveCount(0)
   expect(sent.filter((s) => s.key === `POST ${CATS}`)).toHaveLength(1)
+})
+
+test("ops checks history and retires a machine without deleting it", async ({ page }) => {
+  const path = `${EQUIPMENT}/${mill.id}`
+  const retired = { ...mill, is_active: false, updated_at: "2026-10-12T00:00:00Z" }
+  const sent = await open(page, {
+    extra: {
+      [`GET ${path}/history`]: equipment({ id: "1", actor_name: "Omari", action: "created", changed_fields: [], occurred_at: mill.created_at }),
+      [`PATCH ${path}`]: one(retired),
+    },
+    effects: { [`PATCH ${path}`]: routes => { routes[`GET ${EQUIPMENT}`] = equipment(retired) } },
+  })
+  await page.getByTestId("catalogue-manage").click()
+  await expect(page.getByTestId("catalogue-history")).toContainText("Omari")
+  await page.getByTestId("catalogue-status").click()
+  expect(sent).toHaveLength(0)
+  await page.getByTestId("confirm-dialog-confirm").click()
+  await expect(page.getByTestId("catalogue-row")).toContainText("Retired")
+  expect(sent).toEqual([{ key: `PATCH ${path}`, body: { expected_updated_at: mill.updated_at, is_active: false } }])
+  await expectNoHorizontalScroll(page)
 })

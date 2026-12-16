@@ -6,6 +6,8 @@ const useSession = vi.fn()
 const useSurveyEligibility = vi.fn()
 const useSurvey = vi.fn()
 const mutateAsync = vi.fn()
+const readSubmission = vi.fn()
+const correct = vi.fn()
 
 const SURVEY = 'f1000000-0000-4000-8000-000000000001'
 const VOUCHER = '51000000-0000-4000-8000-000000000001'
@@ -35,6 +37,8 @@ const submitState: { isPending: boolean; error: Error | null; data: unknown } = 
 vi.mock('@/features/farmer/useSurveys', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/features/farmer/useSurveys')>()),
   useSurvey: (id: string) => useSurvey(id),
+  useSurveySubmission: (surveyId: string, responseId: string) => readSubmission(surveyId, responseId),
+  useRequestSurveyCorrection: () => ({ mutate: correct, isPending: false, error: null }),
   // No `mutate`: its per-call callbacks are skipped after unmount, so the
   // screen must chain the draft's finish on mutateAsync instead.
   useSubmitSurvey: () => ({ mutateAsync, reset: vi.fn(), ...submitState }),
@@ -83,6 +87,7 @@ const questions = [
 
 const survey = (over: Record<string, unknown> = {}) => ({
   id: SURVEY,
+  revision: 4,
   title_en: 'Maize storage — DEMO',
   title_sw: null,
   description_en: 'How you store maize after harvest.',
@@ -109,6 +114,8 @@ function given({ eligibility = [row()] as unknown[], data = survey() as unknown 
 }
 
 beforeEach(async () => {
+  readSubmission.mockReset()
+  correct.mockReset()
   mutateAsync.mockReset()
   mutateAsync.mockResolvedValue({ response_id: 'r1', voucher_id: VOUCHER, code: 'K7QXM2PA9D' })
   submitState.isPending = false
@@ -124,6 +131,15 @@ const submitButton = () => screen.getByTestId('survey-submit')
 const ready = () => waitFor(() => expect(submitButton()).toBeEnabled())
 
 describe('SurveyScreen states', () => {
+  test('an empty questionnaire offers a retry without a submit button', () => {
+    const refetch = vi.fn()
+    useSurvey.mockReturnValue({ data: survey({ questions: [] }), refetch })
+    render(<SurveyScreen />)
+    fireEvent.click(screen.getByTestId('error-retry'))
+    expect(refetch).toHaveBeenCalledOnce()
+    expect(screen.queryByTestId('survey-submit')).not.toBeInTheDocument()
+  })
+
   test('asks for the survey in the route', () => {
     render(<SurveyScreen />)
     expect(useSurvey).toHaveBeenCalledWith(SURVEY)
@@ -200,7 +216,7 @@ describe('the answer form', () => {
     render(<SurveyScreen />)
 
     const incentive = screen.getByTestId('survey-incentive')
-    expect(incentive).toHaveTextContent('TZS 5,000.00')
+    expect(incentive).toHaveTextContent('TZS 5,000')
     expect(incentive).toHaveTextContent('Paid in cash at the Ruaha office')
   })
 
@@ -252,6 +268,7 @@ describe('the answer form', () => {
     fireEvent.change(screen.getByRole('textbox', { name: /Anything else/ }), { target: { value: 'We use a crib' } })
     fireEvent.click(screen.getByRole('radio', { name: 'No' }))
     fireEvent.click(submitButton())
+    fireEvent.click(screen.getByTestId('survey-confirm'))
 
     await waitFor(() => expect(mutateAsync).toHaveBeenCalledTimes(1))
     const [input] = mutateAsync.mock.calls[0]
@@ -268,6 +285,7 @@ describe('the answer form', () => {
     fireEvent.click(screen.getByRole('checkbox', { name: 'Weevils' }))
     expect(screen.getByRole('checkbox', { name: 'Weevils' })).not.toBeChecked()
     fireEvent.click(submitButton())
+    fireEvent.click(screen.getByTestId('survey-confirm'))
 
     await waitFor(() => expect(mutateAsync).toHaveBeenCalledTimes(1))
     expect(mutateAsync.mock.calls[0][0].answers.q2).toEqual(['rat'])
@@ -279,6 +297,7 @@ describe('the answer form', () => {
     render(<SurveyScreen />)
     await ready()
     fireEvent.click(submitButton())
+    fireEvent.click(screen.getByTestId('survey-confirm'))
 
     await waitFor(() => expect(mutateAsync).toHaveBeenCalledTimes(1))
     expect(mutateAsync.mock.calls[0][0].answers).toEqual({})
@@ -334,7 +353,9 @@ describe('the answer form', () => {
     await ready()
 
     fireEvent.click(submitButton())
-    fireEvent.click(submitButton())
+    const confirm = screen.getByTestId('survey-confirm')
+    fireEvent.click(confirm)
+    fireEvent.click(confirm)
     await waitFor(() => expect(mutateAsync).toHaveBeenCalledTimes(1))
     await act(async () => resolve({ voucher_id: VOUCHER }))
     expect(mutateAsync).toHaveBeenCalledTimes(1)
@@ -395,6 +416,7 @@ describe('the draft', () => {
     render(<SurveyScreen />)
     await waitFor(() => expect(screen.getByRole('radio', { name: 'Yes' })).toBeChecked())
     fireEvent.click(submitButton())
+    fireEvent.click(screen.getByTestId('survey-confirm'))
 
     await waitFor(() => expect(mutateAsync).toHaveBeenCalledTimes(1))
     expect(mutateAsync.mock.calls[0][0].clientRef).toBe(stored.clientRef)
@@ -408,12 +430,14 @@ describe('the draft', () => {
     await waitFor(async () => expect(await indexedDbDraftStore.get(KEY)).toBeDefined())
 
     fireEvent.click(submitButton())
+    fireEvent.click(screen.getByTestId('survey-confirm'))
     await waitFor(() => expect(mutateAsync).toHaveBeenCalledTimes(1))
     await ready()
     // Not confirmed, so not cleared.
     expect(await indexedDbDraftStore.get(KEY)).toBeDefined()
 
     fireEvent.click(submitButton())
+    fireEvent.click(screen.getByTestId('survey-confirm'))
     await waitFor(() => expect(mutateAsync).toHaveBeenCalledTimes(2))
     expect(mutateAsync.mock.calls[1][0].clientRef).toBe(mutateAsync.mock.calls[0][0].clientRef)
   })
@@ -425,6 +449,7 @@ describe('the draft', () => {
     await waitFor(async () => expect(await indexedDbDraftStore.get(KEY)).toBeDefined())
 
     fireEvent.click(submitButton())
+    fireEvent.click(screen.getByTestId('survey-confirm'))
     await waitFor(() => expect(mutateAsync).toHaveBeenCalledTimes(1))
     await waitFor(async () => expect(await indexedDbDraftStore.get(KEY)).toBeUndefined())
   })
@@ -444,13 +469,37 @@ test('assisted answers require fresh consent before disclosing or submitting the
   render(<SurveyAnswerForm survey={survey() as never} submit={submit as never} assistedPersonId="person" />)
   expect(submitButton()).toBeDisabled()
   expect(screen.queryByTestId('survey-question')).not.toBeInTheDocument()
+  expect(screen.getByTestId('assisted-read-through').children).toHaveLength(5)
   fireEvent.submit(screen.getByTestId('survey-form'))
   expect(mutateAsync).not.toHaveBeenCalled()
   fireEvent.click(screen.getByRole('checkbox'))
+  expect(screen.queryByTestId('assisted-read-through')).not.toBeInTheDocument()
   await ready()
   expect(screen.getAllByTestId('survey-question')).toHaveLength(5)
   fireEvent.click(submitButton())
+  fireEvent.click(screen.getByTestId('survey-confirm'))
   await waitFor(() => expect(mutateAsync).toHaveBeenCalledTimes(1))
+})
+
+test.each([
+  ['photo', '{'],
+  ['photo', '5'],
+  ['location', '{"latitude":{},"longitude":0}'],
+])('a damaged %s draft (%s) can be cleared without losing other answers', async (kind, value) => {
+  given({ data: survey({ questions: [questions[2], { ...questions[3], kind }] }) })
+  await indexedDbDraftStore.set(KEY, {
+    clientRef: '22222222-2222-4222-8222-222222222222',
+    version: '4',
+    values: { q3: '123', q4: value },
+  })
+  render(<SurveyScreen />)
+  expect(await screen.findByRole('alert')).toHaveTextContent('This saved answer cannot be read')
+  expect(submitButton()).toBeDisabled()
+  fireEvent.click(screen.getByRole('button', { name: 'Remove answer' }))
+  await ready()
+  fireEvent.click(submitButton())
+  expect(screen.getByTestId('survey-answer-review')).toHaveTextContent('123')
+  expect(mutateAsync).not.toHaveBeenCalled()
 })
 
 test('optional photo is downsampled before attaching, and location requires a separate action', async () => {
@@ -477,6 +526,7 @@ test('optional photo is downsampled before attaching, and location requires a se
     fireEvent.click(screen.getByRole('button', { name: 'Use my current location' }))
     await screen.findByText('-8.1, 32.5')
     fireEvent.click(submitButton())
+    fireEvent.click(screen.getByTestId('survey-confirm'))
     await waitFor(() => expect(mutateAsync).toHaveBeenCalledTimes(1))
     expect(mutateAsync.mock.calls[0][0].answers.q4).toEqual({
       jpeg: 'Zm9v', captured_at: expect.stringMatching(/Z$/), location: { latitude: -8.1, longitude: 32.5 },
@@ -485,5 +535,103 @@ test('optional photo is downsampled before attaching, and location requires a se
     vi.restoreAllMocks()
     vi.unstubAllGlobals()
     Reflect.deleteProperty(navigator, 'geolocation')
+  }
+})
+
+test('review uses human labels and returns to the draft without sending', async () => {
+  render(<SurveyScreen />)
+  await ready()
+  fireEvent.click(screen.getByRole('radio', { name: 'In a crib' }))
+  fireEvent.click(screen.getByRole('radio', { name: 'No' }))
+  fireEvent.click(submitButton())
+  expect(screen.getByTestId('survey-answer-review')).toHaveTextContent('In a crib')
+  expect(screen.getByTestId('survey-answer-review')).toHaveTextContent('No answer')
+  expect(screen.getByRole('heading', { name: 'Review answers' })).toHaveFocus()
+  fireEvent.click(screen.getByRole('button', { name: 'Go back to answers' }))
+  expect(screen.getByRole('radio', { name: 'In a crib' })).toBeChecked()
+  expect(mutateAsync).not.toHaveBeenCalled()
+})
+
+test('response review loads on demand and requests a correction without resubmission', () => {
+  given({ eligibility: [row({ eligible: false, response_id: 'r1', voucher_id: VOUCHER })] })
+  readSubmission.mockReturnValue({ data: { answers: { q1: 'house', q3: 12, q5: false }, submitted_at: '2026-01-01T09:00:00Z' } })
+  render(<SurveyScreen />)
+  expect(readSubmission).not.toHaveBeenCalled()
+  fireEvent.click(screen.getByRole('button', { name: 'Review my submitted answers' }))
+  expect(readSubmission).toHaveBeenCalledWith(SURVEY, 'r1')
+  expect(screen.getByTestId('survey-answer-review')).toHaveTextContent('In the house')
+  expect(screen.getByTestId('survey-answer-review')).toHaveTextContent('12')
+  const request = screen.getByRole('button', { name: 'Request a correction' })
+  expect(request).toBeDisabled()
+  fireEvent.change(screen.getByLabelText('What needs to be corrected?'), { target: { value: ' I meant 14 bags. ' } })
+  fireEvent.click(request)
+  expect(correct).toHaveBeenCalledWith('I meant 14 bags.')
+  expect(mutateAsync).not.toHaveBeenCalled()
+})
+
+test('saving a local draft preserves its timestamp, and only confirmed delete clears it', async () => {
+  render(<SurveyScreen />)
+  await ready()
+  fireEvent.click(screen.getByRole('radio', { name: 'Yes' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Save draft on this device' }))
+  expect(await screen.findByText(/Saved on this device/)).toBeInTheDocument()
+  expect(await indexedDbDraftStore.get(KEY)).toMatchObject({ savedAt: expect.any(Number), version: '4', values: { q5: 'yes' } })
+  fireEvent.click(screen.getByRole('button', { name: 'Delete draft' }))
+  expect(await indexedDbDraftStore.get(KEY)).toBeDefined()
+  fireEvent.click(screen.getByTestId('confirm-dialog-confirm'))
+  await waitFor(() => expect(screen.getByRole('radio', { name: 'Yes' })).not.toBeChecked())
+  expect(await indexedDbDraftStore.get(KEY)).toBeUndefined()
+  expect(mutateAsync).not.toHaveBeenCalled()
+})
+
+test('reads questions only with a local voice for the active language, never answers', async () => {
+  const remote = { lang: 'en-US', localService: false }
+  const local = { lang: 'en-GB', localService: true }
+  const synth = { getVoices: () => [remote, local], addEventListener: vi.fn(), removeEventListener: vi.fn(), speak: vi.fn(), cancel: vi.fn() }
+  vi.stubGlobal('speechSynthesis', synth)
+  vi.stubGlobal('SpeechSynthesisUtterance', class { text: string; constructor(text: string) { this.text = text } })
+  try {
+    const ui = render(<SurveyScreen />)
+    await ready()
+    fireEvent.change(screen.getByRole('textbox', { name: /Anything else/ }), { target: { value: 'My private answer' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Read questions aloud' }))
+    expect(synth.speak.mock.calls[0][0].voice).toBe(local)
+    expect(synth.speak.mock.calls[0][0].text).toContain('Where do you store maize?')
+    expect(synth.speak.mock.calls[0][0].text).not.toContain('My private answer')
+    await act(async () => { await i18n.changeLanguage('sw') })
+    expect(synth.cancel).toHaveBeenCalled()
+    expect(screen.queryByRole('button', { name: 'Soma maswali kwa sauti' })).not.toBeInTheDocument()
+    ui.unmount()
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
+
+test('a device draft from another survey revision never pre-fills answers', async () => {
+  await indexedDbDraftStore.set(KEY, {
+    clientRef: '22222222-2222-4222-8222-222222222222',
+    version: '3',
+    values: { q1: 'crib', q2: '', q3: '123', q4: '', q5: 'yes' },
+  })
+  render(<SurveyScreen />)
+  await ready()
+  expect(screen.getByRole('radio', { name: 'In a crib' })).not.toBeChecked()
+  expect(screen.getByRole('textbox', { name: /How many bags/ })).toHaveValue('')
+})
+
+test('a failed local discard keeps the answers in the form and reports the storage error', async () => {
+  render(<SurveyScreen />)
+  await ready()
+  fireEvent.click(screen.getByRole('radio', { name: 'Yes' }))
+  await waitFor(async () => expect(await indexedDbDraftStore.get(KEY)).toBeDefined())
+  const clear = vi.spyOn(indexedDbDraftStore, 'clear').mockRejectedValueOnce(new Error('Storage unavailable'))
+  try {
+    fireEvent.click(screen.getByRole('button', { name: 'Delete draft' }))
+    fireEvent.click(screen.getByTestId('confirm-dialog-confirm'))
+    expect(await screen.findByTestId('draft-storage-error')).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: 'Yes' })).toBeChecked()
+    expect(await indexedDbDraftStore.get(KEY)).toBeDefined()
+  } finally {
+    clear.mockRestore()
   }
 })

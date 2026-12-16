@@ -7,6 +7,8 @@ use uuid::Uuid;
 
 /// A survey with its money, publisher and questions.
 pub struct SurveyRow {
+    pub revision: i64,
+    pub incentive_cap_minor: Option<i64>,
     pub id: Uuid,
     pub village_id: Option<Uuid>,
     pub title_en: String,
@@ -56,7 +58,10 @@ pub async fn surveys(
 ) -> Result<(Vec<SurveyRow>, i64), sqlx::Error> {
     let rows = sqlx::query_as!(
         SurveyRow,
-        r#"SELECT s.id, s.village_id, s.title_en, s.title_sw, s.description_en, s.description_sw,
+        r#"SELECT s.revision,
+                  CASE WHEN $2 THEN (SELECT max_minor FROM farm_survey_incentive_caps
+                       WHERE workspace_id = s.workspace_id AND currency_id = s.currency_id) END AS incentive_cap_minor,
+                  s.id, s.village_id, s.title_en, s.title_sw, s.description_en, s.description_sw,
                   s.reward_minor, s.currency_id, c.asset_type AS currency, c.decimals,
                   s.max_households,
                   -- numeric: the product can pass bigint; then no total rather than an error.
@@ -95,7 +100,7 @@ pub async fn surveys(
                    WHERE r.survey_id = s.id AND r.deleted_at IS NULL) AS "answered!"
            FROM farm_surveys s
            JOIN currencies c ON c.id = s.currency_id
-           WHERE s.workspace_id = $1 AND ($4::uuid IS NULL OR s.id = $4)
+           WHERE s.workspace_id = $1 AND s.deleted_at IS NULL AND ($4::uuid IS NULL OR s.id = $4)
              AND ($2 OR (s.status <> 'draft' AND (s.village_id IS NULL OR s.village_id = ANY($3))))
            ORDER BY s.created_at DESC, s.id DESC LIMIT $5 OFFSET $6"#,
         s.ws,
@@ -110,7 +115,7 @@ pub async fn surveys(
     .await?;
     let total = sqlx::query_scalar!(
         r#"SELECT count(*) AS "n!" FROM farm_surveys s
-           WHERE s.workspace_id = $1 AND ($4::uuid IS NULL OR s.id = $4)
+           WHERE s.workspace_id = $1 AND s.deleted_at IS NULL AND ($4::uuid IS NULL OR s.id = $4)
              AND ($2 OR (s.status <> 'draft' AND (s.village_id IS NULL OR s.village_id = ANY($3))))"#,
         s.ws,
         s.all,
@@ -175,7 +180,7 @@ pub async fn update(
     sqlx::query!(
         "UPDATE farm_surveys SET village_id = $3, title_en = $4, title_sw = $5, description_en = $6,
              description_sw = $7, reward_minor = $8, currency_id = $9, max_households = $10,
-             audit_percent = $11, closes_at = $12, updated_at = now()
+             audit_percent = $11, closes_at = $12, updated_at = now(), revision = revision + 1
          WHERE workspace_id = $1 AND id = $2",
         ws,
         id,
@@ -197,6 +202,7 @@ pub async fn update(
 
 /// Status of a survey, locked.
 pub struct Lock {
+    pub revision: i64,
     pub status: String,
 }
 
@@ -207,7 +213,7 @@ pub async fn lock(
 ) -> Result<Option<Lock>, sqlx::Error> {
     sqlx::query_as!(
         Lock,
-        "SELECT status FROM farm_surveys WHERE workspace_id = $1 AND id = $2 FOR UPDATE",
+        "SELECT status, revision FROM farm_surveys WHERE workspace_id = $1 AND id = $2 AND deleted_at IS NULL FOR UPDATE",
         ws,
         id
     )
@@ -218,7 +224,7 @@ pub async fn lock(
 pub async fn publish(db: impl PgExecutor<'_>, id: Uuid, by: Uuid) -> Result<(), sqlx::Error> {
     sqlx::query!(
         "UPDATE farm_surveys SET status = 'live', published_at = clock_timestamp(), published_by = $2,
-             closed_at = NULL, updated_at = now() WHERE id = $1",
+             closed_at = NULL, updated_at = now(), revision = revision + 1 WHERE id = $1",
         id,
         by
     )
@@ -229,7 +235,7 @@ pub async fn publish(db: impl PgExecutor<'_>, id: Uuid, by: Uuid) -> Result<(), 
 
 pub async fn close(db: impl PgExecutor<'_>, id: Uuid) -> Result<(), sqlx::Error> {
     sqlx::query!(
-        "UPDATE farm_surveys SET status = 'closed', closed_at = clock_timestamp(), updated_at = now() WHERE id = $1",
+        "UPDATE farm_surveys SET status = 'closed', closed_at = clock_timestamp(), updated_at = now(), revision = revision + 1 WHERE id = $1",
         id
     )
     .execute(db)
@@ -328,6 +334,121 @@ pub async fn delete_question(
     .await?
     .rows_affected();
     Ok(n == 1)
+}
+
+/// Read the edited questions inside their transaction, including uncommitted changes.
+pub async fn edited_questions(db: impl PgExecutor<'_>, survey: Uuid) -> Result<Value, sqlx::Error> {
+    sqlx::query_scalar!(
+        r#"SELECT coalesce(jsonb_agg(jsonb_build_object('id', id, 'position', position, 'kind', kind,
+              'options', options, 'show_if', show_if)), '[]') AS "questions!"
+           FROM farm_survey_questions WHERE survey_id = $1 AND deleted_at IS NULL"#,
+        survey,
+    ).fetch_one(db).await
+}
+
+pub async fn bump_revision(db: impl PgExecutor<'_>, survey: Uuid) -> Result<(), sqlx::Error> {
+    sqlx::query!(
+        "UPDATE farm_surveys SET revision = revision + 1, updated_at = now() WHERE id = $1",
+        survey
+    )
+    .execute(db)
+    .await?;
+    Ok(())
+}
+
+pub async fn swap_questions(
+    db: impl PgExecutor<'_>,
+    survey: Uuid,
+    first: Uuid,
+    second: Uuid,
+) -> Result<bool, sqlx::Error> {
+    let result = sqlx::query!(
+        "UPDATE farm_survey_questions q SET position = other.position, updated_at = now()
+         FROM farm_survey_questions other
+         WHERE q.survey_id = $1 AND other.survey_id = q.survey_id
+           AND q.deleted_at IS NULL AND other.deleted_at IS NULL
+           AND ((q.id = $2 AND other.id = $3) OR (q.id = $3 AND other.id = $2))",
+        survey,
+        first,
+        second,
+    )
+    .execute(db)
+    .await?;
+    Ok(result.rows_affected() == 2)
+}
+
+pub async fn delete_draft(db: impl PgExecutor<'_>, survey: Uuid) -> Result<(), sqlx::Error> {
+    sqlx::query!("UPDATE farm_surveys SET deleted_at = now(), revision = revision + 1 WHERE id = $1 AND status = 'draft'", survey)
+        .execute(db).await?;
+    Ok(())
+}
+
+/// Copy content only. Each conditional question must point into the new draft.
+pub async fn copy_draft(
+    db: &mut sqlx::PgConnection,
+    survey: Uuid,
+    by: Uuid,
+) -> Result<Uuid, sqlx::Error> {
+    let draft = sqlx::query_scalar!(
+        "INSERT INTO farm_surveys (workspace_id, village_id, title_en, title_sw, description_en, description_sw,
+                                      reward_minor, currency_id, max_households, audit_percent, created_by)
+            SELECT workspace_id, village_id, left('Copy of ' || title_en, 200),
+                   left('Nakala ya ' || title_sw, 200), description_en, description_sw,
+                   reward_minor, currency_id, max_households, audit_percent, $2
+            FROM farm_surveys WHERE id = $1 RETURNING id",
+        survey, by,
+    ).fetch_one(&mut *db).await?;
+    sqlx::query!(
+        "WITH questions AS MATERIALIZED (
+            SELECT q.*, uuidv7() AS new_id FROM farm_survey_questions q
+            WHERE survey_id = $1 AND deleted_at IS NULL
+        )
+        INSERT INTO farm_survey_questions (id, workspace_id, survey_id, position, kind, prompt_en, prompt_sw,
+                                           required, options, show_if)
+        SELECT q.new_id, q.workspace_id, $2, q.position, q.kind, q.prompt_en, q.prompt_sw,
+               q.required, q.options,
+               CASE WHEN q.show_if IS NOT NULL THEN
+                   jsonb_set(q.show_if, '{question_id}', to_jsonb(source.new_id)) END
+        FROM questions q LEFT JOIN questions source ON source.id::text = q.show_if->>'question_id'",
+        survey, draft,
+    ).execute(db).await?;
+    Ok(draft)
+}
+
+/// Shared lock prevents a concurrent limit change during publication.
+pub async fn incentive_cap(
+    db: impl PgExecutor<'_>,
+    ws: Uuid,
+    currency: Uuid,
+) -> Result<Option<i64>, sqlx::Error> {
+    sqlx::query_scalar!(
+        "SELECT max_minor FROM farm_survey_incentive_caps
+                         WHERE workspace_id = $1 AND currency_id = $2 FOR SHARE",
+        ws,
+        currency
+    )
+    .fetch_optional(db)
+    .await
+}
+
+pub async fn set_incentive_cap(
+    db: impl PgExecutor<'_>,
+    ws: Uuid,
+    currency: Uuid,
+    by: Uuid,
+    expected: Option<i64>,
+    cap: i64,
+) -> Result<bool, sqlx::Error> {
+    let result = sqlx::query!(
+        "INSERT INTO farm_survey_incentive_caps (workspace_id, currency_id, updated_by, max_minor)
+         SELECT $1, $2, $3, $4 WHERE $5::bigint IS NULL
+             OR EXISTS (SELECT 1 FROM farm_survey_incentive_caps WHERE workspace_id = $1 AND currency_id = $2)
+         ON CONFLICT (workspace_id, currency_id) DO UPDATE SET
+             updated_by = excluded.updated_by, max_minor = excluded.max_minor, updated_at = now()
+         WHERE farm_survey_incentive_caps.max_minor = $5",
+        ws, currency, by, cap, expected,
+    ).execute(db).await?;
+    Ok(result.rows_affected() == 1)
 }
 
 /// The caller's live households, with what eligibility needs per survey.
@@ -676,6 +797,79 @@ pub async fn survey_vouchers(
     .await?;
     let total = sqlx::query_scalar!(
         r#"SELECT count(*) AS "n!" FROM farm_vouchers WHERE workspace_id = $1 AND survey_id = $2"#,
+        ws,
+        survey
+    )
+    .fetch_one(db)
+    .await?;
+    Ok((rows, total))
+}
+
+pub async fn submission(
+    db: impl PgExecutor<'_>,
+    ws: Uuid,
+    survey: Uuid,
+    response: Uuid,
+    person: Uuid,
+) -> Result<Option<super::dto::SurveySubmission>, sqlx::Error> {
+    use super::dto::SurveySubmission;
+    sqlx::query_as!(
+        SurveySubmission,
+        r#"SELECT r.submitted_at, c.reason AS "correction_reason?",
+                  coalesce((SELECT jsonb_object_agg(a.question_id::text, a.value)
+                            FROM farm_survey_answers a WHERE a.response_id = r.id), '{}') AS "answers!"
+           FROM farm_survey_responses r
+           LEFT JOIN farm_survey_correction_requests c ON c.response_id = r.id
+           WHERE r.workspace_id = $1 AND r.survey_id = $2 AND r.id = $3
+             AND r.person_id = $4 AND r.deleted_at IS NULL"#,
+        ws, survey, response, person
+    ).fetch_optional(db).await
+}
+
+/// Only the sender of the original response may file a request. A retry never replaces it.
+pub async fn request_correction(
+    db: impl PgExecutor<'_>,
+    ws: Uuid,
+    survey: Uuid,
+    response: Uuid,
+    person: Uuid,
+    user: Uuid,
+    reason: &str,
+) -> Result<bool, sqlx::Error> {
+    let result = sqlx::query!(
+        "INSERT INTO farm_survey_correction_requests (response_id, requested_by, reason)
+         SELECT id, $5, $6 FROM farm_survey_responses
+         WHERE workspace_id = $1 AND survey_id = $2 AND id = $3 AND person_id = $4 AND deleted_at IS NULL
+         ON CONFLICT (response_id) DO NOTHING",
+        ws, survey, response, person, user, reason
+    ).execute(db).await?;
+    Ok(result.rows_affected() == 1)
+}
+
+pub async fn corrections(
+    db: &sqlx::PgPool,
+    ws: Uuid,
+    survey: Uuid,
+    limit: i64,
+    offset: i64,
+) -> Result<(Vec<super::dto::SurveyCorrection>, i64), sqlx::Error> {
+    use super::dto::SurveyCorrection;
+    let rows = sqlx::query_as!(
+        SurveyCorrection,
+        r#"SELECT c.response_id, c.reason, c.requested_at, r.submitted_at, h.label AS household_label,
+               concat_ws(' ', p.given_name, p.family_name) AS "respondent_name!"
+           FROM farm_survey_correction_requests c
+           JOIN farm_survey_responses r ON r.id = c.response_id
+           JOIN farm_persons p ON p.id = r.person_id
+           JOIN farm_households h ON h.id = r.household_id
+           WHERE r.workspace_id = $1 AND r.survey_id = $2 AND r.deleted_at IS NULL
+           ORDER BY c.requested_at DESC, c.response_id DESC LIMIT $3 OFFSET $4"#,
+        ws, survey, limit, offset
+    ).fetch_all(db).await?;
+    let total = sqlx::query_scalar!(
+        r#"SELECT count(*) AS "n!" FROM farm_survey_correction_requests c
+           JOIN farm_survey_responses r ON r.id = c.response_id
+           WHERE r.workspace_id = $1 AND r.survey_id = $2 AND r.deleted_at IS NULL"#,
         ws,
         survey
     )

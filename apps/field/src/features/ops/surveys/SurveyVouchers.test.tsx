@@ -83,7 +83,7 @@ describe('the voucher table', () => {
     expect(first).toHaveTextContent('Neema Mwakalinga')
     expect(first).toHaveTextContent('20 Sep 2026, 10:30')
     expect(within(first).getByTestId('status-pill')).toHaveAttribute('data-status', 'issued')
-    expect(first).toHaveTextContent('TZS 5,000.00')
+    expect(first).toHaveTextContent('TZS 5,000')
     expect(second).toHaveTextContent('Asha Officer')
     expect(within(second).getByTestId('status-pill')).toHaveAttribute('data-status', 'redeemed')
   })

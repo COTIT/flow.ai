@@ -29,12 +29,10 @@ import { localisedField } from '@/lib/names'
 /**
  * The questions of a draft survey, for an admin.
  *
- * Every rule about what a publishable question looks like — at least one
- * question, two options per choice question, a value and an English label per
- * option — is the API's, checked when the survey goes live. The editor
- * sends what was typed; the guard's sentence is the feedback.
+ * The API checks option labels and conditions on save, then rechecks all
+ * questions and their minimum option counts at publication.
  */
-export function QuestionsEditor({ surveyId, questions }: { surveyId: string; questions: SurveyQuestion[] }) {
+export function QuestionsEditor({ surveyId, questions, lockOrder = false }: { surveyId: string; questions: SurveyQuestion[]; lockOrder?: boolean }) {
   const { t } = useTranslation()
   const remove = useRemoveQuestion(surveyId)
   const swap = useSwapQuestions(surveyId)
@@ -72,12 +70,12 @@ export function QuestionsEditor({ surveyId, questions }: { surveyId: string; que
               question={question}
               number={index + 1}
               position={question.position}
-              canMoveUp={index > 0 && !swap.isPending}
-              canMoveDown={index < questions.length - 1 && !swap.isPending}
+              canMoveUp={index > 0 && !swap.isPending && !remove.isPending && !lockOrder}
+              canMoveDown={index < questions.length - 1 && !swap.isPending && !remove.isPending && !lockOrder}
               onMoveUp={() => swap.mutate({ first: question, second: questions[index - 1] })}
               onMoveDown={() => swap.mutate({ first: question, second: questions[index + 1] })}
               onRemove={() => remove.mutate(question.id)}
-              removing={remove.isPending}
+              removing={remove.isPending || swap.isPending || lockOrder}
             />
           </li>
         ))}
@@ -191,7 +189,7 @@ function QuestionCard({
   const active = conditions.findIndex((c) => c.question_id === state.show_if?.question_id && c.value === state.show_if?.value)
 
   // The API's refusal of a prompt or kind is shown under it, until the next edit.
-  const refused = fieldErrorsOf(save.error, ['prompt_en', 'prompt_sw', 'kind'])
+  const refused = fieldErrorsOf(save.error, ['prompt_en', 'prompt_sw', 'kind', 'options', 'show_if'])
   const fieldError = (field: string) => (refused.fields[field] ? errorText(refused.fields[field], t) : undefined)
 
   const change = (patch: Partial<CardState>) => {
@@ -333,7 +331,7 @@ function QuestionCard({
         </div>
 
         {(conditions.length > 0 || state.show_if) && (
-          <Field label={t('surveyAdmin.question.showIf')} htmlFor={`${id}-show-if`}>
+          <Field label={t('surveyAdmin.question.showIf')} htmlFor={`${id}-show-if`} error={fieldError('show_if')}>
             <select
               id={`${id}-show-if`}
               className="w-full min-w-0"
@@ -352,10 +350,11 @@ function QuestionCard({
         )}
 
         {isChoiceKind(state.kind) && (
-          <fieldset className="flex flex-col gap-2">
+          <fieldset className="flex flex-col gap-2" aria-describedby={fieldError('options') ? `${id}-options-error` : undefined}>
             <legend className="type-note mb-1.5 font-semibold" style={{ color: 'var(--ink-2)' }}>
               {t('surveyAdmin.question.options')}
             </legend>
+            {fieldError('options') && <p role="alert" id={`${id}-options-error`} className="type-note text-flag-ink">{fieldError('options')}</p>}
             {state.options.map((option, index) => (
               <div
                 key={index}

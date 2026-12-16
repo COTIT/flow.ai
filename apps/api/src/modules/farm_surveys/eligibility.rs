@@ -30,6 +30,7 @@ pub struct HouseholdFacts {
 
 /// The caller as eligibility sees them.
 pub struct CallerFacts<'a> {
+    pub phone_hold: bool,
     pub linked: bool,
     pub must_change_password: bool,
     pub households: &'a [HouseholdFacts],
@@ -60,6 +61,9 @@ pub fn block_reason(
     }
     if h.answered_this {
         return Some("your household has already answered this survey");
+    }
+    if c.phone_hold {
+        return Some(crate::modules::farm_records::shared_phone::HOLD);
     }
     if h.verification != "verified" {
         return Some("your household has not been verified yet");
@@ -109,6 +113,7 @@ mod tests {
         };
         let one = [house()];
         let caller = CallerFacts {
+            phone_hold: false,
             linked: true,
             must_change_password: false,
             households: &one,
@@ -117,6 +122,7 @@ mod tests {
 
         let check = |s: SurveyFacts, h: Vec<HouseholdFacts>, linked: bool, temp: bool| {
             let c = CallerFacts {
+                phone_hold: false,
                 linked,
                 must_change_password: temp,
                 households: &h,

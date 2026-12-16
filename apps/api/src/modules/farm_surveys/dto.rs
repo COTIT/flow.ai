@@ -78,6 +78,13 @@ pub struct QuestionResource {
     description = "A survey. A household answers it once and receives a voucher for `reward`."
 )]
 pub struct SurveyResource {
+    /// Required on each authoring mutation.
+    revision: i64,
+    /// Workspace limit per household, in the reward currency. Managers only.
+    #[schema(required = true)]
+    incentive_cap_minor: Option<i64>,
+    /// Unresolved publication checks on a stored draft.
+    publish_blockers: Vec<String>,
     id: Uuid,
     /// Null = every village.
     #[schema(required = true)]
@@ -135,6 +142,12 @@ pub struct SurveySummary {
 impl From<SurveyRow> for SurveyResource {
     fn from(s: SurveyRow) -> Self {
         Self {
+            revision: s.revision,
+            incentive_cap_minor: s.incentive_cap_minor,
+            publish_blockers: super::service::publish_problems(&s)
+                .into_iter()
+                .map(|(code, _)| code.to_owned())
+                .collect(),
             id: s.id,
             village_id: s.village_id,
             title_en: s.title_en,
@@ -165,6 +178,26 @@ impl From<SurveyRow> for SurveyResource {
     }
 }
 
+/// Last revision the editor saw. A changed survey returns 409.
+#[derive(Deserialize, IntoParams)]
+#[into_params(parameter_in = Query)]
+pub struct SurveyRevision {
+    pub revision: i64,
+}
+
+#[derive(Deserialize, ToSchema)]
+pub struct IncentiveCapRequest {
+    pub max_minor: i64,
+    /// Previous value, or null when configuring this currency for the first time.
+    pub expected_minor: Option<i64>,
+}
+
+#[derive(Deserialize, ToSchema)]
+pub struct SwapQuestionsRequest {
+    pub first: Uuid,
+    pub second: Uuid,
+}
+
 /// GET list query.
 #[derive(Deserialize, IntoParams)]
 #[into_params(parameter_in = Query)]
@@ -181,6 +214,8 @@ pub struct ListQuery {
 #[derive(Deserialize, ToSchema)]
 #[schema(description = "Survey fields. Editable only while the survey is a draft.")]
 pub struct SurveyRequest {
+    /// Create only. Ordered starter questions, positioned from one, without conditions.
+    starter_questions: Option<Vec<QuestionRequest>>,
     /// Create only: a client-made id, so a retried create returns the same survey (200).
     /// Ignored on PATCH.
     #[schema(value_type = Option<Uuid>)]
@@ -222,6 +257,7 @@ pub struct SurveyRequest {
 
 /// Validated survey fields; None = not sent.
 pub struct SurveyInput {
+    pub starter_questions: Option<Vec<QuestionInput>>,
     pub id: Option<Uuid>,
     pub title_en: Option<String>,
     pub title_sw: Option<Option<String>>,
@@ -250,6 +286,27 @@ impl Validate for SurveyRequest {
     type Valid = SurveyInput;
 
     fn validate(self, r: &mut Rules) -> Option<SurveyInput> {
+        let starter_questions = self.starter_questions.map(|questions| {
+            r.check(
+                "starter_questions",
+                (1..=1000).contains(&questions.len()),
+                "Provide between 1 and 1000 starter questions.",
+            );
+            questions
+                .into_iter()
+                .take(1000)
+                .enumerate()
+                .filter_map(|(index, question)| {
+                    let q = question.validate(r)?;
+                    r.check(
+                        "starter_questions",
+                        usize::try_from(q.position).ok() == Some(index + 1) && q.show_if.is_none(),
+                        "Number questions from one. Add conditions after creation.",
+                    );
+                    Some(q)
+                })
+                .collect()
+        });
         let reward_minor = self.reward_minor.map(|v| match filled(v) {
             Some(v) => r.integer("reward_minor", &v, 1, i64::MAX),
             None => {
@@ -288,6 +345,7 @@ impl Validate for SurveyRequest {
             })
         });
         Some(SurveyInput {
+            starter_questions,
             id: uuid_field(r, "id", self.id),
             title_en: r.patch_text("title_en", self.title_en, 200),
             title_sw: r.patch_opt_text("title_sw", self.title_sw, 200),
@@ -378,6 +436,9 @@ impl Validate for QuestionRequest {
                 })
                 .unwrap_or_default(),
         );
+        if let Some(message) = option_problem(&options) {
+            r.add("options", message);
+        }
         let photo = kind.as_deref() == Some("photo");
         r.check(
             "required",
@@ -401,6 +462,32 @@ impl Validate for QuestionRequest {
             options,
         })
     }
+}
+
+/// Validate both new edits and previously saved drafts. Swahili falls back to English.
+pub(super) fn option_problem(options: &Value) -> Option<&'static str> {
+    let mut values = std::collections::HashSet::new();
+    let mut english = std::collections::HashSet::new();
+    let mut swahili = std::collections::HashSet::new();
+    for o in options.as_array()? {
+        let value = o["value"].as_str().unwrap_or_default().trim();
+        let label = o["label_en"].as_str().unwrap_or_default().trim();
+        if value.is_empty() || label.is_empty() {
+            return Some("every option needs a value and an English label");
+        }
+        let sw = o["label_sw"]
+            .as_str()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .unwrap_or(label);
+        if !values.insert(value.to_lowercase())
+            || !english.insert(label.to_lowercase())
+            || !swahili.insert(sw.to_lowercase())
+        {
+            return Some("option values and labels must be unique in each language");
+        }
+    }
+    None
 }
 
 /// POST /farm/surveys/{survey}/responses.
@@ -584,4 +671,49 @@ impl From<SurveyVoucherRow> for SurveyVoucher {
             void_reason: v.void_reason,
         }
     }
+}
+
+/// Only the respondent can request this review, including an assisted answer.
+#[derive(Serialize, ToSchema)]
+pub struct SurveySubmission {
+    pub submitted_at: DateTime<Utc>,
+    #[schema(value_type = Object)]
+    pub answers: Value,
+    #[schema(required = true)]
+    pub correction_reason: Option<String>,
+}
+
+#[derive(Deserialize, ToSchema)]
+pub struct SurveyCorrectionRequest {
+    #[schema(value_type = String, max_length = 1000)]
+    reason: Option<String>,
+}
+
+impl Validate for SurveyCorrectionRequest {
+    type Valid = String;
+
+    fn validate(self, r: &mut Rules) -> Option<String> {
+        Some(r.text("reason", self.reason, 1000))
+    }
+}
+
+#[derive(Serialize, ToSchema)]
+pub struct SurveyCorrection {
+    pub response_id: Uuid,
+    pub respondent_name: String,
+    pub household_label: String,
+    pub submitted_at: DateTime<Utc>,
+    pub requested_at: DateTime<Utc>,
+    pub reason: String,
+}
+
+#[derive(Deserialize, IntoParams)]
+#[into_params(parameter_in = Query)]
+pub struct EligibilityQuery {
+    #[param(value_type = Option<i64>)]
+    pub page: Option<String>,
+    #[param(value_type = Option<i64>)]
+    pub page_size: Option<String>,
+    /// Field officers may check eligibility for a person in an assigned village.
+    pub assisted_person_id: Option<Uuid>,
 }

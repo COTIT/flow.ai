@@ -273,6 +273,8 @@ impl From<CycleRow> for CropCycleResource {
 /// One harvest figure. A cycle has a series per kind; exactly one row per kind is current.
 #[derive(Serialize, ToSchema)]
 pub struct HarvestReportResource {
+    /// Why staff accepted a quantity above the configured warning limit.
+    exception_reason: Option<String>,
     id: Uuid,
     village_id: Uuid,
     crop_cycle_id: Uuid,
@@ -299,6 +301,7 @@ impl From<HarvestRow> for HarvestReportResource {
             crop_cycle_id: r.crop_cycle_id,
             kind: r.kind,
             quantity_kg: r.quantity_kg,
+            exception_reason: r.exception_reason,
             reported_for: r.reported_for,
             is_current: r.is_current,
             provenance: r.provenance,
@@ -422,6 +425,11 @@ pub struct HarvestListQuery {
 /// What a registration created; also the stored receipt a retry replays.
 #[derive(Serialize, Deserialize, ToSchema)]
 pub struct RegistrationResult {
+    /// Do not automatically issue a login for a shared contact.
+    #[serde(default)]
+    pub shared_phone: bool,
+    #[serde(default)]
+    pub phone_review_required: bool,
     pub person_id: Uuid,
     pub household_id: Uuid,
     pub farm_id: Uuid,
@@ -563,6 +571,9 @@ pub struct PlotInput {
 
 #[derive(Deserialize, ToSchema)]
 pub struct HarvestInput {
+    exception_acknowledged: Option<bool>,
+    #[schema(value_type = Option<String>, max_length = 500)]
+    exception_reason: Option<String>,
     #[schema(value_type = String, example = "4100")]
     quantity_kg: Option<Value>,
     #[schema(value_type = Option<String>)]
@@ -608,6 +619,8 @@ pub struct CycleInput {
     Make `client_ref` once when the form opens and send the same value on every retry."
 )]
 pub struct RegistrationRequest {
+    /// The officer confirmed that the farmer shares this contact number.
+    shared_phone_acknowledged: Option<bool>,
     #[schema(value_type = Uuid)]
     client_ref: Option<String>,
     #[schema(value_type = Uuid)]
@@ -715,6 +728,8 @@ pub struct NewPlot {
 
 /// Validated expected harvest.
 pub struct NewHarvest {
+    pub exception_acknowledged: bool,
+    pub exception_reason: Option<String>,
     pub quantity_kg: Decimal,
     pub confidence: Option<String>,
     pub reported_for: Option<NaiveDate>,
@@ -742,6 +757,7 @@ pub struct CycleFields {
 
 /// Validated registration.
 pub struct NewRegistration {
+    pub shared_phone_acknowledged: bool,
     pub client_ref: Uuid,
     pub village_id: Uuid,
     pub person: NewPerson,
@@ -956,6 +972,12 @@ impl Validate for RegistrationRequest {
                     9_999_999_999,
                 )?;
                 Some(NewHarvest {
+                    exception_acknowledged: h.exception_acknowledged.unwrap_or(false),
+                    exception_reason: r.opt_text(
+                        &format!("{p}harvest.exception_reason"),
+                        h.exception_reason,
+                        500,
+                    ),
                     quantity_kg: q,
                     confidence: confidence_at(r, &format!("{p}harvest.confidence"), h.confidence),
                     reported_for: date_at(r, &format!("{p}harvest.reported_for"), h.reported_for),
@@ -980,6 +1002,7 @@ impl Validate for RegistrationRequest {
         );
 
         Some(NewRegistration {
+            shared_phone_acknowledged: self.shared_phone_acknowledged.unwrap_or(false),
             client_ref: client_ref?,
             village_id: village_id?,
             person: NewPerson {
@@ -1012,6 +1035,8 @@ impl Validate for RegistrationRequest {
     description = "Officer correction. Resets verification; a second officer must verify again."
 )]
 pub struct PersonCorrection {
+    /// The officer confirmed that the farmer shares this contact number.
+    shared_phone_acknowledged: Option<bool>,
     #[schema(value_type = String, max_length = 80)]
     given_name: Option<String>,
     #[schema(value_type = String, max_length = 80)]
@@ -1084,6 +1109,7 @@ pub struct CycleCorrection {
 
 /// Validated person correction.
 pub struct PersonFix {
+    pub shared_phone_acknowledged: bool,
     pub given_name: String,
     pub family_name: String,
     pub phone: Option<String>,
@@ -1108,6 +1134,7 @@ impl Validate for PersonCorrection {
 
     fn validate(self, r: &mut Rules) -> Option<PersonFix> {
         Some(PersonFix {
+            shared_phone_acknowledged: self.shared_phone_acknowledged.unwrap_or(false),
             given_name: r.text("given_name", self.given_name, NAME_MAX),
             family_name: r.text("family_name", self.family_name, NAME_MAX),
             phone: phone_at(r, "phone", self.phone),
@@ -1194,6 +1221,9 @@ impl Validate for CycleCorrection {
     kind, which stays on record."
 )]
 pub struct HarvestRevision {
+    exception_acknowledged: Option<bool>,
+    #[schema(value_type = Option<String>, max_length = 500)]
+    exception_reason: Option<String>,
     /// `expected` or `actual`.
     #[schema(value_type = String)]
     kind: Option<String>,
@@ -1214,6 +1244,8 @@ pub struct HarvestRevision {
 
 /// Validated revision.
 pub struct NewRevision {
+    pub exception_acknowledged: bool,
+    pub exception_reason: Option<String>,
     pub kind: String,
     pub quantity_kg: Decimal,
     pub source: String,
@@ -1240,6 +1272,8 @@ impl Validate for HarvestRevision {
             v => decimal_at(r, "quantity_kg", v, 0, 9_999_999_999),
         };
         Some(NewRevision {
+            exception_acknowledged: self.exception_acknowledged.unwrap_or(false),
+            exception_reason: r.opt_text("exception_reason", self.exception_reason, 500),
             kind: kind?,
             quantity_kg: quantity?,
             source: source?,

@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT coalesce(jsonb_agg(jsonb_build_object('id', id, 'position', position, 'kind', kind,\n              'options', options, 'show_if', show_if)), '[]') AS \"questions!\"\n           FROM farm_survey_questions WHERE survey_id = $1 AND deleted_at IS NULL",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "questions!",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "2cb198d01642bd2e64a07152512202d0628ff016a4370a0f66c7ee85ab011eb1"
+}

@@ -87,15 +87,13 @@ describe('OpsRequestReviewScreen', () => {
     expect(screen.getByTestId('request-review')).toHaveTextContent('Kipande')
   })
 
-  // Whether a note is needed is the API's rule: an empty note still asks first and is sent.
-  test('approving with no note asks first and sends no note', async () => {
-    const user = userEvent.setup()
+  test.each(['approve', 'reject'])('requires a reason before %s', async (action) => {
     render(<OpsRequestReviewScreen />)
-
-    await user.click(screen.getByTestId('action-approve'))
-    expect(screen.queryByTestId('decision-note-error')).not.toBeInTheDocument()
-    await user.click(screen.getByTestId('confirm-dialog-confirm'))
-    expect(mutate).toHaveBeenCalledWith({ action: 'approve', note: undefined })
+    await userEvent.click(screen.getByTestId(`action-${action}`))
+    expect(screen.getByTestId('decision-note')).toHaveFocus()
+    expect(screen.getByTestId('decision-note-error')).toBeVisible()
+    expect(screen.queryByTestId('confirm-dialog')).not.toBeInTheDocument()
+    expect(mutate).not.toHaveBeenCalled()
   })
 
   test('the API’s refusal of a missing note is shown at the note field', () => {

@@ -15,6 +15,13 @@ export interface CropResource {
   id: string;
   /** Inactive crops stay on old records but can't start new cycles. */
   is_active: boolean;
+  /** @nullable */
+  kg_per_ha_limit?: string | null;
+  /**
+     * Optional warning limits, in kilograms as decimal text.
+     * @nullable
+     */
+  kg_per_tree_limit?: string | null;
   /** `area`, `tree_count` or `unit_count`: the measure each crop cycle must carry. */
   measured_by: string;
   name_en: string;

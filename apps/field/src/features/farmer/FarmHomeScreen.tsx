@@ -10,6 +10,7 @@ import { useMyFarm } from '@/features/farmer/useMyFarm'
 import { useMyRequests } from '@/features/farmer/useRequests'
 import { useSurveyBadgeCount } from '@/features/farmer/useSurveyEligibility'
 import { MyPassbookCard } from '@/features/passbook/screens'
+import { formatTimestamp } from '@/lib/format'
 import { resourcesEnabled } from '@/lib/features'
 
 type LinkTo = Parameters<typeof Link>[0]['to']
@@ -172,10 +173,13 @@ function LatestRequestCard() {
             {t('farmHome.latestRequest')}
           </h2>
           {latest ? (
-            <div data-testid="farm-home-latest-request" className="flex flex-col items-start gap-2">
+            <Link to="/farm/requests/$requestId" params={{ requestId: latest.id }}
+              data-testid="farm-home-latest-request" className="flex min-h-12 flex-col items-start gap-2 wrap-anywhere">
               <span style={{ fontSize: 16, fontWeight: 600 }}>{latest.equipment_name}</span>
+              {latest.farm_label && <span>{latest.farm_label}</span>}
+              {(latest.submitted_at || latest.captured_at) && <span>{formatTimestamp(latest.submitted_at ?? latest.captured_at)}</span>}
               <StatusPill kind="request" status={latest.status} />
-            </div>
+            </Link>
           ) : (
             <p data-testid="farm-home-no-requests" style={{ fontSize: 15, color: 'var(--ink-2)' }}>
               {t('farmHome.noRequests')}

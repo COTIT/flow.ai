@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, test, vi } from 'vitest'
 const useSupplyTransfers = vi.fn()
 const useDispatchOptions = vi.fn()
 const useLotStock = vi.fn()
-const warehouse = { mutate: vi.fn(), isPending: false, error: null }
+const warehouse = { mutate: vi.fn(), reset: vi.fn(), isPending: false, error: null }
 const dispatch = { mutate: vi.fn(), isPending: false, error: null as unknown, isSuccess: false, reset: vi.fn() }
 
 vi.mock('@/features/ops/supply/useSupply', () => ({
@@ -12,7 +12,7 @@ vi.mock('@/features/ops/supply/useSupply', () => ({
   useDispatchOptions: () => useDispatchOptions(),
   useLotStock: (lotId: string) => useLotStock(lotId),
   useDispatch: () => dispatch,
-  useCreateWarehouse: () => warehouse,
+  useSaveWarehouse: () => warehouse,
 }))
 
 // The buy card has its own tests.
@@ -68,7 +68,7 @@ describe('two steps (QA #10)', () => {
     fireEvent.click(screen.getByTestId('warehouse-create'))
     fireEvent.click(screen.getByTestId('warehouse-create'))
     expect(warehouse.mutate).toHaveBeenCalledTimes(1)
-    expect(warehouse.mutate).toHaveBeenCalledWith('Iringa', expect.anything())
+    expect(warehouse.mutate).toHaveBeenCalledWith({ action: 'create', name: 'Iringa' }, expect.anything())
   })
 
   test('a configured warehouse without free stock does not need another warehouse', () => {
@@ -252,5 +252,45 @@ describe('sent transfers', () => {
     expect(row).toHaveTextContent('ILU-H-2026-01')
     expect(row).toHaveTextContent('AFM shop')
     expect(row).toHaveTextContent('40 kg · Dispatched')
+  })
+})
+
+describe('warehouse management', () => {
+  const manage = (permissions: Record<string, boolean>) => {
+    useDispatchOptions.mockReturnValue({ data: {
+      links: [], lots: [], warehouses: [], receiving_warehouses: [{ id: 'wh1', name: 'Iringa' }, { id: 'wh2', name: 'Hill' }],
+      default_warehouse_id: 'wh1', ...permissions,
+    } })
+    render(<DispatchScreen />)
+    fireEvent.click(screen.getByRole('button', { name: 'Manage warehouses' }))
+  }
+
+  test('a second warehouse can be added independently of rename and default permissions', () => {
+    manage({ can_create_warehouse: true })
+    expect(screen.queryByRole('button', { name: /Rename/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /Set as default/ })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Add warehouse' }))
+    fireEvent.change(screen.getByTestId('warehouse-name'), { target: { value: 'River' } })
+    fireEvent.click(screen.getByTestId('warehouse-create'))
+    expect(warehouse.mutate).toHaveBeenCalledWith({ action: 'create', name: 'River' }, expect.anything())
+  })
+
+  test('rename uses the selected warehouse and never changes the default', () => {
+    manage({ can_update_warehouse: true })
+    expect(screen.queryByRole('button', { name: 'Add warehouse' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Rename Hill' }))
+    expect(screen.getByTestId('warehouse-name')).toHaveValue('Hill')
+    fireEvent.change(screen.getByTestId('warehouse-name'), { target: { value: 'Hill store' } })
+    fireEvent.click(screen.getByTestId('warehouse-rename'))
+    expect(warehouse.mutate).toHaveBeenCalledWith({ action: 'rename', id: 'wh2', name: 'Hill store' }, expect.anything())
+  })
+
+  test('only the other warehouse can become the default, after confirmation', () => {
+    manage({ can_set_default_warehouse: true })
+    expect(screen.queryByRole('button', { name: 'Set as default Iringa' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Set as default Hill' }))
+    expect(warehouse.mutate).not.toHaveBeenCalled()
+    fireEvent.click(screen.getByTestId('confirm-dialog-confirm'))
+    expect(warehouse.mutate).toHaveBeenCalledWith({ action: 'default', id: 'wh2' }, expect.anything())
   })
 })

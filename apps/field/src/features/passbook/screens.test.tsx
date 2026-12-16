@@ -1,6 +1,10 @@
 import { render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 
+const vouchers = vi.fn()
+vi.mock('@/features/farmer/useVouchers', () => ({
+  useFarmerVouchers: () => vouchers(), voucherDisplayStatus: () => 'redeemed',
+}))
 const useMyPassbook = vi.fn()
 const usePersonPassbook = vi.fn()
 const usePayouts = vi.fn()
@@ -23,6 +27,7 @@ const credit = { id: 'l1', kind: 'sale_credit', amount: tzs(500000), balance_aft
 
 beforeEach(() => {
   vi.clearAllMocks()
+  vouchers.mockReturnValue(ok([]))
   usePayouts.mockReturnValue(ok([]))
 })
 
@@ -45,7 +50,7 @@ describe('the farmer', () => {
   test('home card: the balance and a link to the passbook', () => {
     useMyPassbook.mockReturnValue(ok({ balances: [tzs(500000)], lines: [credit] }))
     render(<MyPassbookCard />)
-    expect(screen.getByTestId('passbook-home-TZS')).toHaveTextContent('5,000.00')
+    expect(screen.getByTestId('passbook-home-TZS')).toHaveTextContent('5,000')
     expect(screen.getByRole('link', { name: 'Open my passbook' })).toHaveAttribute('href', '/farm/passbook')
   })
 
@@ -76,4 +81,14 @@ describe('staff on a person page', () => {
     expect(usePayouts).toHaveBeenCalledWith('p1')
     expect(screen.getByTestId('pay-out-TZS')).toBeVisible()
   })
+})
+
+test('household incentives are separate from produce credits and hide voucher codes', () => {
+  useMyPassbook.mockReturnValue(ok({ balances: [], lines: [] }))
+  vouchers.mockReturnValue(ok([{ id: 'v', code: 'HIDDEN123', survey_id: 's', survey_title_en: 'Grain storage',
+    amount: tzs(30000), issued_at: '2026-11-01T08:00:00Z' }]))
+  render(<MyPassbookScreen />)
+  expect(screen.getByText('Grain storage')).toBeVisible()
+  expect(screen.queryByText('HIDDEN123')).toBeNull()
+  expect(screen.queryByTestId('passbook-balance-TZS')).toBeNull()
 })

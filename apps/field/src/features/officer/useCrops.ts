@@ -8,7 +8,7 @@ import type { CropResource } from '@sayla/api-client/model'
 import { workspaceId } from '@/app/workspace'
 import type { Enums } from '@/lib/enums'
 
-type CropRow = Pick<CropResource, 'id' | 'code' | 'name_en' | 'name_sw'> & {
+type CropRow = Pick<CropResource, 'id' | 'code' | 'name_en' | 'name_sw' | 'kg_per_tree_limit' | 'kg_per_ha_limit'> & {
   measured_by: Enums['crop_measure']
 }
 
@@ -23,11 +23,13 @@ export async function fetchCrops(): Promise<CropRow[]> {
   return rows
     .filter((c) => c.is_active)
     .sort((a, b) => a.name_en.localeCompare(b.name_en))
-    .map(({ id, code, name_en, name_sw, measured_by }) => ({
+    .map(({ id, code, name_en, name_sw, measured_by, kg_per_tree_limit, kg_per_ha_limit }) => ({
       id,
       code,
       name_en,
       name_sw,
+      kg_per_tree_limit,
+      kg_per_ha_limit,
       measured_by: measured_by as CropRow['measured_by'],
     }))
 }

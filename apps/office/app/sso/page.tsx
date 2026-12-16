@@ -11,7 +11,6 @@ import { sessionStore } from "@sayla/api-client/session"
 /** Callback is fixed by client. Field and POS retain their own signed-out experiences. */
 export default function SignInBridge() {
   const ready = useSession((s) => s.hydrated)
-  const missingWorkspace = useSession((s) => Boolean(s.token) && !s.workspaceId)
   const started = useRef(false)
   const [failed, setFailed] = useState<"denied" | "retry" | null>(null)
   const t = useTranslations("common")
@@ -37,6 +36,7 @@ export default function SignInBridge() {
     }
     if (!workspaceId) {
       if (request.client !== "flow") location.replace(request.callback())
+      else setFailed("denied")
       return
     }
     void authBrowserAuthorize({
@@ -53,7 +53,7 @@ export default function SignInBridge() {
   }, [ready])
   return (
     <main className="grid min-h-svh place-items-center">
-      {failed === "denied" || missingWorkspace ? (
+      {failed === "denied" ? (
         <NoAccess />
       ) : failed ? (
         <button className="p-4 underline" onClick={() => location.reload()}>

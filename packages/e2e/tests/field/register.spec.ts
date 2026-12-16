@@ -17,6 +17,7 @@ async function open(page: Page, registration: MockReply) {
     "GET /farm/me": me(),
     "GET /workspace/w1/farm/villages": villages,
     "GET /workspace/w1/farm/crops": crops,
+    "POST /workspace/w1/farm/phone-check": { body: { data: { shared: false } } },
     "POST /workspace/w1/farm/registrations": registration,
     [`POST /workspace/w1/farm/persons/${PERSON}/login`]: issuedLogin,
   })
@@ -34,7 +35,10 @@ async function fillAndSubmit(page: Page) {
   await page.getByRole("checkbox", { name: "Maize" }).check()
   await page.getByTestId("register-cycle-area").fill("1.6")
   await page.getByTestId("register-harvest-kg").fill("4100")
-  await page.getByTestId("register-submit").click()
+  await page.getByRole("button", { name: "Review details" }).click()
+  await expect(page.getByTestId("register-review")).toContainText("Neema Mwakalinga")
+  await expectNoHorizontalScroll(page)
+  await page.getByRole("button", { name: "Register farmer" }).click()
 }
 
 test("an officer registers a farmer and is shown the farmer's temporary password once", async ({ page }) => {

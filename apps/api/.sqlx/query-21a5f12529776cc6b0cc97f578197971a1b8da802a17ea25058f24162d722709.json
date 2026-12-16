@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE farm_surveys SET status = 'closed', closed_at = clock_timestamp(), updated_at = now(), revision = revision + 1 WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "21a5f12529776cc6b0cc97f578197971a1b8da802a17ea25058f24162d722709"
+}

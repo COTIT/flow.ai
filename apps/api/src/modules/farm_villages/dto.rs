@@ -21,7 +21,7 @@ const NOTE_MAX: usize = 500;
 /// RUAHA `app_create_village`'s refusal, verbatim.
 const CAPACITY_REQUIRED: &str = "a planned capacity is required";
 
-/// A village's current capacity: planned or nameplate, never measured.
+/// A village capacity record: planned or nameplate, never measured.
 #[derive(Serialize, ToSchema)]
 pub struct CapacityResource {
     id: Uuid,
@@ -154,8 +154,7 @@ pub struct CreateVillageRequest {
 /// POST /farm/villages/{village}/capacity, and `capacity` on village create.
 #[derive(Deserialize, ToSchema)]
 #[schema(
-    description = "A capacity figure. It becomes the village's current one; the previous \
-    one is kept as history."
+    description = "A capacity figure effective from its local date in Tanzania. Earlier figures remain in history."
 )]
 pub struct CapacityRequest {
     /// Client id: a retried save replays instead of recording the figure twice.
@@ -313,7 +312,7 @@ impl Validate for CreateVillageRequest {
             r.check("id", id.is_some(), "The id must be a valid UUID.");
             id
         });
-        let code = r.text("code", self.code, CODE_MAX);
+        let code = r.text("code", self.code, CODE_MAX).to_uppercase();
         let name = r.text("name", self.name, NAME_MAX);
         let latitude = coordinate(r, "latitude", self.latitude, 90);
         let longitude = coordinate(r, "longitude", self.longitude, 180);
@@ -335,7 +334,9 @@ impl Validate for UpdateVillageRequest {
 
     fn validate(self, r: &mut Rules) -> Option<VillagePatch> {
         Some(VillagePatch {
-            code: r.patch_text("code", self.code, CODE_MAX),
+            code: r
+                .patch_text("code", self.code, CODE_MAX)
+                .map(|s| s.to_uppercase()),
             name: r.patch_text("name", self.name, NAME_MAX),
             latitude: self.latitude.map(|v| coordinate(r, "latitude", v, 90)),
             longitude: self.longitude.map(|v| coordinate(r, "longitude", v, 180)),

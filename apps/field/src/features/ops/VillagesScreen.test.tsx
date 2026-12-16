@@ -7,6 +7,7 @@ const mutateAsync = vi.fn()
 const setCapacity = vi.fn()
 const createState = { isPending: false, isError: false, error: null as Error | null, variables: undefined as unknown }
 vi.mock('@/features/ops/useOpsReference', () => ({
+  useCapacityHistory: () => ({ data: [{ id: 'future', effective_from: '2099-01-01', capacity_kw: '700', basis: 'planned', simultaneity_factor: '0.600' }] }),
   useVillageCapacity: () => useVillageCapacity(),
   useCreateVillage: () => ({ mutateAsync, reset: vi.fn(), ...createState }),
   useSetVillageCapacity: () => ({ mutateAsync: setCapacity, reset: vi.fn(), isPending: false, isError: false, error: null }),
@@ -404,4 +405,19 @@ describe('after a save, and the capacity form', () => {
       vi.unstubAllGlobals()
     }
   })
+})
+
+test('future figures are listed separately and require fresh confirmation after a date change', async () => {
+  useVillageCapacity.mockReturnValue({ data: [village()] })
+  render(<VillagesScreen />)
+  await userEvent.click(screen.getByTestId('village-set-capacity'))
+  await userEvent.click(screen.getByText('Capacity history and schedule'))
+  expect(await screen.findByText('Scheduled')).toBeVisible()
+  fireEvent.change(screen.getByTestId('village-effective-from'), { target: { value: '2099-01-01' } })
+  expect(screen.getByTestId('village-create-submit')).toBeDisabled()
+  await userEvent.click(screen.getByTestId('confirm-schedule'))
+  expect(screen.getByTestId('village-create-submit')).toBeEnabled()
+  fireEvent.change(screen.getByTestId('village-effective-from'), { target: { value: '2099-01-02' } })
+  expect(screen.getByTestId('village-create-submit')).toBeDisabled()
+  expect(setCapacity).not.toHaveBeenCalled()
 })

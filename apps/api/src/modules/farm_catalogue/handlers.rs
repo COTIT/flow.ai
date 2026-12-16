@@ -17,8 +17,9 @@ use crate::{
     },
     modules::farm_catalogue::{
         dto::{
-            EquipmentCategoryRequest, EquipmentCategoryResource, EquipmentRequest,
-            EquipmentResource, ListQuery, LoanProductRequest, LoanProductResource,
+            CatalogueHistoryEntry, EquipmentCategoryRequest, EquipmentCategoryResource,
+            EquipmentRequest, EquipmentResource, EquipmentUpdate, HistoryQuery, ListQuery,
+            LoanProductRequest, LoanProductResource, LoanProductUpdate,
         },
         service,
     },
@@ -184,7 +185,7 @@ pub async fn list_loans(
 #[utoipa::path(
     post, path = "/workspace/{workspace}/farm/loan-products", tag = "farm_loans",
     operation_id = "farm_loans_create", summary = "Add a loan listing",
-    description = "ops or admin. Never deleted; no route edits one.",
+    description = "ops or admin. Retire listings to preserve history.",
     params(("workspace" = Uuid, Path, description = "Workspace id")),
     request_body = LoanProductRequest,
     responses(
@@ -204,4 +205,122 @@ pub async fn create_loan(
 ) -> Result<(StatusCode, Data<LoanProductResource>), AppError> {
     let (row, new) = service::create_loan(&state, &access, input).await?;
     Ok((created(new), Data(row.into())))
+}
+
+#[utoipa::path(
+    patch, path = "/workspace/{workspace}/farm/equipment/{equipment}", tag = "farm_equipment",
+    operation_id = "farm_equipment_update", summary = "Edit, retire or restore a equipment listing",
+    description = "Ops or admin. Send expected_updated_at and exactly one of values or is_active. Currency and id remain fixed.",
+    params(("workspace" = Uuid, Path, description = "Workspace id"), ("equipment" = Uuid, Path, description = "Listing id")),
+    request_body = EquipmentUpdate,
+    responses(
+        (status = 200, body = Envelope<EquipmentResource>, description = "Updated listing"),
+        (status = 403, body = MessageBody, description = "Caller is not ops or admin"),
+        (status = 404, body = MessageBody, description = "Unknown workspace or listing"),
+        (status = 409, body = MessageBody, description = "Listing changed since it was read"),
+        (status = 422, body = ValidationErrorBody, description = "Invalid input or code already used"),
+    ),
+    security(("bearer" = []))
+)]
+pub async fn update_equipment(
+    State(state): State<AppState>,
+    access: FarmAccess,
+    Path((_, id)): Path<(String, String)>,
+    ValidatedJson(input): ValidatedJson<EquipmentUpdate>,
+) -> Result<Data<EquipmentResource>, AppError> {
+    Ok(Data(
+        service::update_equipment(&state, &access, &id, input)
+            .await?
+            .into(),
+    ))
+}
+
+#[utoipa::path(
+    get, path = "/workspace/{workspace}/farm/equipment/{equipment}/history", tag = "farm_equipment",
+    operation_id = "farm_equipment_history", summary = "List changes to a equipment listing",
+    description = "Ops or admin. Most recent first.",
+    params(("workspace" = Uuid, Path, description = "Workspace id"), ("equipment" = Uuid, Path, description = "Listing id"), HistoryQuery),
+    responses(
+        (status = 200, body = Paginated<CatalogueHistoryEntry>, description = "One page of listing history"),
+        (status = 403, body = MessageBody, description = "Caller is not ops or admin"),
+        (status = 404, body = MessageBody, description = "Unknown workspace or listing"),
+    ),
+    security(("bearer" = []))
+)]
+pub async fn equipment_history(
+    State(state): State<AppState>,
+    access: FarmAccess,
+    Path((_, id)): Path<(String, String)>,
+    Query(query): Query<HistoryQuery>,
+) -> Result<Json<Paginated<CatalogueHistoryEntry>>, AppError> {
+    let page = Page::parse(query.page.as_deref(), query.page_size.as_deref());
+    let (rows, total) = service::history(
+        &state,
+        &access,
+        super::repo::Listing::Equipment,
+        &id,
+        page.size,
+        page.offset(),
+    )
+    .await?;
+    Ok(Json(Paginated::new(rows, total, page)))
+}
+
+#[utoipa::path(
+    patch, path = "/workspace/{workspace}/farm/loan-products/{loan}", tag = "farm_loans",
+    operation_id = "farm_loans_update", summary = "Edit, retire or restore a loan listing",
+    description = "Ops or admin. Send expected_updated_at and exactly one of values or is_active. Currency and id remain fixed.",
+    params(("workspace" = Uuid, Path, description = "Workspace id"), ("loan" = Uuid, Path, description = "Listing id")),
+    request_body = LoanProductUpdate,
+    responses(
+        (status = 200, body = Envelope<LoanProductResource>, description = "Updated listing"),
+        (status = 403, body = MessageBody, description = "Caller is not ops or admin"),
+        (status = 404, body = MessageBody, description = "Unknown workspace or listing"),
+        (status = 409, body = MessageBody, description = "Listing changed since it was read"),
+        (status = 422, body = ValidationErrorBody, description = "Invalid input or code already used"),
+    ),
+    security(("bearer" = []))
+)]
+pub async fn update_loan(
+    State(state): State<AppState>,
+    access: FarmAccess,
+    Path((_, id)): Path<(String, String)>,
+    ValidatedJson(input): ValidatedJson<LoanProductUpdate>,
+) -> Result<Data<LoanProductResource>, AppError> {
+    Ok(Data(
+        service::update_loan(&state, &access, &id, input)
+            .await?
+            .into(),
+    ))
+}
+
+#[utoipa::path(
+    get, path = "/workspace/{workspace}/farm/loan-products/{loan}/history", tag = "farm_loans",
+    operation_id = "farm_loans_history", summary = "List changes to a loan listing",
+    description = "Ops or admin. Most recent first.",
+    params(("workspace" = Uuid, Path, description = "Workspace id"), ("loan" = Uuid, Path, description = "Listing id"), HistoryQuery),
+    responses(
+        (status = 200, body = Paginated<CatalogueHistoryEntry>, description = "One page of listing history"),
+        (status = 403, body = MessageBody, description = "Caller is not ops or admin"),
+        (status = 404, body = MessageBody, description = "Unknown workspace or listing"),
+    ),
+    security(("bearer" = []))
+)]
+pub async fn loan_history(
+    State(state): State<AppState>,
+    access: FarmAccess,
+    Path((_, id)): Path<(String, String)>,
+    Query(query): Query<HistoryQuery>,
+) -> Result<Json<Paginated<CatalogueHistoryEntry>>, AppError> {
+    let page = Page::parse(query.page.as_deref(), query.page_size.as_deref());
+    let (rows, total) = service::history(
+        &state,
+        &access,
+        super::repo::Listing::Loan,
+        &id,
+        page.size,
+        page.offset(),
+    )
+    .await?;
+    Ok(Json(Paginated::new(rows, total, page)))
 }

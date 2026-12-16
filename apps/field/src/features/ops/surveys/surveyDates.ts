@@ -79,3 +79,8 @@ export function timestampToDarDate(iso: string | null): string {
   if (Number.isNaN(parsed.getTime())) return ''
   return darDay.format(parsed)
 }
+
+/** Expiry is a display state. A live survey can still be formally closed. */
+export function surveyDisplayStatus(survey: { status: 'draft' | 'live' | 'closed'; closes_at: string | null }, now = Date.now()) {
+  return survey.status === 'live' && survey.closes_at && Date.parse(survey.closes_at) <= now ? 'expired' : survey.status
+}

@@ -1,0 +1,146 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE farm_crops SET\n             code = coalesce($3, code), name_en = coalesce($4, name_en),\n             name_sw = coalesce($5, name_sw), measured_by = coalesce($6, measured_by),\n             is_active = coalesce($7, is_active), updated_at = now(),\n             kg_per_tree_limit = CASE WHEN $8 THEN $9 ELSE kg_per_tree_limit END,\n             kg_per_ha_limit = CASE WHEN $10 THEN $11 ELSE kg_per_ha_limit END\n         WHERE workspace_id = $1 AND id = $2\n         RETURNING id, code, name_en, name_sw, measured_by, is_active, created_at, updated_at, kg_per_tree_limit, kg_per_ha_limit",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "farm_crops",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "code",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "farm_crops",
+            "name": "code"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "name_en",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "farm_crops",
+            "name": "name_en"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "name_sw",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "farm_crops",
+            "name": "name_sw"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "measured_by",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "farm_crops",
+            "name": "measured_by"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "is_active",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "farm_crops",
+            "name": "is_active"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "created_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "farm_crops",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "updated_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "farm_crops",
+            "name": "updated_at"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "kg_per_tree_limit",
+        "type_info": "Numeric",
+        "origin": {
+          "Table": {
+            "table": "farm_crops",
+            "name": "kg_per_tree_limit"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "kg_per_ha_limit",
+        "type_info": "Numeric",
+        "origin": {
+          "Table": {
+            "table": "farm_crops",
+            "name": "kg_per_ha_limit"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Bool",
+        "Bool",
+        "Numeric",
+        "Bool",
+        "Numeric"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "c35eb667e45570f7c29f0199211f0a1747d91e1be67d87c03da3aa03e7996a4b"
+}

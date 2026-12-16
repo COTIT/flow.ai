@@ -10,6 +10,7 @@ import { EnergyEstimatePanel } from '@/components/EnergyEstimatePanel'
 import { ErrorState } from '@/components/ErrorState'
 import { IndicativePill, Loading } from '@/components/controls'
 import { BangMark } from '@/components/marks'
+import { useMyFarm } from '@/features/farmer/useMyFarm'
 import { useEquipmentItem } from '@/features/farmer/useEquipment'
 import { requestSchema, type RequestForm } from '@/features/farmer/requestSchema'
 import { z } from 'zod'
@@ -25,7 +26,7 @@ const route = getRouteApi('/_farmer/farm/equipment/$equipmentId')
 type Acquisition = 'rent' | 'buy'
 
 /** The request as typed, plus how the farmer wants the machine. */
-type RequestDraft = RequestForm & { acquisition: string }
+type RequestDraft = RequestForm & { acquisition: string; farm_id: string }
 
 const EMPTY: RequestDraft = {
   quantity: '1',
@@ -33,6 +34,7 @@ const EMPTY: RequestDraft = {
   days_per_week: '',
   purpose: '',
   acquisition: '',
+  farm_id: '',
 }
 
 /**
@@ -41,7 +43,7 @@ const EMPTY: RequestDraft = {
  * draws the same power rented or owned, so an unanswered choice must not
  * withhold the estimate.
  */
-const draftSchema = requestSchema.extend({ acquisition: z.string() })
+const draftSchema = requestSchema.extend({ acquisition: z.string(), farm_id: z.string() })
 
 const isAcquisition = (value: string): value is Acquisition => value === 'rent' || value === 'buy'
 
@@ -58,12 +60,16 @@ export function EquipmentDetailScreen() {
   const { equipmentId } = route.useParams()
   const { t, i18n } = useTranslation()
   const query = useEquipmentItem(equipmentId)
+  const holdings = useMyFarm()
+  const farms = holdings.farms
   const submit = useSubmitRequest()
 
-  const draft = usePersistentForm<RequestDraft>('equipment-request', equipmentId, EMPTY, zodResolver(draftSchema))
+  const draft = usePersistentForm<RequestDraft>('equipment-request', equipmentId, EMPTY, zodResolver(draftSchema), { optionalFields: ['farm_id'] })
   const { handleSubmit, control, reset, setError, formState: { errors, isSubmitting } } = draft
   // A refusal naming a figure lands at that figure; anything else stays in the banner.
-  const refusal = useFieldErrors(submit.error, setError, ['quantity', 'hours_per_day', 'days_per_week'], (field) => `request-${fieldId(field as keyof RequestForm)}`)
+  const refusal = useFieldErrors(submit.error, setError, ['quantity', 'hours_per_day', 'days_per_week', 'farm_id'], (field) => field === 'farm_id' ? 'request-farm' : `request-${fieldId(field as keyof RequestForm)}`)
+  const [farmId, setFarmId] = draft.field('farm_id')
+  const missingFarm = !!farmId && !farms.some(farm => farm.id === farmId)
   const [quantity, setQuantity] = draft.field('quantity')
   const [hoursPerDay, setHoursPerDay] = draft.field('hours_per_day')
   const [daysPerWeek, setDaysPerWeek] = draft.field('days_per_week')
@@ -124,7 +130,9 @@ export function EquipmentDetailScreen() {
 
   if (query.error) return <ErrorState error={query.error} onRetry={() => void query.refetch()} />
 
-  if (query.isLoading) {
+  if (holdings.error) return <ErrorState error={holdings.error} onRetry={() => void holdings.refetch()} />
+
+  if (query.isLoading || holdings.isLoading) {
     return <Loading testId="equipment-detail-loading" />
   }
 
@@ -169,7 +177,13 @@ export function EquipmentDetailScreen() {
    * tick a second submit arrives. The button below is disabled on both.
    */
   const onSubmit = handleSubmit((form) => {
-    if (!draft.ready) return
+    if (!draft.ready || submit.isPending) return
+    const selected = form.farm_id || (farms.length === 1 ? farms[0].id : '')
+    if ((farms.length || selected) && !farms.some(f => f.id === selected)) {
+      setError('farm_id', { type: 'required', message: t('equipment.chooseFarm') })
+      document.getElementById('request-farm')?.focus()
+      return
+    }
     // A choice to make, not a rule to copy: when both are offered the farmer
     // has to say which. The database still decides what is offered.
     if (!isAcquisition(form.acquisition)) {
@@ -178,6 +192,7 @@ export function EquipmentDetailScreen() {
     }
     void finishDraftWhenSaved(submit.mutateAsync({
       acquisition: form.acquisition,
+      ...(selected && { farmId: selected }),
       // Made when the form opened and kept with the draft, so a retry is the same request.
       id: draft.clientRef,
       equipmentId: item.id,
@@ -260,6 +275,27 @@ export function EquipmentDetailScreen() {
             one anchor for the guided tour, which cuts a spotlight around it. The submit
             button is deliberately outside. */}
         <div className="flex flex-col gap-4">
+          {(farms.length > 0 || missingFarm) && (
+            <NumberField label={t('equipment.requestFarm')} testId="request-farm">
+              <select id="request-farm" data-testid="request-farm" style={inputStyle} required={farms.length > 0}
+                value={missingFarm ? '' : farmId || (farms.length === 1 ? farms[0].id : '')}
+                disabled={submit.isPending}
+                aria-invalid={!!errors.farm_id || missingFarm}
+                aria-describedby={errors.farm_id || missingFarm ? 'request-farm-error' : undefined}
+                onChange={event => setFarmId(event.target.value)}>
+                {(farms.length !== 1 || missingFarm) && <option value="" disabled>{t('equipment.chooseFarm')}</option>}
+                {farms.map(farm => <option key={farm.id} value={farm.id}>
+                  {[farm.label, farm.household_label].filter(Boolean).join(' · ')}
+                </option>)}
+              </select>
+              {missingFarm && !farms.length && (
+                <button type="button" className="min-h-12" onClick={() => setFarmId('')}>{t('equipment.noFarm')}</button>
+              )}
+              {(errors.farm_id || missingFarm) && <p id="request-farm-error" role="alert" style={{ color: 'var(--flag-ink)' }}>
+                {missingFarm ? t('equipment.farmUnavailable') : errors.farm_id?.message}
+              </p>}
+            </NumberField>
+          )}
           <fieldset data-testid="equipment-acquisition" className="flex flex-col gap-2">
             <legend style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink-2)' }}>
               {t('equipment.acquisition')}
@@ -394,7 +430,10 @@ export function EquipmentDetailScreen() {
               <ErrorState error={preview.error} onRetry={() => void preview.refetch()} />
             </div>
           ) : preview.data ? (
-            <EnergyEstimatePanel estimate={preview.data} />
+            <details>
+              <summary className="min-h-12 cursor-pointer py-3 font-semibold">{t('estimate.title')}</summary>
+              <EnergyEstimatePanel estimate={preview.data} />
+            </details>
           ) : preview.data === null ? (
             <div data-testid="estimate-none">
               <Notice variant="info" title={t('equipment.noEstimateTitle')}>{t('requests.noEstimateDetail')}</Notice>

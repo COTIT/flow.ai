@@ -9,6 +9,7 @@ export interface ActiveMembership {
   project_id: string
   village_id: string | null
   revoked_at: string | null
+  canManageSupplyLinks?: boolean
 }
 
 /**

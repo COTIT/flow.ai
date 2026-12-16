@@ -4,11 +4,12 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, test, vi } from 'vitest'
 
 const useSession = vi.fn()
+const navigate = vi.fn()
 
 vi.mock('@/app/session', () => ({ useSession: () => useSession(), signOut: vi.fn() }))
 vi.mock('@/app/LanguageSwitch', () => ({ LanguageSwitch: () => <div data-testid="language-switch" /> }))
 vi.mock('@/app/tour/TourButton', () => ({ TourButton: () => null }))
-vi.mock('@tanstack/react-router', () => ({ useNavigate: () => vi.fn() }))
+vi.mock('@tanstack/react-router', () => ({ useNavigate: () => navigate }))
 
 const { UserMenu } = await import('@/app/UserMenu')
 const { BugReportContext } = await import('@/components/bugReportContext')
@@ -83,19 +84,13 @@ describe('UserMenu', () => {
     expect(roles).toHaveTextContent('Operations · Whole project')
   })
 
-  test('Report a problem closes the menu and opens the report sheet', async () => {
-    useSession.mockReturnValue({ data: { appUser: { display_name: 'Asha' } } })
-    const report = vi.fn()
-    renderMenu(report)
-
+  test('switches assigned roles without leaving Field or duplicating reporting', async () => {
+    useSession.mockReturnValue({ data: { me: { memberships: [membership('field_officer', 'Ilundo'), membership('ops', null)] } } })
+    renderMenu(vi.fn())
     await userEvent.click(screen.getByTestId('user-menu-trigger'))
-    const item = await screen.findByTestId('user-menu-report')
-    expect(item).toHaveTextContent('Report a problem')
-    expect(item).toHaveAttribute('data-bug-report')
-    await userEvent.click(item)
-
-    expect(report).toHaveBeenCalledOnce()
-    await vi.waitFor(() => expect(screen.queryByTestId('user-menu-popup')).not.toBeInTheDocument())
+    expect(screen.queryByText(/Ask Flow|Report a problem/)).not.toBeInTheDocument()
+    await userEvent.click(await screen.findByTestId('switch-role'))
+    expect(navigate).toHaveBeenCalledWith({ to: '/select-role' })
   })
 
   test('with no reporter (signed out), no Report a problem item is offered', async () => {
@@ -105,4 +100,13 @@ describe('UserMenu', () => {
     await screen.findByTestId('user-menu-popup')
     expect(screen.queryByTestId('user-menu-report')).not.toBeInTheDocument()
   })
+})
+
+test('phone-only accounts can change their password without an activation PIN', async () => {
+  useSession.mockReturnValue({ data: { email: null, me: { memberships: [membership('farmer', 'Ilundo')] } } })
+  const user = userEvent.setup()
+  renderMenu()
+  await user.click(screen.getByTestId('user-menu-trigger'))
+  await user.click(screen.getByTestId('change-password'))
+  expect(navigate).toHaveBeenCalledWith({ to: '/set-password' })
 })

@@ -8,24 +8,31 @@ Money is always `{minor, currency, decimals, currency_id}`: integer minor units 
 
 Only a farm **admin** authors: `POST /surveys`, `PATCH /surveys/{survey}`, and `POST`, `PUT` or `DELETE` on `/surveys/{survey}/questions[/{question}]`. ops and officers get `403`.
 
+Every survey starts at `revision: 1`. Send the revision you loaded as `?revision=N` on every existing survey or question write, including publish, close, copy, delete and reorder. Each successful edit increments the revision once. A stale write returns 409. Reload and review the changes before retrying.
+
+- Admins set the maximum per household with `PUT /surveys/incentive-caps/{currency}` and `{"max_minor": …, "expected_minor": …}`. Omit the expected value on first configuration. A conflicting change returns 409. Each workspace and currency has its own limit, with no default. Existing live surveys keep their rewards.
+- `POST /surveys/{survey}/swap-questions` takes `first` and `second` question UUIDs. The positions change together. Removing, editing or moving a source cannot invalidate a dependent question.
+- `POST /surveys/{survey}/copy` creates a new draft with its own question IDs, remapped conditions, no responses and no closing date. `DELETE /surveys/{survey}` hides a draft and never removes a published survey.
+
 | Survey field | Rule |
 |---|---|
 | `id` | create only, optional client-made UUID. A retry with an id this workspace already has answers `200` with the stored survey (the body is not compared); an id used by another workspace is `409 This id is already in use.`; new is `201`. PATCH ignores it. |
 | `title_en` | required, ≤ 200 |
+| `starter_questions` | Optional on create only. Submit 1–1000 question bodies in order, with positions from 1. The draft and its questions are saved together at revision 1. Add conditions once question IDs exist. |
 | `title_sw`, `description_en`, `description_sw` | optional |
 | `reward_minor` | required integer > 0 |
 | `currency_id` | required, a currency of this workspace |
 | `village_id` | optional; null = every village |
 | `max_households` | optional cap on answering households |
 | `audit_percent` | 0–100, default 15: share of vouchers held for an ops audit |
-| `closes_at` | optional RFC 3339 time |
+| `closes_at` | optional future RFC 3339 time |
 
 Questions have `position`, `kind` (`single_choice`, `multi_choice`, `number`, `text`, `yes_no`, `date`, `location`, `photo`), `prompt_en`, `prompt_sw`, `required` (default true) and, for choice kinds, `options [{value, label_en, label_sw}]`.
 
-A photo is always optional. An optional `show_if: {question_id, value}` condition can reference an earlier question. Use an option value for single or multiple choice and `yes` or `no` for yes/no. Publication rejects invalid references. Hidden answers are ignored, including nested follow-ups.
+A photo is always optional. An optional `show_if: {question_id, value}` condition can reference an earlier question. Use an option value for single or multiple choice and `yes` or `no` for yes/no. Edits and publication reject invalid references. Option values and English labels must be nonblank. Values and displayed labels must be unique in each language, ignoring case and outside whitespace. Hidden answers are ignored, including nested follow-ups.
 
 - **Status** moves `draft → live → closed` only (`POST /surveys/{survey}/publish`, `/close`). A closed survey never reopens.
-- **Publishing** checks that the survey has a question, that every choice question has two or more options, that every option has a value and an English label, and that the closing date is in the future. It stamps `published_by` and `published_at`.
+- **Publishing** checks that the survey has a question, that every choice question has two or more options, that every option has a value and an English label, and that the closing date is in the future. Publication requires a configured `incentive_cap_minor` at least as large as the reward. Drafts expose `publish_blockers` for the checklist. Publication stamps `published_by` and `published_at`.
 - **Frozen once live.** Edits get `a live survey cannot be edited`; question changes get `questions can only change while the survey is a draft`. A database trigger enforces both, and the status machine too.
 
 **Who sees surveys:** ops and admin see all of them. Everyone else sees live and closed surveys that are for every village or for one of their own; drafts are `404` to them.
@@ -72,9 +79,17 @@ Dates use `YYYY-MM-DD`. Locations contain numeric `latitude` and `longitude` wit
 
 `GET /surveys/{survey}/results` is for staff: response count, issued/redeemed/outstanding `{count, minor}`, expired and void counts, a per-option tally, and number summaries. `GET /surveys/{survey}/vouchers` is for ops and admin and has **no codes**.
 
+## Checking and reviewing answers
+
+An assigned officer can use `GET /surveys/eligibility?assisted_person_id={person}` to check a farmer before recording consent. The same household, assignment and independence rules apply at submission. The assisted check returns no response or voucher IDs.
+
+Only the registered respondent can read `GET /surveys/{survey}/responses/{response}`, including answers an officer recorded with consent. It returns the submission time, answers keyed by question ID and any correction reason. It never returns a voucher code. Field fetches these private answers only on demand.
+
+The respondent can file one request using `POST /surveys/{survey}/responses/{response}/correction` with a nonblank `reason` of up to 1,000 characters. An identical retry returns 204. A different reason conflicts. Ops and admin can read requests at `GET /surveys/{survey}/corrections`. Filing a request leaves answers and vouchers unchanged.
+
 ## Vouchers
 
-- **`GET /vouchers/mine`**: the household's vouchers **with their codes**. A farmer submitting their own response also receives the code in the receipt. Optional [SMS delivery](farm-logins.md#optional-sms) sends the same code to the registered respondent. The audit flag is not shown. A voided voucher carries `void_reason` (the reason ops gave); it is `null` otherwise.
+- **`GET /vouchers/mine`**: the household's vouchers **with their codes**. A farmer submitting their own response also receives the code in the receipt. Optional [SMS reminders](farm-logins.md#optional-sms) use a generic, approved message. The API never includes the voucher code in a reminder. The audit flag is not shown. A voided voucher carries `void_reason` (the reason ops gave); it is `null` otherwise.
 - **`POST /vouchers/lookup {code}`**: field staff only (`403` otherwise).
   - Case, spaces and dashes don't matter; O reads as 0, I and L as 1, and a `PREFIX:` from a QR code is dropped.
   - Every lookup is logged:

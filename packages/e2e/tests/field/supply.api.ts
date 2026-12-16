@@ -61,6 +61,8 @@ export const dispatchOptions: MockReply = {
       receiving_warehouses: [{ id: "wh1", name: "Iringa store" }, { id: "wh2", name: "Mgama shed" }],
       default_warehouse_id: "wh1",
       can_create_warehouse: false,
+      can_update_warehouse: false,
+      can_set_default_warehouse: false,
     },
   },
 }

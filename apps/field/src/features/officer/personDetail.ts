@@ -65,6 +65,7 @@ export interface PersonDetail {
                 Provenance & {
                   id: string
                   kind: Enums['harvest_kind']
+                  exception_reason?: string | null
                   quantity_kg: number
                   is_current: boolean
                   reported_for: string | null

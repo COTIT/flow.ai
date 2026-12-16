@@ -585,6 +585,13 @@ async fn surveys(
     }
     let mut vouchers: Vec<(String, String)> = Vec::new();
     let mut closing = Vec::new();
+    api.call(
+        Method::PUT,
+        &farm(&format!("/surveys/incentive-caps/{tzs}")),
+        Some(json!({ "max_minor": names::SURVEYS.iter().map(|s| s.2).max() })),
+        Some(owner),
+    )
+    .await?;
     for (i, (en, sw, reward)) in names::SURVEYS.iter().enumerate() {
         let s = api
             .post(
@@ -598,12 +605,12 @@ async fn surveys(
             .await?;
         let id = text(&s, "id")?;
         let q1 = api
-            .post(&farm(&format!("/surveys/{id}/questions")),
+            .post(&farm(&format!("/surveys/{id}/questions?revision=1")),
                 json!({ "position": 1, "kind": "yes_no", "prompt_en": "Did this affect you this season?",
                         "prompt_sw": "Je, hili lilikuathiri msimu huu?" }), owner)
             .await?;
         let q2 = api
-            .post(&farm(&format!("/surveys/{id}/questions")),
+            .post(&farm(&format!("/surveys/{id}/questions?revision=2")),
                 json!({ "position": 2, "kind": "single_choice", "prompt_en": "How often?", "prompt_sw": "Mara ngapi?",
                         "options": [
                             { "value": "never", "label_en": "Never", "label_sw": "Kamwe" },
@@ -611,15 +618,19 @@ async fn surveys(
                             { "value": "often", "label_en": "Often", "label_sw": "Mara nyingi" }] }), owner)
             .await?;
         let q3 = api
-            .post(&farm(&format!("/surveys/{id}/questions")),
+            .post(&farm(&format!("/surveys/{id}/questions?revision=3")),
                 json!({ "position": 3, "kind": "number", "prompt_en": "How many people in the household helped?",
                         "prompt_sw": "Watu wangapi wa kaya walisaidia?" }), owner)
             .await?;
         if i < 2 {
             continue; // drafts
         }
-        api.post(&farm(&format!("/surveys/{id}/publish")), json!({}), owner)
-            .await?;
+        api.post(
+            &farm(&format!("/surveys/{id}/publish?revision=4")),
+            json!({}),
+            owner,
+        )
+        .await?;
         let (q1, q2, q3) = (text(&q1, "id")?, text(&q2, "id")?, text(&q3, "id")?);
         for (f, token) in farmers.iter().enumerate() {
             if (f + i) % 3 == 0 {
@@ -642,8 +653,12 @@ async fn surveys(
         }
     }
     for id in closing {
-        api.post(&farm(&format!("/surveys/{id}/close")), json!({}), owner)
-            .await?;
+        api.post(
+            &farm(&format!("/surveys/{id}/close?revision=5")),
+            json!({}),
+            owner,
+        )
+        .await?;
     }
     // Redeemed at the desk, one voided, two left to expire; the rest stay outstanding.
     for (_, code) in vouchers.iter().take(4) {

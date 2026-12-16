@@ -16,6 +16,7 @@ use crate::{
             PersonFix, PlaceFix, RegistrationResult,
         },
         repo::{self, CycleCols, Fix, HarvestRow, Pick, Seen, Stamp},
+        shared_phone,
     },
 };
 
@@ -102,6 +103,26 @@ fn officer(ws: Uuid, village: Uuid, actor: Uuid, confidence: Option<&str>) -> St
     }
 }
 
+const EXCEPTION_REQUIRED: &str =
+    "confirm the unusual harvest quantity and explain why it is correct";
+
+/// A changed limit during offline work must be checked again against the saved measure.
+async fn check_harvest(
+    c: &mut sqlx::PgConnection,
+    cycle: Uuid,
+    quantity: rust_decimal::Decimal,
+    acknowledged: bool,
+    reason: Option<&str>,
+    field: &str,
+) -> Result<(), AppError> {
+    if (acknowledged != reason.is_some())
+        || (!acknowledged && repo::exceptional_harvest(c, cycle, quantity).await?)
+    {
+        return Err(AppError::field(field, EXCEPTION_REQUIRED));
+    }
+    Ok(())
+}
+
 /// Register a farmer in one transaction. False = replayed from the receipt.
 pub async fn register(
     state: &AppState,
@@ -110,8 +131,11 @@ pub async fn register(
 ) -> Result<(RegistrationResult, bool), AppError> {
     let ws = access.workspace_id;
     let db = &state.db;
+    require_staff(access)?;
+    let mut tx = access.begin(db).await?;
+    shared_phone::lock_key(&mut tx, ws, &r.client_ref.to_string()).await?;
     // A retry after a lost reply returns the first result and writes nothing.
-    if let Some(receipt) = repo::receipt(db, ws, r.client_ref).await? {
+    if let Some(receipt) = repo::receipt(&mut *tx, ws, r.client_ref).await? {
         if receipt.created_by != access.user_id {
             return Err(AppError::Conflict(
                 "This client_ref belongs to another registration.",
@@ -119,11 +143,13 @@ pub async fn register(
         }
         let mut result: RegistrationResult = serde_json::from_value(receipt.result)
             .map_err(|e| AppError::Internal(format!("registration receipt: {e}")))?;
+        if !access.staff_in(result.village_id) {
+            return Err(AppError::Forbidden(NOT_ALLOWED));
+        }
         result.replayed = true;
         return Ok((result, false));
     }
-    require_staff(access)?;
-    if !repo::village_exists(db, ws, r.village_id).await? {
+    if !repo::village_exists(&mut *tx, ws, r.village_id).await? {
         return Err(AppError::field(
             "village_id",
             "no such village in this workspace",
@@ -133,7 +159,7 @@ pub async fn register(
         return Err(AppError::Forbidden(NOT_ALLOWED));
     }
     let crop_ids: Vec<Uuid> = r.cycles.iter().map(|c| c.crop_id).collect();
-    let measures = repo::crop_measures(db, ws, &crop_ids).await?;
+    let measures = repo::crop_measures(&mut *tx, ws, &crop_ids).await?;
     for c in &r.cycles {
         let measured_by = measures
             .iter()
@@ -147,7 +173,6 @@ pub async fn register(
 
     let v = r.village_id;
     let me = access.user_id;
-    let mut tx = access.begin(db).await?;
     let p = &r.person;
     let person = repo::insert_person(
         &mut *tx,
@@ -187,6 +212,15 @@ pub async fn register(
         }
     };
 
+    let (shared_phone, phone_review_required) = shared_phone::record(
+        &mut tx,
+        access,
+        household,
+        person,
+        &p.phone,
+        r.shared_phone_acknowledged,
+    )
+    .await?;
     let farm = match &r.farm {
         NewFarm::Create {
             label,
@@ -232,7 +266,7 @@ pub async fn register(
 
     let mut cycle_ids = Vec::with_capacity(r.cycles.len());
     let mut harvest_ids = Vec::new();
-    for c in &r.cycles {
+    for (index, c) in r.cycles.iter().enumerate() {
         let cycle = repo::insert_cycle(
             &mut *tx,
             &officer(ws, v, me, c.confidence.as_deref()),
@@ -242,6 +276,15 @@ pub async fn register(
         .await?;
         cycle_ids.push(cycle);
         if let Some(h) = &c.harvest {
+            check_harvest(
+                &mut tx,
+                cycle,
+                h.quantity_kg,
+                h.exception_acknowledged,
+                h.exception_reason.as_deref(),
+                &format!("cycles.{index}.harvest.exception_reason"),
+            )
+            .await?;
             // The farmer is the source of the expected figure, whoever typed it.
             let farmer = Stamp {
                 source: FARMER_REPORTED,
@@ -255,6 +298,7 @@ pub async fn register(
                 h.quantity_kg,
                 h.reported_for,
                 None,
+                h.exception_reason.as_deref(),
             )
             .await?;
             harvest_ids.push(id);
@@ -262,6 +306,8 @@ pub async fn register(
     }
 
     let result = RegistrationResult {
+        shared_phone,
+        phone_review_required,
         person_id: person,
         household_id: household,
         farm_id: farm,
@@ -377,6 +423,37 @@ pub async fn correct_person(
     p: PersonFix,
 ) -> Result<Uuid, AppError> {
     correct(state, access, id, async |c, f| {
+        if let Some(phone) = p.phone.as_deref() {
+            let changed: bool = sqlx::query_scalar(
+                "SELECT phone IS DISTINCT FROM $1 FROM farm_persons
+                WHERE workspace_id = $2 AND id = $3 AND deleted_at IS NULL
+                AND ($4 OR village_id = ANY($5)) FOR UPDATE",
+            )
+            .bind(phone)
+            .bind(f.ws)
+            .bind(f.id)
+            .bind(f.all)
+            .bind(f.villages)
+            .fetch_optional(&mut *c)
+            .await?
+            .ok_or(AppError::NotFound)?;
+            if changed {
+                let mut households = repo::household_ids_of(&mut *c, f.ws, f.id).await?;
+                households.sort_unstable();
+                for household in households {
+                    shared_phone::lock_household(c, household).await?;
+                    shared_phone::record(
+                        c,
+                        access,
+                        household,
+                        f.id,
+                        phone,
+                        p.shared_phone_acknowledged,
+                    )
+                    .await?;
+                }
+            }
+        }
         Ok(repo::correct_person(c, f, &p.given_name, &p.family_name, p.phone.as_deref()).await?)
     })
     .await
@@ -488,7 +565,9 @@ pub async fn revise_harvest(
             && done.quantity_kg == rev.quantity_kg
             && done.source == rev.source
             && done.confidence == rev.confidence
-            && done.reported_for == rev.reported_for;
+            && done.reported_for == rev.reported_for
+            && done.exception_reason == rev.exception_reason
+            && done.exception_reason.is_some() == rev.exception_acknowledged;
         if !same {
             return Err(AppError::Conflict(REF_REUSED));
         }
@@ -498,6 +577,15 @@ pub async fn revise_harvest(
             false,
         ));
     }
+    check_harvest(
+        &mut tx,
+        cycle,
+        rev.quantity_kg,
+        rev.exception_acknowledged,
+        rev.exception_reason.as_deref(),
+        "exception_reason",
+    )
+    .await?;
     repo::retire_current(&mut *tx, cycle, &rev.kind).await?;
     let stamp = Stamp {
         ws,
@@ -514,6 +602,7 @@ pub async fn revise_harvest(
         rev.quantity_kg,
         rev.reported_for,
         rev.client_ref,
+        rev.exception_reason.as_deref(),
     )
     .await
     // The same ref racing on another cycle: refused like any reuse.

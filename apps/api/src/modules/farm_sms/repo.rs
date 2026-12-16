@@ -87,28 +87,34 @@ pub(crate) async fn prune(db: &PgPool) -> Result<u64, sqlx::Error> {
     )
 }
 
+#[derive(sqlx::FromRow)]
 pub(super) struct Voucher {
     pub phone: String,
-    pub code: String,
-    pub sw: bool,
+    pub body: String,
+    pub choice: Uuid,
 }
 
-/// Never redirect a payment code to an edited person phone or a revoked membership.
+/// Check current consent on enqueue and delivery. A shared phone gets no reminder.
 pub(super) async fn voucher(
     db: impl PgExecutor<'_>,
     ws: Uuid,
     id: Uuid,
 ) -> Result<Option<Voucher>, sqlx::Error> {
-    sqlx::query_as!(Voucher,
-        r#"SELECT u.phone AS "phone!", v.code, (u.locale = 'sw') AS "sw!"
+    sqlx::query_as("SELECT u.phone, c.id AS choice,
+               CASE WHEN u.locale='sw' THEN n.reminder_sw ELSE n.reminder_en END AS body
            FROM farm_vouchers v
-           JOIN farm_survey_responses r ON r.id = v.response_id AND r.deleted_at IS NULL
-           JOIN farm_persons p ON p.id = r.person_id AND p.deleted_at IS NULL
-           JOIN users u ON u.id = p.user_id AND u.phone = p.phone AND u.deleted_at IS NULL AND u.email IS NULL
-           JOIN farm_memberships m ON m.workspace_id = v.workspace_id AND m.village_id = v.village_id
-             AND m.user_id = u.id AND m.role = 'farmer' AND m.revoked_at IS NULL
-           JOIN workspaces w ON w.id = v.workspace_id AND w.deleted_at IS NULL AND coalesce(w.meta->>'demo', '') <> 'true'
-           WHERE v.id = $1 AND v.workspace_id = $2 AND v.status = 'issued' AND v.expires_at > now()"#,
-        id, ws)
-        .fetch_optional(db).await
+           JOIN farm_survey_responses r ON r.id=v.response_id AND r.deleted_at IS NULL
+           JOIN farm_persons p ON p.id=r.person_id AND p.deleted_at IS NULL AND p.workspace_id=v.workspace_id
+           JOIN users u ON u.id=p.user_id AND u.phone=p.phone AND u.deleted_at IS NULL AND u.email IS NULL
+           JOIN farm_memberships m ON m.workspace_id=v.workspace_id AND m.village_id=v.village_id
+             AND m.user_id=u.id AND m.role='farmer' AND m.revoked_at IS NULL
+           JOIN workspaces w ON w.id=v.workspace_id AND w.deleted_at IS NULL AND coalesce(w.meta->>'demo', '') <> 'true'
+           JOIN LATERAL (SELECT * FROM farm_privacy_notices WHERE workspace_id=w.id ORDER BY revision DESC LIMIT 1) n ON true
+           JOIN LATERAL (SELECT * FROM farm_privacy_choices WHERE workspace_id=w.id AND revision=n.revision AND user_id=u.id
+               ORDER BY recorded_at DESC,id DESC LIMIT 1) c ON true
+           WHERE v.id=$1 AND v.workspace_id=$2 AND v.status='issued' AND v.expires_at>now()
+             AND c.accepted AND c.sms AND c.phone=u.phone AND n.reminder_en IS NOT NULL
+             AND NOT EXISTS(SELECT 1 FROM farm_persons other WHERE other.workspace_id=w.id AND other.id<>p.id AND other.phone=p.phone AND other.deleted_at IS NULL)
+             AND NOT EXISTS(SELECT 1 FROM farm_phone_reviews pr WHERE pr.household_id=v.household_id AND pr.decision IS DISTINCT FROM 'approved')")
+        .bind(id).bind(ws).fetch_optional(db).await
 }

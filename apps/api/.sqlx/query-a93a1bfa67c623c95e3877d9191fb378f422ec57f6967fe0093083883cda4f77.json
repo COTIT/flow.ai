@@ -1,0 +1,25 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT count(*) AS \"n!\" FROM farm_buyer_demands d\n           WHERE d.workspace_id = $1 AND d.deleted_at IS NULL\n             AND ($2::uuid IS NULL OR d.id = $2) AND ($3::text[] IS NULL OR (CASE WHEN d.status = 'open' AND d.window_end < (now() AT TIME ZONE 'Africa/Dar_es_Salaam')::date THEN 'closed' ELSE d.status END) = ANY($3))",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "n!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "TextArray"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "a93a1bfa67c623c95e3877d9191fb378f422ec57f6967fe0093083883cda4f77"
+}

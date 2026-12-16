@@ -667,7 +667,9 @@ async fn a_recent_respondent_match_belongs_to_one_actor_and_still_requires_id_an
     assert_eq!(status, StatusCode::OK, "{paid}");
     assert_eq!(paid["data"]["replayed"], false);
     assert_eq!(pay(&s.juma, claim).await.1["data"]["replayed"], true);
-    assert_eq!(find(&f, "0712000001", &s.juma).await.1["data"], json!([]));
+    let collected = find(&f, "0712000001", &s.juma).await.1;
+    assert_eq!(collected["data"][0]["status"], "redeemed");
+    assert_eq!(collected["data"][0]["can_redeem"], false);
 }
 
 #[sqlx::test]
@@ -709,4 +711,68 @@ async fn correction_does_not_erase_redemption_conflicts_or_history(pool: PgPool)
         .staff("independent@ruaha.test", "field_officer", Some(&f.ilundo))
         .await;
     assert_eq!(redeem(&f, &code, &independent).await.0, StatusCode::OK);
+}
+
+#[sqlx::test]
+async fn shared_contact_correction_holds_both_new_and_outstanding_incentives(pool: PgPool) {
+    let (f, s, _, _, code) = setup(pool, 0).await;
+    let (survey, q) = f.survey(&s.tzs, 200_000, 0, false).await;
+    let path = format!("/persons/{}", s.c.neema.person);
+    let mut correction =
+        json!({"given_name":"Neema","family_name":"Mwakalinga","phone":"0712000003"});
+    assert_eq!(
+        f.call(Method::PUT, &path, Some(correction.clone()), &f.officer_ilu)
+            .await
+            .0,
+        StatusCode::UNPROCESSABLE_ENTITY
+    );
+    correction["shared_phone_acknowledged"] = json!(true);
+    assert_eq!(
+        f.call(Method::PUT, &path, Some(correction), &f.officer_ilu)
+            .await
+            .0,
+        StatusCode::OK
+    );
+    let answers = json!({ q[0].clone(): "home" });
+    let hold = "this household needs shared phone approval before receiving incentives";
+    let rows = f.list("/surveys/eligibility", &s.neema).await;
+    let row = rows["data"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|r| r["survey_id"] == survey)
+        .unwrap();
+    assert_eq!(row["reason"], hold);
+    let (status, res) = f
+        .answer(&survey, answers.clone(), &client_ref(), &s.neema)
+        .await;
+    assert_eq!(status, StatusCode::UNPROCESSABLE_ENTITY);
+    assert_eq!(res["message"], hold);
+    assert_eq!(
+        lookup(&f, &code, &s.juma).await.1["data"]["blocked_reason"],
+        hold
+    );
+    assert_eq!(
+        redeem(&f, &code, &s.juma).await.0,
+        StatusCode::UNPROCESSABLE_ENTITY
+    );
+    let reviews = f.list("/phone-reviews", &f.ops).await;
+    let path = format!(
+        "/phone-reviews/{}",
+        reviews["data"][0]["id"].as_str().unwrap()
+    );
+    let (status, res) = f
+        .call(
+            Method::POST,
+            &path,
+            Some(json!({"approve":true,"reason":"Distinct households confirmed"})),
+            &f.ops,
+        )
+        .await;
+    assert_eq!(status, StatusCode::OK, "{res}");
+    assert_eq!(redeem(&f, &code, &s.juma).await.0, StatusCode::OK);
+    assert_eq!(
+        f.answer(&survey, answers, &client_ref(), &s.neema).await.0,
+        StatusCode::CREATED
+    );
 }

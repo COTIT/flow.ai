@@ -269,7 +269,7 @@ export function useFarmVouchersRedemptionTotals<TData = Awaited<ReturnType<typeo
 
 /**
  * Staff only. Exact full name or phone. Up to 10 unexpired vouchers in the caller's villages, newest first. Each match is logged without the search term. The same staff member may redeem a match by ID for ten minutes.
- * @summary Find outstanding vouchers by respondent
+ * @summary Find recent vouchers by respondent, outstanding first
  */
 export const farmVouchersFind = (
     workspace: string,
@@ -324,7 +324,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type FarmVouchersFindMutationVariables = {workspace: string;data: BodyType<VoucherSearchRequest>}
 
     /**
- * @summary Find outstanding vouchers by respondent
+ * @summary Find recent vouchers by respondent, outstanding first
  */
 export const useFarmVouchersFind = <TError = ErrorType<MessageBody | ValidationErrorBody>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof farmVouchersFind>>, TError,FarmVouchersFindMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}

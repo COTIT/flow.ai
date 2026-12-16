@@ -155,6 +155,7 @@ pub struct DemandRow {
 }
 
 pub struct NewDemand {
+    pub quantity_confirmed: bool,
     pub id: Option<Uuid>,
     pub buyer_id: Uuid,
     pub crop_id: Uuid,
@@ -183,7 +184,7 @@ pub async fn demands(
                   d.crop_id, c.code AS crop_code, c.name_en AS crop_name_en, c.name_sw AS crop_name_sw,
                   d.quantity_kg, d.quality_note, d.window_start, d.window_end, d.delivery_point,
                   d.indicative_price_per_kg_minor, d.currency_id, cur.asset_type AS "currency?",
-                  cur.decimals AS "decimals?", d.status, d.verification, d.confidence, d.captured_at,
+                  cur.decimals AS "decimals?", CASE WHEN d.status = 'open' AND d.window_end < (now() AT TIME ZONE 'Africa/Dar_es_Salaam')::date THEN 'closed' ELSE d.status END AS "status!", d.verification, d.confidence, d.captured_at,
                   (SELECT jsonb_build_object('id', u.id, 'name', concat_ws(' ', u.first_name, u.last_name))
                    FROM users u WHERE u.id = d.captured_by) AS captured_by,
                   d.created_at, d.updated_at
@@ -192,7 +193,7 @@ pub async fn demands(
            JOIN farm_crops c ON c.id = d.crop_id
            LEFT JOIN currencies cur ON cur.id = d.currency_id
            WHERE d.workspace_id = $1 AND d.deleted_at IS NULL
-             AND ($2::uuid IS NULL OR d.id = $2) AND ($3::text[] IS NULL OR d.status = ANY($3))
+             AND ($2::uuid IS NULL OR d.id = $2) AND ($3::text[] IS NULL OR (CASE WHEN d.status = 'open' AND d.window_end < (now() AT TIME ZONE 'Africa/Dar_es_Salaam')::date THEN 'closed' ELSE d.status END) = ANY($3))
            ORDER BY d.window_start, d.id LIMIT $4 OFFSET $5"#,
         ws,
         id,
@@ -205,7 +206,7 @@ pub async fn demands(
     let total = sqlx::query_scalar!(
         r#"SELECT count(*) AS "n!" FROM farm_buyer_demands d
            WHERE d.workspace_id = $1 AND d.deleted_at IS NULL
-             AND ($2::uuid IS NULL OR d.id = $2) AND ($3::text[] IS NULL OR d.status = ANY($3))"#,
+             AND ($2::uuid IS NULL OR d.id = $2) AND ($3::text[] IS NULL OR (CASE WHEN d.status = 'open' AND d.window_end < (now() AT TIME ZONE 'Africa/Dar_es_Salaam')::date THEN 'closed' ELSE d.status END) = ANY($3))"#,
         ws,
         id,
         statuses,
@@ -236,8 +237,8 @@ pub async fn insert_demand(
     sqlx::query_scalar!(
         "INSERT INTO farm_buyer_demands (id, workspace_id, buyer_id, crop_id, quantity_kg,
              quality_note, window_start, window_end, delivery_point, indicative_price_per_kg_minor,
-             currency_id, confidence, captured_by)
-         VALUES (coalesce($1, uuidv7()), $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)
+             currency_id, confidence, captured_by, quantity_confirmed)
+         VALUES (coalesce($1, uuidv7()), $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
          RETURNING id",
         d.id,
         ws,
@@ -252,6 +253,7 @@ pub async fn insert_demand(
         d.currency_id,
         d.confidence,
         actor,
+        d.quantity_confirmed,
     )
     .fetch_one(db)
     .await
@@ -781,6 +783,7 @@ pub async fn matches(
            LEFT JOIN farm_opportunities o ON o.buyer_demand_id = d.id AND o.village_id = s.village_id
                 AND o.deleted_at IS NULL
            WHERE d.workspace_id = $1 AND d.deleted_at IS NULL AND d.status = 'open'
+             AND d.window_end >= (now() AT TIME ZONE 'Africa/Dar_es_Salaam')::date
              AND ($2::uuid IS NULL OR d.id = $2)
            ORDER BY d.window_start, d.id, v.name"#,
         ws,

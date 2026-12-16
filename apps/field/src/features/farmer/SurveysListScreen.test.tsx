@@ -145,8 +145,8 @@ describe('a survey card', () => {
     render(<SurveysListScreen />)
 
     const incentive = screen.getByTestId('survey-incentive')
-    expect(incentive).toHaveTextContent(/^TZS 5,000.00/)
-    expect(incentive).toHaveTextContent('TZS 5,000.00')
+    expect(incentive).toHaveTextContent(/^TZS 5,000/)
+    expect(incentive).toHaveTextContent('TZS 5,000')
     expect(incentive).toHaveTextContent('Paid in cash at the Ruaha office')
   })
 

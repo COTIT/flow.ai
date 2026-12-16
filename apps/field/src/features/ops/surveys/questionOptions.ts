@@ -65,7 +65,7 @@ export function slugValue(label: string, taken: readonly string[]): string {
  *
  * Only choice kinds carry options. Nothing is dropped or refused here: a
  * blank option is sent as it stands, and the API's "every option needs a
- * value and an English label" answers it at publish.
+ * value and an English label" answers it on save.
  */
 export function optionsForSave(kind: QuestionKind, options: EditableOption[]): StoredOption[] {
   if (!isChoiceKind(kind)) return []

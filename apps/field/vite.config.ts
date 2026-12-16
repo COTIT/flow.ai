@@ -19,6 +19,18 @@ export default defineConfig({
       // App shell only. Field prepares selected encrypted form inputs separately.
       workbox: {
         globPatterns: ['**/*.{js,css,html,woff2,svg,png,ico}'],
+        // Load operations pages on demand. Keep registration, assisted surveys
+        // and shared dependencies available to prepared offline sessions.
+        globIgnores: ['**/ops.*.js', '**/exceljs*.js'],
+        runtimeCaching: [{
+          urlPattern: ({ sameOrigin, url }) => sameOrigin && /^\/assets\/ops\.[^/]+\.js$/.test(url.pathname),
+          handler: 'CacheFirst',
+          options: {
+            cacheName: 'field-ops-assets',
+            cacheableResponse: { statuses: [200] },
+            expiration: { maxEntries: 64, maxAgeSeconds: 30 * 86400 },
+          },
+        }],
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/v1(?:\/|$)/],
       },

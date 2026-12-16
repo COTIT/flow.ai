@@ -12,6 +12,19 @@ use crate::{
 
 const CODE_TAKEN: &str = "The code has already been taken.";
 
+fn reference_error(e: sqlx::Error) -> AppError {
+    match e.as_database_error().and_then(|d| d.constraint()) {
+        Some("farm_crops_code_normalized") => AppError::field("code", CODE_TAKEN),
+        Some("farm_crops_name_en_normalized") => {
+            AppError::field("name_en", "The name has already been taken.")
+        }
+        Some("farm_crops_name_sw_normalized") => {
+            AppError::field("name_sw", "The name has already been taken.")
+        }
+        _ => AppError::unique(e, "farm_crops_code_key", "code", CODE_TAKEN),
+    }
+}
+
 fn require_manager(access: &FarmAccess) -> Result<(), AppError> {
     if access.manages() {
         Ok(())
@@ -40,7 +53,7 @@ pub async fn create(
     let mut tx = access.begin(&state.db).await?;
     let row = repo::insert(&mut *tx, access.workspace_id, &input)
         .await
-        .map_err(|e| AppError::unique(e, "farm_crops_code_key", "code", CODE_TAKEN))?;
+        .map_err(reference_error)?;
     tx.commit().await?;
     Ok(row)
 }
@@ -57,7 +70,7 @@ pub async fn update(
     let mut tx = access.begin(&state.db).await?;
     let row = repo::update(&mut *tx, access.workspace_id, id, &patch)
         .await
-        .map_err(|e| AppError::unique(e, "farm_crops_code_key", "code", CODE_TAKEN))?
+        .map_err(reference_error)?
         .ok_or(AppError::NotFound)?;
     tx.commit().await?;
     Ok(row)

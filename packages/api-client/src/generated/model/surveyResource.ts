@@ -26,14 +26,23 @@ export interface SurveyResource {
   /** @nullable */
   description_sw: string | null;
   id: string;
+  /**
+     * Workspace limit per household, in the reward currency. Managers only.
+     * @nullable
+     */
+  incentive_cap_minor: number | null;
   /** @nullable */
   max_households: number | null;
+  /** Unresolved publication checks on a stored draft. */
+  publish_blockers: string[];
   /** @nullable */
   published_at: string | null;
   published_by: PublisherRef | null;
   questions: QuestionResource[];
   /** Households that answered. */
   responses: number;
+  /** Required on each authoring mutation. */
+  revision: number;
   reward: Money;
   /** `draft`, `live` or `closed`. */
   status: string;

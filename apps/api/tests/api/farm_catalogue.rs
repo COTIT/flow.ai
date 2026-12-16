@@ -284,3 +284,75 @@ async fn equipment_of_another_workspace_is_404(pool: PgPool) {
     let (status, _) = send(&f.app, Method::GET, &f.url("/equipment"), None, None).await;
     assert_eq!(status, StatusCode::UNAUTHORIZED);
 }
+
+#[sqlx::test]
+async fn managers_edit_retire_restore_and_audit_only_their_catalogue(pool: PgPool) {
+    let (f, tzs, category) = catalogue(pool).await;
+    let mut values = mill(&category, &tzs);
+    let (_, created) = f
+        .call(Method::POST, "/equipment", Some(values.clone()), &f.ops)
+        .await;
+    let path = format!("/equipment/{}", created["data"]["id"].as_str().unwrap());
+    let history = format!("{path}/history");
+    let stamp = &created["data"]["updated_at"];
+    let neema = f.farmer("neema@ruaha.test", &f.ilundo).await;
+    values["name_en"] = json!("New name");
+    let edit = json!({"expected_updated_at":stamp,"values":values});
+    for token in [&f.officer_ilu, &neema] {
+        assert_eq!(
+            f.call(Method::PATCH, &path, Some(edit.clone()), token)
+                .await
+                .0,
+            StatusCode::FORBIDDEN
+        );
+        assert_eq!(
+            f.call(Method::GET, &history, None, token).await.0,
+            StatusCode::FORBIDDEN
+        );
+    }
+    let other = Farm::new_named(f.pool.clone(), "else.test", "other").await;
+    for (method, path, body) in [
+        (Method::PATCH, &path, Some(edit.clone())),
+        (Method::GET, &history, None),
+    ] {
+        assert_eq!(
+            other.call(method, path, body, &other.ops).await.0,
+            StatusCode::NOT_FOUND
+        );
+    }
+    let mut bad = edit.clone();
+    bad["values"]["can_rent"] = json!(false);
+    bad["values"]["can_buy"] = json!(false);
+    assert_eq!(
+        f.call(Method::PATCH, &path, Some(bad), &f.ops).await.0,
+        StatusCode::UNPROCESSABLE_ENTITY
+    );
+    let (status, mut changed) = f
+        .call(Method::PATCH, &path, Some(edit.clone()), &f.ops)
+        .await;
+    assert_eq!(status, StatusCode::OK, "{changed}");
+    assert_eq!(changed["data"]["name_en"], "New name");
+    assert_eq!(
+        f.call(Method::PATCH, &path, Some(edit), &f.owner).await.0,
+        StatusCode::CONFLICT
+    );
+    for active in [false, true] {
+        let update =
+            json!({"expected_updated_at":changed["data"]["updated_at"],"is_active":active});
+        let (status, res) = f.call(Method::PATCH, &path, Some(update), &f.owner).await;
+        assert_eq!(status, StatusCode::OK, "{res}");
+        assert_eq!(res["data"]["is_active"], active);
+        assert_eq!(
+            f.list("/equipment?active=true", &neema).await["meta"]["total"],
+            i32::from(active)
+        );
+        changed = res;
+    }
+    let audit = f.list(&format!("{history}?page_size=3"), &f.ops).await;
+    assert_eq!(audit["meta"]["total"], 4, "{audit}");
+    assert_eq!(audit["data"][0]["action"], "restored");
+    assert_eq!(audit["data"][1]["action"], "retired");
+    assert_eq!(audit["data"][2]["changed_fields"], json!(["name_en"]));
+    assert!(audit["data"][2]["actor_name"].is_string());
+    assert!(audit["data"][2].get("before").is_none());
+}

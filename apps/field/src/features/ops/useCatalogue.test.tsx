@@ -7,6 +7,9 @@ const api = {
   farmEquipmentCategoriesList: vi.fn(),
   farmEquipmentCategoriesCreate: vi.fn(),
   farmEquipmentCreate: vi.fn(),
+  farmEquipmentUpdate: vi.fn(),
+  farmEquipmentHistory: vi.fn(),
+  farmLoansUpdate: vi.fn(),
   farmLoansCreate: vi.fn(),
 }
 const forward = (name: keyof typeof api) => (...args: unknown[]) => api[name](...args)
@@ -14,8 +17,10 @@ vi.mock('@sayla/api-client/endpoints/farm-equipment', () => ({
   farmEquipmentCategoriesList: forward('farmEquipmentCategoriesList'),
   farmEquipmentCategoriesCreate: forward('farmEquipmentCategoriesCreate'),
   farmEquipmentCreate: forward('farmEquipmentCreate'),
+  farmEquipmentUpdate: forward('farmEquipmentUpdate'),
+  farmEquipmentHistory: forward('farmEquipmentHistory'),
 }))
-vi.mock('@sayla/api-client/endpoints/farm-loans', () => ({ farmLoansCreate: forward('farmLoansCreate') }))
+vi.mock('@sayla/api-client/endpoints/farm-loans', () => ({ farmLoansCreate: forward('farmLoansCreate'), farmLoansUpdate: forward('farmLoansUpdate') }))
 vi.mock('@/app/workspace', () => ({ workspaceId: () => 'w1' }))
 
 const hooks = await import('@/features/ops/useCatalogue')
@@ -114,4 +119,22 @@ describe('a new loan listing', () => {
     expect(api.farmLoansCreate).toHaveBeenCalledWith('w1', body)
     expect(keys(invalidate)).toContainEqual(queryKeys.loanProducts())
   })
+})
+
+test('catalogue edits and status changes use the original listing version and refresh readers', async () => {
+  const { wrapper, invalidate } = client()
+  const listing = { id: 'eq1', updated_at: '2026-10-10T00:00:00.123456Z' }
+  const values = { id: 'eq1', code: 'P', name_en: 'Pump', name_sw: 'Pampu', category_id: 'cat', currency_id: 'tzs' }
+  api.farmEquipmentUpdate.mockResolvedValue({ data: listing })
+  const edit = renderHook(() => hooks.useCreateEquipment(listing), { wrapper })
+  await edit.result.current.mutateAsync(values)
+  expect(api.farmEquipmentUpdate).toHaveBeenCalledWith('w1', 'eq1', { expected_updated_at: listing.updated_at, values })
+  expect(keys(invalidate)).toContainEqual(queryKeys.equipmentItem('eq1'))
+  const retire = renderHook(() => hooks.useListingStatus('loan', listing), { wrapper })
+  await retire.result.current.mutateAsync(false)
+  expect(api.farmLoansUpdate).toHaveBeenCalledWith('w1', 'eq1', { expected_updated_at: listing.updated_at, is_active: false })
+  expect(keys(invalidate)).toContainEqual(queryKeys.loanProducts())
+  api.farmEquipmentHistory.mockResolvedValue(page([]))
+  renderHook(() => hooks.useListingHistory('equipment', 'eq1', 2), { wrapper })
+  await waitFor(() => expect(api.farmEquipmentHistory).toHaveBeenCalledWith('w1', 'eq1', { page: 2 }))
 })

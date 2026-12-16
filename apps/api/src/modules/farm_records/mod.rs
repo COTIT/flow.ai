@@ -4,6 +4,8 @@
 pub mod dto;
 pub mod handlers;
 pub mod phone;
+pub mod privacy;
 pub mod repo;
 pub mod routes;
 pub mod service;
+pub mod shared_phone;

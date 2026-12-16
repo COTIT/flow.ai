@@ -8,7 +8,9 @@ import { PassbookView } from '@/features/passbook/PassbookView'
 import { PayOut } from '@/features/passbook/PayOut'
 import { useMyPassbook, usePayouts, usePersonPassbook } from '@/features/passbook/usePassbook'
 import { apiStatus } from '@/lib/apiError'
-import { formatPrice } from '@/lib/format'
+import { StatusPill } from '@/components/StatusPill'
+import { useFarmerVouchers, voucherDisplayStatus } from '@/features/farmer/useVouchers'
+import { formatPrice, formatTimestamp } from '@/lib/format'
 
 type LinkTo = Parameters<typeof Link>[0]['to']
 
@@ -28,10 +30,35 @@ export function MyPassbookScreen() {
           <EmptyState title={t('passbook.notRegisteredTitle')} detail={t('passbook.notRegisteredDetail')} />
         </div>
       ) : (
-        <PassbookView passbook={passbook} payouts={payouts} />
+        <>
+          <PassbookView passbook={passbook} payouts={payouts} />
+          {passbook.data && <HouseholdIncentives />}
+        </>
       )}
     </section>
   )
+}
+
+// Household incentives stay separate from the individual produce balance.
+function HouseholdIncentives() {
+  const { t, i18n } = useTranslation()
+  const vouchers = useFarmerVouchers()
+  if (vouchers.error) return <ErrorState error={vouchers.error} onRetry={() => void vouchers.refetch()} />
+  if (vouchers.isLoading) return <Loading />
+  if (!vouchers.data?.length) return null
+  const language = i18n.resolvedLanguage ?? 'en'
+  return <Card className="flex flex-col gap-3 p-4">
+    <h2 className="type-section">{t('passbook.incentives')}</h2>
+    {vouchers.data.map(v => (
+      <Link key={v.id} className="flex min-h-12 flex-wrap items-center justify-between gap-2 wrap-anywhere"
+        to="/farm/surveys/$surveyId" params={{ surveyId: v.survey_id }}>
+        <span className="underline">{language.startsWith('sw') && v.survey_title_sw || v.survey_title_en}</span>
+        <span>{formatTimestamp(v.redeemed_at ?? v.issued_at, language)}</span>
+        <span>{formatPrice(v.amount, language)}</span>
+        <StatusPill kind="voucher" status={voucherDisplayStatus(v)} />
+      </Link>
+    ))}
+  </Card>
 }
 
 /** The farmer home's passbook card: balance per currency and the way in. Hidden for a non-farmer. */

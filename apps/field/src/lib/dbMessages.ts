@@ -61,9 +61,25 @@ function question(key: string, tail: string, source: string): DbMessageRule {
 }
 
 export const DB_MESSAGE_RULES: DbMessageRule[] = [
+  fixed('dbError.phoneDecided', 'This shared phone review is already complete.'),
+  fixed('dbError.windowExpired', 'The delivery window has already ended.'),
+  fixed('dbError.demandClosed', 'This demand is no longer open.'),
+  fixed('dbError.largeDemand', 'Confirm this unusually large quantity.'),
+  fixed('dbError.staleListing', 'This listing has changed. Reload it before saving.'),
+  fixed('dbError.retiredEquipment', 'This equipment is no longer offered for this request.'),
+  fixed('dbError.staleDemand', 'Demand changed or closed. Reload before editing.'),
+  fixed('dbError.activeDemand', 'Resolve active opportunities before editing or cancelling demand.'),
+  fixed('dbError.surveyVersion', 'Survey changed. Reload it before saving.'),
+  fixed('dbError.limitVersion', 'Incentive limit changed. Reload it before saving.'),
+  fixed('dbError.missingCap', 'set an incentive limit for this currency before publishing'),
+  fixed('dbError.overCap', 'the incentive exceeds the workspace limit for this currency'),
+  fixed('dbError.correctionExists', 'A correction has already been requested for this response.'),
   // ── survey eligibility (survey_block_reason) ──
   fixed('dbError.surveyNotFound', 'survey not found'),
   fixed('dbError.surveyClosed', 'this survey is closed'),
+  fixed('register.harvestException', 'confirm the unusual harvest quantity and explain why it is correct'),
+  fixed('register.phoneHold', 'this household needs shared phone approval before receiving incentives'),
+  fixed('register.sharedHint', 'confirm that the farmer shares this phone number'),
   fixed('dbError.notLinkedToFarmer', 'your account is not linked to a registered farmer'),
   fixed('dbError.setOwnPasswordFirst', 'set your own password before answering surveys'),
   fixed('dbError.householdNeedsChecking', 'your household record needs checking by an officer'),

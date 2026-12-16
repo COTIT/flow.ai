@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT count(*) AS \"n!\" FROM farm_survey_correction_requests c\n           JOIN farm_survey_responses r ON r.id = c.response_id\n           WHERE r.workspace_id = $1 AND r.survey_id = $2 AND r.deleted_at IS NULL",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "n!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "919421abffeb3380cdda63c06adb6da23ce1b8166b5a290d1c6c5ee0c5cb94b1"
+}

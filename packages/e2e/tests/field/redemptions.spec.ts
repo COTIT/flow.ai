@@ -29,11 +29,11 @@ test("ops read the totals the API summed and every hand-over in the range", asyn
   const rows = page.getByTestId("redemption-total-row")
   await expect(rows).toHaveCount(2)
   await expect(rows.first()).toContainText("Asha Officer")
-  await expect(rows.first()).toContainText("TZS 10,000.00")
+  await expect(rows.first()).toContainText("TZS 10,000")
 
   const handover = page.getByTestId("redemption-row")
   await expect(handover).toContainText("Mwakalinga household")
-  await expect(handover).toContainText("TZS 5,000.00")
+  await expect(handover).toContainText("TZS 5,000")
   await expect(handover).toContainText("NIDA card")
   await expectNoHorizontalScroll(page)
 })

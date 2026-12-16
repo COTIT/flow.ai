@@ -9,6 +9,8 @@ export function getVerifyTarget(row: QueueRow): VerifyTarget | null {
   switch (row.table) {
     case 'person':
       return { to: '/officer/people/$personId', params: { personId: row.id } }
+    case 'household':
+      return row.member_id ? { to: '/officer/people/$personId', params: { personId: row.member_id } } : null
     case 'farm':
       return { to: '/officer/farms/$farmId', params: { farmId: row.id } }
     case 'plot':

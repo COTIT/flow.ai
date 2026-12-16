@@ -4,11 +4,14 @@ import {
   farmEquipmentCategoriesCreate,
   farmEquipmentCategoriesList,
   farmEquipmentCreate,
+  farmEquipmentUpdate,
+  farmEquipmentHistory,
 } from '@sayla/api-client/endpoints/farm-equipment'
-import { farmLoansCreate } from '@sayla/api-client/endpoints/farm-loans'
+import { farmLoansCreate, farmLoansUpdate, farmLoansHistory } from '@sayla/api-client/endpoints/farm-loans'
 import type { EquipmentCategoryRequest, EquipmentRequest, LoanProductRequest } from '@sayla/api-client/model'
 
 import { workspaceId } from '@/app/workspace'
+import type { ResourceKind } from '@/features/farmer/resourceKind'
 import { allPages } from '@/features/farmer/pages'
 import { queryKeys } from '@/lib/queryKeys'
 
@@ -40,18 +43,58 @@ export function useCreateCategory() {
   })
 }
 
-export function useCreateEquipment() {
-  const queryClient = useQueryClient()
+type Version = { id: string; updated_at: string }
+
+function useRefreshListings(kind: ResourceKind, listing?: Version) {
+  const client = useQueryClient()
+  return async () => {
+    const keys: readonly (readonly unknown[])[] = kind === 'equipment'
+      ? [queryKeys.equipment('mine'), ...(listing ? [queryKeys.equipmentItem(listing.id), ['request'], ['requests'], ['tower']] : [])]
+      : [queryKeys.loanProducts()]
+    await Promise.all(keys.map(queryKey => client.invalidateQueries({ queryKey })))
+    if (listing) await client.invalidateQueries({ queryKey: ['catalogueHistory', kind, listing.id] })
+  }
+}
+
+export function useCreateEquipment(listing?: Version) {
+  const refresh = useRefreshListings('equipment', listing)
   return useMutation({
-    mutationFn: async (body: EquipmentRequest) => (await farmEquipmentCreate(workspaceId(), body)).data,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.equipment('mine') }),
+    mutationFn: async (body: EquipmentRequest) => (listing
+      ? await farmEquipmentUpdate(workspaceId(), listing.id, { values: body, expected_updated_at: listing.updated_at })
+      : await farmEquipmentCreate(workspaceId(), body)).data,
+    onSuccess: refresh,
+    onError: listing ? refresh : undefined,
   })
 }
 
-export function useCreateLoanProduct() {
-  const queryClient = useQueryClient()
+export function useCreateLoanProduct(listing?: Version) {
+  const refresh = useRefreshListings('loan', listing)
   return useMutation({
-    mutationFn: async (body: LoanProductRequest) => (await farmLoansCreate(workspaceId(), body)).data,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.loanProducts() }),
+    mutationFn: async (body: LoanProductRequest) => (listing
+      ? await farmLoansUpdate(workspaceId(), listing.id, { values: body, expected_updated_at: listing.updated_at })
+      : await farmLoansCreate(workspaceId(), body)).data,
+    onSuccess: refresh,
+    onError: listing ? refresh : undefined,
+  })
+}
+
+export function useListingStatus(kind: ResourceKind, listing: Version) {
+  const refresh = useRefreshListings(kind, listing)
+  return useMutation({
+    mutationFn: async (is_active: boolean) => {
+      const body = { is_active, expected_updated_at: listing.updated_at }
+      if (kind === 'equipment') await farmEquipmentUpdate(workspaceId(), listing.id, body)
+      else await farmLoansUpdate(workspaceId(), listing.id, body)
+    },
+    onSettled: refresh,
+  })
+}
+
+export function useListingHistory(kind: ResourceKind, id: string, page: number) {
+  return useQuery({
+    queryKey: ['catalogueHistory', kind, id, page],
+    queryFn: () => kind === 'equipment'
+      ? farmEquipmentHistory(workspaceId(), id, { page })
+      : farmLoansHistory(workspaceId(), id, { page }),
   })
 }

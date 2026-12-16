@@ -29,7 +29,7 @@ test("a farmer sees the active loan listings with their indicative range, and as
   await expect(card).toHaveCount(1)
   await expect(card).toContainText("Input loan")
   await expect(card).toContainText("Seed and fertiliser for a season.")
-  await expect(card.getByTestId("loan-range")).toContainText(/TZS\s200,000\.00 – TZS\s1,500,000\.00/)
+  await expect(card.getByTestId("loan-range")).toContainText(/TZS\s200,000 – TZS\s1,500,000/)
   await expect(card.getByTestId("loan-range")).toContainText(/indicative/i)
   await expect(card).toContainText("Ask at the Ruaha office")
   await expect(card.getByRole("link")).toHaveCount(0)
@@ -76,7 +76,7 @@ test("ops adds a loan listing: a device-made id and integer minor units, no fina
   await page.getByTestId("catalogue-create-submit").click()
 
   await expect(page.getByTestId("catalogue-loan-row")).toHaveCount(2)
-  await expect(page.getByTestId("catalogue-loan-row").nth(1)).toContainText(/TZS\s500,000\.00 –\s?TZS\s3,000,000\.50/)
+  await expect(page.getByTestId("catalogue-loan-row").nth(1)).toContainText(/TZS\s500,000 –\s?TZS\s3,000,000\.50/)
   expect(sent).toEqual([{
     id: expect.stringMatching(UUID),
     code: "WOMEN",

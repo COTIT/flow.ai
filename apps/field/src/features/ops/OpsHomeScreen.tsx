@@ -1,3 +1,6 @@
+import { StaffAccess } from './StaffAccess'
+import { LotTrace } from './supply/LotTrace'
+import { PhoneReviews } from './PhoneReviews'
 import type { ReactNode } from 'react'
 import { ArrowRight, ClipboardList, Package } from 'lucide-react'
 import { Link } from '@tanstack/react-router'
@@ -120,6 +123,9 @@ export function OpsHomeScreen() {
         {/* shortcut: "records to verify" is hidden; it would be a client sum of six lists. Restore
             the /officer/verify queue card when the API counts outstanding records in one figure. */}
       </div>
+      <PhoneReviews />
+      <StaffAccess />
+      <LotTrace />
     </section>
   )
 }

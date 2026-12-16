@@ -22,6 +22,9 @@ export const question = {
 
 const survey = (over: Record<string, unknown>) => ({
   village_id: null,
+  revision: 1,
+  incentive_cap_minor: 500000,
+  publish_blockers: [],
   title_sw: null,
   description_en: null,
   description_sw: null,
@@ -61,7 +64,7 @@ export const liveSurvey = survey({
 })
 
 export const draftSurvey = (questions: unknown[] = []) =>
-  survey({ id: DRAFT, title_en: "Water use", status: "draft", questions })
+  survey({ id: DRAFT, title_en: "Water use", status: "draft", questions, revision: questions.length + 1, publish_blockers: questions.length ? [] : ["noQuestions"] })
 
 export const one = (body: unknown): MockReply => ({ body: { data: body } })
 

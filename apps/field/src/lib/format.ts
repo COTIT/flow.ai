@@ -95,7 +95,8 @@ export function formatFactor(factor: string | number | null): string {
  */
 export function formatMoney(minor: number | bigint, decimals: number, currency: string, language: string): string {
   // The same voucher should have the same unit on the farmer and staff screens.
-  return formatMinor(minor, decimals, currency, currency === 'TZS' ? 'en' : language)
+  const text = formatMinor(minor, decimals, currency, currency === 'TZS' ? 'en' : language)
+  return currency === 'TZS' ? text.replace(/\.0+$/, '') : text
 }
 
 export function formatPrice(money: Money | null, language: string): string {

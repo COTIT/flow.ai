@@ -18,6 +18,13 @@ export interface HarvestRevision {
   client_ref?: string | null;
   /** @nullable */
   confidence?: string | null;
+  /** @nullable */
+  exception_acknowledged?: boolean | null;
+  /**
+     * @maxLength 500
+     * @nullable
+     */
+  exception_reason?: string | null;
   /** `expected` or `actual`. */
   kind: string;
   quantity_kg: string;

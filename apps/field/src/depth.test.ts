@@ -35,7 +35,8 @@ describe('no images beyond the brand mark', () => {
 
   test.each(files)('%s', (file) => {
     const source = code(file)
-    const images = offendingLines(source, /\.(png|jpe?g|gif|webp|avif)\b/i)
+    // A file extension for an uploaded document is not an image asset.
+    const images = offendingLines(source, /[\w/-]\.(png|jpe?g|gif|webp|avif)\b/i)
 
     expect(images, 'icons are inline lucide components; marks and meters are CSS').toEqual([])
   })

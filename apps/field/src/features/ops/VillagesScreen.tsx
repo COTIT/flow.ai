@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next'
 
 import { DataTable } from '@/components/DataTable'
 import { ErrorState } from '@/components/ErrorState'
+import { RestoredDraft } from '@/components/RestoredDraft'
 import { FormDraftStatus } from '@/components/FormDraftStatus'
 import { FormField as Field } from '@/components/FormField'
 import { PageHeader } from '@/components/PageHeader'
@@ -17,6 +18,7 @@ import { Loading } from '@/components/controls'
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger } from '@/components/ui/select'
 import {
+  useCapacityHistory,
   useCreateVillage,
   useSetVillageCapacity,
   useVillageCapacity,
@@ -26,7 +28,7 @@ import { VillageOfficers } from '@/features/ops/VillageOfficers'
 import { useFarmLocation } from '@/features/officer/useFarmLocation'
 import { useSession } from '@/app/session'
 import { finishDraftWhenSaved } from '@/lib/drafts'
-import { formatFactor, formatKw, formatPlainDate } from '@/lib/format'
+import { DISPLAY_TIMEZONE, formatFactor, formatKw, formatPlainDate } from '@/lib/format'
 import { useFieldErrors } from '@/lib/useFieldErrors'
 import { usePersistentForm } from '@/lib/usePersistentForm'
 
@@ -185,6 +187,7 @@ export function VillagesScreen() {
           <DataTable
             columns={columns}
             data={query.data ?? []}
+            mobileCards
             testId="villages-table"
             rowTestId="village-row"
             empty={{ title: t('villages.noneTitle'), detail: t('villages.noneDetail') }}
@@ -277,6 +280,9 @@ function VillageCreatePanel({ onClose, onSaved = onClose, village }: { onClose: 
   const [simultaneity, setSimultaneity] = draft.field('simultaneity')
   const [sourceNote, setSourceNote] = draft.field('sourceNote')
   const [effectiveFrom, setEffectiveFrom] = draft.field('effectiveFrom')
+  const [showHistory, setShowHistory] = useState(false)
+  const [confirmedDate, setConfirmedDate] = useState('')
+  const scheduled = effectiveFrom > todayInTanzania()
   const touched = draft.touched
   // Asked for, never automatic: ops may be setting up a village from the office.
   const location = useFarmLocation(false)
@@ -294,8 +300,8 @@ function VillageCreatePanel({ onClose, onSaved = onClose, village }: { onClose: 
   const errors = {
     name: !village && name.trim() === '' ? 'villages.required' : undefined,
     code: !village && code.trim() === '' ? 'villages.required' : undefined,
-    latitude: numberErrorKey(latitude, false),
-    longitude: numberErrorKey(longitude, false),
+    latitude: numberErrorKey(latitude.replace(',', '.'), false),
+    longitude: numberErrorKey(longitude.replace(',', '.'), false),
     capacity: numberErrorKey(capacityKw, true),
     simultaneity: numberErrorKey(simultaneity, false),
   }
@@ -311,9 +317,9 @@ function VillageCreatePanel({ onClose, onSaved = onClose, village }: { onClose: 
   ].filter(Boolean).length
 
   const submit = () => {
-    if (inFlight.current || create.isPending || !draft.ready) return
+    if (inFlight.current || create.isPending || !draft.ready || draft.restoredAt !== undefined) return
     draft.touch()
-    if (Object.values(errors).some(Boolean) || !projectId) return
+    if (Object.values(errors).some(Boolean) || !projectId || (scheduled && confirmedDate !== effectiveFrom)) return
 
     inFlight.current = true
     const capacity = {
@@ -330,8 +336,8 @@ function VillageCreatePanel({ onClose, onSaved = onClose, village }: { onClose: 
           project_id: projectId,
           name: name.trim(),
           code: code.trim(),
-          latitude: latitude.trim(),
-          longitude: longitude.trim(),
+          latitude: latitude.trim().replace(',', '.'),
+          longitude: longitude.trim().replace(',', '.'),
           capacity,
         }).then(onSaved)
     void finishDraftWhenSaved(save, draft.finish).finally(() => { inFlight.current = false })
@@ -364,6 +370,10 @@ function VillageCreatePanel({ onClose, onSaved = onClose, village }: { onClose: 
         )}
       </div>
 
+      {village && <details onToggle={e => setShowHistory(e.currentTarget.open)}>
+        <summary className="min-h-11 cursor-pointer">{t('villages.history')}</summary>
+        {showHistory && <CapacityHistory village={village} />}
+      </details>}
       <form
         className="flex flex-col gap-3"
         noValidate
@@ -372,6 +382,7 @@ function VillageCreatePanel({ onClose, onSaved = onClose, village }: { onClose: 
           submit()
         }}
       >
+        {draft.restoredAt !== undefined && <RestoredDraft savedAt={draft.restoredAt} onContinue={draft.continueDraft} onDiscard={draft.finish} />}
         <FormDraftStatus dirty={draft.dirty} storageError={draft.storageError} errorCount={errorCount} />
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {!village && (<>
@@ -423,13 +434,18 @@ function VillageCreatePanel({ onClose, onSaved = onClose, village }: { onClose: 
             <input id="village-simultaneity" data-testid="village-simultaneity" inputMode="decimal" value={simultaneity} onChange={(e) => setSimultaneity(e.target.value)} className="w-full" style={CONTROL} />
           </Field>
           <Field label={t('villages.effectiveFrom')} id="village-effective-from" error={server('effectiveFrom')} errorTestId="village-effective-from-error">
-            <input id="village-effective-from" data-testid="village-effective-from" type="date" value={effectiveFrom} onChange={(e) => setEffectiveFrom(e.target.value)} className="w-full" style={CONTROL} />
+            <input id="village-effective-from" data-testid="village-effective-from" type="date" value={effectiveFrom} onChange={(e) => { setConfirmedDate(''); setEffectiveFrom(e.target.value) }} className="w-full" style={CONTROL} />
           </Field>
           <Field label={t('villages.sourceNote')} id="village-source-note" error={server('sourceNote')} errorTestId="village-source-note-error">
             <input id="village-source-note" data-testid="village-source-note" value={sourceNote} onChange={(e) => setSourceNote(e.target.value)} className="w-full" style={CONTROL} />
           </Field>
         </div>
 
+        {scheduled && <label className="flex min-h-11 items-center gap-2">
+          <input type="checkbox" data-testid="confirm-schedule" checked={confirmedDate === effectiveFrom}
+            onChange={e => setConfirmedDate(e.target.checked ? effectiveFrom : '')} />
+          {t('villages.confirmSchedule', { date: formatPlainDate(effectiveFrom) })}
+        </label>}
         {!village && <p className="type-note" style={{ color: 'var(--ink-3)' }}>{t('villages.officerNote')}</p>}
 
         {create.isError && refusal != null && (
@@ -438,10 +454,33 @@ function VillageCreatePanel({ onClose, onSaved = onClose, village }: { onClose: 
           </div>
         )}
 
-        <Button type="submit" data-testid="village-create-submit" disabled={!draft.ready || create.isPending} className="w-fit">
+        <Button type="submit" data-testid="village-create-submit" disabled={draft.restoredAt !== undefined || !draft.ready || create.isPending || (scheduled && confirmedDate !== effectiveFrom)} className="w-fit">
           {create.isPending ? t('villages.creating') : t(village ? 'villages.setCapacity' : 'villages.create')}
         </Button>
       </form>
     </section>
   )
+}
+
+function todayInTanzania() {
+  return new Intl.DateTimeFormat('sv-SE', { timeZone: DISPLAY_TIMEZONE }).format(new Date())
+}
+
+function CapacityHistory({ village }: { village: VillageCapacity }) {
+  const { t } = useTranslation()
+  const history = useCapacityHistory(village.id)
+  if (history.error) return <ErrorState error={history.error} onRetry={() => void history.refetch()} />
+  if (history.isLoading) return <Loading />
+  const today = todayInTanzania()
+  return <ol className="grid gap-3">
+    {history.data?.map(row => (
+      <li key={row.id} className="flex flex-wrap gap-2 wrap-anywhere">
+        <strong>{t(row.id === village.capacity_id ? 'villages.currentFigure' :
+          row.effective_from > today ? 'villages.scheduledFigure' : 'villages.previousFigure')}</strong>
+        <span>{formatPlainDate(row.effective_from)}</span>
+        <span>{formatKw(Number(row.capacity_kw))} · {t(`capacityBasis.${row.basis}`)} · {formatFactor(row.simultaneity_factor)}</span>
+        {row.source_note && <span>{row.source_note}</span>}
+      </li>
+    ))}
+  </ol>
 }

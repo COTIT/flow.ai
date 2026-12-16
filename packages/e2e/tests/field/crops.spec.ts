@@ -76,13 +76,14 @@ test("ops adds a crop", async ({ page }) => {
   await page.getByTestId("crop-code").fill("BEANS")
   await page.getByTestId("crop-name-en").fill("Beans")
   await page.getByTestId("crop-name-sw").fill("Maharage")
+  await page.getByTestId("crop-limit").fill("1000")
   await page.getByTestId("crop-submit").click()
 
   await expect(rows).toHaveCount(2)
   await expect(page.getByTestId("crop-saved")).toBeVisible()
   await expect(page.getByTestId("crop-panel")).toHaveCount(0)
   expect(sent.find((s) => s.key === `POST ${CROPS}`)!.body).toEqual({
-    code: "BEANS", name_en: "Beans", name_sw: "Maharage", measured_by: "area",
+    code: "BEANS", name_en: "Beans", name_sw: "Maharage", measured_by: "area", kg_per_ha_limit: "1000",
   })
   await expectNoHorizontalScroll(page)
 })

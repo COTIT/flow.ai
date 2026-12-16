@@ -41,7 +41,7 @@ async function open(page: Page, path: string, dispatchReplies: Reply[] = [{ stat
   await seedSession(page)
   await page.addInitScript(() => localStorage.setItem("ruaha360:tours-seen", JSON.stringify(["ops:u1"])))
   await mockApi(page, {
-    "GET /farm/me": me({ name: "Juma Ops", locale, memberships: [role("ops", null)] }),
+    "GET /farm/me": me({ name: "Juma Ops", locale, memberships: [{ ...role("ops", null), can_manage_supply_links: true }] }),
     "GET /workspace/w1/farm/villages": villages,
     "GET /workspace/w1/supply-links": links,
     "POST /workspace/w1/supply-links": granted,
@@ -138,7 +138,7 @@ test("boxes on supply links and dispatch have inner padding (QA #14)", async ({ 
 test("dispatch runs in two steps, and each empty list says why (QA #10)", async ({ page }) => {
   await open(page, "/ops/dispatch")
   await page.route("**/v1/workspace/w1/farm/dispatch/options", (route) =>
-    route.fulfill({ contentType: "application/json", body: JSON.stringify({ data: { links: [], lots: [], warehouses: [], receiving_warehouses: [], default_warehouse_id: null, can_create_warehouse: false } }) }),
+    route.fulfill({ contentType: "application/json", body: JSON.stringify({ data: { links: [], lots: [], warehouses: [], receiving_warehouses: [], default_warehouse_id: null, can_create_warehouse: false, can_update_warehouse: false, can_set_default_warehouse: false } }) }),
   )
   await page.reload()
   await expect(page.getByTestId("dispatch-tab-buy")).toHaveAttribute("aria-selected", "true")
@@ -164,7 +164,7 @@ test("a permitted user sets up the first warehouse before buying, without adding
   let added = false
   await page.route("**/v1/workspace/w1/farm/dispatch/options", (route) =>
     route.fulfill({ json: { data: {
-      links: [], lots: [], warehouses: [], can_create_warehouse: true,
+      links: [], lots: [], warehouses: [], can_create_warehouse: true, can_update_warehouse: false, can_set_default_warehouse: false,
       receiving_warehouses: added ? [{ id: "wh1", name: "Iringa" }] : [],
       default_warehouse_id: added ? "wh1" : null,
     } } }),
@@ -434,4 +434,28 @@ test.describe("options that fail to load", () => {
     await expect(page.getByRole("alert")).toBeVisible()
     await expect(page.getByTestId("batch-no-harvests")).toHaveCount(0)
   })
+})
+
+test("warehouse update permission allows rename without default or creation access", async ({ page }) => {
+  await open(page, "/ops/dispatch")
+  let name = "Hill"
+  await page.route("**/v1/workspace/w1/farm/dispatch/options", route => route.fulfill({
+    json: { data: {
+      links: [], lots: [], warehouses: [], receiving_warehouses: [{ id: "wh1", name }], default_warehouse_id: null,
+      can_create_warehouse: false, can_update_warehouse: true, can_set_default_warehouse: false,
+    } },
+  }))
+  await page.route("**/v1/workspace/w1/warehouses/wh1", async route => {
+    expect(route.request().postDataJSON()).toEqual({ name: "Hill store" })
+    name = "Hill store"
+    await route.fulfill({ json: { message: "ok" } })
+  })
+  await page.reload()
+  await page.getByRole("button", { name: "Manage warehouses" }).click()
+  await expect(page.getByRole("button", { name: /Set as default|Add warehouse/ })).toHaveCount(0)
+  await page.getByRole("button", { name: "Rename Hill" }).click()
+  await page.getByTestId("warehouse-name").fill("Hill store")
+  await page.getByTestId("warehouse-rename").click()
+  await expect(page.getByRole("button", { name: "Rename Hill store" })).toBeVisible()
+  await expectNoHorizontalScroll(page)
 })

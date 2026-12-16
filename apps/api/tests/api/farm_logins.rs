@@ -158,8 +158,7 @@ async fn issue_refusals(pool: PgPool) {
     let (f, c) = setup(pool).await;
     issued(&f, &c.neema.person).await;
     // Rehema's record carries Neema's phone: that phone already signs someone in.
-    let body =
-        json!({ "given_name": "Rehema", "family_name": "Mwakalinga", "phone": "0712000001" });
+    let body = json!({ "given_name": "Rehema", "family_name": "Mwakalinga", "phone": "0712000001", "shared_phone_acknowledged": true });
     let (status, _) = f
         .call(
             Method::PUT,
@@ -568,6 +567,7 @@ async fn farm_me_shows_the_account_and_its_farm_roles(pool: PgPool) {
     assert_eq!(
         keys(m),
         [
+            "can_manage_supply_links",
             "display_name",
             "id",
             "person_id",
@@ -582,6 +582,7 @@ async fn farm_me_shows_the_account_and_its_farm_roles(pool: PgPool) {
         (m["workspace_id"].as_str(), m["role"].as_str()),
         (Some(f.ws.as_str()), Some("farmer"))
     );
+    assert_eq!(m["can_manage_supply_links"], false);
     assert_eq!(m["workspace_name"], "ruaha");
     assert_eq!(m["display_name"], "ruaha", "no company name: the slug");
     assert_eq!(m["village_id"], f.ilundo.as_str());

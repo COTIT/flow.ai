@@ -470,6 +470,13 @@ pub async fn run(mut state: AppState) -> Result<Report, AppError> {
 
     // Five surveys; amounts in minor units (TZS has 2 decimals).
     let mut surveys = Vec::new();
+    api.call(
+        Method::PUT,
+        &farm(&format!("/surveys/incentive-caps/{tzs}")),
+        Some(json!({ "max_minor": 500_000 })),
+        Some(&owner),
+    )
+    .await?;
     for (title, sw, reward) in [
         (
             "Household energy use",
@@ -492,10 +499,18 @@ pub async fn run(mut state: AppState) -> Result<Report, AppError> {
         let q = json!({ "position": 1, "kind": "yes_no", "prompt_en": "Did you take part this season?",
                         "prompt_sw": "Ulishiriki msimu huu?" });
         let q = api
-            .post(&farm(&format!("/surveys/{id}/questions")), q, &owner)
+            .post(
+                &farm(&format!("/surveys/{id}/questions?revision=1")),
+                q,
+                &owner,
+            )
             .await?;
-        api.post(&farm(&format!("/surveys/{id}/publish")), json!({}), &owner)
-            .await?;
+        api.post(
+            &farm(&format!("/surveys/{id}/publish?revision=2")),
+            json!({}),
+            &owner,
+        )
+        .await?;
         surveys.push((id, text(&q, "id")?));
     }
 
@@ -521,7 +536,7 @@ pub async fn run(mut state: AppState) -> Result<Report, AppError> {
             .await?;
         codes.push(text(&issued, "code")?);
         api.post(
-            &farm(&format!("/surveys/{survey}/close")),
+            &farm(&format!("/surveys/{survey}/close?revision=3")),
             json!({}),
             &owner,
         )
@@ -616,7 +631,7 @@ pub async fn run(mut state: AppState) -> Result<Report, AppError> {
         .post(
             &farm("/buyer-demands"),
             json!({ "buyer_id": millers["id"], "crop_id": crops["MAIZE"], "quantity_kg": "6000",
-                    "window_start": "2026-09-01", "window_end": "2026-10-31",
+                    "window_start": "2026-09-01", "window_end": crate::demo::days_ago(-60),
                     "indicative_price_per_kg_minor": 80_000, "currency_id": tzs }),
             ops,
         )

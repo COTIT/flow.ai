@@ -14,6 +14,10 @@ export interface CreateCropRequest {
   code: string;
   /** @nullable */
   is_active?: boolean | null;
+  /** @nullable */
+  kg_per_ha_limit?: string | null;
+  /** @nullable */
+  kg_per_tree_limit?: string | null;
   /**
      * `area` (default), `tree_count` or `unit_count`.
      * @nullable

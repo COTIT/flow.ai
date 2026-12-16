@@ -3,7 +3,13 @@ import { renderHook, waitFor } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 
+import { SurveyRevisionContext } from '@/features/ops/surveys/pageSave'
+
 const api = {
+  farmSurveysSwapQuestions: vi.fn(),
+  farmSurveysCopy: vi.fn(),
+  farmSurveysDelete: vi.fn(),
+  farmSurveysSetIncentiveCap: vi.fn(),
   farmSurveysList: vi.fn(),
   farmSurveysGet: vi.fn(),
   farmSurveysCreate: vi.fn(),
@@ -21,6 +27,10 @@ const api = {
 const forward = (name: keyof typeof api) => (...args: unknown[]) => api[name](...args)
 
 vi.mock('@sayla/api-client/endpoints/farm-surveys', () => ({
+  farmSurveysSwapQuestions: forward('farmSurveysSwapQuestions'),
+  farmSurveysCopy: forward('farmSurveysCopy'),
+  farmSurveysDelete: forward('farmSurveysDelete'),
+  farmSurveysSetIncentiveCap: forward('farmSurveysSetIncentiveCap'),
   farmSurveysList: forward('farmSurveysList'),
   farmSurveysGet: forward('farmSurveysGet'),
   farmSurveysCreate: forward('farmSurveysCreate'),
@@ -54,8 +64,9 @@ function client() {
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   })
   const invalidate = vi.spyOn(queryClient, 'invalidateQueries').mockResolvedValue()
+  const version = { current: 3 }
   const wrapper = ({ children }: { children: ReactNode }) => (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    <QueryClientProvider client={queryClient}><SurveyRevisionContext.Provider value={version}>{children}</SurveyRevisionContext.Provider></QueryClientProvider>
   )
   return { queryClient, invalidate, wrapper }
 }
@@ -171,7 +182,7 @@ describe('authoring', () => {
     const { wrapper, invalidate } = client()
     const { result } = renderHook(() => hooks.useUpdateSurvey(surveyId), { wrapper })
     await result.current.mutateAsync(body)
-    expect(api.farmSurveysUpdate).toHaveBeenCalledWith('w1', surveyId, body)
+    expect(api.farmSurveysUpdate).toHaveBeenCalledWith('w1', surveyId, body, { revision: 3 })
     expect(invalidatedKeys(invalidate)).toEqual(
       expect.arrayContaining([queryKeys.surveyAdmin(), queryKeys.surveyAdminDetail(surveyId), queryKeys.surveyEligibility()]),
     )
@@ -183,9 +194,9 @@ describe('authoring', () => {
     const { wrapper } = client()
     const { result } = renderHook(() => hooks.useSetSurveyStatus(surveyId), { wrapper })
     await result.current.mutateAsync('live')
-    expect(api.farmSurveysPublish).toHaveBeenCalledWith('w1', surveyId)
+    expect(api.farmSurveysPublish).toHaveBeenCalledWith('w1', surveyId, { revision: 3 })
     await result.current.mutateAsync('closed')
-    expect(api.farmSurveysClose).toHaveBeenCalledWith('w1', surveyId)
+    expect(api.farmSurveysClose).toHaveBeenCalledWith('w1', surveyId, { revision: 4 })
   })
 })
 
@@ -205,7 +216,7 @@ describe('questions', () => {
     const { wrapper } = client()
     const { result } = renderHook(() => hooks.useSaveQuestion(surveyId), { wrapper })
     await expect(result.current.mutateAsync(input)).resolves.toEqual({ id: 'q1' })
-    expect(api.farmSurveysAddQuestion).toHaveBeenCalledWith('w1', surveyId, sent)
+    expect(api.farmSurveysAddQuestion).toHaveBeenCalledWith('w1', surveyId, sent, { revision: 3 })
   })
 
   test('an existing question is replaced in place', async () => {
@@ -213,7 +224,7 @@ describe('questions', () => {
     const { wrapper } = client()
     const { result } = renderHook(() => hooks.useSaveQuestion(surveyId), { wrapper })
     await result.current.mutateAsync({ ...input, id: 'q1' })
-    expect(api.farmSurveysReplaceQuestion).toHaveBeenCalledWith('w1', surveyId, 'q1', sent)
+    expect(api.farmSurveysReplaceQuestion).toHaveBeenCalledWith('w1', surveyId, 'q1', sent, { revision: 3 })
   })
 
   test("the draft-only refusal comes through in the API's words", async () => {
@@ -222,10 +233,10 @@ describe('questions', () => {
     const { wrapper } = client()
     const { result } = renderHook(() => hooks.useRemoveQuestion(surveyId), { wrapper })
     await expect(result.current.mutateAsync('q1')).rejects.toBe(error)
-    expect(api.farmSurveysRemoveQuestion).toHaveBeenCalledWith('w1', surveyId, 'q1')
+    expect(api.farmSurveysRemoveQuestion).toHaveBeenCalledWith('w1', surveyId, 'q1', { revision: 3 })
   })
 
-  test('moving swaps two positions, each question replaced whole', async () => {
+  test('moving swaps two positions in one revision-checked write', async () => {
     api.farmSurveysReplaceQuestion.mockResolvedValue(undefined)
     const q = (id: string, position: number) => ({
       id,
@@ -239,10 +250,8 @@ describe('questions', () => {
     const { wrapper } = client()
     const { result } = renderHook(() => hooks.useSwapQuestions(surveyId), { wrapper })
     await result.current.mutateAsync({ first: q('a', 2), second: q('b', 1) })
-    expect(api.farmSurveysReplaceQuestion.mock.calls).toEqual([
-      ['w1', surveyId, 'a', { position: 1, kind: 'text', prompt_en: 'a', prompt_sw: null, required: false, options: [] }],
-      ['w1', surveyId, 'b', { position: 2, kind: 'text', prompt_en: 'b', prompt_sw: null, required: false, options: [] }],
-    ])
+    expect(api.farmSurveysSwapQuestions).toHaveBeenCalledWith('w1', surveyId, { first: 'a', second: 'b' }, { revision: 3 })
+    expect(api.farmSurveysReplaceQuestion).not.toHaveBeenCalled()
   })
 })
 

@@ -2,6 +2,8 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 
 const useSession = vi.fn()
+const useMyFarm = vi.fn()
+vi.mock('@/features/farmer/useMyFarm', () => ({ useMyFarm: () => useMyFarm() }))
 const useEquipmentItem = vi.fn()
 const mutateAsync = vi.fn()
 const useEstimatePreview = vi.fn()
@@ -43,6 +45,7 @@ await import('@/i18n')
 const VILLAGE = '30000000-0000-4000-8000-000000000001'
 
 beforeEach(() => {
+  useMyFarm.mockReturnValue({ farms: [] })
   useEstimatePreview.mockReset()
   useEstimatePreview.mockReturnValue({ data: ESTIMATE, isPending: false, isError: false, error: null, refetch: vi.fn() })
   mutateAsync.mockReset()
@@ -128,6 +131,25 @@ describe('the request form as it arrives', () => {
     expect(sent).toMatchObject({ equipmentId: 'eq1', quantity: '1', hoursPerDay: '6', daysPerWeek: '5' })
     expect(sent.id).toMatch(/^[0-9a-f-]{36}$/)
     expect(sent).not.toHaveProperty('personId')
+  })
+
+  test('requires the farmer to choose between holdings and sends that choice', async () => {
+    useMyFarm.mockReturnValue({ farms: [{ id: 'f1', label: 'Riverside' }, { id: 'f2', label: 'Hill' }] })
+    render(<EquipmentDetailScreen />)
+    submit()
+    await waitFor(() => expect(screen.getByTestId('request-farm')).toHaveFocus())
+    expect(mutateAsync).not.toHaveBeenCalled()
+    set('request-farm', 'f2')
+    submit()
+    await waitFor(() => expect(mutateAsync).toHaveBeenCalledWith(expect.objectContaining({ farmId: 'f2' })))
+  })
+
+  test('shows the only farm and files for it', async () => {
+    useMyFarm.mockReturnValue({ farms: [{ id: 'f1', label: 'Riverside' }] })
+    render(<EquipmentDetailScreen />)
+    expect(screen.getByTestId('request-farm')).toHaveValue('f1')
+    submit()
+    await waitFor(() => expect(mutateAsync).toHaveBeenCalledWith(expect.objectContaining({ farmId: 'f1' })))
   })
 
   test('a purpose of spaces is not stored as a space', async () => {
@@ -343,7 +365,7 @@ describe('rent or buy', () => {
     offered({ can_rent: true, can_buy: true })
     render(<EquipmentDetailScreen />)
 
-    expect(screen.getByTestId('equipment-rent')).toHaveTextContent('TZS 50.00')
+    expect(screen.getByTestId('equipment-rent')).toHaveTextContent('TZS 50')
     expect(screen.getByTestId('equipment-rent')).toHaveTextContent(/indicative/i)
     fireEvent.click(screen.getByTestId('equipment-acquisition-rent'))
     submit()

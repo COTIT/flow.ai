@@ -31,3 +31,13 @@ export function useSurveyBadgeCount(): number {
   const { data } = useSurveyEligibility()
   return (data ?? []).filter((row) => row.eligible).length
 }
+
+
+/** A separate key and no offline fallback for another person's eligibility. */
+export function useAssistedEligibility(personId: string) {
+  return useQuery({
+    queryKey: queryKeys.assistedEligibility(personId),
+    queryFn: () => allPages((params) => farmSurveysEligibility(workspaceId(), { ...params, assisted_person_id: personId })),
+    gcTime: 0,
+  })
+}

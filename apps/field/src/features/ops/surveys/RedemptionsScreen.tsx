@@ -145,7 +145,9 @@ export function RedemptionsScreen() {
         </Field>
       </div>
 
-      {query.error ? (
+      {from > to ? (
+        <p role="alert" className="text-sm text-[var(--flag-ink)]">{t('dbError.windowEndBeforeStart')}</p>
+      ) : query.error ? (
         <ErrorState error={query.error} onRetry={() => void query.refetch()} />
       ) : query.isLoading ? (
         <Loading testId="redemptions-loading" />

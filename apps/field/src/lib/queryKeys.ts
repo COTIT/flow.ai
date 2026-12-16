@@ -99,6 +99,9 @@ export const queryKeys = {
    */
   /** The farmer's list: every visible survey with its eligibility and state. */
   surveyEligibility: () => ['surveyEligibility'] as const,
+  assistedEligibility: (personId: string) => ['surveyEligibility', 'assisted', personId] as const,
+  surveySubmission: (surveyId: string, responseId: string) => ['surveySubmission', surveyId, responseId] as const,
+  surveyCorrections: (surveyId: string) => ['surveyCorrections', surveyId] as const,
   /** One survey and its questions, as a farmer answers it. */
   survey: (surveyId: string) => ['survey', surveyId] as const,
   /** The household's own vouchers. */

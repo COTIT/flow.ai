@@ -50,6 +50,8 @@ export function RequestsListScreen() {
                 <StatusPill kind="request" status={request.status} />
                 <AcquisitionPill mode={request.acquisition} />
               </span>
+              {request.farm_label && <span className="wrap-anywhere">{request.farm_label}</span>}
+              {!request.submitted_at && request.captured_at && <span>{formatTimestamp(request.captured_at)}</span>}
               {request.purpose && (
                 <span style={{ fontSize: 13, color: 'var(--ink-2)' }}>{request.purpose}</span>
               )}

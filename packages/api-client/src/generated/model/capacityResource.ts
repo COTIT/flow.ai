@@ -7,7 +7,7 @@
  */
 
 /**
- * A village's current capacity: planned or nameplate, never measured.
+ * A village capacity record: planned or nameplate, never measured.
  */
 export interface CapacityResource {
   /** `planned` or `nameplate`. */

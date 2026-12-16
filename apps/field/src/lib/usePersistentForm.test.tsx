@@ -19,6 +19,16 @@ beforeEach(() => {
   session.data = { userId: 'user-a' }
 })
 
+test('restores earlier drafts when a newly introduced field is explicitly optional', async () => {
+  const clientRef = '00000000-1111-4000-8000-000000000001'
+  await store.set(KEY_A, { clientRef, values: { name: 'Saved' } })
+  const { result } = renderHook(() => usePersistentForm('buyer-create', 'project-1', DEFAULTS, undefined,
+    { store, optionalFields: ['note'] }))
+  await waitFor(() => expect(result.current.ready).toBe(true))
+  expect(result.current.values).toEqual({ name: 'Saved', note: '' })
+  expect(result.current.clientRef).toBe(clientRef)
+})
+
 function mount(scope = 'project-1', s: DraftStore = store) {
   return renderHook(({ scope }) => usePersistentForm('buyer-create', scope, DEFAULTS, undefined, s), {
     initialProps: { scope },
@@ -130,7 +140,7 @@ describe('usePersistentForm', () => {
     await waitFor(() => expect(first.result.current.ready).toBe(true))
     const clientRef = first.result.current.clientRef
     act(() => first.result.current.field('name')[1]('Mbeya Millers'))
-    await waitFor(async () => expect(await store.get(KEY_A)).toEqual({ clientRef, values: { name: 'Mbeya Millers', note: '' } }))
+    await waitFor(async () => expect(await store.get(KEY_A)).toEqual({ clientRef, savedAt: expect.any(Number), values: { name: 'Mbeya Millers', note: '' } }))
     first.unmount()
 
     const second = mount()

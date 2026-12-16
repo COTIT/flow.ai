@@ -48,11 +48,11 @@ const page = (data: unknown[]) => ({ data, meta: { current_page: 1, last_page: 1
 
 function seed() {
   list.persons.mockResolvedValue(page([{ id, given_name: 'A', family_name: 'B', village_id: 'v1', provenance: provenance('2026-09-20T00:00:00Z') }]))
-  list.households.mockResolvedValue(page([{ id: 'hh1', label: 'Kaya', village_id: 'v1', provenance: provenance('2026-09-22T00:00:00Z', { id: 'officer-1', name: 'Officer' }) }]))
-  list.farms.mockResolvedValue(page([{ id: 'f1', label: 'Farm', village_id: 'v1', provenance: provenance('2026-09-19T00:00:00Z') }]))
+  list.households.mockResolvedValue(page([{ id: 'hh1', label: 'Kaya', members: [{ person_id: id, is_head: true }], village_id: 'v1', provenance: provenance('2026-09-22T00:00:00Z', { id: 'officer-1', name: 'Officer' }) }]))
+  list.farms.mockResolvedValue(page([{ id: 'f1', label: 'Farm', household_id: 'hh1', village_id: 'v1', provenance: provenance('2026-09-19T00:00:00Z') }]))
   list.plots.mockResolvedValue(page([{ id: 'p1', farm_id: 'f1', label: 'Plot', village_id: 'v1', provenance: provenance('2026-09-21T00:00:00Z') }]))
   list.cycles.mockResolvedValue(page([
-    { id: 'c1', season_label: 'Masika', crop: maize, village_id: 'v1', provenance: provenance('2026-09-18T00:00:00Z') },
+    { id: 'c1', plot_id: 'p1', season_label: 'Masika', crop: maize, village_id: 'v1', provenance: provenance('2026-09-18T00:00:00Z') },
     { id: 'c2', season_label: null, crop: maize, village_id: 'v1', provenance: provenance('2026-09-17T00:00:00Z') },
   ]))
   list.harvests.mockResolvedValue(page([
@@ -115,6 +115,8 @@ describe('verify queue data', () => {
     })
     await waitFor(() => expect(result.current.data).toHaveLength(7))
     const labels = () => result.current.data!.filter((row) => row.table !== 'person' && row.table !== 'household' && row.table !== 'farm' && row.table !== 'plot').map((row) => row.label)
+    expect(result.current.data?.find(r => r.table === 'household')).toMatchObject({ member_id: id, context: 'A B' })
+    expect(result.current.data?.find(r => r.table === 'harvest_report')?.context).toBe('Maize · A B · Farm · Plot · Masika')
     expect(labels()).toEqual(['Maize · Masika', 'Maize', 'Expected · 4,100 kg'])
     await i18n.changeLanguage('sw')
     rerender()

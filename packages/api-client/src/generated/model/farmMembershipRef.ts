@@ -10,6 +10,11 @@
  * One farm role of the signed-in account.
  */
 export interface FarmMembershipRef {
+  /**
+     * Whether workspace permissions allow managing shop links.
+     * @nullable
+     */
+  can_manage_supply_links?: boolean | null;
   /** The workspace's profile `company_name`, or the slug when it has none. Show this. */
   display_name: string;
   /** The membership id. */

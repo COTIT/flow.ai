@@ -55,6 +55,7 @@ export function useOfficerEdit(measure?: Enums['crop_measure']) {
         const body = {
           kind: context.harvestKind,
           quantity_kg: values.quantity_kg.trim(),
+          ...(values.exception_reason && { exception_acknowledged: true, exception_reason: values.exception_reason }),
           source: 'field_verified',
           confidence: values.confidence || null,
           reported_for: values.reported_for || null,
@@ -83,6 +84,7 @@ export function useOfficerEdit(measure?: Enums['crop_measure']) {
           given_name: values.given_name.trim(),
           family_name: values.family_name.trim(),
           phone: text('phone'),
+          ...(values.shared_phone_acknowledged === 'yes' && { shared_phone_acknowledged: true }),
         })
       } else if (table === 'household') {
         await farmRecordsHouseholdsCorrect(workspace, id, { label: values.label.trim() })

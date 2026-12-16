@@ -27,16 +27,17 @@ export interface EquipmentItem
  * The catalogue — spec 6.3. Every farm member of the account reads it; names come from the API
  * (name_en / name_sw) for both the item and its category.
  */
-export async function fetchEquipment(): Promise<EquipmentResource[]> {
+export async function fetchEquipment(includeRetired = false): Promise<EquipmentResource[]> {
   const workspace = workspaceId()
-  return allPages((params) => farmEquipmentList(workspace, { active: true, ...params }))
+  return allPages((params) => farmEquipmentList(workspace, { ...(!includeRetired && { active: true }), ...params }))
 }
 
 export async function fetchEquipmentItem(id: string): Promise<EquipmentResource | null> {
   // QA #3: a malformed route param reaches the same "not found" as an id matching nothing.
   if (!isUuid(id)) return null
   try {
-    return (await farmEquipmentGet(workspaceId(), id)).data
+    const row = (await farmEquipmentGet(workspaceId(), id)).data
+    return row.is_active ? row : null
   } catch (error) {
     // 404 is an answer: not listed, or another account's machine.
     if (apiStatus(error) === 404) return null
@@ -58,11 +59,11 @@ export function localise(row: EquipmentResource, language: string | undefined): 
   }
 }
 
-export function useEquipmentList() {
+export function useEquipmentList(includeRetired = false) {
   const { i18n } = useTranslation()
   const query = useQuery({
-    queryKey: queryKeys.equipment('mine'),
-    queryFn: fetchEquipment,
+    queryKey: [...queryKeys.equipment('mine'), ...(includeRetired ? ['all'] : [])],
+    queryFn: () => fetchEquipment(includeRetired),
     staleTime: 5 * 60_000,
   })
   return { ...query, items: (query.data ?? []).map((r) => localise(r, i18n.resolvedLanguage)) }

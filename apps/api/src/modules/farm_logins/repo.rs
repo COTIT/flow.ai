@@ -280,7 +280,13 @@ pub async fn memberships(db: impl PgExecutor<'_>, user_id: Uuid) -> Result<Value
         r#"SELECT coalesce(jsonb_agg(jsonb_build_object(
                       'id', m.id, 'workspace_id', m.workspace_id, 'workspace_name', w.name,
                       'display_name', coalesce(nullif(btrim(w.profile->>'company_name'), ''), w.name), 'role', m.role,
-                      'village_id', m.village_id, 'village_name', v.name, 'person_id', p.id)
+                      'village_id', m.village_id, 'village_name', v.name, 'person_id', p.id,
+                      'can_manage_supply_links', m.role IN ('ops', 'admin') AND
+                        (w.created_by_user_id = m.user_id OR EXISTS (
+                          SELECT 1 FROM team_members tm
+                          JOIN teams t ON t.id = tm.team_id AND t.workspace_id = w.id AND t.deleted_at IS NULL
+                          JOIN team_permissions tp ON tp.team_id = t.id
+                          WHERE tm.user_id = m.user_id AND tp.permission = 'workspace_admin')))
                   ORDER BY m.created_at, m.id), '[]') AS "m!"
            FROM farm_memberships m
            JOIN workspaces w ON w.id = m.workspace_id AND w.deleted_at IS NULL

@@ -25,7 +25,9 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  ContactCheck,
   CycleCorrection,
+  EnvelopeContactHint,
   EnvelopeCropCycleResource,
   EnvelopeFarmResource,
   EnvelopeHarvestReportResource,
@@ -33,6 +35,7 @@ import type {
   EnvelopeHouseholdResource,
   EnvelopePersonResource,
   EnvelopePlotResource,
+  EnvelopePrivacySettings,
   EnvelopeRegistrationResult,
   FarmCorrection,
   FarmRecordsCropCyclesListParams,
@@ -41,6 +44,7 @@ import type {
   FarmRecordsHarvestReportsListParams,
   FarmRecordsHouseholdsListParams,
   FarmRecordsPersonsListParams,
+  FarmRecordsPhoneReviewsParams,
   FarmRecordsPlotsListParams,
   HarvestRevision,
   HouseholdCorrection,
@@ -50,9 +54,13 @@ import type {
   PaginatedHarvestReportResource,
   PaginatedHouseholdResource,
   PaginatedPersonResource,
+  PaginatedPhoneReview,
   PaginatedPlotResource,
   PersonCorrection,
+  PhoneDecision,
   PlotCorrection,
+  PrivacyChoice,
+  PublishPrivacyNotice,
   RegistrationRequest,
   ValidationErrorBody
 } from '../model';
@@ -1874,6 +1882,243 @@ export const useFarmRecordsPersonsVerify = <TError = ErrorType<MessageBody>,
       return useMutation(getFarmRecordsPersonsVerifyMutationOptions(options), queryClient);
     }
     /**
+ * @summary Check a contact in the caller's staff villages
+ */
+export const farmRecordsPhoneCheck = (
+    workspace: string,
+    contactCheck: BodyType<ContactCheck>,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeContactHint>(
+      {url: `/workspace/${workspace}/farm/phone-check`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: contactCheck, signal
+    },
+      options);
+    }
+
+
+
+
+export const getFarmRecordsPhoneCheckMutationKey = () => ['farmRecordsPhoneCheck'] as const;
+
+export const getFarmRecordsPhoneCheckMutationOptions = <TError = ErrorType<MessageBody | ValidationErrorBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof farmRecordsPhoneCheck>>, TError,FarmRecordsPhoneCheckMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof farmRecordsPhoneCheck>>, TError,FarmRecordsPhoneCheckMutationVariables, TContext> => {
+
+const mutationKey = getFarmRecordsPhoneCheckMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof farmRecordsPhoneCheck>>, FarmRecordsPhoneCheckMutationVariables> = (props) => {
+          const {workspace,data} = props ?? {};
+
+          return  farmRecordsPhoneCheck(workspace,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type FarmRecordsPhoneCheckMutationResult = NonNullable<Awaited<ReturnType<typeof farmRecordsPhoneCheck>>>
+    export type FarmRecordsPhoneCheckMutationBody = BodyType<ContactCheck>
+    export type FarmRecordsPhoneCheckMutationError = ErrorType<MessageBody | ValidationErrorBody>
+    export type FarmRecordsPhoneCheckMutationVariables = {workspace: string;data: BodyType<ContactCheck>}
+
+    /**
+ * @summary Check a contact in the caller's staff villages
+ */
+export const useFarmRecordsPhoneCheck = <TError = ErrorType<MessageBody | ValidationErrorBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof farmRecordsPhoneCheck>>, TError,FarmRecordsPhoneCheckMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof farmRecordsPhoneCheck>>,
+        TError,
+        FarmRecordsPhoneCheckMutationVariables,
+        TContext
+      > => {
+      return useMutation(getFarmRecordsPhoneCheckMutationOptions(options), queryClient);
+    }
+    /**
+ * @summary Review additional households and audit historical shared numbers
+ */
+export const farmRecordsPhoneReviews = (
+    workspace: string,
+    params?: FarmRecordsPhoneReviewsParams,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<PaginatedPhoneReview>(
+      {url: `/workspace/${workspace}/farm/phone-reviews`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+
+
+
+
+export const getFarmRecordsPhoneReviewsQueryKey = (workspace: string,
+    params?: FarmRecordsPhoneReviewsParams,) => {
+    return [
+    `/workspace/${workspace}/farm/phone-reviews`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getFarmRecordsPhoneReviewsQueryOptions = <TData = Awaited<ReturnType<typeof farmRecordsPhoneReviews>>, TError = ErrorType<MessageBody>>(workspace: string,
+    params?: FarmRecordsPhoneReviewsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof farmRecordsPhoneReviews>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getFarmRecordsPhoneReviewsQueryKey(workspace,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof farmRecordsPhoneReviews>>> = ({ signal }) => farmRecordsPhoneReviews(workspace,params, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspace !== null && workspace !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof farmRecordsPhoneReviews>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type FarmRecordsPhoneReviewsQueryResult = NonNullable<Awaited<ReturnType<typeof farmRecordsPhoneReviews>>>
+export type FarmRecordsPhoneReviewsQueryError = ErrorType<MessageBody>
+
+
+export function useFarmRecordsPhoneReviews<TData = Awaited<ReturnType<typeof farmRecordsPhoneReviews>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    params: undefined |  FarmRecordsPhoneReviewsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof farmRecordsPhoneReviews>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof farmRecordsPhoneReviews>>,
+          TError,
+          Awaited<ReturnType<typeof farmRecordsPhoneReviews>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useFarmRecordsPhoneReviews<TData = Awaited<ReturnType<typeof farmRecordsPhoneReviews>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    params?: FarmRecordsPhoneReviewsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof farmRecordsPhoneReviews>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof farmRecordsPhoneReviews>>,
+          TError,
+          Awaited<ReturnType<typeof farmRecordsPhoneReviews>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useFarmRecordsPhoneReviews<TData = Awaited<ReturnType<typeof farmRecordsPhoneReviews>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    params?: FarmRecordsPhoneReviewsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof farmRecordsPhoneReviews>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Review additional households and audit historical shared numbers
+ */
+
+export function useFarmRecordsPhoneReviews<TData = Awaited<ReturnType<typeof farmRecordsPhoneReviews>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    params?: FarmRecordsPhoneReviewsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof farmRecordsPhoneReviews>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getFarmRecordsPhoneReviewsQueryOptions(workspace,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * @summary Approve or reject an additional household
+ */
+export const farmRecordsPhoneDecide = (
+    workspace: string,
+    review: string,
+    phoneDecision: BodyType<PhoneDecision>,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<MessageBody>(
+      {url: `/workspace/${workspace}/farm/phone-reviews/${review}`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: phoneDecision, signal
+    },
+      options);
+    }
+
+
+
+
+export const getFarmRecordsPhoneDecideMutationKey = () => ['farmRecordsPhoneDecide'] as const;
+
+export const getFarmRecordsPhoneDecideMutationOptions = <TError = ErrorType<MessageBody | ValidationErrorBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof farmRecordsPhoneDecide>>, TError,FarmRecordsPhoneDecideMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof farmRecordsPhoneDecide>>, TError,FarmRecordsPhoneDecideMutationVariables, TContext> => {
+
+const mutationKey = getFarmRecordsPhoneDecideMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof farmRecordsPhoneDecide>>, FarmRecordsPhoneDecideMutationVariables> = (props) => {
+          const {workspace,review,data} = props ?? {};
+
+          return  farmRecordsPhoneDecide(workspace,review,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type FarmRecordsPhoneDecideMutationResult = NonNullable<Awaited<ReturnType<typeof farmRecordsPhoneDecide>>>
+    export type FarmRecordsPhoneDecideMutationBody = BodyType<PhoneDecision>
+    export type FarmRecordsPhoneDecideMutationError = ErrorType<MessageBody | ValidationErrorBody>
+    export type FarmRecordsPhoneDecideMutationVariables = {workspace: string;review: string;data: BodyType<PhoneDecision>}
+
+    /**
+ * @summary Approve or reject an additional household
+ */
+export const useFarmRecordsPhoneDecide = <TError = ErrorType<MessageBody | ValidationErrorBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof farmRecordsPhoneDecide>>, TError,FarmRecordsPhoneDecideMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof farmRecordsPhoneDecide>>,
+        TError,
+        FarmRecordsPhoneDecideMutationVariables,
+        TContext
+      > => {
+      return useMutation(getFarmRecordsPhoneDecideMutationOptions(options), queryClient);
+    }
+    /**
  * Staff see their villages; a farmer sees what belongs to them and their household.
  * @summary List plots
  */
@@ -2209,6 +2454,234 @@ export const useFarmRecordsPlotsVerify = <TError = ErrorType<MessageBody>,
         TContext
       > => {
       return useMutation(getFarmRecordsPlotsVerifyMutationOptions(options), queryClient);
+    }
+    /**
+ * @summary Read the current notice and my own choices
+ */
+export const farmRecordsPrivacy = (
+    workspace: string,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopePrivacySettings>(
+      {url: `/workspace/${workspace}/farm/privacy`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getFarmRecordsPrivacyQueryKey = (workspace: string,) => {
+    return [
+    `/workspace/${workspace}/farm/privacy`
+    ] as const;
+    }
+
+
+export const getFarmRecordsPrivacyQueryOptions = <TData = Awaited<ReturnType<typeof farmRecordsPrivacy>>, TError = ErrorType<MessageBody>>(workspace: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof farmRecordsPrivacy>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getFarmRecordsPrivacyQueryKey(workspace);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof farmRecordsPrivacy>>> = ({ signal }) => farmRecordsPrivacy(workspace, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspace !== null && workspace !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof farmRecordsPrivacy>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type FarmRecordsPrivacyQueryResult = NonNullable<Awaited<ReturnType<typeof farmRecordsPrivacy>>>
+export type FarmRecordsPrivacyQueryError = ErrorType<MessageBody>
+
+
+export function useFarmRecordsPrivacy<TData = Awaited<ReturnType<typeof farmRecordsPrivacy>>, TError = ErrorType<MessageBody>>(
+ workspace: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof farmRecordsPrivacy>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof farmRecordsPrivacy>>,
+          TError,
+          Awaited<ReturnType<typeof farmRecordsPrivacy>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useFarmRecordsPrivacy<TData = Awaited<ReturnType<typeof farmRecordsPrivacy>>, TError = ErrorType<MessageBody>>(
+ workspace: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof farmRecordsPrivacy>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof farmRecordsPrivacy>>,
+          TError,
+          Awaited<ReturnType<typeof farmRecordsPrivacy>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useFarmRecordsPrivacy<TData = Awaited<ReturnType<typeof farmRecordsPrivacy>>, TError = ErrorType<MessageBody>>(
+ workspace: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof farmRecordsPrivacy>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Read the current notice and my own choices
+ */
+
+export function useFarmRecordsPrivacy<TData = Awaited<ReturnType<typeof farmRecordsPrivacy>>, TError = ErrorType<MessageBody>>(
+ workspace: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof farmRecordsPrivacy>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getFarmRecordsPrivacyQueryOptions(workspace,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * @summary Publish a bilingual notice and optional approved pickup reminder
+ */
+export const farmRecordsPrivacyPublish = (
+    workspace: string,
+    publishPrivacyNotice: BodyType<PublishPrivacyNotice>,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopePrivacySettings>(
+      {url: `/workspace/${workspace}/farm/privacy`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: publishPrivacyNotice, signal
+    },
+      options);
+    }
+
+
+
+
+export const getFarmRecordsPrivacyPublishMutationKey = () => ['farmRecordsPrivacyPublish'] as const;
+
+export const getFarmRecordsPrivacyPublishMutationOptions = <TError = ErrorType<MessageBody | ValidationErrorBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof farmRecordsPrivacyPublish>>, TError,FarmRecordsPrivacyPublishMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof farmRecordsPrivacyPublish>>, TError,FarmRecordsPrivacyPublishMutationVariables, TContext> => {
+
+const mutationKey = getFarmRecordsPrivacyPublishMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof farmRecordsPrivacyPublish>>, FarmRecordsPrivacyPublishMutationVariables> = (props) => {
+          const {workspace,data} = props ?? {};
+
+          return  farmRecordsPrivacyPublish(workspace,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type FarmRecordsPrivacyPublishMutationResult = NonNullable<Awaited<ReturnType<typeof farmRecordsPrivacyPublish>>>
+    export type FarmRecordsPrivacyPublishMutationBody = BodyType<PublishPrivacyNotice>
+    export type FarmRecordsPrivacyPublishMutationError = ErrorType<MessageBody | ValidationErrorBody>
+    export type FarmRecordsPrivacyPublishMutationVariables = {workspace: string;data: BodyType<PublishPrivacyNotice>}
+
+    /**
+ * @summary Publish a bilingual notice and optional approved pickup reminder
+ */
+export const useFarmRecordsPrivacyPublish = <TError = ErrorType<MessageBody | ValidationErrorBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof farmRecordsPrivacyPublish>>, TError,FarmRecordsPrivacyPublishMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof farmRecordsPrivacyPublish>>,
+        TError,
+        FarmRecordsPrivacyPublishMutationVariables,
+        TContext
+      > => {
+      return useMutation(getFarmRecordsPrivacyPublishMutationOptions(options), queryClient);
+    }
+    /**
+ * @summary Record or withdraw my own acceptance and optional pickup reminders
+ */
+export const farmRecordsPrivacyChoose = (
+    workspace: string,
+    privacyChoice: BodyType<PrivacyChoice>,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopePrivacySettings>(
+      {url: `/workspace/${workspace}/farm/privacy/choice`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: privacyChoice, signal
+    },
+      options);
+    }
+
+
+
+
+export const getFarmRecordsPrivacyChooseMutationKey = () => ['farmRecordsPrivacyChoose'] as const;
+
+export const getFarmRecordsPrivacyChooseMutationOptions = <TError = ErrorType<MessageBody | ValidationErrorBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof farmRecordsPrivacyChoose>>, TError,FarmRecordsPrivacyChooseMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof farmRecordsPrivacyChoose>>, TError,FarmRecordsPrivacyChooseMutationVariables, TContext> => {
+
+const mutationKey = getFarmRecordsPrivacyChooseMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof farmRecordsPrivacyChoose>>, FarmRecordsPrivacyChooseMutationVariables> = (props) => {
+          const {workspace,data} = props ?? {};
+
+          return  farmRecordsPrivacyChoose(workspace,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type FarmRecordsPrivacyChooseMutationResult = NonNullable<Awaited<ReturnType<typeof farmRecordsPrivacyChoose>>>
+    export type FarmRecordsPrivacyChooseMutationBody = BodyType<PrivacyChoice>
+    export type FarmRecordsPrivacyChooseMutationError = ErrorType<MessageBody | ValidationErrorBody>
+    export type FarmRecordsPrivacyChooseMutationVariables = {workspace: string;data: BodyType<PrivacyChoice>}
+
+    /**
+ * @summary Record or withdraw my own acceptance and optional pickup reminders
+ */
+export const useFarmRecordsPrivacyChoose = <TError = ErrorType<MessageBody | ValidationErrorBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof farmRecordsPrivacyChoose>>, TError,FarmRecordsPrivacyChooseMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof farmRecordsPrivacyChoose>>,
+        TError,
+        FarmRecordsPrivacyChooseMutationVariables,
+        TContext
+      > => {
+      return useMutation(getFarmRecordsPrivacyChooseMutationOptions(options), queryClient);
     }
     /**
  * Field staff of the village. Person, household (new or joined), farm (new or joined), plot and one crop cycle per crop, in one transaction: all or nothing. A retry with the same `client_ref` returns the first result and writes nothing.

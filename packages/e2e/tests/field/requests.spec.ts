@@ -5,7 +5,7 @@ import { seedSession } from "../../src/session"
 import { expect, expectNoHorizontalScroll, test } from "../../src/test"
 import { me, role, villages } from "./api"
 import { MILL, mill, one as oneMachine } from "./equipment.api"
-import { eligibilityBefore, farmerMe } from "./farmer.api"
+import { eligibilityBefore, farmerMe, records } from "./farmer.api"
 import { REQUEST, energy, estimatePreview, noteRequired, one, pueRequest, requestList } from "./requests.api"
 
 const REQUESTS = "/workspace/w1/farm/pue-requests"
@@ -22,7 +22,7 @@ async function open(page: Page, who: "farmer" | "ops", path: string, routes: Rec
   await page.addInitScript((tour) => localStorage.setItem("ruaha360:tours-seen", JSON.stringify([tour])), `${who}:u1`)
   const table: Record<string, MockReply> = {
     ...(who === "farmer"
-      ? { "GET /farm/me": farmerMe, "GET /workspace/w1/farm/surveys/eligibility": eligibilityBefore }
+      ? { ...records, "GET /farm/me": farmerMe, "GET /workspace/w1/farm/surveys/eligibility": eligibilityBefore }
       : { "GET /farm/me": me({ name: "Omari Ops", memberships: [role("ops", null)] }) }),
     "GET /workspace/w1/farm/villages": villages,
     ...routes,
@@ -72,6 +72,8 @@ test("a farmer files a request from a machine, sees it listed and withdraws it",
 
   // Prefilled from the machine's typical use; the estimate is the API's preview, asked as the farmer types.
   await expect(page.getByTestId("request-hours")).toHaveValue("6")
+  await expect(page.getByTestId("request-farm")).toHaveValue("f1")
+  await page.locator("details > summary").filter({ hasText: "Energy estimate" }).click()
   await expect(page.getByTestId("estimate-kwh-day")).toHaveText("90 kWh")
   await page.getByTestId("request-hours").fill("8")
   await expect(page.getByTestId("estimate-kwh-day")).toHaveText("120 kWh")
@@ -94,6 +96,7 @@ test("a farmer files a request from a machine, sees it listed and withdraws it",
   // A client id made when the form opened; a farmer files for themselves, so no person is sent.
   expect(post).toEqual({
     id: expect.stringMatching(UUID),
+    farm_id: "f1",
     equipment_id: MILL,
     acquisition: "buy",
     quantity: 1,
@@ -112,6 +115,7 @@ test("a farmer files a request from a machine, sees it listed and withdraws it",
   await expectNoHorizontalScroll(page)
 
   await row.click()
+  await page.getByTestId("request-stored-estimate").locator("summary").click()
   await expect(page.getByTestId("stored-estimate-kwh-week")).toHaveText("450 kWh")
   await page.getByTestId("request-action-withdraw").click()
 
@@ -191,7 +195,7 @@ test.describe("a refused transition", () => {
 test.describe("approving with no note", () => {
   test.use({ allow: { responses: [{ url: `/v1${TRANSITIONS}`, status: 422 }] } })
 
-  test("asks first, then shows the API's refusal at the note field", async ({ page }) => {
+  test("requires a note before confirmation and still handles an API refusal", async ({ page }) => {
     const sent = await open(page, "ops", `/ops/requests/${REQUEST}`, {
       [`GET ${REQUESTS}/${REQUEST}`]: one(pueRequest({ status: "under_review" })),
       "GET /workspace/w1/farm/villages/v1/energy": energy,
@@ -199,12 +203,17 @@ test.describe("approving with no note", () => {
     })
 
     await page.getByTestId("action-approve").click()
+    await expect(page.getByTestId("decision-note-error")).toBeVisible()
+    await expect(page.getByTestId("confirm-dialog-confirm")).toHaveCount(0)
+    expect(sent.filter((s) => s.key === `POST ${TRANSITIONS}`)).toEqual([])
+    await page.getByTestId("decision-note").fill("Checked")
+    await page.getByTestId("action-approve").click()
     await page.getByTestId("confirm-dialog-confirm").click()
 
     await expect(page.getByTestId("decision-note-error")).toContainText("The note field is required to approve or reject.")
     await expect(page.getByTestId("decision-note")).toHaveAttribute("aria-invalid", "true")
     await expect(page.getByTestId("review-error")).toHaveCount(0)
-    expect(sent.filter((s) => s.key === `POST ${TRANSITIONS}`).map((s) => s.body)).toEqual([{ action: "approve" }])
+    expect(sent.filter((s) => s.key === `POST ${TRANSITIONS}`).map((s) => s.body)).toEqual([{ action: "approve", note: "Checked" }])
     await expectNoHorizontalScroll(page)
   })
 })

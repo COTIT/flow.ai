@@ -329,3 +329,36 @@ async fn capacity_is_read_by_the_village_and_by_managers(pool: PgPool) {
         );
     }
 }
+
+#[sqlx::test]
+async fn scheduled_capacity_stays_out_of_current_figures_and_history_is_scoped(pool: PgPool) {
+    let f = Farm::new(pool).await;
+    let path = format!("/villages/{}/capacity", f.ilundo);
+    let before = f.list("/villages", &f.ops).await;
+    let (status, res) = f
+        .call(
+            Method::POST,
+            &path,
+            Some(json!({"capacity_kw":"730","effective_from":"2099-01-01"})),
+            &f.ops,
+        )
+        .await;
+    assert_eq!(status, StatusCode::CREATED, "{res}");
+    let after = f.list("/villages", &f.ops).await;
+    assert_eq!(
+        find(&before, &f.ilundo)["capacity"],
+        find(&after, &f.ilundo)["capacity"]
+    );
+    let (status, res) = f.call(Method::GET, &path, None, &f.ops).await;
+    assert_eq!(status, StatusCode::OK, "{res}");
+    assert_eq!(res["data"][0]["effective_from"], "2099-01-01");
+    assert_eq!(
+        res["data"][1]["id"],
+        find(&before, &f.ilundo)["capacity"]["id"]
+    );
+    let neema = f.farmer("neema@ruaha.test", &f.ilundo).await;
+    assert_eq!(
+        f.call(Method::GET, &path, None, &neema).await.0,
+        StatusCode::FORBIDDEN
+    );
+}

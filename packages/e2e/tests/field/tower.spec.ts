@@ -62,8 +62,8 @@ test("the Tower overview shows each village figure as the API gave it", async ({
   await expect(page.getByTestId("tower-headroom")).toContainText("489.2 kW")
 
   await expect(page.getByTestId("tile-market")).toContainText("Iringa Grain Traders")
-  await expect(page.getByTestId("tile-pue")).toContainText("TZS 38,600,000.00")
-  await expect(page.getByTestId("tile-pue-rent")).toContainText("TZS 150,000.00")
+  await expect(page.getByTestId("tile-pue")).toContainText("TZS 38,600,000")
+  await expect(page.getByTestId("tile-pue-rent")).toContainText("TZS 150,000")
 
   const qualityTile = page.getByTestId("tile-quality")
   await expect(qualityTile).toContainText("3 / 6")

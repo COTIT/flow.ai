@@ -40,6 +40,11 @@ describe('getVerifyTarget', () => {
     })
   })
 
+  test('a household opens its member when available', () => {
+    expect(getVerifyTarget(row('household', { member_id: 'p1' }))).toEqual({ to: '/officer/people/$personId', params: { personId: 'p1' } })
+    expect(getVerifyTarget(row('household'))).toBeNull()
+  })
+
   test('missing parent IDs stay plain text targets', () => {
     expect(getVerifyTarget(row('plot'))).toBeNull()
     expect(getVerifyTarget(row('harvest_report'))).toBeNull()

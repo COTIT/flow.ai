@@ -2,12 +2,20 @@
 
 use utoipa_axum::{router::OpenApiRouter, routes};
 
-use crate::{AppState, modules::farm_records::handlers as h};
+use crate::{
+    AppState,
+    modules::farm_records::{handlers as h, privacy, shared_phone},
+};
 
 /// Every handler runs the farm guard.
 pub fn private() -> OpenApiRouter<AppState> {
     OpenApiRouter::new()
         .routes(routes!(h::register))
+        .routes(routes!(privacy::read, privacy::publish))
+        .routes(routes!(privacy::choose))
+        .routes(routes!(shared_phone::check))
+        .routes(routes!(shared_phone::list))
+        .routes(routes!(shared_phone::decide))
         .routes(routes!(h::list_persons))
         .routes(routes!(h::get_person, h::correct_person))
         .routes(routes!(h::verify_person))

@@ -1,6 +1,9 @@
 import { useScopeNames } from '@/app/scope'
 import { coordinates, checkPosition } from './boundary'
 import { WalkBoundary } from './WalkBoundary'
+import { RegistrationReview } from './RegistrationReview'
+import { prepareDocuments } from './registerDocuments'
+import { fieldErrorsOf } from '@/lib/apiError'
 import { acresToHectares, hectaresToAcres } from '@/lib/format'
 import { ReportProblem } from '@/components/ReportProblem'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -159,18 +162,22 @@ export function RegisterScreen() {
     setFiles(next)
     void (next.length > 0 ? docsDraft.save(next) : docsDraft.clear())
   }
-  const pickFiles = (picked: FileList | null) => {
-    if (!picked || picked.length === 0) return
-    keepFiles([
-      ...files,
-      ...Array.from(picked).map((file) => ({
-        id: newUuid(),
-        name: file.name,
-        type: file.type,
-        size: file.size,
-        blob: file,
-      })),
-    ])
+  const [processing, setProcessing] = useState(false)
+  const [fileNotice, setFileNotice] = useState('')
+  const pickFiles = async (picked: FileList | null) => {
+    if (!picked?.length || processing) return
+    setProcessing(true)
+    setFileNotice('')
+    try {
+      const prepared = await prepareDocuments(files, Array.from(picked))
+      keepFiles(prepared.files)
+      setFileNotice([
+        prepared.failed.length ? t('register.fileFailed', { names: prepared.failed.join(', ') }) : '',
+        prepared.duplicates ? t('register.duplicateFile') : '',
+      ].filter(Boolean).join(' '))
+    } finally {
+      setProcessing(false)
+    }
   }
 
   /** Filing happens after the registration, against the plot it created. */
@@ -313,11 +320,16 @@ export function RegisterScreen() {
     else cycleFields.append(emptyCycle(cropId), { shouldFocus: false })
   }
 
+  const [review, setReview] = useState<RegisterForm | null>(null)
+  const sending = useRef(false)
+  const focusStep = (index: number) => {
+    document.getElementById('registration-step-' + index)?.focus()
+  }
   const submit = useMutation({
-    mutationFn: async (form: RegisterForm) => {
+    mutationFn: async ({ form, acknowledged, reasons }: { form: RegisterForm; acknowledged: boolean; reasons: Record<string, string> }) => {
       if (!villageId) throw new Error(t('register.noVillage'))
 
-      const payload = buildRegisterPayload(form, { clientRef, villageId, measures })
+      const payload = buildRegisterPayload(form, { clientRef, villageId, measures, sharedPhoneAcknowledged: acknowledged, exceptionReasons: reasons })
       // The ids it created, plus `replayed` when a retry hit the same client_ref
       // rather than creating a second farmer. A refusal rejects with the API body.
       return sendOrQueue({ kind: 'register', body: payload, files }, async scope => {
@@ -325,6 +337,10 @@ export function RegisterScreen() {
         return (await farmRecordsRegister(scope?.workspace ?? workspaceId(), payload, ...writeOptions(scope))).data as RegistrationResult
       })
     },
+    onError: error => {
+      if (Object.keys(fieldErrorsOf(error, registerFieldOf).fields).length) setReview(null)
+    },
+    onSettled: () => { sending.current = false },
     onSuccess: async (created) => {
       if (registeredBy.current) assertOfflineScope(registeredBy.current)
       // The registration is saved; now its title documents, if any.
@@ -339,13 +355,14 @@ export function RegisterScreen() {
       await queryClient.invalidateQueries({ predicate: isTowerQueryForVillage(villageId ?? '') })
     },
   })
+  const needsAcknowledgement = !!fieldErrorsOf(submit.error, ['shared_phone_acknowledged']).fields.shared_phone_acknowledged
   // The API's messages are written to be read: each one lands on the field it names.
   const refusal = useFieldErrors(submit.error, setError, registerFieldOf)
 
   if (session.error) return <ErrorState error={session.error} onRetry={() => void session.refetch()} />
   if (cropsQuery.error) return <ErrorState error={cropsQuery.error} onRetry={() => void cropsQuery.refetch()} />
 
-  if (!draftIdFromUrl || session.isLoading || cropsQuery.isLoading || draft.status === 'restoring') {
+  if (!draftIdFromUrl || !filesRestored || session.isLoading || cropsQuery.isLoading || draft.status === 'restoring') {
     return (
       <p data-testid="register-loading" style={{ fontSize: 15, color: 'var(--ink-2)' }}>
         {t('common.loading')}
@@ -409,7 +426,9 @@ export function RegisterScreen() {
             </Button>
           </div>
         )}
-        {created?.person_id && <FarmerLoginCard personId={created.person_id} autoIssue />}
+        {created.shared_phone && <p role="status">{t('register.sharedLogin')}</p>}
+        {created.phone_review_required && <p>{t('register.phoneHold')}</p>}
+        {created?.person_id && !created.shared_phone && <FarmerLoginCard personId={created.person_id} autoIssue />}
         {created?.person_id && (
           <Link
             to="/officer/people/$personId"
@@ -442,6 +461,8 @@ export function RegisterScreen() {
           }}
           onClick={() => {
             reset(EMPTY)
+            setReview(null)
+            setFileNotice('')
             setRestored(true)
             submit.reset()
             fileDocs.reset()
@@ -545,6 +566,25 @@ export function RegisterScreen() {
     )
   }
 
+  if (review) {
+    const recorded = coordinates(review.farm_latitude, review.farm_longitude)
+    return <RegistrationReview
+      form={review} files={files} measures={measures} crops={cropsQuery.crops} cropName={cropName}
+      warning={!!recorded && checkPosition(recorded, villagePoint)}
+      pending={submit.isPending} error={refusal} needsAcknowledgement={needsAcknowledgement}
+      edit={index => {
+        submit.reset()
+        setReview(null)
+        requestAnimationFrame(() => focusStep(index))
+      }}
+      send={(acknowledged, reasons) => {
+        if (sending.current) return
+        sending.current = true
+        submit.mutate({ form: review, acknowledged, reasons })
+      }}
+    />
+  }
+
   const values = watch()
   const point = coordinates(values.farm_latitude, values.farm_longitude)
   const invalid = new Set<RegisterGroup>()
@@ -599,60 +639,17 @@ export function RegisterScreen() {
           </div>
         </header>
 
-        {/*
-          A rail, not a wizard page-turner. Six steps say which groups are
-          filled in, which is open and what is left — without splitting one
-          transaction into six submits. Sized so the last step peeks off the
-          edge on a phone: the hint to scroll is the layout, not a scrollbar.
-        */}
-        <ol
-          data-testid="register-progress"
-          className="scrollbar-hidden flex items-start overflow-x-auto"
-          style={{ paddingBottom: 2 }}
-        >
+        <ol data-testid="register-progress" className="grid grid-cols-2 gap-2 min-[380px]:grid-cols-3">
           {REGISTER_GROUPS.map((group, index) => (
-            <li key={group} className="flex items-start" style={{ flex: 'none' }}>
-              <div className="flex flex-col items-center" style={{ width: 68 }}>
-                <span
-                  data-group={group}
-                  data-complete={done(group) ? 'yes' : 'no'}
-                  className="inline-flex items-center justify-center font-semibold"
-                  style={{
-                    width: 26,
-                    height: 26,
-                    flex: 'none',
-                    borderRadius: 'var(--radius-pill)',
-                    border: done(group) ? 'none' : '1.5px solid var(--rule-2)',
-                    background: done(group) ? 'var(--green-ink)' : 'var(--paper)',
-                    color: done(group) ? '#fff' : 'var(--ink-2)',
-                    fontSize: 12,
-                  }}
-                >
-                  {done(group) ? <StepCheck /> : index + 1}
+            <li key={group} className="min-w-0">
+              <button type="button" onClick={() => focusStep(index)} aria-controls={`registration-step-${index}`}
+                className="type-note flex min-h-12 w-full flex-wrap items-center gap-1.5 rounded-md text-left font-semibold wrap-anywhere">
+                <span data-group={group} data-complete={done(group) ? 'yes' : 'no'}
+                  className={`inline-flex size-6 shrink-0 items-center justify-center rounded-full ${done(group) ? 'bg-[var(--green-ink)] text-white' : 'border border-rule-2'}`}>
+                  {done(group) ? <><StepCheck /><span className="sr-only">{t('register.stepComplete', { step: index + 1 })}</span></> : index + 1}
                 </span>
-                <span
-                  className="type-note text-center"
-                  style={{
-                    marginTop: 4,
-                    fontWeight: 600,
-                    color: done(group) ? 'var(--green-ink)' : 'var(--ink-2)',
-                  }}
-                >
-                  {t(`register.sections.${group}`)}
-                </span>
-              </div>
-              {index < REGISTER_GROUPS.length - 1 && (
-                <span
-                  aria-hidden
-                  style={{
-                    flex: 'none',
-                    width: 20,
-                    height: 2,
-                    marginTop: 12,
-                    background: done(group) ? 'var(--green-ink)' : 'var(--rule-2)',
-                  }}
-                />
-              )}
+                {t('register.sections.' + group)}
+              </button>
             </li>
           ))}
         </ol>
@@ -661,11 +658,7 @@ export function RegisterScreen() {
       <form
         className="flex flex-col gap-4"
         noValidate
-        // QA #23. `formState.isSubmitting` is set synchronously when the
-        // handler starts; `submit.isPending` is not, because validation is
-        // asynchronous and the mutation has not begun on the tick the officer
-        // clicks again. The control below is disabled on both.
-        onSubmit={handleSubmit((form) => { if (!walking) submit.mutate(form) })}
+        onSubmit={handleSubmit(form => { if (!walking && !processing) setReview(form) })}
       >
         <Fieldset number={1} legend={t('register.sections.person')} complete={done('person')} testId="register-group-person">
           <Field label={t('register.givenName')} id="register-given-name">
@@ -690,14 +683,13 @@ export function RegisterScreen() {
             <input
               id="register-phone"
               data-testid="register-phone"
-              inputMode="tel"
+              type="tel"
+              aria-describedby="register-phone-hint"
               {...fieldProps('phone')}
               {...register('phone')}
             />
           </Field>
           {err('phone')}
-          {/* The phone is the farmer's login name, so it is required. Whether it
-              is a Tanzanian mobile is app_normalize_phone's call, not ours. #28. */}
           <p data-testid="register-phone-hint" className="type-note" style={{ color: 'var(--ink-3)' }}>
             {t('register.phoneHint')}
           </p>
@@ -882,6 +874,7 @@ export function RegisterScreen() {
                       size="sm"
                       data-testid="register-document-remove"
                       aria-label={t('register.documentsRemove', { name: f.name })}
+                      disabled={processing}
                       onClick={() => keepFiles(files.filter((other) => other.id !== f.id))}
                     >
                       {t('register.documentsRemoveShort')}
@@ -907,7 +900,10 @@ export function RegisterScreen() {
               <Paperclip size={18} aria-hidden />
               {t('register.documentsAdd')}
             </label>
+            {processing && <p role="status">{t('surveys.compressing')}</p>}
+            {fileNotice && <p role="status" className="wrap-anywhere">{fileNotice}</p>}
             <input
+              disabled={processing}
               id="register-plot-documents"
               data-testid="register-plot-documents"
               type="file"
@@ -915,7 +911,7 @@ export function RegisterScreen() {
               accept={PLOT_DOCUMENT_ACCEPT}
               className="sr-only"
               onChange={(e) => {
-                pickFiles(e.target.files)
+                void pickFiles(e.target.files)
                 e.target.value = ''
               }}
             />
@@ -1075,7 +1071,7 @@ export function RegisterScreen() {
 
         {submit.isError && refusal != null && (
           <div data-testid="register-error">
-            <ErrorState error={refusal} onRetry={() => submit.mutate(submit.variables!)} />
+            <ErrorState error={refusal} />
           </div>
         )}
 
@@ -1110,8 +1106,8 @@ export function RegisterScreen() {
           </div>
           <button
             type="submit"
-            data-testid="register-submit"
-            disabled={walking || submit.isPending || formState.isSubmitting}
+            data-testid="register-review-details"
+            disabled={walking || processing || formState.isSubmitting}
             className="w-full font-semibold disabled:opacity-60"
             style={{
               minHeight: 52,
@@ -1124,9 +1120,7 @@ export function RegisterScreen() {
               textWrap: 'balance',
             }}
           >
-            {submit.isPending || formState.isSubmitting
-              ? t('register.submitting')
-              : t('register.submit')}
+            {t('register.review')}
           </button>
         </div>
       </form>
@@ -1232,9 +1226,11 @@ function Fieldset({
 }) {
   return (
     <fieldset
+      id={`registration-step-${number - 1}`}
+      tabIndex={-1}
       data-testid={testId}
       data-complete={complete ? 'yes' : 'no'}
-      className="flex flex-col gap-3.5 p-[18px]"
+      className="flex min-w-0 scroll-mt-20 flex-col gap-3.5 p-[18px]"
       style={{
         border: `1.5px solid ${complete ? 'rgba(63,84,16,0.55)' : 'var(--rule)'}`,
         borderRadius: 'var(--radius-frame)',

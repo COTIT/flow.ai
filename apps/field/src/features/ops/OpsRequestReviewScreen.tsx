@@ -38,6 +38,7 @@ export function OpsRequestReviewScreen() {
   const review = useReviewAction(requestId, query.request?.village_id)
 
   const [note, setNote] = useState('')
+  const [missingNote, setMissingNote] = useState(false)
   // Approve and reject cannot be undone, so they wait here until the reviewer confirms.
   const [confirming, setConfirming] = useState<'approve' | 'reject' | null>(null)
 
@@ -62,10 +63,15 @@ export function OpsRequestReviewScreen() {
   const noteRefused = review.isError
     ? (review.error as { response?: { data?: { errors?: { note?: string[] } } } } | null)?.response?.data?.errors?.note?.[0]
     : undefined
-  const noteError = noteRefused ? humanize(noteRefused, t) : null
+  const noteError = missingNote && !note.trim() ? t('ops.noteRequired') : noteRefused ? humanize(noteRefused, t) : null
 
   const run = (action: ReviewerAction) => {
     if (action === 'approve' || action === 'reject') {
+      if (!note.trim()) {
+        setMissingNote(true)
+        document.getElementById('decision-note')?.focus()
+        return
+      }
       setConfirming(action)
       return
     }
@@ -271,7 +277,7 @@ export function OpsRequestReviewScreen() {
                 disabled={review.isPending}
                 onClick={() => run(action)}
                 className="disabled:opacity-60"
-                style={BUTTON_PRIMARY}
+                style={action === 'reject' ? { ...BUTTON_PRIMARY, color: 'var(--flag-ink)', background: 'var(--paper)', border: '1px solid currentColor' } : BUTTON_PRIMARY}
               >
                 {review.isPending ? t('ops.working') : t(`ops.${camel(action)}`)}
               </button>

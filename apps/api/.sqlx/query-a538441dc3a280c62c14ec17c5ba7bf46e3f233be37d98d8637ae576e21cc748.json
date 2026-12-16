@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE farm_surveys SET status = 'live', published_at = clock_timestamp(), published_by = $2,\n             closed_at = NULL, updated_at = now(), revision = revision + 1 WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a538441dc3a280c62c14ec17c5ba7bf46e3f233be37d98d8637ae576e21cc748"
+}

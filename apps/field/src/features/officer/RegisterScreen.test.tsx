@@ -8,6 +8,8 @@ const useSession = vi.fn()
 const useCrops = vi.fn()
 const useDraft = vi.fn()
 const rpc = vi.fn()
+const phoneCheck = vi.fn()
+vi.mock('@/lib/compressPhoto', () => ({ compressPhoto: async (file: File) => btoa(file.name) }))
 const navigate = vi.fn()
 const save = vi.fn()
 const clear = vi.fn()
@@ -41,6 +43,7 @@ vi.mock('@/lib/plotDocuments', async (importOriginal) => ({
 }))
 vi.mock('@sayla/api-client/endpoints/farm-records', () => ({
   farmRecordsRegister: (...args: unknown[]) => rpc(...args),
+  farmRecordsPhoneCheck: (...args: unknown[]) => phoneCheck(...args),
 }))
 // The login card has its own tests; here only WHERE and FOR WHOM it appears.
 vi.mock('@/features/officer/FarmerLoginCard', () => ({
@@ -83,6 +86,7 @@ const COFFEE = '40000000-0000-4000-8000-000000000003'
 
 beforeEach(() => {
   rpc.mockReset()
+  phoneCheck.mockReset().mockResolvedValue({ data: { shared: false } })
   sessionStore.getState().signIn({ access_token: 'tok', token_type: 'Bearer', workspace_ids: [WORKSPACE] })
   navigate.mockReset()
   save.mockReset()
@@ -143,7 +147,15 @@ async function fillValid() {
   fireEvent.change(screen.getByTestId('register-cycle-area'), { target: { value: '1.6' } })
 }
 
-const submit = () => fireEvent.click(screen.getByTestId('register-submit'))
+const review = async () => {
+  await waitFor(() => expect(screen.getByTestId('register-review-details')).toBeEnabled())
+  await act(async () => { fireEvent.click(screen.getByTestId('register-review-details')) })
+}
+const submit = async () => {
+  await review()
+  const button = screen.queryByTestId('register-submit')
+  if (button) fireEvent.click(button)
+}
 
 /**
  * QA #16 and #17. `required: true` rejected `""` and accepted `"   "`, and
@@ -155,7 +167,7 @@ describe('whitespace-only names', () => {
     renderScreen()
     await fillValid()
     fireEvent.change(screen.getByTestId('register-given-name'), { target: { value: '   ' } })
-    submit()
+    await submit()
 
     await waitFor(() =>
       expect(screen.getByTestId('register-given-name-error')).toBeInTheDocument(),
@@ -167,7 +179,7 @@ describe('whitespace-only names', () => {
     renderScreen()
     await fillValid()
     fireEvent.change(screen.getByTestId('register-given-name'), { target: { value: '  Neema  ' } })
-    submit()
+    await submit()
 
     await waitFor(() => expect(rpc).toHaveBeenCalledTimes(1))
     const payload = rpc.mock.calls[0][1] as { person: { given_name: string } }
@@ -185,7 +197,7 @@ describe('the conditional measure field', () => {
     renderScreen()
     await fillValid()
     fireEvent.change(screen.getByTestId('register-cycle-area'), { target: { value: '' } })
-    submit()
+    await submit()
 
     await waitFor(() =>
       expect(screen.getByTestId('register-cycle-area-ha-error')).toBeInTheDocument(),
@@ -198,7 +210,7 @@ describe('the conditional measure field', () => {
     await fillValid()
     await chooseCrop('Mahindi')
     await chooseCrop('Kahawa')
-    submit()
+    await submit()
 
     await waitFor(() =>
       expect(screen.getByTestId('register-cycle-tree-count-error')).toBeInTheDocument(),
@@ -221,7 +233,7 @@ describe('the harvest window', () => {
     fireEvent.change(screen.getByTestId('register-harvest-end'), {
       target: { value: '2026-09-01' },
     })
-    submit()
+    await submit()
 
     await waitFor(() =>
       expect(screen.getByTestId('register-harvest-end-error')).toBeInTheDocument(),
@@ -240,7 +252,7 @@ describe('the harvest window', () => {
     fireEvent.change(screen.getByTestId('register-harvest-end'), {
       target: { value: '2026-09-01' },
     })
-    submit()
+    await submit()
 
     const error = await screen.findByTestId('register-harvest-end-error')
     expect(error).toHaveTextContent(/harvest window must end/i)
@@ -257,7 +269,7 @@ describe('the message names the actual problem', () => {
     renderScreen()
     await fillValid()
     fireEvent.change(screen.getByTestId('register-harvest-kg'), { target: { value: 'abc' } })
-    submit()
+    await submit()
 
     const error = await screen.findByTestId('register-harvest-quantity-kg-error')
     expect(error).toHaveTextContent(/enter a number/i)
@@ -269,7 +281,7 @@ describe('the message names the actual problem', () => {
     fireEvent.change(screen.getByTestId('register-harvest-kg'), {
       target: { value: '999999999999' },
     })
-    submit()
+    await submit()
 
     const error = await screen.findByTestId('register-harvest-quantity-kg-error')
     expect(error).toHaveTextContent(/too large/i)
@@ -280,37 +292,32 @@ describe('the message names the actual problem', () => {
     renderScreen()
     await fillValid()
     fireEvent.change(screen.getByTestId('register-family-name'), { target: { value: '' } })
-    submit()
+    await submit()
 
     const error = await screen.findByTestId('register-family-name-error')
     expect(error).toHaveTextContent(/required/i)
   })
 })
 
-/**
- * QA #28. The phone is now the farmer's login name, so it is required. Its
- * FORMAT is still not checked here: app_normalize_phone decides what a
- * Tanzanian mobile is, and a client copy of that rule would drift.
- */
 describe('the phone field', () => {
   test('is required, and never reaches the RPC blank', async () => {
     renderScreen()
     await fillValid()
     fireEvent.change(screen.getByTestId('register-phone'), { target: { value: '  ' } })
-    submit()
+    await submit()
 
     await waitFor(() => expect(screen.getByTestId('register-phone-error')).toBeInTheDocument())
     expect(rpc).not.toHaveBeenCalled()
   })
 
-  test('shows the format the programme uses, and leaves checking it to the database', async () => {
+  test('accepts a Tanzanian mobile in local format', async () => {
     renderScreen()
 
     expect(screen.getByTestId('register-phone-hint')).toHaveTextContent(/\+255/)
 
     await fillValid()
     fireEvent.change(screen.getByTestId('register-phone'), { target: { value: '0700 000 101' } })
-    submit()
+    await submit()
 
     // Another spelling of a Tanzanian mobile: the database normalises it.
     await waitFor(() => expect(rpc).toHaveBeenCalledTimes(1))
@@ -323,7 +330,7 @@ describe('the farm location', () => {
     await fillValid()
     fireEvent.change(screen.getByTestId('register-farm-latitude'), { target: { value: '' } })
     fireEvent.change(screen.getByTestId('register-farm-longitude'), { target: { value: '' } })
-    submit()
+    await submit()
 
     await waitFor(() =>
       expect(screen.getByTestId('register-farm-latitude-error')).toBeInTheDocument(),
@@ -377,7 +384,7 @@ describe('a valid registration', () => {
       target: { value: '2026-09-30' },
     })
     fireEvent.change(screen.getByTestId('register-harvest-kg'), { target: { value: '4100' } })
-    submit()
+    await submit()
 
     await waitFor(() => expect(rpc).toHaveBeenCalledTimes(1))
     expect(rpc.mock.calls[0][0]).toBe(WORKSPACE)
@@ -388,7 +395,7 @@ describe('a valid registration', () => {
   test('sends the draft id as its client_ref', async () => {
     renderScreen()
     await fillValid()
-    submit()
+    await submit()
 
     await waitFor(() => expect(rpc).toHaveBeenCalledTimes(1))
     const payload = rpc.mock.calls[0][1] as { client_ref: string; village_id: string }
@@ -399,7 +406,7 @@ describe('a valid registration', () => {
   test('clears the draft only after the RPC returned', async () => {
     renderScreen()
     await fillValid()
-    submit()
+    await submit()
 
     await waitFor(() => expect(clear).toHaveBeenCalledTimes(1))
   })
@@ -409,7 +416,7 @@ describe('a valid registration', () => {
   test('shows the new farmer their app login, created straight away', async () => {
     renderScreen()
     await fillValid()
-    submit()
+    await submit()
 
     const card = await screen.findByTestId('farmer-login-card')
     expect(card).toHaveAttribute('data-person', 'new-person')
@@ -421,7 +428,7 @@ describe('a valid registration', () => {
     rpc.mockResolvedValue({ data: {} })
     renderScreen()
     await fillValid()
-    submit()
+    await submit()
 
     await screen.findByTestId('register-success')
     expect(screen.queryByTestId('farmer-login-card')).not.toBeInTheDocument()
@@ -439,7 +446,7 @@ describe('an API refusal', () => {
     )
     renderScreen()
     await fillValid()
-    submit()
+    await submit()
 
     const line = await screen.findByTestId('register-phone-error')
     expect(line).toHaveTextContent('phone number must be a Tanzanian mobile number, for example +255 712 345 678')
@@ -453,7 +460,7 @@ describe('an API refusal', () => {
     )
     renderScreen()
     await fillValid()
-    submit()
+    await submit()
 
     expect(await screen.findByTestId('register-cycle-area-ha-error')).toHaveTextContent('The area_ha must be a number.')
     expect(screen.getByTestId('register-cycles-error')).toHaveTextContent('each crop may be registered once per plot')
@@ -463,7 +470,7 @@ describe('an API refusal', () => {
     rpc.mockRejectedValue({ response: { status: 409, data: { message: 'this registration was sent by someone else' } } })
     renderScreen()
     await fillValid()
-    submit()
+    await submit()
 
     expect(await screen.findByTestId('register-error')).toHaveTextContent('this registration was sent by someone else')
   })
@@ -474,7 +481,7 @@ describe('an API refusal', () => {
     rpc.mockResolvedValueOnce({ data: { person_id: 'new-person', plot_id: 'p', village_id: VILLAGE } })
     renderScreen()
     await fillValid()
-    submit()
+    await submit()
 
     expect(await screen.findByTestId('register-error')).toHaveTextContent('No network')
     await userEvent.click(screen.getByTestId('error-retry'))
@@ -490,7 +497,7 @@ describe('an API refusal', () => {
     rpc.mockResolvedValue({ data: { person_id: 'new-person', plot_id: 'p', village_id: VILLAGE, replayed: true } })
     renderScreen()
     await fillValid()
-    submit()
+    await submit()
 
     await screen.findByTestId('register-success')
     expect(screen.getAllByTestId('farmer-login-card')).toHaveLength(1)
@@ -506,7 +513,7 @@ describe('several crops', () => {
     renderScreen()
     await fillValid()
     await chooseCrop('Mahindi')
-    submit()
+    await submit()
 
     await waitFor(() => expect(screen.getByTestId('register-cycles-error')).toBeInTheDocument())
     expect(rpc).not.toHaveBeenCalled()
@@ -544,7 +551,7 @@ describe('several crops', () => {
     const rows = screen.getAllByTestId('register-harvest-row')
     fireEvent.change(within(rows[0]).getByTestId('register-harvest-kg'), { target: { value: '2000' } })
     fireEvent.change(within(rows[1]).getByTestId('register-harvest-kg'), { target: { value: '300' } })
-    submit()
+    await submit()
 
     await waitFor(() => expect(rpc).toHaveBeenCalledTimes(1))
     const payload = rpc.mock.calls[0][1] as {
@@ -643,7 +650,7 @@ describe('title documents', () => {
     renderScreen()
     await fillValid()
     pick(photo('title.jpg'))
-    submit()
+    await submit()
 
     await screen.findByTestId('register-documents-filed')
     expect(uploadPlotDocuments).toHaveBeenCalledWith(VILLAGE, 'new-plot', [expect.objectContaining({ name: 'title.jpg' })])
@@ -661,7 +668,7 @@ describe('title documents', () => {
     renderScreen()
     await fillValid()
     pick(photo('title.jpg'))
-    submit()
+    await submit()
 
     const failed = await screen.findByTestId('register-documents-failed')
     expect(failed).toHaveTextContent('title.jpg')
@@ -680,7 +687,7 @@ describe('title documents', () => {
     rpc.mockResolvedValue({ data: { person_id: 'new-person', plot_id: 'new-plot', village_id: VILLAGE } })
     renderScreen()
     await fillValid()
-    submit()
+    await submit()
 
     await screen.findByTestId('register-success')
     expect(uploadPlotDocuments).not.toHaveBeenCalled()
@@ -706,9 +713,11 @@ describe('the saving state spec 5.2 asks for', () => {
     renderScreen()
     await fillValid()
 
-    submit()
-    submit()
-    submit()
+    await review()
+    const button = screen.getByTestId('register-submit')
+    fireEvent.click(button)
+    fireEvent.click(button)
+    fireEvent.click(button)
 
     await waitFor(() => expect(rpc).toHaveBeenCalledTimes(1))
     expect(rpc).toHaveBeenCalledTimes(1)
@@ -718,7 +727,7 @@ describe('the saving state spec 5.2 asks for', () => {
     rpc.mockImplementation(() => new Promise(() => {}))
     renderScreen()
     await fillValid()
-    submit()
+    await submit()
 
     await waitFor(() => expect(screen.getByTestId('register-submit')).toBeDisabled())
     expect(screen.getByTestId('register-submit')).toHaveTextContent(/registering/i)
@@ -730,12 +739,12 @@ describe('the saving state spec 5.2 asks for', () => {
     renderScreen()
     await fillValid()
     fireEvent.change(screen.getByTestId('register-given-name'), { target: { value: '   ' } })
-    submit()
+    await submit()
 
     await waitFor(() =>
       expect(screen.getByTestId('register-given-name-error')).toBeInTheDocument(),
     )
-    expect(screen.getByTestId('register-submit')).toBeEnabled()
+    expect(screen.getByTestId('register-review-details')).toBeEnabled()
   })
 })
 
@@ -797,7 +806,7 @@ describe('the unsaved-draft badge', () => {
     renderScreen()
 
     await waitFor(() => expect(screen.getByTestId('register-given-name')).toHaveValue('Neema'))
-    expect(screen.getByTestId('register-submit-bar')).toHaveTextContent('Draft kept on this phone. Press Register to send it.')
+    expect(screen.getByTestId('register-submit-bar')).toHaveTextContent('Draft kept on this phone. Review the details before registering.')
     expect(screen.queryByTestId('unsaved-draft-badge')).not.toBeInTheDocument()
   })
 
@@ -995,4 +1004,92 @@ describe('a failed load', () => {
     await userEvent.setup().click(screen.getByTestId('error-retry'))
     expect(refetch).toHaveBeenCalled()
   })
+})
+
+describe('review and confirmations', () => {
+  test('invalid phone stays on the form without a lookup or registration', async () => {
+    renderScreen()
+    await fillValid()
+    fireEvent.change(screen.getByTestId('register-phone'), { target: { value: '0221234567' } })
+    await review()
+    expect(screen.getByTestId('register-phone-error')).toHaveTextContent(/Tanzanian mobile/)
+    expect(phoneCheck).not.toHaveBeenCalled()
+    expect(rpc).not.toHaveBeenCalled()
+  })
+
+  test('review is editable and an unusual location needs explicit confirmation', async () => {
+    renderScreen()
+    await fillValid()
+    fireEvent.change(screen.getByTestId('register-farm-latitude'), { target: { value: '8.1303' } })
+    await review()
+    expect(rpc).not.toHaveBeenCalled()
+    expect(screen.getByTestId('register-review')).toHaveTextContent('Neema Mwakalinga')
+    expect(screen.getByTestId('register-submit')).toBeDisabled()
+    await userEvent.click(screen.getByRole('checkbox', { name: /checked these coordinates/i }))
+    expect(screen.getByTestId('register-submit')).toBeEnabled()
+    await userEvent.click(screen.getByRole('button', { name: /Edit Farm/i }))
+    expect(screen.getByTestId('register-given-name')).toHaveValue('Neema')
+    await review()
+    expect(screen.getByTestId('register-submit')).toBeDisabled()
+  })
+
+  test('sharing must be acknowledged and never automatically issues a login', async () => {
+    phoneCheck.mockResolvedValue({ data: { shared: true } })
+    rpc.mockResolvedValue({ data: { person_id: 'new-person', shared_phone: true, phone_review_required: true } })
+    renderScreen()
+    await fillValid()
+    await review()
+    await screen.findByText(/already registered/i)
+    expect(screen.getByTestId('register-submit')).toBeDisabled()
+    await userEvent.click(screen.getByRole('checkbox', { name: /farmer confirmed/i }))
+    await userEvent.click(screen.getByTestId('register-submit'))
+    await screen.findByTestId('register-success')
+    expect(rpc.mock.calls[0][1]).toMatchObject({ shared_phone_acknowledged: true })
+    expect(screen.queryByTestId('farmer-login-card')).not.toBeInTheDocument()
+    expect(screen.getByText(/needs approval/i)).toBeInTheDocument()
+  })
+
+  test('a duplicate found during save can be acknowledged and retried with the original reference', async () => {
+    rpc.mockRejectedValueOnce(refused({ shared_phone_acknowledged: ['confirm that the farmer shares this phone number'] }))
+    renderScreen()
+    await fillValid()
+    await submit()
+    await screen.findByText(/already registered/i)
+    expect(screen.getByTestId('register-submit')).toBeDisabled()
+    await userEvent.click(screen.getByRole('checkbox', { name: /farmer confirmed/i }))
+    await userEvent.click(screen.getByTestId('register-submit'))
+    await screen.findByTestId('register-success')
+    expect(rpc.mock.calls[1][1]).toMatchObject({ ...rpc.mock.calls[0][1], shared_phone_acknowledged: true })
+  })
+})
+
+test('an unusually high harvest requires confirmation and a reason before sending', async () => {
+  useCrops.mockReturnValue({ crops: [{ id: MAIZE, name: 'Mahindi', measured_by: 'area', kg_per_ha_limit: '100' }] })
+  renderScreen()
+  await fillValid()
+  fireEvent.change(screen.getByTestId('register-harvest-kg'), { target: { value: '161' } })
+  await review()
+  expect(screen.getByTestId('register-submit')).toBeDisabled()
+  fireEvent.click(screen.getByLabelText(/I checked the harvest/))
+  expect(screen.getByTestId('register-submit')).toBeDisabled()
+  fireEvent.change(screen.getByLabelText(/Reason for the unusually/), { target: { value: 'Two harvests' } })
+  fireEvent.click(screen.getByTestId('register-submit'))
+  await waitFor(() => expect(rpc).toHaveBeenCalled())
+  expect(rpc.mock.calls.at(-1)?.[1].cycles[0].harvest).toMatchObject({ exception_reason: 'Two harvests', exception_acknowledged: true })
+})
+
+test('a limit changed after offline preparation can be acknowledged on the same registration', async () => {
+  rpc.mockRejectedValueOnce(refused({ 'cycles.0.harvest.exception_reason': ['confirm the unusual harvest quantity and explain why it is correct'] }))
+  renderScreen()
+  await fillValid()
+  fireEvent.change(screen.getByTestId('register-harvest-kg'), { target: { value: '161' } })
+  await submit()
+  const confirm = await screen.findByLabelText(/I checked the harvest/)
+  expect(screen.getByTestId('register-submit')).toBeDisabled()
+  fireEvent.click(confirm)
+  fireEvent.change(screen.getByLabelText(/Reason for the unusually/), { target: { value: 'Two harvests' } })
+  fireEvent.click(screen.getByTestId('register-submit'))
+  await screen.findByTestId('register-success')
+  expect(rpc.mock.calls[1][1].client_ref).toBe(rpc.mock.calls[0][1].client_ref)
+  expect(rpc.mock.calls[1][1].cycles[0].harvest).toMatchObject({ exception_reason: 'Two harvests', exception_acknowledged: true })
 })

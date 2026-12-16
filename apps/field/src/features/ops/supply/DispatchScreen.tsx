@@ -13,10 +13,10 @@ import { PageHeader } from '@/components/PageHeader'
 import { CONTROL } from '@/components/controlStyles'
 import { Card, Loading } from '@/components/controls'
 import { Button } from '@/components/ui/button'
+import { WarehouseSetup } from './WarehouseSetup'
 import { BuyHarvestCard } from '@/features/ops/supply/BuyHarvestCard'
 import {
   type DispatchInput,
-  useCreateWarehouse,
   useDispatch,
   useDispatchOptions,
   useLotStock,
@@ -144,9 +144,7 @@ export function DispatchScreen() {
         ))}
       </div>
 
-      {options.data && !loadError && !receiving.length && (
-        <WarehouseSetup canCreate={options.data.can_create_warehouse} />
-      )}
+      {options.data && !loadError && <WarehouseSetup options={options.data} />}
       {step === 'buy' ? (
         loadError ? (
           <ErrorState error={loadError} onRetry={() => void options.refetch()} />
@@ -308,55 +306,3 @@ export function DispatchScreen() {
 
 /** The input each API key belongs to. */
 const DISPATCH_INPUT: Record<string, string> = { link_id: 'dispatch-link', warehouse_id: 'dispatch-warehouse', quantity: 'dispatch-quantity' }
-
-function WarehouseSetup({ canCreate }: { canCreate: boolean }) {
-  const { t } = useTranslation()
-  const create = useCreateWarehouse()
-  const [name, setName] = useState('')
-  const submitting = useRef(false)
-  const refused = fieldErrorsOf(create.error, ['name', 'slug'])
-  const error = refused.fields.slug ? t('supply.warehouseTaken')
-    : refused.fields.name ? errorText(refused.fields.name, t) : undefined
-
-  if (!canCreate) return (
-    <div data-testid="dispatch-no-warehouses">
-      <Notice variant="info" title={t('supply.noWarehouses')} />
-    </div>
-  )
-
-  return (
-    <Card className="p-4 sm:p-[18px]">
-      <form
-        data-testid="warehouse-setup"
-        className="flex flex-col gap-3"
-        onSubmit={(e) => {
-          e.preventDefault()
-          if (submitting.current || !name.trim()) return
-          submitting.current = true
-          create.mutate(name.trim(), { onSettled: () => { submitting.current = false } })
-        }}
-      >
-        <h2 className="font-semibold">{t('supply.setupWarehouse')}</h2>
-        <FormField label={t('supply.warehouseName')} id="warehouse-name" hint={t('supply.warehouseHint')} error={error} errorTestId="warehouse-name-error">
-          <input
-            id="warehouse-name"
-            data-testid="warehouse-name"
-            className="w-full"
-            style={CONTROL}
-            value={name}
-            maxLength={150}
-            disabled={create.isPending}
-            onChange={(e) => {
-              setName(e.target.value)
-              if (create.error) create.reset()
-            }}
-          />
-        </FormField>
-        {refused.general != null && <ErrorState error={refused.general} />}
-        <Button type="submit" data-testid="warehouse-create" className="w-fit" disabled={!name.trim() || create.isPending}>
-          {t('supply.createWarehouse')}
-        </Button>
-      </form>
-    </Card>
-  )
-}

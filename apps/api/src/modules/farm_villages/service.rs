@@ -15,6 +15,13 @@ use crate::{
     },
 };
 
+fn reference_error(e: sqlx::Error) -> AppError {
+    match e.as_database_error().and_then(|d| d.constraint()) {
+        Some("farm_villages_code_normalized") => AppError::field("code", CODE_TAKEN),
+        _ => AppError::unique(e, "farm_villages_code_key", "code", CODE_TAKEN),
+    }
+}
+
 const CODE_TAKEN: &str = "The code has already been taken.";
 const ID_TAKEN: &str = "This id is already in use.";
 
@@ -76,7 +83,7 @@ pub async fn create(
         match e.as_database_error().and_then(|d| d.constraint()) {
             // Same id in another workspace: not ours to replay.
             Some("farm_villages_pkey") => AppError::Conflict(ID_TAKEN),
-            _ => AppError::unique(e, "farm_villages_code_key", "code", CODE_TAKEN),
+            _ => reference_error(e),
         }
     })?;
     repo::replace_capacity(&mut tx, ws, id, access.user_id, &input.capacity)
@@ -102,7 +109,7 @@ pub async fn update(
     let mut tx = access.begin(&state.db).await?;
     repo::update(&mut *tx, ws, id, &patch)
         .await
-        .map_err(|e| AppError::unique(e, "farm_villages_code_key", "code", CODE_TAKEN))?
+        .map_err(reference_error)?
         .ok_or(AppError::NotFound)?;
     let row = repo::find(&mut *tx, ws, id)
         .await?
@@ -158,4 +165,20 @@ pub async fn add_capacity(
         .map_err(capacity_error)?;
     tx.commit().await?;
     Ok((row, true))
+}
+
+pub async fn capacity_history(
+    state: &AppState,
+    access: &FarmAccess,
+    village: &str,
+    limit: i64,
+    offset: i64,
+) -> Result<(Vec<CapacityRow>, i64), AppError> {
+    require_manager(access)?;
+    let id = Uuid::parse_str(village).map_err(|_| AppError::NotFound)?;
+    let ws = access.workspace_id;
+    repo::find(&state.db, ws, id)
+        .await?
+        .ok_or(AppError::NotFound)?;
+    Ok(repo::history(&state.db, ws, id, limit, offset).await?)
 }

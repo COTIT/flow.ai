@@ -44,6 +44,8 @@ const farm = {
 
 const request = (over: Record<string, unknown> = {}) => ({
   id: 'r1',
+  farm_label: 'Riverside',
+  submitted_at: '2026-10-21T12:00:00Z',
   status: 'approved',
   equipment_name: 'Maize mill 500 kg/hr',
   ...over,
@@ -129,6 +131,9 @@ describe('FarmHomeScreen content', () => {
 
     const latest = screen.getByTestId('farm-home-latest-request')
     expect(latest).toHaveTextContent('Maize mill 500 kg/hr')
+    expect(latest).toHaveTextContent('Riverside')
+    expect(latest).toHaveTextContent('2026')
+    expect(latest).toHaveAttribute('href', '/farm/requests/$requestId')
     expect(screen.getByTestId('status-pill')).toHaveAttribute('data-status', 'approved')
   })
 

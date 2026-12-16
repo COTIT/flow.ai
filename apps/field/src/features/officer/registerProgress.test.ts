@@ -51,11 +51,11 @@ describe('which groups are filled in', () => {
     expect(REGISTER_GROUPS).toEqual(['person', 'household', 'farm', 'plot', 'cycle', 'harvest'])
   })
 
-  test('a person needs both names; a phone alone does not count', () => {
+  test('a person needs both names and a valid phone', () => {
     expect(isGroupComplete('person', { ...EMPTY, given_name: 'Amina' }, MEASURES)).toBe(false)
     expect(
       isGroupComplete('person', { ...EMPTY, given_name: 'Amina', family_name: 'Sanga' }, MEASURES),
-    ).toBe(true)
+    ).toBe(false)
     expect(isGroupComplete('person', { ...EMPTY, phone: '+255700000101' }, MEASURES)).toBe(false)
   })
 
@@ -109,6 +109,9 @@ describe('which groups are filled in', () => {
       family_name: 'Sanga',
       household_label: 'Kaya ya Sanga',
       farm_label: 'Shamba la Sanga',
+      phone: '0712345678',
+      farm_latitude: '-8',
+      farm_longitude: '35',
       plot_label: 'Kipande kimoja',
       plot_area_ha: '0.6',
       cycles: [cycle({ area_ha: '0.6', harvest_quantity_kg: '1450' })],

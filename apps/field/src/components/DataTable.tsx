@@ -21,6 +21,7 @@ export interface DataTableProps<T> {
   data: T[]
   testId: string
   rowTestId: string
+  mobileCards?: boolean
   onRowClick?: (row: T) => void
   /**
    * Extra attributes for a row, computed from it — `data-status` and the like.
@@ -65,6 +66,7 @@ export function DataTable<T>({
   data,
   testId,
   rowTestId,
+  mobileCards = false,
   onRowClick,
   rowAttrs,
   empty,
@@ -105,7 +107,7 @@ export function DataTable<T>({
     <div className="relative overflow-x-auto">
       <table
         data-testid={testId}
-        className="w-full border-collapse"
+        className={mobileCards ? 'field-cards w-full border-collapse' : 'w-full border-collapse'}
         style={{ fontSize: 15, lineHeight: '22px' }}
       >
         <thead>
@@ -176,13 +178,14 @@ export function DataTable<T>({
               {row.getVisibleCells().map((cell) => (
                 <td
                   key={cell.id}
+                  data-label={mobileCards && typeof cell.column.columnDef.header === 'string' ? cell.column.columnDef.header : undefined}
                   className={
                     cell.column.columnDef.meta?.numeric === true
                       ? 'tabular px-4 py-[13px] text-right'
                       : 'tabular px-4 py-[13px]'
                   }
                 >
-                  {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                  <div className="min-w-0 wrap-anywhere">{flexRender(cell.column.columnDef.cell, cell.getContext())}</div>
                 </td>
               ))}
             </tr>

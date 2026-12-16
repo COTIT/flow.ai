@@ -116,6 +116,7 @@ describe('filing a request', () => {
 
     await submitRequest({
       id: ID,
+      farmId: 'f1',
       equipmentId: 'eq1',
       acquisition: 'rent',
       quantity: '2',
@@ -126,6 +127,7 @@ describe('filing a request', () => {
 
     expect(api.farmPueRequestsCreate).toHaveBeenCalledWith('w1', {
       id: ID,
+      farm_id: 'f1',
       equipment_id: 'eq1',
       acquisition: 'rent',
       quantity: 2,

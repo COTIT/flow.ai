@@ -83,7 +83,7 @@ describe('money', () => {
   // indicative — the caller is responsible for saying so.
   test('shows the amount with its currency code', () => {
     const text = formatPrice({ minor: 2200000000, currency: 'TZS', decimals: 2, currency_id: 'c1' }, 'en')
-    expect(text.replace(/\s/g, ' ')).toBe('TZS 22,000,000.00')
+    expect(text.replace(/\s/g, ' ')).toBe('TZS 22,000,000')
   })
 
   test('a different currency is never assumed away', () => {

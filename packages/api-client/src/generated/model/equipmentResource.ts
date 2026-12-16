@@ -17,6 +17,8 @@ export interface EquipmentResource {
   category: EquipmentCategoryRef;
   code: string;
   created_at: string;
+  /** The denomination also exists when both indicative prices are absent. */
+  currency_id?: string;
   id: string;
   indicative_price: Money | null;
   indicative_rent_per_day: Money | null;

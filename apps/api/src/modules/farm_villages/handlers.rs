@@ -111,7 +111,7 @@ pub async fn update(
 #[utoipa::path(
     post, path = "/workspace/{workspace}/farm/villages/{village}/capacity", tag = "farm_villages",
     operation_id = "farm_villages_capacity_create", summary = "Record a new village capacity",
-    description = "ops or admin. The new figure becomes current; the previous one is kept.",
+    description = "ops or admin. The latest effective date through today in Tanzania wins. Future figures are scheduled.",
     params(
         ("workspace" = Uuid, Path, description = "Workspace id"),
         ("village" = Uuid, Path, description = "Village id"),
@@ -140,4 +140,30 @@ pub async fn add_capacity(
         StatusCode::OK
     };
     Ok((status, Data(row.into())))
+}
+
+#[utoipa::path(
+    get, path = "/workspace/{workspace}/farm/villages/{village}/capacity", tag = "farm_villages",
+    operation_id = "farm_villages_capacity_history", summary = "Capacity history and scheduled changes",
+    params(("workspace" = Uuid, Path, description = "Workspace id"), ("village" = Uuid, Path, description = "Village id"), ListQuery),
+    responses(
+        (status = 200, body = Paginated<CapacityResource>, description = "By effective date, latest first. For ties the most recently entered figure wins."),
+        (status = 403, body = MessageBody, description = "Operations or admin required"),
+        (status = 404, body = MessageBody, description = "Village not found")
+    ), security(("bearer" = []))
+)]
+pub async fn capacity_history(
+    State(state): State<AppState>,
+    access: FarmAccess,
+    Path((_, village)): Path<(String, String)>,
+    Query(query): Query<ListQuery>,
+) -> Result<Json<Paginated<CapacityResource>>, AppError> {
+    let page = Page::parse(query.page.as_deref(), query.page_size.as_deref());
+    let (rows, total) =
+        service::capacity_history(&state, &access, &village, page.size, page.offset()).await?;
+    Ok(Json(Paginated::new(
+        rows.into_iter().map(Into::into).collect(),
+        total,
+        page,
+    )))
 }

@@ -1,4 +1,5 @@
 import {
+  activeMemberships,
   canAccessSurface,
   resolveLanding,
   type ActiveMembership,
@@ -135,5 +136,8 @@ export function navItemsFor(
   resources = resourcesEnabled,
 ): NavItem[] {
   if (!canAccessSurface(memberships, surface)) return []
-  return SURFACE_ITEMS[surface].filter((item) => !item.feature || resources)
+  const supply = activeMemberships(memberships).some(m => m.canManageSupplyLinks)
+  return SURFACE_ITEMS[surface].filter(item =>
+    (!item.feature || resources) && (item.to !== '/ops/supply-links' || supply),
+  )
 }

@@ -18,6 +18,7 @@ import { AssistedSurveys } from '@/features/officer/AssistedSurveys'
 import { FarmerLoginCard } from '@/features/officer/FarmerLoginCard'
 import { useLoginHistory, type LoginHistoryRow } from '@/features/officer/useFarmerLogin'
 import { OfficerEditDialog, type EditField } from '@/features/officer/OfficerEditDialog'
+import { harvestLimit } from './harvestLimit'
 import { useCrops } from '@/features/officer/useCrops'
 import { useOfficerEdit } from '@/features/officer/useOfficerEdit'
 import { selectedEditMeasure, type CropMeasure, type EditContext, type EditableTable, type EditValues } from '@/features/officer/officerEdit'
@@ -165,7 +166,7 @@ export function PersonDetailScreen() {
                     <VerifyButton
                       table="household"
                       id={h.id}
-                      recordLabel={h.label}
+                      recordLabel={[detail.person.given_name + ' ' + detail.person.family_name, h.label].join(' · ')}
                       verification={h.verification}
                       ownCapture={userId !== undefined && h.captured_by === userId}
                       onVerify={verify.mutateAsync}
@@ -196,7 +197,7 @@ export function PersonDetailScreen() {
                   <VerifyButton
                     table="farm"
                     id={farm.id}
-                    recordLabel={farm.label}
+                    recordLabel={[detail.person.given_name + ' ' + detail.person.family_name, farm.label].join(' · ')}
                     verification={farm.verification}
                     ownCapture={userId !== undefined && farm.captured_by === userId}
                     onVerify={verify.mutateAsync}
@@ -226,7 +227,7 @@ export function PersonDetailScreen() {
                       <VerifyButton
                         table="plot"
                         id={plot.id}
-                        recordLabel={plot.label}
+                        recordLabel={[detail.person.given_name + ' ' + detail.person.family_name, farm.label, plot.label].join(' · ')}
                         verification={plot.verification}
                         ownCapture={userId !== undefined && plot.captured_by === userId}
                       onVerify={verify.mutateAsync}
@@ -251,7 +252,7 @@ export function PersonDetailScreen() {
                           <VerifyButton
                             table="crop_cycle"
                             id={cycle.id}
-                            recordLabel={cycle.crop_name}
+                            recordLabel={[detail.person.given_name + ' ' + detail.person.family_name, farm.label, plot.label, cycle.crop_name, cycle.season_label].filter(Boolean).join(' · ')}
                             verification={cycle.verification}
                             ownCapture={userId !== undefined && cycle.captured_by === userId}
                           onVerify={verify.mutateAsync}
@@ -271,17 +272,22 @@ export function PersonDetailScreen() {
                           className="ml-1 pl-3.5"
                           style={{ borderLeft: `3px solid ${railColour(h.verification)}` }}
                         >
-                              <Row
+                          {h.exception_reason && <p className="wrap-anywhere">{t('register.harvestReason')} · {h.exception_reason}</p>}
+                          {h.reported_for && <p>{formatPlainDate(h.reported_for)}</p>}
+                          <Row
                             title={`${t(`person.${h.kind}`)} ${formatKg(h.quantity_kg)}${
                               h.is_current ? '' : ` (${t('person.superseded')})`
                             }`}
                                 record={h}
-                                edit={h.is_current ? <button type="button" data-testid={`edit-harvest-${h.id}`} onClick={() => openEdit(harvestEdit(h, detail.person.village_id, personId, farm.id, cycle.id))} style={EDIT_BUTTON}>{t('officerEdit.action')}</button> : undefined}
+                                edit={h.is_current ? <button type="button" data-testid={`edit-harvest-${h.id}`} onClick={() => openEdit({
+                                  ...harvestEdit(h, detail.person.village_id, personId, farm.id, cycle.id),
+                                  harvestLimit: harvestLimit(cycle, crops.crops.find(c => c.id === cycle.crop_id)),
+                                })} style={EDIT_BUTTON}>{t('officerEdit.action')}</button> : undefined}
                                 action={
                                   <VerifyButton
                                     table="harvest_report"
                                     id={h.id}
-                                    recordLabel={`${t(`harvestKind.${h.kind}`)} ${formatKg(h.quantity_kg)}`}
+                                    recordLabel={[detail.person.given_name + ' ' + detail.person.family_name, farm.label, plot.label, cycle.crop_name, cycle.season_label, `${t(`harvestKind.${h.kind}`)} ${formatKg(h.quantity_kg)}`, h.reported_for && formatPlainDate(h.reported_for)].filter(Boolean).join(' · ')}
                                 verification={h.verification}
                                 ownCapture={userId !== undefined && h.captured_by === userId}
                                 onVerify={verify.mutateAsync}
@@ -319,6 +325,7 @@ export function PersonDetailScreen() {
           title={editing.title}
           fields={editing.fields}
           initialValues={editing.initialValues}
+          harvestLimit={editing.harvestLimit}
           measure={editing.measure}
           measureByCrop={editing.measureByCrop}
           pending={edit.isPending}
@@ -459,6 +466,7 @@ function Row({
 }
 
 interface EditState {
+  harvestLimit?: number | null
   table: EditableTable
   id: string
   title: string

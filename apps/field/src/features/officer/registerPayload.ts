@@ -67,12 +67,13 @@ const countOrNull = (value: string): number | null => (value === '' ? null : Num
  */
 export function buildRegisterPayload(
   form: RegisterForm,
-  context: { clientRef: string; villageId: string; measures: Readonly<Record<string, CropMeasure>> },
+  context: { exceptionReasons?: Record<string, string>; sharedPhoneAcknowledged?: boolean; clientRef: string; villageId: string; measures: Readonly<Record<string, CropMeasure>> },
 ): RegisterPayload {
   const { clientRef, villageId, measures } = context
 
   return {
     client_ref: clientRef,
+    ...(context.sharedPhoneAcknowledged && { shared_phone_acknowledged: true }),
     village_id: villageId,
     person: {
       given_name: form.given_name,
@@ -117,6 +118,10 @@ export function buildRegisterPayload(
           cycle.harvest_quantity_kg === ''
             ? null
             : {
+                ...(context.exceptionReasons?.[cycle.crop_id] && {
+                  exception_acknowledged: true,
+                  exception_reason: context.exceptionReasons[cycle.crop_id],
+                }),
                 quantity_kg: cycle.harvest_quantity_kg,
                 reported_for: orNull(cycle.harvest_start),
                 confidence: form.confidence,

@@ -16,6 +16,7 @@ export function RecordEditAction({
   context,
   measure,
   measureByCrop,
+  harvestLimit,
   version,
 }: {
   table: EditableTable
@@ -25,6 +26,7 @@ export function RecordEditAction({
   initialValues: EditValues
   context: EditContext
   measure?: Enums['crop_measure']
+  harvestLimit?: number | null
   measureByCrop?: Readonly<Record<string, CropMeasure>>
   /** The record's captured_at; see OfficerEditDialog. */
   version?: string | null
@@ -45,6 +47,7 @@ export function RecordEditAction({
           title={title}
           fields={fields}
           initialValues={initialValues}
+          harvestLimit={harvestLimit}
           measure={measure}
           measureByCrop={measureByCrop}
           version={version}

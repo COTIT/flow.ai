@@ -30188,5 +30188,821 @@
       "mode": "reconcile_only"
     },
     "confirmationFields": []
+  },
+  "farm_market_demands_change": {
+    "method": "PATCH",
+    "path": "/workspace/{workspace}/farm/buyer-demands/{demand}",
+    "disposition": "external",
+    "reason": "Field-only workflow. Use Field for the scoped review and confirmation controls.",
+    "authorization": {
+      "schemes": ["bearer"],
+      "boundary": "farm",
+      "allOf": [],
+      "anyOf": [],
+      "predicates": [
+        "FarmAccess live roles, village/person scope; service checks authoritative",
+        "Operations or admin in this workspace"
+      ],
+      "authority": [
+        "apps/api/src/modules/farm_market/handlers.rs#change_demand",
+        "apps/api/src/modules/farm_market/service.rs"
+      ],
+      "roleAnyOf": ["ops", "admin"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ]
+    },
+    "effects": ["record"],
+    "risk": "write",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "farm_market_demands_limit": {
+    "method": "GET",
+    "path": "/workspace/{workspace}/farm/demand-limit",
+    "disposition": "external",
+    "reason": "Field-only workflow. Use Field for the scoped review and confirmation controls.",
+    "authorization": {
+      "schemes": ["bearer"],
+      "boundary": "farm",
+      "allOf": [],
+      "anyOf": [],
+      "predicates": [
+        "FarmAccess live roles, village/person scope; service checks authoritative",
+        "Operations or admin in this workspace"
+      ],
+      "authority": [
+        "apps/api/src/modules/farm_market/handlers.rs#demand_limit",
+        "apps/api/src/modules/farm_market/service.rs"
+      ],
+      "roleAnyOf": ["ops", "admin"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "farm_market_demands_set_limit": {
+    "method": "PUT",
+    "path": "/workspace/{workspace}/farm/demand-limit",
+    "disposition": "external",
+    "reason": "Field-only workflow. Use Field for the scoped review and confirmation controls.",
+    "authorization": {
+      "schemes": ["bearer"],
+      "boundary": "farm",
+      "allOf": [],
+      "anyOf": [],
+      "predicates": [
+        "FarmAccess live roles, village/person scope; service checks authoritative",
+        "Farm administrator required"
+      ],
+      "authority": [
+        "apps/api/src/modules/farm_market/handlers.rs#set_demand_limit",
+        "apps/api/src/modules/farm_market/service.rs"
+      ],
+      "roleAnyOf": ["admin"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ]
+    },
+    "effects": ["record"],
+    "risk": "high",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "farm_records_phone_check": {
+    "method": "POST",
+    "path": "/workspace/{workspace}/farm/phone-check",
+    "disposition": "external",
+    "reason": "Field-only workflow. Use Field for the scoped review and confirmation controls.",
+    "authorization": {
+      "schemes": ["bearer"],
+      "boundary": "farm",
+      "allOf": [],
+      "anyOf": [],
+      "predicates": [
+        "FarmAccess live roles, village/person scope; service checks authoritative",
+        "Staff village scope required"
+      ],
+      "authority": ["apps/api/src/modules/farm_records/shared_phone.rs#check"],
+      "roleAnyOf": ["field_officer", "ops", "admin"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "farm_records_phone_reviews": {
+    "method": "GET",
+    "path": "/workspace/{workspace}/farm/phone-reviews",
+    "disposition": "external",
+    "reason": "Field-only workflow. Use Field for the scoped review and confirmation controls.",
+    "authorization": {
+      "schemes": ["bearer"],
+      "boundary": "farm",
+      "allOf": [],
+      "anyOf": [],
+      "predicates": [
+        "FarmAccess live roles, village/person scope; service checks authoritative",
+        "Operations or admin in this workspace"
+      ],
+      "authority": ["apps/api/src/modules/farm_records/shared_phone.rs#list"],
+      "roleAnyOf": ["ops", "admin"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "farm_records_phone_decide": {
+    "method": "POST",
+    "path": "/workspace/{workspace}/farm/phone-reviews/{review}",
+    "disposition": "external",
+    "reason": "Field-only workflow. Use Field for the scoped review and confirmation controls.",
+    "authorization": {
+      "schemes": ["bearer"],
+      "boundary": "farm",
+      "allOf": [],
+      "anyOf": [],
+      "predicates": [
+        "FarmAccess live roles, village/person scope; service checks authoritative",
+        "Operations or admin in this workspace excluding the registering officer and members of the household"
+      ],
+      "authority": ["apps/api/src/modules/farm_records/shared_phone.rs#decide"],
+      "roleAnyOf": ["ops", "admin"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ]
+    },
+    "effects": ["record"],
+    "risk": "high",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "farm_surveys_set_incentive_cap": {
+    "method": "PUT",
+    "path": "/workspace/{workspace}/farm/surveys/incentive-caps/{currency}",
+    "disposition": "external",
+    "reason": "Field-only workflow. Use Field for the scoped review and confirmation controls.",
+    "authorization": {
+      "schemes": ["bearer"],
+      "boundary": "farm",
+      "allOf": [],
+      "anyOf": [],
+      "predicates": [
+        "FarmAccess live roles, village/person scope; service checks authoritative",
+        "Farm administrator required"
+      ],
+      "authority": [
+        "apps/api/src/modules/farm_surveys/handlers.rs#set_incentive_cap",
+        "apps/api/src/modules/farm_surveys/service.rs"
+      ],
+      "roleAnyOf": ["admin"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ]
+    },
+    "effects": ["record"],
+    "risk": "high",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "farm_surveys_delete": {
+    "method": "DELETE",
+    "path": "/workspace/{workspace}/farm/surveys/{survey}",
+    "disposition": "external",
+    "reason": "Field-only workflow. Use Field for the scoped review and confirmation controls.",
+    "authorization": {
+      "schemes": ["bearer"],
+      "boundary": "farm",
+      "allOf": [],
+      "anyOf": [],
+      "predicates": [
+        "FarmAccess live roles, village/person scope; service checks authoritative",
+        "Farm administrator required"
+      ],
+      "authority": [
+        "apps/api/src/modules/farm_surveys/handlers.rs#delete_draft",
+        "apps/api/src/modules/farm_surveys/service.rs"
+      ],
+      "roleAnyOf": ["admin"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ]
+    },
+    "effects": ["record"],
+    "risk": "high",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "farm_surveys_copy": {
+    "method": "POST",
+    "path": "/workspace/{workspace}/farm/surveys/{survey}/copy",
+    "disposition": "external",
+    "reason": "Field-only workflow. Use Field for the scoped review and confirmation controls.",
+    "authorization": {
+      "schemes": ["bearer"],
+      "boundary": "farm",
+      "allOf": [],
+      "anyOf": [],
+      "predicates": [
+        "FarmAccess live roles, village/person scope; service checks authoritative",
+        "Farm administrator required"
+      ],
+      "authority": [
+        "apps/api/src/modules/farm_surveys/handlers.rs#copy",
+        "apps/api/src/modules/farm_surveys/service.rs"
+      ],
+      "roleAnyOf": ["admin"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ]
+    },
+    "effects": ["record"],
+    "risk": "write",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "farm_surveys_corrections": {
+    "method": "GET",
+    "path": "/workspace/{workspace}/farm/surveys/{survey}/corrections",
+    "disposition": "external",
+    "reason": "Field-only workflow. Use Field for the scoped review and confirmation controls.",
+    "authorization": {
+      "schemes": ["bearer"],
+      "boundary": "farm",
+      "allOf": [],
+      "anyOf": [],
+      "predicates": [
+        "FarmAccess live roles, village/person scope; service checks authoritative",
+        "Operations or admin in this workspace"
+      ],
+      "authority": [
+        "apps/api/src/modules/farm_surveys/handlers.rs#corrections",
+        "apps/api/src/modules/farm_surveys/service.rs"
+      ],
+      "roleAnyOf": ["ops", "admin"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "farm_surveys_submission": {
+    "method": "GET",
+    "path": "/workspace/{workspace}/farm/surveys/{survey}/responses/{response}",
+    "disposition": "external",
+    "reason": "Field-only workflow. Use Field for the scoped review and confirmation controls.",
+    "authorization": {
+      "schemes": ["bearer"],
+      "boundary": "farm",
+      "allOf": [],
+      "anyOf": [],
+      "predicates": [
+        "FarmAccess live roles, village/person scope; service checks authoritative",
+        "Linked respondent may access only their own submission"
+      ],
+      "authority": [
+        "apps/api/src/modules/farm_surveys/handlers.rs#submission",
+        "apps/api/src/modules/farm_surveys/service.rs"
+      ],
+      "roleAnyOf": ["farmer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "farm_surveys_request_correction": {
+    "method": "POST",
+    "path": "/workspace/{workspace}/farm/surveys/{survey}/responses/{response}/correction",
+    "disposition": "external",
+    "reason": "Field-only workflow. Use Field for the scoped review and confirmation controls.",
+    "authorization": {
+      "schemes": ["bearer"],
+      "boundary": "farm",
+      "allOf": [],
+      "anyOf": [],
+      "predicates": [
+        "FarmAccess live roles, village/person scope; service checks authoritative",
+        "Linked respondent may access only their own submission"
+      ],
+      "authority": [
+        "apps/api/src/modules/farm_surveys/handlers.rs#request_correction",
+        "apps/api/src/modules/farm_surveys/service.rs"
+      ],
+      "roleAnyOf": ["farmer"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ]
+    },
+    "effects": ["record"],
+    "risk": "write",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "farm_surveys_swap_questions": {
+    "method": "POST",
+    "path": "/workspace/{workspace}/farm/surveys/{survey}/swap-questions",
+    "disposition": "external",
+    "reason": "Field-only workflow. Use Field for the scoped review and confirmation controls.",
+    "authorization": {
+      "schemes": ["bearer"],
+      "boundary": "farm",
+      "allOf": [],
+      "anyOf": [],
+      "predicates": [
+        "FarmAccess live roles, village/person scope; service checks authoritative",
+        "Farm administrator required"
+      ],
+      "authority": [
+        "apps/api/src/modules/farm_surveys/handlers.rs#swap_questions",
+        "apps/api/src/modules/farm_surveys/service.rs"
+      ],
+      "roleAnyOf": ["admin"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ]
+    },
+    "effects": ["record"],
+    "risk": "write",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "farm_villages_capacity_history": {
+    "method": "GET",
+    "path": "/workspace/{workspace}/farm/villages/{village}/capacity",
+    "disposition": "external",
+    "reason": "Field-only workflow. Use Field for the scoped review and confirmation controls.",
+    "authorization": {
+      "schemes": ["bearer"],
+      "boundary": "farm",
+      "allOf": [],
+      "anyOf": [],
+      "predicates": [
+        "FarmAccess live roles, village/person scope; service checks authoritative",
+        "Operations or admin in this workspace"
+      ],
+      "authority": [
+        "apps/api/src/modules/farm_villages/handlers.rs#capacity_history",
+        "apps/api/src/modules/farm_villages/service.rs"
+      ],
+      "roleAnyOf": ["ops", "admin"],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "farm_market_demand_photos": {
+    "method": "GET",
+    "path": "/workspace/{workspace}/farm/buyer-demands/{demand}/photos",
+    "disposition": "external",
+    "reason": "Field manages evidence, consent and catalogue revisions directly.",
+    "authorization": {
+      "schemes": [
+        "bearer"
+      ],
+      "boundary": "farm",
+      "allOf": [],
+      "anyOf": [],
+      "predicates": [
+        "FarmAccess live roles, village/person scope; service checks authoritative",
+        "FarmAccess::manages required; resource-specific checks still apply"
+      ],
+      "authority": [
+        "apps/api/src/modules/farm_market/photos.rs#list"
+      ],
+      "roleAnyOf": [
+        "ops",
+        "admin"
+      ],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "farm_market_demand_add_photo": {
+    "method": "POST",
+    "path": "/workspace/{workspace}/farm/buyer-demands/{demand}/photos",
+    "disposition": "external",
+    "reason": "Field manages evidence, consent and catalogue revisions directly.",
+    "authorization": {
+      "schemes": [
+        "bearer"
+      ],
+      "boundary": "farm",
+      "allOf": [],
+      "anyOf": [],
+      "predicates": [
+        "FarmAccess live roles, village/person scope; service checks authoritative",
+        "FarmAccess::manages required; resource-specific checks still apply"
+      ],
+      "authority": [
+        "apps/api/src/modules/farm_market/photos.rs#add"
+      ],
+      "roleAnyOf": [
+        "ops",
+        "admin"
+      ],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ]
+    },
+    "effects": [
+      "record"
+    ],
+    "risk": "write",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "farm_equipment_update": {
+    "method": "PATCH",
+    "path": "/workspace/{workspace}/farm/equipment/{equipment}",
+    "disposition": "external",
+    "reason": "Field manages evidence, consent and catalogue revisions directly.",
+    "authorization": {
+      "schemes": [
+        "bearer"
+      ],
+      "boundary": "farm",
+      "allOf": [],
+      "anyOf": [],
+      "predicates": [
+        "FarmAccess live roles, village/person scope; service checks authoritative",
+        "FarmAccess::manages required; resource-specific checks still apply"
+      ],
+      "authority": [
+        "apps/api/src/modules/farm_catalogue/handlers.rs#update_equipment",
+        "apps/api/src/modules/farm_catalogue/service.rs"
+      ],
+      "roleAnyOf": [
+        "ops",
+        "admin"
+      ],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ]
+    },
+    "effects": [
+      "record"
+    ],
+    "risk": "write",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "farm_equipment_history": {
+    "method": "GET",
+    "path": "/workspace/{workspace}/farm/equipment/{equipment}/history",
+    "disposition": "external",
+    "reason": "Field manages evidence, consent and catalogue revisions directly.",
+    "authorization": {
+      "schemes": [
+        "bearer"
+      ],
+      "boundary": "farm",
+      "allOf": [],
+      "anyOf": [],
+      "predicates": [
+        "FarmAccess live roles, village/person scope; service checks authoritative",
+        "FarmAccess::manages required; resource-specific checks still apply"
+      ],
+      "authority": [
+        "apps/api/src/modules/farm_catalogue/handlers.rs#equipment_history",
+        "apps/api/src/modules/farm_catalogue/service.rs"
+      ],
+      "roleAnyOf": [
+        "ops",
+        "admin"
+      ],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "farm_loans_update": {
+    "method": "PATCH",
+    "path": "/workspace/{workspace}/farm/loan-products/{loan}",
+    "disposition": "external",
+    "reason": "Field manages evidence, consent and catalogue revisions directly.",
+    "authorization": {
+      "schemes": [
+        "bearer"
+      ],
+      "boundary": "farm",
+      "allOf": [],
+      "anyOf": [],
+      "predicates": [
+        "FarmAccess live roles, village/person scope; service checks authoritative",
+        "FarmAccess::manages required; resource-specific checks still apply"
+      ],
+      "authority": [
+        "apps/api/src/modules/farm_catalogue/handlers.rs#update_loan",
+        "apps/api/src/modules/farm_catalogue/service.rs"
+      ],
+      "roleAnyOf": [
+        "ops",
+        "admin"
+      ],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ]
+    },
+    "effects": [
+      "record"
+    ],
+    "risk": "write",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "farm_loans_history": {
+    "method": "GET",
+    "path": "/workspace/{workspace}/farm/loan-products/{loan}/history",
+    "disposition": "external",
+    "reason": "Field manages evidence, consent and catalogue revisions directly.",
+    "authorization": {
+      "schemes": [
+        "bearer"
+      ],
+      "boundary": "farm",
+      "allOf": [],
+      "anyOf": [],
+      "predicates": [
+        "FarmAccess live roles, village/person scope; service checks authoritative",
+        "FarmAccess::manages required; resource-specific checks still apply"
+      ],
+      "authority": [
+        "apps/api/src/modules/farm_catalogue/handlers.rs#loan_history",
+        "apps/api/src/modules/farm_catalogue/service.rs"
+      ],
+      "roleAnyOf": [
+        "ops",
+        "admin"
+      ],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "farm_records_privacy": {
+    "method": "GET",
+    "path": "/workspace/{workspace}/farm/privacy",
+    "disposition": "external",
+    "reason": "Field manages evidence, consent and catalogue revisions directly.",
+    "authorization": {
+      "schemes": [
+        "bearer"
+      ],
+      "boundary": "farm",
+      "allOf": [],
+      "anyOf": [],
+      "predicates": [
+        "FarmAccess live roles, village/person scope; service checks authoritative",
+        "Current farm member and own consent only"
+      ],
+      "authority": [
+        "apps/api/src/modules/farm_records/privacy.rs#read"
+      ],
+      "roleAnyOf": [],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ]
+    },
+    "effects": [],
+    "risk": "read",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "farm_records_privacy_publish": {
+    "method": "PUT",
+    "path": "/workspace/{workspace}/farm/privacy",
+    "disposition": "external",
+    "reason": "Field manages evidence, consent and catalogue revisions directly.",
+    "authorization": {
+      "schemes": [
+        "bearer"
+      ],
+      "boundary": "farm",
+      "allOf": [],
+      "anyOf": [],
+      "predicates": [
+        "FarmAccess live roles, village/person scope; service checks authoritative",
+        "Farm admin required"
+      ],
+      "authority": [
+        "apps/api/src/modules/farm_records/privacy.rs#publish"
+      ],
+      "roleAnyOf": [
+        "admin"
+      ],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ]
+    },
+    "effects": [
+      "record"
+    ],
+    "risk": "write",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
+  },
+  "farm_records_privacy_choose": {
+    "method": "PUT",
+    "path": "/workspace/{workspace}/farm/privacy/choice",
+    "disposition": "external",
+    "reason": "Field manages evidence, consent and catalogue revisions directly.",
+    "authorization": {
+      "schemes": [
+        "bearer"
+      ],
+      "boundary": "farm",
+      "allOf": [],
+      "anyOf": [],
+      "predicates": [
+        "FarmAccess live roles, village/person scope; service checks authoritative",
+        "Current farm member and own consent only"
+      ],
+      "authority": [
+        "apps/api/src/modules/farm_records/privacy.rs#choose"
+      ],
+      "roleAnyOf": [],
+      "requirements": [
+        {
+          "bearer": []
+        }
+      ]
+    },
+    "effects": [
+      "record"
+    ],
+    "risk": "write",
+    "handoff": null,
+    "reconciliation": [],
+    "retry": {
+      "mode": "reconcile_only"
+    },
+    "confirmationFields": []
   }
 }

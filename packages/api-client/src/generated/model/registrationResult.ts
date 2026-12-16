@@ -15,8 +15,11 @@ export interface RegistrationResult {
   harvest_report_ids: string[];
   household_id: string;
   person_id: string;
+  phone_review_required?: boolean;
   plot_id: string;
   /** True when this reply repeats an earlier registration with the same `client_ref`. */
   replayed: boolean;
+  /** Do not automatically issue a login for a shared contact. */
+  shared_phone?: boolean;
   village_id: string;
 }

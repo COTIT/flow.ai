@@ -124,6 +124,15 @@ async fn farmer_codes_are_throttled_single_use_and_never_go_to_demo_or_changed_p
 
     let (id, voucher): (Uuid, String) = sqlx::query_as("SELECT v.id, v.code FROM farm_vouchers v JOIN farm_survey_responses r ON r.id = v.response_id JOIN farm_persons p ON p.id = r.person_id WHERE p.phone = $1")
         .bind(PHONE).fetch_one(&db).await.unwrap();
+    assert!(super::repo::voucher(&db, ws, id).await.unwrap().is_none());
+    let uid: Uuid = sqlx::query_scalar("SELECT id FROM users WHERE phone=$1")
+        .bind(PHONE)
+        .fetch_one(&db)
+        .await
+        .unwrap();
+    sqlx::query("INSERT INTO farm_privacy_notices(workspace_id,revision,text_en,text_sw,reminder_en,reminder_sw,published_by) VALUES($1,1,'Notice','Ilani','Ready','Tayari',$2)").bind(ws).bind(uid).execute(&db).await.unwrap();
+    assert!(super::repo::voucher(&db, ws, id).await.unwrap().is_none());
+    sqlx::query("INSERT INTO farm_privacy_choices(workspace_id,revision,user_id,accepted,sms,phone) VALUES($1,1,$2,true,true,$3)").bind(ws).bind(uid).bind(PHONE).execute(&db).await.unwrap();
     let mut tx = db.begin().await.unwrap();
     for _ in 0..2 {
         service::enqueue(&mut tx, &sms, ws, id).await.unwrap();
@@ -143,7 +152,8 @@ async fn farmer_codes_are_throttled_single_use_and_never_go_to_demo_or_changed_p
     service::deliver(&state, &job).await.unwrap();
     let (destination, text) = inbox.try_recv().unwrap();
     assert_eq!(destination, PHONE);
-    assert!(text.contains(&voucher));
+    assert!(!text.contains(&voucher));
+    assert!(matches!(text.as_str(), "Ready" | "Tayari"));
     let jobs: i64 = sqlx::query_scalar("SELECT count(*) FROM jobs WHERE kind = 'farm_voucher_sms'")
         .fetch_one(&db)
         .await

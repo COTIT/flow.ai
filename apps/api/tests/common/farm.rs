@@ -420,6 +420,15 @@ impl Farm {
             .staff("juma@ruaha.test", "field_officer", Some(&self.ilundo))
             .await;
         let tzs = self.tzs().await;
+        let (status, body) = self
+            .call(
+                Method::PUT,
+                &format!("/surveys/incentive-caps/{tzs}"),
+                Some(json!({"max_minor":500_000})),
+                &self.owner,
+            )
+            .await;
+        assert_eq!(status, StatusCode::NO_CONTENT, "{body}");
         Surveyed {
             c,
             tzs,
@@ -459,7 +468,7 @@ impl Farm {
             let (status, res) = self
                 .call(
                     Method::POST,
-                    &format!("/surveys/{id}/questions"),
+                    &format!("/surveys/{id}/questions?revision={}", questions.len() + 1),
                     Some(q),
                     &self.owner,
                 )
@@ -471,7 +480,7 @@ impl Farm {
             let (status, res) = self
                 .call(
                     Method::POST,
-                    &format!("/surveys/{id}/publish"),
+                    &format!("/surveys/{id}/publish?revision=3"),
                     None,
                     &self.owner,
                 )

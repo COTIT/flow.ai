@@ -18,9 +18,9 @@ use crate::{
     modules::farm_market::{
         dto::{
             AvailableQuery, BuyerDemandRequest, BuyerDemandResource, BuyerQuery, BuyerRequest,
-            BuyerResource, DemandMatchResource, DemandQuery, HarvestAvailableResource,
-            OpportunityQuery, OpportunityRequest, OpportunityResource, OpportunityStatusRequest,
-            SupplyLineRequest, UpdateBuyerRequest, VillageSupplyResource,
+            BuyerResource, DemandChange, DemandLimit, DemandMatchResource, DemandQuery,
+            HarvestAvailableResource, OpportunityQuery, OpportunityRequest, OpportunityResource,
+            OpportunityStatusRequest, SupplyLineRequest, UpdateBuyerRequest, VillageSupplyResource,
         },
         service,
     },
@@ -436,4 +436,63 @@ pub async fn village_matches(
 ) -> Result<Data<Vec<DemandMatchResource>>, AppError> {
     let rows = service::village_matches(&state, &access, &village).await?;
     Ok(Data(rows.into_iter().map(Into::into).collect()))
+}
+
+#[utoipa::path(
+    patch, path = "/workspace/{workspace}/farm/buyer-demands/{demand}", tag = "farm_market",
+    operation_id = "farm_market_demands_change", summary = "Edit, fill or cancel open demand",
+    params(("workspace" = Uuid, Path, description = "Workspace id"), ("demand" = Uuid, Path, description = "Demand id")),
+    request_body = DemandChange,
+    responses(
+        (status = 200, body = Envelope<BuyerDemandResource>, description = "Updated"),
+        (status = 403, body = MessageBody, description = "Staff access required"),
+        (status = 404, body = MessageBody, description = "Unknown demand"),
+        (status = 409, body = MessageBody, description = "Stale or committed demand"),
+        (status = 422, body = ValidationErrorBody, description = "Invalid change")
+    ), security(("bearer" = []))
+)]
+pub async fn change_demand(
+    State(state): State<AppState>,
+    access: FarmAccess,
+    Path((_, id)): Path<(String, String)>,
+    Json(input): Json<DemandChange>,
+) -> Result<Data<BuyerDemandResource>, AppError> {
+    Ok(Data(
+        service::change_demand(&state, &access, &id, input)
+            .await?
+            .into(),
+    ))
+}
+
+#[utoipa::path(
+    get, path = "/workspace/{workspace}/farm/demand-limit", tag = "farm_market",
+    operation_id = "farm_market_demands_limit", summary = "Demand quantity requiring confirmation",
+    params(("workspace" = Uuid, Path, description = "Workspace id")),
+    responses((status = 200, body = Envelope<DemandLimit>, description = "Limit or null"),
+    (status = 403, body = MessageBody, description = "Staff access required")), security(("bearer" = []))
+)]
+pub async fn demand_limit(
+    State(state): State<AppState>,
+    access: FarmAccess,
+) -> Result<Data<DemandLimit>, AppError> {
+    Ok(Data(service::demand_limit(&state, &access, None).await?))
+}
+
+#[utoipa::path(
+    put, path = "/workspace/{workspace}/farm/demand-limit", tag = "farm_market",
+    operation_id = "farm_market_demands_set_limit", summary = "Set the demand quantity requiring confirmation",
+    params(("workspace" = Uuid, Path, description = "Workspace id")),
+    request_body = DemandLimit,
+    responses((status = 200, body = Envelope<DemandLimit>, description = "Current limit"),
+    (status = 403, body = MessageBody, description = "Admin only"),
+    (status = 422, body = ValidationErrorBody, description = "Invalid quantity")), security(("bearer" = []))
+)]
+pub async fn set_demand_limit(
+    State(state): State<AppState>,
+    access: FarmAccess,
+    Json(input): Json<DemandLimit>,
+) -> Result<Data<DemandLimit>, AppError> {
+    Ok(Data(
+        service::demand_limit(&state, &access, Some(input)).await?,
+    ))
 }

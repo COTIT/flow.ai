@@ -19,7 +19,7 @@ const page = (data: unknown[], current = 1, last = 1) => ({
   data,
   meta: { current_page: current, last_page: last, per_page: 100, from: 1, to: data.length, total: data.length },
 })
-const capacity = { capacity_kw: '500.00', basis: 'planned', simultaneity_factor: '0.600', source_note: null, effective_from: '2026-01-15' }
+const capacity = { id: 'cap1', capacity_kw: '500.00', basis: 'planned', simultaneity_factor: '0.600', source_note: null, effective_from: '2026-01-15' }
 
 function client() {
   const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false } } })
@@ -46,11 +46,11 @@ describe('villages with their current capacity', () => {
 
     expect(api.farmVillagesList).toHaveBeenLastCalledWith('w1', { page: 2, page_size: 100 })
     expect(rows[0]).toEqual({
-      id: 'v1', name: 'Ilundo', code: 'ILU', capacity_kw: 500, basis: 'planned',
+      id: 'v1', name: 'Ilundo', code: 'ILU', capacity_id: 'cap1', capacity_kw: 500, basis: 'planned',
       simultaneity_factor: '0.600', effective_from: '2026-01-15', source_note: null,
     })
     // Absent is not zero: no capacity row (or not the caller's village) reads as absent.
-    expect(rows[1]).toMatchObject({ capacity_kw: null, basis: null, simultaneity_factor: null, effective_from: null })
+    expect(rows[1]).toMatchObject({ capacity_id: null, capacity_kw: null, basis: null, simultaneity_factor: null, effective_from: null })
   })
 })
 

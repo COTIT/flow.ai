@@ -270,11 +270,11 @@ describe('RedeemScreen preview', () => {
     expect(card).toHaveTextContent('Neema Mwakalinga')
     expect(card).toHaveTextContent('Daudi Mwakalinga')
     expect(card).toHaveTextContent('Irrigation interest')
-    expect(screen.getByTestId('redeem-amount')).toHaveTextContent('TZS 5,000.00')
+    expect(screen.getByTestId('redeem-amount')).toHaveTextContent('TZS 5,000')
     expect(within(card).getByTestId('status-pill')).toHaveTextContent('Not yet collected')
     expect(card).toHaveTextContent('Valid until 20 Oct 2026')
     expect(screen.queryByTestId('redeem-needs-ops')).not.toBeInTheDocument()
-    expect(screen.getByTestId('redeem-confirm')).toHaveTextContent('Confirm and hand over TZS 5,000.00')
+    expect(screen.getByTestId('redeem-confirm')).toHaveTextContent('Confirm and hand over TZS 5,000')
     expect(calls('redeem')).toHaveLength(0)
   })
 
@@ -439,7 +439,7 @@ describe('RedeemScreen hand-over', () => {
       ['w1', { code: CODE, id_type: 'voter', name_confirmed: true }],
     ])
     expect(done).toHaveTextContent('Redeemed')
-    expect(done).toHaveTextContent('TZS 5,000.00 handed over. This voucher cannot be used again.')
+    expect(done).toHaveTextContent('TZS 5,000 handed over. This voucher cannot be used again.')
 
     expect(await screen.findByTestId('audit-timeline')).toBeInTheDocument()
     expect(calls('timeline')).toEqual([['w1', VOUCHER]])
@@ -520,7 +520,7 @@ describe('RedeemScreen hand-over', () => {
     await user.click(screen.getByTestId('redeem-confirm'))
 
     expect(await screen.findByTestId('redeem-done')).toHaveTextContent(
-      'TZS 5,000.00 handed over. This voucher cannot be used again.',
+      'TZS 5,000 handed over. This voucher cannot be used again.',
     )
   })
 
@@ -632,7 +632,7 @@ describe('respondent voucher search', () => {
     await user.clear(input)
     expect(screen.queryByTestId('redeem-preview')).not.toBeInTheDocument()
     await user.type(input, 'Another Farmer{Enter}')
-    await screen.findByText(/No outstanding voucher found/)
+    await screen.findByText(/No voucher found/)
     expect(screen.queryByRole('radio')).not.toBeInTheDocument()
     expect(api.redeem).not.toHaveBeenCalled()
   })

@@ -5,7 +5,7 @@ import {
   farmSupplyOptions,
   farmSupplyRawProduct,
 } from '@sayla/api-client/endpoints/farm-supply'
-import { warehousesCreate } from '@sayla/api-client/endpoints/warehouses'
+import { warehousesCreate, warehousesUpdate, warehousesSetDefault } from '@sayla/api-client/endpoints/warehouses'
 import { lotsStock } from '@sayla/api-client/endpoints/lots'
 import { supplyChainDispatch, supplyChainList } from '@sayla/api-client/endpoints/supply-chain'
 import { supplyLinksGrant, supplyLinksList, supplyLinksPartner, supplyLinksRevoke } from '@sayla/api-client/endpoints/supply-links'
@@ -107,11 +107,21 @@ export function useDispatchOptions() {
   })
 }
 
-/** The standard warehouse endpoint enforces warehouse.create and selects the first default. */
-export function useCreateWarehouse() {
+type WarehouseChange =
+  | { action: 'create'; name: string }
+  | { action: 'rename'; id: string; name: string }
+  | { action: 'default'; id: string }
+
+/** Each action is checked by its own workspace permission. */
+export function useSaveWarehouse() {
   const client = useQueryClient()
   return useMutation({
-    mutationFn: async (name: string) => (await warehousesCreate(workspaceId(), { name })).data,
+    mutationFn: async (input: WarehouseChange) => {
+      const workspace = workspaceId()
+      if (input.action === 'create') await warehousesCreate(workspace, { name: input.name })
+      else if (input.action === 'rename') await warehousesUpdate(workspace, input.id, { name: input.name })
+      else await warehousesSetDefault(workspace, input.id)
+    },
     onSuccess: () => client.invalidateQueries({ queryKey: KEYS.dispatchOptions }),
   })
 }

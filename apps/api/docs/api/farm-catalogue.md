@@ -72,3 +72,7 @@ Every farm member. By English name: `{id, code, name_en, name_sw, description_en
 ### `POST /v1/workspace/{workspace}/farm/loan-products`
 
 ops or admin. Body `{id?, code, name_en, name_sw, description_en?, description_sw?, indicative_min_minor, indicative_max_minor, currency_id}`; `0 < min ≤ max` (`422` otherwise), code unique in the workspace. No route edits or deletes a listing.
+
+## Editing, retirement and history
+
+Farm Operations and Admin members can patch `/equipment/{equipment}` or `/loan-products/{loan}` under the workspace Farm API. Supply the current `expected_updated_at` and either replacement `values` or an `is_active` change. Refresh and review after a stale update. Read the paginated `GET` history by appending `/history` to the item path. Retirement preserves existing references and prevents new requests.

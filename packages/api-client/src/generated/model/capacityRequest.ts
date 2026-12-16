@@ -7,7 +7,7 @@
  */
 
 /**
- * A capacity figure. It becomes the village's current one; the previous one is kept as history.
+ * A capacity figure effective from its local date in Tanzania. Earlier figures remain in history.
  */
 export interface CapacityRequest {
   /**

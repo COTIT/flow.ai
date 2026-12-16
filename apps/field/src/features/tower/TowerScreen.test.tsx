@@ -175,9 +175,9 @@ describe('Village overview keeps planted area honest', () => {
   // A rent is not a purchase price: it is shown apart, per day, never added in.
   test('requests to rent show their rent per day, apart from purchase value', () => {
     render(<TowerScreen />)
-    expect(screen.getByTestId('tile-pue-rent')).toHaveTextContent('TZS 150,000.00 rent per day')
+    expect(screen.getByTestId('tile-pue-rent')).toHaveTextContent('TZS 150,000 rent per day')
     expect(screen.getAllByTestId('tile-pue-rent')).toHaveLength(1)
-    expect(screen.getByTestId('tile-pue')).toHaveTextContent('TZS 38,600,000.00')
+    expect(screen.getByTestId('tile-pue')).toHaveTextContent('TZS 38,600,000')
   })
 })
 

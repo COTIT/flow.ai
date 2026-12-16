@@ -11,6 +11,7 @@ export const milling = { id: "cat1", code: "MILLING", name_en: "Milling", name_s
 
 export const mill = {
   id: MILL,
+  currency_id: "c-tzs",
   category: { id: "cat1", code: "MILLING", name_en: "Milling", name_sw: "Kusaga" },
   code: "MILL-500",
   name_en: "Maize mill",

@@ -1,3 +1,4 @@
+import { normalizePhone } from '@/lib/phone'
 import type { CycleForm, RegisterForm } from '@/features/officer/registerPayload'
 import type { CropMeasure } from '@/features/officer/registerSchema'
 
@@ -34,11 +35,11 @@ type Measures = Readonly<Record<string, CropMeasure>>
 export function isGroupComplete(group: RegisterGroup, form: RegisterForm, measures: Measures): boolean {
   switch (group) {
     case 'person':
-      return filled(form.given_name) && filled(form.family_name)
+      return filled(form.given_name) && filled(form.family_name) && !!normalizePhone(form.phone)
     case 'household':
       return filled(form.household_label)
     case 'farm':
-      return filled(form.farm_label)
+      return filled(form.farm_label) && filled(form.farm_latitude) && filled(form.farm_longitude)
     case 'plot':
       return filled(form.plot_label) && filled(form.plot_area_ha)
     case 'cycle':

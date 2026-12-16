@@ -72,10 +72,10 @@ test("the list shows every survey with its incentive and the API's response coun
   const rows = page.getByTestId("survey-row")
   await expect(rows).toHaveCount(2)
   await expect(rows.first()).toContainText("Harvest intentions")
-  await expect(rows.first()).toContainText("TZS 5,000.00")
+  await expect(rows.first()).toContainText("TZS 5,000")
   await expect(rows.first().getByTestId("survey-responses")).toHaveText("3")
-  await expect(rows.first().getByTestId("survey-redeemed")).toHaveText("1 · TZS 5,000.00")
-  await expect(rows.first().getByTestId("survey-outstanding")).toHaveText("1 · TZS 5,000.00")
+  await expect(rows.first().getByTestId("survey-redeemed")).toHaveText("1 · TZS 5,000")
+  await expect(rows.first().getByTestId("survey-outstanding")).toHaveText("1 · TZS 5,000")
   await expect(rows.nth(1)).toContainText("Water use")
   await expectNoHorizontalScroll(page)
 })
@@ -206,9 +206,9 @@ test("results show the counts and sums the API sent", async ({ page }) => {
   await open(page, `/ops/surveys/${LIVE}`)
 
   await expect(page.getByTestId("summary-responses")).toHaveText("3")
-  await expect(page.getByTestId("summary-issued")).toHaveText("3 · TZS 15,000.00")
-  await expect(page.getByTestId("summary-redeemed")).toHaveText("1 · TZS 5,000.00")
-  await expect(page.getByTestId("summary-outstanding")).toHaveText("1 · TZS 5,000.00")
+  await expect(page.getByTestId("summary-issued")).toHaveText("3 · TZS 15,000")
+  await expect(page.getByTestId("summary-redeemed")).toHaveText("1 · TZS 5,000")
+  await expect(page.getByTestId("summary-outstanding")).toHaveText("1 · TZS 5,000")
   await expect(page.getByTestId("summary-void")).toHaveText("1")
   const option = page.getByTestId("tally-option").first()
   await expect(option).toContainText("In a crib")
@@ -239,7 +239,7 @@ test("voiding a voucher goes through the dialog with the reason", async ({ page 
 })
 
 test.describe("a refused edit", () => {
-  test.use({ allow: { responses: [{ url: `/v1${SURVEYS}/${DRAFT}`, status: 422 }] } })
+  test.use({ allow: { responses: [{ url: `/v1${SURVEYS}/${DRAFT}?revision=1`, status: 422 }] } })
 
   test("shows the API's message as written", async ({ page }) => {
     await open(page, `/ops/surveys/${DRAFT}`, { extra: { [`PATCH ${SURVEYS}/${DRAFT}`]: liveRefusal } })
@@ -270,7 +270,7 @@ test("Publish waits for a question; the checklist says what publishing sends (QA
 
   await expect(page.getByTestId("survey-publish")).toBeDisabled()
   await expect(page.getByTestId("publish-check-questions")).toHaveText("Add at least one question")
-  await expect(page.getByTestId("publish-check-incentive")).toHaveText(/TZS\s5,000\.00 per household/)
+  await expect(page.getByTestId("publish-check-incentive")).toHaveText(/TZS\s5,000 per household/)
   await expect(page.getByTestId("publish-check-closes")).toHaveText("No closing date: open until you close it")
   expect(sent).toHaveLength(0)
   await expectNoHorizontalScroll(page)
@@ -339,4 +339,29 @@ test("Preview as farmer shows the farmer screen in Swahili and English, and send
   // The app's own language did not change.
   await expect(page.locator("html")).toHaveAttribute("lang", "en")
   expect(sent).toHaveLength(0)
+})
+
+test("compare only matching yes/no prompts across two rounds", async ({ page }) => {
+  const shared = { ...question, kind: "yes_no", options: [], prompt_en: "Do you dry grain?", prompt_sw: "Unakausha nafaka?" }
+  const rounds = [LIVE, DRAFT].map((id, i) => ({
+    ...liveSurvey, id, questions: [
+      { ...shared, id: "dry" + i },
+      { ...shared, position: 2, id: "other" + i, prompt_en: "Changed wording", prompt_sw: "Different " + i },
+    ],
+  }))
+  const counts = (i: number) => one({ tally: [{ question_id: "dry" + i, option_value: "true", answers: i + 1 }] })
+  await open(page, "/ops/surveys", { extra: {
+    [`GET ${SURVEYS}`]: { body: { data: rounds, meta: { last_page: 1 } } },
+    [`GET ${SURVEYS}/${LIVE}/results`]: counts(0),
+    [`GET ${SURVEYS}/${DRAFT}/results`]: counts(1),
+  } })
+  await page.getByText("Compare survey rounds").click()
+  await page.getByRole("combobox", { name: "Before", exact: true }).selectOption(LIVE)
+  const after = page.getByRole("combobox", { name: "After", exact: true })
+  await expect(after.locator(`option[value="${LIVE}"]`)).toHaveCount(0)
+  await after.selectOption(DRAFT)
+  await expect(page.getByText("Before · Yes 1 · No 0")).toBeVisible()
+  await expect(page.getByText("After · Yes 2 · No 0")).toBeVisible()
+  await expect(page.getByText("Changed wording")).toHaveCount(0)
+  await expectNoHorizontalScroll(page)
 })

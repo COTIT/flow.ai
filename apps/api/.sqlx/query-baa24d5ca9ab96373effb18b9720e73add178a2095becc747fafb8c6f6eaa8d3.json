@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT max_minor FROM farm_survey_incentive_caps\n                         WHERE workspace_id = $1 AND currency_id = $2 FOR SHARE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "max_minor",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "farm_survey_incentive_caps",
+            "name": "max_minor"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "baa24d5ca9ab96373effb18b9720e73add178a2095becc747fafb8c6f6eaa8d3"
+}

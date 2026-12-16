@@ -1,7 +1,13 @@
-//! Catalogue rules: every farm member reads; ops and admin add. A create with a client id
+//! Catalogue rules: every farm member reads; ops and admin manage. A create with a client id
 //! replays the stored row when the body matches it and is refused (409) when it differs.
 
+use chrono::{DateTime, Utc};
 use uuid::Uuid;
+
+use super::{
+    dto::{CatalogueHistoryEntry, Change},
+    repo::Listing,
+};
 
 use crate::{
     AppState,
@@ -196,16 +202,8 @@ pub async fn create_loan(
 ) -> Result<(LoanRow, bool), AppError> {
     require_manager(access)?;
     let ws = access.workspace_id;
-    let find = |id| async move {
-        Ok::<_, AppError>(
-            repo::loans(&state.db, ws, Some(id), None, 1, 0)
-                .await?
-                .0
-                .pop(),
-        )
-    };
     if let Some(id) = l.id
-        && let Some(row) = find(id).await?
+        && let Some(row) = repo::find_loan(&state.db, ws, id).await?
     {
         let same = (
             &row.code,
@@ -242,7 +240,125 @@ pub async fn create_loan(
     let id = repo::insert_loan(&mut *tx, ws, &l)
         .await
         .map_err(|e| insert_error(e, "farm_loan_products_pkey", "farm_loan_products_code_key"))?;
+    let row = repo::find_loan(&mut *tx, ws, id)
+        .await?
+        .ok_or(AppError::NotFound)?;
     tx.commit().await?;
-    let row = find(id).await?.ok_or(AppError::NotFound)?;
     Ok((row, true))
+}
+
+const STALE: &str = "This listing has changed. Reload it before saving.";
+
+async fn lock_listing(
+    conn: &mut sqlx::PgConnection,
+    ws: Uuid,
+    listing: Listing,
+    id: Uuid,
+    expected: DateTime<Utc>,
+) -> Result<Uuid, AppError> {
+    let (version, currency) = repo::lock_listing(conn, ws, listing, id)
+        .await?
+        .ok_or(AppError::NotFound)?;
+    if version != expected {
+        return Err(AppError::Conflict(STALE));
+    }
+    Ok(currency)
+}
+
+fn check_identity(
+    id: Uuid,
+    currency: Uuid,
+    submitted: Option<Uuid>,
+    denomination: Uuid,
+) -> Result<(), AppError> {
+    if submitted.is_some_and(|v| v != id) {
+        return Err(AppError::field("id", "The selected id is invalid."));
+    }
+    if denomination != currency {
+        return Err(AppError::field(
+            "currency_id",
+            "The currency of an existing listing cannot be changed.",
+        ));
+    }
+    Ok(())
+}
+
+pub async fn update_equipment(
+    state: &AppState,
+    access: &FarmAccess,
+    id: &str,
+    (expected, change): (DateTime<Utc>, Change<NewEquipment>),
+) -> Result<EquipmentRow, AppError> {
+    require_manager(access)?;
+    let ws = access.workspace_id;
+    let id = Uuid::parse_str(id).map_err(|_| AppError::NotFound)?;
+    let mut tx = access.begin(&state.db).await?;
+    let currency = lock_listing(&mut tx, ws, Listing::Equipment, id, expected).await?;
+    match change {
+        Change::Edit(e) => {
+            check_identity(id, currency, e.id, e.currency_id)?;
+            if repo::find_category(&mut *tx, ws, e.category_id)
+                .await?
+                .is_none()
+            {
+                return Err(AppError::field(
+                    "category_id",
+                    "no such category in this workspace",
+                ));
+            }
+            repo::update_equipment(&mut tx, ws, id, &e)
+                .await
+                .map_err(|e| AppError::unique(e, "farm_equipment_code_key", "code", CODE_TAKEN))?;
+        }
+        Change::SetActive(v) => repo::set_active(&mut tx, ws, Listing::Equipment, id, v).await?,
+    }
+    let row = repo::find_equipment(&mut *tx, ws, id)
+        .await?
+        .ok_or(AppError::NotFound)?;
+    tx.commit().await?;
+    Ok(row)
+}
+
+pub async fn update_loan(
+    state: &AppState,
+    access: &FarmAccess,
+    id: &str,
+    (expected, change): (DateTime<Utc>, Change<NewLoan>),
+) -> Result<LoanRow, AppError> {
+    require_manager(access)?;
+    let ws = access.workspace_id;
+    let id = Uuid::parse_str(id).map_err(|_| AppError::NotFound)?;
+    let mut tx = access.begin(&state.db).await?;
+    let currency = lock_listing(&mut tx, ws, Listing::Loan, id, expected).await?;
+    match change {
+        Change::Edit(l) => {
+            check_identity(id, currency, l.id, l.currency_id)?;
+            repo::update_loan(&mut tx, ws, id, &l).await.map_err(|e| {
+                AppError::unique(e, "farm_loan_products_code_key", "code", CODE_TAKEN)
+            })?;
+        }
+        Change::SetActive(v) => repo::set_active(&mut tx, ws, Listing::Loan, id, v).await?,
+    }
+    let row = repo::find_loan(&mut *tx, ws, id)
+        .await?
+        .ok_or(AppError::NotFound)?;
+    tx.commit().await?;
+    Ok(row)
+}
+
+pub async fn history(
+    state: &AppState,
+    access: &FarmAccess,
+    listing: Listing,
+    id: &str,
+    limit: i64,
+    offset: i64,
+) -> Result<(Vec<CatalogueHistoryEntry>, i64), AppError> {
+    require_manager(access)?;
+    let id = Uuid::parse_str(id).map_err(|_| AppError::NotFound)?;
+    let result = repo::history(&state.db, access.workspace_id, listing, id, limit, offset).await?;
+    if result.1 == 0 {
+        return Err(AppError::NotFound);
+    }
+    Ok(result)
 }

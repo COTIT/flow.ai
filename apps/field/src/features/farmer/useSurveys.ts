@@ -1,5 +1,6 @@
 import { useMutation, useQueries, useQuery, useQueryClient } from '@tanstack/react-query'
-import { farmSurveysAnswer, farmSurveysGet } from '@sayla/api-client/endpoints/farm-surveys'
+import { z } from 'zod'
+import { farmSurveysAnswer, farmSurveysGet, farmSurveysSubmission, farmSurveysRequestCorrection } from '@sayla/api-client/endpoints/farm-surveys'
 import type { Money, QuestionOption, QuestionResource, Submitted, SurveyResource } from '@sayla/api-client/model'
 
 import { prepared, writeOptions } from '@/lib/offlineStorage'
@@ -19,12 +20,18 @@ export type SurveyOption = QuestionOption
 
 export type SurveyQuestion = Omit<QuestionResource, 'kind'> & { kind: QuestionKind }
 
+/** An eligible questionnaire must have a first visible prompt, even in an offline snapshot. */
+export function hasSurveyQuestions(questions: QuestionResource[]) {
+  return Array.isArray(questions) && questions.every(q => Array.isArray(q?.options)) && questions.some(q => !q.show_if)
+}
+
 /**
  * One survey as a farmer answers it: both languages cached, neither chosen —
  * `localisedField` picks at render. The reward is the API's Money.
  */
 export interface FarmerSurvey {
   id: string
+  revision: number
   title_en: string
   title_sw: string | null
   description_en: string | null
@@ -55,6 +62,7 @@ export async function fetchSurvey(surveyId: string): Promise<FarmerSurvey | null
 export function farmerSurveyOf(data: SurveyResource): FarmerSurvey {
   return {
     id: data.id,
+    revision: data.revision,
     title_en: data.title_en,
     title_sw: data.title_sw,
     description_en: data.description_en,
@@ -201,6 +209,26 @@ export function readChoices(raw: string | undefined): string[] {
 /** `answers`, keyed by question id. */
 export type SurveyAnswers = Record<string, string | string[] | boolean | Record<string, unknown>>
 
+const locationSchema = z.object({
+  latitude: z.number().min(-90).max(90),
+  longitude: z.number().min(-180).max(180),
+})
+const photoSchema = z.object({
+  jpeg: z.base64().min(1).max(400_000),
+  captured_at: z.iso.datetime({ offset: true }),
+  location: locationSchema.optional(),
+})
+
+/** Device drafts store captures as strings. A damaged answer stays available for explicit removal. */
+export function readCapture(raw: string, photo: boolean) {
+  if (!raw) return
+  try {
+    return (photo ? photoSchema : locationSchema).safeParse(JSON.parse(raw)).data
+  } catch {
+    return undefined
+  }
+}
+
 /** Skip stale descendant answers too when an earlier branch changes. */
 export function visibleQuestions(questions: SurveyQuestion[], values: Record<string, string | undefined>) {
   const visible = new Map<string, QuestionKind>()
@@ -229,14 +257,18 @@ export function visibleQuestions(questions: SurveyQuestion[], values: Record<str
 export function toSurveyAnswers(
   questions: SurveyQuestion[],
   values: Record<string, string | undefined>,
-): SurveyAnswers {
+): SurveyAnswers | null {
   const answers: SurveyAnswers = {}
   for (const question of visibleQuestions(questions, values)) {
     const raw = values[question.id] ?? ''
     switch (question.kind) {
       case 'photo':
       case 'location':
-        if (raw) answers[question.id] = JSON.parse(raw)
+        if (raw) {
+          const capture = readCapture(raw, question.kind === 'photo')
+          if (!capture) return null
+          answers[question.id] = capture
+        }
         break
       case 'multi_choice': {
         const chosen = readChoices(raw)
@@ -289,5 +321,26 @@ export function useSubmitSurvey(surveyId: string, assistedPersonId?: string) {
         queryClient.invalidateQueries({ queryKey: queryKeys.voucherTimeline(result.voucher_id) }),
       ])
     },
+  })
+}
+
+/** Private answers are fetched on demand and never placed in prepared offline data. */
+export function useSurveySubmission(surveyId: string, responseId: string) {
+  return useQuery({
+    queryKey: queryKeys.surveySubmission(surveyId, responseId),
+    queryFn: async () => (await farmSurveysSubmission(workspaceId(), surveyId, responseId)).data,
+    gcTime: 0,
+    retry: false,
+  })
+}
+
+export function useRequestSurveyCorrection(surveyId: string, responseId: string) {
+  const client = useQueryClient()
+  return useMutation({
+    mutationFn: (reason: string) => farmSurveysRequestCorrection(workspaceId(), surveyId, responseId, { reason }),
+    onSuccess: () => Promise.all([
+      client.invalidateQueries({ queryKey: queryKeys.surveySubmission(surveyId, responseId) }),
+      client.invalidateQueries({ queryKey: queryKeys.surveyCorrections(surveyId) }),
+    ]),
   })
 }

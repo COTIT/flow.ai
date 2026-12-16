@@ -5,6 +5,7 @@
  * One backend for the Sayla shop, office, field and till apps. Every private route needs `Authorization: Bearer <token>`.
  * OpenAPI spec version: 0.1.0
  */
+import type { QuestionRequest } from './questionRequest';
 
 /**
  * Survey fields. Editable only while the survey is a draft.
@@ -38,6 +39,11 @@ export interface SurveyRequest {
   max_households?: number | null;
   /** The incentive in minor units of `currency_id`. */
   reward_minor?: number;
+  /**
+     * Create only. Ordered starter questions, positioned from one, without conditions.
+     * @nullable
+     */
+  starter_questions?: QuestionRequest[] | null;
   /** @maxLength 200 */
   title_en?: string;
   /**

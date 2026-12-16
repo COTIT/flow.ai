@@ -18,6 +18,7 @@ async function asFarmer(page: Page, book: MockReply, paidOut: MockReply, farmer 
     "GET /farm/me": farmer,
     "GET /workspace/w1/farm/surveys/eligibility": noPayouts,
     "GET /workspace/w1/farm/passbook/mine": book,
+    "GET /workspace/w1/farm/vouchers/mine": noPayouts,
     [`GET ${PAYOUTS}`]: paidOut,
   })
   await page.goto("/farm/passbook")
@@ -25,7 +26,7 @@ async function asFarmer(page: Page, book: MockReply, paidOut: MockReply, farmer 
 
 test("a farmer reads their balance, money lines and payouts", async ({ page }) => {
   await asFarmer(page, passbook, payouts)
-  await expect(page.getByTestId("passbook-balance-TZS")).toContainText("5,000.00")
+  await expect(page.getByTestId("passbook-balance-TZS")).toContainText("5,000")
   const lines = page.getByTestId("passbook-line")
   await expect(lines).toHaveCount(2)
   await expect(lines.first()).toContainText("Payout")
@@ -40,10 +41,10 @@ test("a farmer sees a delivery correction as a new line with its reason; older l
   const lines = page.getByTestId("passbook-line")
   await expect(lines).toHaveCount(3)
   await expect(lines.first()).toContainText("Delivery corrected")
-  await expect(lines.first()).toContainText("-TZS 6,200.00")
+  await expect(lines.first()).toContainText("-TZS 6,200")
   await expect(lines.first().getByTestId("passbook-reason")).toHaveText("Reason: Scale read 20 kg high")
   await expect(lines.nth(2)).toContainText("Sale credit")
-  await expect(page.getByTestId("passbook-balance-TZS")).toContainText("-TZS 1,200.00")
+  await expect(page.getByTestId("passbook-balance-TZS")).toContainText("-TZS 1,200")
   await expect(page.getByTestId("pay-out-TZS")).toHaveCount(0)
   await expectNoHorizontalScroll(page)
 })
@@ -95,11 +96,11 @@ async function fillPayout(page: Page, amount: string) {
 
 test("staff pay a farmer out of the passbook in minor units under one client_ref", async ({ page }) => {
   const sent = await asStaff(page, [paid])
-  await expect(page.getByTestId("person-passbook")).toContainText("5,000.00")
+  await expect(page.getByTestId("person-passbook")).toContainText("5,000")
   await fillPayout(page, "2000")
   await expectNoHorizontalScroll(page)
   await page.getByTestId("confirm-dialog-confirm").click()
-  await expect(page.getByTestId("payout-done")).toContainText("2,000.00")
+  await expect(page.getByTestId("payout-done")).toContainText("2,000")
   expect(sent).toHaveLength(1)
   expect(sent[0]).toMatchObject({ person_id: PERSON, amount: 200000, currency_id: "tzs", id_type: "nida", name_confirmed: true })
   expect(sent[0]!.client_ref).toMatch(KEY)
@@ -138,7 +139,7 @@ test.describe("the officer limit", () => {
     await page.getByTestId("confirm-dialog-confirm").click()
     await expect(page.getByTestId("payout-error")).toContainText("above the officer limit: ops or admin must pay it")
     await expect(page.getByTestId("payout-done")).toHaveCount(0)
-    await expect(page.getByTestId("person-passbook")).toContainText("5,000.00")
+    await expect(page.getByTestId("person-passbook")).toContainText("5,000")
     expect(sent).toHaveLength(1)
   })
 
@@ -166,7 +167,7 @@ test.describe("a payout with no network", () => {
     await expect(page.getByTestId("payout-error")).toContainText("No network")
     await expect(page.getByTestId("payout-done")).toHaveCount(0)
     await page.getByTestId("confirm-dialog-confirm").click()
-    await expect(page.getByTestId("payout-done")).toContainText("2,000.00")
+    await expect(page.getByTestId("payout-done")).toContainText("2,000")
     expect(sent).toHaveLength(2)
     expect(sent[1]).toEqual(sent[0])
     await expectNoHorizontalScroll(page)
@@ -209,6 +210,6 @@ test("a Swahili farmer reads the passbook in Swahili", async ({ page }) => {
   const lines = page.getByTestId("passbook-line")
   await expect(lines.first()).toContainText("Malipo")
   await expect(lines.nth(1)).toContainText("Mapato ya mauzo")
-  await expect(page.getByTestId("passbook-balance-TZS")).toContainText("5,000.00")
+  await expect(page.getByTestId("passbook-balance-TZS")).toContainText("5,000")
   await expectNoHorizontalScroll(page)
 })

@@ -119,7 +119,7 @@ describe('an uncollected voucher', () => {
     render(<VoucherCard voucherId={VOUCHER} />)
 
     const amount = screen.getByTestId('voucher-amount')
-    expect(amount).toHaveTextContent('TZS 5,000.00')
+    expect(amount).toHaveTextContent('TZS 5,000')
     expect(screen.getByTestId('voucher-card')).toHaveTextContent(/paid in cash at the Ruaha office/i)
   })
 

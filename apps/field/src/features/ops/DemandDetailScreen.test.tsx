@@ -77,7 +77,7 @@ describe('DemandDetailScreen', () => {
 
   test('shows the indicative price as Money', () => {
     render(<DemandDetailScreen />)
-    expect(screen.getByTestId('demand-detail')).toHaveTextContent(/TZS\s?780\.00/)
+    expect(screen.getByTestId('demand-detail')).toHaveTextContent(/TZS\s?780/)
   })
 
   // Matches are ops/admin only: a refusal is shown as written in their place, the demand stays.

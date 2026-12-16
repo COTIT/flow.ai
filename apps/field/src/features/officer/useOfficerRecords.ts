@@ -49,6 +49,7 @@ export interface FarmDetail extends Provenance {
 export interface CycleHarvest extends Provenance {
   id: string
   kind: Enums['harvest_kind']
+  exception_reason?: string | null
   quantity_kg: number
   reported_for: string | null
   is_current: boolean
@@ -153,6 +154,7 @@ export async function fetchCycleDetail(cycleId: string): Promise<CycleRow | null
       id: h.id,
       kind: h.kind as Enums['harvest_kind'],
       // Display only: a weight, never money, and never summed here.
+      exception_reason: h.exception_reason,
       quantity_kg: Number(h.quantity_kg),
       reported_for: h.reported_for,
       is_current: h.is_current,

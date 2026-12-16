@@ -1,6 +1,7 @@
 //! Crop request/response bodies.
 
 use chrono::{DateTime, Utc};
+use rust_decimal::Decimal;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use utoipa::{IntoParams, ToSchema};
@@ -20,6 +21,9 @@ pub const MEASURES: &[&str] = &["area", "tree_count", "unit_count"];
 #[derive(Serialize, ToSchema)]
 #[schema(description = "A crop farmers grow in this workspace.")]
 pub struct CropResource {
+    /// Optional warning limits, in kilograms as decimal text.
+    kg_per_tree_limit: Option<String>,
+    kg_per_ha_limit: Option<String>,
     id: Uuid,
     code: String,
     name_en: String,
@@ -36,6 +40,8 @@ impl From<CropRow> for CropResource {
     fn from(c: CropRow) -> Self {
         Self {
             id: c.id,
+            kg_per_tree_limit: c.kg_per_tree_limit.map(|v| v.to_string()),
+            kg_per_ha_limit: c.kg_per_ha_limit.map(|v| v.to_string()),
             code: c.code,
             name_en: c.name_en,
             name_sw: c.name_sw,
@@ -63,6 +69,10 @@ pub struct ListQuery {
 #[derive(Deserialize, ToSchema)]
 #[schema(description = "New crop.")]
 pub struct CreateCropRequest {
+    #[schema(value_type = Option<String>)]
+    kg_per_tree_limit: Option<Value>,
+    #[schema(value_type = Option<String>)]
+    kg_per_ha_limit: Option<Value>,
     #[schema(value_type = String, max_length = 32, example = "MAIZE")]
     code: Option<String>,
     #[schema(value_type = String, max_length = 120, example = "Maize")]
@@ -81,6 +91,12 @@ pub struct CreateCropRequest {
 #[schema(description = "Crop changes; leave a field out to keep it.")]
 pub struct UpdateCropRequest {
     #[serde(default, deserialize_with = "present")]
+    #[schema(value_type = Option<String>)]
+    kg_per_tree_limit: Option<Option<Value>>,
+    #[serde(default, deserialize_with = "present")]
+    #[schema(value_type = Option<String>)]
+    kg_per_ha_limit: Option<Option<Value>>,
+    #[serde(default, deserialize_with = "present")]
     #[schema(value_type = Option<String>, max_length = 32)]
     code: Option<Option<String>>,
     #[serde(default, deserialize_with = "present")]
@@ -97,6 +113,16 @@ pub struct UpdateCropRequest {
     is_active: Option<Option<Value>>,
 }
 
+fn limit(r: &mut Rules, name: &str, value: Option<Value>) -> Option<Decimal> {
+    r.measure(
+        name,
+        value,
+        Decimal::new(1, 2),
+        Decimal::new(999_999_999_999, 2),
+        2,
+    )
+}
+
 fn measure(r: &mut Rules, value: Option<String>) -> Option<String> {
     r.one_of("measured_by", value, MEASURES, None)
 }
@@ -110,7 +136,9 @@ impl Validate for CreateCropRequest {
 
     fn validate(self, r: &mut Rules) -> Option<CropPatch> {
         Some(CropPatch {
-            code: Some(r.text("code", self.code, CODE_MAX)),
+            kg_per_tree_limit: Some(limit(r, "kg_per_tree_limit", self.kg_per_tree_limit)),
+            kg_per_ha_limit: Some(limit(r, "kg_per_ha_limit", self.kg_per_ha_limit)),
+            code: Some(r.text("code", self.code, CODE_MAX).to_uppercase()),
             name_en: Some(r.text("name_en", self.name_en, NAME_MAX)),
             name_sw: Some(r.text("name_sw", self.name_sw, NAME_MAX)),
             measured_by: measure(r, self.measured_by),
@@ -138,7 +166,13 @@ impl Validate for UpdateCropRequest {
             a
         });
         Some(CropPatch {
-            code: r.patch_text("code", self.code, CODE_MAX),
+            kg_per_tree_limit: self
+                .kg_per_tree_limit
+                .map(|v| limit(r, "kg_per_tree_limit", v)),
+            kg_per_ha_limit: self.kg_per_ha_limit.map(|v| limit(r, "kg_per_ha_limit", v)),
+            code: r
+                .patch_text("code", self.code, CODE_MAX)
+                .map(|s| s.to_uppercase()),
             name_en: r.patch_text("name_en", self.name_en, NAME_MAX),
             name_sw: r.patch_text("name_sw", self.name_sw, NAME_MAX),
             measured_by: measured_by.flatten(),

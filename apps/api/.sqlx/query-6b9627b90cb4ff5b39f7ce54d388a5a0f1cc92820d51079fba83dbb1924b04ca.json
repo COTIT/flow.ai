@@ -1,0 +1,18 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO farm_survey_incentive_caps (workspace_id, currency_id, updated_by, max_minor)\n         SELECT $1, $2, $3, $4 WHERE $5::bigint IS NULL\n             OR EXISTS (SELECT 1 FROM farm_survey_incentive_caps WHERE workspace_id = $1 AND currency_id = $2)\n         ON CONFLICT (workspace_id, currency_id) DO UPDATE SET\n             updated_by = excluded.updated_by, max_minor = excluded.max_minor, updated_at = now()\n         WHERE farm_survey_incentive_caps.max_minor = $5",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Uuid",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "6b9627b90cb4ff5b39f7ce54d388a5a0f1cc92820d51079fba83dbb1924b04ca"
+}

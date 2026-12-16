@@ -16,4 +16,9 @@ export interface PersonCorrection {
   given_name: string;
   /** @nullable */
   phone?: string | null;
+  /**
+     * The officer confirmed that the farmer shares this contact number.
+     * @nullable
+     */
+  shared_phone_acknowledged?: boolean | null;
 }

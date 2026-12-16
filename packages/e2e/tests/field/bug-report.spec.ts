@@ -49,9 +49,13 @@ async function open(page: Page, who: "farmer" | "ops", post: MockReply) {
     await route.fallback()
   })
   await page.goto(who === "farmer" ? "/farm/equipment?debug=1" : "/ops/catalogue")
+  if (who === "ops") await expect(page.getByTestId("nav-sidebar")).toBeVisible()
   await expect(page.getByTestId("bug-fab")).toBeHidden()
-  await page.getByTestId("user-menu-trigger").click()
-  await page.getByTestId("user-menu-report").click()
+  if (who === "farmer") await page.getByTestId("field-report").click()
+  else if (await page.getByTestId("nav-menu-open").isVisible()) {
+    await page.getByTestId("nav-menu-open").click()
+    await page.getByTestId("nav-menu-report").click()
+  } else await page.getByTestId("nav-report-problem").click()
   await expect(page.getByTestId("bug-sheet")).toBeVisible()
   // The sheet draws its own picker: the native one speaks the browser's language.
   await expect(page.getByTestId("bug-photo-pick")).toHaveText("Choose photo")

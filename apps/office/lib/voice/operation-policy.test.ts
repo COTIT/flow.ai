@@ -671,7 +671,7 @@ describe("reviewed operation coverage", () => {
       )
     )
     expect(operationManifest.map((op) => op.id).sort()).toEqual(ids.sort())
-    expect(operationManifest).toHaveLength(885)
+    expect(operationManifest).toHaveLength(908)
     expect(operationManifest.find((op) => op.id === "auth_browser_authorize")?.disposition).toBe("identity")
     for (const id of [
       "auth_browser_exchange",
@@ -681,6 +681,29 @@ describe("reviewed operation coverage", () => {
       "farm_logins_request_otp",
       "farm_logins_verify_otp",
       "farm_vouchers_find",
+      "farm_market_demand_photos",
+      "farm_market_demand_add_photo",
+      "farm_equipment_update",
+      "farm_equipment_history",
+      "farm_loans_update",
+      "farm_loans_history",
+      "farm_records_privacy",
+      "farm_records_privacy_publish",
+      "farm_records_privacy_choose",
+      "farm_market_demands_change",
+      "farm_market_demands_limit",
+      "farm_market_demands_set_limit",
+      "farm_records_phone_check",
+      "farm_records_phone_decide",
+      "farm_records_phone_reviews",
+      "farm_surveys_copy",
+      "farm_surveys_corrections",
+      "farm_surveys_delete",
+      "farm_surveys_request_correction",
+      "farm_surveys_set_incentive_cap",
+      "farm_surveys_submission",
+      "farm_surveys_swap_questions",
+      "farm_villages_capacity_history",
     ]) {
       expect(operationManifest.find((op) => op.id === id)?.disposition).toBe(
         "external"

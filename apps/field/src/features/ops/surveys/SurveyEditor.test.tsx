@@ -25,6 +25,9 @@ const update = {
 const survey = {
   id: '30000000-0000-4000-8000-000000000001',
   village_id: null,
+  revision: 3,
+  incentive_cap_minor: 500000,
+  publish_blockers: [],
   title_en: 'Harvest intentions',
   title_sw: null,
   description_en: null,

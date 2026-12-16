@@ -36,6 +36,8 @@ export interface BuyerDemandRequest {
      * @nullable
      */
   quality_note?: string | null;
+  /** @nullable */
+  quantity_confirmed?: boolean | null;
   /** kg > 0, at most 2 decimals. */
   quantity_kg: string;
   /** On or after `window_start`. */

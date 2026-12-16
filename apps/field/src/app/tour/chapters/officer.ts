@@ -102,7 +102,7 @@ export const OFFICER_CHAPTERS: Chapter[] = [
       },
       {
         route: '/officer/register',
-        testId: 'register-submit',
+        testId: 'register-review-details',
         titleKey: 'tour.officer.registerSubmitTitle',
         bodyKey: 'tour.officer.registerSubmitBody',
       },

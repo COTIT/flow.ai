@@ -37,15 +37,15 @@ describe('the passbook', () => {
         payouts={ok([payout('po1', 300000), payout('po0', 1000, true)])}
       />,
     )
-    expect(screen.getByTestId('passbook-balance-TZS')).toHaveTextContent('5,000.00')
+    expect(screen.getByTestId('passbook-balance-TZS')).toHaveTextContent('5,000')
     const rows = screen.getAllByTestId('passbook-line')
     expect(rows).toHaveLength(2)
     expect(rows[0]).toHaveTextContent('Payout')
     expect(rows[0]!.textContent).toContain(formatPrice(tzs(-300000), 'en'))
     expect(rows[1]).toHaveTextContent('Sale credit')
-    expect(rows[1]).toHaveTextContent('8,000.00')
+    expect(rows[1]).toHaveTextContent('8,000')
     const paid = screen.getAllByTestId('payout-row')
-    expect(paid[0]).toHaveTextContent('3,000.00')
+    expect(paid[0]).toHaveTextContent('3,000')
     expect(paid[0]).toHaveTextContent('NIDA')
     expect(paid[1]).toHaveTextContent('Voided: paid the wrong person')
   })

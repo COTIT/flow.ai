@@ -29,16 +29,31 @@ import type {
   EnvelopeSubmitted,
   EnvelopeSurveyResource,
   EnvelopeSurveyResults,
+  EnvelopeSurveySubmission,
+  FarmSurveysAddQuestionParams,
+  FarmSurveysCloseParams,
+  FarmSurveysCopyParams,
+  FarmSurveysCorrectionsParams,
+  FarmSurveysDeleteParams,
   FarmSurveysEligibilityParams,
   FarmSurveysListParams,
+  FarmSurveysPublishParams,
+  FarmSurveysRemoveQuestionParams,
+  FarmSurveysReplaceQuestionParams,
+  FarmSurveysSwapQuestionsParams,
+  FarmSurveysUpdateParams,
   FarmSurveysVouchersParams,
+  IncentiveCapRequest,
   MessageBody,
   PaginatedEligibility,
+  PaginatedSurveyCorrection,
   PaginatedSurveyResource,
   PaginatedSurveyVoucher,
   QuestionRequest,
   ResponseRequest,
+  SurveyCorrectionRequest,
   SurveyRequest,
+  SwapQuestionsRequest,
   UnprocessableBody
 } from '../model';
 
@@ -337,6 +352,143 @@ export function useFarmSurveysEligibility<TData = Awaited<ReturnType<typeof farm
 
 
 /**
+ * @summary Set the maximum survey reward per household in this workspace currency
+ */
+export const farmSurveysSetIncentiveCap = (
+    workspace: string,
+    currency: string,
+    incentiveCapRequest: BodyType<IncentiveCapRequest>,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<void>(
+      {url: `/workspace/${workspace}/farm/surveys/incentive-caps/${currency}`, method: 'PUT',
+      headers: {'Content-Type': 'application/json', },
+      data: incentiveCapRequest, signal
+    },
+      options);
+    }
+
+
+
+
+export const getFarmSurveysSetIncentiveCapMutationKey = () => ['farmSurveysSetIncentiveCap'] as const;
+
+export const getFarmSurveysSetIncentiveCapMutationOptions = <TError = ErrorType<MessageBody | UnprocessableBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof farmSurveysSetIncentiveCap>>, TError,FarmSurveysSetIncentiveCapMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof farmSurveysSetIncentiveCap>>, TError,FarmSurveysSetIncentiveCapMutationVariables, TContext> => {
+
+const mutationKey = getFarmSurveysSetIncentiveCapMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof farmSurveysSetIncentiveCap>>, FarmSurveysSetIncentiveCapMutationVariables> = (props) => {
+          const {workspace,currency,data} = props ?? {};
+
+          return  farmSurveysSetIncentiveCap(workspace,currency,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type FarmSurveysSetIncentiveCapMutationResult = NonNullable<Awaited<ReturnType<typeof farmSurveysSetIncentiveCap>>>
+    export type FarmSurveysSetIncentiveCapMutationBody = BodyType<IncentiveCapRequest>
+    export type FarmSurveysSetIncentiveCapMutationError = ErrorType<MessageBody | UnprocessableBody>
+    export type FarmSurveysSetIncentiveCapMutationVariables = {workspace: string;currency: string;data: BodyType<IncentiveCapRequest>}
+
+    /**
+ * @summary Set the maximum survey reward per household in this workspace currency
+ */
+export const useFarmSurveysSetIncentiveCap = <TError = ErrorType<MessageBody | UnprocessableBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof farmSurveysSetIncentiveCap>>, TError,FarmSurveysSetIncentiveCapMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof farmSurveysSetIncentiveCap>>,
+        TError,
+        FarmSurveysSetIncentiveCapMutationVariables,
+        TContext
+      > => {
+      return useMutation(getFarmSurveysSetIncentiveCapMutationOptions(options), queryClient);
+    }
+    /**
+ * @summary Delete an unpublished draft survey
+ */
+export const farmSurveysDelete = (
+    workspace: string,
+    survey: string,
+    params: FarmSurveysDeleteParams,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<void>(
+      {url: `/workspace/${workspace}/farm/surveys/${survey}`, method: 'DELETE',
+        params, signal
+    },
+      options);
+    }
+
+
+
+
+export const getFarmSurveysDeleteMutationKey = () => ['farmSurveysDelete'] as const;
+
+export const getFarmSurveysDeleteMutationOptions = <TError = ErrorType<MessageBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof farmSurveysDelete>>, TError,FarmSurveysDeleteMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof farmSurveysDelete>>, TError,FarmSurveysDeleteMutationVariables, TContext> => {
+
+const mutationKey = getFarmSurveysDeleteMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof farmSurveysDelete>>, FarmSurveysDeleteMutationVariables> = (props) => {
+          const {workspace,survey,params} = props ?? {};
+
+          return  farmSurveysDelete(workspace,survey,params,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type FarmSurveysDeleteMutationResult = NonNullable<Awaited<ReturnType<typeof farmSurveysDelete>>>
+
+    export type FarmSurveysDeleteMutationError = ErrorType<MessageBody>
+    export type FarmSurveysDeleteMutationVariables = {workspace: string;survey: string;params: FarmSurveysDeleteParams}
+
+    /**
+ * @summary Delete an unpublished draft survey
+ */
+export const useFarmSurveysDelete = <TError = ErrorType<MessageBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof farmSurveysDelete>>, TError,FarmSurveysDeleteMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof farmSurveysDelete>>,
+        TError,
+        FarmSurveysDeleteMutationVariables,
+        TContext
+      > => {
+      return useMutation(getFarmSurveysDeleteMutationOptions(options), queryClient);
+    }
+    /**
  * @summary Get a survey with its questions
  */
 export const farmSurveysGet = (
@@ -442,6 +594,7 @@ export const farmSurveysUpdate = (
     workspace: string,
     survey: string,
     surveyRequest: BodyType<SurveyRequest>,
+    params: FarmSurveysUpdateParams,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
 
@@ -449,7 +602,8 @@ export const farmSurveysUpdate = (
       return apiRequest<EnvelopeSurveyResource>(
       {url: `/workspace/${workspace}/farm/surveys/${survey}`, method: 'PATCH',
       headers: {'Content-Type': 'application/json', },
-      data: surveyRequest, signal
+      data: surveyRequest,
+        params, signal
     },
       options);
     }
@@ -474,9 +628,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof farmSurveysUpdate>>, FarmSurveysUpdateMutationVariables> = (props) => {
-          const {workspace,survey,data} = props ?? {};
+          const {workspace,survey,data,params} = props ?? {};
 
-          return  farmSurveysUpdate(workspace,survey,data,requestOptions)
+          return  farmSurveysUpdate(workspace,survey,data,params,requestOptions)
         }
 
 
@@ -489,7 +643,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type FarmSurveysUpdateMutationResult = NonNullable<Awaited<ReturnType<typeof farmSurveysUpdate>>>
     export type FarmSurveysUpdateMutationBody = BodyType<SurveyRequest>
     export type FarmSurveysUpdateMutationError = ErrorType<MessageBody | UnprocessableBody>
-    export type FarmSurveysUpdateMutationVariables = {workspace: string;survey: string;data: BodyType<SurveyRequest>}
+    export type FarmSurveysUpdateMutationVariables = {workspace: string;survey: string;data: BodyType<SurveyRequest>;params: FarmSurveysUpdateParams}
 
     /**
  * @summary Change a draft survey
@@ -510,12 +664,14 @@ export const useFarmSurveysUpdate = <TError = ErrorType<MessageBody | Unprocessa
 export const farmSurveysClose = (
     workspace: string,
     survey: string,
+    params: FarmSurveysCloseParams,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
 
 
       return apiRequest<EnvelopeSurveyResource>(
-      {url: `/workspace/${workspace}/farm/surveys/${survey}/close`, method: 'POST', signal
+      {url: `/workspace/${workspace}/farm/surveys/${survey}/close`, method: 'POST',
+        params, signal
     },
       options);
     }
@@ -540,9 +696,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof farmSurveysClose>>, FarmSurveysCloseMutationVariables> = (props) => {
-          const {workspace,survey} = props ?? {};
+          const {workspace,survey,params} = props ?? {};
 
-          return  farmSurveysClose(workspace,survey,requestOptions)
+          return  farmSurveysClose(workspace,survey,params,requestOptions)
         }
 
 
@@ -555,7 +711,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type FarmSurveysCloseMutationResult = NonNullable<Awaited<ReturnType<typeof farmSurveysClose>>>
 
     export type FarmSurveysCloseMutationError = ErrorType<MessageBody>
-    export type FarmSurveysCloseMutationVariables = {workspace: string;survey: string}
+    export type FarmSurveysCloseMutationVariables = {workspace: string;survey: string;params: FarmSurveysCloseParams}
 
     /**
  * @summary Close a live survey
@@ -571,18 +727,195 @@ export const useFarmSurveysClose = <TError = ErrorType<MessageBody>,
       return useMutation(getFarmSurveysCloseMutationOptions(options), queryClient);
     }
     /**
- * Farm admin. Needs a question, two options per choice question, a value and an English label per option, and a future closing date. Frozen from now on.
- * @summary Publish a draft (draft -> live)
+ * @summary Copy a survey into a new draft without responses or a closing date
  */
-export const farmSurveysPublish = (
+export const farmSurveysCopy = (
     workspace: string,
     survey: string,
+    params: FarmSurveysCopyParams,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
 
 
       return apiRequest<EnvelopeSurveyResource>(
-      {url: `/workspace/${workspace}/farm/surveys/${survey}/publish`, method: 'POST', signal
+      {url: `/workspace/${workspace}/farm/surveys/${survey}/copy`, method: 'POST',
+        params, signal
+    },
+      options);
+    }
+
+
+
+
+export const getFarmSurveysCopyMutationKey = () => ['farmSurveysCopy'] as const;
+
+export const getFarmSurveysCopyMutationOptions = <TError = ErrorType<MessageBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof farmSurveysCopy>>, TError,FarmSurveysCopyMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof farmSurveysCopy>>, TError,FarmSurveysCopyMutationVariables, TContext> => {
+
+const mutationKey = getFarmSurveysCopyMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof farmSurveysCopy>>, FarmSurveysCopyMutationVariables> = (props) => {
+          const {workspace,survey,params} = props ?? {};
+
+          return  farmSurveysCopy(workspace,survey,params,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type FarmSurveysCopyMutationResult = NonNullable<Awaited<ReturnType<typeof farmSurveysCopy>>>
+
+    export type FarmSurveysCopyMutationError = ErrorType<MessageBody>
+    export type FarmSurveysCopyMutationVariables = {workspace: string;survey: string;params: FarmSurveysCopyParams}
+
+    /**
+ * @summary Copy a survey into a new draft without responses or a closing date
+ */
+export const useFarmSurveysCopy = <TError = ErrorType<MessageBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof farmSurveysCopy>>, TError,FarmSurveysCopyMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof farmSurveysCopy>>,
+        TError,
+        FarmSurveysCopyMutationVariables,
+        TContext
+      > => {
+      return useMutation(getFarmSurveysCopyMutationOptions(options), queryClient);
+    }
+    /**
+ * @summary List survey correction requests for ops or admin
+ */
+export const farmSurveysCorrections = (
+    workspace: string,
+    survey: string,
+    params?: FarmSurveysCorrectionsParams,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<PaginatedSurveyCorrection>(
+      {url: `/workspace/${workspace}/farm/surveys/${survey}/corrections`, method: 'GET',
+        params, signal
+    },
+      options);
+    }
+
+
+
+
+export const getFarmSurveysCorrectionsQueryKey = (workspace: string,
+    survey: string,
+    params?: FarmSurveysCorrectionsParams,) => {
+    return [
+    `/workspace/${workspace}/farm/surveys/${survey}/corrections`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getFarmSurveysCorrectionsQueryOptions = <TData = Awaited<ReturnType<typeof farmSurveysCorrections>>, TError = ErrorType<MessageBody>>(workspace: string,
+    survey: string,
+    params?: FarmSurveysCorrectionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof farmSurveysCorrections>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getFarmSurveysCorrectionsQueryKey(workspace,survey,params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof farmSurveysCorrections>>> = ({ signal }) => farmSurveysCorrections(workspace,survey,params, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspace !== null && workspace !== undefined && survey !== null && survey !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof farmSurveysCorrections>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type FarmSurveysCorrectionsQueryResult = NonNullable<Awaited<ReturnType<typeof farmSurveysCorrections>>>
+export type FarmSurveysCorrectionsQueryError = ErrorType<MessageBody>
+
+
+export function useFarmSurveysCorrections<TData = Awaited<ReturnType<typeof farmSurveysCorrections>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    survey: string,
+    params: undefined |  FarmSurveysCorrectionsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof farmSurveysCorrections>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof farmSurveysCorrections>>,
+          TError,
+          Awaited<ReturnType<typeof farmSurveysCorrections>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useFarmSurveysCorrections<TData = Awaited<ReturnType<typeof farmSurveysCorrections>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    survey: string,
+    params?: FarmSurveysCorrectionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof farmSurveysCorrections>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof farmSurveysCorrections>>,
+          TError,
+          Awaited<ReturnType<typeof farmSurveysCorrections>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useFarmSurveysCorrections<TData = Awaited<ReturnType<typeof farmSurveysCorrections>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    survey: string,
+    params?: FarmSurveysCorrectionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof farmSurveysCorrections>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary List survey correction requests for ops or admin
+ */
+
+export function useFarmSurveysCorrections<TData = Awaited<ReturnType<typeof farmSurveysCorrections>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    survey: string,
+    params?: FarmSurveysCorrectionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof farmSurveysCorrections>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getFarmSurveysCorrectionsQueryOptions(workspace,survey,params,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * Farm admin. Needs a question, two options per choice question, unique nonblank options, valid conditions, a future closing date if set, and a reward within the configured currency limit. Frozen from now on.
+ * @summary Publish a draft (draft -> live)
+ */
+export const farmSurveysPublish = (
+    workspace: string,
+    survey: string,
+    params: FarmSurveysPublishParams,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeSurveyResource>(
+      {url: `/workspace/${workspace}/farm/surveys/${survey}/publish`, method: 'POST',
+        params, signal
     },
       options);
     }
@@ -607,9 +940,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof farmSurveysPublish>>, FarmSurveysPublishMutationVariables> = (props) => {
-          const {workspace,survey} = props ?? {};
+          const {workspace,survey,params} = props ?? {};
 
-          return  farmSurveysPublish(workspace,survey,requestOptions)
+          return  farmSurveysPublish(workspace,survey,params,requestOptions)
         }
 
 
@@ -622,7 +955,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type FarmSurveysPublishMutationResult = NonNullable<Awaited<ReturnType<typeof farmSurveysPublish>>>
 
     export type FarmSurveysPublishMutationError = ErrorType<MessageBody>
-    export type FarmSurveysPublishMutationVariables = {workspace: string;survey: string}
+    export type FarmSurveysPublishMutationVariables = {workspace: string;survey: string;params: FarmSurveysPublishParams}
 
     /**
  * @summary Publish a draft (draft -> live)
@@ -644,6 +977,7 @@ export const farmSurveysAddQuestion = (
     workspace: string,
     survey: string,
     questionRequest: BodyType<QuestionRequest>,
+    params: FarmSurveysAddQuestionParams,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
 
@@ -651,7 +985,8 @@ export const farmSurveysAddQuestion = (
       return apiRequest<EnvelopeQuestionCreated>(
       {url: `/workspace/${workspace}/farm/surveys/${survey}/questions`, method: 'POST',
       headers: {'Content-Type': 'application/json', },
-      data: questionRequest, signal
+      data: questionRequest,
+        params, signal
     },
       options);
     }
@@ -676,9 +1011,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof farmSurveysAddQuestion>>, FarmSurveysAddQuestionMutationVariables> = (props) => {
-          const {workspace,survey,data} = props ?? {};
+          const {workspace,survey,data,params} = props ?? {};
 
-          return  farmSurveysAddQuestion(workspace,survey,data,requestOptions)
+          return  farmSurveysAddQuestion(workspace,survey,data,params,requestOptions)
         }
 
 
@@ -691,7 +1026,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type FarmSurveysAddQuestionMutationResult = NonNullable<Awaited<ReturnType<typeof farmSurveysAddQuestion>>>
     export type FarmSurveysAddQuestionMutationBody = BodyType<QuestionRequest>
     export type FarmSurveysAddQuestionMutationError = ErrorType<MessageBody | UnprocessableBody>
-    export type FarmSurveysAddQuestionMutationVariables = {workspace: string;survey: string;data: BodyType<QuestionRequest>}
+    export type FarmSurveysAddQuestionMutationVariables = {workspace: string;survey: string;data: BodyType<QuestionRequest>;params: FarmSurveysAddQuestionParams}
 
     /**
  * @summary Add a question to a draft
@@ -713,12 +1048,14 @@ export const farmSurveysRemoveQuestion = (
     workspace: string,
     survey: string,
     question: string,
+    params: FarmSurveysRemoveQuestionParams,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
 
 
       return apiRequest<void>(
-      {url: `/workspace/${workspace}/farm/surveys/${survey}/questions/${question}`, method: 'DELETE', signal
+      {url: `/workspace/${workspace}/farm/surveys/${survey}/questions/${question}`, method: 'DELETE',
+        params, signal
     },
       options);
     }
@@ -743,9 +1080,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof farmSurveysRemoveQuestion>>, FarmSurveysRemoveQuestionMutationVariables> = (props) => {
-          const {workspace,survey,question} = props ?? {};
+          const {workspace,survey,question,params} = props ?? {};
 
-          return  farmSurveysRemoveQuestion(workspace,survey,question,requestOptions)
+          return  farmSurveysRemoveQuestion(workspace,survey,question,params,requestOptions)
         }
 
 
@@ -758,7 +1095,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type FarmSurveysRemoveQuestionMutationResult = NonNullable<Awaited<ReturnType<typeof farmSurveysRemoveQuestion>>>
 
     export type FarmSurveysRemoveQuestionMutationError = ErrorType<MessageBody>
-    export type FarmSurveysRemoveQuestionMutationVariables = {workspace: string;survey: string;question: string}
+    export type FarmSurveysRemoveQuestionMutationVariables = {workspace: string;survey: string;question: string;params: FarmSurveysRemoveQuestionParams}
 
     /**
  * @summary Remove a question from a draft
@@ -781,6 +1118,7 @@ export const farmSurveysReplaceQuestion = (
     survey: string,
     question: string,
     questionRequest: BodyType<QuestionRequest>,
+    params: FarmSurveysReplaceQuestionParams,
  options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
 ) => {
 
@@ -788,7 +1126,8 @@ export const farmSurveysReplaceQuestion = (
       return apiRequest<void>(
       {url: `/workspace/${workspace}/farm/surveys/${survey}/questions/${question}`, method: 'PUT',
       headers: {'Content-Type': 'application/json', },
-      data: questionRequest, signal
+      data: questionRequest,
+        params, signal
     },
       options);
     }
@@ -813,9 +1152,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
 
       const mutationFn: MutationFunction<Awaited<ReturnType<typeof farmSurveysReplaceQuestion>>, FarmSurveysReplaceQuestionMutationVariables> = (props) => {
-          const {workspace,survey,question,data} = props ?? {};
+          const {workspace,survey,question,data,params} = props ?? {};
 
-          return  farmSurveysReplaceQuestion(workspace,survey,question,data,requestOptions)
+          return  farmSurveysReplaceQuestion(workspace,survey,question,data,params,requestOptions)
         }
 
 
@@ -828,7 +1167,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
     export type FarmSurveysReplaceQuestionMutationResult = NonNullable<Awaited<ReturnType<typeof farmSurveysReplaceQuestion>>>
     export type FarmSurveysReplaceQuestionMutationBody = BodyType<QuestionRequest>
     export type FarmSurveysReplaceQuestionMutationError = ErrorType<MessageBody | UnprocessableBody>
-    export type FarmSurveysReplaceQuestionMutationVariables = {workspace: string;survey: string;question: string;data: BodyType<QuestionRequest>}
+    export type FarmSurveysReplaceQuestionMutationVariables = {workspace: string;survey: string;question: string;data: BodyType<QuestionRequest>;params: FarmSurveysReplaceQuestionParams}
 
     /**
  * @summary Replace a question of a draft
@@ -912,6 +1251,182 @@ export const useFarmSurveysAnswer = <TError = ErrorType<MessageBody | Unprocessa
         TContext
       > => {
       return useMutation(getFarmSurveysAnswerMutationOptions(options), queryClient);
+    }
+    /**
+ * @summary Review my submitted answers
+ */
+export const farmSurveysSubmission = (
+    workspace: string,
+    survey: string,
+    response: string,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<EnvelopeSurveySubmission>(
+      {url: `/workspace/${workspace}/farm/surveys/${survey}/responses/${response}`, method: 'GET', signal
+    },
+      options);
+    }
+
+
+
+
+export const getFarmSurveysSubmissionQueryKey = (workspace: string,
+    survey: string,
+    response: string,) => {
+    return [
+    `/workspace/${workspace}/farm/surveys/${survey}/responses/${response}`
+    ] as const;
+    }
+
+
+export const getFarmSurveysSubmissionQueryOptions = <TData = Awaited<ReturnType<typeof farmSurveysSubmission>>, TError = ErrorType<MessageBody>>(workspace: string,
+    survey: string,
+    response: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof farmSurveysSubmission>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getFarmSurveysSubmissionQueryKey(workspace,survey,response);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof farmSurveysSubmission>>> = ({ signal }) => farmSurveysSubmission(workspace,survey,response, requestOptions, signal);
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: workspace !== null && workspace !== undefined && survey !== null && survey !== undefined && response !== null && response !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof farmSurveysSubmission>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+}
+
+export type FarmSurveysSubmissionQueryResult = NonNullable<Awaited<ReturnType<typeof farmSurveysSubmission>>>
+export type FarmSurveysSubmissionQueryError = ErrorType<MessageBody>
+
+
+export function useFarmSurveysSubmission<TData = Awaited<ReturnType<typeof farmSurveysSubmission>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    survey: string,
+    response: string, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof farmSurveysSubmission>>, TError, TData>> & Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof farmSurveysSubmission>>,
+          TError,
+          Awaited<ReturnType<typeof farmSurveysSubmission>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useFarmSurveysSubmission<TData = Awaited<ReturnType<typeof farmSurveysSubmission>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    survey: string,
+    response: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof farmSurveysSubmission>>, TError, TData>> & Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof farmSurveysSubmission>>,
+          TError,
+          Awaited<ReturnType<typeof farmSurveysSubmission>>
+        > , 'initialData'
+      >, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+export function useFarmSurveysSubmission<TData = Awaited<ReturnType<typeof farmSurveysSubmission>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    survey: string,
+    response: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof farmSurveysSubmission>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+/**
+ * @summary Review my submitted answers
+ */
+
+export function useFarmSurveysSubmission<TData = Awaited<ReturnType<typeof farmSurveysSubmission>>, TError = ErrorType<MessageBody>>(
+ workspace: string,
+    survey: string,
+    response: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof farmSurveysSubmission>>, TError, TData>>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+
+  const queryOptions = getFarmSurveysSubmissionQueryOptions(workspace,survey,response,options)
+
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+/**
+ * @summary Request a correction to my submitted answers
+ */
+export const farmSurveysRequestCorrection = (
+    workspace: string,
+    survey: string,
+    response: string,
+    surveyCorrectionRequest: BodyType<SurveyCorrectionRequest>,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<void>(
+      {url: `/workspace/${workspace}/farm/surveys/${survey}/responses/${response}/correction`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: surveyCorrectionRequest, signal
+    },
+      options);
+    }
+
+
+
+
+export const getFarmSurveysRequestCorrectionMutationKey = () => ['farmSurveysRequestCorrection'] as const;
+
+export const getFarmSurveysRequestCorrectionMutationOptions = <TError = ErrorType<MessageBody | UnprocessableBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof farmSurveysRequestCorrection>>, TError,FarmSurveysRequestCorrectionMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof farmSurveysRequestCorrection>>, TError,FarmSurveysRequestCorrectionMutationVariables, TContext> => {
+
+const mutationKey = getFarmSurveysRequestCorrectionMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof farmSurveysRequestCorrection>>, FarmSurveysRequestCorrectionMutationVariables> = (props) => {
+          const {workspace,survey,response,data} = props ?? {};
+
+          return  farmSurveysRequestCorrection(workspace,survey,response,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type FarmSurveysRequestCorrectionMutationResult = NonNullable<Awaited<ReturnType<typeof farmSurveysRequestCorrection>>>
+    export type FarmSurveysRequestCorrectionMutationBody = BodyType<SurveyCorrectionRequest>
+    export type FarmSurveysRequestCorrectionMutationError = ErrorType<MessageBody | UnprocessableBody>
+    export type FarmSurveysRequestCorrectionMutationVariables = {workspace: string;survey: string;response: string;data: BodyType<SurveyCorrectionRequest>}
+
+    /**
+ * @summary Request a correction to my submitted answers
+ */
+export const useFarmSurveysRequestCorrection = <TError = ErrorType<MessageBody | UnprocessableBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof farmSurveysRequestCorrection>>, TError,FarmSurveysRequestCorrectionMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof farmSurveysRequestCorrection>>,
+        TError,
+        FarmSurveysRequestCorrectionMutationVariables,
+        TContext
+      > => {
+      return useMutation(getFarmSurveysRequestCorrectionMutationOptions(options), queryClient);
     }
     /**
  * @summary Survey answers and voucher totals
@@ -1013,6 +1528,77 @@ export function useFarmSurveysResults<TData = Awaited<ReturnType<typeof farmSurv
 
 
 /**
+ * @summary Exchange two draft question positions atomically
+ */
+export const farmSurveysSwapQuestions = (
+    workspace: string,
+    survey: string,
+    swapQuestionsRequest: BodyType<SwapQuestionsRequest>,
+    params: FarmSurveysSwapQuestionsParams,
+ options?: SecondParameter<typeof apiRequest>,signal?: AbortSignal
+) => {
+
+
+      return apiRequest<void>(
+      {url: `/workspace/${workspace}/farm/surveys/${survey}/swap-questions`, method: 'POST',
+      headers: {'Content-Type': 'application/json', },
+      data: swapQuestionsRequest,
+        params, signal
+    },
+      options);
+    }
+
+
+
+
+export const getFarmSurveysSwapQuestionsMutationKey = () => ['farmSurveysSwapQuestions'] as const;
+
+export const getFarmSurveysSwapQuestionsMutationOptions = <TError = ErrorType<MessageBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof farmSurveysSwapQuestions>>, TError,FarmSurveysSwapQuestionsMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+): UseMutationOptions<Awaited<ReturnType<typeof farmSurveysSwapQuestions>>, TError,FarmSurveysSwapQuestionsMutationVariables, TContext> => {
+
+const mutationKey = getFarmSurveysSwapQuestionsMutationKey();
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof farmSurveysSwapQuestions>>, FarmSurveysSwapQuestionsMutationVariables> = (props) => {
+          const {workspace,survey,data,params} = props ?? {};
+
+          return  farmSurveysSwapQuestions(workspace,survey,data,params,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type FarmSurveysSwapQuestionsMutationResult = NonNullable<Awaited<ReturnType<typeof farmSurveysSwapQuestions>>>
+    export type FarmSurveysSwapQuestionsMutationBody = BodyType<SwapQuestionsRequest>
+    export type FarmSurveysSwapQuestionsMutationError = ErrorType<MessageBody>
+    export type FarmSurveysSwapQuestionsMutationVariables = {workspace: string;survey: string;data: BodyType<SwapQuestionsRequest>;params: FarmSurveysSwapQuestionsParams}
+
+    /**
+ * @summary Exchange two draft question positions atomically
+ */
+export const useFarmSurveysSwapQuestions = <TError = ErrorType<MessageBody>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof farmSurveysSwapQuestions>>, TError,FarmSurveysSwapQuestionsMutationVariables, TContext>, request?: SecondParameter<typeof apiRequest>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof farmSurveysSwapQuestions>>,
+        TError,
+        FarmSurveysSwapQuestionsMutationVariables,
+        TContext
+      > => {
+      return useMutation(getFarmSurveysSwapQuestionsMutationOptions(options), queryClient);
+    }
+    /**
  * @summary A survey's vouchers (no codes)
  */
 export const farmSurveysVouchers = (

@@ -37,7 +37,10 @@ use crate::{
             value as stock_value,
         },
         supply_links::dto::Partner,
-        warehouses::{handlers::WarehouseCreate, repo as warehouses},
+        warehouses::{
+            handlers::{WarehouseCreate, WarehouseSetDefault, WarehouseUpdate},
+            repo as warehouses,
+        },
     },
 };
 
@@ -491,13 +494,15 @@ pub async fn dispatch_options(
     let links = repo::dispatch_links(db, ws).await?;
     let lots = repo::batch_lots(db, ws).await?;
     let warehouses = repo::dispatch_warehouses(db, ws).await?;
-    let can_create_warehouse = permissions::access(db, ws, access.user_id)
+    let granted = permissions::access(db, ws, access.user_id)
         .await?
-        .is_some_and(|a| {
-            a.active && Granted::new(a.owner, a.permissions).allows(WarehouseCreate::NAME)
-        });
+        .filter(|a| a.active)
+        .map(|a| Granted::new(a.owner, a.permissions));
+    let allows = |name| granted.as_ref().is_some_and(|g| g.allows(name));
     Ok(DispatchOptions {
-        can_create_warehouse,
+        can_create_warehouse: allows(WarehouseCreate::NAME),
+        can_update_warehouse: allows(WarehouseUpdate::NAME),
+        can_set_default_warehouse: allows(WarehouseSetDefault::NAME),
         default_warehouse_id: warehouses
             .iter()
             .find(|w| w.default_warehouse)

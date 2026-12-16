@@ -1,34 +1,38 @@
 import { Popover as PopoverPrimitive } from '@base-ui/react/popover'
 import { ChevronDown, User } from 'lucide-react'
+import { PrivacyDialog } from './PrivacyDialog'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { AskFlow } from '@sayla/ui/components/ask-flow'
-import { sessionStore } from '@sayla/api-client/session'
+import { useNavigate } from '@tanstack/react-router'
+import type { Surface } from '@/app/membership'
 import { LanguageSwitch } from '@/app/LanguageSwitch'
 import { SignOutButton } from '@/app/SignOutButton'
 import { useSession } from '@/app/session'
 import { TourButton } from '@/app/tour/TourButton'
-import { useReportBug } from '@/components/bugReportContext'
 
 /**
  * The header's account menu, at every width (Brenda #4): the trigger is the name pill and says
  * which role is signed in ("Brenda Kiwelu · Administrator"); the menu lists each role with its
- * village, then language, Report a problem and sign out. The tour restart is on the header row
+ * village, then language, role switching and sign out. The tour restart is on the header row
  * from `sm`, so the menu carries it only below that.
  */
-export function UserMenu() {
+export function UserMenu({ surface }: { surface?: Surface }) {
   const { t } = useTranslation()
   const { data: session } = useSession()
-  const report = useReportBug()
+  const navigate = useNavigate()
+  const [privacy, setPrivacy] = useState(false)
   const [open, setOpen] = useState(false)
 
   const name = session?.appUser?.display_name
   const memberships = session?.me?.memberships ?? []
-  const roles = [...new Set(memberships.map((m) => t(`role.${m.role}`)))].join(', ')
+  const distinct = [...new Set(memberships.map((m) => m.role))]
+  const active = distinct.filter(role => surface === 'officer' ? role === 'field_officer' : surface === 'farmer' ? role === 'farmer' : surface === 'ops' && (role === 'ops' || role === 'admin'))
+  const roles = (active.length ? active : distinct).map(role => t(`role.${role}`)).join(', ')
   const label = [name, roles].filter(Boolean).join(' · ')
 
   return (
+    <>
     <PopoverPrimitive.Root open={open} onOpenChange={setOpen}>
       <PopoverPrimitive.Trigger
         data-testid="user-menu-trigger"
@@ -44,7 +48,7 @@ export function UserMenu() {
         <PopoverPrimitive.Positioner side="bottom" align="end" sideOffset={8} className="z-40">
           <PopoverPrimitive.Popup
             data-testid="user-menu-popup"
-            className="flex w-72 max-w-[calc(100vw-1.5rem)] flex-col gap-3 rounded-[var(--radius-control)] border border-rule-2 bg-paper p-3 text-sm text-ink"
+            className="flex max-h-[80dvh] overflow-y-auto w-72 max-w-[calc(100vw-1.5rem)] flex-col gap-3 rounded-[var(--radius-control)] border border-rule-2 bg-paper p-3 text-sm text-ink"
           >
             {name && (
               <span data-testid="user-menu-name" className="font-medium text-ink">
@@ -64,25 +68,33 @@ export function UserMenu() {
             <div className="sm:hidden">
               <TourButton />
             </div>
-            {report && (
+            {distinct.length > 1 && (
               <button
                 type="button"
-                data-bug-report
-                data-testid="user-menu-report"
+                data-testid="switch-role"
                 onClick={() => {
                   setOpen(false)
-                  report()
+                  void navigate({ to: '/select-role' })
                 }}
                 className="min-h-11 text-left font-medium text-ink-2 underline underline-offset-4"
               >
-                {t('bugReport.open')}
+                {t('nav.switchRole')}
               </button>
             )}
-            <AskFlow app="field" path={window.location.pathname} workspace={sessionStore.getState().workspaceId} label={t('nav.askFlow')} hint={t('nav.opensNewTab')} />
+            {session?.email === null && (
+              <button type="button" data-testid="change-password" className="min-h-11 text-left font-medium underline"
+                onClick={() => { setOpen(false); void navigate({ to: '/set-password' }) }}>
+                {t('setPassword.change')}
+              </button>
+            )}
+            <button type="button" data-testid="privacy-settings" className="min-h-11 text-left font-medium underline"
+              onClick={() => { setOpen(false); setPrivacy(true) }}>{t('extra.privacy')}</button>
             <SignOutButton className="w-full" />
           </PopoverPrimitive.Popup>
         </PopoverPrimitive.Positioner>
       </PopoverPrimitive.Portal>
     </PopoverPrimitive.Root>
+    {privacy && session && <PrivacyDialog session={session} close={() => setPrivacy(false)} />}
+    </>
   )
 }

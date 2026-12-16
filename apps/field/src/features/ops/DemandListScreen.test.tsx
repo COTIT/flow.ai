@@ -2,12 +2,15 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 
+vi.mock('./DemandActions', () => ({ DemandLimitEditor: () => null }))
+
 const useDemands = vi.fn()
 const useDemandFormOptions = vi.fn()
 const mutateAsync = vi.fn()
 const createState = { isPending: false, error: null as Error | null }
 
 vi.mock('@/features/ops/useDemand', () => ({
+  useDemandLimit: () => ({ data: null }),
   useDemands: () => useDemands(),
   useDemandFormOptions: () => useDemandFormOptions(),
   // No `mutate`: its per-call callbacks are skipped after unmount.
