@@ -50,7 +50,7 @@ test("reviewed DTO fixture uses a boolean probe only for the exact ten JSON obje
   }
 })
 
-test("reviewed UUID fixture excludes body, required query, string-domain and unavailable contracts", async () => {
+test("reviewed UUID fixture excludes body, required resource queries, string-domain and unavailable contracts", async () => {
   const { catalog } = await loadInputs()
   const fixture = JSON.parse(await readFile(new URL("../../../../apps/api/tests/fixtures/assistant_uuid_validation_operations.json", import.meta.url), "utf8"))
   assert.equal(fixture.uuidOperationIds.length, 59)
@@ -67,7 +67,9 @@ test("reviewed UUID fixture excludes body, required query, string-domain and una
     assert.deepEqual(operation.requestMedia, {})
     const path = operation.parameters.filter(parameter => parameter.in === "path")
     assert(path.length && path.every(parameter => parameter.schema.format === "uuid"))
-    assert(!operation.parameters.some(parameter => parameter.in === "query" && parameter.required))
+    const required = operation.parameters.filter(p => p.in === "query" && p.required)
+    assert.deepEqual(required.map(p => [p.name, p.schema.type]),
+      id === "farm_surveys_close" ? [["revision", "integer"]] : [])
   }
 })
 

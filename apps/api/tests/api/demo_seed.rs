@@ -599,6 +599,11 @@ async fn the_seed_fills_every_module(pool: PgPool) {
         // surveys and vouchers
         (
             ruaha,
+            1,
+            "SELECT count(*) FROM farm_survey_incentive_caps WHERE workspace_id = $1 AND max_minor = 500000",
+        ),
+        (
+            ruaha,
             8,
             "SELECT count(*) FROM farm_surveys WHERE workspace_id = $1",
         ),

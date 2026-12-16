@@ -585,13 +585,7 @@ async fn surveys(
     }
     let mut vouchers: Vec<(String, String)> = Vec::new();
     let mut closing = Vec::new();
-    api.call(
-        Method::PUT,
-        &farm(&format!("/surveys/incentive-caps/{tzs}")),
-        Some(json!({ "max_minor": names::SURVEYS.iter().map(|s| s.2).max() })),
-        Some(owner),
-    )
-    .await?;
+    // farm_demo::run already configured this workspace’s TZS limit.
     for (i, (en, sw, reward)) in names::SURVEYS.iter().enumerate() {
         let s = api
             .post(

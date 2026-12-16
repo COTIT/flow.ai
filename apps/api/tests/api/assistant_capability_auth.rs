@@ -755,6 +755,7 @@ async fn reviewed_bodyless_uuid_capabilities_reject_malformed_resource_identifie
             .flatten()
             .chain(operation["parameters"].as_array().into_iter().flatten());
         let mut resources = 0;
+        let mut required_queries = Vec::new();
         for parameter in parameters {
             if parameter["in"] == "path" && parameter["name"] != "workspace" {
                 assert_eq!(
@@ -765,12 +766,22 @@ async fn reviewed_bodyless_uuid_capabilities_reject_malformed_resource_identifie
                 );
                 resources += 1;
             }
-            assert!(
-                !(parameter["in"] == "query" && parameter["required"] == true),
-                "{}: required query excluded",
-                case.id
-            );
+            if parameter["in"] == "query" && parameter["required"] == true {
+                required_queries.push((
+                    parameter["name"].as_str().unwrap(),
+                    resolved(&spec, &parameter["schema"])["type"]
+                        .as_str()
+                        .unwrap(),
+                ));
+            }
         }
+        // Closing a survey requires a revision. Only the resource UUID is malformed.
+        let expected: &[(&str, &str)] = if case.id == "farm_surveys_close" {
+            &[("revision", "integer")]
+        } else {
+            &[]
+        };
+        assert_eq!(required_queries, expected, "{}", case.id);
         assert!(resources > 0, "{}: missing resource UUID", case.id);
         let mut url = reqwest::Url::parse(&format!("http://127.0.0.1{}", case.uri)).unwrap();
         let path = url.path().replacen(ID, malformed, 1);
