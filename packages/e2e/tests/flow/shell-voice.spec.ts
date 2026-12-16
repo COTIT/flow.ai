@@ -1,8 +1,8 @@
 import { s } from "./shell"
 import { seedSession } from "../../src/session"
-import { expect, test } from "../../src/test"
+import { expect, markInjected, test } from "../../src/test"
 import { flowApi, mockApi } from "./api"
-import { fakeAgent, v, tapOrb } from "./voice"
+import { fakeAgent, OFFICE, v, tapOrb } from "./voice"
 
 // SIMULATED voice: mock upstream behind Flow's real proxy + a fake ElevenLabs socket.
 
@@ -295,7 +295,103 @@ test("the subtitle only shows Sayla and a list opens without showing the transcr
   await expect(page.getByRole("log")).toHaveCount(0)
   const list = call.getByRole("button", { name: s.viewList })
   await expect(list).toBeInViewport()
+  const orb = page.locator('[data-orb="immersive"]')
+  const gap = async (selector: string) => {
+    const ball = await orb.boundingBox()
+    const line = await call.locator(selector).boundingBox()
+    return ball && line ? line.y - ball.y - ball.height : -1
+  }
+  agent.say("Here are the pending orders for your shop. Select the list to see the full breakdown and check outstanding deliveries.")
+  await expect(call).toContainText("outstanding deliveries")
+  await expect.poll(() => gap(".sf-voice-latest")).toBeGreaterThan(12)
+  agent.emit({
+    type: "user_transcript",
+    user_transcription_event: { user_transcript: "Show products", event_id: 310 },
+  })
+  await expect(list).toHaveCount(0)
+  await expect.poll(() => gap("[data-state]")).toBeGreaterThan(12)
+  await page.route("**/api/voice/tools", (route) => route.fulfill({
+    json: {
+      status: "completed",
+      view: {
+        kind: "records", resource: "products", total: 80, href: "/products",
+        rows: [{ id: "p1", label: "New basket", detail: "Gift", status: null, money: null, stock: 1, href: "/products" }],
+      },
+    },
+  }))
+  agent.call("products_list")
+  await expect.poll(agent.results).toBe(2)
   await list.click()
-  await expect(page.getByText("ORD-0042").first()).toBeVisible()
+  const results = page.locator('[aria-labelledby="flow-results-title"]')
+  await expect(results).toContainText("New basket")
+  await expect(results).not.toContainText("ORD-0042")
+  expect(agent.connections).toBe(1)
+})
+
+test("voice opens one approved page and keeps a link if popups are blocked", async ({ page }) => {
+  const agent = await fakeAgent(page)
+  await page.addInitScript(() => {
+    const attempts: string[] = []
+    Reflect.set(window, "attempts", attempts)
+    window.open = (url) => {
+      attempts.push(String(url))
+      return null
+    }
+  })
+  await page.goto("/")
+  await page.getByRole("button", { name: s.talkSayla }).click()
+  await expect.poll(() => agent.connections).toBe(1)
+  agent.emit({
+    type: "user_transcript",
+    user_transcription_event: { user_transcript: "Open the dashboard", event_id: 501 },
+  })
+  agent.call("office_page_open", { page: "overview" })
+  const call = page.locator("[data-call-view]")
+  await expect(call.getByRole("link", { name: /Overview/ })).toHaveAttribute("href", OFFICE + "/")
+  await expect.poll(agent.results).toBe(1)
+  expect(agent.sent.find((e) => e.type === "client_tool_result")?.result).toContain("link_ready")
+  agent.call("office_page_open", { page: "overview" })
+  await expect.poll(agent.results).toBe(2)
+  expect(await page.evaluate(() => Reflect.get(window, "attempts"))).toEqual([OFFICE + "/"])
+  await expect(page.getByRole("log")).toHaveCount(0)
+  agent.emit({
+    type: "user_transcript",
+    user_transcription_event: { user_transcript: "Open another page", event_id: 502 },
+  })
+  await expect(call.getByRole("link")).toHaveCount(0)
+  markInjected(page, /\/api\/voice\/tools$/)
+  await page.route("**/api/voice/tools", (route) =>
+    route.fulfill({ status: 400, json: { error: "invalid" } })
+  )
+  agent.call("office_page_open", { page: "unknown" })
+  await expect(page.getByRole("alert").filter({ hasText: v.pageUnavailable })).toBeVisible()
+  await expect(page.getByText(v.requestErrors.invalid)).toHaveCount(0)
+  const status = page.locator("[data-mic-status]")
+  await expect(status).toBeInViewport()
+  const label = await status.boundingBox()
+  const mic = await page.locator("[data-mic] button").first().boundingBox()
+  expect(mic!.y - label!.y - label!.height).toBeGreaterThanOrEqual(6)
+})
+
+test("the requested Office page opens separately and leaves the voice call running", async ({ page, context }) => {
+  await context.route(OFFICE + "/**", (route) =>
+    route.fulfill({ contentType: "text/html", body: "<h1>Overview</h1>" })
+  )
+  const agent = await fakeAgent(page)
+  await page.goto("/")
+  await page.getByRole("button", { name: s.talkSayla }).click()
+  await expect.poll(() => agent.connections).toBe(1)
+  agent.emit({
+    type: "user_transcript",
+    user_transcription_event: { user_transcript: "Open the dashboard", event_id: 601 },
+  })
+  const tab = context.waitForEvent("page")
+  agent.call("office_page_open", { page: "overview" })
+  const office = await tab
+  await expect(office).toHaveURL(OFFICE + "/")
+  await expect(office.getByRole("heading")).toHaveText("Overview")
+  expect(await office.evaluate(() => window.opener === null)).toBe(true)
+  await office.close()
+  await expect(page.locator("[data-call-view]")).toBeVisible()
   expect(agent.connections).toBe(1)
 })

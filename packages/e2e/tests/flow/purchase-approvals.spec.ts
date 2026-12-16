@@ -72,7 +72,7 @@ test("a blocked request links each missing match to Office's mappings", async ({
   await expectNoRawValues(page)
 })
 
-// T37: pin the agent-task approval scene and dock after the Sayla rename.
+// T37: reviewed latest-answer selection. The approval and receipt controls stay unchanged.
 // task-review.spec.ts and offline-approve.spec.ts cover their behavior.
 guarded("T37: the agent-task approval scene is unchanged", () => {
   const blob = (path: string) => {
@@ -85,7 +85,7 @@ guarded("T37: the agent-task approval scene is unchanged", () => {
       .digest("hex")
   }
   expect(blob("components/task/approval-scene.tsx")).toBe(
-    "88615e6b9c7ad17b83657ad081bba518f05a9036"
+    "96b9ddb08566d49832e30cf42f93c99b651bf4aa"
   )
   // Reviewed the dock focus recovery and review lock. Purchase approval stays separate.
   expect(blob("components/frame/dock.tsx")).toBe(

@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl"
 
 import { ListChecks } from "lucide-react"
 import { Button } from "@sayla/ui/components/button"
+import { currentAnswer } from "@/lib/current-answer"
 import { flowStore } from "@/lib/flow-store"
 import { PaneLog, TaskPane } from "./conversation"
 import { useVoice } from "@sayla/voice/components/provider"
@@ -46,10 +47,7 @@ export function Immersive() {
         (row) => row.role === "agent" || row.role === "user"
       )
     : undefined
-  const results = hidden
-    ? voice.messages.filter((row) => row.role === "result" && row.views?.length)
-    : []
-  const newest = results.at(-1)
+  const { result: newest, links } = currentAnswer(hidden ? voice.messages : [])
   return (
     <section
       aria-labelledby="flow-conversation-title"
@@ -66,15 +64,15 @@ export function Immersive() {
         {t("shell.conversation")}
       </h1>
       {!conversing && (
-        <>
-          <div className="sf-voice-hero">
+        <div className="flex w-full shrink-0 flex-col items-center gap-4" data-voice-answer>
+          <div className="sf-voice-hero mb-2">
             <VoiceWaves />
             <OrbSlot
               name="immersive"
               className="size-[clamp(4rem,21dvh,9rem)]"
             />
           </div>
-          {(!hidden || voice.outcome?.status !== "completed" || voice.busy || voice.thinking) && (
+          {(!hidden || (!voice.error && (voice.outcome?.status !== "completed" || voice.busy || voice.thinking))) && (
             <OrbCaption />
           )}
           {hidden && (
@@ -84,6 +82,11 @@ export function Immersive() {
               aria-atomic="true"
             >
               {latest?.role === "agent" && <TranscriptRows rows={[latest]} />}
+            </div>
+          )}
+          {links.length > 0 && (
+            <div className="flex w-full flex-wrap justify-center gap-2">
+              <TranscriptRows rows={links} />
             </div>
           )}
           {newest && (
@@ -96,12 +99,12 @@ export function Immersive() {
               }
             >
               <ListChecks aria-hidden />
-              {results.length === 1 && newest.views?.[0]?.kind === "records"
+              {newest.views?.length === 1 && newest.views[0]?.kind === "records"
                 ? t("shell.viewList")
-                : t("shell.viewResults", { count: results.length })}
+                : t("shell.viewResults", { count: newest.views?.length ?? 1 })}
             </Button>
           )}
-        </>
+        </div>
       )}
       {!voice.review && !hidden ? <PaneLog pane="chat" /> : null}
       <TaskPane active={!!voice.review} pane="chat-task" />

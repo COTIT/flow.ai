@@ -108,6 +108,7 @@ describe("flowHref", () => {
         "/settings/webhooks",
         "/settings/shipping",
         "/settings/payments",
+        "/integrations/workflows",
         "/settings/integrations",
         "/settings/members",
         "/accounting/banking",

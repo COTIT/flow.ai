@@ -901,6 +901,15 @@ body.sayla {
 }
 
 /* The editor stays mounted when a caller hides the transcript. */
+[data-voice-first] [data-flow-pane="dock"] > [role="alert"] {
+  align-self: center;
+  max-width: 52ch;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+[data-mic-status] {
+  margin-block: 4px 8px;
+}
 [data-inline-editor] [data-mic-status] {
   order: -2;
   flex-basis: 100%;

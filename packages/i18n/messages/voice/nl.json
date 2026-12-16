@@ -57,6 +57,7 @@
     "newTab": "Opent in een nieuw tabblad",
     "approve": "Goedkeuren",
     "cancel": "Annuleren",
+    "pageUnavailable": "Sayla kon die pagina niet vinden. Gebruik de naam die in Office staat.",
     "reviewQuestionHint": "Vraag “Wat verandert er?” voor uitleg. Een correctie vereist een nieuw voorstel.",
     "reviewHint": "Controleer de voorgestelde wijzigingen voordat je ze goedkeurt. Andere gesproken antwoorden annuleren dit voorstel.",
     "requestFailed": "Het verzoek kon niet worden voltooid.",
@@ -973,6 +974,10 @@
       "payment_setup": {
         "name": "Betaalinstellingen",
         "purpose": "Veilig een betaalprovider instellen"
+      },
+      "workflows": {
+        "name": "Workflows",
+        "purpose": "Workflows en hun uitvoeringen bekijken"
       },
       "integrations": {
         "name": "Integraties",

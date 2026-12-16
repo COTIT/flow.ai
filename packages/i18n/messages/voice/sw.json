@@ -57,6 +57,7 @@
     "newTab": "Hufunguka kwenye kichupo kipya",
     "approve": "Idhinisha",
     "cancel": "Ghairi",
+    "pageUnavailable": "Sayla haikupata ukurasa huo. Jaribu jina linaloonekana kwenye Office.",
     "reviewQuestionHint": "Uliza “Nini kitabadilika?” kwa maelezo. Marekebisho yanahitaji ukaguzi mpya.",
     "reviewHint": "Kagua mabadiliko yaliyopendekezwa kabla ya kuidhinisha. Ukisema maneno mengine, pendekezo hili litaghairiwa.",
     "requestFailed": "Ombi halikuweza kukamilishwa.",
@@ -973,6 +974,10 @@
       "payment_setup": {
         "name": "Mipangilio ya malipo",
         "purpose": "Sanidi mtoa huduma wa malipo kwa usalama"
+      },
+      "workflows": {
+        "name": "Mtiririko wa kazi",
+        "purpose": "Angalia mitiririko ya kazi na utekelezaji wake"
       },
       "integrations": {
         "name": "Miunganisho",

@@ -129,8 +129,9 @@ describe("Office messages", () => {
       }
     }
     // Added since (2C): the read-only storefront page of the assistant's page tool.
-    const { storefront, ...pagesAfter2C } = voice.pages
+    const { storefront, workflows, ...pagesAfter2C } = voice.pages
     expect(storefront).toBeDefined()
+    expect(workflows).toBeDefined()
     // Added since (M7-E): the ERP pages the assistant's page tool can open.
     const pages = { ...pagesAfter2C }
     for (const key of ERP_PAGES) {
@@ -218,9 +219,11 @@ describe("Office messages", () => {
       delivery,
       // Added since chart reports: download and selection labels.
       reports,
+      pageUnavailable,
       reviewQuestionHint,
       ...rest
     } = voice as typeof voice & Record<string, unknown>
+    expect(pageUnavailable).toEqual(expect.stringMatching(/\S/))
     expect(reviewQuestionHint).toEqual(expect.stringMatching(/\S/))
     expect(operationTitles).toBeDefined()
     expect(endShort).toBeDefined()

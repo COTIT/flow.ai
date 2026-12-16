@@ -57,6 +57,7 @@
     "newTab": "Opens in a new tab",
     "approve": "Approve",
     "cancel": "Cancel",
+    "pageUnavailable": "Sayla couldn’t find that page. Try its name as shown in Office.",
     "reviewQuestionHint": "Say “What will change?” to ask about this review. A correction requires a new review.",
     "reviewHint": "Review the proposed changes before you approve. Other spoken replies cancel this review.",
     "requestFailed": "The request could not be completed.",
@@ -973,6 +974,10 @@
       "payment_setup": {
         "name": "Payment settings",
         "purpose": "Configure a payment provider securely"
+      },
+      "workflows": {
+        "name": "Workflows",
+        "purpose": "View workflows and their runs"
       },
       "integrations": {
         "name": "Integrations",

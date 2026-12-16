@@ -192,6 +192,7 @@ export type VoiceHost = {
   resolveHref?: (href: string) => string
   /** Opens a view the assistant asked for (P4, `open_flow_view`); Office opens none. */
   openView?: OpenView
+  openVoicePage?: (href: string) => void
   /** A voice route answered 401. */
   onUnauthorized?: () => void
 }
@@ -227,9 +228,11 @@ function Session({
   historyEnabled = false,
   resolveHref = sameHref,
   openView,
+  openVoicePage,
   onUnauthorized = signOutExpired,
 }: { children: ReactNode } & VoiceHost) {
   // The SDK may keep the tools of the call's start: always ask the latest host.
+  const openedRequest = useRef<string | null>(null)
   const openViewNow = useRef(openView)
   useEffect(() => {
     openViewNow.current = openView
@@ -635,10 +638,12 @@ function Session({
     id: string = crypto.randomUUID(),
     details: Pick<TranscriptRow, "href" | "delivery" | "attachments"> = {}
   ) {
+    const requestId = role === "user" ? requests.current : null
     if (active.current)
       setMessages((rows) =>
         mergeTranscript(rows, {
           role, text, id, ...details,
+          ...(requestId ? { requestId } : {}),
           ...(details.delivery ? { createdAt: new Date().toISOString() } : {}),
         })
       )
@@ -746,6 +751,7 @@ function Session({
   ) {
     const before = generation.current
     const args = body.arguments as Record<string, unknown> | undefined
+    const pageLookup = command === "execute" && body.operationId === "office_page_open"
     const statusKind =
       body.operationId === "assistant_batch_status" ? "batch" : "action"
     const statusId = statusKind === "batch" ? args?.batchId : args?.actionId
@@ -930,7 +936,7 @@ function Session({
         })
         showLinks(result, String(body.operationId), requestId)
         if (result.reason && ["failed", "unknown"].includes(result.status))
-          setError(t(`requestErrors.${result.reason}`))
+          setError(pageLookup && result.reason === "invalid" ? t("pageUnavailable") : t(`requestErrors.${result.reason}`))
       } else if (result.links?.length) showLinks(result, undefined, requestId)
       // The model must not learn the challenge: its own speech can echo into ASR.
       if (result.status === "requires_confirmation" && result.review)
@@ -943,6 +949,22 @@ function Session({
             "Review the current Office card. The user may read its visible confirmation phrase or click approval. Do not claim completion.",
           ...(result.narration ? { narration: result.narration } : {}),
         })
+      if (openVoicePage && result.status === "completed" && result.links?.length && !result.view) {
+        const href = result.links.map((link) => resolveHref(link.href)).find(Boolean)
+        const current = requestId === requests.current
+        if (pageLookup && href && requestId && current && !sessionTextOnly.current &&
+            !proposal.current && openedRequest.current !== requestId) {
+          openedRequest.current = requestId
+          openVoicePage(href)
+        }
+        return JSON.stringify({
+          ...outcomeForAgent(result),
+          ...(pageLookup ? { status: href && current ? "link_ready" : "unavailable" } : {}),
+          instruction: href && current
+            ? "A link is available. Never claim the page opened. Name the link and ask the user to select it if needed."
+            : "No current link is available. Do not claim the page opened.",
+        })
+      }
       return JSON.stringify(outcomeForAgent(result))
     } catch (e) {
       if (active.current && before === generation.current && command === "execute" &&
@@ -961,12 +983,10 @@ function Session({
         })
       }
       quiet = true
-      const shown = voiceErrorMessage(
-        e,
-        t,
-        "requestFailed",
-        "requestErrors.unverified"
-      )
+      const invalidPage = pageLookup && e instanceof VoiceRequestError && failureReason(e.status) === "invalid"
+      const shown = invalidPage
+        ? t("pageUnavailable")
+        : voiceErrorMessage(e, t, "requestFailed", "requestErrors.unverified")
       if (active.current && before === generation.current) {
         setThinking(false)
         setError(shown)

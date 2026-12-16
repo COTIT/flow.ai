@@ -13,10 +13,21 @@ import { OfficeOrigin } from "@sayla/ui/components/office-origin"
 import { VerifiedCache } from "./verified-cache"
 import { Shell } from "@/components/shell"
 import { useDraftKeeper } from "@/lib/draft-keeper"
+import { flowStore } from "@/lib/flow-store"
 import { flowHref } from "@/lib/links"
 import { focusLoginOnArrival } from "@/lib/login-focus"
 import { followOtherTabs } from "@/lib/other-tabs"
 import { useOpenView } from "@/lib/use-open-view"
+
+// Voice replies often arrive outside browser user activation. Keep the link in the call too.
+function openVoicePage(href: string) {
+  if (flowStore.getState().transcriptOpen || !/^https?:\/\/|^\/(?!\/)/.test(href)) return
+  try {
+    window.open(href, "_blank", "noopener,noreferrer")
+  } catch {
+    // A blocked tab must not fail the tool or end the call.
+  }
+}
 
 /**
  * Signed-in frame: send a logged-out visitor to /login, then the assistant around the shell.
@@ -81,6 +92,7 @@ function VoiceShell({
     <SaylaVoiceProvider
       resolveHref={resolveHref}
       openView={openView}
+      openVoicePage={openVoicePage}
       historyEnabled
     >
       <HistoryContinuity />

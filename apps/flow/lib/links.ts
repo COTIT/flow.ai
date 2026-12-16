@@ -56,6 +56,7 @@ export const OFFICE_PAGES: ReadonlySet<string> = new Set([
   "/settings/webhooks",
   "/settings/shipping",
   "/settings/payments",
+  "/integrations/workflows",
   "/settings/integrations",
   "/settings/members",
   "/accounting/banking",

@@ -47,6 +47,7 @@ export const PAGES: { id: string; route: string; record?: true }[] = [
   { id: "scheduled_reports", route: "/settings/scheduled-reports" },
   { id: "shipping", route: "/settings/shipping" },
   { id: "payment_setup", route: "/settings/payments" },
+  { id: "workflows", route: "/integrations/workflows" },
   { id: "integrations", route: "/settings/integrations" },
   { id: "members", route: "/settings/members" },
   { id: "banking", route: "/accounting/banking" },
@@ -66,7 +67,7 @@ const pageText = (language?: string | null) =>
 export const pageTool = {
   id: PAGE_TOOL,
   summary:
-    "Show the user a link to the Office page where they can do or see something. Say only the page name; the screen shows the link.",
+    "Show the user a link to the Office page where they can do or see something. Use for explicit navigation. The user may need to select the link. Never claim the page opened.",
   method: "GET",
   write: false,
   body: {

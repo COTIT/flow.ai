@@ -17,7 +17,7 @@ import {
 import { useTakeFocus } from "@/lib/use-take-focus"
 import { designKind, StorefrontProposal } from "./storefront-proposal"
 
-/** The results of this conversation, newest first; each can be focused from its transcript line. */
+/** The selected answer can be focused from its transcript line. */
 export function ResultsList({ rows }: { rows: TranscriptRow[] }) {
   // P5: answers show inline; this screen is only "Show all", so it never shows an empty box.
   if (!rows.length) return null

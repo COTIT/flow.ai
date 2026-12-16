@@ -218,7 +218,9 @@ export async function flowVoice(req, res, path, send, readJson) {
             : body.operationId === "office_page_open"
               ? body.arguments?.page === "storefront"
                 ? page("Storefront design", "/settings/storefront")
-                : page("Orders", "/orders")
+                : body.arguments?.page === "overview"
+                  ? page("Overview", "/")
+                  : page("Orders", "/orders")
               : body.operationId === "app_keys_create"
                 ? secure
                 : /^storefront_design_(edit|restore|publish)$/.test(

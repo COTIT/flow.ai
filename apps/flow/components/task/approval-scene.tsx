@@ -1,10 +1,10 @@
 "use client"
 
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 import { useTranslations } from "next-intl"
 
 import { useVoice } from "@sayla/voice/components/provider"
-import type { TranscriptRow } from "@sayla/voice/lib/helpers"
+import { currentAnswer } from "@/lib/current-answer"
 import { flowStore, useFlow } from "@/lib/flow-store"
 import { useTask } from "@/lib/task-store"
 import { BatchReview } from "./batch-review"
@@ -26,9 +26,13 @@ export function ApprovalScene() {
   const result = useTask((s) => s.result)
   const hiddenReceipt = useTask((s) => s.hiddenReceipt)
   const withdrawn = useTask((s) => s.withdrawn)
-  const results = voice.messages.filter(
-    (row): row is TranscriptRow => row.role === "result" && !!row.views
-  )
+  const { result: latest } = currentAnswer(voice.messages)
+  // An explicit Show all from history opens that snapshot until the next request.
+  const [opened] = useState({ focus, latest: latest?.id })
+  const selected = opened.focus && opened.latest === latest?.id
+    ? voice.messages.find((row) => row.role === "result" && row.id === opened.focus)
+    : latest
+  const results = selected ? [selected] : []
   // Opened by its address with nothing left to show (e.g. a reload ended the conversation):
   // home instead of an empty scene; replaced, so Back never returns to it.
   const live = voice.connected || voice.starting || voice.upgrading

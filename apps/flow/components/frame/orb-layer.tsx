@@ -133,6 +133,9 @@ export function OrbLayer() {
     const resize = new ResizeObserver(later)
     resize.observe(box)
     resize.observe(slot)
+    // Wrapped subtitles and actions recenter the orb without resizing its slot.
+    const answer = slot.closest("[data-voice-answer]")
+    if (answer) resize.observe(answer)
     if (slot.parentElement) resize.observe(slot.parentElement)
     const scroller = slot.closest("[data-flow-scroll]")
     scroller?.addEventListener("scroll", later, { passive: true })
