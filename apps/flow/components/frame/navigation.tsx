@@ -142,17 +142,21 @@ function NavigationFrame({
     if (href === "/")
       flowStore.setState({ immersive: false, resultOpen: false })
   }
+  // An interrupted Home prefetch can cache a rejected chunk until after reconnect.
+  // From scenes, let the queued navigation request Home once online.
+  const homePrefetch = path.startsWith("/scenes/") ? false : undefined
+  function prefetch(href: string) {
+    if (href === "/") return homePrefetch ?? true
+    // Dashboard shares chunks with scenes, even when no scene link prefetches.
+    if (href === "/dashboard") return path !== "/"
+    return ["/explore", "/glass", "/workflows"].includes(href) ? true : null
+  }
   function navLink({ href, label, icon: I }: (typeof nav)[number]) {
     return (
       <Link
         key={href}
         href={href}
-        // These fixed pages contain only the client shell. Business reads start on mount.
-        prefetch={
-          ["/", "/dashboard", "/explore", "/glass", "/workflows"].includes(href)
-            ? true
-            : null
-        }
+        prefetch={prefetch(href)}
         aria-current={path === href ? "page" : undefined}
         onNavigate={() => {
           drawer.current?.close()
@@ -170,6 +174,7 @@ function NavigationFrame({
     <>
       <Link
         href="/"
+        prefetch={homePrefetch}
         aria-label="Sayla"
         onNavigate={() => {
           drawer.current?.close()
@@ -290,6 +295,7 @@ function NavigationFrame({
           ) : path !== "/" && (voice?.connected || voice?.starting) ? (
             <Link
               href="/"
+              prefetch={homePrefetch}
               aria-label={t("shell.backHome")}
               onNavigate={() => visit("/")}
             >
@@ -346,7 +352,7 @@ function NavigationFrame({
           )}
         </header>
         {alert && (
-          <Link className="sf-alert" role="status" href="/scenes/noticed">
+          <Link className="sf-alert" role="status" href="/scenes/noticed" prefetch={false}>
             <Bell />
             {alert}
           </Link>

@@ -31,6 +31,7 @@ test("Back to home while offline keeps the scene, the draft and says why", async
   await flip(false)
   await back.click({ timeout: 1_000 }).catch(() => {})
   await expect(page).toHaveURL(/\/$/)
+  await expect(page.locator("[data-home-orb]")).toBeVisible()
   await expect(notice(page)).toBeHidden()
   await page.waitForTimeout(500)
   expect(await page.evaluate(() => history.length), "one navigation").toBe(
@@ -78,6 +79,7 @@ test("a Your Flow scene opened while offline keeps Flow on screen", async ({
   await flip(false)
   if (!opened) await link.click({ timeout: 1_000 }).catch(() => {})
   await expect(page).toHaveURL(new RegExp(`${href}$`))
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
   await page.waitForTimeout(500)
   expect(await page.evaluate(() => history.length), "one navigation").toBe(
     before + (opened ? 0 : 1)

@@ -133,6 +133,8 @@ export function YourFlow() {
             className="max-sm:w-64 max-sm:shrink-0 max-sm:snap-start"
           >
             <Link
+              // Scene routes share a chunk that must not fail during an offline prefetch.
+              prefetch={scene.scene === "studio" ? null : false}
               href={
                 scene.scene === "studio"
                   ? "/storefront"

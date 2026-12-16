@@ -162,7 +162,11 @@ export function Noticed() {
         <h2 id="flow-noticed-label">
           {t("design.attention")} {query.data && <small>{groups.length}</small>}
         </h2>
-        <Link aria-label={t("scenes.noticed.review")} href="/scenes/noticed">
+        <Link
+          aria-label={t("scenes.noticed.review")}
+          href="/scenes/noticed"
+          prefetch={false}
+        >
           {t("design.all")} <ChevronRight />
         </Link>
       </div>
