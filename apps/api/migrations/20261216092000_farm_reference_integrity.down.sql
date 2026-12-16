@@ -1,3 +1,7 @@
+DROP TRIGGER farm_guard_reference ON farm_villages;
+DROP TRIGGER farm_guard_reference ON farm_crops;
+DROP TRIGGER farm_guard_reference ON farm_buyers;
+DROP FUNCTION farm_guard_reference();
 DROP VIEW farm_effective_capacities;
 DROP INDEX farm_capacity_effective_idx;
 DROP INDEX farm_villages_code_normalized;
