@@ -14,3 +14,19 @@ test("does not render a denial before the bridge has determined the requesting c
   expect(html).toContain('role="status"')
   expect(html).not.toContain("Access denied")
 })
+
+test.each(["field", "till", "flow"])("missing workspace for %s respects the requesting client", (client) => {
+  const location = {
+    origin: "https://office.genesy.app",
+    search: `?client=${client}&state=${"a".repeat(64)}&challenge=${"b".repeat(43)}`,
+  }
+  vi.stubGlobal("window", { location })
+  vi.stubGlobal("location", location)
+  try {
+    const html = renderToStaticMarkup(<SignInBridge />)
+    if (client === "flow") expect(html).toContain("Access denied")
+    else expect(html).toContain('role="status"')
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
