@@ -133,6 +133,7 @@ export function Pills({
             <Button
               variant="outline"
               data-pill={pill.id}
+              aria-label={pill.label}
               className="min-h-11 rounded-full px-3 text-sm"
               onClick={pill.run}
             >

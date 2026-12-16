@@ -548,6 +548,14 @@ test.describe("200% zoom", () => {
     const focus = await focusOf(page)
     expect(focus.name).toBe(shell.orbOpen)
     expect(focus.onScreen, "the focused orb is off screen").toBe(true)
+    await page.keyboard.press("Enter")
+    await expect(page).toHaveURL(/\/$/)
+    const homeOrb = page.getByRole("button", {
+      name: shell.tapToTalk,
+      exact: true,
+    })
+    await expect(homeOrb).toBeFocused()
+    await expect(homeOrb).toBeInViewport()
   })
 
   // Seed 1649203278 (flow-tablet): Enter on "Tap to talk" focuses the conversation heading; the

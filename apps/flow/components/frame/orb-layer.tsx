@@ -74,6 +74,7 @@ export function OrbLayer() {
   const slot = useFlow((s) => s.slots[mode])
   const layer = useRef<HTMLDivElement>(null)
   const orb = useRef<HTMLButtonElement>(null)
+  const returnToHome = useRef(false)
   const placed = useRef<OrbMode | null>(null)
   /** Places the orb now (set while a slot is measured); focus uses it to stay in view. */
   const placeNow = useRef<() => void>(() => {})
@@ -83,6 +84,17 @@ export function OrbLayer() {
     const element = orb.current
     const box = layer.current
     if (!element || !box) return
+    // The ambient layer is pointer-only. Return keyboard focus to its home button.
+    if (mode === "ambient" && slot) {
+      const active = document.activeElement
+      if (
+        active === element ||
+        (returnToHome.current &&
+          (active === document.body || active?.matches("[data-flow-content]")))
+      )
+        slot.closest<HTMLElement>("[data-home-orb]")?.focus()
+      returnToHome.current = false
+    }
     if (!slot) {
       element.style.visibility = "hidden"
       return
@@ -195,13 +207,14 @@ export function OrbLayer() {
           // outside the scroller): seed 1970105581 focused the orb mid-flight from home, off screen.
           placeNow.current()
         }}
-        onClick={() => {
+        onClick={(event) => {
           if (picture) return
           if (mode === "ambient" && !live) {
             void voice.start(false)
             return
           }
-          flowStore.setState({ immersive: true, resultOpen: false })
+          returnToHome.current = !live && event.detail === 0
+          flowStore.setState({ immersive: live, resultOpen: false })
           if (pathname !== "/") router.push("/")
         }}
       >
