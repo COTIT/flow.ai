@@ -3,7 +3,7 @@
   "releaseGate": "pending",
   "releaseCommit": null,
   "imageDigest": null,
-  "observedAt": "2026-12-15T19:10:26.000Z",
+  "observedAt": "2026-12-16T06:18:10.000Z",
   "source": {
     "baseCommit": "ffcf5c8b8b8aad49862b97d1abafde2d97c7a69b",
     "workingTree": "uncommitted",
@@ -13,17 +13,17 @@
     "observation": "Development and Staging, 2026-11-08, owner-approved: system prompt only, adding the record-name rule after the Result beat (\"When a result lists records, say their names or numbers...\") and the plain-language failure paragraph with the \"unsupported: <request>\" discovery signal. Before editing, each agent's prompt hashed equal to the previous template prompt; after publishing, a reload read back a prompt equal to this template's prompt (7463 chars, same SHA-256). The publish review listed only the system prompt as changed. Development: agtvrsn_9401m6xgqeykevqtqmefgnw7zpap (was agtvrsn_2201m6wqvk9qevm82wx048yaw0hj). Staging: agtvrsn_9801m6xgwc66fysscrb26cvpet64 (was agtvrsn_3701m6wsz4ybfyqtqgp25d3n5yjx). Production still runs the previous prompt (agtvrsn_0401m6wvyhz4f80sgpf0vwt57c33) until the owner approves. Previous record: Development: prompt and turn update for talk-back, one-search execute, direct lookups and the idle check-in (agtvrsn_9201m6wpk981esws35nzq6pe4k9c), then the shared execute_genesy_tool swapped for a dev-only copy with identical name, description and schema and force_pre_tool_speech true (agtvrsn_2201m6wqvk9qevm82wx048yaw0hj). A read-only GET verified the exact prompt, turn_timeout 20, silence_end_call_timeout 60 and the tool swap. A dashboard Preview text chat showed the pre-tool line \"Ok, got that, let me check it for you.\" just before the execute_genesy_tool call (orders_list called directly, without discovery); spoken audio was not checked. With explicit owner approval on 2026-11-08, the shared execute_genesy_tool used by Production and Staging was set to force pre-tool speech. A read-only GET showed force_pre_tool_speech true, pre_tool_speech force, and no other tool field changed. With owner approval, the Staging agent then got the template prompt, turn_timeout 20 and silence_end_call_timeout 60 (agtvrsn_3701m6wsz4ybfyqtqgp25d3n5yjx). A read-only GET showed exactly those three fields changed. With owner approval, the Production agent got the same prompt and turn settings (agtvrsn_0401m6wvyhz4f80sgpf0vwt57c33). A read-only GET showed those three fields changed, plus a server-filled widget.terms_html default.",
     "versionId": "agtvrsn_5301m7ad5mf8fb7b1r1ty1wzmm2d",
     "template": "deploy/assistant-agent.template.json",
-    "templateSha256": "3d14806aa7179c2f75f9e994c22f2b2edb576e24b993e44b7ab1124b08693cc7",
+    "templateSha256": "a48eb4385aec37a89e267a1d5204c39081ba5ab5c57b094cb8db089af07814b6",
     "stagingApplied": true,
     "productionApplied": true,
     "previousNativeEvidenceVersionId": "agtvrsn_6301m6s7vrr6fmy9ncebz032r73m",
     "productionProvisioned": true,
-    "productionVersionId": "agtvrsn_2301m9xeyjrpeq1s7xsetn2ctngw",
+    "productionVersionId": "agtvrsn_9501m9yr0gx1fd3918ve8ghmdfhn",
     "temporaryIntegrationKeysReused": true,
     "previousVersionId": "agtvrsn_9501m783xzh9fvkr3e5e0p9axn15",
-    "stagingVersionId": "agtvrsn_6001m9xcbjnkefv8nvpbfxvta439",
-    "previousProductionVersionId": "agtvrsn_0101m9tvcy5sfxkr2kkyxmrw3avn",
-    "previousStagingVersionId": "agtvrsn_3801m9trm7v1fdf94bfb7kk1stjv",
+    "stagingVersionId": "agtvrsn_0901m9yqxrt5e4g8331pb9b4xzst",
+    "previousProductionVersionId": "agtvrsn_2301m9xeyjrpeq1s7xsetn2ctngw",
+    "previousStagingVersionId": "agtvrsn_6001m9xcbjnkefv8nvpbfxvta439",
     "applied": {
       "development": {
         "versionId": "agtvrsn_5301m7ad5mf8fb7b1r1ty1wzmm2d",
@@ -37,23 +37,23 @@
         ]
       },
       "staging": {
-        "versionId": "agtvrsn_6001m9xcbjnkefv8nvpbfxvta439",
+        "versionId": "agtvrsn_0901m9yqxrt5e4g8331pb9b4xzst",
         "previousVersionId": "agtvrsn_6001m9xcbjnkefv8nvpbfxvta439",
         "knowledgeSha256": "d558d36543a0f86d761d486a21392e5c4654365d6ec7da2692e302b2b2d5555e",
         "knowledgeDocuments": 21,
-        "governedSha256": "b0c0082439e67981ae2b77a28c8d9fa35b0861c2d8edf58db058f9954a62ab1f",
-        "templateSha256": "3d14806aa7179c2f75f9e994c22f2b2edb576e24b993e44b7ab1124b08693cc7",
-        "observedAt": "2026-12-15T19:10:00.000Z",
+        "governedSha256": "d9d786f36fa44fcf88ea3863d51a413d9a0b6c588b3dde52ce9f3dbffa556bf1",
+        "templateSha256": "a48eb4385aec37a89e267a1d5204c39081ba5ab5c57b094cb8db089af07814b6",
+        "observedAt": "2026-12-16T06:16:39.000Z",
         "by": "deploy/assistant-agent.sh"
       },
       "production": {
-        "versionId": "agtvrsn_2301m9xeyjrpeq1s7xsetn2ctngw",
+        "versionId": "agtvrsn_9501m9yr0gx1fd3918ve8ghmdfhn",
         "previousVersionId": "agtvrsn_2301m9xeyjrpeq1s7xsetn2ctngw",
         "knowledgeSha256": "d558d36543a0f86d761d486a21392e5c4654365d6ec7da2692e302b2b2d5555e",
         "knowledgeDocuments": 21,
-        "governedSha256": "b0c0082439e67981ae2b77a28c8d9fa35b0861c2d8edf58db058f9954a62ab1f",
-        "templateSha256": "3d14806aa7179c2f75f9e994c22f2b2edb576e24b993e44b7ab1124b08693cc7",
-        "observedAt": "2026-12-15T19:10:26.000Z",
+        "governedSha256": "d9d786f36fa44fcf88ea3863d51a413d9a0b6c588b3dde52ce9f3dbffa556bf1",
+        "templateSha256": "a48eb4385aec37a89e267a1d5204c39081ba5ab5c57b094cb8db089af07814b6",
+        "observedAt": "2026-12-16T06:18:10.000Z",
         "by": "deploy/assistant-agent.sh"
       }
     },
@@ -194,7 +194,7 @@
     "environmentAgentBindings": "Production agent matches verified development conversation/platform settings; private credentials and single-workspace allowlist prepared on server, admission disabled. Applying runtime configuration remains pending deployment.",
     "physicalDevices": "user-owned after production deployment: Android/Chrome and iPhone/Safari microphone, speaker and camera; not tested",
     "agentKnowledgeAhead": "Knowledge d558d36543a0f86d761d486a21392e5c4654365d6ec7da2692e302b2b2d5555e is pending publication to development.",
-    "agentTemplateAhead": "Template a48eb4385aec37a89e267a1d5204c39081ba5ab5c57b094cb8db089af07814b6 with review clarification guidance is pending publication to development, staging and production."
+    "agentTemplateAhead": "Template a48eb4385aec is not yet published by deploy/assistant-agent.sh to: development. Published and read back: staging (agtvrsn_0901m9yqxrt5e4g8331pb9b4xzst), production (agtvrsn_9501m9yr0gx1fd3918ve8ghmdfhn)."
   },
   "scopeCorrection": "User directed stop scope creep: finish existing implementation and queued checks; no added features, test matrices or exhaustive model benchmark.",
   "continuity": {
