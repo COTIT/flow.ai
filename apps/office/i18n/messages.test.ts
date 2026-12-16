@@ -218,8 +218,10 @@ describe("Office messages", () => {
       delivery,
       // Added since chart reports: download and selection labels.
       reports,
+      reviewQuestionHint,
       ...rest
     } = voice as typeof voice & Record<string, unknown>
+    expect(reviewQuestionHint).toEqual(expect.stringMatching(/\S/))
     expect(operationTitles).toBeDefined()
     expect(endShort).toBeDefined()
     expect(endCall).toEqual(expect.any(String))

@@ -122,6 +122,7 @@ export function Pills({
         {pills.map((pill, index) => (
           <li
             key={pill.id}
+            inert={index >= fit}
             style={
               index >= fit
                 ? { position: "absolute", visibility: "hidden" }
@@ -140,6 +141,7 @@ export function Pills({
           </li>
         ))}
         <li
+          inert={fit >= pills.length}
           className="shrink-0"
           style={
             fit >= pills.length

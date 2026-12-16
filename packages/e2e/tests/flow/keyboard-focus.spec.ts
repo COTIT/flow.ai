@@ -364,6 +364,8 @@ test.describe("P9-7: 200% zoom", () => {
       .toBe(true)
     await page.keyboard.press("Enter")
     await expect(items.first()).toBeInViewport()
+    await expect(items.first()).toBeFocused()
+    await expect(items.first()).toHaveCSS("outline-style", "solid")
     await expect(items).not.toHaveText(previous)
     await page.keyboard.press("Escape")
     await expect(focused).toBeFocused()

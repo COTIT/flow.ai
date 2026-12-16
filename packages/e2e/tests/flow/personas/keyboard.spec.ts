@@ -440,6 +440,8 @@ async function walk(
     )
   )
   await page.reload()
+  // Start after home mounts so Shift+Tab cannot target a transient loading control.
+  await expect(page.getByRole("region", { name: sc.yourFlow })).toBeVisible()
   try {
     await persona.run(keyboardSteps(persona, page, options), { count: STEPS })
   } finally {
