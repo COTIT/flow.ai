@@ -6,6 +6,8 @@ import { useTranslations } from "next-intl"
 
 import { Notice } from "@sayla/ui/components/notice"
 
+import { RETRY_FAILED_SCREEN } from "@/lib/load-failure"
+
 /** The part of the Navigation API this guard reads (not in TypeScript's DOM types yet). */
 type NavigateEvent = Event & {
   cancelable: boolean
@@ -40,7 +42,9 @@ export function OfflineNavigation() {
       setBlocked(false)
       const wanted = pending
       pending = null
+      // Reloading the failed screen here would overwrite the queued navigation.
       if (wanted && here() === wanted.from) router.push(wanted.url)
+      else window.dispatchEvent(new Event(RETRY_FAILED_SCREEN))
     }
     // Any later key, tap or typed input (paste, dictation) is a new choice: the old request no
     // longer opens by surprise.

@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl"
 
 import { Button } from "@sayla/ui/components/button"
 import { Notice } from "@sayla/ui/components/notice"
-import { isLoadFailure } from "@/lib/load-failure"
+import { isLoadFailure, RETRY_FAILED_SCREEN } from "@/lib/load-failure"
 
 const watchOnline = (changed: () => void) => {
   addEventListener("online", changed)
@@ -31,8 +31,8 @@ export function ScreenError({ error, reset }: { error: Error; reset: () => void 
   useEffect(() => {
     if (!load) return
     const again = () => location.reload()
-    addEventListener("online", again, { once: true })
-    return () => removeEventListener("online", again)
+    addEventListener(RETRY_FAILED_SCREEN, again, { once: true })
+    return () => removeEventListener(RETRY_FAILED_SCREEN, again)
   }, [load])
 
   return (

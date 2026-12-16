@@ -5,7 +5,8 @@ import type { Page } from "@playwright/test"
 
 import { expectNoHorizontalScroll } from "../../src/test"
 import { designs, expect, test as base } from "./storefront-api"
-import { dock, openNavigation } from "./shell"
+import { dock, openNavigation, s } from "./shell"
+import { notice } from "./offline"
 import { sc } from "./scenes-api"
 import { v } from "./voice"
 
@@ -143,4 +144,24 @@ test("P3-5 a scene whose code never arrived offers a real reload, not the same f
   await expect(page.getByText(sc.sceneError)).toHaveCount(0)
   await expect(page).toHaveURL(/\/scenes\//)
   await expect(page.getByLabel(v.message)).toHaveText(DRAFT)
+})
+
+test("a queued return home takes priority over reloading the failed scene", async ({ page }) => {
+  await page.goto("/")
+  const card = page.getByRole("region", { name: sc.yourFlow }).getByRole("link").first()
+  await expect(card).toBeVisible()
+  const reconnect = await dropMidNavigation(page, { open: () => card.click() })
+  await page.getByLabel(v.message).fill(DRAFT)
+  await page.getByRole("button", { name: s.backHome }).click()
+  await expect(notice(page)).toBeVisible()
+
+  const reloads: string[] = []
+  page.on("request", (request) => {
+    if (request.isNavigationRequest() && request.frame() === page.mainFrame())
+      reloads.push(request.url())
+  })
+  await reconnect()
+  await expect(page.locator("[data-home-orb]")).toBeVisible()
+  await expect(page.getByLabel(v.message)).toHaveText(DRAFT)
+  expect(reloads).toEqual([])
 })

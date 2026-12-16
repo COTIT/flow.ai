@@ -59,6 +59,9 @@ for (const home of ["cold", "cached"]) {
       await page.goto("/")
       await card(page).click()
       await expect(page).toHaveURL(/\/scenes\//)
+      // The shell exposes Back before the scene scripts finish loading.
+      // Interrupted scene loads have separate coverage in screen-load-failure.
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
     } else {
       await page.goto("/scenes/orders")
     }
