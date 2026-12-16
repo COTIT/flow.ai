@@ -109,7 +109,7 @@ test("a farmer's harvest bought in Field, shipped to AFM and sold at its till co
   })
 
   await test.step("the farmer sees the sale credit in their Field passbook", async () => {
-    // 1 kg at TZS 8,000.00 per kg, all of it Gift's.
+    // 1 kg at TZS 8,000 per kg, all of it Gift's.
     const book = (await ops.get(`/farm/persons/${person}/passbook?page_size=100`)) as unknown as Passbook
     const fresh = book.data.filter((l) => !creditsBefore.includes(l.id))
     expect(fresh.map((l) => [l.kind, l.amount.currency, l.amount.minor])).toEqual([["sale_credit", "TZS", 800000]])
@@ -119,7 +119,7 @@ test("a farmer's harvest bought in Field, shipped to AFM and sold at its till co
     await page.goto(`${urls.field}/farm/passbook`)
     // Gift reads Swahili (the account's language): "Mapato ya mauzo" is "Sale credit".
     await expect(page.getByTestId("passbook-line").first()).toContainText("Mapato ya mauzo")
-    await expect(page.getByTestId("passbook-line").first()).toContainText("TZS 8,000.00")
+    await expect(page.getByTestId("passbook-line").first().getByText("TZS 8,000", { exact: true })).toBeVisible()
     await expectNoRawValues(page)
   })
 
@@ -133,7 +133,7 @@ test("a farmer's harvest bought in Field, shipped to AFM and sold at its till co
     await page.getByTestId("payout-id-type").selectOption("nida")
     await page.getByTestId("payout-name-confirmed").check()
     await page.getByTestId("confirm-dialog-confirm").click()
-    await expect(page.getByTestId("payout-done")).toContainText("1,000.00")
+    await expect(page.getByTestId("payout-done")).toContainText(/TZS\s+1,000(?![\d,]|\.\d)/)
     await expectNoRawValues(page)
   })
 })
