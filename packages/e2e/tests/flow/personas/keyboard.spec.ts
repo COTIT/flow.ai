@@ -449,6 +449,29 @@ async function walk(
   }
 }
 
+test("denying microphone access returns keyboard focus to the home orb", async ({
+  page,
+  api,
+}) => {
+  await page.addInitScript(() => {
+    const denied = new Promise<void>((resolve) => {
+      window.addEventListener("deny-mic", () => resolve(), { once: true })
+    })
+    navigator.mediaDevices.getUserMedia = async () => {
+      await denied
+      throw new DOMException("Denied", "NotAllowedError")
+    }
+  })
+  await setup(page, api)
+  await page.goto("/")
+  const orb = page.getByRole("button", { name: shell.tapToTalk, exact: true })
+  await orb.press("Enter")
+  const heading = page.getByRole("heading", { name: shell.conversation })
+  await expect(heading).toBeFocused()
+  await page.evaluate(() => window.dispatchEvent(new Event("deny-mic")))
+  await expect(orb).toBeFocused()
+})
+
 test("keyboard user: no mouse through home, scenes, conversation and reviews", async ({
   persona,
   page,

@@ -119,21 +119,24 @@ export function Dock({ phase }: { phase: SessionPhase["phase"] }) {
   // End left the screen with the call: a keyboard user goes on at the mic (no phone keyboard
   // pops up), or the message box; on home (no message box) at the orb. Never at the page.
   const startVoice = useRef<HTMLButtonElement>(null)
-  const wasConnected = useRef(voice.connected)
+  // A failed microphone start can also remove the focused conversation heading.
+  const inSession = voice.starting || voice.connected
+  const wasInSession = useRef(inSession)
   useEffect(() => {
     const dropped = document.activeElement === document.body
-    if (wasConnected.current && !voice.connected && dropped)
-      requestAnimationFrame(() =>
-        [
+    if (wasInSession.current && !inSession && dropped)
+      requestAnimationFrame(() => {
+        if (document.activeElement !== document.body) return
+        ;[
           startVoice.current?.disabled ? null : startVoice.current,
           composer.current,
           document.querySelector<HTMLElement>("[data-home-orb]"),
         ]
           .find((el) => el && el.offsetParent !== null)
           ?.focus()
-      )
-    wasConnected.current = voice.connected
-  }, [voice.connected])
+      })
+    wasInSession.current = inSession
+  }, [inSession])
   const [previewKey, setPreviewKey] = useState<string | null>(null)
   const live = phase === "live"
   const typing = useFlow((s) => s.typingOpen)
