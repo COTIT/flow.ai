@@ -1,6 +1,7 @@
 // P3-5: online at the tap, the network drops while the next page's code is still loading.
 // The failed page must keep Flow around it (header, dock, draft) and recover once back online.
 // SIMULATED API (storefront-api) and network (routes + context offline).
+import { readFileSync } from "node:fs"
 import type { Page } from "@playwright/test"
 
 import { expectNoHorizontalScroll } from "../../src/test"
@@ -44,6 +45,26 @@ test.beforeEach(({ api, guard }) => void [api, guard])
 const DRAFT = "Half a thought about the shop"
 const failed = (page: Page) => page.getByText("This page couldn't load")
 
+// Simulate a missing Storefront module without breaking the shell or a sibling's prefetch.
+// Resolve this build's scripts from Next's generated metadata without evaluating the JS.
+function storefrontScripts() {
+  const manifest = new URL(
+    "../../../../apps/flow/.next/server/app/(app)/storefront/page_client-reference-manifest.js",
+    import.meta.url
+  )
+  const source = readFileSync(manifest, "utf8")
+  const data = JSON.parse(source.slice(source.indexOf('{"moduleLoading"')).replace(/;\s*$/, "")) as {
+    entryJSFiles: Record<string, string[]>
+  }
+  const files = Object.entries(data.entryJSFiles)
+  const isPage = ([name]: [string, string[]]) => name.endsWith("/storefront/page")
+  const shared = new Set(files.filter((entry) => !isPage(entry)).flatMap(([, paths]) => paths))
+  const scripts = files.filter(isPage).flatMap(([, paths]) => paths)
+    .filter((path) => !shared.has(path)).map((path) => "/_next/" + path)
+  expect(scripts.length, "Storefront has a separate client bundle").toBeGreaterThan(0)
+  return new Set(scripts)
+}
+
 async function openStorefront(page: Page) {
   await (await openNavigation(page)).getByRole("link", { name: "Storefront", exact: true }).click()
 }
@@ -53,11 +74,18 @@ async function openStorefront(page: Page) {
  * online), then the network is gone. Returns `back()` to bring it back.
  */
 async function dropMidNavigation(page: Page, { offline = true, open = openStorefront } = {}) {
+  const target = open === openStorefront ? storefrontScripts() : undefined
+  const matches = (url: URL) => target ? target.has(url.pathname) : url.pathname.startsWith("/_next/static/")
   down.set(page, true)
-  await page.route("**/_next/static/**", (route) =>
+  await page.route(matches, (route) =>
     down.get(page) ? route.abort("internetdisconnected") : route.fallback()
   )
-  await open(page)
+  await Promise.all([
+    page.waitForEvent("requestfailed", (request) =>
+      matches(new URL(request.url())) && request.failure()?.errorText === "net::ERR_INTERNET_DISCONNECTED"
+    ),
+    open(page),
+  ])
   if (offline) {
     // Let the route payload arrive and the missing script reach the error boundary.
     // Going offline before that point can abort navigation itself on slower runners.
