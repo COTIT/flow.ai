@@ -1,0 +1,20 @@
+# Selected by env_setup only for an explicitly enabled Office assistant.
+services:
+  office:
+    environment:
+      MCP_ENABLED: "true"
+      MCP_ORIGIN: https://office.genesy.app
+      MCP_DATABASE_URL_FILE: /run/secrets/mcp_database_url
+      MCP_ENCRYPTION_KEY_FILE: /run/secrets/mcp_encryption_key
+      MCP_CLAUDE_SECRET_FILE: /run/secrets/mcp_claude_secret
+      MCP_CHATGPT_SECRET_FILE: /run/secrets/mcp_chatgpt_secret
+    secrets: [mcp_database_url, mcp_encryption_key, mcp_claude_secret, mcp_chatgpt_secret]
+secrets:
+  mcp_database_url:
+    file: ${SECRETS_DIR:-./secrets}/mcp_database_url
+  mcp_encryption_key:
+    file: ${SECRETS_DIR:-./secrets}/mcp_encryption_key
+  mcp_claude_secret:
+    file: ${SECRETS_DIR:-./secrets}/mcp_claude_secret
+  mcp_chatgpt_secret:
+    file: ${SECRETS_DIR:-./secrets}/mcp_chatgpt_secret

@@ -4,6 +4,12 @@ import { getTranslations, setRequestLocale } from "next-intl/server"
 import { headers } from "next/headers"
 
 import "@sayla/ui/globals.css"
+import "@sayla/ui/sayla.css"
+import "./landing.css"
+import "./mobile.css"
+import "./studio.css"
+import "./chapters.css"
+import "./integration.css"
 import type { Locale } from "@sayla/i18n/locales"
 import { fontSans } from "@sayla/ui/lib/fonts"
 import { cn } from "@sayla/ui/lib/utils"
@@ -27,7 +33,7 @@ export async function RootLayout({
       suppressHydrationWarning
       className={cn("font-sans antialiased", fontSans.variable)}
     >
-      <body>
+      <body className="theme-glass theme-sayla">
         <NextIntlClientProvider>
           <ThemeProvider nonce={nonce}>{children}</ThemeProvider>
         </NextIntlClientProvider>
@@ -44,7 +50,7 @@ export async function localeMetadata(locale: Locale): Promise<Metadata> {
     metadataBase: new URL(process.env.SITE_URL ?? SITE),
     ...pageMetadata(
       locale,
-      { title: t("seoTitle"), description: t("description") },
+      { title: t("title"), description: t("description") },
       noindex()
     ),
   }

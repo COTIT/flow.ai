@@ -211,6 +211,8 @@ it("signs the follow-up cookie and turns record paths into route patterns", asyn
   expect(routePattern("/settings/storefront")).toBe("/settings/storefront")
   expect(routePattern("/invoices/1042")).toBe("/invoices/[id]")
   expect(routePattern("/products/afm-coffee-250g")).toBe("/products/[id]")
+  expect(routePattern("/mcp")).toBeUndefined()
+  expect(routePattern("/.well-known/oauth-protected-resource/api/mcp")).toBeUndefined()
   expect(routePattern("/sso")).toBeUndefined()
   expect(routePattern("/voice")).toBeUndefined()
   expect(routePattern("/voice/secure")).toBeUndefined()
@@ -228,7 +230,10 @@ it("knows every static Office page segment, so new pages keep their names", asyn
   const found = new Set<string>()
   const walk = (dir: string) => {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
-      if (!entry.isDirectory() || (dir === "app" && entry.name === "api"))
+      if (
+        !entry.isDirectory() ||
+        (dir === "app" && ["api", ".well-known"].includes(entry.name))
+      )
         continue
       if (!/^[[(]/.test(entry.name)) found.add(entry.name)
       walk(join(dir, entry.name))

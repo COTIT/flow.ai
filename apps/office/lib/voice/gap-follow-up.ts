@@ -102,6 +102,7 @@ export const ROUTE_SEGMENTS = new Set([
   "mappings",
   "matching",
   "replenishment",
+  "mcp",
   "members",
   "negative",
   "new",
@@ -159,6 +160,7 @@ export function routePattern(pathname: string): string | undefined {
     !segments.length ||
     segments[0] === "sso" || // Automatic login redirects are not page choices.
     segments[0] === "voice" ||
+    segments[0] === "mcp" || // Consent and review handoffs are private.
     segments[0] === "api" ||
     segments.some((s) => s.includes("."))
   )

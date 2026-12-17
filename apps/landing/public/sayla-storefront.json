@@ -1,0 +1,2934 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Sayla Storefront",
+    "version": "0.1.0",
+    "description": "Partner API. A server-side bearer key selects one workspace. See x-sayla-scope for each operation."
+  },
+  "servers": [
+    {
+      "url": "https://api.genesy.app/v1"
+    }
+  ],
+  "paths": {
+    "/storefront/products": {
+      "get": {
+        "operationId": "storefront_products_list",
+        "parameters": [
+          {
+            "description": "1-based; junk falls back to 1.",
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Default 50, max 100.",
+            "in": "query",
+            "name": "page_size",
+            "required": false,
+            "schema": {
+              "format": "int64",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Only products of this category (`GET /storefront/categories`); an unknown or foreign id\ngives an empty list.",
+            "in": "query",
+            "name": "category",
+            "required": false,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Paginated_StorefrontProduct"
+                }
+              }
+            },
+            "description": "One page of sellable products"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing, unknown or revoked app key"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Key lacks `catalog:read`"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Busy or timed out; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "app_key": []
+          }
+        ],
+        "summary": "List sellable products",
+        "tags": [
+          "storefront"
+        ],
+        "x-sayla-scope": "catalog:read"
+      }
+    },
+    "/storefront/products/{product}": {
+      "get": {
+        "operationId": "storefront_products_get",
+        "parameters": [
+          {
+            "description": "Product id",
+            "in": "path",
+            "name": "product",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_StorefrontProduct"
+                }
+              }
+            },
+            "description": "The product with its variants"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing, unknown or revoked app key"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Key lacks `catalog:read`"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Unknown, unsellable or another workspace's product"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Busy or timed out; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "app_key": []
+          }
+        ],
+        "summary": "Get a sellable product",
+        "tags": [
+          "storefront"
+        ],
+        "x-sayla-scope": "catalog:read"
+      }
+    },
+    "/storefront/categories": {
+      "get": {
+        "operationId": "storefront_categories_list",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_Vec_StorefrontCategory"
+                }
+              }
+            },
+            "description": "Categories by name; empty ones left out"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing, unknown or revoked app key"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Key lacks `catalog:read`"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Busy or timed out; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "app_key": []
+          }
+        ],
+        "summary": "List categories with sellable products",
+        "tags": [
+          "storefront"
+        ],
+        "x-sayla-scope": "catalog:read"
+      }
+    },
+    "/storefront/lots/{code}": {
+      "get": {
+        "operationId": "storefront_lots_get",
+        "parameters": [
+          {
+            "description": "The lot's public code (from the QR link)",
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_PublicLot"
+                }
+              }
+            },
+            "description": "Batch, product and published passport"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing, unknown or revoked app key"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Key lacks `catalog:read`"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "No published lot with this code in the key's workspace"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Busy or timed out; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "app_key": []
+          }
+        ],
+        "summary": "Public page of a lot",
+        "tags": [
+          "storefront"
+        ],
+        "x-sayla-scope": "catalog:read"
+      }
+    },
+    "/storefront/pages/home": {
+      "get": {
+        "operationId": "storefront_design_published",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_Option_StorefrontPublishedDesign"
+                }
+              }
+            },
+            "description": "Published revision and public catalog collections, or null before publication"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing or invalid app key"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Key lacks catalog:read"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Busy or timed out; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "app_key": []
+          }
+        ],
+        "summary": "Public design retrieval can follow published pointer only.",
+        "tags": [
+          "storefront_design"
+        ],
+        "x-sayla-scope": "catalog:read"
+      }
+    },
+    "/storefront/shipping-options": {
+      "get": {
+        "operationId": "storefront_shipping_options",
+        "parameters": [
+          {
+            "description": "Destination, ISO 3166-1 alpha-2.",
+            "example": "US",
+            "in": "query",
+            "name": "country",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_Vec_StorefrontShippingOption"
+                }
+              }
+            },
+            "description": "Selectable methods with price and lead time for the country; empty = no shipping there"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing, unknown or revoked app key"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Key lacks `checkout:write`"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableBody"
+                }
+              }
+            },
+            "description": "Missing or invalid country"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Busy or timed out; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "app_key": []
+          }
+        ],
+        "summary": "Delivery speeds for a country",
+        "tags": [
+          "storefront"
+        ],
+        "x-sayla-scope": "checkout:write"
+      }
+    },
+    "/storefront/orders": {
+      "post": {
+        "description": "Reserves stock. Use a unique Idempotency-Key per order and reuse it only for the identical request.",
+        "operationId": "storefront_orders_create",
+        "parameters": [
+          {
+            "description": "1 to 255 visible characters. A retry with the same key and request replays the first answer; another request or another key's use of it is a 422. Kept for a day.",
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckoutRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_StorefrontOrder"
+                }
+              }
+            },
+            "description": "Awaiting payment; the stock is held until `expires_at`; a picked shipment method's fee is in the totals"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing, unknown or revoked app key"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Key lacks `checkout:write`"
+          },
+          "408": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Request body arrived too slowly"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Request body too large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableBody"
+                }
+              }
+            },
+            "description": "Invalid lines or customer, a price sent, not enough stock, or invalid Idempotency-Key, or a shipment method not selectable for the customer's country"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Busy or timed out; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "app_key": []
+          }
+        ],
+        "summary": "Place a web order",
+        "tags": [
+          "storefront"
+        ],
+        "x-sayla-scope": "checkout:write"
+      }
+    },
+    "/storefront/orders/{order}": {
+      "get": {
+        "operationId": "storefront_orders_get",
+        "parameters": [
+          {
+            "description": "Order id",
+            "in": "path",
+            "name": "order",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_StorefrontOrder"
+                }
+              }
+            },
+            "description": "Ids, number, status, totals and currency; never the customer"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing, unknown or revoked app key"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Key lacks `checkout:write`"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Unknown order, an office order, or another workspace's"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Busy or timed out; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "app_key": []
+          }
+        ],
+        "summary": "Get a web order",
+        "tags": [
+          "storefront"
+        ],
+        "x-sayla-scope": "checkout:write"
+      }
+    },
+    "/storefront/orders/{order}/payment": {
+      "post": {
+        "description": "503 with code `payment_setup_required` when merchant setup is incomplete or new collections are disabled; retrying cannot complete setup. Legacy providers return 503 `no payment provider configured` without a provider. Other failures can follow an accepted submission: check the order before retrying.",
+        "operationId": "storefront_orders_payment",
+        "parameters": [
+          {
+            "description": "Order id",
+            "in": "path",
+            "name": "order",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope_PaymentIntentResource"
+                }
+              }
+            },
+            "description": "The order's payment intent (the same one on every call while it is open)"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Missing, unknown or revoked app key"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Key lacks `checkout:write`"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Unknown order, an office order, or another workspace's"
+          },
+          "408": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Request body arrived too slowly"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "The order isn't awaiting payment (paid, expired or cancelled)"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Request body too large"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UnprocessableBody"
+                }
+              }
+            },
+            "description": "Invalid redirect_url"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Too many requests",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Server error"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MessageBody"
+                }
+              }
+            },
+            "description": "Busy or timed out; retry later",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "app_key": []
+          }
+        ],
+        "summary": "Start or resume the payment",
+        "tags": [
+          "storefront"
+        ],
+        "x-sayla-scope": "checkout:write"
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "app_key": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Partner app key from the workspace owner or administrator."
+      }
+    },
+    "schemas": {
+      "Paginated_StorefrontProduct": {
+        "description": "One page of results plus paging details.",
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontProduct"
+            },
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "type": "object"
+      },
+      "StorefrontProduct": {
+        "description": "A product the shop may sell. Prices are integer minor units (cents) of `currency`; `currency_decimals` says where the decimal point goes.",
+        "properties": {
+          "available_stock": {
+            "description": "Available quantity as decimal text, or null for untracked products.",
+            "example": "7.50",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "barcode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "brand": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "category": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CategoryRef",
+                "description": "The product's main category; null when it has none."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "currency": {
+            "description": "ISO 4217 code.",
+            "example": "EUR",
+            "type": "string"
+          },
+          "currency_decimals": {
+            "example": 2,
+            "format": "int32",
+            "type": "integer"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ean13": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "images": {
+            "description": "The product's own images in order, as signed links (fetch before `expires_at`).",
+            "items": {
+              "$ref": "#/components/schemas/Link"
+            },
+            "type": "array"
+          },
+          "labels": {
+            "description": "Short public labels to show as chips, in order.",
+            "example": [
+              "Raw",
+              "Unheated"
+            ],
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "name": {
+            "type": "string"
+          },
+          "passport": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PassportRef",
+                "description": "The lot passport of the jar the shop sells next: the published, released, unexpired lot\nwith free stock and the earliest expiry or best-before (undated last). Read it at\n`GET /storefront/lots/{public_code}`. Null when no such lot."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "price_gross": {
+            "description": "One unit incl the product's VAT, minor units: what checkout charges for quantity 1.",
+            "example": 1250,
+            "format": "int64",
+            "type": "integer"
+          },
+          "price_net": {
+            "description": "Price excluding VAT, in minor units.",
+            "example": 1033,
+            "format": "int64",
+            "type": "integer"
+          },
+          "short_description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "stock_status": {
+            "description": "`in_stock`, `low` (at most the workspace's `product.low_stock_threshold` units left,\ndefault 5) or `sold_out` (none available); null when the product isn't stock-tracked.",
+            "example": "low",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "type": {
+            "description": "physical, digital, service, giftcard, …",
+            "type": "string"
+          },
+          "variants": {
+            "description": "Default variant first.",
+            "items": {
+              "$ref": "#/components/schemas/StorefrontVariant"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "brand",
+          "type",
+          "short_description",
+          "description",
+          "ean13",
+          "barcode",
+          "price_gross",
+          "price_net",
+          "currency",
+          "currency_decimals",
+          "available_stock",
+          "stock_status",
+          "labels",
+          "category",
+          "passport",
+          "images",
+          "variants"
+        ],
+        "type": "object"
+      },
+      "CategoryRef": {
+        "description": "A product's category, as the shop links it (`?category=<id>`).",
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object"
+      },
+      "Link": {
+        "description": "A signed download link.",
+        "properties": {
+          "expires_at": {
+            "description": "Fetch before this; ask the page again for a fresh link.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "expires_at"
+        ],
+        "type": "object"
+      },
+      "PassportRef": {
+        "description": "Where a product's lot passport lives.",
+        "properties": {
+          "public_code": {
+            "example": "7K3M9Q2XAB",
+            "type": "string"
+          }
+        },
+        "required": [
+          "public_code"
+        ],
+        "type": "object"
+      },
+      "StorefrontVariant": {
+        "description": "A sellable variant of a product.",
+        "properties": {
+          "barcode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ean13": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "images": {
+            "description": "This variant's own images in order, as signed links.",
+            "items": {
+              "$ref": "#/components/schemas/Link"
+            },
+            "type": "array"
+          },
+          "is_default": {
+            "type": "boolean"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/VariantOption"
+            },
+            "type": "array"
+          },
+          "price_gross": {
+            "description": "One unit of this variant incl the product's VAT, minor units: what checkout charges.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "price_net": {
+            "description": "This variant's catalog price excl VAT, minor units.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "sku": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "sku",
+          "barcode",
+          "ean13",
+          "is_default",
+          "price_gross",
+          "price_net",
+          "options",
+          "images"
+        ],
+        "type": "object"
+      },
+      "VariantOption": {
+        "description": "One option value of a variant.",
+        "properties": {
+          "type": {
+            "example": "Size",
+            "type": "string"
+          },
+          "value": {
+            "example": "500 g",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "value"
+        ],
+        "type": "object"
+      },
+      "Meta": {
+        "description": "Paging details. `total` counts matches across all pages.",
+        "properties": {
+          "current_page": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "from": {
+            "description": "1-based index of first row on this page; null when the page is empty.",
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "last_page": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "per_page": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "to": {
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "total": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "current_page",
+          "from",
+          "last_page",
+          "per_page",
+          "to",
+          "total"
+        ],
+        "type": "object"
+      },
+      "MessageBody": {
+        "description": "A short message: `ok` after an action, or what went wrong.",
+        "properties": {
+          "code": {
+            "description": "Stable machine-readable reason, when the caller must distinguish setup from retry.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "type": "object"
+      },
+      "Envelope_StorefrontProduct": {
+        "description": "Success body: the result under `data`.",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/StorefrontProduct"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "Envelope_Vec_StorefrontCategory": {
+        "description": "Success body: the result under `data`.",
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontCategory"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "StorefrontCategory": {
+        "description": "A category the shop can browse: only ones holding sellable products.",
+        "properties": {
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "product_count": {
+            "description": "Sellable web products in it (never 0).",
+            "example": 12,
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "description",
+          "product_count"
+        ],
+        "type": "object"
+      },
+      "Envelope_PublicLot": {
+        "description": "Success body: the result under `data`.",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/PublicLot"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "PublicLot": {
+        "description": "Public page of one lot: batch, product, published passport.",
+        "properties": {
+          "best_before": {
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "code": {
+            "type": "string"
+          },
+          "expires_on": {
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "farmers": {
+            "description": "Who grew it, per village (supply lots); empty otherwise.",
+            "items": {
+              "$ref": "#/components/schemas/PublicFarmerGroup"
+            },
+            "type": "array"
+          },
+          "origin": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "passport": {
+            "$ref": "#/components/schemas/PublicPassport"
+          },
+          "produced_on": {
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "product": {
+            "$ref": "#/components/schemas/PublicProduct"
+          },
+          "public_code": {
+            "type": "string"
+          },
+          "status": {
+            "description": "`released`, `quarantine` or `recalled` (a recall is shown, not hidden).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "public_code",
+          "status",
+          "produced_on",
+          "best_before",
+          "expires_on",
+          "origin",
+          "product",
+          "passport",
+          "farmers"
+        ],
+        "type": "object"
+      },
+      "PublicFarmerGroup": {
+        "description": "Who grew a lot, per village: no names, contacts, exact places or money (G10). The count is\nnull below 3 farmers, so a small group can't be told apart.",
+        "properties": {
+          "farmers": {
+            "description": "Number of farmers; null when fewer than 3.",
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "harvest_end": {
+            "description": "Latest harvest end of their crop cycles.",
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "harvest_start": {
+            "description": "Earliest harvest start of their crop cycles.",
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "village": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "village",
+          "farmers",
+          "harvest_start",
+          "harvest_end"
+        ],
+        "type": "object"
+      },
+      "PublicPassport": {
+        "description": "The published passport with links in place of file ids.",
+        "properties": {
+          "banner": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Link"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "certificates": {
+            "items": {
+              "$ref": "#/components/schemas/PublicCertificate"
+            },
+            "type": "array"
+          },
+          "intro": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "map": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/MapPoint"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "materials": {
+            "items": {
+              "$ref": "#/components/schemas/Material"
+            },
+            "type": "array"
+          },
+          "origin": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Origin"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "published_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "story": {
+            "items": {
+              "$ref": "#/components/schemas/PublicBlock"
+            },
+            "type": "array"
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "version": {
+            "format": "int32",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "title",
+          "intro",
+          "banner",
+          "origin",
+          "map",
+          "materials",
+          "certificates",
+          "story",
+          "version",
+          "published_at"
+        ],
+        "type": "object"
+      },
+      "PublicCertificate": {
+        "description": "A certificate with its document link (null when the file is gone).",
+        "properties": {
+          "file": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Link"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "issuer": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "number": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "valid_until": {
+            "format": "date",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "issuer",
+          "number",
+          "valid_until",
+          "file"
+        ],
+        "type": "object"
+      },
+      "MapPoint": {
+        "additionalProperties": false,
+        "description": "A map pin, rounded to 2 decimals (about 1 km) when saved: never an exact farm point.",
+        "properties": {
+          "label": {
+            "maxLength": 120,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lat": {
+            "format": "double",
+            "maximum": 90,
+            "minimum": -90,
+            "type": "number"
+          },
+          "lng": {
+            "format": "double",
+            "maximum": 180,
+            "minimum": -180,
+            "type": "number"
+          }
+        },
+        "required": [
+          "lat",
+          "lng"
+        ],
+        "type": "object"
+      },
+      "Material": {
+        "additionalProperties": false,
+        "description": "One ingredient or material.",
+        "properties": {
+          "name": {
+            "maxLength": 120,
+            "type": "string"
+          },
+          "origin": {
+            "maxLength": 120,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "share_bp": {
+            "description": "Share in basis points (10000 = 100%).",
+            "format": "int32",
+            "maximum": 10000,
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "Origin": {
+        "additionalProperties": false,
+        "description": "Where the lot comes from.",
+        "properties": {
+          "country": {
+            "description": "ISO 3166-1 alpha-2, stored upper case.",
+            "example": "TZ",
+            "type": "string"
+          },
+          "place": {
+            "maxLength": 120,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "region": {
+            "maxLength": 120,
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "country"
+        ],
+        "type": "object"
+      },
+      "PublicBlock": {
+        "description": "A story block; image blocks carry a link (null when the file is gone).",
+        "oneOf": [
+          {
+            "properties": {
+              "body": {
+                "type": "string"
+              },
+              "kind": {
+                "enum": [
+                  "text"
+                ],
+                "type": "string"
+              },
+              "title": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "title",
+              "body",
+              "kind"
+            ],
+            "type": "object"
+          },
+          {
+            "properties": {
+              "caption": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "image": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/Link"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "kind": {
+                "enum": [
+                  "image"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "image",
+              "caption",
+              "kind"
+            ],
+            "type": "object"
+          },
+          {
+            "properties": {
+              "items": {
+                "items": {
+                  "$ref": "#/components/schemas/Fact"
+                },
+                "type": "array"
+              },
+              "kind": {
+                "enum": [
+                  "facts"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "items",
+              "kind"
+            ],
+            "type": "object"
+          },
+          {
+            "properties": {
+              "by": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "kind": {
+                "enum": [
+                  "quote"
+                ],
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "text",
+              "by",
+              "kind"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "Fact": {
+        "additionalProperties": false,
+        "description": "A label/value pair in a facts block.",
+        "properties": {
+          "label": {
+            "maxLength": 60,
+            "type": "string"
+          },
+          "value": {
+            "maxLength": 120,
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "value"
+        ],
+        "type": "object"
+      },
+      "PublicProduct": {
+        "description": "The lot's product, public fields only.",
+        "properties": {
+          "brand": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "short_description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "name",
+          "brand",
+          "short_description"
+        ],
+        "type": "object"
+      },
+      "Envelope_Option_StorefrontPublishedDesign": {
+        "description": "Success body: the result under `data`.",
+        "properties": {
+          "data": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/StorefrontPublishedDesign"
+              }
+            ]
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "StorefrontPublishedDesign": {
+        "description": "Public payload; draft state and actor snapshots never included.",
+        "properties": {
+          "collections": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontDesignCollection"
+            },
+            "type": "array"
+          },
+          "document": {
+            "$ref": "#/components/schemas/StorefrontDesignDocument"
+          },
+          "revision_id": {
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "revision_id",
+          "document",
+          "collections"
+        ],
+        "type": "object"
+      },
+      "StorefrontDesignCollection": {
+        "description": "Bounded catalog data supplied outside presentation JSONB.",
+        "properties": {
+          "products": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontProduct"
+            },
+            "type": "array"
+          },
+          "section_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "section_id",
+          "products"
+        ],
+        "type": "object"
+      },
+      "StorefrontDesignDocument": {
+        "additionalProperties": false,
+        "description": "Versioned presentation document; Rust defines shared OpenAPI/TypeScript shape.",
+        "properties": {
+          "page": {
+            "$ref": "#/components/schemas/StorefrontDesignPage"
+          },
+          "schema_version": {
+            "format": "int32",
+            "maximum": 1,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontDesignSection"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "type": "array"
+          },
+          "theme": {
+            "$ref": "#/components/schemas/StorefrontDesignTheme"
+          }
+        },
+        "required": [
+          "schema_version",
+          "page",
+          "theme",
+          "sections"
+        ],
+        "type": "object"
+      },
+      "StorefrontDesignPage": {
+        "description": "Only home is configurable in phase one.",
+        "enum": [
+          "home"
+        ],
+        "type": "string"
+      },
+      "StorefrontDesignSection": {
+        "description": "Closed, flat section union; no HTML, scripts, media URLs or arbitrary CSS.",
+        "oneOf": [
+          {
+            "maxProperties": 3,
+            "properties": {
+              "id": {
+                "maxLength": 64,
+                "minLength": 1,
+                "pattern": "^[a-z][a-z0-9-]{0,63}$",
+                "type": "string"
+              },
+              "props": {
+                "$ref": "#/components/schemas/StorefrontHeroProps"
+              },
+              "type": {
+                "enum": [
+                  "hero"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "props",
+              "type"
+            ],
+            "type": "object"
+          },
+          {
+            "maxProperties": 3,
+            "properties": {
+              "id": {
+                "maxLength": 64,
+                "minLength": 1,
+                "pattern": "^[a-z][a-z0-9-]{0,63}$",
+                "type": "string"
+              },
+              "props": {
+                "$ref": "#/components/schemas/StorefrontProductGridProps"
+              },
+              "type": {
+                "enum": [
+                  "product_grid"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "props",
+              "type"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "StorefrontHeroProps": {
+        "additionalProperties": false,
+        "description": "Plain-text hero; CTA always opens `/shop`.",
+        "properties": {
+          "body": {
+            "maxLength": 1000,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "heading": {
+            "maxLength": 160,
+            "minLength": 1,
+            "type": "string"
+          },
+          "layout": {
+            "$ref": "#/components/schemas/StorefrontHeroLayout"
+          }
+        },
+        "required": [
+          "heading"
+        ],
+        "type": "object"
+      },
+      "StorefrontHeroLayout": {
+        "description": "Reviewed hero composition.",
+        "enum": [
+          "centered",
+          "split"
+        ],
+        "type": "string"
+      },
+      "StorefrontProductGridProps": {
+        "additionalProperties": false,
+        "description": "Bounded collection binding; prices and inventory are never design props.",
+        "properties": {
+          "category_id": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "columns": {
+            "$ref": "#/components/schemas/StorefrontDesignColumns"
+          },
+          "heading": {
+            "maxLength": 160,
+            "minLength": 1,
+            "type": "string"
+          },
+          "limit": {
+            "default": 6,
+            "format": "int32",
+            "maximum": 12,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "source": {
+            "$ref": "#/components/schemas/StorefrontDesignSource"
+          }
+        },
+        "required": [
+          "heading"
+        ],
+        "type": "object"
+      },
+      "StorefrontDesignColumns": {
+        "additionalProperties": false,
+        "description": "Fixed responsive product columns.",
+        "properties": {
+          "desktop": {
+            "format": "int32",
+            "maximum": 4,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "mobile": {
+            "format": "int32",
+            "maximum": 2,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "tablet": {
+            "format": "int32",
+            "maximum": 3,
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "mobile",
+          "tablet",
+          "desktop"
+        ],
+        "type": "object"
+      },
+      "StorefrontDesignSource": {
+        "description": "Only existing public catalog data may supply products.",
+        "enum": [
+          "catalog"
+        ],
+        "type": "string"
+      },
+      "StorefrontDesignTheme": {
+        "description": "Reviewed, contrast-safe presentation presets.",
+        "enum": [
+          "forest",
+          "neutral"
+        ],
+        "type": "string"
+      },
+      "Envelope_Vec_StorefrontShippingOption": {
+        "description": "Success body: the result under `data`.",
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontShippingOption"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "StorefrontShippingOption": {
+        "description": "A delivery speed the customer can pick for one country.",
+        "properties": {
+          "currency": {
+            "example": "USD",
+            "type": "string"
+          },
+          "decimals": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "delivery_days": {
+            "description": "`lead_time_hours` in whole days, rounded up.",
+            "example": 2,
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "lead_time_hours": {
+            "description": "Promised delivery time.",
+            "example": 48,
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "name": {
+            "example": "Express",
+            "type": "string"
+          },
+          "price_net": {
+            "description": "Shipping price excl tax, minor units. Its tax follows the cart's goods, so it shows on\nthe placed order (`shipping.vat`).",
+            "example": 1495,
+            "format": "int64",
+            "type": "integer"
+          },
+          "shipment_method_id": {
+            "description": "Send as `shipment_method_id` when placing the order.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "shipment_method_id",
+          "name",
+          "currency",
+          "decimals",
+          "price_net",
+          "lead_time_hours",
+          "delivery_days"
+        ],
+        "type": "object"
+      },
+      "UnprocessableBody": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/ValidationErrorBody"
+          },
+          {
+            "$ref": "#/components/schemas/MessageBody"
+          }
+        ],
+        "description": "Invalid input (`errors` lists fields), or a business rule refused the request (`message` only)"
+      },
+      "ValidationErrorBody": {
+        "description": "Validation failed. `errors` maps each field to its messages.",
+        "properties": {
+          "errors": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "propertyNames": {
+              "type": "string"
+            },
+            "type": "object"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "message",
+          "errors"
+        ],
+        "type": "object"
+      },
+      "CheckoutRequest": {
+        "description": "A web order. Prices come from the catalog; stock is held until paid or expired.",
+        "properties": {
+          "customer": {
+            "$ref": "#/components/schemas/CustomerRequest"
+          },
+          "lines": {
+            "description": "1 to 50 lines: `product_id`, optional `product_variant_id`, `quantity` (at most 1000).",
+            "items": {
+              "$ref": "#/components/schemas/LineRequest"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "type": "array"
+          },
+          "shipment_method_id": {
+            "description": "Delivery speed from `GET /storefront/shipping-options` for the customer's country\n(shipping address, else billing). Absent = no shipping fee.",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "customer",
+          "lines"
+        ],
+        "type": "object"
+      },
+      "CustomerRequest": {
+        "description": "The web customer, kept on the order for the office; never sent back to the shop or in\nevents.",
+        "properties": {
+          "billing_address": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "email": {
+            "example": "kim@example.com",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 255,
+            "type": "string"
+          },
+          "phone": {
+            "maxLength": 50,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "shipping_address": {
+            "description": "Free-form address object (street, city, country, ...), at most 4 KiB.",
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "email",
+          "name"
+        ],
+        "type": "object",
+        "anyOf": [
+          {
+            "required": [
+              "shipping_address"
+            ],
+            "properties": {
+              "shipping_address": {
+                "type": "object",
+                "required": [
+                  "country"
+                ],
+                "properties": {
+                  "country": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z]{2}$"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "required": [
+              "billing_address"
+            ],
+            "properties": {
+              "billing_address": {
+                "type": "object",
+                "required": [
+                  "country"
+                ],
+                "properties": {
+                  "country": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z]{2}$"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "LineRequest": {
+        "description": "One storefront order line at the catalog price.",
+        "properties": {
+          "product_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "product_variant_id": {
+            "description": "A variant of the product; its price wins.",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "quantity": {
+            "description": "0.01 to 1000, up to two decimal places.",
+            "oneOf": [
+              {
+                "type": "number",
+                "minimum": 0.01,
+                "maximum": 1000,
+                "multipleOf": 0.01
+              },
+              {
+                "type": "string",
+                "pattern": "^(?:1000(?:[.]0{1,2})?|[1-9][0-9]{0,2}(?:[.][0-9]{1,2})?|0[.](?:[1-9][0-9]?|0[1-9]))$"
+              }
+            ],
+            "example": "1"
+          }
+        },
+        "required": [
+          "product_id",
+          "quantity"
+        ],
+        "type": "object",
+        "additionalProperties": false
+      },
+      "Envelope_StorefrontOrder": {
+        "description": "Success body: the result under `data`.",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/StorefrontOrder"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "StorefrontOrder": {
+        "description": "What the shop sees of its order: ids, number, status, totals and currency; never the\ncustomer.",
+        "properties": {
+          "currency": {
+            "example": "EUR",
+            "type": "string"
+          },
+          "decimals": {
+            "format": "int32",
+            "type": "integer"
+          },
+          "expires_at": {
+            "description": "When an unpaid order gives its stock back.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "lines": {
+            "description": "What was ordered, in order.",
+            "items": {
+              "$ref": "#/components/schemas/StorefrontOrderLine"
+            },
+            "type": "array"
+          },
+          "number": {
+            "example": "ORD-0001",
+            "type": "string"
+          },
+          "online_payment_enabled": {
+            "description": "Local Globadyme setup permits a new collection or resuming this bound live attempt.\nAbsent for legacy providers; this does not verify the provider login or connection.",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "paid_at": {
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "payment_attention": {
+            "description": "Gateway evidence needs operator review; never initiate another charge.",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "payment_status": {
+            "description": "Bound gateway submission state; absent before first collection.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "shipping": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontShipping",
+                "description": "The picked delivery speed and its fee (in `subtotal`, `vat` and `total`); null = none."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "description": "`awaiting_payment`, `open` (paid), `cancelled` (expired), `completed`, ...",
+            "type": "string"
+          },
+          "subtotal": {
+            "description": "Minor units, excl VAT.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "total": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "tracking": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontTracking",
+                "description": "The parcel once a label is bought; null before."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "vat": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "status",
+          "currency",
+          "decimals",
+          "subtotal",
+          "vat",
+          "total",
+          "expires_at",
+          "paid_at",
+          "lines",
+          "shipping",
+          "tracking"
+        ],
+        "type": "object"
+      },
+      "StorefrontOrderLine": {
+        "description": "One line of a web order, as the customer may see it.",
+        "properties": {
+          "product_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "product_variant_id": {
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "quantity": {
+            "example": "2.00",
+            "type": "string"
+          },
+          "title": {
+            "example": "Raw honey 500 g",
+            "type": "string"
+          },
+          "total_gross": {
+            "description": "The line incl VAT, minor units (the line's own VAT; the order's VAT is per rate).",
+            "example": 2725,
+            "format": "int64",
+            "type": "integer"
+          },
+          "unit_price_gross": {
+            "description": "One unit incl VAT, minor units; null only when out of range.",
+            "example": 1363,
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "title",
+          "product_id",
+          "product_variant_id",
+          "quantity",
+          "unit_price_gross",
+          "total_gross"
+        ],
+        "type": "object"
+      },
+      "StorefrontShipping": {
+        "description": "A web order's delivery speed and fee, minor units.",
+        "properties": {
+          "gross": {
+            "description": "`net + vat`.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "lead_time_hours": {
+            "description": "Promised delivery time for the order's country.",
+            "example": 48,
+            "format": "int32",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "name": {
+            "example": "Express",
+            "type": "string"
+          },
+          "net": {
+            "description": "Fee excl tax.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "shipment_method_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "vat": {
+            "description": "Tax on the fee: each share of it follows the tax of the goods it ships.",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "shipment_method_id",
+          "name",
+          "lead_time_hours",
+          "net",
+          "vat",
+          "gross"
+        ],
+        "type": "object"
+      },
+      "StorefrontTracking": {
+        "description": "A web order's parcel, as the customer may see it: never cost or label files.",
+        "properties": {
+          "carrier": {
+            "type": "string"
+          },
+          "events": {
+            "description": "Newest first, at most 100.",
+            "items": {
+              "$ref": "#/components/schemas/TrackingEventResource"
+            },
+            "type": "array"
+          },
+          "public_url": {
+            "description": "Carrier tracking page.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "service": {
+            "example": "Priority",
+            "type": "string"
+          },
+          "status": {
+            "description": "unknown, pre_transit, in_transit, out_for_delivery, delivered, available_for_pickup,\nreturn_to_sender, failure, cancelled, error.",
+            "type": "string"
+          },
+          "status_detail": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tracking_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "updated_at": {
+            "description": "When the carrier last changed it.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "carrier",
+          "service",
+          "tracking_code",
+          "public_url",
+          "status",
+          "status_detail",
+          "updated_at",
+          "events"
+        ],
+        "type": "object"
+      },
+      "TrackingEventResource": {
+        "description": "One carrier scan.",
+        "properties": {
+          "city": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "country": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "occurred_at": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "status_detail": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "occurred_at",
+          "status",
+          "status_detail",
+          "message",
+          "city",
+          "country"
+        ],
+        "type": "object"
+      },
+      "PaymentRequest": {
+        "description": "Where the customer returns after paying.",
+        "properties": {
+          "redirect_url": {
+            "description": "https (http only for localhost), at most 2048 characters.",
+            "example": "https://shop.example.com/thanks",
+            "type": "string"
+          }
+        },
+        "required": [
+          "redirect_url"
+        ],
+        "type": "object"
+      },
+      "Envelope_PaymentIntentResource": {
+        "description": "Success body: the result under `data`.",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/PaymentIntentResource"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "PaymentIntentResource": {
+        "description": "A payment intent.",
+        "properties": {
+          "checkout_url": {
+            "description": "Send the customer here.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "payment_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "status": {
+            "description": "`open` until the provider confirms.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "payment_id",
+          "status",
+          "checkout_url"
+        ],
+        "type": "object"
+      }
+    }
+  }
+}

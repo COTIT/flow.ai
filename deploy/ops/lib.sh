@@ -39,11 +39,12 @@ env_setup() {
   # File uploads likewise: each environment's own B2 bucket (staging's is not production's).
   [[ -f "$DIR/secrets/b2_uploads_key" && -f "$DIR/docker-compose.uploads.yml" ]] \
     && COMPOSE+=(-f "$DIR/docker-compose.uploads.yml")
-  local runtime_secrets product_bulk_enabled
+  local runtime_secrets product_bulk_enabled assistant_enabled secret
   runtime_secrets="$(env_value SECRETS_DIR)"
   runtime_secrets="${runtime_secrets:-./secrets}"
   [[ "$runtime_secrets" == /* ]] || runtime_secrets="$DIR/$runtime_secrets"
-  case "$(env_value ASSISTANT_ENABLED)" in
+  assistant_enabled="$(env_value ASSISTANT_ENABLED)"
+  case "$assistant_enabled" in
     "" | false)
       # Cleanup keeps its provider credentials while new sessions are paused.
       [[ -f "$runtime_secrets/elevenlabs_api_key" && -f "$DIR/docker-compose.assistant.yml" ]] \
@@ -52,6 +53,28 @@ env_setup() {
       ;;
     true) COMPOSE+=(-f "$DIR/docker-compose.assistant.yml") ;;
     *) die "ASSISTANT_ENABLED must be true or false" ;;
+  esac
+  # MCP secrets are removed on pause. Only the assistant needs credentials for cleanup.
+  case "$(env_value MCP_ENABLED)" in
+    "" | false) ;;
+    true)
+      [[ "$assistant_enabled" == true && "$(env_value ASSISTANT_WORKSPACE_ALLOWLIST)" =~ [^[:space:]] ]] \
+        || die "MCP requires ASSISTANT_ENABLED=true and ASSISTANT_WORKSPACE_ALLOWLIST"
+      [[ -f "$DIR/docker-compose.mcp.yml" ]] || die "missing $DIR/docker-compose.mcp.yml"
+      if [[ "$GENESY_ENV" == staging ]]; then
+        [[ -s "$runtime_secrets/mcp_db_owner" ]] || die "missing staging MCP database owner secret"
+      fi
+      for secret in mcp_database_url mcp_encryption_key mcp_claude_secret mcp_chatgpt_secret; do
+        [[ -f "$runtime_secrets/$secret" ]] || die "missing $runtime_secrets/$secret"
+      done
+      for secret in mcp_database_url mcp_encryption_key; do
+        grep -q '[^[:space:]]' "$runtime_secrets/$secret" || die "MCP requires a nonempty $runtime_secrets/$secret"
+      done
+      grep -q '[^[:space:]]' "$runtime_secrets/mcp_claude_secret" "$runtime_secrets/mcp_chatgpt_secret" \
+        || die "MCP requires at least one configured client"
+      COMPOSE+=(-f "$DIR/docker-compose.mcp.yml")
+      ;;
+    *) die "MCP_ENABLED must be true or false" ;;
   esac
   product_bulk_enabled="$(env_value PRODUCT_BULK_ENABLED)"
   case "$product_bulk_enabled" in

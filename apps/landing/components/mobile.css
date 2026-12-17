@@ -1,0 +1,336 @@
+@media (max-width: 1150px) {
+  .wrap {
+    width: 92%;
+  }
+  .tools {
+    gap: 6px;
+  }
+  .logo {
+    width: 106px;
+  }
+  .bar {
+    height: 80px;
+    gap: 16px;
+  }
+  .modules a {
+    padding-inline: 18px;
+    gap: 12px;
+  }
+  .module-icon {
+    width: 43px;
+    height: 43px;
+    border-radius: 12px;
+  }
+  .modules b {
+    font-size: 16px;
+  }
+  .modules small {
+    font-size: 13px;
+  }
+  body.theme-sayla .cta {
+    font-size: 14px;
+    gap: 9px;
+    padding-inline: 17px;
+  }
+  .wide,
+  .dropdown > button {
+    font-size: 13px;
+  }
+}
+@media (max-width: 1000px) {
+  .wide {
+    display: none;
+  }
+  .mobile-toggle {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+  }
+  .tools {
+    gap: 10px;
+  }
+  .logo {
+    width: 119px;
+  }
+  #mobile {
+    left: auto;
+    right: 4%;
+    top: 92%;
+    min-width: min(340px, 92%);
+    max-height: 78dvh;
+    overflow: auto;
+  }
+  .modules a {
+    padding-inline: 12px;
+    gap: 9px;
+  }
+  .modules .up {
+    display: none;
+  }
+  .block h2,
+  .contact h2 {
+    font-size: 40px;
+  }
+  .questions {
+    grid-template-columns: 43% 53%;
+  }
+  .sectors [role="tabpanel"] {
+    grid-template-columns: 46% 1fr;
+    gap: 5%;
+  }
+  .sectors [role="tabpanel"] > div {
+    padding-right: 8%;
+  }
+  .sectors img {
+    height: 100%;
+  }
+  .guide-body {
+    grid-template-columns: 56% 38%;
+  }
+  .guide-body aside {
+    padding: 22px;
+  }
+}
+@media (max-width: 760px) {
+  .wrap {
+    width: 90%;
+  }
+  .bar {
+    height: 72px;
+  }
+  .logo {
+    width: 108px;
+  }
+  .tools {
+    gap: 6px;
+  }
+  body.theme-sayla .bar .tools .cta {
+    display: none;
+  }
+  .questions,
+  .guide-body {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    align-items: stretch;
+  }
+  body.theme-sayla .cta {
+    min-height: 46px;
+    font-size: 14px;
+    gap: 8px;
+    padding-inline: 15px;
+  }
+  .modules,
+  .modules.three {
+    grid-template-columns: repeat(2, 1fr);
+    row-gap: 22px;
+    padding: 25px 0;
+  }
+  .modules a + a {
+    border: none;
+  }
+  .modules a:nth-child(odd) {
+    padding: 0 4px 0 0;
+  }
+  .modules a:nth-child(even) {
+    padding: 0 0 0 10px;
+    border-left: 1px solid var(--border);
+  }
+  .module-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+  }
+  .module-icon svg {
+    width: 21px;
+  }
+  .modules b {
+    font-size: 15px;
+  }
+  .modules small {
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+  .block {
+    padding-block: 64px;
+  }
+  .block h2,
+  .contact h2 {
+    font-size: clamp(32px, 9vw, 48px);
+  }
+  .kicker {
+    font-size: 15px;
+    margin-bottom: 14px;
+  }
+  .body {
+    margin-top: 16px;
+  }
+  .choices {
+    margin-top: 16px;
+  }
+  .panel-footer button {
+    font-size: 13px;
+  }
+  .sectors {
+    margin-top: 26px;
+  }
+  .sectors [role="tablist"] {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    width: 100%;
+  }
+  .sectors [role="tab"] {
+    font-size: 14px;
+    border-radius: 9px;
+    white-space: normal;
+    line-height: 1.25;
+  }
+  .sectors [role="tab"][data-active] {
+    background: var(--background);
+    color: var(--foreground);
+  }
+  .sectors [role="tab"]:after {
+    display: none;
+  }
+  .sectors [role="tabpanel"] {
+    display: block;
+    margin-top: 8px;
+    border-radius: 18px;
+  }
+  .sectors [role="tabpanel"] > div {
+    padding: 26px;
+  }
+  .sectors figure,
+  .sectors img {
+    height: auto;
+    aspect-ratio: 1.4;
+  }
+  .trust {
+    margin-top: 22px;
+  }
+  .questions {
+    gap: 12px;
+  }
+  .questions summary {
+    padding-block: 17px;
+  }
+  .questions details p {
+    padding-right: 0;
+  }
+  .contact {
+    border-radius: 20px;
+    padding: 48px 20px;
+  }
+  .contact p {
+    font-size: 16px;
+  }
+  footer {
+    grid-template-columns: 1fr 1fr;
+    padding: 48px 0;
+    gap: 30px 14px;
+  }
+  footer nav a {
+    font-size: 14px;
+    min-height: 44px;
+  }
+  .guide nav {
+    padding: 24px 0;
+  }
+  .guide-heading {
+    padding: 12px 0 42px;
+  }
+  .guide-body {
+    padding-block: 38px;
+    gap: 0;
+  }
+  .guide .guide-heading h1 {
+    font-size: clamp(38px, 10.5vw, 60px);
+    overflow-wrap: anywhere;
+  }
+  .guide-body p {
+    overflow-wrap: anywhere;
+  }
+  .three {
+    margin-bottom: 48px;
+  }
+}
+@media (max-width: 372px) {
+  .logo {
+    width: 94px;
+  }
+  .bar {
+    gap: 4px;
+  }
+  .tools {
+    gap: 0;
+  }
+  .module-icon {
+    width: 31px;
+    height: 34px;
+  }
+  .modules a {
+    gap: 6px;
+  }
+  .modules b {
+    font-size: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    scroll-behavior: auto;
+  }
+  *,
+  *:after,
+  *:before {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+@media (forced-colors: active) {
+  .module-icon {
+    border: 1px solid;
+  }
+}
+
+.stage {
+  grid-template-columns: minmax(0, 1fr);
+}
+.example,
+.item > div {
+  min-width: 0;
+}
+.theme-sayla .panel-footer button,
+.theme-sayla .choices button {
+  max-width: 100%;
+  height: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.theme-sayla .panel-footer button svg,
+.theme-sayla .choices button svg {
+  flex-shrink: 0;
+}
+.theme-sayla .bar .tools .cta {
+  height: 44px;
+}
+@media (min-width: 1001px) and (max-width: 1200px) {
+  .wide {
+    gap: 14px;
+  }
+  .bar {
+    gap: 12px;
+  }
+  .bar .tools {
+    gap: 4px;
+  }
+}
+@media (max-width: 760px) {
+  .panel-header {
+    flex-wrap: wrap;
+  }
+  .panel-header small {
+    font-size: 11px;
+  }
+}

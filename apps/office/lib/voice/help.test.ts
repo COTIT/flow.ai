@@ -226,6 +226,7 @@ describe("guide coverage", () => {
         "/design/overview",
         "/voice",
         "/voice/secure",
+        "/mcp",
         "/till",
         "/supply",
         // Use the parent guide for creation, import and setup forms.

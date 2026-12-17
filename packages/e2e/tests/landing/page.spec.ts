@@ -1,38 +1,89 @@
 import { expect, expectNoHorizontalScroll, test } from "../../src/test"
 
-test("the page tells who it is for, shows the passport and the promise", async ({
+for (const [path, section, label] of [
+  ["/", "Resources", "Investor room (invitation required)"],
+  ["/nl", "Informatie", "Portaal voor investeerders (uitnodiging vereist)"],
+  ["/sw", "Nyenzo", "Chumba cha wawekezaji (mwaliko unahitajika)"],
+] as const) {
+  test(
+    path +
+      " links to the invitation-only investor room on request without a referrer",
+    async ({ page }) => {
+      const destination = "https://investors.justsayla.com/"
+      const requests: { url: string; referer?: string }[] = []
+      await page.route(destination + "**", async (route) => {
+        const request = route.request()
+        requests.push({
+          url: request.url(),
+          referer: request.headers().referer,
+        })
+        await route.fulfill({
+          status: 200,
+          contentType: "text/plain",
+          body: "Test navigation",
+        })
+      })
+      await page.goto(path)
+      const link = page
+        .getByRole("contentinfo")
+        .getByRole("navigation", { name: section })
+        .getByRole("link", { name: label, exact: true })
+      await expect(link).toHaveAttribute("href", destination)
+      await link.focus()
+      await expect(link).toBeFocused()
+      await expectNoHorizontalScroll(page)
+      expect(requests).toEqual([])
+      await link.press("Enter")
+      await expect(page).toHaveURL(destination)
+      expect(requests).toEqual([{ url: destination, referer: undefined }])
+    }
+  )
+}
+
+test("industry tabs support keyboard navigation and matching guide links", async ({
   page,
 }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" })
   await page.goto("/")
-  for (const name of [
-    "Built for the people along the route.",
-    "Scan the jar. Read its whole story.",
-    "Plain rules the system keeps for you.",
-    "What would you like to automate?",
-  ])
-    await expect(page.getByRole("heading", { level: 2, name })).toBeVisible()
-  for (const name of [
-    "Farmer programmes & cooperatives",
-    "Brands & shops",
-    "Buyers",
-  ])
-    await expect(page.getByRole("heading", { level: 3, name })).toBeVisible()
-  // The passport card is made-up example data, and says so.
-  await expect(page.getByText("Example", { exact: true })).toBeVisible()
-  // Every "Talk to us" button paints its label (a same-named Tailwind utility once made it transparent).
-  for (const link of await page.getByRole("link", { name: "Talk to us" }).all())
-    if (await link.isVisible())
-      expect(
-        await link.evaluate((a) => getComputedStyle(a).webkitTextFillColor)
-      ).not.toBe("rgba(0, 0, 0, 0)")
+  const tabs = page.getByRole("tab")
+  await expect(tabs).toHaveCount(4)
+  await tabs.first().focus()
+  for (const [i, key] of ["till", "flow", "shop", "api"].entries()) {
+    if (i) await page.keyboard.press("ArrowRight")
+    await page.keyboard.press("Enter")
+    await expect(tabs.nth(i)).toHaveAttribute("aria-selected", "true")
+    await expect(page.getByRole("tabpanel")).toHaveCount(1)
+    await expect(page.getByRole("tabpanel").getByRole("link")).toHaveAttribute(
+      "href",
+      "/" + key
+    )
+  }
+  await page.locator("#questions summary").first().click()
+  await expect(
+    page.locator("#questions details").first().locator("p")
+  ).toBeVisible()
   await expectNoHorizontalScroll(page)
 })
 
-test("the one call to action opens an email to the configured address", async ({ page }) => {
+test("the main menu closes on Escape and restores focus", async ({ page }) => {
   await page.goto("/")
-  await expect(page.getByRole("link", { name: "Email us" })).toHaveAttribute(
+  const menu = page.getByRole("button", { name: "Main menu" })
+  await menu.click()
+  await page.keyboard.press("Tab")
+  await page.keyboard.press("Escape")
+  await expect(menu).toBeFocused()
+  await expect(menu).toHaveAttribute("aria-expanded", "false")
+})
+
+test("the one call to action opens an email to the configured address", async ({
+  page,
+}) => {
+  await page.goto("/")
+  await expect(
+    page.locator("#contact").getByRole("link", { name: "Request a demo" })
+  ).toHaveAttribute(
     "href",
-    "mailto:team@genesy.test?subject=Sayla%20for%20my%20organisation"
+    "mailto:team@genesy.test?subject=Sayla%20software%20demo"
   )
   await expect(
     page.getByRole("link", { name: "team@genesy.test" })
@@ -43,9 +94,10 @@ test("the footer leads to the shop and the sign-in pages", async ({ page }) => {
   await page.goto("/")
   const footer = page.getByRole("contentinfo")
   for (const [name, href] of [
-    ["Buy honey", "https://shop.genesy.app"],
+    ["Flow", "https://flow.genesy.app"],
+    ["Visit Shop", "https://shop.genesy.app"],
     ["Office", "https://office.genesy.app"],
-    ["Field app", "https://field.genesy.app"],
+    ["Field", "https://app.ruahaenergy.com"],
     ["Till", "https://till.genesy.app"],
   ] as const)
     await expect(
@@ -58,17 +110,14 @@ test("light and dark: the switch flips the theme", async ({ page }) => {
   await page.goto("/")
   const html = page.locator("html")
   await expect(html).not.toHaveClass(/\bdark\b/)
-  await page
-    .getByRole("button", { name: "Switch light or dark" })
-    .first()
-    .click()
+  await page.getByRole("button", { name: "Switch theme" }).first().click()
   await expect(html).toHaveClass(/\bdark\b/)
   await expectNoHorizontalScroll(page)
 })
 
 for (const [path, lang, title] of [
-  ["/nl", "nl", "Zet uw intenties om in acties."],
-  ["/sw", "sw", "Geuza nia zako kuwa vitendo."],
+  ["/nl", "nl", "Zeg het. Zie het. Klaar."],
+  ["/sw", "sw", "Sema. Ona. Imekamilika."],
 ] as const)
   test(`${path} speaks ${lang}`, async ({ page }) => {
     await page.goto(path)
@@ -79,8 +128,10 @@ for (const [path, lang, title] of [
 
 test("language links move between /, /nl and /sw", async ({ page }) => {
   await page.goto("/")
+  await page.getByRole("button", { name: "English" }).click()
   await page.getByRole("link", { name: "Nederlands" }).first().click()
   await expect(page).toHaveURL(/\/nl$/)
+  await page.getByRole("button", { name: "Nederlands" }).click()
   await page.getByRole("link", { name: "English" }).first().click()
   await expect(page.locator("html")).toHaveAttribute("lang", "en")
 })
@@ -96,4 +147,16 @@ test.describe("an unknown language", () => {
     await page.getByRole("link", { name: "Kiswahili" }).click()
     await expect(page.locator("html")).toHaveAttribute("lang", "sw")
   })
+})
+
+test("download uses the reviewed contract on localized API guides", async ({
+  page,
+}) => {
+  await page.goto("/nl/api")
+  await page.getByRole("button", { name: "Nederlands" }).click()
+  await page.getByRole("link", { name: "Kiswahili" }).click()
+  await expect(page).toHaveURL(/\/sw\/api$/)
+  const download = page.waitForEvent("download")
+  await page.getByRole("link", { name: /OpenAPI 3.1/ }).click()
+  expect((await download).suggestedFilename()).toBe("sayla-storefront.json")
 })

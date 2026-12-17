@@ -1,76 +1,56 @@
-import type { Page } from "@playwright/test"
-
 import { expect, expectNoHorizontalScroll, test } from "../../src/test"
 
-const STEPS = [/^Hive/, /^Harvest/, /^Passport/, /^Scan/, /^Sold/, /^Paid back/]
-
-/** Scrolls so the pinned journey is at `progress` (0 = its start, 1 = its end). */
-async function scrollJourney(page: Page, progress: number) {
-  await page.evaluate((f) => {
-    const j = document.querySelector<HTMLElement>("[data-journey]")!
-    const top = j.getBoundingClientRect().top + scrollY
-    scrollTo(0, top + f * (j.offsetHeight - innerHeight))
-  }, progress)
-}
-
-test("all six steps of the journey are there as text", async ({ page }) => {
-  await page.goto("/")
-  await expect(
-    page.getByRole("heading", {
-      level: 2,
-      name: "Watch one jar travel — and the money travel back.",
-    })
-  ).toBeAttached()
-  await expect(page.locator("#journey [data-step]")).toHaveText(STEPS)
-})
-
-test("scrolling plays the journey from the hive to the passbook", async ({
+test("native scroll advances through the pilot and retains a complete transcript", async ({
   page,
 }) => {
   await page.goto("/")
-  await expect(page.locator(".landing")).toHaveClass(/\bmotion\b/)
-  await scrollJourney(page, 0.2)
-  await expect(page.locator('#journey [data-step="1"]')).toHaveAttribute(
-    "aria-current",
-    "step"
+  await expect(page.locator("#glass .sr-only p")).toHaveCount(6)
+  await page.locator("#glass").evaluate((el) => {
+    const height =
+      el.getBoundingClientRect().height -
+      el.querySelector(".theater")!.getBoundingClientRect().height
+    window.scrollTo({
+      top: el.getBoundingClientRect().top + scrollY + height,
+      behavior: "instant",
+    })
+  })
+  await expect(page.locator(".timeline [aria-current]")).toHaveAttribute(
+    "aria-label",
+    "Display"
   )
-  await expect(page.locator('#journey [data-step="1"]')).toBeVisible()
-  await scrollJourney(page, 0.99)
-  await expect(page.locator('#journey [data-step="6"]')).toHaveAttribute(
-    "aria-current",
-    "step"
+  await expect(page.getByRole("link", { name: "Try Flow" })).toHaveAttribute(
+    "href",
+    "#demo"
   )
-  await expect(page.locator('#journey [data-step="1"]')).not.toHaveAttribute(
-    "aria-current"
-  )
-  // The coin is home: back at the farmer's passbook.
-  await expect(page.locator("[data-coin]")).toHaveCSS("opacity", "1")
   await expectNoHorizontalScroll(page)
 })
 
-test.describe("with reduced motion", () => {
-  test.use({ reducedMotion: "reduce" })
-
-  test("the journey is still and complete", async ({ page }) => {
-    await page.goto("/")
-    await expect(page.locator(".landing")).not.toHaveClass(/\bmotion\b/)
-    await expect(page.locator("#journey .j-pin")).toHaveCSS(
-      "position",
-      "static"
-    )
-    for (const step of await page.locator("#journey [data-step]").all())
-      await expect(step).toBeVisible()
-    await expect(page.locator("#journey .j-part").first()).toHaveCSS(
-      "opacity",
-      "1"
-    )
-    await expectNoHorizontalScroll(page)
-  })
-})
-
-test("dark mode keeps the journey readable", async ({ page }) => {
-  await page.emulateMedia({ colorScheme: "dark" })
+test("keyboard controls visit all pilot scenes with reduced motion", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce", colorScheme: "dark" })
   await page.goto("/")
-  await expect(page.locator("html")).toHaveClass(/\bdark\b/)
-  await expect(page.locator("#journey [data-step]")).toHaveText(STEPS)
+  const next = page.getByRole("button", { name: "Next scene", exact: true })
+  for (const name of [
+    "Camera",
+    "Voice button",
+    "Microphone",
+    "Speaker",
+    "Display",
+  ]) {
+    await next.press("Enter")
+    await expect(page.locator(".timeline [aria-current]")).toHaveAttribute(
+      "aria-label",
+      name
+    )
+    await expect(page.locator(".caption h2")).toBeInViewport()
+  }
+  await page.getByRole("button", { name: "Previous scene" }).click()
+  await expect(page.locator(".timeline [aria-current]")).toHaveAttribute(
+    "aria-label",
+    "Speaker"
+  )
+  await page.getByRole("link", { name: "Skip tour" }).click()
+  await expect(page.locator("#demo")).toBeInViewport()
+  await expectNoHorizontalScroll(page)
 })

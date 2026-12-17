@@ -9,19 +9,20 @@
     "lint": "eslint --max-warnings 0",
     "format": "prettier --write \"**/*.{ts,tsx}\"",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "export:storefront": "node scripts/export-storefront.mjs"
   },
   "dependencies": {
     "@sayla/i18n": "workspace:*",
     "@sayla/security": "workspace:*",
     "@sayla/ui": "workspace:*",
     "lucide-react": "^1.65.0",
-    "motion": "12.43.0",
     "next": "16.4.6",
     "next-intl": "4.14.9",
     "next-themes": "^0.4.6",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "three": "0.187.0"
   },
   "devDependencies": {
     "@sayla/eslint-config": "workspace:*",
@@ -30,6 +31,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/three": "0.187.0",
     "eslint": "^10",
     "typescript": "^5",
     "vitest": "^5.0.5"

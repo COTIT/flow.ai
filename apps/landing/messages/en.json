@@ -1,165 +1,220 @@
 {
   "landing": {
-    "title": "Just say la.",
-    "description": "Connect your existing software, create workflows in natural language, and automate work across systems.",
+    "title": "Sayla | AI retail software for stock, sales and orders",
+    "description": "Ask about stock, check orders and manage sales across your stores and online shop. Sayla connects it all through voice or text."
+  },
+  "copy": {
     "skip": "Skip to content",
-    "nav": {
-      "label": "Main",
-      "how": "See a use case",
-      "who": "Who it’s for",
-      "passport": "The passport",
-      "contact": "Contact",
-      "language": "Language",
-      "theme": "Switch light or dark",
-      "home": "Just say la. home"
-    },
-    "cta": "Talk to us",
-    "hero": {
-      "tag": "The AI-native operating platform for businesses",
-      "title": "Turn your intentions into actions.",
-      "lead": "Connect your existing software, create workflows in natural language, and automate work across systems.",
-      "how": "See a use case",
+    "nav": "Main menu",
+    "theme": "Switch theme",
+    "close": "Close",
+    "products": "Products",
+    "solutions": "Solutions",
+    "integration": "API & MCP guide",
+    "resources": "Resources",
+    "investorRoom": "Investor room (invitation required)",
+    "demo": "Request a demo",
+    "subject": "Sayla software demo",
+    "try": "Try Flow",
+    "sample": "Sample data",
+    "prompts": [
+      [
+        "Do we have this jacket in medium?",
+        "Yes, 3 in stock",
+        "Shop floor",
+        "Olive jacket · M"
+      ],
+      ["Where is order #1042?", "Ready to ship", "Warehouse", "Order #1042"],
+      [
+        "How many jackets sold today?",
+        "12 sold",
+        "8 in store, 4 online",
+        "Olive jacket"
+      ]
+    ],
+    "photos": [
+      "An associate helping a shopper choose an olive jacket",
+      "A warehouse worker checking an order",
+      "A shop owner packing a ceramic bowl",
+      "A wholesale specialist identifying a part"
+    ],
+    "labels": ["AI assistant", "Point of sale", "Online store", "Integrations"],
+    "work": "See Flow in action",
+    "choose": "Choose a question",
+    "review": "Review draft",
+    "make": "Prepare a draft",
+    "summary": "1 × Olive jacket, size M",
+    "warn": "This would save a draft. No payment or shipment would be made.",
+    "save": "Approve sample draft",
+    "cancel": "Cancel",
+    "saved": "Sample draft approved",
+    "done": "The jacket is ready for checkout.",
+    "reset": "Start again",
+    "sectors": "Where Sayla fits",
+    "sectorTitles": [
+      "Retail",
+      "Distribution",
+      "Independent shops",
+      "Wholesale"
+    ],
+    "sectorBodies": [
+      "Check a size while you’re with a customer. See what’s on hand before you promise a pickup.",
+      "Find an order, check its status and coordinate the handoff to the team packing it.",
+      "Follow online orders and counter sales from one stock list, even when you run the store on your own.",
+      "Look up the right part and check available quantities before preparing a draft order."
+    ],
+    "connected": "One stock list, from counter to checkout.",
+    "connectedBody": "Till records a sale at the counter. Shop shows customers what’s available online. Ask Flow about the results, or connect your own software through the API.",
+    "pilot": "Pilot concept",
+    "faq": "Common questions",
+    "questions": [
+      [
+        "What is Sayla?",
+        "Sayla is retail software for managing stock, sales and orders. It connects a point of sale, an online store and a voice and text assistant through a shared API."
+      ],
+      [
+        "Can Flow make changes without my approval?",
+        "Flow can read records you have permission to see. When it proposes a change, you review the details and decide whether to approve it."
+      ],
+      [
+        "Can I sell if the connection drops?",
+        "An already configured Till can queue sales offline. When it reconnects, check the queue for any sales that need attention. Reports only include synchronized sales."
+      ],
+      [
+        "Do I need Sayla Glass?",
+        "No. Flow works by voice or text in your browser. Sayla Glass is a pilot concept."
+      ],
+      [
+        "Can I connect my existing software?",
+        "Yes, through the Sayla API. The integration depends on your system, the records you need and the permissions you grant. Ask us to review a specific workflow."
+      ]
+    ],
+    "contact": "Contact",
+    "contactTitle": "What would you ask Sayla?",
+    "contactText": "Tell us about a task in your store. We’ll use it to shape your demo.",
+    "guides": "Product guides",
+    "home": "Home",
+    "example": "Example",
+    "note": "Good to know",
+    "signin": "Sign in",
+    "visit": "Visit Shop",
+    "related": "Explore other products",
+    "privacy": "Permissions and approvals",
+    "privateText": "Access stays within your workspace permissions. Flow shows proposed changes for review before applying them."
+  },
+  "tour": {
+    "scroll": "Scroll to explore",
+    "skip": "Skip tour",
+    "next": "Next scene",
+    "prev": "Previous scene",
+    "hear": "Read aloud",
+    "stop": "Stop reading",
+    "unavailable": "Voice unavailable",
+    "example": "Sample conversation",
+    "actor": "You",
+    "chapters": [
+      {
+        "label": "Sayla Glass",
+        "title": "Say it. See it. Done.",
+        "line": "Voice-first retail software with pilot glasses.",
+        "reply": ""
+      },
+      {
+        "label": "Camera",
+        "title": "Spot the jacket",
+        "line": "What am I looking at?",
+        "reply": "That’s the olive jacket."
+      },
+      {
+        "label": "Voice button",
+        "title": "Tap to talk",
+        "line": "Tap this button to start talking with Sayla.",
+        "reply": ""
+      },
+      {
+        "label": "Microphone",
+        "title": "Ask naturally",
+        "line": "Do we have this jacket in M?",
+        "reply": ""
+      },
+      {
+        "label": "Speaker",
+        "title": "Hear the answer",
+        "line": "And where is it?",
+        "reply": "Three in size M, all on the shop floor."
+      },
+      {
+        "label": "Display",
+        "title": "In your lens",
+        "line": "Set one aside for me.",
+        "reply": "Review the draft in Flow."
+      }
+    ]
+  },
+  "product": {
+    "flow": {
+      "title": "How do I ask Flow to help with a task?",
+      "description": "Ask Sayla Flow a question by voice or text. Check the records it finds and review any proposed change before you approve it.",
       "steps": [
-        "Connect your software",
-        "Describe a workflow",
-        "Automate across systems"
-      ]
+        [
+          "What should I include in my question?",
+          "Open Flow in the workspace you want to check. Say or type what you need and include a name, date or order number to narrow the search."
+        ],
+        [
+          "How do I check the answer?",
+          "Compare the details with your own records. If two orders look alike, ask Flow for the date and amount of each one."
+        ],
+        [
+          "How do I approve a change?",
+          "Read the proposed action on the review card. Check which record will change and what the new details will be. If everything matches, use the approval button."
+        ]
+      ],
+      "example": "Ask Flow which invoices for a particular customer are still unpaid.",
+      "limitation": "A proposed action expires after two minutes. If time runs out, ask for a fresh proposal and review it again."
     },
-    "journey": {
-      "tag": "Farm-to-retail use case",
-      "title": "Watch one jar travel — and the money travel back.",
-      "steps": {
-        "hive": {
-          "title": "Hive",
-          "text": "Bees make the honey. The farmer records each hive."
-        },
-        "harvest": {
-          "title": "Harvest",
-          "text": "Every harvest is logged: who, where, how much."
-        },
-        "passport": {
-          "title": "Passport",
-          "text": "Packed into a batch; every jar gets a QR passport."
-        },
-        "scan": {
-          "title": "Scan",
-          "text": "A buyer scans the jar and reads its story."
-        },
-        "sold": {
-          "title": "Sold",
-          "text": "Online or at the till, from one stock list."
-        },
-        "paid": {
-          "title": "Paid back",
-          "text": "The farmer’s share flows back into their passbook."
-        }
-      }
+    "till": {
+      "title": "How do I take cash at the counter?",
+      "description": "Scan items in Sayla Till, check the total and enter the cash you receive. Till shows the change due when you’re online.",
+      "steps": [
+        [
+          "How do I add an item?",
+          "Scan its barcode or find the product on the sales screen and tap it. Check the quantity in the basket before adding the next item."
+        ],
+        [
+          "Where do I enter the cash?",
+          "Check the total with the customer, then open the payment screen and select cash. Enter the amount the customer hands you and check the amount on screen."
+        ],
+        [
+          "How do I finish the sale?",
+          "Check the change due and confirm the sale once. Count the change back to the customer and check the receipt."
+        ]
+      ],
+      "example": "For a total of 8,500 and a cash payment of 10,000, give the customer 1,500 in change.",
+      "limitation": "Offline totals are estimates. When you reconnect, check the queue for pending sales before entering anything again."
     },
-    "who": {
-      "tag": "Who it’s for",
-      "title": "Built for the people along the route.",
-      "programmes": {
-        "title": "Farmer programmes & cooperatives",
-        "text": "Know every farmer and every harvest, and show that pay is fair.",
-        "p1": "Field records that work without signal",
-        "p2": "Swahili and English on every screen",
-        "p3": "Each farmer sees their own passbook",
-        "link": "Start with your programme →"
-      },
-      "brands": {
-        "title": "Brands & shops",
-        "text": "Sell online and in store with proof on every jar.",
-        "p1": "Web shop and till share one stock",
-        "p2": "A passport QR for each batch",
-        "p3": "From jar back to harvest in seconds",
-        "link": "Bring your products →"
-      },
-      "buyers": {
-        "title": "Buyers",
-        "text": "Holding one of our jars? Point your phone camera at its QR code.",
-        "p1": "Where and when it was harvested",
-        "p2": "Which checks it passed",
-        "p3": "That the farmers were paid",
-        "link": "Visit the shop →"
-      }
+    "shop": {
+      "title": "How do I place an order in Shop?",
+      "description": "Choose products in Sayla Shop, check your basket and enter your delivery details. Open the order page to check payment and order status.",
+      "steps": [
+        [
+          "How do I choose a product?",
+          "Open the product page and select an option if several are available. Add it to your basket and check the quantity."
+        ],
+        [
+          "Can I trace a batch?",
+          "Look for the ten-character code below the QR code on the packaging. Enter it in the batch lookup form. Open the batch passport to see the details published for that code."
+        ],
+        [
+          "What happens at checkout?",
+          "Enter your email and delivery details, then choose an available shipping option. Review the total and place your order. Follow the payment instructions on the order page."
+        ]
+      ],
+      "example": "Use the code on a bag of coffee to check its batch before ordering two more bags.",
+      "limitation": "If you’ve already paid and the order still shows payment pending, check the order status again before trying another payment."
     },
-    "passport": {
-      "tag": "The passport",
-      "title": "Scan the jar. Read its whole story.",
-      "lead": "Every batch has its own page. No app to install — the phone camera is enough.",
-      "c1": {
-        "title": "Where it comes from",
-        "text": "Region, harvest month, how many beekeepers."
-      },
-      "c2": {
-        "title": "What was checked",
-        "text": "Quality results for that batch."
-      },
-      "c3": {
-        "title": "Who got paid",
-        "text": "Farmers are credited at every sale."
-      },
-      "phone": "Example passport on a phone (made-up data)",
-      "product": "Raw forest honey",
-      "example": "Example",
-      "batch": "Batch",
-      "origin": "Origin",
-      "originValue": "Tanzania",
-      "harvested": "Harvested",
-      "harvestedValue": "June 2026",
-      "beekeepers": "Beekeepers",
-      "jars": "Jars in batch",
-      "paid": "Farmers paid at sale"
-    },
-    "promise": {
-      "tag": "Our promise",
-      "title": "Plain rules the system keeps for you.",
-      "private": {
-        "title": "Your account is private",
-        "text": "Each organisation sees only its own farmers, stock and sales."
-      },
-      "consent": {
-        "title": "Sharing needs consent",
-        "text": "Data moves to a partner only through a link the farmer agreed to."
-      },
-      "exact": {
-        "title": "Money is exact",
-        "text": "Counted to the cent. Passbook lines stay as they were written."
-      }
-    },
-    "contact": {
-      "tag": "Talk to us",
-      "title": "What would you like to automate?",
-      "button": "Email us",
-      "note": "English, Dutch or Swahili. We reply within two working days."
-    },
-    "footer": {
-      "tagline": "Turn your intentions into actions.",
-      "shop": "Shop",
-      "buy": "Buy honey",
-      "check": "Check a passport",
-      "signIn": "Sign in",
-      "office": "Office",
-      "field": "Field app",
-      "till": "Till",
-      "about": "About",
-      "contact": "Contact",
-      "copyright": "© {year} Just say la.",
-      "languages": "Languages"
-    },
-    "features": {
-      "label": "Farm-to-retail capabilities",
-      "items": [
-        "Works offline in the field",
-        "Kiswahili · English · Nederlands",
-        "A QR passport per batch",
-        "Web shop and till, one stock",
-        "Farmer passbook",
-        "Sharing only with consent",
-        "Money exact to the cent"
-      ]
-    },
-    "seoTitle": "Just say la. | Sayla, AI for ERP operations",
-    "ogAlt": "Sayla. Say it. See it done."
+    "api": {
+      "title": "Integrate with Sayla",
+      "description": "Connect your storefront to Sayla’s REST API, build a catalog tool for your agent or prepare your team for MCP access through ChatGPT and Claude."
+    }
   }
 }

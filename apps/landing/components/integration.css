@@ -1,0 +1,224 @@
+.integration {
+  display: grid;
+  grid-template-columns: minmax(215px, 25%) minmax(0, 1fr);
+  gap: 7%;
+  align-items: start;
+  border-top: 1px solid var(--border);
+  padding-block: 54px;
+  overflow-wrap: anywhere;
+}
+.guide .integration nav {
+  position: sticky;
+  top: 24px;
+  flex-direction: column;
+  align-items: stretch;
+  display: flex;
+  border: 0;
+  padding: 0;
+  gap: 0;
+}
+.guide .integration nav a {
+  display: flex;
+  gap: 14px;
+  min-height: 46px;
+  font-size: 15px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  color: var(--foreground);
+}
+.integration nav span,
+.integration dt,
+.integration code,
+.snippet > div > span,
+.endpoints b {
+  font:
+    500 0.88em/1.5 ui-monospace,
+    monospace;
+  letter-spacing: -0.025em;
+}
+.integration nav span,
+.integration dt,
+.integration .plain {
+  color: var(--gold);
+}
+.guide .integration nav a:hover,
+.guide .integration .download-spec {
+  background: var(--muted);
+}
+.guide .integration .download-spec {
+  margin-top: 18px;
+}
+.integration section {
+  padding: 44px 0;
+  border-bottom: 1px solid var(--border);
+  max-width: 830px;
+}
+.integration section:first-child {
+  padding-top: 0;
+}
+.integration section:last-child {
+  border: none;
+}
+.integration h2 {
+  font-size: clamp(32px, 3.5vw, 56px);
+  font-weight: 555;
+  line-height: 1.05;
+  letter-spacing: -0.056em;
+  margin-bottom: 22px;
+}
+.integration h3 {
+  font-weight: 570;
+  font-size: 23px;
+  line-height: 1.16;
+  letter-spacing: -0.035em;
+  margin: 28px 0 12px;
+}
+.integration p,
+.integration dd {
+  font-size: clamp(16px, 1.25vw, 19px);
+  line-height: 1.58;
+  color: var(--muted-foreground);
+}
+.integration p + p {
+  margin-top: 16px;
+}
+.integration p code {
+  display: block;
+  width: fit-content;
+  margin: 10px 0;
+  color: var(--foreground);
+}
+.integration .scope {
+  display: inline-block;
+  border-radius: 7px;
+  padding: 5px 10px;
+  color: var(--gold);
+  background: var(--selection);
+  margin: 14px 0;
+  font-weight: 550;
+}
+.integration .plain {
+  min-height: 44px;
+  margin-top: 8px;
+}
+.snippet {
+  background: linear-gradient(112deg, #17191b, #20212b);
+  color: #f0effd;
+  border-radius: 18px;
+  margin: 22px 0;
+  overflow: hidden;
+}
+.snippet > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #d5c8fa;
+  padding: 6px 16px;
+  gap: 12px;
+  border-bottom: 1px solid #ffffff24;
+}
+.snippet button {
+  min-height: 44px;
+  color: #eeeafe;
+  flex-shrink: 0;
+}
+.snippet button:hover {
+  background: #ffffff18;
+  color: white;
+}
+.snippet pre {
+  padding: 20px;
+  white-space: pre-wrap;
+  font-size: 16px;
+  line-height: 1.6;
+}
+.integration li {
+  list-style: none;
+}
+.endpoints li,
+.integration dl > div {
+  border-bottom: 1px solid var(--border);
+  padding: 18px 0;
+}
+.endpoints {
+  margin-bottom: 22px;
+}
+.endpoints li > div,
+.integration dl > div {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+.endpoints code {
+  font-size: 16px;
+}
+.endpoints b {
+  font-size: 12px;
+  color: var(--gold);
+  font-weight: 700;
+}
+.endpoints p {
+  font-size: 16px;
+  margin-top: 5px;
+}
+.integration dt {
+  width: 98px;
+  flex-shrink: 0;
+}
+.integration details {
+  margin: 18px 0;
+}
+.integration summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding: 12px 0;
+  font-weight: 550;
+}
+.integration details ul {
+  columns: 2;
+}
+@media (max-width: 900px), (max-height: 550px) {
+  .integration {
+    display: block;
+    padding: 0 0 24px;
+  }
+  .guide .integration nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    position: static;
+    padding: 20px 0 36px;
+  }
+  .guide .integration nav a {
+    font-size: 14px;
+    padding: 8px 4px;
+    gap: 7px;
+  }
+  .guide .integration .download-spec {
+    margin: 0;
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 530px) {
+  .integration dl > div {
+    display: block;
+  }
+  .integration details ul {
+    columns: 1;
+  }
+  .integration dt {
+    margin-bottom: 4px;
+  }
+  .snippet pre {
+    font-size: 14px;
+    padding: 15px;
+  }
+  .snippet > div {
+    padding: 6px 10px;
+  }
+  .endpoints code {
+    font-size: 14px;
+  }
+  .guide .integration nav span {
+    display: none;
+  }
+}

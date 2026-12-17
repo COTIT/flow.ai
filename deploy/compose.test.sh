@@ -223,6 +223,85 @@ webhook_check "$t/prod.env" "${bulk_on[@]}"
 webhook_check "$t/staging.env" "$s/docker-compose.staging.yml" "$s/docker-compose.assistant.yml"
 webhook_check "$t/staging.env" "${bulk_son[@]}"
 
+# Exercise the actual selector with temporary env files. Render only, never start services.
+mcp_render() (
+  unset ASSISTANT_ENABLED ASSISTANT_WORKSPACE_ALLOWLIST MCP_ENABLED SECRETS_DIR
+  # shellcheck source=deploy/ops/lib.sh
+  . "$HERE/ops/lib.sh"
+  GENESY_ROOT="$t/mcp" env_setup "$1"
+  "${COMPOSE[@]}" --profile cli --profile seed config --format json > "$t/mcp.json"
+)
+for target in staging production; do
+  fixture="$t/mcp/deploy/$target"
+  files="$fixture/private"
+  mkdir -p "$files"
+  cp "$HERE/$target/docker-compose."{"$target",assistant,mcp}.yml "$fixture/"
+  settings="$fixture/.env.$target"
+  cp "$HERE/$target/.env.$target.example" "$settings"
+  printf '\nGENESY_REF=test\nSECRETS_DIR=./private\n' >> "$settings"
+  if [[ "$target" == staging ]]; then printf 'fixture' > "$files/mcp_db_owner"; fi
+  printf 'fixture' > "$files/mcp_database_url"
+  printf 'fixture' > "$files/mcp_encryption_key"
+  printf 'fixture' > "$files/mcp_claude_secret"
+  mcp_render "$target"
+  ! grep -q 'mcp_\|MCP_' "$t/mcp.json" || fail "$target MCP on by default"
+  printf 'MCP_ENABLED=yes\n' >> "$settings"
+  if mcp_render "$target" 2> "$t/err"; then fail "$target accepted invalid MCP flag"; fi
+  grep -q 'MCP_ENABLED must be true or false' "$t/err" || fail "$target wrong MCP flag error"
+  printf 'MCP_ENABLED=true\nASSISTANT_WORKSPACE_ALLOWLIST=01950000-0000-7000-8000-000000000009\n' >> "$settings"
+  if mcp_render "$target" 2> "$t/err"; then fail "$target MCP without assistant"; fi
+  grep -q 'MCP requires ASSISTANT_ENABLED' "$t/err" || fail "$target wrong assistant error"
+  printf 'ASSISTANT_ENABLED=true\nASSISTANT_WORKSPACE_ALLOWLIST=\n' >> "$settings"
+  if mcp_render "$target" 2> "$t/err"; then fail "$target MCP without workspace allowlist"; fi
+  grep -q 'ASSISTANT_WORKSPACE_ALLOWLIST' "$t/err" || fail "$target wrong allowlist error"
+  printf 'ASSISTANT_WORKSPACE_ALLOWLIST=01950000-0000-7000-8000-000000000009\n' >> "$settings"
+  if mcp_render "$target" 2> "$t/err"; then fail "$target MCP with missing client file"; fi
+  grep -q 'missing .*mcp_chatgpt_secret' "$t/err" || fail "$target wrong missing client file error"
+  touch "$files/mcp_chatgpt_secret"
+  mcp_render "$target"
+  host=office.genesy.app
+  [[ "$target" != staging ]] || host=staging-office.genesy.app
+  python3 - "$t/mcp.json" "$host" "$files" <<'MCP'
+import json, pathlib, sys
+config = json.load(open(sys.argv[1]))
+assert "office" in config["services"]
+names = {"mcp_database_url", "mcp_encryption_key", "mcp_claude_secret", "mcp_chatgpt_secret"}
+if sys.argv[2] == "staging-office.genesy.app":
+    database = config["services"]["mcp-db"]
+    assert database["network_mode"] == "none" and not database.get("ports")
+    assert database["environment"]["POSTGRES_INITDB_ARGS"] == "--auth-local=scram-sha-256"
+    assert [s["source"] for s in database["secrets"]] == ["mcp_db_owner"]
+    office = config["services"]["office"]
+    assert any(v.get("target") == "/run/mcp-pg" and v.get("read_only") for v in office["volumes"])
+    assert "genesy-staging-mcp-limit" in office["labels"]["traefik.http.routers.genesy-staging-mcp.middlewares"]
+else:
+    assert "mcp-db" not in config["services"]
+for service, spec in config["services"].items():
+    env = spec.get("environment", {})
+    mounts = {item["source"] for item in spec.get("secrets", [])}
+    values = {k: v for k, v in env.items() if k.startswith("MCP_")}
+    if service != "office":
+        assert not values and not (mounts & names), service
+        continue
+    assert env["ASSISTANT_ENABLED"] == "true" and env["ASSISTANT_WORKSPACE_ALLOWLIST"]
+    assert mounts >= names | {"assistant_checkpoint_url", "assistant_bridge_secret"}
+    expected = {"MCP_ENABLED": "true", "MCP_ORIGIN": "https://" + sys.argv[2]}
+    for name in names:
+        expected[name.upper() + "_FILE"] = "/run/secrets/" + name
+        assert pathlib.Path(config["secrets"][name]["file"]).resolve() == (pathlib.Path(sys.argv[3]) / name).resolve()
+    assert values == expected, "wrong MCP configuration"
+MCP
+  : > "$files/mcp_claude_secret"
+  if mcp_render "$target" 2> "$t/err"; then fail "$target MCP without either client"; fi
+  printf 'fixture' > "$files/mcp_chatgpt_secret"
+  mcp_render "$target"
+  : > "$files/mcp_encryption_key"
+  if mcp_render "$target" 2> "$t/err"; then fail "$target MCP without encryption key"; fi
+  printf 'MCP_ENABLED=false\n' >> "$settings"
+  mcp_render "$target"
+  ! grep -q 'mcp_\|MCP_' "$t/mcp.json" || fail "$target paused MCP retained credentials"
+done
+
 # Field in production: RUAHA's own domain serves it; the old genesy host 301s there, keeping the path.
 docker compose -f "$p/docker-compose.production.yml" --env-file "$t/prod.env" config --format json | python3 -c '
 import json, sys

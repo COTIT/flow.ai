@@ -1,59 +1,63 @@
 import { expect, expectNoHorizontalScroll, test } from "../../src/test"
 
-const TITLE = "Turn your intentions into actions."
-
-test("with motion, the hero gets its pollen and the feature strip loops", async ({
+test("Glass and software demos retain a labeled fallback without WebGL", async ({
   page,
 }) => {
-  await page.goto("/")
-  await expect(page.locator(".hero canvas")).toBeAttached()
-  await expect(page.getByLabel("Farm-to-retail capabilities")).toBeVisible()
-  await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName(
-    TITLE
-  )
-  await expect(page.getByText("The AI-native operating platform for businesses")).toBeVisible()
-  await expectNoHorizontalScroll(page)
-})
-
-test.describe("with reduced motion", () => {
-  test.use({ reducedMotion: "reduce" })
-
-  test("no animated pieces load; the words stay as written", async ({
-    page,
-  }) => {
-    await page.goto("/")
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(TITLE)
-    await expect(page.getByText("The AI-native operating platform for businesses")).toBeVisible()
-    await expect(
-      page.getByRole("list", { name: "Farm-to-retail capabilities" })
-    ).toBeVisible()
-    await expect(page.locator("canvas")).toHaveCount(0)
-    await expectNoHorizontalScroll(page)
-  })
-})
-
-test.describe("when an animated piece fails to load", () => {
-  // React reports the error its boundary caught; the page itself keeps working.
-  test.use({
-    allow: { consolePrefix: ["Error: Failed to load chunk", "ChunkLoadError"] },
-  })
-
-  test("its place keeps the plain words, nothing goes blank", async ({
-    page,
-  }) => {
-    // Abort the Particles chunk only (aborted requests do not count as page failures).
-    await page.route("**/_next/static/chunks/*.js", async (route) => {
-      const response = await route.fetch()
-      const body = await response.text()
-      if (body.includes("particleSpread")) return route.abort("aborted")
-      return route.fulfill({ response, body })
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext
+    Object.defineProperty(HTMLCanvasElement.prototype, "getContext", {
+      value: function (type: string, ...args: unknown[]) {
+        return type === "webgl2"
+          ? null
+          : Reflect.apply(original, this, [type, ...args])
+      },
     })
-    await page.goto("/")
-    await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName(
-      TITLE
-    )
-    await expect(page.getByLabel("Farm-to-retail capabilities")).toBeVisible()
-    await expect(page.locator(".hero canvas")).toHaveCount(0)
-    await expect(page.locator(".hero .copy")).toBeVisible()
   })
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await page.goto("/")
+  await page.locator(".timeline button").last().click()
+  await expect(page.locator(".theater")).toHaveAttribute("data-ready", "false")
+  await expect(page.getByRole("img", { name: "Display" })).toBeVisible()
+  await expect
+    .poll(() =>
+      page.locator(".still").evaluate((el: HTMLImageElement) => el.naturalWidth)
+    )
+    .toBeGreaterThan(0)
+  await page.getByRole("button", { name: "Pack order #1042" }).click()
+  await expect(page.locator("#shop .module-scene img")).toHaveAttribute(
+    "src",
+    "/assets/chapter-3-active.svg"
+  )
+  await expect(page.locator("#shop [role=status]")).toContainText(
+    "Ready to ship"
+  )
+})
+
+test("sample retail actions update the four product chapters", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" })
+  await page.goto("/")
+  const button = (name: string) => page.getByRole("button", { name })
+  await button("Track order").click()
+  await expect(page.locator("#demo [role=status]")).toContainText(
+    "Ready to ship"
+  )
+  await button("Prepare a draft").click()
+  await expect(button("Approve sample draft")).toBeFocused()
+  await button("Approve sample draft").click()
+  await expect(page.locator("#demo [role=status]")).toContainText(
+    "Sample draft approved"
+  )
+  await button("Simulate payment").click()
+  await expect(page.locator("#till [role=status]")).toContainText(
+    "Paid · €107.00"
+  )
+  await button("Split by channel").click()
+  await expect(page.locator("#office [role=status]")).toContainText("8 + 4")
+  await button("Pack order #1042").click()
+  await expect(page.locator("#shop [role=status]")).toContainText(
+    "#1042 · Ready to ship"
+  )
+  await expectNoHorizontalScroll(page)
 })

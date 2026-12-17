@@ -1,0 +1,63 @@
+# Selected by env_setup only for an explicitly enabled Office assistant.
+services:
+  # The only transport is a private Unix socket shared with Office. No TCP or host port.
+  mcp-db:
+    image: postgres:18.4-alpine3.24@sha256:9a8afca54e7861fd90fab5fdf4c42477a6b1cb7d293595148e674e0a3181de15
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    network_mode: none
+    command: ["postgres", "-c", "listen_addresses="]
+    environment:
+      POSTGRES_DB: sayla_mcp
+      POSTGRES_PASSWORD_FILE: /run/secrets/mcp_db_owner
+      POSTGRES_INITDB_ARGS: --auth-local=scram-sha-256
+    secrets: [mcp_db_owner]
+    volumes:
+      - mcp-data:/var/lib/postgresql
+      - mcp-socket:/var/run/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "sayla_mcp"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    cpu_shares: 128
+    deploy: { resources: { limits: { cpus: "0.25", memory: 256M, pids: 128 } } }
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3", compress: "true" }
+  office:
+    depends_on:
+      mcp-db:
+        condition: service_healthy
+    volumes:
+      - mcp-socket:/run/mcp-pg:ro
+    labels:
+      traefik.http.middlewares.genesy-staging-mcp-limit.ratelimit.average: "8"
+      traefik.http.middlewares.genesy-staging-mcp-limit.ratelimit.burst: "24"
+      traefik.http.routers.genesy-staging-mcp.rule: Host(`staging-office.genesy.app`) && (PathPrefix(`/api/mcp`) || PathPrefix(`/.well-known/oauth-`) || Path(`/mcp`))
+      traefik.http.routers.genesy-staging-mcp.entrypoints: ${TRAEFIK_ENTRYPOINT}
+      traefik.http.routers.genesy-staging-mcp.tls.certresolver: ${TRAEFIK_CERTRESOLVER}
+      traefik.http.routers.genesy-staging-mcp.middlewares: genesy-staging-allow,genesy-staging-noindex,genesy-staging-mcp-limit
+      traefik.http.routers.genesy-staging-mcp.service: genesy-staging-office
+    environment:
+      MCP_ENABLED: "true"
+      MCP_ORIGIN: https://staging-office.genesy.app
+      MCP_DATABASE_URL_FILE: /run/secrets/mcp_database_url
+      MCP_ENCRYPTION_KEY_FILE: /run/secrets/mcp_encryption_key
+      MCP_CLAUDE_SECRET_FILE: /run/secrets/mcp_claude_secret
+      MCP_CHATGPT_SECRET_FILE: /run/secrets/mcp_chatgpt_secret
+    secrets: [mcp_database_url, mcp_encryption_key, mcp_claude_secret, mcp_chatgpt_secret]
+volumes:
+  mcp-data:
+  mcp-socket:
+secrets:
+  mcp_db_owner:
+    file: ${SECRETS_DIR:-./secrets}/mcp_db_owner
+  mcp_database_url:
+    file: ${SECRETS_DIR:-./secrets}/mcp_database_url
+  mcp_encryption_key:
+    file: ${SECRETS_DIR:-./secrets}/mcp_encryption_key
+  mcp_claude_secret:
+    file: ${SECRETS_DIR:-./secrets}/mcp_claude_secret
+  mcp_chatgpt_secret:
+    file: ${SECRETS_DIR:-./secrets}/mcp_chatgpt_secret

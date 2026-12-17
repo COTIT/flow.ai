@@ -1,14 +1,14 @@
 import type { MetadataRoute } from "next"
-
 import { locales } from "@sayla/i18n/locales"
-import { pageUrl } from "@/lib/seo"
+import { languagesFor, pageUrl } from "@/lib/seo"
+import { pages } from "@/lib/site"
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return locales.map((locale) => ({
-    url: pageUrl(locale),
-    changeFrequency: "monthly",
-    alternates: {
-      languages: Object.fromEntries(locales.map((l) => [l, pageUrl(l)])),
-    },
-  }))
+  return pages.flatMap((page) =>
+    locales.map((locale) => ({
+      url: pageUrl(locale, page),
+      changeFrequency: "monthly" as const,
+      alternates: { languages: languagesFor(page) },
+    }))
+  )
 }

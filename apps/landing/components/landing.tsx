@@ -1,397 +1,313 @@
-import Link from "next/link"
-import { getTranslations, setRequestLocale } from "next-intl/server"
-
-import type { Locale } from "@sayla/i18n/locales"
-import { Logo, LogoIcon } from "@sayla/ui/components/logo"
-import { ThemeToggle } from "@sayla/ui/components/theme-toggle"
+import { notFound } from "next/navigation"
+import { headers } from "next/headers"
+import { setRequestLocale } from "next-intl/server"
 import {
-  Count,
-  FeatureLoop,
-  Glare,
-  Headline,
-  HeroPollen,
-} from "@/components/islands"
-import { Journey } from "@/components/journey"
-import { LanguageLinks } from "@/components/language-links"
-import { appLinks, contactHref } from "@/lib/site"
+  Tabs,
+  TabsList,
+  TabsTrigger,
+  TabsContent,
+} from "@sayla/ui/components/tabs"
+import {
+  ArrowUpRight,
+  ArrowRight,
+  ArrowLeft,
+  ChevronRight,
+  Plus,
+  ShieldCheck,
+  Mail,
+} from "lucide-react"
+import { Header } from "./header"
+import { Journey } from "./journey"
+import { IntegrationGuide } from "./integration-guide"
+import { Logo, icons, primary } from "./brand"
+import {
+  products,
+  paths,
+  names,
+  appLinks,
+  type Product,
+  type Page,
+  type Lang,
+  type Text,
+  contactEmail,
+} from "@/lib/site"
+import en from "@/messages/en.json"
+import nl from "@/messages/nl.json"
+import sw from "@/messages/sw.json"
+import { noindex, pageMetadata, structuredData } from "@/lib/seo"
+const messages = { en, nl, sw }
+type Context = { lang: Lang; page: Page; t: Text; guides: typeof en.product }
+const photos = ["retail", "distribution", "independent", "wholesale"]
 
-import "./landing.css"
-
-const HOME: Record<Locale, string> = { en: "/", nl: "/nl", sw: "/sw" }
-
-/**
- * The whole landing page for one language, from the approved direction-B mockup
- * (docs/design/landing/b-mist-journey). Server-rendered; motion is added on top.
- */
-export async function Landing({ locale }: { locale: Locale }) {
-  setRequestLocale(locale)
-  const t = await getTranslations("landing")
-  const home = HOME[locale]
-  // Read at request time through an alias: Next inlines `process.env.NEXT_PUBLIC_*` at build time,
-  // and this page renders per request (CSP nonce), so compose can set them without a rebuild.
-  const env = process.env
-  const links = appLinks(env)
-  const contact = contactHref(env.NEXT_PUBLIC_CONTACT_EMAIL)
-  const email = contact.slice("mailto:".length, contact.indexOf("?"))
+function Products({ t, lang, page }: Context) {
   return (
-    <div className="landing">
-      <a className="sr-only" href="#main">
-        {t("skip")}
-      </a>
-      <header>
-        <div className="wrap bar">
-          <Link href={home} aria-label={t("nav.home")}>
-            <Logo className="logo" />
-          </Link>
-          <nav aria-label={t("nav.label")}>
-            <a href="#journey">{t("nav.how")}</a>
-            <a href="#who">{t("nav.who")}</a>
-            <a href="#passport">{t("nav.passport")}</a>
-            <a href="#contact">{t("nav.contact")}</a>
-          </nav>
-          <div className="tools">
-            <LanguageLinks locale={locale} short />
-            <ThemeToggle label={t("nav.theme")} />
-            <a className="btn btn-primary" href="#contact">
-              {t("cta")}
-            </a>
-          </div>
-        </div>
-      </header>
-      <main id="main">
-        <div className="hero">
-          <HeroPollen />
-          <div className="wrap hero-grid">
-            <div className="copy">
-              <p className="tag">{t("hero.tag")}</p>
-              <h1 className="h1">
-                <Headline text={t("hero.title")} />
-              </h1>
-              <p className="lead muted">{t("hero.lead")}</p>
-              <div className="actions">
-                <a className="btn btn-primary gold-shine" href="#contact">
-                  {t("cta")}
-                </a>
-                <a className="btn btn-ghost" href="#journey">
-                  {t("hero.how")}
-                </a>
-              </div>
-            </div>
-            <ol className="scene platform-steps">
-              {(t.raw("hero.steps") as string[]).map((step) => (
-                <li key={step}>{step}</li>
-              ))}
-            </ol>
-          </div>
-        </div>
-        <Journey />
-        <div className="wrap loop-wrap">
-          <FeatureLoop
-            label={t("features.label")}
-            items={t.raw("features.items") as string[]}
-          />
-        </div>
-        <section id="who" style={{ paddingTop: "0" }}>
-          <div className="wrap">
-            <div className="head" data-reveal>
-              <span className="tag">{t("who.tag")}</span>
-              <h2 className="h2">{t("who.title")}</h2>
-            </div>
-            <div className="cards">
-              <article data-reveal className="card featured">
-                <Glare>
-                  <span className="icon">
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                    >
-                      <path d="M12 22c4-4 7-7.5 7-11a7 7 0 0 0-14 0c0 3.5 3 7 7 11z" />
-                      <circle cx="12" cy="11" r="2.5" />
-                    </svg>
-                  </span>
-                  <h3 className="h3">{t("who.programmes.title")}</h3>
-                  <p className="muted">{t("who.programmes.text")}</p>
-                  <ul>
-                    <li>{t("who.programmes.p1")}</li>
-                    <li>{t("who.programmes.p2")}</li>
-                    <li>{t("who.programmes.p3")}</li>
-                  </ul>
-                  <a href="#contact">{t("who.programmes.link")}</a>
-                </Glare>
-              </article>
-              <article data-reveal className="card">
-                <Glare>
-                  <span className="icon">
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                    >
-                      <path d="M4 9l1-5h14l1 5M4 9v11h16V9M4 9h16M9 20v-6h6v6" />
-                    </svg>
-                  </span>
-                  <h3 className="h3">{t("who.brands.title")}</h3>
-                  <p className="muted">{t("who.brands.text")}</p>
-                  <ul>
-                    <li>{t("who.brands.p1")}</li>
-                    <li>{t("who.brands.p2")}</li>
-                    <li>{t("who.brands.p3")}</li>
-                  </ul>
-                  <a href="#contact">{t("who.brands.link")}</a>
-                </Glare>
-              </article>
-              <article data-reveal className="card">
-                <Glare>
-                  <span className="icon">
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                    >
-                      <rect x="6" y="2" width="12" height="20" rx="2" />
-                      <path d="M10 18h4" />
-                    </svg>
-                  </span>
-                  <h3 className="h3">{t("who.buyers.title")}</h3>
-                  <p className="muted">{t("who.buyers.text")}</p>
-                  <ul>
-                    <li>{t("who.buyers.p1")}</li>
-                    <li>{t("who.buyers.p2")}</li>
-                    <li>{t("who.buyers.p3")}</li>
-                  </ul>
-                  <a href={links.shop}>{t("who.buyers.link")}</a>
-                </Glare>
-              </article>
-            </div>
-          </div>
-        </section>
-        <section id="passport" style={{ paddingTop: "0" }}>
-          <div className="wrap pp">
-            <div style={{ display: "grid", gap: "20px" }}>
-              <span className="tag">{t("passport.tag")}</span>
-              <h2 className="h2">{t("passport.title")}</h2>
-              <p className="lead muted">{t("passport.lead")}</p>
-              <ul className="checks">
-                <li>
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                  >
-                    <circle cx="12" cy="12" r="10" />
-                    <path d="m8 12 3 3 5-6" />
-                  </svg>
-                  <div>
-                    <b>{t("passport.c1.title")}</b>
-                    <br />
-                    <span className="muted">{t("passport.c1.text")}</span>
-                  </div>
-                </li>
-                <li>
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                  >
-                    <circle cx="12" cy="12" r="10" />
-                    <path d="m8 12 3 3 5-6" />
-                  </svg>
-                  <div>
-                    <b>{t("passport.c2.title")}</b>
-                    <br />
-                    <span className="muted">{t("passport.c2.text")}</span>
-                  </div>
-                </li>
-                <li>
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                  >
-                    <circle cx="12" cy="12" r="10" />
-                    <path d="m8 12 3 3 5-6" />
-                  </svg>
-                  <div>
-                    <b>{t("passport.c3.title")}</b>
-                    <br />
-                    <span className="muted">{t("passport.c3.text")}</span>
-                  </div>
-                </li>
-              </ul>
-            </div>
-            <div data-reveal className="phone" aria-label={t("passport.phone")}>
-              <div className="screen">
-                <div className="band">
-                  <Logo tone="onDark" />
-                </div>
-                <div className="pic">
-                  <svg viewBox="0 0 280 120" width="100%" aria-hidden="true">
-                    <path
-                      d="M0 80 C 70 50 140 60 200 75 S 260 60 280 70 V120 H0Z"
-                      fill="#cfd6d3"
-                    />
-                    <path
-                      d="M0 100 C 90 80 180 95 280 90 V120 H0Z"
-                      fill="#545c58"
-                    />
-                    <circle cx="220" cy="38" r="18" fill="#e6c98e" />
-                  </svg>
-                </div>
-                <div className="inner" data-assemble>
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                    }}
-                  >
-                    <b>{t("passport.product")}</b>
-                    <span className="badge">{t("passport.example")}</span>
-                  </div>
-                  <div className="kv">
-                    <span>{t("passport.batch")}</span>
-                    <span>GN-0000-EX</span>
-                  </div>
-                  <div className="kv">
-                    <span>{t("passport.origin")}</span>
-                    <span>{t("passport.originValue")}</span>
-                  </div>
-                  <div className="kv">
-                    <span>{t("passport.harvested")}</span>
-                    <span>{t("passport.harvestedValue")}</span>
-                  </div>
-                  <div className="kv">
-                    <span>{t("passport.beekeepers")}</span>
-                    <Count to={38} plain="38" />
-                  </div>
-                  <div className="kv">
-                    <span>{t("passport.jars")}</span>
-                    <Count to={1240} plain="1,240" />
-                  </div>
-                  <div className="ok">
-                    <svg
-                      viewBox="0 0 24 24"
-                      width="18"
-                      fill="none"
-                      stroke="#35776b"
-                      strokeWidth="2.4"
-                    >
-                      <path d="m5 12 4 4 10-10" />
-                    </svg>
-                    {t("passport.paid")}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-        <section style={{ paddingTop: "0" }}>
-          <div className="wrap">
-            <div className="head" data-reveal>
-              <span className="tag">{t("promise.tag")}</span>
-              <h2 className="h2">{t("promise.title")}</h2>
-            </div>
-            <div className="promise" data-assemble>
-              <div>
-                <h3 className="h3">{t("promise.private.title")}</h3>
-                <p className="muted">{t("promise.private.text")}</p>
-              </div>
-              <div>
-                <h3 className="h3">{t("promise.consent.title")}</h3>
-                <p className="muted">{t("promise.consent.text")}</p>
-              </div>
-              <div>
-                <h3 className="h3">{t("promise.exact.title")}</h3>
-                <p className="muted">{t("promise.exact.text")}</p>
-              </div>
-            </div>
-          </div>
-        </section>
-        <section id="contact" style={{ paddingTop: "0" }}>
-          <div className="wrap">
-            <div className="cta">
-              <LogoIcon className="icon-bg" aria-hidden="true" />
-              <span className="tag" style={{ color: "var(--gold-hi)" }}>
-                {t("contact.tag")}
-              </span>
-              <h2 className="h2" style={{ maxWidth: "640px" }}>
-                {t("contact.title")}
-              </h2>
-              <a className="mail" href={contact}>
-                {email}
-              </a>
-              <a className="btn btn-primary" href={contact}>
-                {t("contact.button")}
-              </a>
-              <p style={{ fontSize: "14px", color: "#a9b8b3" }}>
-                {t("contact.note")}
-              </p>
-            </div>
-          </div>
-        </section>
-      </main>
-      <footer>
-        <div className="wrap">
-          <div className="f-grid">
-            <div
-              style={{ display: "grid", gap: "14px", alignContent: "start" }}
-            >
-              <Logo className="logo" />
-              <p className="muted" style={{ maxWidth: "300px" }}>
-                {t("footer.tagline")}
-              </p>
-            </div>
-            <div>
-              <h3 className="h3">{t("footer.shop")}</h3>
-              <ul>
-                <li>
-                  <a href={links.shop}>{t("footer.buy")}</a>
-                </li>
-                <li>
-                  <a href={links.shop}>{t("footer.check")}</a>
-                </li>
-              </ul>
-            </div>
-            <div>
-              <h3 className="h3">{t("footer.signIn")}</h3>
-              <ul>
-                <li>
-                  <a href={links.office}>{t("footer.office")}</a>
-                </li>
-                <li>
-                  <a href={links.field}>{t("footer.field")}</a>
-                </li>
-                <li>
-                  <a href={links.till}>{t("footer.till")}</a>
-                </li>
-              </ul>
-            </div>
-            <div>
-              <h3 className="h3">{t("footer.about")}</h3>
-              <ul>
-                <li>
-                  <a href="#contact">{t("footer.contact")}</a>
-                </li>
-              </ul>
-            </div>
-          </div>
-          <div className="legal">
-            <span>
-              {t("footer.copyright", { year: new Date().getFullYear() })}
+    <nav
+      className={"wrap modules " + (page !== "home" ? "three" : "")}
+      aria-label={t.guides}
+      id="guides"
+    >
+      {products.map((key, i) => {
+        const Icon = icons[key]
+        return key === page ? null : (
+          <a key={key} href={paths[lang][key]}>
+            <span className={"module-icon mi" + i}>
+              <Icon />
             </span>
             <span>
-              <LanguageLinks locale={locale} />
+              <b>Sayla {names[key]}</b>
+              <small>{t.labels[i]}</small>
             </span>
-          </div>
-        </div>
-      </footer>
-    </div>
+            <ArrowUpRight className="up" />
+          </a>
+        )
+      })}
+    </nav>
   )
+}
+
+function Solutions({ t, lang }: Context) {
+  return (
+    <section id="solutions" className="band">
+      <div className="wrap block">
+        <div className="kicker">{t.sectors}</div>
+        <h2>{t.connected}</h2>
+        <p className="body">{t.connectedBody}</p>
+        <Tabs defaultValue={0} className="sectors">
+          <TabsList variant="line" aria-label={t.sectors}>
+            {t.sectorTitles.map((name, i) => (
+              <TabsTrigger key={name} value={i}>
+                {name}
+              </TabsTrigger>
+            ))}
+          </TabsList>
+          {t.sectorTitles.map((name, i) => {
+            const id = (["till", "flow", "shop", "api"] as const)[i]!
+            return (
+              <TabsContent value={i} key={name}>
+                <figure>
+                  <img
+                    src={"/assets/" + photos[i] + ".webp"}
+                    alt={t.photos[i]}
+                    loading="lazy"
+                  />
+                  <span aria-hidden="true" className="sector-index">
+                    0{i + 1} / 04
+                  </span>
+                </figure>
+                <div>
+                  <h3>{name}</h3>
+                  <p>{t.sectorBodies[i]}</p>
+                  <a className="plain" href={paths[lang][id]}>
+                    Sayla {names[id]} <ArrowRight />
+                  </a>
+                </div>
+              </TabsContent>
+            )
+          })}
+        </Tabs>
+      </div>
+    </section>
+  )
+}
+function Questions({ t }: { t: Text }) {
+  return (
+    <section className="wrap questions block" id="questions">
+      <div>
+        <h2>{t.faq}</h2>
+        <div className="trust">
+          <ShieldCheck />
+          <b>{t.privacy}</b>
+          <p>{t.privateText}</p>
+        </div>
+      </div>
+      <div>
+        {t.questions.map(([q, a]) => (
+          <details key={q}>
+            <summary>
+              {q}
+              <Plus />
+            </summary>
+            <p>{a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  )
+}
+function Guide({ t, lang, page, guides }: Context & { page: Product }) {
+  const data = guides[page]
+  const Icon = icons[page]
+  return (
+    <>
+      <article className="wrap guide">
+        <nav aria-label={t.guides}>
+          <a href={paths[lang].home}>
+            <ArrowLeft />
+            {t.home}
+          </a>
+          <ChevronRight />
+          Sayla {names[page]}
+        </nav>
+        <div className="guide-heading">
+          <div className="kicker">
+            <Icon />
+            Sayla {names[page]}
+          </div>
+          <h1>{data.title}</h1>
+          <p className="body">{data.description}</p>
+        </div>
+        {page === "api" ? (
+          <IntegrationGuide lang={lang} flow={paths[lang].flow} />
+        ) : (
+          <div className="guide-body">
+            <div>
+              {guides[page].steps.map(([question, answer]) => (
+                <section key={question}>
+                  <h2>{question}</h2>
+                  <p>{answer}</p>
+                </section>
+              ))}
+            </div>
+            <aside>
+              <h3>{t.example}</h3>
+              <p>{guides[page].example}</p>
+              <h3>{t.note}</h3>
+              <p>{guides[page].limitation}</p>
+              <a href={paths[lang].home + "#demo"} className="plain">
+                {t.try}
+                <ArrowRight />
+              </a>
+            </aside>
+          </div>
+        )}
+      </article>
+      <h2 className="wrap related">{t.related}</h2>
+    </>
+  )
+}
+function Footer({ t, lang }: Context) {
+  const env = process.env
+  const email = contactEmail(env.NEXT_PUBLIC_CONTACT_EMAIL)
+  const apps = appLinks(env)
+  const home = paths[lang].home
+  return (
+    <>
+      <section className="wrap contact" id="contact">
+        <h2>{t.contactTitle}</h2>
+        <p>{t.contactText}</p>
+        <a
+          className={primary}
+          href={"mailto:" + email + "?subject=" + encodeURIComponent(t.subject)}
+        >
+          <Mail />
+          {t.demo}
+        </a>
+        <a className="email" href={"mailto:" + email}>
+          {email}
+        </a>
+      </section>
+      <footer className="wrap">
+        <div>
+          <Logo home={home} />
+          <p>© 2026 Sayla</p>
+        </div>
+        <nav aria-label={t.products}>
+          <b>{t.products}</b>
+          {products.map((id) => (
+            <a key={id} href={paths[lang][id]}>
+              Sayla {names[id]}
+            </a>
+          ))}
+        </nav>
+        <nav aria-label={t.resources}>
+          <b>{t.resources}</b>
+          <a href={paths[lang].api}>{t.integration}</a>
+          <a href={home + "#solutions"}>{t.solutions}</a>
+          <a href={home + "#glass"}>Sayla Glass</a>
+          <a href={home + "#questions"}>{t.faq}</a>
+          <a href="https://investors.justsayla.com/" rel="noreferrer">
+            {t.investorRoom}
+            <ArrowUpRight />
+          </a>
+          <a href="#contact">{t.contact}</a>
+        </nav>
+        <nav aria-label={t.signin}>
+          <b>{t.signin}</b>
+          {Object.entries(apps).map(([key, url]) => (
+            <a key={key} href={url}>
+              {key === "shop" ? t.visit : key[0]!.toUpperCase() + key.slice(1)}
+              <ArrowUpRight />
+            </a>
+          ))}
+        </nav>
+      </footer>
+    </>
+  )
+}
+
+function details(locale: Lang, page: Page) {
+  const { landing, product } = messages[locale]
+  if (page === "home") return landing
+  return {
+    title: "Sayla " + names[page] + " | " + product[page].title,
+    description: product[page].description,
+  }
+}
+
+export async function Landing({
+  locale,
+  page = "home",
+}: {
+  locale: Lang
+  page?: Page
+}) {
+  setRequestLocale(locale)
+  const { copy: t, tour, product: guides } = messages[locale]
+  const ctx = { t, lang: locale, page, guides }
+  const nonce = (await headers()).get("x-nonce") ?? undefined
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        nonce={nonce}
+        dangerouslySetInnerHTML={{
+          __html: structuredData(locale, page, details(locale, page)),
+        }}
+      />
+      <Header t={t} lang={locale} page={page} />
+      <main id="main">
+        {page === "home" ? (
+          <>
+            <Journey t={t} lang={locale} tour={tour} />
+            <Solutions {...ctx} />
+            <Products {...ctx} />
+            <Questions t={t} />
+          </>
+        ) : (
+          <>
+            <Guide {...ctx} page={page} />
+            <Products {...ctx} />
+          </>
+        )}
+      </main>
+      <Footer {...ctx} />
+    </>
+  )
+}
+type GuideProps = { params: Promise<{ guide: string }> }
+async function product({ params }: GuideProps) {
+  const { guide } = await params
+  return products.find((id) => id === guide) ?? notFound()
+}
+
+export function guidePage(locale: Lang) {
+  return {
+    async generateMetadata(props: GuideProps) {
+      const page = await product(props)
+      return pageMetadata(locale, details(locale, page), noindex(), page)
+    },
+    async Page(props: GuideProps) {
+      return <Landing locale={locale} page={await product(props)} />
+    },
+  }
 }

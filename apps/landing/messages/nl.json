@@ -1,165 +1,225 @@
 {
   "landing": {
-    "title": "Just say la.",
-    "description": "Koppel uw bestaande software, maak workflows in gewone taal en automatiseer werk over meerdere systemen heen.",
-    "skip": "Naar de inhoud",
-    "nav": {
-      "label": "Hoofdmenu",
-      "how": "Bekijk een praktijkvoorbeeld",
-      "who": "Voor wie",
-      "passport": "Het paspoort",
-      "contact": "Contact",
-      "language": "Taal",
-      "theme": "Wissel licht of donker",
-      "home": "Just say la. home"
-    },
-    "cta": "Neem contact op",
-    "hero": {
-      "tag": "Het AI-native bedrijfsplatform",
-      "title": "Zet uw intenties om in acties.",
-      "lead": "Koppel uw bestaande software, maak workflows in gewone taal en automatiseer werk over meerdere systemen heen.",
-      "how": "Bekijk een praktijkvoorbeeld",
+    "title": "Sayla | AI-software voor voorraad, verkoop en bestellingen",
+    "description": "Vraag naar je voorraad, bekijk bestellingen en beheer de verkoop in je winkels en webshop. Met Sayla kan het via spraak of tekst."
+  },
+  "copy": {
+    "skip": "Ga naar de inhoud",
+    "nav": "Hoofdmenu",
+    "theme": "Thema wisselen",
+    "close": "Sluiten",
+    "products": "Producten",
+    "solutions": "Oplossingen",
+    "integration": "API- en MCP-gids",
+    "resources": "Informatie",
+    "investorRoom": "Portaal voor investeerders (uitnodiging vereist)",
+    "demo": "Demo aanvragen",
+    "subject": "Demo van Sayla",
+    "try": "Probeer Flow",
+    "sample": "Voorbeelddata",
+    "prompts": [
+      [
+        "Hebben we dit jasje in maat M?",
+        "Ja, 3 op voorraad",
+        "Winkelvloer",
+        "Olijfgroen jasje · M"
+      ],
+      [
+        "Waar is bestelling #1042?",
+        "Klaar voor verzending",
+        "Magazijn",
+        "Bestelling #1042"
+      ],
+      [
+        "Hoeveel jasjes zijn er vandaag verkocht?",
+        "12 verkocht",
+        "8 in de winkel, 4 online",
+        "Olijfgroen jasje"
+      ]
+    ],
+    "photos": [
+      "Een medewerker helpt een klant met een olijfgroen jasje",
+      "Een magazijnmedewerker controleert een bestelling",
+      "Een winkelier pakt een keramische kom in",
+      "Een groothandelaar zoekt een onderdeel"
+    ],
+    "labels": ["AI-assistent", "Kassasysteem", "Webwinkel", "Koppelingen"],
+    "work": "Zo werkt Flow",
+    "choose": "Kies een vraag",
+    "review": "Concept bekijken",
+    "make": "Concept maken",
+    "summary": "1 × Olijfgroen jasje, maat M",
+    "warn": "Hiermee sla je een concept op. Er volgt geen betaling of verzending.",
+    "save": "Voorbeeld goedkeuren",
+    "cancel": "Annuleren",
+    "saved": "Voorbeeld goedgekeurd",
+    "done": "Het jasje kan worden afgerekend.",
+    "reset": "Opnieuw beginnen",
+    "sectors": "Waar je Sayla gebruikt",
+    "sectorTitles": [
+      "Detailhandel",
+      "Distributie",
+      "Zelfstandige winkels",
+      "Groothandel"
+    ],
+    "sectorBodies": [
+      "Controleer een maat terwijl je bij de klant blijft. Bekijk de voorraad voordat je een afhaalmoment afspreekt.",
+      "Zoek een bestelling op, controleer de status en stem de overdracht af met de inpakkers.",
+      "Volg webshopbestellingen en kassaverkopen vanuit één voorraadlijst, ook als je alleen werkt.",
+      "Zoek het juiste onderdeel en controleer de voorraad voordat je een conceptbestelling maakt."
+    ],
+    "connected": "Eén voorraad voor winkel en webshop.",
+    "connectedBody": "Till registreert de kassaverkoop. Shop toont wat online beschikbaar is. Vraag Flow naar het resultaat of koppel je software via de API.",
+    "pilot": "Pilotconcept",
+    "faq": "Veelgestelde vragen",
+    "questions": [
+      [
+        "Wat is Sayla?",
+        "Sayla is winkelsoftware voor voorraad, verkoop en bestellingen. Eén API verbindt de kassa, webshop en assistent voor spraak en tekst."
+      ],
+      [
+        "Kan Flow zonder mijn toestemming iets wijzigen?",
+        "Flow kan gegevens lezen waarvoor je toegang hebt. Bij een wijziging bekijk je het voorstel en beslis je of je het goedkeurt."
+      ],
+      [
+        "Kan ik zonder internet verkopen?",
+        "Een ingestelde Till kan verkopen offline bewaren. Controleer de wachtrij zodra je weer online bent. Rapporten bevatten alleen gesynchroniseerde verkopen."
+      ],
+      [
+        "Heb ik Sayla Glass nodig?",
+        "Nee. Flow werkt met spraak of tekst in je browser. Sayla Glass is een pilotconcept."
+      ],
+      [
+        "Kan ik mijn eigen software koppelen?",
+        "Ja, via de Sayla API. De koppeling hangt af van je systeem, de gewenste gegevens en de rechten die je toekent. Bespreek je werkwijze met ons."
+      ]
+    ],
+    "contact": "Contact",
+    "contactTitle": "Wat wil je Sayla vragen?",
+    "contactText": "Vertel ons over een taak in je winkel. Dan stemmen we de demo daarop af.",
+    "guides": "Productgidsen",
+    "home": "Startpagina",
+    "example": "Voorbeeld",
+    "note": "Goed om te weten",
+    "signin": "Inloggen",
+    "visit": "Naar Shop",
+    "related": "Andere producten",
+    "privacy": "Toegang en goedkeuring",
+    "privateText": "Je werkruimte bepaalt welke gegevens je mag zien. Flow laat je voorgestelde wijzigingen controleren voordat ze worden uitgevoerd."
+  },
+  "tour": {
+    "scroll": "Scrol om te ontdekken",
+    "skip": "Rondleiding overslaan",
+    "next": "Volgende scène",
+    "prev": "Vorige scène",
+    "hear": "Voorlezen",
+    "stop": "Stop met voorlezen",
+    "unavailable": "Voorlezen niet beschikbaar",
+    "example": "Voorbeeldgesprek",
+    "actor": "Jij",
+    "chapters": [
+      {
+        "label": "Sayla Glass",
+        "title": "Zeg het. Zie het. Klaar.",
+        "line": "Spraakgestuurde winkelsoftware met een testbril.",
+        "reply": ""
+      },
+      {
+        "label": "Camera",
+        "title": "Herken de jas",
+        "line": "Waar kijk ik naar?",
+        "reply": "Dat is de olijfgroene jas."
+      },
+      {
+        "label": "Spraakknop",
+        "title": "Tik om te praten",
+        "line": "Tik op deze knop om met Sayla te praten.",
+        "reply": ""
+      },
+      {
+        "label": "Microfoon",
+        "title": "Vraag maar",
+        "line": "Hebben we deze jas in maat M?",
+        "reply": ""
+      },
+      {
+        "label": "Luidspreker",
+        "title": "Hoor het antwoord",
+        "line": "En waar hangt die?",
+        "reply": "Er hangen er drie in maat M in de winkel."
+      },
+      {
+        "label": "Scherm",
+        "title": "In je brillenglas",
+        "line": "Leg er één voor me apart.",
+        "reply": "Bekijk het concept in Flow."
+      }
+    ]
+  },
+  "product": {
+    "flow": {
+      "title": "Hoe vraag ik Flow om hulp?",
+      "description": "Spreek je vraag in of typ die in Sayla Flow. Controleer de gevonden gegevens en bekijk elke voorgestelde wijziging voordat je die goedkeurt.",
       "steps": [
-        "Koppel uw software",
-        "Beschrijf een workflow",
-        "Automatiseer over meerdere systemen heen"
-      ]
+        [
+          "Wat zet ik in mijn vraag?",
+          "Open Flow in de juiste werkruimte. Vertel wat je zoekt en noem een naam, datum of ordernummer om gerichter te zoeken."
+        ],
+        [
+          "Hoe controleer ik het antwoord?",
+          "Vergelijk de gegevens met je eigen administratie. Lijken twee bestellingen op elkaar? Vraag Flow dan om de datum en het bedrag van elke bestelling."
+        ],
+        [
+          "Hoe keur ik een wijziging goed?",
+          "Lees het voorstel op het scherm. Controleer om welke gegevens het gaat en wat er verandert. Klopt alles, druk dan op de knop om de wijziging goed te keuren."
+        ]
+      ],
+      "example": "Vraag Flow welke facturen van een bepaalde klant nog openstaan.",
+      "limitation": "Een voorstel verloopt na twee minuten. Vraag daarna om een nieuw voorstel en controleer het opnieuw."
     },
-    "journey": {
-      "tag": "Praktijkvoorbeeld van boer tot winkel",
-      "title": "Volg één pot op reis — en het geld terug.",
-      "steps": {
-        "hive": {
-          "title": "Korf",
-          "text": "Bijen maken de honing. De boer registreert elke korf."
-        },
-        "harvest": {
-          "title": "Oogst",
-          "text": "Elke oogst wordt vastgelegd: wie, waar, hoeveel."
-        },
-        "passport": {
-          "title": "Paspoort",
-          "text": "Verpakt in een partij; elke pot krijgt een QR-paspoort."
-        },
-        "scan": {
-          "title": "Scan",
-          "text": "Een koper scant de pot en leest het verhaal."
-        },
-        "sold": {
-          "title": "Verkocht",
-          "text": "Online of aan de kassa, uit één voorraadlijst."
-        },
-        "paid": {
-          "title": "Terugbetaald",
-          "text": "Het deel van de boer komt terug in diens spaarboekje."
-        }
-      }
+    "till": {
+      "title": "Hoe reken ik contant af?",
+      "description": "Scan de artikelen in Sayla Till, controleer het totaal en voer het ontvangen bedrag in. Met internetverbinding zie je hoeveel wisselgeld je moet teruggeven.",
+      "steps": [
+        [
+          "Hoe voeg ik een artikel toe?",
+          "Scan de barcode of zoek het artikel op het kassascherm en tik erop. Controleer het aantal in het winkelmandje voordat je verdergaat."
+        ],
+        [
+          "Waar vul ik het ontvangen bedrag in?",
+          "Neem het totaalbedrag met de klant door en kies bij het afrekenen voor contant betalen. Voer het bedrag in dat je van de klant krijgt en controleer het op het scherm."
+        ],
+        [
+          "Hoe rond ik de verkoop af?",
+          "Controleer het wisselgeld en bevestig de verkoop één keer. Tel het wisselgeld uit voor de klant en controleer de kassabon."
+        ]
+      ],
+      "example": "De klant betaalt 10.000 voor een aankoop van 8.500. Je geeft 1.500 terug.",
+      "limitation": "Zonder internet is het totaalbedrag een schatting. Controleer na herstel van de verbinding de wachtrij voordat je een verkoop opnieuw invoert."
     },
-    "who": {
-      "tag": "Voor wie",
-      "title": "Gemaakt voor iedereen langs de route.",
-      "programmes": {
-        "title": "Boerenprogramma’s & coöperaties",
-        "text": "Ken elke boer en elke oogst, en laat zien dat de betaling eerlijk is.",
-        "p1": "Veldregistratie die werkt zonder bereik",
-        "p2": "Swahili en Engels op elk scherm",
-        "p3": "Elke boer ziet zijn eigen spaarboekje",
-        "link": "Begin met uw programma →"
-      },
-      "brands": {
-        "title": "Merken & winkels",
-        "text": "Verkoop online en in de winkel, met bewijs op elke pot.",
-        "p1": "Webshop en kassa delen één voorraad",
-        "p2": "Een paspoort-QR per partij",
-        "p3": "Van pot terug naar oogst in seconden",
-        "link": "Breng uw producten mee →"
-      },
-      "buyers": {
-        "title": "Kopers",
-        "text": "Heeft u een van onze potten? Richt uw telefooncamera op de QR-code.",
-        "p1": "Waar en wanneer er geoogst is",
-        "p2": "Welke controles zijn doorstaan",
-        "p3": "Dat de boeren betaald zijn",
-        "link": "Naar de winkel →"
-      }
+    "shop": {
+      "title": "Hoe bestel ik iets in Shop?",
+      "description": "Kies je producten in Sayla Shop, controleer je winkelwagen en vul je bezorggegevens in. Op de bestelpagina volg je de betaling en de bestelling.",
+      "steps": [
+        [
+          "Hoe kies ik een product?",
+          "Open de productpagina en kies een variant als er meerdere zijn. Voeg het product toe aan je winkelwagen en controleer het aantal."
+        ],
+        [
+          "Hoe zoek ik een partij op?",
+          "Zoek de code van tien tekens onder de QR-code op de verpakking. Vul die in bij ‘Volg je partij’. In het partijpaspoort zie je de gepubliceerde gegevens voor die code."
+        ],
+        [
+          "Hoe rond ik mijn bestelling af?",
+          "Vul je e-mailadres en bezorggegevens in en kies een beschikbare verzendoptie. Controleer het totaal en plaats je bestelling. Volg de betaalinstructies op de bestelpagina."
+        ]
+      ],
+      "example": "Controleer met de code op een zak koffie om welke partij het gaat voordat je nog twee zakken bestelt.",
+      "limitation": "Heb je al betaald en staat de betaling nog open? Controleer de bestelstatus opnieuw voordat je nog een keer betaalt."
     },
-    "passport": {
-      "tag": "Het paspoort",
-      "title": "Scan de pot. Lees het hele verhaal.",
-      "lead": "Elke partij heeft een eigen pagina. Geen app nodig — de telefooncamera is genoeg.",
-      "c1": {
-        "title": "Waar het vandaan komt",
-        "text": "Regio, oogstmaand, hoeveel imkers."
-      },
-      "c2": {
-        "title": "Wat er gecontroleerd is",
-        "text": "Kwaliteitsresultaten van die partij."
-      },
-      "c3": {
-        "title": "Wie er betaald is",
-        "text": "Boeren krijgen bij elke verkoop hun deel."
-      },
-      "phone": "Voorbeeldpaspoort op een telefoon (verzonnen gegevens)",
-      "product": "Rauwe boshoning",
-      "example": "Voorbeeld",
-      "batch": "Partij",
-      "origin": "Herkomst",
-      "originValue": "Tanzania",
-      "harvested": "Geoogst",
-      "harvestedValue": "juni 2026",
-      "beekeepers": "Imkers",
-      "jars": "Potten in partij",
-      "paid": "Boeren betaald bij verkoop"
-    },
-    "promise": {
-      "tag": "Onze belofte",
-      "title": "Duidelijke regels die het systeem voor u bewaakt.",
-      "private": {
-        "title": "Uw account is privé",
-        "text": "Elke organisatie ziet alleen haar eigen boeren, voorraad en verkopen."
-      },
-      "consent": {
-        "title": "Delen vraagt toestemming",
-        "text": "Gegevens gaan alleen naar een partner via een koppeling waar de boer mee instemde."
-      },
-      "exact": {
-        "title": "Geld klopt precies",
-        "text": "Tot op de cent. Regels in het spaarboekje blijven zoals ze zijn geschreven."
-      }
-    },
-    "contact": {
-      "tag": "Neem contact op",
-      "title": "Wat wilt u automatiseren?",
-      "button": "Mail ons",
-      "note": "Engels, Nederlands of Swahili. We antwoorden binnen twee werkdagen."
-    },
-    "footer": {
-      "tagline": "Zet uw intenties om in acties.",
-      "shop": "Winkel",
-      "buy": "Honing kopen",
-      "check": "Een paspoort bekijken",
-      "signIn": "Inloggen",
-      "office": "Kantoor",
-      "field": "Veld-app",
-      "till": "Kassa",
-      "about": "Over",
-      "contact": "Contact",
-      "copyright": "© {year} Just say la.",
-      "languages": "Talen"
-    },
-    "features": {
-      "label": "Mogelijkheden van boer tot winkel",
-      "items": [
-        "Werkt offline in het veld",
-        "Kiswahili · English · Nederlands",
-        "Een QR-paspoort per partij",
-        "Webshop en kassa, één voorraad",
-        "Spaarboekje voor de boer",
-        "Delen alleen met toestemming",
-        "Geld tot op de cent"
-      ]
-    },
-    "seoTitle": "Just say la. | Sayla, AI voor ERP-werk",
-    "ogAlt": "Sayla. Zeg het. Zie het gebeuren."
+    "api": {
+      "title": "Koppel je app aan Sayla",
+      "description": "Verbind je webwinkel met de REST-API van Sayla, bouw een catalogusfunctie voor je agent of bereid je team voor op MCP-toegang via ChatGPT en Claude."
+    }
   }
 }

@@ -1,27 +1,24 @@
 import { describe, expect, it } from "vitest"
 
-import { appLinks, contactHref } from "./site"
+import { appLinks, contactEmail } from "./site"
 
-describe("contactHref", () => {
+describe("contactEmail", () => {
   it("falls back to the placeholder address until one is configured", () => {
-    expect(contactHref(undefined)).toBe(
-      "mailto:hello@genesy.app?subject=Sayla%20for%20my%20organisation"
-    )
+    expect(contactEmail(undefined)).toBe("hello@genesy.app")
   })
 
   it("uses the configured address, trimmed", () => {
-    expect(contactHref("  team@example.org ")).toMatch(
-      /^mailto:team@example\.org\?/
-    )
+    expect(contactEmail("  team@example.org ")).toBe("team@example.org")
   })
 })
 
 describe("appLinks", () => {
   it("points at the production hosts by default", () => {
     expect(appLinks({})).toEqual({
+      flow: "https://flow.genesy.app",
       shop: "https://shop.genesy.app",
       office: "https://office.genesy.app",
-      field: "https://field.genesy.app",
+      field: "https://app.ruahaenergy.com",
       till: "https://till.genesy.app",
     })
   })

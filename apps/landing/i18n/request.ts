@@ -8,9 +8,8 @@ export default getRequestConfig(async ({ requestLocale }) => {
   const locale: Locale = locales.find((l) => l === asked) ?? "en"
   return {
     locale,
-    messages: await loadMessages(
-      locale,
-      async (l) => (await import(`../messages/${l}.json`)).default
-    ),
+    messages: await loadMessages(locale, async (l) => ({
+      landing: (await import(`../messages/${l}.json`)).default.landing,
+    })),
   }
 })

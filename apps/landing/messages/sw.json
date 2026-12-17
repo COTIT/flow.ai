@@ -1,165 +1,220 @@
 {
   "landing": {
-    "title": "Just say la.",
-    "description": "Unganisha programu unazotumia, unda taratibu za kazi kwa lugha ya kawaida, na endesha kazi kiotomatiki katika mifumo mbalimbali.",
+    "title": "Sayla | Programu ya AI kwa bidhaa, mauzo na oda za rejareja",
+    "description": "Uliza kuhusu bidhaa zilizopo, fuatilia oda na simamia mauzo dukani na mtandaoni. Tumia Sayla kwa sauti au maandishi."
+  },
+  "copy": {
     "skip": "Ruka hadi maudhui",
-    "nav": {
-      "label": "Menyu kuu",
-      "how": "Tazama mfano wa matumizi",
-      "who": "Ni kwa ajili ya nani",
-      "passport": "Pasipoti",
-      "contact": "Wasiliana",
-      "language": "Lugha",
-      "theme": "Badilisha mwanga au giza",
-      "home": "Mwanzo wa Just say la."
-    },
-    "cta": "Ongea nasi",
-    "hero": {
-      "tag": "Jukwaa la uendeshaji wa biashara lililojengwa kwa AI",
-      "title": "Geuza nia zako kuwa vitendo.",
-      "lead": "Unganisha programu unazotumia, unda taratibu za kazi kwa lugha ya kawaida, na endesha kazi kiotomatiki katika mifumo mbalimbali.",
-      "how": "Tazama mfano wa matumizi",
+    "nav": "Menyu kuu",
+    "theme": "Badilisha mandhari",
+    "close": "Funga",
+    "products": "Bidhaa",
+    "solutions": "Suluhisho",
+    "integration": "Mwongozo wa API na MCP",
+    "resources": "Nyenzo",
+    "investorRoom": "Chumba cha wawekezaji (mwaliko unahitajika)",
+    "demo": "Omba onyesho",
+    "subject": "Onyesho la programu ya Sayla",
+    "try": "Jaribu Flow",
+    "sample": "Data ya mfano",
+    "prompts": [
+      [
+        "Tuna koti hili la saizi M?",
+        "Ndiyo, yapo 3",
+        "Dukani",
+        "Koti la kijani · M"
+      ],
+      ["Oda #1042 iko wapi?", "Tayari kusafirishwa", "Ghalani", "Oda #1042"],
+      [
+        "Tumeuza makoti ngapi leo?",
+        "Tumeuza 12",
+        "8 dukani, 4 mtandaoni",
+        "Koti la kijani"
+      ]
+    ],
+    "photos": [
+      "Mhudumu akimsaidia mteja kuchagua koti la kijani",
+      "Mfanyakazi wa ghala akikagua oda",
+      "Mwenye duka akifunga bakuli la kauri",
+      "Muuzaji wa jumla akitambua kipuri"
+    ],
+    "labels": [
+      "Msaidizi wa AI",
+      "Kituo cha mauzo",
+      "Duka la mtandaoni",
+      "Miunganisho"
+    ],
+    "work": "Angalia jinsi Flow inavyofanya kazi",
+    "choose": "Chagua swali",
+    "review": "Kagua rasimu",
+    "make": "Andaa rasimu",
+    "summary": "Koti 1 la kijani, saizi M",
+    "warn": "Hii ingehifadhi rasimu. Hakuna malipo yatakayofanywa wala bidhaa zitakazotumwa.",
+    "save": "Idhinisha rasimu ya mfano",
+    "cancel": "Ghairi",
+    "saved": "Rasimu ya mfano imeidhinishwa",
+    "done": "Koti liko tayari kwa malipo.",
+    "reset": "Anza tena",
+    "sectors": "Mahali pa kutumia Sayla",
+    "sectorTitles": ["Rejareja", "Usambazaji", "Maduka binafsi", "Jumla"],
+    "sectorBodies": [
+      "Angalia saizi ukiwa na mteja. Hakikisha bidhaa ipo kabla ya kuahidi muda wa kuchukua.",
+      "Tafuta oda, kagua hali yake na uratibu makabidhiano na timu ya kufunga bidhaa.",
+      "Fuatilia oda za mtandaoni na mauzo ya kaunta kwa orodha moja ya bidhaa hata ukiendesha duka mwenyewe.",
+      "Tafuta kipuri sahihi na uhakikishe idadi iliyopo kabla ya kuandaa rasimu ya oda."
+    ],
+    "connected": "Orodha moja ya bidhaa dukani na mtandaoni.",
+    "connectedBody": "Till hurekodi mauzo ya kaunta. Shop huonyesha bidhaa zinazopatikana mtandaoni. Uliza Flow kuhusu matokeo au unganisha programu yako kupitia API.",
+    "pilot": "Dhana ya majaribio",
+    "faq": "Maswali ya kawaida",
+    "questions": [
+      [
+        "Sayla ni nini?",
+        "Sayla ni programu ya kusimamia bidhaa, mauzo na oda. API moja inaunganisha kituo cha mauzo, duka la mtandaoni na msaidizi wa sauti na maandishi."
+      ],
+      [
+        "Je, Flow inaweza kubadilisha data bila idhini yangu?",
+        "Flow inaweza kusoma rekodi unazoruhusiwa kuona. Inapopendekeza mabadiliko, unakagua maelezo na kuamua kama utayaidhinisha."
+      ],
+      [
+        "Je, ninaweza kuuza mtandao ukikatika?",
+        "Till iliyosanidiwa inaweza kuweka mauzo kwenye foleni bila mtandao. Mtandao ukirudi, angalia mauzo yanayohitaji ukaguzi. Ripoti hujumuisha mauzo yaliyosawazishwa pekee."
+      ],
+      [
+        "Je, ninahitaji Sayla Glass?",
+        "Hapana. Flow inafanya kazi kwa sauti au maandishi kwenye kivinjari. Sayla Glass ni dhana ya majaribio."
+      ],
+      [
+        "Je, ninaweza kuunganisha programu ninayotumia?",
+        "Ndiyo, kupitia API ya Sayla. Muunganisho hutegemea mfumo wako, rekodi unazohitaji na ruhusa unazotoa. Wasiliana nasi kuhusu kazi yako."
+      ]
+    ],
+    "contact": "Wasiliana nasi",
+    "contactTitle": "Ungependa kuuliza Sayla nini?",
+    "contactText": "Tueleze kuhusu kazi ya dukani kwako ili tuandae onyesho linalokufaa.",
+    "guides": "Miongozo ya bidhaa",
+    "home": "Mwanzo",
+    "example": "Mfano",
+    "note": "Muhimu kujua",
+    "signin": "Ingia",
+    "visit": "Tembelea Shop",
+    "related": "Bidhaa nyingine",
+    "privacy": "Ruhusa na idhini",
+    "privateText": "Unaona tu taarifa zinazoruhusiwa katika nafasi yako ya kazi. Flow hukuonyesha mabadiliko ili uyakague kabla ya kuyatekeleza."
+  },
+  "tour": {
+    "scroll": "Sogeza ukurasa uone zaidi",
+    "skip": "Ruka maelezo",
+    "next": "Tukio linalofuata",
+    "prev": "Tukio lililopita",
+    "hear": "Soma kwa sauti",
+    "stop": "Acha kusoma",
+    "unavailable": "Sauti haipatikani",
+    "example": "Mfano wa mazungumzo",
+    "actor": "Wewe",
+    "chapters": [
+      {
+        "label": "Sayla Glass",
+        "title": "Sema. Ona. Imekamilika.",
+        "line": "Programu ya duka kwa sauti na miwani ya majaribio.",
+        "reply": ""
+      },
+      {
+        "label": "Kamera",
+        "title": "Tambua koti",
+        "line": "Ninatazama nini?",
+        "reply": "Ni koti la rangi ya kijani ya mzeituni."
+      },
+      {
+        "label": "Kitufe cha sauti",
+        "title": "Gusa uongee",
+        "line": "Gusa kitufe hiki kuanza kuzungumza na Sayla.",
+        "reply": ""
+      },
+      {
+        "label": "Maikrofoni",
+        "title": "Uliza kama kawaida",
+        "line": "Tuna koti hili la saizi M?",
+        "reply": ""
+      },
+      {
+        "label": "Spika",
+        "title": "Sikiliza jibu",
+        "line": "Na liko wapi?",
+        "reply": "Yapo matatu ya saizi M, yote sehemu ya mauzo."
+      },
+      {
+        "label": "Skrini",
+        "title": "Kwenye lenzi",
+        "line": "Niwekee moja.",
+        "reply": "Kagua rasimu katika Flow."
+      }
+    ]
+  },
+  "product": {
+    "flow": {
+      "title": "Ninaombaje msaada kwa Flow?",
+      "description": "Uliza swali kwa sauti au kwa maandishi katika Sayla Flow. Hakiki taarifa ulizopata na upitie mabadiliko yanayopendekezwa kabla ya kuyaidhinisha.",
       "steps": [
-        "Unganisha programu zako",
-        "Eleza utaratibu wa kazi",
-        "Endesha kazi kiotomatiki katika mifumo mbalimbali"
-      ]
+        [
+          "Nitaje nini ninapouliza swali?",
+          "Fungua Flow katika eneo la kazi unalotaka kukagua. Eleza unachotafuta na utaje jina, tarehe au namba ya agizo ili kurahisisha utafutaji."
+        ],
+        [
+          "Ninahakikije jibu?",
+          "Linganisha jibu na kumbukumbu zako. Ikiwa maagizo mawili yanafanana, iombe Flow ikuonyeshe tarehe na kiasi cha pesa kwa kila agizo."
+        ],
+        [
+          "Ninaidhinishaje mabadiliko?",
+          "Soma pendekezo linaloonekana kwenye skrini. Hakikisha umeelewa ni taarifa zipi zitabadilika na zitaandikwaje. Ikiwa kila kitu ni sahihi, bonyeza kitufe cha kuidhinisha."
+        ]
+      ],
+      "example": "Iulize Flow ni ankara zipi za mteja fulani ambazo bado hazijalipwa.",
+      "limitation": "Una dakika mbili za kuidhinisha pendekezo. Muda ukiisha, omba pendekezo jipya na ulipitie tena."
     },
-    "journey": {
-      "tag": "Mfano wa matumizi kutoka shambani hadi dukani",
-      "title": "Tazama chupa moja ikisafiri — na pesa ikirudi.",
-      "steps": {
-        "hive": {
-          "title": "Mzinga",
-          "text": "Nyuki hutengeneza asali. Mkulima anarekodi kila mzinga."
-        },
-        "harvest": {
-          "title": "Mavuno",
-          "text": "Kila mavuno yanarekodiwa: nani, wapi, kiasi gani."
-        },
-        "passport": {
-          "title": "Pasipoti",
-          "text": "Yanafungwa katika kundi; kila chupa inapata pasipoti ya QR."
-        },
-        "scan": {
-          "title": "Skani",
-          "text": "Mnunuzi anaskani chupa na kusoma hadithi yake."
-        },
-        "sold": {
-          "title": "Imeuzwa",
-          "text": "Mtandaoni au kaunta, kutoka orodha moja ya hisa."
-        },
-        "paid": {
-          "title": "Malipo yamerudi",
-          "text": "Sehemu ya mkulima inarudi kwenye kitabu chake cha akiba."
-        }
-      }
+    "till": {
+      "title": "Ninapokeaje malipo ya pesa taslimu?",
+      "description": "Changanua bidhaa katika Sayla Till, hakiki jumla na uweke kiasi ulichopokea. Ukiwa na intaneti, Till itakuonyesha chenji ya kumrudishia mteja.",
+      "steps": [
+        [
+          "Ninaongezaje bidhaa?",
+          "Changanua msimbo pau wa bidhaa au itafute kwenye skrini ya mauzo na uiguse. Hakiki idadi ya bidhaa kwenye kikapu kabla ya kuongeza nyingine."
+        ],
+        [
+          "Ninaweka wapi kiasi nilichopokea?",
+          "Thibitisha jumla na mteja, kisha fungua ukurasa wa malipo na uchague pesa taslimu. Weka kiasi alichokupa mteja na uhakiki kiasi kinachoonekana kwenye skrini."
+        ],
+        [
+          "Ninakamilishaje mauzo?",
+          "Hakiki chenji na uthibitishe mauzo mara moja tu. Hesabu chenji unapomrudishia mteja na uhakiki risiti."
+        ]
+      ],
+      "example": "Ikiwa jumla ni 8,500 na mteja amekupa 10,000, mrudishie chenji ya 1,500.",
+      "limitation": "Bila intaneti, jumla inayoonekana ni makadirio. Intaneti ikirudi, kagua mauzo yanayosubiri kutumwa kabla ya kuyaingiza tena."
     },
-    "who": {
-      "tag": "Ni kwa ajili ya nani",
-      "title": "Imejengwa kwa ajili ya watu walio njiani.",
-      "programmes": {
-        "title": "Programu za wakulima na vyama vya ushirika",
-        "text": "Mjue kila mkulima na kila mavuno, na uonyeshe kuwa malipo ni ya haki.",
-        "p1": "Kumbukumbu za shambani zinazofanya kazi bila mtandao",
-        "p2": "Kiswahili na Kiingereza kwenye kila skrini",
-        "p3": "Kila mkulima anaona kitabu chake cha akiba",
-        "link": "Anza na programu yako →"
-      },
-      "brands": {
-        "title": "Chapa na maduka",
-        "text": "Uza mtandaoni na dukani ukiwa na uthibitisho kwenye kila chupa.",
-        "p1": "Duka la mtandaoni na kaunta vinashiriki hisa moja",
-        "p2": "QR ya pasipoti kwa kila kundi",
-        "p3": "Kutoka chupa hadi mavuno kwa sekunde",
-        "link": "Leta bidhaa zako →"
-      },
-      "buyers": {
-        "title": "Wanunuzi",
-        "text": "Una moja ya chupa zetu? Elekeza kamera ya simu yako kwenye msimbo wa QR.",
-        "p1": "Wapi na lini ilivunwa",
-        "p2": "Ukaguzi gani ilipita",
-        "p3": "Kwamba wakulima walilipwa",
-        "link": "Tembelea duka →"
-      }
+    "shop": {
+      "title": "Ninaagizaje bidhaa katika Shop?",
+      "description": "Chagua bidhaa katika Sayla Shop, hakiki kikapu na ujaze taarifa za usafirishaji. Angalia hali ya malipo na ya agizo kwenye ukurasa wa agizo.",
+      "steps": [
+        [
+          "Ninachaguaje bidhaa?",
+          "Fungua ukurasa wa bidhaa na uchague aina unayotaka ikiwa kuna aina kadhaa. Ongeza bidhaa kwenye kikapu na uhakiki idadi yake."
+        ],
+        [
+          "Ninafuatiliaje kundi la bidhaa?",
+          "Tafuta msimbo wa herufi na namba kumi chini ya QR kwenye kifungashio. Uingize kwenye ukurasa wa “Fuatilia kundi lako”. Fungua pasipoti ya kundi ili uone taarifa zilizochapishwa kuhusu kundi hilo."
+        ],
+        [
+          "Ninakamilishaje agizo langu?",
+          "Weka anwani yako ya barua pepe na taarifa za mahali pa kupeleka bidhaa, kisha chagua njia ya usafirishaji. Hakiki jumla na utume agizo. Fuata maelekezo ya malipo kwenye ukurasa wa agizo."
+        ]
+      ],
+      "example": "Tumia msimbo kwenye pakiti ya kahawa kuhakiki kundi lake kabla ya kuagiza pakiti nyingine mbili.",
+      "limitation": "Ikiwa umeshalipa lakini agizo bado linasubiri malipo, angalia tena hali ya agizo kabla ya kujaribu kulipa tena."
     },
-    "passport": {
-      "tag": "Pasipoti",
-      "title": "Skani chupa. Soma hadithi yake yote.",
-      "lead": "Kila kundi lina ukurasa wake. Hakuna programu ya kusakinisha — kamera ya simu inatosha.",
-      "c1": {
-        "title": "Inatoka wapi",
-        "text": "Mkoa, mwezi wa mavuno, idadi ya wafugaji nyuki."
-      },
-      "c2": {
-        "title": "Kilichokaguliwa",
-        "text": "Matokeo ya ubora wa kundi hilo."
-      },
-      "c3": {
-        "title": "Nani alilipwa",
-        "text": "Wakulima wanalipwa kila mauzo."
-      },
-      "phone": "Mfano wa pasipoti kwenye simu (data ya kubuni)",
-      "product": "Asali mbichi ya msituni",
-      "example": "Mfano",
-      "batch": "Kundi",
-      "origin": "Asili",
-      "originValue": "Tanzania",
-      "harvested": "Ilivunwa",
-      "harvestedValue": "Juni 2026",
-      "beekeepers": "Wafugaji nyuki",
-      "jars": "Chupa katika kundi",
-      "paid": "Wakulima wamelipwa wakati wa mauzo"
-    },
-    "promise": {
-      "tag": "Ahadi yetu",
-      "title": "Kanuni rahisi ambazo mfumo unakulindia.",
-      "private": {
-        "title": "Akaunti yako ni ya faragha",
-        "text": "Kila shirika linaona wakulima, hisa na mauzo yake tu."
-      },
-      "consent": {
-        "title": "Kushiriki kunahitaji ridhaa",
-        "text": "Data inaenda kwa mshirika kupitia kiungo ambacho mkulima alikubali tu."
-      },
-      "exact": {
-        "title": "Pesa ni sahihi",
-        "text": "Imehesabiwa hadi senti. Mistari ya kitabu cha akiba inabaki kama ilivyoandikwa."
-      }
-    },
-    "contact": {
-      "tag": "Ongea nasi",
-      "title": "Ungependa kuendesha kazi gani kiotomatiki?",
-      "button": "Tutumie barua pepe",
-      "note": "Kiingereza, Kiholanzi au Kiswahili. Tunajibu ndani ya siku mbili za kazi."
-    },
-    "footer": {
-      "tagline": "Geuza nia zako kuwa vitendo.",
-      "shop": "Duka",
-      "buy": "Nunua asali",
-      "check": "Angalia pasipoti",
-      "signIn": "Ingia",
-      "office": "Ofisi",
-      "field": "Programu ya shambani",
-      "till": "Kaunta",
-      "about": "Kuhusu",
-      "contact": "Wasiliana",
-      "copyright": "© {year} Just say la.",
-      "languages": "Lugha"
-    },
-    "features": {
-      "label": "Vipengele vya kufuatilia kutoka shambani hadi dukani",
-      "items": [
-        "Inafanya kazi bila mtandao shambani",
-        "Kiswahili · English · Nederlands",
-        "Pasipoti ya QR kwa kila kundi",
-        "Duka la mtandaoni na kaunta, hisa moja",
-        "Kitabu cha akiba cha mkulima",
-        "Kushiriki kwa ridhaa tu",
-        "Pesa sahihi hadi senti"
-      ]
-    },
-    "seoTitle": "Just say la. | Sayla, AI kwa shughuli za ERP",
-    "ogAlt": "Sayla. Sema. Ione ikifanyika."
+    "api": {
+      "title": "Unganisha programu yako na Sayla",
+      "description": "Unganisha duka lako na REST API ya Sayla, tengeneza zana ya katalogi kwa wakala wako au andaa timu yako kutumia MCP kupitia ChatGPT na Claude."
+    }
   }
 }
