@@ -17,6 +17,7 @@ describe("Business screens", () => {
       "https://office.example/settings/payments"
     )
     expect(flowHref("/purchases/new?approved=1", null)).toBe("")
+    expect(flowHref("/mcp?review=sample", "https://office.example")).toBe("")
   })
 })
 
@@ -34,6 +35,7 @@ it("requires a decision for every new Office staff page", () => {
       .sort()
   ).toEqual([
     "design/overview",
+    "mcp", // Consent and draft approval require a cookie-bound Office session.
     "payments",
     "settings/app-keys",
     "settings/integrations",
