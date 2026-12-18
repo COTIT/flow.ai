@@ -199,7 +199,7 @@ for (const [path, ask, drafts, example] of [
       const tools = (await mcp.locator("dd code").allTextContents()).flatMap(
         (row) => row.split(" · ")
       )
-      expect(tools).toHaveLength(18)
+      expect(tools).toHaveLength(22)
       expect(tools).toContain("list_products")
       await expect(mcp.getByText("search_products")).toHaveCount(0)
       await expectNoHorizontalScroll(page)

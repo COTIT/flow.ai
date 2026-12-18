@@ -38,7 +38,7 @@ Provider support depends on workspace policy and client version. Require [OAuth 
 
 The server lists only tools the current employee can use. It accepts no caller-supplied workspace, custom path, raw request, password or approval parameter. Every tool carries a title, an output schema and explicit `readOnlyHint`, `destructiveHint` and `openWorldHint` annotations. Results come as `structuredContent` with the same JSON as text. Responses can contain business data. Apply the company's provider retention and sharing policies before enabling a workspace.
 
-Lists return at most 20 rows per page (10 for products, customers and invoices). Amounts named `total`, `subtotal`, `vat`, `paid`, `open`, `gross` or `net` are integer minor units with a `decimals` field. Product prices and quantities are decimal strings. Nothing is recalculated in Office.
+Lists return at most 20 rows per page (10 for products, customers and invoices). Amounts named `total`, `subtotal`, `vat`, `paid`, `open`, `gross` or `net` are integer minor units with a `decimals` field. Product prices, quantities and purchase amounts are decimal strings. Nothing is recalculated in Office.
 
 | Tool | Needs permission | Inputs | Result |
 | --- | --- | --- | --- |
@@ -49,6 +49,8 @@ Lists return at most 20 rows per page (10 for products, customers and invoices).
 | `check_stock` | `stock.list` | `product_id` | On-hand, reserved and available quantities per warehouse |
 | `list_negative_stock` | `stock.list` | optional `query`, `page` | Stock rows below zero with product and warehouse |
 | `stock_movements` | `stock.list` | `product_id`, optional `type`, `page` | Changes with quantity before and after, and reason |
+| `list_purchase_orders` | `purchaseorder.list` | optional `state`, `supplier_id`, `page` | Supplier, state, receipt status, ordered, received and open amounts |
+| `get_purchase_order` | `purchaseorder.get` | `purchase_order_id` | The same plus lines and goods receipts |
 | `sales_summary` | `order.list` | `from`, `to` (RFC 3339, up to 366 days), optional `source` | Totals per currency |
 | `sales_daily` | `order.list` | `from`, `to` (`YYYY-MM-DD`, up to 92 days), optional `source` | Orders, gross and net per day and currency |
 | `sales_compare` | `order.list` | `from`, `to`, `compare_from`, `compare_to`, optional `source` | Both periods, differences and change in basis points |
@@ -59,10 +61,12 @@ Lists return at most 20 rows per page (10 for products, customers and invoices).
 | `top_customers` | `order.list` and `relation.list` | `from`, `to`, optional `source`, `limit` up to 10 | Customers by sales per currency |
 | `list_invoices` | `invoice.list` | optional `statuses`, `customer_id`, `query`, `due_before` | Up to 10 invoices: number, status, customer name, dates, amounts |
 | `get_invoice` | `invoice.view` | `invoice_id` | Status, dates, reference and amounts |
+| `list_order_shipments` | `shipment.list` | `order_id`, optional `page` | State, carrier, service, tracking code and status |
+| `list_sales_returns` | `salesreturn.list` and `salesreturn.get` | optional `return_id`, `page` | State, reason, order number, customer name, net, tax and credit |
 | `prepare_order_draft` | `order.create` and `product.view`; `relation.list` for a customer | `lines` of 1–10 distinct product UUIDs and decimal quantity strings, optional `customer_id` | Proposed lines, customer name and an expiring Office review URL |
 | `prepare_customer_draft` | `relation.create` | `type` of business or personal, `company_name` for a business, `last_name` for a person, optional `first_name`, `email`, `phone_number` | The proposed fields and an expiring Office review URL |
 
-Workspace owners and administrators hold every permission above. Customer tools never return email addresses, phone numbers, street addresses, bank details or notes. Order status hides customers and lines.
+Workspace owners and administrators hold every permission above. Customer tools never return email addresses, phone numbers, street addresses, bank details or notes. Shipment tools return no addresses. Order status hides customers and lines.
 
 Example draft arguments, using illustrative IDs, follow.
 
@@ -74,7 +78,7 @@ Example draft arguments, using illustrative IDs, follow.
 {"type":"business","company_name":"Acme BV","email":"info@acme.example"}
 ```
 
-The proposal stores encrypted temporary data with its kind, order or customer. Each kind maps to one fixed API call, `POST /orders` or `POST /relations`; nothing from the chat chooses the path. No MCP tool can approve it. Office requires the employee's same-origin, cookie-bound browser session, rechecks the original grant, permissions and the exact preview shown, then claims the decision once. Saving uses the employee's own credentials and a fixed idempotency key. Purchase orders, shipments and sales returns are not readable yet: the operation catalog marks those routes internal until their assistant review, and the server refuses to build a tool on a marked route. Stock changes and reservations, order confirmation and cancellation, payments, shipments, refunds, edits, deletions and arbitrary writes are outside the connector.
+The proposal stores encrypted temporary data with its kind, order or customer. Each kind maps to one fixed API call, `POST /orders` or `POST /relations`; nothing from the chat chooses the path. No MCP tool can approve it. Office requires the employee's same-origin, cookie-bound browser session, rechecks the original grant, permissions and the exact preview shown, then claims the decision once. Saving uses the employee's own credentials and a fixed idempotency key. Purchase orders, shipments and sales returns are read-only: the operation catalog marks those routes internal until their assistant review, the owner approved these six reads for MCP on 2026-12-18 (`approvedInternal` in `apps/office/lib/mcp/tools.ts`), and the server refuses to build a tool on any other marked route. Creating purchase orders, stock changes and reservations, order confirmation and cancellation, payments, shipments, refunds, edits, deletions and arbitrary writes are outside the connector.
 
 ## Troubleshooting
 

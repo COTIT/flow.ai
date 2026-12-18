@@ -54,6 +54,8 @@ All paths are under `/v1/workspace/{workspace}`. The workspace comes from the gr
 | `check_stock` | `GET /products/{product}/stock-with-bins` | `stock.list` | `stock.md` |
 | `list_negative_stock` | `GET /products/stocks/negative` | `stock.list` | `stock.md` |
 | `stock_movements` | `GET /products/{product}/stock-movements` | `stock.list` | `stock.md` |
+| `list_purchase_orders` | `GET /purchase-orders` | `purchaseorder.list` | `purchasing.md` |
+| `get_purchase_order` | `GET /purchase-orders/{order}` and `/receipts` | `purchaseorder.get` | `purchasing.md` |
 | `sales_summary` | `GET /sales-summary` | `order.list` | `analytics.md` |
 | `sales_daily` | `GET /sales/daily` | `order.list` | `analytics.md` |
 | `sales_compare` | `GET /sales/compare` | `order.list` | `analytics.md` |
@@ -64,10 +66,12 @@ All paths are under `/v1/workspace/{workspace}`. The workspace comes from the gr
 | `top_customers` | `GET /sales/top-customers` | `order.list`, `relation.list` | `analytics.md` |
 | `list_invoices` | `GET /invoices` (`in_status`, `relation_id`, `q`, `due_before`) | `invoice.list` | `invoices.md` |
 | `get_invoice` | `GET /invoices/{invoice}` | `invoice.view` | `invoices.md` |
+| `list_order_shipments` | `GET /orders/{order}/shipments` | `shipment.list` | `shipments.md` |
+| `list_sales_returns` | `GET /sales-returns`, `GET /sales-returns/{return}` | `salesreturn.list`, `salesreturn.get` | `sales-returns.md` |
 | `prepare_order_draft` | `GET /products/{product}` per line, `GET /relations/{relation}` with a customer | `order.create`, `product.view`, `relation.list` with a customer | below |
 | `prepare_customer_draft` | none | `relation.create` | below |
 
-Purchase orders, goods receipts, shipments and sales returns have no tool. The operation catalog marks those routes `Internal until ERP M7 assistant review`, and the server hides any tool built on a marked route.
+The operation catalog marks the purchase order, goods receipt, shipment and sales return routes `Internal until ERP M7 assistant review`. The owner approved those six reads for MCP on 2026-12-18; they are listed in `approvedInternal` in `apps/office/lib/mcp/tools.ts`. The server hides any tool built on another marked route.
 
 Page sizes are fixed by the server: 20 rows, or 10 for products, customers and invoices. `list_invoices` uses this API's `limit` form, so it returns one batch without a total.
 
@@ -79,10 +83,12 @@ Page sizes are fixed by the server: 20 rows, or 10 for products, customers and i
 | `search_customers`, `top_customers` | email, phone, website, street address, postcode, bank and VAT details |
 | `list_orders`, `get_order_status` | lines, notes, payment method, customer contact |
 | `list_invoices`, `get_invoice` | lines, notes, billing address, contact, payment link, margin |
+| `list_order_shipments` | addresses, label files, public tracking URL, scan locations |
+| `list_purchase_orders`, `get_purchase_order` | notes, supplier snapshot |
 
 ### Money
 
-Amounts pass through as this API returns them. Sales, order and invoice amounts are integer minor units next to `currency` and `decimals`. Product prices and stock quantities are decimal strings. Office does no arithmetic on them except `available` in `check_stock`, which subtracts two `decimal(19,2)` strings with integer math.
+Amounts pass through as this API returns them. Sales, order and invoice amounts are integer minor units next to `currency` and `decimals`. Product prices, stock quantities and purchase amounts are decimal strings. Office does no arithmetic on them except `available` in `check_stock`, which subtracts two `decimal(19,2)` strings with integer math.
 
 ## Drafts and approval
 

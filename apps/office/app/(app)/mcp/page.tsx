@@ -186,8 +186,8 @@ function Decision({
         )
       : l(
           "Draft saved. Review the final prices in Orders before confirming.",
-          "Concept opgeslagen. Controleer de prijzen bij Bestellingen voordat je bevestigt.",
-          "Rasimu imehifadhiwa. Hakiki bei kwenye Oda kabla ya kuthibitisha."
+          "Concept opgeslagen. Controleer de definitieve prijzen bij Bestellingen voordat je bevestigt.",
+          "Rasimu imehifadhiwa. Hakiki bei za mwisho kwenye Oda kabla ya kuthibitisha."
         ),
     declined: l(
       "Proposal declined.",
@@ -217,7 +217,7 @@ function Decision({
     failed: l(
       "This could not be saved.",
       "Opslaan mislukt.",
-      "Haikuweza kuhifadhiwa."
+      "Imeshindikana kuhifadhi."
     ),
   }
   return (
@@ -255,28 +255,28 @@ function Decision({
               l(
                 "No active connections",
                 "Geen actieve koppelingen",
-                "Hakuna miunganisho"
+                "Hakuna miunganisho inayotumika"
               )}
           </strong>
           {mode === "connect" && (
             <>
               <p>
                 {l(
-                  "Allow this client to read products, stock, orders, sales, customers and invoices within your permissions, and to propose orders and new customers. Customer names and invoice amounts are sent to this client. Only you can save a proposal in Office.",
-                  "Sta toe dat deze app binnen je rechten producten, voorraad, bestellingen, verkoop, klanten en facturen leest en bestellingen en nieuwe klanten voorstelt. Klantnamen en factuurbedragen worden naar deze app gestuurd. Alleen jij kunt een voorstel in Office opslaan.",
-                  "Ruhusu programu kusoma bidhaa, akiba, oda, mauzo, wateja na ankara kulingana na ruhusa zako, na kupendekeza oda na wateja wapya. Majina ya wateja na kiasi cha ankara hutumwa kwa programu hii. Ni wewe tu unayeweza kuhifadhi pendekezo katika Office."
+                  "Allow this client to read products, stock, purchasing, orders, sales, shipments, returns, customers and invoices within your permissions, and to propose orders and new customers. Customer names and invoice amounts are sent to this client. Only you can save a proposal in Office.",
+                  "Sta toe dat deze app binnen je rechten producten, voorraad, inkoop, bestellingen, verkoop, zendingen, retouren, klanten en facturen leest en bestellingen en nieuwe klanten voorstelt. Klantnamen en factuurbedragen worden naar deze app gestuurd. Alleen jij kunt een voorstel in Office opslaan.",
+                  "Ruhusu programu kusoma bidhaa, akiba, manunuzi, oda, mauzo, usafirishaji, marejesho, wateja na ankara kulingana na ruhusa zako, na kupendekeza oda na wateja wapya. Majina ya wateja na kiasi cha ankara hutumwa kwa programu hii. Ni wewe tu unayeweza kuhifadhi pendekezo katika Office."
                 )}
               </p>
               <p>
                 {view.offline
                   ? l(
                       "Access lasts up to seven days, including while you’re away.",
-                      "Toegang tot zeven dagen, ook als je afwezig bent.",
+                      "De toegang duurt maximaal zeven dagen, ook als je afwezig bent.",
                       "Ufikiaji wa hadi siku saba, hata usipokuwepo."
                     )
                   : l(
                       "Access lasts up to one hour.",
-                      "Toegang tot één uur.",
+                      "De toegang duurt maximaal één uur.",
                       "Ufikiaji wa hadi saa moja."
                     )}{" "}
                 {l("Revoke at", "Trek in via", "Batilisha kwenye")}{" "}
@@ -334,8 +334,8 @@ function Decision({
               <p>
                 {l(
                   "Estimated unit prices exclude VAT. Saving creates an unconfirmed draft at current catalog prices in the default warehouse. No payment or shipment.",
-                  "Geschatte prijzen zijn exclusief btw. Bewaar een onbevestigd concept met actuele prijzen in het standaardmagazijn. Geen betaling of verzending.",
-                  "Makadirio ya bei hayajumuishi VAT. Hifadhi rasimu bila kuithibitisha kwa bei za sasa katika ghala la msingi. Hakuna malipo wala usafirishaji."
+                  "Geschatte stukprijzen zijn exclusief btw. Opslaan maakt een onbevestigd concept aan tegen de actuele catalogusprijzen in het standaardmagazijn. Geen betaling of verzending.",
+                  "Makadirio ya bei ya kipande hayajumuishi VAT. Kuhifadhi kunaunda rasimu isiyothibitishwa kwa bei za sasa za katalogi katika ghala la msingi. Hakuna malipo wala usafirishaji."
                 )}
               </p>
             </>
@@ -399,7 +399,7 @@ function Decision({
                       )
                     : l(
                         "Approve and save draft",
-                        "Goedkeuren en opslaan",
+                        "Goedkeuren en concept opslaan",
                         "Idhinisha na uhifadhi rasimu"
                       )
                   : l("Allow access", "Toestaan", "Ruhusu")}

@@ -26,7 +26,7 @@ export function IntegrationGuide({ lang, flow }: { lang: Lang; flow: string }) {
       l(
         "Choose OAuth. Enter the client ID sayla-chatgpt and the client secret you received from Sayla. The redirect URL is https://chatgpt.com/connector_platform_oauth_redirect.",
         "Kies OAuth. Vul de client-ID sayla-chatgpt in en het clientgeheim dat je van Sayla hebt gekregen. De redirect-URL is https://chatgpt.com/connector_platform_oauth_redirect.",
-        "Chagua OAuth. Weka kitambulisho cha mteja sayla-chatgpt na siri ya mteja uliyopewa na Sayla. Anwani ya kurudi ni https://chatgpt.com/connector_platform_oauth_redirect."
+        "Chagua OAuth. Weka kitambulisho cha mteja wa OAuth (client ID) sayla-chatgpt na siri ya mteja wa OAuth (client secret) uliyopewa na Sayla. Anwani ya kurudi ni https://chatgpt.com/connector_platform_oauth_redirect."
       ),
       l(
         "Share the app with a small pilot group first. Each person connects with their own Office sign-in and chooses Allow access.",
@@ -42,17 +42,17 @@ export function IntegrationGuide({ lang, flow }: { lang: Lang; flow: string }) {
     claude: [
       l(
         "An owner opens Settings → Connectors, chooses Add custom connector and enters https://office.genesy.app/api/mcp.",
-        "Een eigenaar opent Instellingen → Connectors, kiest Aangepaste connector toevoegen en vult https://office.genesy.app/api/mcp in.",
-        "Mmiliki afungue Mipangilio → Connectors, achague kuongeza kiunganishi maalumu na aweke https://office.genesy.app/api/mcp."
+        "Een eigenaar opent Settings → Connectors, kiest Add custom connector en vult https://office.genesy.app/api/mcp in.",
+        "Mmiliki afungue Settings → Connectors, achague Add custom connector na aweke https://office.genesy.app/api/mcp."
       ),
       l(
         "Under advanced settings, enter the client ID sayla-claude and the client secret you received from Sayla. The callback is https://claude.ai/api/mcp/auth_callback.",
         "Vul bij de geavanceerde instellingen de client-ID sayla-claude in en het clientgeheim dat je van Sayla hebt gekregen. De callback is https://claude.ai/api/mcp/auth_callback.",
-        "Kwenye mipangilio ya juu, weka kitambulisho cha mteja sayla-claude na siri ya mteja uliyopewa na Sayla. Anwani ya kurudi ni https://claude.ai/api/mcp/auth_callback."
+        "Kwenye mipangilio ya kina, weka kitambulisho cha mteja wa OAuth (client ID) sayla-claude na siri ya mteja wa OAuth (client secret) uliyopewa na Sayla. Anwani ya kurudi ni https://claude.ai/api/mcp/auth_callback."
       ),
       l(
         "Each person chooses Connect, signs in to Office and chooses Allow access. Access renews for up to seven days.",
-        "Iedereen kiest Verbinden, meldt zich aan bij Office en kiest Toestaan. De toegang wordt tot zeven dagen verlengd.",
+        "Iedereen kiest Connect, meldt zich aan bij Office en kiest Toestaan. De toegang wordt tot zeven dagen verlengd.",
         "Kila mtu achague Connect, aingie Office na achague Ruhusu. Ufikiaji huendelea hadi siku saba."
       ),
       l(
@@ -88,16 +88,25 @@ export function IntegrationGuide({ lang, flow }: { lang: Lang; flow: string }) {
         "@Sayla toon negatieve voorraad",
         "@Sayla orodhesha akiba iliyo chini ya sifuri"
       ),
-      "check_stock · list_negative_stock · stock_movements",
+      "check_stock · list_negative_stock · stock_movements · list_purchase_orders · get_purchase_order",
     ],
     [
       l("Customers", "Klanten", "Wateja"),
       l(
         "@Sayla list unpaid invoices due before today",
-        "@Sayla toon onbetaalde facturen die vóór vandaag vervallen",
-        "@Sayla orodhesha ankara zisizolipwa zilizopita muda"
+        "@Sayla toon onbetaalde facturen met een vervaldatum vóór vandaag",
+        "@Sayla orodhesha ankara zisizolipwa zilizopaswa kulipwa kabla ya leo"
       ),
       "search_customers · top_customers · list_invoices · get_invoice",
+    ],
+    [
+      l("Shipping", "Verzending", "Usafirishaji"),
+      l(
+        "@Sayla list shipments for order ORD-1042",
+        "@Sayla toon zendingen van bestelling ORD-1042",
+        "@Sayla orodhesha usafirishaji wa oda ORD-1042"
+      ),
+      "list_order_shipments · list_sales_returns",
     ],
     [
       l("Drafts", "Concepten", "Rasimu"),
@@ -111,7 +120,7 @@ export function IntegrationGuide({ lang, flow }: { lang: Lang; flow: string }) {
   ] as const
   const mcpFixes = [
     [
-      l("Sign-in loop", "Blijft aanmelden", "Kuingia kunajirudia"),
+      l("Sign-in loop", "Aanmelden blijft terugkomen", "Kuingia kunajirudia"),
       l(
         "Your Office session ended or the connection expired. Sign in to Office, then reconnect the app.",
         "Je Office-sessie is beëindigd of de koppeling is verlopen. Meld je aan bij Office en koppel de app opnieuw.",
@@ -127,7 +136,7 @@ export function IntegrationGuide({ lang, flow }: { lang: Lang; flow: string }) {
       ),
     ],
     [
-      l("Link expired", "Link verlopen", "Kiungo kimeisha"),
+      l("Link expired", "Link verlopen", "Kiungo kimeisha muda"),
       l(
         "Review links work once, for 10 minutes, in the workspace they were made for. Ask the assistant to prepare the draft again.",
         "Controlelinks werken één keer, 10 minuten lang, in de werkruimte waarvoor ze zijn gemaakt. Vraag de assistent het concept opnieuw voor te bereiden.",
@@ -552,7 +561,7 @@ export function IntegrationGuide({ lang, flow }: { lang: Lang; flow: string }) {
         </section>
         <section id="mcp">
           <span className="scope">
-            {l("Not yet live", "Nog niet beschikbaar", "Bado haijawashwa")}
+            {l("On request", "Op aanvraag", "Kwa ombi")}
           </span>
           <h2>{contents[6][1]}</h2>
           <p>
@@ -645,9 +654,9 @@ export function IntegrationGuide({ lang, flow }: { lang: Lang; flow: string }) {
           </h3>
           <p>
             {l(
-              "It cannot confirm, cancel or refund orders, take payments, change stock, read or create purchase orders, shipments or returns, edit or delete records, or approve its own drafts. It never accepts a workspace, a custom path or a password as input. Each connection is limited to 60 requests per minute.",
-              "De koppeling kan geen bestellingen bevestigen, annuleren of terugbetalen, geen betalingen aannemen, geen voorraad wijzigen, geen inkooporders, zendingen of retouren lezen of maken, geen gegevens bewerken of verwijderen en geen eigen concepten goedkeuren. Een werkruimte, eigen pad of wachtwoord wordt nooit als invoer geaccepteerd. Elke koppeling mag 60 verzoeken per minuut doen.",
-              "Hakiwezi kuthibitisha, kughairi au kurejesha malipo ya oda, kupokea malipo, kubadilisha akiba, kusoma au kuunda oda za manunuzi, usafirishaji au marejesho, kuhariri au kufuta rekodi, wala kuidhinisha rasimu zake. Hakipokei eneo la kazi, njia maalumu wala nenosiri kama ingizo. Kila muunganisho una kikomo cha maombi 60 kwa dakika."
+              "It cannot confirm, cancel or refund orders, take payments, change stock, create purchase orders, shipments or returns, edit or delete records, or approve its own drafts. It never accepts a workspace, a custom path or a password as input. Each connection is limited to 60 requests per minute.",
+              "De koppeling kan geen bestellingen bevestigen, annuleren of terugbetalen, geen betalingen aannemen, geen voorraad wijzigen, geen inkooporders, zendingen of retouren maken, geen gegevens bewerken of verwijderen en geen eigen concepten goedkeuren. Een werkruimte, eigen pad of wachtwoord wordt nooit als invoer geaccepteerd. Elke koppeling mag 60 verzoeken per minuut doen.",
+              "Hakiwezi kuthibitisha au kughairi oda, kurejesha malipo ya oda, kupokea malipo, kubadilisha akiba, kuunda oda za manunuzi, usafirishaji au marejesho, kuhariri au kufuta rekodi, wala kuidhinisha rasimu zake. Hakipokei eneo la kazi, njia maalumu wala nenosiri kama ingizo. Kila muunganisho una kikomo cha maombi 60 kwa dakika."
             )}
           </p>
           <h3>

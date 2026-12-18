@@ -2,7 +2,9 @@
 
 ## Unreleased
 
-- Docs only, no API change: new `docs/api/mcp.md` describes the Office-hosted MCP server for ChatGPT and Claude: the 19 tools and the route and permission behind each, the fields tools leave out, the two human-approved drafts (`POST /orders`, `POST /relations`), prompts and error texts. Operator setup stays in `deploy/MCP.md`. The server gained 14 tools (products, categories, orders, sales, stock, customers, invoices, help, customer draft), titles, output schemas and explicit read/write annotations; `search_products` is now `list_products`.
+- Docs only: `docs/api/routes.md` is a generated reference of all 908 routes (operation id, token kind and permission from the operation catalog, path, query and header inputs, body and answer shapes, link to the written contract). 339 routes had no contract page and are now described there. Rebuild with `node scripts/api-routes.mjs`; `scripts/api-routes.test.mjs` (part of `pnpm test`) fails when it is stale.
+
+- Docs only, no API change: new `docs/api/mcp.md` describes the Office-hosted MCP server for ChatGPT and Claude: the 23 tools and the route and permission behind each, the fields tools leave out, the two human-approved drafts (`POST /orders`, `POST /relations`), prompts and error texts. Operator setup stays in `deploy/MCP.md`. The server gained 18 tools (products, categories, orders, sales, stock, purchasing, customers, invoices, shipments, returns, help, customer draft), titles, output schemas and explicit read/write annotations; `search_products` is now `list_products`.
 
 - Assistant identity includes a recent-login check against the original login. A fresh browser grant cannot renew the 15-minute window for high-risk approvals.
 

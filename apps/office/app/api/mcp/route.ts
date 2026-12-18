@@ -16,7 +16,7 @@ const capabilities = { tools: {}, prompts: {} }
 const instructions =
   "Sayla is a business back office. Tools act for the signed-in employee in one workspace and only list what that employee may use. " +
   "When asked what Sayla can do, call sayla_help. " +
-  "Tools take UUIDs: find them first with list_products, list_categories, list_orders, search_customers or list_invoices. " +
+  "Tools take UUIDs: find them first with list_products, list_categories, list_orders, search_customers, list_invoices or list_purchase_orders. " +
   "Amounts named total, subtotal, vat, paid, open, gross or net are integer minor units: divide by 10^decimals of that currency and never add different currencies. " +
   "prepare_ tools save nothing: they return a review_url that the employee must open in Sayla Office to approve or decline within 10 minutes. Always show that link."
 

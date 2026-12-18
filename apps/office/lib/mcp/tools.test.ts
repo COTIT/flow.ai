@@ -36,7 +36,7 @@ it("discloses only permitted tools and rechecks access on every call", async () 
   ])
   expect(listMcpTools({ ...context, userId: undefined })).toEqual([])
   expect(listMcpTools({ ...context, permissions: ["farm:admin"] })).toEqual([])
-  expect(listMcpTools(context)).toHaveLength(19)
+  expect(listMcpTools(context)).toHaveLength(23)
   for (const tool of listMcpTools(context)) {
     const draft = tool.name.startsWith("prepare_")
     expect(tool.title).toMatch(/^[A-Z][a-z]+( [A-Za-z]+)*$/)
@@ -96,6 +96,8 @@ it.each([
   ["list_invoices", { statuses: ["paid", "refunded"] }],
   ["stock_movements", { product_id: id, type: "delete" }],
   ["search_customers", { query: " " }],
+  ["list_purchase_orders", { state: "open" }],
+  ["list_sales_returns", { return_id: "1" }],
   ["prepare_customer_draft", { type: "business" }],
   ["prepare_customer_draft", { type: "personal", company_name: "Acme" }],
   [
@@ -639,6 +641,127 @@ const reads: [string, object, string[], unknown, string[]][] = [
     },
     ["INV-1"],
   ],
+  [
+    "list_purchase_orders",
+    { state: "confirmed" },
+    ["purchase_orders_list"],
+    {
+      data: [
+        {
+          id,
+          number: 7,
+          state: "confirmed",
+          receipt_status: "open",
+          supplier: { id, name: "Farm Co" },
+          currency: { id, code: "EUR", decimals: 2 },
+          totals: { ordered: "10.00", received: "0.00", open: "10.00" },
+          note: secret,
+          supplier_snapshot: { iban: secret },
+          lines: [{ note: secret }],
+        },
+      ],
+      ...page,
+    },
+    ["Farm Co", "10.00"],
+  ],
+  [
+    "get_purchase_order",
+    { purchase_order_id: id },
+    ["purchase_orders_get", "purchase_receipts_list"],
+    {
+      data: {
+        id,
+        number: 7,
+        state: "confirmed",
+        supplier: { id, name: "Farm Co" },
+        note: secret,
+        lines: [
+          {
+            id,
+            product: { id, name: "Rice", unit: "kg" },
+            base_quantity: "10.00",
+            received_quantity: "0.00",
+            open_quantity: "10.00",
+            unit_price: "1.50",
+            extension: "15.00",
+            ratio: secret,
+          },
+        ],
+      },
+    },
+    ["Farm Co", "1.50"],
+  ],
+  [
+    "list_order_shipments",
+    { order_id: id },
+    ["shipments_list"],
+    {
+      data: [
+        {
+          id,
+          state: "posted",
+          posted_at: "2026-11-02T00:00:00Z",
+          note: secret,
+          label: {
+            carrier: "DHL",
+            service: "Parcel",
+            tracking_code: "T1",
+            public_url: secret,
+            rate_minor: 500,
+          },
+          tracking: {
+            status: "in_transit",
+            status_detail: null,
+            events: [{ location: secret }],
+          },
+          lines: [{ x: secret }],
+        },
+      ],
+      ...page,
+    },
+    ["DHL", "T1", "in_transit"],
+  ],
+  [
+    "list_sales_returns",
+    {},
+    ["sales_returns_list"],
+    {
+      data: [
+        {
+          id,
+          state: "posted",
+          kind: "return",
+          reason: "damaged",
+          order_number: "ORD-1",
+          relation_name: "Acme",
+          net: "10.00",
+          tax: "2.10",
+          credit: "12.10",
+          lines: [{ x: secret }],
+          restocks: [{ x: secret }],
+          cancel_reason: secret,
+        },
+      ],
+      ...page,
+    },
+    ["ORD-1", "12.10"],
+  ],
+  [
+    "list_sales_returns",
+    { return_id: id },
+    ["sales_returns_get"],
+    {
+      data: {
+        id,
+        state: "posted",
+        kind: "return",
+        reason: "damaged",
+        order_number: "ORD-2",
+        lines: [{ x: secret }],
+      },
+    },
+    ["ORD-2"],
+  ],
 ]
 
 it.each(reads)(
@@ -689,6 +812,10 @@ it.each([
   ["search_customers", ["relation.list"]],
   ["list_invoices", ["invoice.list"]],
   ["get_invoice", ["invoice.view"]],
+  ["list_purchase_orders", ["purchaseorder.list"]],
+  ["get_purchase_order", ["purchaseorder.get"]],
+  ["list_order_shipments", ["shipment.list"]],
+  ["list_sales_returns", ["salesreturn.list", "salesreturn.get"]],
   ["prepare_customer_draft", ["relation.create"]],
 ])(
   "%s is hidden until every needed permission is held",
@@ -737,7 +864,7 @@ it("lists only the caller's own actions in help, grouped with an example each", 
   expect(help).toEqual({
     areas: [
       {
-        area: "Stock",
+        area: "Stock and purchasing",
         actions: [
           expect.objectContaining({
             tool: "check_stock",
@@ -861,35 +988,36 @@ it("keeps the operator guide and the API contract in step with the tool list", a
   }
 })
 
-it("never builds a tool on a route the catalog keeps internal", async () => {
+it("uses internal-marked routes only for the six reads the owner approved", async () => {
   const { getOperation } = await import("../voice/catalog")
-  // Purchasing, shipments and returns wait for their assistant review.
-  for (const id of [
+  const approved = [
+    "purchase_orders_get",
     "purchase_orders_list",
-    "shipments_list",
+    "purchase_receipts_list",
+    "sales_returns_get",
     "sales_returns_list",
-  ])
-    expect(getOperation(id)!.authorization.predicates.join()).toContain(
-      "Internal until"
-    )
-  const names = listMcpTools(context).map((t) => t.name)
-  for (const hidden of [
-    "list_purchase_orders",
-    "get_purchase_order",
-    "list_order_shipments",
-    "list_sales_returns",
-  ])
-    expect(names).not.toContain(hidden)
+    "shipments_list",
+  ]
   const source = (await import("node:fs")).readFileSync(
     new URL("./tools.ts", import.meta.url),
     "utf8"
   )
-  for (const id of source
-    .match(/(?<=operations: \[)[^\]]*/g)!
-    .flatMap((list) => list.match(/[a-z_]+/g) ?? []))
-    expect(getOperation(id)!.authorization.predicates.join(), id).not.toMatch(
-      /^Internal|,Internal/
+  const used = new Set(
+    source
+      .match(/(?<=operations: \[)[^\]]*/g)!
+      .flatMap((list) => list.match(/[a-z_]+/g) ?? [])
+  )
+  const marked = [...used].filter((id) =>
+    getOperation(id)!.authorization.predicates.some((p) =>
+      p.startsWith("Internal")
     )
+  )
+  expect(marked.sort()).toEqual(approved)
+  // Approved reads still need their own permission.
+  for (const id of approved) {
+    expect(getOperation(id)).toMatchObject({ method: "GET", write: false })
+    expect(getOperation(id)!.authorization.allOf).not.toEqual([])
+  }
 })
 
 it("refuses an order for a customer the approver could not be shown", async () => {

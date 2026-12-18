@@ -362,6 +362,43 @@ const movementRow = shape({
   is_correction: ["is_correction", flag],
   created_at: ["created_at", text],
 })
+const purchaseFields: Fields = {
+  purchase_order_id: ["id", uuid],
+  number: ["number", count],
+  state: ["state", text],
+  receipt_status: ["receipt_status", text],
+  supplier_id: ["supplier.id", text],
+  supplier: ["supplier.name", text],
+  currency: ["currency.code", text],
+  ordered: ["totals.ordered", text],
+  received: ["totals.received", text],
+  open: ["totals.open", text],
+  purchase_date: ["purchase_date", text],
+  expected_date: ["expected_date", text],
+}
+const purchaseRow = shape(purchaseFields)
+const receiptRow = shape({
+  receipt_id: ["id", text],
+  number: ["number", count],
+  booking_status: ["booking_status", text],
+  received_on: ["effective_receipt_date", text],
+})
+const purchaseDetail = shape({
+  ...purchaseFields,
+  lines: many(
+    shape({
+      product_id: ["product.id", text],
+      product: ["product.name", text],
+      unit: ["product.unit", text],
+      ordered: ["base_quantity", text],
+      received: ["received_quantity", text],
+      open: ["open_quantity", text],
+      unit_price: ["unit_price", text],
+      extension: ["extension", text],
+    }),
+    "lines"
+  ),
+})
 const mainAddress = (row: unknown) => {
   const all = rows(at(row, "addresses"))
   return all.find((address) => at(address, "main_address") === true) ?? all[0]
@@ -417,12 +454,51 @@ const invoiceStatuses = [
   "credited",
   "cancelled",
 ]
+const shipmentRow = shape({
+  shipment_id: ["id", text],
+  state: ["state", text],
+  carrier: ["label.carrier", text],
+  service: ["label.service", text],
+  tracking_code: ["label.tracking_code", text],
+  tracking_status: ["tracking.status", text],
+  tracking_detail: ["tracking.status_detail", text],
+  created_at: ["created_at", text],
+  posted_at: ["posted_at", text],
+  cancelled_at: ["cancelled_at", text],
+})
+const returnRow = shape({
+  return_id: ["id", text],
+  state: ["state", text],
+  kind: ["kind", text],
+  reason: ["reason", text],
+  order_id: ["order_id", text],
+  order_number: ["order_number", text],
+  customer_id: ["relation_id", text],
+  customer_name: ["relation_name", text],
+  net: ["net", text],
+  tax: ["tax", text],
+  credit: ["credit", text],
+  accounting_date: ["accounting_date", text],
+  posted_at: ["posted_at", text],
+  created_at: ["created_at", text],
+})
+// The catalog still marks these reads "Internal until ERP M7 assistant review". The workspace
+// owner approved them for MCP on 2026-12-18; any other marked route keeps its tool hidden.
+const approvedInternal = new Set([
+  "purchase_orders_list",
+  "purchase_orders_get",
+  "purchase_receipts_list",
+  "shipments_list",
+  "sales_returns_list",
+  "sales_returns_get",
+])
 const range = { from: when, to: when, source }
 const areas = [
   "Products",
   "Orders and sales",
-  "Stock",
+  "Stock and purchasing",
   "Customers and invoices",
+  "Shipments and returns",
   "Drafts for approval",
 ] as const
 
@@ -560,7 +636,7 @@ const tools: Tool[] = [
   {
     name: "check_stock",
     title: "Check stock",
-    area: "Stock",
+    area: "Stock and purchasing",
     example: "check stock for olive jacket",
     description:
       "Check on-hand, reserved and available quantities per warehouse stock row for a product UUID from list_products.",
@@ -828,7 +904,7 @@ const tools: Tool[] = [
   {
     name: "list_negative_stock",
     title: "List negative stock",
-    area: "Stock",
+    area: "Stock and purchasing",
     example: "list negative stock",
     description:
       "Stock rows whose on-hand quantity is below zero, with product and warehouse. Optional search on product code or warehouse name.",
@@ -845,7 +921,7 @@ const tools: Tool[] = [
   {
     name: "stock_movements",
     title: "Stock movements",
-    area: "Stock",
+    area: "Stock and purchasing",
     example: "stock movements for olive jacket",
     description:
       "Recent stock changes of one product UUID from list_products, newest first, 20 per page: type, quantity before and after, and reason.",
@@ -875,6 +951,63 @@ const tools: Tool[] = [
         query: { ...(type && { type }), page, per_page: 20 },
       })
       return { page, total, movements: rows(data).map(movementRow.pick) }
+    },
+  },
+  {
+    name: "list_purchase_orders",
+    title: "List purchase orders",
+    area: "Stock and purchasing",
+    example: "list confirmed purchase orders",
+    description:
+      "List purchase orders with supplier, state, receipt status and ordered, received and open amounts as decimals.",
+    inputSchema: object(
+      {
+        state: { type: "string", enum: ["draft", "confirmed", "cancelled"] },
+        supplier_id: uuid,
+        page,
+      },
+      []
+    ),
+    outputSchema: listOf("purchase_orders", purchaseRow),
+    operations: ["purchase_orders_list"],
+    async run(
+      context,
+      { page = 1, ...filters }: { page?: number } & Record<string, string>
+    ) {
+      const { data, total } = await get(context, "purchase_orders_list", {
+        query: { ...filters, page: String(page) },
+      })
+      return {
+        page,
+        total,
+        purchase_orders: rows(data).map(purchaseRow.pick),
+      }
+    },
+  },
+  {
+    name: "get_purchase_order",
+    title: "Get purchase order",
+    area: "Stock and purchasing",
+    example: "get purchase order 7",
+    description:
+      "One purchase order by its UUID from list_purchase_orders: lines with ordered, received and open quantities, and its goods receipts.",
+    inputSchema: object({ purchase_order_id: uuid }),
+    outputSchema: object(
+      {
+        ...purchaseDetail.schema.properties,
+        receipts: { type: "array", items: receiptRow.schema },
+      },
+      []
+    ),
+    operations: ["purchase_orders_get", "purchase_receipts_list"],
+    async run(context, { purchase_order_id }: { purchase_order_id: string }) {
+      const path = { order: purchase_order_id }
+      const order = await get(context, "purchase_orders_get", { path })
+      const receipts = await get(context, "purchase_receipts_list", { path })
+      return {
+        ...purchaseDetail.pick(order.data),
+        receipts: rows(receipts.data).map(receiptRow.pick),
+      }
     },
   },
   {
@@ -979,6 +1112,53 @@ const tools: Tool[] = [
         path: { invoice: invoice_id },
       })
       return invoiceDetail.pick(data)
+    },
+  },
+  {
+    name: "list_order_shipments",
+    title: "List order shipments",
+    area: "Shipments and returns",
+    example: "list shipments for order ORD-1042",
+    description:
+      "Shipments of one order UUID from list_orders: state, carrier, tracking code and tracking status. No addresses.",
+    inputSchema: object({ order_id: uuid, page }, ["order_id"]),
+    outputSchema: listOf("shipments", shipmentRow),
+    operations: ["shipments_list"],
+    async run(
+      context,
+      { order_id, page = 1 }: { order_id: string; page?: number }
+    ) {
+      const { data, total } = await get(context, "shipments_list", {
+        path: { order: order_id },
+        query: { page: String(page) },
+      })
+      return { page, total, shipments: rows(data).map(shipmentRow.pick) }
+    },
+  },
+  {
+    name: "list_sales_returns",
+    title: "List sales returns",
+    area: "Shipments and returns",
+    example: "list sales returns",
+    description:
+      "Customer returns with state, reason, order number and net, tax and credit amounts as decimals. Pass return_id for one return.",
+    inputSchema: object({ return_id: uuid, page }, []),
+    outputSchema: listOf("returns", returnRow),
+    operations: ["sales_returns_list", "sales_returns_get"],
+    async run(
+      context,
+      { return_id, page = 1 }: { return_id?: string; page?: number }
+    ) {
+      if (return_id) {
+        const { data } = await get(context, "sales_returns_get", {
+          path: { return: return_id },
+        })
+        return { page: 1, total: 1, returns: [returnRow.pick(data)] }
+      }
+      const { data, total } = await get(context, "sales_returns_list", {
+        query: { page: String(page) },
+      })
+      return { page, total, returns: rows(data).map(returnRow.pick) }
     },
   },
   {
@@ -1106,10 +1286,11 @@ function permitted(context: VoiceContext) {
       return (
         operation?.disposition === "execute" &&
         operation.availability !== "unavailable" &&
-        // The catalog marks routes not yet reviewed for assistants; a tool on one stays hidden.
-        !operation.authorization.predicates.some((p) =>
-          p.startsWith("Internal")
-        ) &&
+        // The catalog marks routes not yet reviewed for assistants; a tool on one stays hidden unless approved above.
+        (approvedInternal.has(id) ||
+          !operation.authorization.predicates.some((p) =>
+            p.startsWith("Internal")
+          )) &&
         isToolAllowed(operation, context.permissions)
       )
     })

@@ -262,7 +262,7 @@ it.skipIf(!database)(
     expect((await request(refresh)).ok).toBe(false)
     expect((await call(tokens.access_token)).status).toBe(401)
     const list = await (await call(access_token)).json()
-    expect(list.result.tools).toHaveLength(19)
+    expect(list.result.tools).toHaveLength(23)
     const prepare = async (
       name = "prepare_order_draft",
       args: object = { lines }
