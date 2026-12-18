@@ -191,6 +191,7 @@ export function OrbLayer() {
           width: BASE,
           height: BASE,
           visibility: "hidden",
+          display: slot ? undefined : "none",
         }}
         className="pointer-events-auto absolute top-0 left-0 origin-top-left rounded-full focus-visible:ring-4 focus-visible:ring-(--gold) focus-visible:outline-none"
         // A keyboard user never lands on an orb scrolled out of view (SW1): bring its place in.
@@ -221,7 +222,7 @@ export function OrbLayer() {
           if (pathname !== "/") router.push("/")
         }}
       >
-        <OrbVisual size={BASE} />
+        <OrbVisual />
       </button>
     </div>
   )

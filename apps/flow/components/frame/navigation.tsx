@@ -393,7 +393,7 @@ function NavigationFrame({
                     <Series line={false} values={[6, 3, 8, 4, 9]} />
                   </>
                 ) : (
-                  <span className="sf-ball" />
+                  <span className="sf-aperture" data-still="true" aria-hidden />
                 )}
               </span>
               <strong>
