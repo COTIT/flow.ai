@@ -22,9 +22,8 @@ test("one orb moves home → conversation → scene → conversation → home, n
   // On home the orb is drawn over its keyboard button (named by its words), so this picture is
   // hidden from assistive tech there; its state words are still in the drawing.
   await expect(sayla.locator('[role="status"]')).toHaveText(s.orb.idle)
-  // The approved design orb at every size: five SVG strands in a glass body, never the WebGL sheets.
-  await expect(sayla.locator("svg path")).toHaveCount(5)
-  await expect(sayla.locator("canvas")).toHaveCount(0)
+  await expect(sayla.locator("canvas")).toHaveCount(1)
+  const canvas = await sayla.locator("canvas").elementHandle()
   await expectOrbClear(page, [
     header,
     dock(page),
@@ -42,6 +41,7 @@ test("one orb moves home → conversation → scene → conversation → home, n
   await (await openNavigation(page)).getByRole("link", { name: "Storefront" }).click()
   await expect(page).toHaveURL(/\/storefront$/)
   await orbAt(page, "compact")
+  expect(await canvas?.evaluate((node) => node.isConnected)).toBe(true)
   const heading = page.getByRole("heading", { level: 1 })
   await expect(heading).toBeVisible()
   await expectOrbClear(page, [header, dock(page), heading])
@@ -79,9 +79,69 @@ test.describe("reduced motion", () => {
     expect(await orb(page).evaluate((el) => getComputedStyle(el).transitionDuration)).toBe("0s")
     // The still orb's words stay off screen: nothing spills over the caption below the slot.
     await expect(orb(page).locator("[data-sayla-orb]")).toHaveAttribute("data-still", "true")
+    await expect(orb(page).locator("canvas")).toHaveCount(0)
     const words = (await orb(page).locator(".sayla-orb-label").boundingBox())!
     expect(words.width).toBeLessThanOrEqual(1)
   })
+})
+
+test("Aperture falls back when its WebGL context is lost", async ({ page, api }) => {
+  designs(api)
+  await fakeAgent(page)
+  await page.goto("/")
+  const ring = orb(page).locator("[data-sayla-orb]")
+  await expect(ring).toHaveAttribute("data-still", "false")
+  await ring.locator("canvas").evaluate((canvas: HTMLCanvasElement) => {
+    canvas.getContext("webgl2")!.getExtension("WEBGL_lose_context")!.loseContext()
+  })
+  await expect(ring).toHaveAttribute("data-still", "true")
+  await expect(ring.locator('[role="status"]')).toHaveText(s.orb.idle)
+  await startText(page)
+  await orbAt(page, "immersive")
+})
+
+test("without WebGL the still ring keeps its label and tracks the conversation", async ({ page, api }) => {
+  designs(api)
+  await fakeAgent(page)
+  await page.addInitScript(() => {
+    const canvas = HTMLCanvasElement.prototype
+    canvas.getContext = new Proxy(canvas.getContext, {
+      apply(getContext, target, args) {
+        if (args[0] === "webgl2") {
+          target.dataset.unavailable = "true"
+          return null
+        }
+        return Reflect.apply(getContext, target, args)
+      },
+    })
+  })
+  await page.goto("/")
+  const ring = orb(page).locator("[data-sayla-orb]")
+  await expect(ring.locator("canvas")).toHaveAttribute("data-unavailable", "true")
+  await expect(ring).toHaveAttribute("data-still", "true")
+  await expect(ring.locator('[role="status"]')).toHaveText(s.orb.idle)
+  await startText(page)
+  await orbAt(page, "immersive")
+  await expect(ring).toHaveAttribute("data-still", "true")
+})
+
+test("Aperture briefly marks each confirmed result and returns to the current activity", async ({ page, api }) => {
+  designs(api)
+  const agent = await fakeAgent(page)
+  await page.goto("/")
+  await startText(page)
+  const ring = orb(page).locator("[data-sayla-orb]")
+  for (const status of ["completed", "failed"]) {
+    await page.route("**/api/voice/tools", (route) => route.fulfill({ json: { status } }), { times: 1 })
+    agent.call("orders_list")
+    const result = status === "completed" ? "success" : "error"
+    await expect(ring).toHaveAttribute("data-state", result)
+    // The tool finished, but the agent may still be preparing its answer.
+    if (status === "completed")
+      await expect(ring).toHaveAttribute("data-state", "thinking", { timeout: 3000 })
+    agent.say(status === "completed" ? "Here are your orders." : "I couldn't load the orders.")
+    await expect(ring).toHaveAttribute("data-state", "idle", { timeout: 3000 })
+  }
 })
 
 test("opening the conversation from the orb moves focus into it, never onto a hidden element", async ({
