@@ -141,6 +141,7 @@ it.skipIf(!database)(
     let current = actor,
       price = "12.50"
     const writes: string[] = []
+    const targets: string[] = []
     const lines = [{ product_id: product, quantity: "1" }]
     vi.stubGlobal("fetch", async (url: string, opts: RequestInit) => {
       const auth = new Headers(opts.headers).get("Authorization")
@@ -163,7 +164,8 @@ it.skipIf(!database)(
             },
           },
         })
-      if (url.endsWith("/orders") && opts.method === "POST") {
+      if (/\/(orders|relations)$/.test(url) && opts.method === "POST") {
+        targets.push(new URL(url).pathname)
         writes.push(String(opts.body))
         return Response.json({ data: { order_id: product } }, { status: 201 })
       }
@@ -173,7 +175,12 @@ it.skipIf(!database)(
       expect(action.method).toBe("GET")
       return {
         status: "completed",
-        data: { data: { id: product, name: "Book", price, currency: "EUR" } },
+        data: {
+          data:
+            action.operationId === "relations_get"
+              ? { id: actor, company_name: "Acme", email: "private@acme.test" }
+              : { id: product, name: "Book", price, currency: "EUR" },
+        },
       }
     })
     const decision = (
@@ -255,14 +262,17 @@ it.skipIf(!database)(
     expect((await request(refresh)).ok).toBe(false)
     expect((await call(tokens.access_token)).status).toBe(401)
     const list = await (await call(access_token)).json()
-    expect(list.result.tools).toHaveLength(5)
-    const prepare = async () => {
+    expect(list.result.tools).toHaveLength(19)
+    const prepare = async (
+      name = "prepare_order_draft",
+      args: object = { lines }
+    ) => {
       const prepared = await (
-        await call(access_token, "tools/call", {
-          name: "prepare_order_draft",
-          arguments: { lines },
-        })
+        await call(access_token, "tools/call", { name, arguments: args })
       ).json()
+      expect(prepared.result.structuredContent.instructions).toContain(
+        "Nothing has been saved"
+      )
       const link = JSON.parse(prepared.result.content[0].text).review_url
       return new URL(link).searchParams.get("review")!
     }
@@ -325,6 +335,39 @@ it.skipIf(!database)(
     ])
     expect(pair.filter((x) => x.ok)).toHaveLength(1)
     expect(writes).toEqual([JSON.stringify({ lines })])
+    const company = { type: "business", company_name: "Acme" }
+    const ref4 = await prepare("prepare_customer_draft", company)
+    expect(await (await decision("review", ref4, "view")).json()).toEqual({
+      client: "Claude",
+      kind: "customer",
+      preview: company,
+    })
+    expect(await (await decision("review", ref4, "approve")).json()).toEqual({
+      status: "saved",
+      kind: "customer",
+    })
+    expect((await decision("review", ref4, "approve")).ok).toBe(false)
+    const ref5 = await prepare("prepare_order_draft", {
+      lines,
+      customer_id: actor,
+    })
+    const named = await (await decision("review", ref5, "view")).json()
+    expect(named).toMatchObject({
+      kind: "order",
+      customer: { customer_id: actor, name: "Acme" },
+    })
+    expect(JSON.stringify(named)).not.toContain("private@acme.test")
+    expect((await decision("review", ref5, "approve")).ok).toBe(true)
+    expect(writes.slice(1)).toEqual([
+      JSON.stringify(company),
+      JSON.stringify({ lines, relation_id: actor }),
+    ])
+    const root = "/v1/workspace/" + workspaceId
+    expect(targets).toEqual([
+      root + "/orders",
+      root + "/relations",
+      root + "/orders",
+    ])
     const ref3 = await prepare()
     profilesDown = true
     expect((await call(access_token)).ok).toBe(false)
@@ -337,13 +380,13 @@ it.skipIf(!database)(
     expect(
       (await decision("review", ref3, "approve", replacement)).status
     ).toBe(401)
-    expect(writes).toHaveLength(1)
+    expect(writes).toHaveLength(3)
     originalRevoked = false
     expect((await request({ token: access_token }, true)).status).toBe(200)
     expect((await decision("review", ref3, "approve")).ok).toBe(false)
     expect((await call(access_token)).status).toBe(401)
     expect((await decision("manage", "", "disconnect")).ok).toBe(true)
     expect((await call(chatTokens.access_token)).status).toBe(401)
-    expect(writes).toHaveLength(1)
+    expect(writes).toHaveLength(3)
   }
 )

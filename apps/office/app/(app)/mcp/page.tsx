@@ -6,17 +6,21 @@ import { useUsersWorkspaces } from "@sayla/api-client/endpoints/users"
 import { Button } from "@sayla/ui/components/button"
 import { Notice } from "@sayla/ui/components/notice"
 
+type Line = {
+  name: string
+  product_id: string
+  price: string
+  currency: string
+  quantity: string
+}
 type View = {
   client?: string
   clients?: string[]
   offline?: boolean
-  preview?: {
-    name: string
-    product_id: string
-    price: string
-    currency: string
-    quantity: string
-  }[]
+  /** What an approval would save: an order or one customer. */
+  kind?: string
+  preview?: Line[] | Record<string, string>
+  customer?: { name: string | null }
   status?: string
   location?: string
 }
@@ -108,19 +112,83 @@ function Decision({
         window.location.replace(result.location)
         return
       }
-      set(result)
+      // Outcome messages depend on what was being reviewed.
+      set({ ...result, kind: result.kind ?? view?.kind })
     } catch {
-      set({ status: command === "approve" ? "uncertain" : "unavailable" })
+      set({
+        status: command === "approve" ? "uncertain" : "unavailable",
+        kind: view?.kind,
+      })
     } finally {
       pending(false)
     }
   }
-  const messages: Record<string, string> = {
-    saved: l(
-      "Draft saved. Review the final prices in Orders before confirming.",
-      "Concept opgeslagen. Controleer de prijzen bij Bestellingen voordat je bevestigt.",
-      "Rasimu imehifadhiwa. Hakiki bei kwenye Oda kabla ya kuthibitisha."
+  const person = view?.kind === "customer"
+  const lines = Array.isArray(view?.preview) ? view.preview : undefined
+  const fields =
+    person && view?.preview && !Array.isArray(view.preview)
+      ? view.preview
+      : undefined
+  const labels: Record<string, string> = {
+    type: l("Type", "Type", "Aina"),
+    company_name: l("Company", "Bedrijf", "Kampuni"),
+    first_name: l("First name", "Voornaam", "Jina la kwanza"),
+    last_name: l("Last name", "Achternaam", "Jina la ukoo"),
+    email: l("Email", "E-mail", "Barua pepe"),
+    phone_number: l("Phone", "Telefoon", "Simu"),
+  }
+  const types: Record<string, string> = {
+    business: l("Business", "Zakelijk", "Biashara"),
+    personal: l("Person", "Particulier", "Mtu binafsi"),
+  }
+  const where = person
+    ? l("Customers", "Klanten", "Wateja")
+    : l("Orders", "Bestellingen", "Oda")
+  const examples = [
+    l("what can you do", "wat kun je doen", "unaweza kufanya nini"),
+    l(
+      "get product olive jacket",
+      "zoek product olijfgroene jas",
+      "tafuta bidhaa koti la kijani"
     ),
+    l(
+      "list products in the Jackets category",
+      "toon producten in de categorie Jassen",
+      "orodhesha bidhaa za kundi la Makoti"
+    ),
+    l(
+      "check stock for olive jacket",
+      "controleer voorraad van olijfgroene jas",
+      "kagua akiba ya koti la kijani"
+    ),
+    l(
+      "list open orders from this week",
+      "toon open bestellingen van deze week",
+      "orodhesha oda zilizo wazi za wiki hii"
+    ),
+    l(
+      "list unpaid invoices",
+      "toon onbetaalde facturen",
+      "orodhesha ankara zisizolipwa"
+    ),
+    l(
+      "prepare an order draft with 2 olive jackets",
+      "maak een bestelconcept met 2 olijfgroene jassen",
+      "andaa rasimu ya oda ya makoti 2 ya kijani"
+    ),
+  ]
+  const messages: Record<string, string> = {
+    saved: person
+      ? l(
+          "Customer saved. Add addresses and other details in Customers.",
+          "Klant opgeslagen. Vul adressen en overige gegevens aan bij Klanten.",
+          "Mteja amehifadhiwa. Ongeza anwani na maelezo mengine kwenye Wateja."
+        )
+      : l(
+          "Draft saved. Review the final prices in Orders before confirming.",
+          "Concept opgeslagen. Controleer de prijzen bij Bestellingen voordat je bevestigt.",
+          "Rasimu imehifadhiwa. Hakiki bei kwenye Oda kabla ya kuthibitisha."
+        ),
     declined: l(
       "Proposal declined.",
       "Voorstel afgewezen.",
@@ -132,14 +200,14 @@ function Decision({
       "Miunganisho imeondolewa katika eneo hili la kazi."
     ),
     uncertain: l(
-      "The result is unknown. Check Orders before trying again.",
-      "Resultaat onbekend. Controleer eerst Bestellingen.",
-      "Matokeo hayajulikani. Kagua Oda kabla ya kujaribu tena."
+      `The result is unknown. Check ${where} before trying again.`,
+      `Resultaat onbekend. Controleer eerst ${where}.`,
+      `Matokeo hayajulikani. Kagua ${where} kabla ya kujaribu tena.`
     ),
     changed: l(
-      "This request has changed or was already used. Check Orders before starting again.",
-      "Het verzoek is gewijzigd of al gebruikt. Controleer eerst Bestellingen.",
-      "Ombi limebadilika au limetumika. Kagua Oda kwanza."
+      `This request has changed or was already used. Check ${where} before starting again.`,
+      `Het verzoek is gewijzigd of al gebruikt. Controleer eerst ${where}.`,
+      `Ombi limebadilika au limetumika. Kagua ${where} kwanza.`
     ),
     unavailable: l(
       "Request unavailable. Check your workspace, permissions and link expiry.",
@@ -147,23 +215,29 @@ function Decision({
       "Ombi halipatikani. Hakiki eneo la kazi, ruhusa na muda wa kiungo."
     ),
     failed: l(
-      "Draft could not be saved.",
+      "This could not be saved.",
       "Opslaan mislukt.",
-      "Rasimu haikuhifadhiwa."
+      "Haikuweza kuhifadhiwa."
     ),
   }
   return (
-    <section className="glass-strong mx-auto flex max-w-xl flex-col gap-5 rounded-2xl p-6">
+    <section className="mx-auto flex max-w-xl flex-col gap-5 rounded-2xl glass-strong p-6">
       <p className="text-sm text-muted-foreground">Sayla MCP · {name}</p>
       <h1 className="text-2xl font-medium">
         {mode === "connect"
           ? l("Connect to Sayla", "Koppelen met Sayla", "Unganisha na Sayla")
           : mode === "review"
-            ? l(
-                "Review order draft",
-                "Bestelconcept controleren",
-                "Kagua rasimu ya oda"
-              )
+            ? person
+              ? l(
+                  "Review new customer",
+                  "Nieuwe klant controleren",
+                  "Kagua mteja mpya"
+                )
+              : l(
+                  "Review order draft",
+                  "Bestelconcept controleren",
+                  "Kagua rasimu ya oda"
+                )
             : l("Your connections", "Je koppelingen", "Miunganisho yako")}
       </h1>
       <div aria-live="polite">
@@ -188,9 +262,9 @@ function Decision({
             <>
               <p>
                 {l(
-                  "Allow this client to read products, stock, order status and sales within your permissions, and propose orders. Only you can save a proposal in Office.",
-                  "Sta toe dat deze app binnen je rechten producten, voorraad, bestelstatus en verkoop leest en bestellingen voorstelt. Alleen jij kunt het voorstel in Office opslaan.",
-                  "Ruhusu programu kusoma bidhaa, akiba, hali ya oda na mauzo kulingana na ruhusa zako na kupendekeza oda. Ni wewe tu unayeweza kuhifadhi pendekezo katika Office."
+                  "Allow this client to read products, stock, orders, sales, customers and invoices within your permissions, and to propose orders and new customers. Customer names and invoice amounts are sent to this client. Only you can save a proposal in Office.",
+                  "Sta toe dat deze app binnen je rechten producten, voorraad, bestellingen, verkoop, klanten en facturen leest en bestellingen en nieuwe klanten voorstelt. Klantnamen en factuurbedragen worden naar deze app gestuurd. Alleen jij kunt een voorstel in Office opslaan.",
+                  "Ruhusu programu kusoma bidhaa, akiba, oda, mauzo, wateja na ankara kulingana na ruhusa zako, na kupendekeza oda na wateja wapya. Majina ya wateja na kiasi cha ankara hutumwa kwa programu hii. Ni wewe tu unayeweza kuhifadhi pendekezo katika Office."
                 )}
               </p>
               <p>
@@ -213,10 +287,38 @@ function Decision({
               </p>
             </>
           )}
-          {mode === "review" && view.preview && (
+          {mode === "review" && fields && (
             <>
+              <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 break-words">
+                {Object.entries(fields)
+                  .filter(([key]) => labels[key])
+                  .map(([key, value]) => (
+                    <div className="contents" key={key}>
+                      <dt className="text-muted-foreground">{labels[key]}</dt>
+                      <dd>
+                        {key === "type" ? (types[value] ?? value) : value}
+                      </dd>
+                    </div>
+                  ))}
+              </dl>
+              <p>
+                {l(
+                  "Saving creates one customer with these details. Nothing else is changed.",
+                  "Opslaan maakt één klant met deze gegevens aan. Verder verandert er niets.",
+                  "Kuhifadhi kunaunda mteja mmoja mwenye maelezo haya. Hakuna kingine kinachobadilika."
+                )}
+              </p>
+            </>
+          )}
+          {mode === "review" && lines && (
+            <>
+              {view.customer?.name && (
+                <p>
+                  {l("Customer", "Klant", "Mteja")}: {view.customer.name}
+                </p>
+              )}
               <ul>
-                {view.preview.map((row) => (
+                {lines.map((row) => (
                   <li
                     className="flex flex-col gap-1 border-b border-border py-3 break-words"
                     key={row.product_id}
@@ -239,19 +341,40 @@ function Decision({
             </>
           )}
           {mode === "manage" ? (
-            !!view.clients?.length && (
-              <Button
-                variant="outline"
-                disabled={busy}
-                onClick={() => decide("disconnect")}
-              >
+            <>
+              <h2 className="text-lg font-medium" id="mcp-ask">
+                {l("What to ask", "Wat je kunt vragen", "Unachoweza kuuliza")}
+              </h2>
+              <p className="text-sm text-muted-foreground">
                 {l(
-                  "Disconnect all in this workspace",
-                  "Alle koppelingen hier intrekken",
-                  "Ondoa miunganisho yote hapa"
+                  "In ChatGPT or Claude, mention Sayla and say what you need. You only get the actions your permissions allow.",
+                  "Noem Sayla in ChatGPT of Claude en zeg wat je nodig hebt. Je krijgt alleen de acties die je rechten toestaan.",
+                  "Kwenye ChatGPT au Claude, taja Sayla na useme unachohitaji. Unapata tu vitendo ambavyo ruhusa zako zinaruhusu."
                 )}
-              </Button>
-            )
+              </p>
+              <ul aria-labelledby="mcp-ask" className="flex flex-col gap-1">
+                {examples.map((example) => (
+                  <li key={example}>
+                    <code className="text-sm break-words">
+                      @Sayla {example}
+                    </code>
+                  </li>
+                ))}
+              </ul>
+              {!!view.clients?.length && (
+                <Button
+                  variant="outline"
+                  disabled={busy}
+                  onClick={() => decide("disconnect")}
+                >
+                  {l(
+                    "Disconnect all in this workspace",
+                    "Alle koppelingen hier intrekken",
+                    "Ondoa miunganisho yote hapa"
+                  )}
+                </Button>
+              )}
+            </>
           ) : (
             <div className="flex flex-wrap gap-3">
               <Button
@@ -262,15 +385,23 @@ function Decision({
                 {l("Decline", "Weigeren", "Kataa")}
               </Button>
               <Button
-                disabled={busy || (mode === "review" && !view.preview?.length)}
+                disabled={
+                  busy || (mode === "review" && !lines?.length && !fields)
+                }
                 onClick={() => decide(mode === "review" ? "approve" : "allow")}
               >
                 {mode === "review"
-                  ? l(
-                      "Approve and save draft",
-                      "Goedkeuren en opslaan",
-                      "Idhinisha na uhifadhi rasimu"
-                    )
+                  ? person
+                    ? l(
+                        "Approve and save customer",
+                        "Goedkeuren en klant opslaan",
+                        "Idhinisha na uhifadhi mteja"
+                      )
+                    : l(
+                        "Approve and save draft",
+                        "Goedkeuren en opslaan",
+                        "Idhinisha na uhifadhi rasimu"
+                      )
                   : l("Allow access", "Toestaan", "Ruhusu")}
               </Button>
             </div>

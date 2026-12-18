@@ -1,4 +1,5 @@
 import { authenticateMcp, headers, mcpConfig } from "@/lib/mcp/auth"
+import { getMcpPrompt, listMcpPrompts } from "@/lib/mcp/prompts"
 import { callWithReview } from "@/lib/mcp/review"
 import { listMcpTools, McpToolError } from "@/lib/mcp/tools"
 import { readBounded } from "@/lib/voice/bridge"
@@ -9,8 +10,15 @@ export const runtime = "nodejs"
 const current = "2026-07-28"
 const legacy = ["2025-11-25", "2025-06-18", "2025-03-26"]
 const supported = [current, ...legacy]
-const serverInfo = { name: "sayla", title: "Sayla", version: "1.0.0" }
-const capabilities = { tools: {} }
+const serverInfo = { name: "sayla", title: "Sayla", version: "1.1.0" }
+const capabilities = { tools: {}, prompts: {} }
+// Clients show or feed this to the model; it is the only place to explain how tools chain.
+const instructions =
+  "Sayla is a business back office. Tools act for the signed-in employee in one workspace and only list what that employee may use. " +
+  "When asked what Sayla can do, call sayla_help. " +
+  "Tools take UUIDs: find them first with list_products, list_categories, list_orders, search_customers or list_invoices. " +
+  "Amounts named total, subtotal, vat, paid, open, gross or net are integer minor units: divide by 10^decimals of that currency and never add different currencies. " +
+  "prepare_ tools save nothing: they return a review_url that the employee must open in Sayla Office to approve or decline within 10 minutes. Always show that link."
 
 function object(value: unknown): value is Record<string, unknown> {
   return !!value && typeof value === "object" && !Array.isArray(value)
@@ -129,6 +137,12 @@ async function handle(request: Request) {
       !matchesName(nameHeader, params.name)
     )
       return mismatch()
+    if (
+      method === "prompts/get" &&
+      nameHeader !== null &&
+      !matchesName(nameHeader, params.name)
+    )
+      return mismatch()
     if (modern) {
       const client = meta?.["io.modelcontextprotocol/clientInfo"]
       if (
@@ -173,14 +187,29 @@ async function handle(request: Request) {
           : legacy[0],
         capabilities,
         serverInfo,
+        instructions,
       })
     }
     if (method === "server/discover" && modern)
-      return success({ supportedVersions: supported, capabilities })
+      return success({
+        supportedVersions: supported,
+        capabilities,
+        instructions,
+      })
     if (method === "ping") return success({})
     if (method === "tools/list") {
       if (params.cursor !== undefined) return invalid()
       return success({ tools: listMcpTools(context) })
+    }
+    if (method === "prompts/list") {
+      if (params.cursor !== undefined) return invalid()
+      return success({ prompts: listMcpPrompts(context) })
+    }
+    if (method === "prompts/get") {
+      const { name, arguments: args = {} } = params
+      if (typeof name !== "string" || !object(args)) return invalid()
+      const prompt = getMcpPrompt(context, name, args)
+      return prompt ? success(prompt) : invalid()
     }
     if (method === "tools/call") {
       const { name, arguments: args = {} } = params
@@ -189,7 +218,9 @@ async function handle(request: Request) {
         return error(-32602, "Unknown tool")
       try {
         const data = await callWithReview(context, name, args, config)
+        // Text mirrors the structured result for clients that predate structuredContent.
         return success({
+          structuredContent: data,
           content: [{ type: "text", text: JSON.stringify(data) }],
         })
       } catch (cause) {

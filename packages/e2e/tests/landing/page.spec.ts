@@ -160,3 +160,48 @@ test("download uses the reviewed contract on localized API guides", async ({
   await page.getByRole("link", { name: /OpenAPI 3.1/ }).click()
   expect((await download).suggestedFilename()).toBe("sayla-storefront.json")
 })
+
+for (const [path, ask, drafts, example] of [
+  [
+    "/api",
+    "What to ask",
+    "Drafts need your approval",
+    "@Sayla list negative stock",
+  ],
+  [
+    "/nl/api",
+    "Wat je kunt vragen",
+    "Concepten vragen jouw akkoord",
+    "@Sayla toon negatieve voorraad",
+  ],
+  [
+    "/sw/api",
+    "Unachoweza kuuliza",
+    "Rasimu zinahitaji idhini yako",
+    "@Sayla orodhesha akiba iliyo chini ya sifuri",
+  ],
+] as const)
+  test(
+    path + " explains MCP setup, actions and limits for ChatGPT and Claude",
+    async ({ page }) => {
+      await page.goto(path + "#mcp")
+      const mcp = page.locator("section#mcp")
+      for (const name of ["ChatGPT", "Claude", ask, drafts])
+        await expect(
+          mcp.getByRole("heading", { name, exact: true })
+        ).toBeVisible()
+      await expect(mcp.getByText("sayla-chatgpt")).toBeVisible()
+      await expect(
+        mcp.getByText("https://claude.ai/api/mcp/auth_callback")
+      ).toBeVisible()
+      await expect(mcp.getByText(example)).toBeVisible()
+      // Every tool the guide names exists on the server, and the old name is gone.
+      const tools = (await mcp.locator("dd code").allTextContents()).flatMap(
+        (row) => row.split(" · ")
+      )
+      expect(tools).toHaveLength(18)
+      expect(tools).toContain("list_products")
+      await expect(mcp.getByText("search_products")).toHaveCount(0)
+      await expectNoHorizontalScroll(page)
+    }
+  )

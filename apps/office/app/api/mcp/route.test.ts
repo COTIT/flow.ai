@@ -2,11 +2,19 @@ import { beforeEach, expect, test, vi } from "vitest"
 import { McpToolError } from "@/lib/mcp/tools"
 import { DELETE, GET, POST } from "./route"
 
-const { config, authenticate, list, call } = vi.hoisted(() => ({
-  config: vi.fn(),
-  authenticate: vi.fn(),
-  list: vi.fn(),
-  call: vi.fn(),
+const { config, authenticate, list, call, prompts, prompt } = vi.hoisted(
+  () => ({
+    config: vi.fn(),
+    authenticate: vi.fn(),
+    list: vi.fn(),
+    call: vi.fn(),
+    prompts: vi.fn(),
+    prompt: vi.fn(),
+  })
+)
+vi.mock("@/lib/mcp/prompts", () => ({
+  listMcpPrompts: prompts,
+  getMcpPrompt: prompt,
 }))
 vi.mock("@/lib/mcp/auth", () => ({
   headers: { "Cache-Control": "no-store" },
@@ -65,6 +73,8 @@ beforeEach(() => {
   authenticate.mockResolvedValue(context)
   list.mockReturnValue([{ name: "lookup" }])
   call.mockResolvedValue({ found: true })
+  prompts.mockReturnValue([{ name: "starter" }])
+  prompt.mockReturnValue({ messages: [] })
 })
 
 test("disabled endpoint and wrong origins fail before authentication", async () => {
@@ -127,8 +137,9 @@ test.each([
     ...base,
     result: {
       protocolVersion: expected,
-      capabilities: { tools: {} },
-      serverInfo: { name: "sayla", title: "Sayla", version: "1.0.0" },
+      capabilities: { tools: {}, prompts: {} },
+      serverInfo: { name: "sayla", title: "Sayla", version: "1.1.0" },
+      instructions: expect.stringContaining("sayla_help"),
     },
   })
 })
@@ -167,7 +178,8 @@ test("supports current protocol discovery without initialize", async () => {
     result: {
       resultType: "complete",
       supportedVersions: [current, "2025-11-25", "2025-06-18", "2025-03-26"],
-      capabilities: { tools: {} },
+      capabilities: { tools: {}, prompts: {} },
+      instructions: expect.stringContaining("review_url"),
       _meta: { "io.modelcontextprotocol/serverInfo": { name: "sayla" } },
     },
   })
@@ -180,7 +192,10 @@ test("calls through review with only tool arguments in both protocol versions", 
   ]) {
     expect(await response.json()).toMatchObject({
       ...base,
-      result: { content: [{ type: "text", text: '{"found":true}' }] },
+      result: {
+        structuredContent: { found: true },
+        content: [{ type: "text", text: '{"found":true}' }],
+      },
     })
   }
   expect(call).toHaveBeenCalledTimes(2)
@@ -296,4 +311,37 @@ test("shows only explicit tool errors and hides internal failures", async () => 
     ...base,
     error: { code: -32603, message: "Internal error" },
   })
+})
+
+test("lists and fills prompts with current authorization, never as a tool call", async () => {
+  const listing = await post({ ...base, method: "prompts/list" })
+  expect(await listing.json()).toEqual({
+    ...base,
+    result: { prompts: [{ name: "starter" }] },
+  })
+  expect(prompts).toHaveBeenCalledWith(context)
+  const get = { ...base, method: "prompts/get" }
+  const params = { name: "starter", arguments: { product: "rice" } }
+  expect(await (await post({ ...get, params })).json()).toEqual({
+    ...base,
+    result: { messages: [] },
+  })
+  expect(prompt).toHaveBeenCalledWith(context, "starter", { product: "rice" })
+  expect((await post({ ...get, params }, { "mcp-name": "else" })).status).toBe(
+    400
+  )
+  prompt.mockReturnValue(null)
+  for (const bad of [
+    params,
+    {},
+    { name: 1 },
+    { name: "starter", arguments: [] },
+    { cursor: "x" },
+  ]) {
+    const method = "cursor" in bad ? "prompts/list" : "prompts/get"
+    expect(
+      await (await post({ ...base, method, params: bad })).json()
+    ).toMatchObject({ ...base, error: { code: -32602 } })
+  }
+  expect(call).not.toHaveBeenCalled()
 })

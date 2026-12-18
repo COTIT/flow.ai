@@ -16,6 +16,141 @@ export function IntegrationGuide({ lang, flow }: { lang: Lang; flow: string }) {
     ["agents", l("Your own agent", "Je eigen agent", "Wakala wako")],
     ["mcp", "MCP · ChatGPT & Claude"],
   ] as const
+  const mcpSteps = {
+    chatgpt: [
+      l(
+        "An administrator opens Settings → Apps and adds a custom app with the server URL https://office.genesy.app/api/mcp.",
+        "Een beheerder opent Instellingen → Apps en voegt een aangepaste app toe met de server-URL https://office.genesy.app/api/mcp.",
+        "Msimamizi afungue Mipangilio → Apps na aongeze programu maalumu yenye anwani ya seva https://office.genesy.app/api/mcp."
+      ),
+      l(
+        "Choose OAuth. Enter the client ID sayla-chatgpt and the client secret you received from Sayla. The redirect URL is https://chatgpt.com/connector_platform_oauth_redirect.",
+        "Kies OAuth. Vul de client-ID sayla-chatgpt in en het clientgeheim dat je van Sayla hebt gekregen. De redirect-URL is https://chatgpt.com/connector_platform_oauth_redirect.",
+        "Chagua OAuth. Weka kitambulisho cha mteja sayla-chatgpt na siri ya mteja uliyopewa na Sayla. Anwani ya kurudi ni https://chatgpt.com/connector_platform_oauth_redirect."
+      ),
+      l(
+        "Share the app with a small pilot group first. Each person connects with their own Office sign-in and chooses Allow access.",
+        "Deel de app eerst met een kleine testgroep. Iedereen koppelt met de eigen Office-aanmelding en kiest Toestaan.",
+        "Shiriki programu kwanza na kikundi kidogo cha majaribio. Kila mtu aunganishe kwa akaunti yake ya Office na achague Ruhusu."
+      ),
+      l(
+        "In a chat, type @Sayla and your request. After a Sayla update, refresh the app in its settings page to load new actions.",
+        "Typ in een chat @Sayla en je vraag. Vernieuw na een update van Sayla de app op de instellingenpagina om nieuwe acties te laden.",
+        "Kwenye gumzo, andika @Sayla na ombi lako. Baada ya sasisho la Sayla, onyesha upya programu kwenye ukurasa wa mipangilio ili kupata vitendo vipya."
+      ),
+    ],
+    claude: [
+      l(
+        "An owner opens Settings → Connectors, chooses Add custom connector and enters https://office.genesy.app/api/mcp.",
+        "Een eigenaar opent Instellingen → Connectors, kiest Aangepaste connector toevoegen en vult https://office.genesy.app/api/mcp in.",
+        "Mmiliki afungue Mipangilio → Connectors, achague kuongeza kiunganishi maalumu na aweke https://office.genesy.app/api/mcp."
+      ),
+      l(
+        "Under advanced settings, enter the client ID sayla-claude and the client secret you received from Sayla. The callback is https://claude.ai/api/mcp/auth_callback.",
+        "Vul bij de geavanceerde instellingen de client-ID sayla-claude in en het clientgeheim dat je van Sayla hebt gekregen. De callback is https://claude.ai/api/mcp/auth_callback.",
+        "Kwenye mipangilio ya juu, weka kitambulisho cha mteja sayla-claude na siri ya mteja uliyopewa na Sayla. Anwani ya kurudi ni https://claude.ai/api/mcp/auth_callback."
+      ),
+      l(
+        "Each person chooses Connect, signs in to Office and chooses Allow access. Access renews for up to seven days.",
+        "Iedereen kiest Verbinden, meldt zich aan bij Office en kiest Toestaan. De toegang wordt tot zeven dagen verlengd.",
+        "Kila mtu achague Connect, aingie Office na achague Ruhusu. Ufikiaji huendelea hadi siku saba."
+      ),
+      l(
+        "Ask in a chat, or pick a Sayla starter such as Get product from the + menu.",
+        "Stel je vraag in een chat of kies in het +-menu een Sayla-starter zoals Get product.",
+        "Uliza kwenye gumzo, au chagua kianzio cha Sayla kama Get product kwenye menyu ya +."
+      ),
+    ],
+  }
+  const mcpAreas = [
+    [
+      l("Products", "Producten", "Bidhaa"),
+      l(
+        "@Sayla list products in the Jackets category",
+        "@Sayla toon producten in de categorie Jassen",
+        "@Sayla orodhesha bidhaa za kundi la Makoti"
+      ),
+      "list_products · get_product · list_categories",
+    ],
+    [
+      l("Sales", "Verkoop", "Mauzo"),
+      l(
+        "@Sayla compare sales this month with last month",
+        "@Sayla vergelijk de omzet van deze maand met vorige maand",
+        "@Sayla linganisha mauzo ya mwezi huu na mwezi uliopita"
+      ),
+      "list_orders · get_order_status · sales_summary · sales_daily · sales_compare · top_products",
+    ],
+    [
+      l("Stock", "Voorraad", "Akiba"),
+      l(
+        "@Sayla list negative stock",
+        "@Sayla toon negatieve voorraad",
+        "@Sayla orodhesha akiba iliyo chini ya sifuri"
+      ),
+      "check_stock · list_negative_stock · stock_movements",
+    ],
+    [
+      l("Customers", "Klanten", "Wateja"),
+      l(
+        "@Sayla list unpaid invoices due before today",
+        "@Sayla toon onbetaalde facturen die vóór vandaag vervallen",
+        "@Sayla orodhesha ankara zisizolipwa zilizopita muda"
+      ),
+      "search_customers · top_customers · list_invoices · get_invoice",
+    ],
+    [
+      l("Drafts", "Concepten", "Rasimu"),
+      l(
+        "@Sayla prepare an order draft with 2 olive jackets for Acme",
+        "@Sayla maak een bestelconcept met 2 olijfgroene jassen voor Acme",
+        "@Sayla andaa rasimu ya oda ya makoti 2 ya kijani kwa Acme"
+      ),
+      "prepare_order_draft · prepare_customer_draft",
+    ],
+  ] as const
+  const mcpFixes = [
+    [
+      l("Sign-in loop", "Blijft aanmelden", "Kuingia kunajirudia"),
+      l(
+        "Your Office session ended or the connection expired. Sign in to Office, then reconnect the app.",
+        "Je Office-sessie is beëindigd of de koppeling is verlopen. Meld je aan bij Office en koppel de app opnieuw.",
+        "Kipindi chako cha Office kimeisha au muunganisho umeisha muda. Ingia Office kisha unganisha programu upya."
+      ),
+    ],
+    [
+      l("Action missing", "Actie ontbreekt", "Kitendo hakipo"),
+      l(
+        "You lack the Office permission for it, or the app shows an old list. Ask an administrator for the permission, then refresh the app.",
+        "Je mist het Office-recht ervoor of de app toont een oude lijst. Vraag een beheerder om het recht en vernieuw daarna de app.",
+        "Huna ruhusa yake ya Office, au programu inaonyesha orodha ya zamani. Mwombe msimamizi ruhusa kisha onyesha upya programu."
+      ),
+    ],
+    [
+      l("Link expired", "Link verlopen", "Kiungo kimeisha"),
+      l(
+        "Review links work once, for 10 minutes, in the workspace they were made for. Ask the assistant to prepare the draft again.",
+        "Controlelinks werken één keer, 10 minuten lang, in de werkruimte waarvoor ze zijn gemaakt. Vraag de assistent het concept opnieuw voor te bereiden.",
+        "Viungo vya ukaguzi hufanya kazi mara moja, kwa dakika 10, katika eneo la kazi vilipoundwa. Mwombe msaidizi aandae rasimu tena."
+      ),
+    ],
+    [
+      l("Too many requests", "Te veel verzoeken", "Maombi mengi mno"),
+      l(
+        "The limit is 60 requests per minute per connection. Wait a minute and ask again.",
+        "De limiet is 60 verzoeken per minuut per koppeling. Wacht een minuut en probeer het opnieuw.",
+        "Kikomo ni maombi 60 kwa dakika kwa kila muunganisho. Subiri dakika moja kisha uliza tena."
+      ),
+    ],
+    [
+      l("Wrong workspace", "Verkeerde werkruimte", "Eneo la kazi si sahihi"),
+      l(
+        "A connection belongs to one workspace. Switch workspace in Office, then connect again for the other one.",
+        "Een koppeling hoort bij één werkruimte. Wissel in Office van werkruimte en koppel opnieuw voor de andere.",
+        "Muunganisho ni wa eneo moja la kazi. Badilisha eneo la kazi katika Office kisha unganisha tena kwa lingine."
+      ),
+    ],
+  ] as const
   const catalog = [
     [
       "GET",
@@ -427,6 +562,30 @@ export function IntegrationGuide({ lang, flow }: { lang: Lang; flow: string }) {
               "Subiri Sayla iwashe MCP kwa shirika lako. Kisha mwombe msimamizi asanidi Streamable HTTP kwenye https://office.genesy.app/api/mcp kwa OAuth na PKCE (S256). Msimamizi aweke siri ya mteja wa OAuth kwenye mipangilio ya kiunganishi. Kamwe usiweke funguo za programu au taarifa za siri kwenye gumzo."
             )}
           </p>
+          <h3>ChatGPT</h3>
+          {mcpSteps.chatgpt.map((step, i) => (
+            <p key={i}>
+              {i + 1}. {step}
+            </p>
+          ))}
+          <a
+            className="plain"
+            href="https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt"
+          >
+            OpenAI · ChatGPT <ArrowUpRight />
+          </a>
+          <h3>Claude</h3>
+          {mcpSteps.claude.map((step, i) => (
+            <p key={i}>
+              {i + 1}. {step}
+            </p>
+          ))}
+          <a
+            className="plain"
+            href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp"
+          >
+            Anthropic · Claude <ArrowUpRight />
+          </a>
           <h3>
             {l(
               "Staff access",
@@ -441,48 +600,81 @@ export function IntegrationGuide({ lang, flow }: { lang: Lang; flow: string }) {
               "Ingia kwa akaunti yako ya Office, chagua eneo la kazi lililoidhinishwa na uruhusu muunganisho. Ruhusa zako za sasa huamua zana unazoweza kutumia. Ili kukata muunganisho, fungua https://office.genesy.app/mcp kwenye kivinjari."
             )}
           </p>
+          <h3>
+            {l("What to ask", "Wat je kunt vragen", "Unachoweza kuuliza")}
+          </h3>
           <p>
             {l(
-              "Find products with search_products, then use a product ID with check_stock. Use sales_summary for sales by currency and get_order_status for a single order ID.",
-              "Zoek artikelen met search_products en gebruik een artikel-ID voor check_stock. Met sales_summary zie je de omzet per valuta. Met get_order_status bekijk je de status van één bestelling via de order-ID.",
-              "Tafuta bidhaa kwa search_products kisha tumia kitambulisho cha bidhaa kwenye check_stock. Tumia sales_summary kuona mauzo kwa kila sarafu na get_order_status kuangalia hali ya oda moja kwa kitambulisho chake."
+              "Mention Sayla and say what you need. Ask “@Sayla what can you do” for the actions your permissions allow. The assistant looks up IDs itself: name the product, customer or order.",
+              "Noem Sayla en zeg wat je nodig hebt. Vraag ‘@Sayla wat kun je doen’ voor de acties die je rechten toestaan. De assistent zoekt zelf de ID’s op: noem het product, de klant of de bestelling.",
+              "Taja Sayla na useme unachohitaji. Uliza “@Sayla unaweza kufanya nini” ili kuona vitendo ambavyo ruhusa zako zinaruhusu. Msaidizi hutafuta vitambulisho mwenyewe: taja bidhaa, mteja au oda."
             )}
           </p>
+          <dl>
+            {mcpAreas.map(([area, example, tools]) => (
+              <div key={tools}>
+                <dt>{area}</dt>
+                <dd>
+                  {example}
+                  <br />
+                  <code>{tools}</code>
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <h3>
+            {l(
+              "Drafts need your approval",
+              "Concepten vragen jouw akkoord",
+              "Rasimu zinahitaji idhini yako"
+            )}
+          </h3>
           <p>
             {l(
-              "Use prepare_order_draft to preview products, quantities and estimated prices. The review link expires in 10 minutes. Open the link in your browser and approve in Office to save the draft. The order stays unconfirmed and no stock is reserved.",
-              "Bekijk artikelen, aantallen en geschatte prijzen met prepare_order_draft. De controlelink verloopt na 10 minuten. Open de link in je browser en geef in Office akkoord om het concept op te slaan. De bestelling blijft onbevestigd en er wordt geen voorraad gereserveerd.",
-              "Tumia prepare_order_draft kuhakiki bidhaa, kiasi na makadirio ya bei. Kiungo cha ukaguzi kinaisha baada ya dakika 10. Rasimu huhifadhiwa tu ukiidhinisha kwenye ukurasa wa Office katika kivinjari. Hatua hii haithibitishi oda wala kutenga bidhaa."
+              "prepare_order_draft previews products, quantities, estimated prices and an optional customer. prepare_customer_draft previews one new customer. Neither saves anything. Each returns a review link that expires in 10 minutes. Open it in your browser and approve or decline in Office. An approved order stays an unconfirmed draft and reserves no stock.",
+              "prepare_order_draft toont artikelen, aantallen, geschatte prijzen en eventueel een klant. prepare_customer_draft toont één nieuwe klant. Geen van beide slaat iets op. Je krijgt een controlelink die na 10 minuten verloopt. Open de link in je browser en geef in Office akkoord of wijs af. Een goedgekeurde bestelling blijft een onbevestigd concept en reserveert geen voorraad.",
+              "prepare_order_draft huonyesha bidhaa, kiasi, makadirio ya bei na mteja ukipenda. prepare_customer_draft huonyesha mteja mmoja mpya. Hakuna kinachohifadhiwa. Kila moja hurudisha kiungo cha ukaguzi kinachoisha baada ya dakika 10. Kifungue kwenye kivinjari kisha idhinisha au kataa katika Office. Oda iliyoidhinishwa hubaki rasimu isiyothibitishwa na haitengi bidhaa."
             )}
           </p>
-          <h3>ChatGPT</h3>
+          <h3>
+            {l(
+              "What the connector cannot do",
+              "Wat de koppeling niet kan",
+              "Kisichowezekana kwa kiunganishi"
+            )}
+          </h3>
           <p>
             {l(
-              "Use the preregistered OAuth client ID sayla-chatgpt for the custom app. Test with a small group before granting wider access.",
-              "Gebruik voor de aangepaste app de vooraf geregistreerde OAuth-client-ID sayla-chatgpt. Test met een kleine groep voordat je meer mensen toegang geeft.",
-              "Tumia kitambulisho cha mteja wa OAuth kilichosajiliwa mapema, sayla-chatgpt, kwa programu maalumu. Jaribu na kikundi kidogo kabla ya kuwapa wengine ruhusa."
+              "It cannot confirm, cancel or refund orders, take payments, change stock, read or create purchase orders, shipments or returns, edit or delete records, or approve its own drafts. It never accepts a workspace, a custom path or a password as input. Each connection is limited to 60 requests per minute.",
+              "De koppeling kan geen bestellingen bevestigen, annuleren of terugbetalen, geen betalingen aannemen, geen voorraad wijzigen, geen inkooporders, zendingen of retouren lezen of maken, geen gegevens bewerken of verwijderen en geen eigen concepten goedkeuren. Een werkruimte, eigen pad of wachtwoord wordt nooit als invoer geaccepteerd. Elke koppeling mag 60 verzoeken per minuut doen.",
+              "Hakiwezi kuthibitisha, kughairi au kurejesha malipo ya oda, kupokea malipo, kubadilisha akiba, kusoma au kuunda oda za manunuzi, usafirishaji au marejesho, kuhariri au kufuta rekodi, wala kuidhinisha rasimu zake. Hakipokei eneo la kazi, njia maalumu wala nenosiri kama ingizo. Kila muunganisho una kikomo cha maombi 60 kwa dakika."
             )}
           </p>
-          <a
-            className="plain"
-            href="https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt"
-          >
-            OpenAI · ChatGPT <ArrowUpRight />
-          </a>
-          <h3>Claude</h3>
+          <h3>
+            {l(
+              "Data sent to the AI provider",
+              "Gegevens die naar de AI-aanbieder gaan",
+              "Data inayotumwa kwa mtoa huduma wa AI"
+            )}
+          </h3>
           <p>
             {l(
-              "Use the preregistered OAuth client ID sayla-claude for the custom connector. Test both permitted and denied requests before granting wider access.",
-              "Gebruik voor de aangepaste koppeling de vooraf geregistreerde OAuth-client-ID sayla-claude. Test toegestane en geweigerde verzoeken voordat je meer mensen toegang geeft.",
-              "Tumia kitambulisho cha mteja wa OAuth kilichosajiliwa mapema, sayla-claude, kwa kiunganishi maalumu. Jaribu maombi yanayoruhusiwa na yanayokataliwa kabla ya kuwapa wengine ruhusa."
+              "Tool results go to OpenAI or Anthropic as part of the conversation. Customer tools return name, type, reference, city and country only. Email addresses, phone numbers, street addresses, notes and payment details stay in Sayla. Invoice and sales amounts are included. Apply your company’s retention and sharing policy for the provider before connecting.",
+              "Resultaten gaan als onderdeel van het gesprek naar OpenAI of Anthropic. Klantfuncties geven alleen naam, type, referentie, plaats en land terug. E-mailadressen, telefoonnummers, straatadressen, notities en betaalgegevens blijven in Sayla. Factuur- en omzetbedragen worden wel meegestuurd. Pas vóór het koppelen het bewaar- en deelbeleid van je bedrijf voor de aanbieder toe.",
+              "Matokeo ya zana hutumwa kwa OpenAI au Anthropic kama sehemu ya mazungumzo. Zana za wateja hurudisha jina, aina, rejea, mji na nchi pekee. Barua pepe, namba za simu, anwani za mtaa, maelezo na taarifa za malipo hubaki ndani ya Sayla. Kiasi cha ankara na mauzo hujumuishwa. Fuata sera ya kampuni yako ya kuhifadhi na kushiriki data kabla ya kuunganisha."
             )}
           </p>
-          <a
-            className="plain"
-            href="https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp"
-          >
-            Anthropic · Claude <ArrowUpRight />
-          </a>
+          <h3>
+            {l("Troubleshooting", "Problemen oplossen", "Kutatua matatizo")}
+          </h3>
+          <dl>
+            {mcpFixes.map(([sign, fix]) => (
+              <div key={sign}>
+                <dt>{sign}</dt>
+                <dd>{fix}</dd>
+              </div>
+            ))}
+          </dl>
         </section>
       </div>
     </div>

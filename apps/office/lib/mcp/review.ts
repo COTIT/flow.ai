@@ -11,14 +11,20 @@ import {
   type McpConfig,
 } from "./auth"
 import { failure } from "./oauth"
-import {
-  callMcpTool,
-  isOrderDraft,
-  type OrderDraft,
-  McpToolError,
-} from "./tools"
+import { callMcpTool, draftKinds, McpToolError } from "./tools"
 
-type Proposal = { draft: OrderDraft; preview: unknown }
+type Proposal = {
+  /** Absent on proposals stored before kinds existed; those are orders. */
+  kind?: string
+  draft: unknown
+  preview: unknown
+  customer?: unknown
+}
+const kindOf = (name: string) =>
+  Object.hasOwn(draftKinds, name) ? draftKinds[name] : undefined
+// Everything the human is shown; any drift between proposal and approval blocks the write.
+const shown = (value: { preview?: unknown; customer?: unknown }) =>
+  JSON.stringify([value.preview, value.customer ?? null])
 export async function callWithReview(
   ctx: VoiceContext,
   name: string,
@@ -26,20 +32,24 @@ export async function callWithReview(
   c: McpConfig
 ) {
   const result = await callMcpTool(ctx, name, args)
-  if (name !== "prepare_order_draft") return result
+  const kind = Object.keys(draftKinds).find((k) => draftKinds[k]!.tool === name)
+  if (!kind) return result
   if (
     !("grantId" in ctx) ||
     typeof ctx.grantId !== "string" ||
-    !isOrderDraft(result.draft) ||
-    !Array.isArray(result.preview)
+    result.kind !== kind ||
+    !draftKinds[kind]!.valid(result.draft) ||
+    !result.preview
   )
     throw new McpToolError("Cannot prepare a review.")
   const ticket = opaque(),
     id = hash(ticket)
   const payload = seal(c, "review:" + ctx.grantId + ":" + id, {
+    kind,
     draft: result.draft,
     preview: result.preview,
-  })
+    customer: result.customer,
+  } satisfies Proposal)
   await c.db.query("DELETE FROM sayla_mcp.proposals WHERE expires_at<now()")
   const saved = await c.db.query(
     `INSERT INTO sayla_mcp.proposals(id,grant_id,payload)
@@ -52,7 +62,7 @@ export async function callWithReview(
     review_url: c.origin + "/mcp?review=" + ticket,
     expires_in: 600,
     instructions:
-      "Ask the signed-in employee to review in Sayla Office within 10 minutes. No order has been saved.",
+      "Ask the signed-in employee to open review_url in Sayla Office within 10 minutes. Nothing has been saved.",
   }
 }
 
@@ -83,16 +93,22 @@ export async function review(
     "review:" + row.grant_id + ":" + id,
     row.payload
   )
-  if (!isOrderDraft(data.draft)) return failure()
+  const kindName = data.kind ?? "order"
+  const kind = kindOf(kindName)
+  if (!kind?.valid(data.draft)) return failure()
   if (command !== "decline") {
     await live(c, row)
     // Recheck permission and the exact names, quantities and indicative prices shown to the human.
-    const current = await callMcpTool(ctx, "prepare_order_draft", data.draft)
-    if (JSON.stringify(data.preview) !== JSON.stringify(current.preview))
-      return failure("changed", 409)
+    const current = await callMcpTool(ctx, kind.tool, data.draft)
+    if (shown(data) !== shown(current)) return failure("changed", 409)
     if (command === "view")
       return Response.json(
-        { client: c.clients.get(row.client)!.label, preview: data.preview },
+        {
+          client: c.clients.get(row.client)!.label,
+          kind: kindName,
+          preview: data.preview,
+          customer: data.customer,
+        },
         { headers }
       )
   }
@@ -103,12 +119,12 @@ export async function review(
   )
   if (!claim.rowCount) return failure("unavailable", 409)
   if (command === "decline")
-    return Response.json({ status: "declined" }, { headers })
-  // Only the human's Office session can reach this fixed draft operation. Never retry an uncertain write.
+    return Response.json({ status: "declined", kind: kindName }, { headers })
+  // Only the human's Office session can reach the one fixed write of this kind. Never retry an uncertain write.
   let status = "uncertain"
   try {
     const response = await fetch(
-      ctx.apiUrl + "/workspace/" + ctx.workspaceId + "/orders",
+      ctx.apiUrl + "/workspace/" + ctx.workspaceId + kind.path,
       {
         method: "POST",
         headers: {
@@ -116,7 +132,7 @@ export async function review(
           "Content-Type": "application/json",
           "Idempotency-Key": "mcp-" + id,
         },
-        body: JSON.stringify(data.draft),
+        body: JSON.stringify(kind.body(data.draft)),
         cache: "no-store",
         redirect: "error",
         signal: AbortSignal.timeout(15000),
@@ -133,5 +149,5 @@ export async function review(
     id,
     status,
   ])
-  return Response.json({ status }, { headers })
+  return Response.json({ status, kind: kindName }, { headers })
 }

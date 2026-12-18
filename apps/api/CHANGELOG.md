@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Docs only, no API change: new `docs/api/mcp.md` describes the Office-hosted MCP server for ChatGPT and Claude: the 19 tools and the route and permission behind each, the fields tools leave out, the two human-approved drafts (`POST /orders`, `POST /relations`), prompts and error texts. Operator setup stays in `deploy/MCP.md`. The server gained 14 tools (products, categories, orders, sales, stock, customers, invoices, help, customer draft), titles, output schemas and explicit read/write annotations; `search_products` is now `list_products`.
+
 - Assistant identity includes a recent-login check against the original login. A fresh browser grant cannot renew the 15-minute window for high-risk approvals.
 
 - Assistant session identity includes the authenticated member ID for rate limiting. Migration `20261215165420_assistant_usage_limits` adds shared request, proposal and session counters. Apply it and update the API before Office. See `docs/api/assistant.md`.
