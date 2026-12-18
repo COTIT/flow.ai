@@ -437,7 +437,7 @@ test.describe("P7-3: an agent tool call outside a user turn, then silence: Think
     // E.g. the status wait the agent starts after a review card, or a read after a check-in.
     persona.agent.call("products_list", {})
     await expect.poll(() => persona.agent.results()).toBe(1)
-    await page.clock.runFor(60_000)
+    await page.clock.fastForward(60_000)
     // Inside a user turn the same silence ends with "I couldn't finish that answer" after 45 s.
     await expect(page.locator('[aria-busy="true"]')).toHaveCount(0)
   })

@@ -17,10 +17,11 @@ test("Thinking… clears quietly when the agent goes silent after a tool call of
   agent.call("orders_list", {})
   await expect.poll(() => agent.results()).toBe(1)
   await expect(busy.first()).toBeVisible()
-  await page.clock.runFor(30_000)
+  // Check the one-shot stall timer without replaying a minute of avatar frames.
+  await page.clock.fastForward(30_000)
   await expect(busy.first()).toBeVisible()
 
-  await page.clock.runFor(30_000)
+  await page.clock.fastForward(30_000)
   await expect(busy).toHaveCount(0)
   // Nobody asked, so there is no "couldn't finish that answer" to show.
   await expect(page.getByText(v.unfinished.stalled)).toHaveCount(0)
